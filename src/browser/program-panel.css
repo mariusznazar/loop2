@@ -994,6 +994,22 @@
   align-self: stretch;
 }
 
+/*
+ * The pick of a thing with more than eight things (D-1018): its search field, the names of the kinds
+ * and the things, one under another, each as wide as the pick.
+ */
+.rule-panel-thing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  align-self: stretch;
+}
+
+.rule-panel-nothing {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
 /* The names of the groups of a pick, pills in a row over its cells (D-290). */
 .rule-panel-groups {
   display: flex;

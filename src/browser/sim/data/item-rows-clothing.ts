@@ -1,9 +1,11 @@
 /**
- * The rows of the clothing, of the shield and of the armour. `ITEM_ROWS` in `items.ts` spreads them in their place,
- * so their order there is the order of the items, and its `satisfies` covers them.
+ * The rows of the clothes, of the shield and of the armour, in the place `items.ts` spreads
+ * them into the items' data. They stand apart from the other rows for the size of one file (D-425),
+ * and `items.ts` alone reads them: it checks them as it checks its own rows.
  */
-export const WORN_ITEMS = {
+export const CLOTHING_ROWS = {
   fiberCap: {
+    group: "clothing",
     name: "czapka z włókna",
     gender: "feminine",
     accusative: "czapkę z włókna",
@@ -25,6 +27,7 @@ export const WORN_ITEMS = {
     },
   },
   fiberTunic: {
+    group: "clothing",
     name: "kaftan z włókna",
     gender: "masculine",
     accusative: "kaftan z włókna",
@@ -45,6 +48,7 @@ export const WORN_ITEMS = {
     },
   },
   fiberLeggings: {
+    group: "clothing",
     name: "nogawice z włókna",
     gender: "plural",
     accusative: "nogawice z włókna",
@@ -65,6 +69,7 @@ export const WORN_ITEMS = {
     },
   },
   leatherTunic: {
+    group: "clothing",
     name: "kaftan ze skóry",
     gender: "masculine",
     accusative: "kaftan ze skóry",
@@ -85,6 +90,7 @@ export const WORN_ITEMS = {
     },
   },
   furTunic: {
+    group: "clothing",
     name: "kaftan z futra",
     gender: "masculine",
     accusative: "kaftan z futra",
@@ -105,6 +111,7 @@ export const WORN_ITEMS = {
     },
   },
   hideShield: {
+    group: "clothing",
     name: "tarcza ze skóry",
     gender: "feminine",
     accusative: "tarczę ze skóry",
@@ -132,6 +139,7 @@ export const WORN_ITEMS = {
   },
   // Armour and no clothing: it wears at blows, not at minutes, and its protection is fixed (D-1019).
   breastplate: {
+    group: "clothing",
     name: "napierśnik",
     gender: "masculine",
     accusative: "napierśnik",

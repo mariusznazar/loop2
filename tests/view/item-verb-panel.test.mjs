@@ -5,6 +5,7 @@
 // have their cases in program-editor.test.mjs; here the panel and the list draw them. The real focus
 // ring and the look are the browser check's (D-88).
 import { assert, inAct, press, withPage } from "./page-document.mjs";
+import { showKindOf } from "./thing-kinds.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
 import { flushSync } from "react-dom";
@@ -86,6 +87,7 @@ async function withSplint(check) {
     revealedBy: { kind: "gathered", item: "stick" },
     recipe: { uses: [{ item: "stick", count: 3 }], minutes: 15 },
     healing: { health: 10 },
+    group: "healing",
   };
   try {
     await check();
@@ -279,6 +281,7 @@ test("the cells of the pick of a target of „Wytwórz” show the time of each 
       });
       await openAction(page);
       const panel = panelOf(page.root);
+      await showKindOf(panel, "Opatrunek");
       const bandage = cellNamed(panel, CRAFT_CELL);
       const splint = cellNamed(panel, "Szyna (3 patyki)");
       assert.ok(bandage, "the cell of the bandage");
@@ -358,6 +361,7 @@ test("a pick in the second step of „Wytwórz” or „Opatrz” changes the ru
           { groupId: 1, ruleId: 1 },
         );
         await openAction(page);
+        await showKindOf(panelOf(page.root), "Opatrunek");
         await press(cellNamed(panelOf(page.root), held));
         assert.deepEqual(calls, [], `${kind}: the target held`);
         await press(cellNamed(panelOf(page.root), otherCell));
@@ -398,6 +402,7 @@ test("a pick of „Wytwórz” sets its first target and opens the second step w
       !targets.contains(page.document.activeElement),
       "the pick did not move on to the target",
     );
+    await showKindOf(panelOf(page.root), "Opatrunek");
     await press(cellNamed(panelOf(page.root), CRAFT_CELL));
     assert.deepEqual(
       editor.commits[1].groups[0].rules[0].action,

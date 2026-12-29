@@ -1,0 +1,30 @@
+/*
+ * A search field with its magnifying glass (D-27), of the screen Mapy and of the pick of a thing in
+ * the rule panel. The glass stands inside the frame of the field at its left, in `text-label`, the
+ * role of the hint beside it, and lets a click through to the field; the text of the field begins
+ * after it. The place that holds the field gives its width.
+ */
+.search-field {
+  position: relative;
+}
+
+.search-field-icon {
+  position: absolute;
+  top: 50%;
+  left: var(--space-m);
+  translate: 0 -50%;
+  color: var(--text-label);
+  pointer-events: none;
+}
+
+.search-field .input-field {
+  display: flex;
+}
+
+.search-field .input-field input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--space-s) var(--space-m) var(--space-s)
+    calc(var(--space-m) + var(--space-s) + 1lh);
+  font-size: var(--font-size-body);
+}

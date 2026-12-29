@@ -72,6 +72,7 @@ test("the iron pickaxe is a tool of extraction made of 4 ore, a stick and a rope
   const { description, ...row } = ITEMS.ironPickaxe;
   assert.equal(typeof description, "string");
   assert.deepEqual(row, {
+    group: "tools",
     name: "żelazny kilof",
     gender: "masculine",
     accusative: "żelazny kilof",
@@ -106,6 +107,7 @@ test("the breastplate is armour of its own, made of 6 ore and 2 wolf hides at a 
     "Żelazny napierśnik, który chroni przed ciosami i słabo grzeje.",
   );
   assert.deepEqual(row, {
+    group: "clothing",
     name: "napierśnik",
     gender: "masculine",
     accusative: "napierśnik",

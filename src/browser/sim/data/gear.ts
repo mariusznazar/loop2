@@ -18,7 +18,7 @@ type PlaceRow = { name: string; line: string; refill?: string };
  * The places of the gear (D-456): what a character wields in its main hand and its second hand, what
  * it has on its head, its torso and its legs, what it has at hand in a pocket of its belt, and what it
  * carries on its back, which raises the height of its backpack (D-64). The row of an item names the one
- * place it fits (`fits` in items.ts and items-worn.ts).
+ * place it fits (`fits` in items.ts and item-rows-clothing.ts).
  */
 export const GEAR_PLACES = {
   mainHand: {

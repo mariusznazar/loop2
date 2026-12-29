@@ -334,24 +334,24 @@ test("every row of „Co daje” holds the facts and the icons of the row of its
 });
 
 // D-325: the search finds the open maps whose name or whose resource's name holds the text, ignoring
-// case, trimmed, and folds no Polish letter: „glebiej” does not find „głębiej”, „GŁĘBIEJ” does. An empty
-// text finds all. Catches a search that folds Polish letters, one that does not trim, and one that
-// finds a closed map.
-test("the search finds open maps by name or resource, ignoring case, trimmed, folding no Polish letter", () => {
-  // decision: D-325 "The search finds the open maps by a fragment of the name of the map or of a resource: in „Co daje” and „Postęp” the lists keep only the rows it finds, and in „Krainy” each circle it does not find stands dimmed."
+// case, trimmed, and takes a Polish letter for the plain one, „ł” for „l” too: „glebiej” finds
+// „głębiej”. An empty text finds all. Catches a search that tells a Polish letter from the plain one,
+// one that does not trim, and one that finds a closed map.
+test("the search finds open maps by name or resource, ignoring case, trimmed, with Polish letters taken for plain ones", () => {
+  // decision: D-325 "The search finds the open maps by a fragment of the name of the map or of a resource, each Polish letter taken for plain, „ł” for „l”: in „Co daje” and „Postęp” the lists keep only the rows it finds, and in „Krainy” each circle it does not find stands dimmed."
   const solved = ["forestEdge", "forest"];
-  const none = catalogLines(input({ solvedMaps: solved, query: "glebiej" }));
+  const none = catalogLines(input({ solvedMaps: solved, query: "glebiejx" }));
   assert.deepEqual(none.regions, []);
-  assert.equal(none.none, "Nic nie pasuje do „glebiej”.");
-  const found = catalogLines(
-    input({ solvedMaps: solved, query: "  GŁĘBIEJ " }),
-  );
-  assert.equal(found.none, null);
-  assert.deepEqual(
-    found.regions.map((region) => region.rows.map((row) => row.id)),
-    [["forestDeep"]],
-    "a region the search finds no map in does not stand, Zbocze and Pustkowie with their empty places too",
-  );
+  assert.equal(none.none, "Nic nie pasuje do „glebiejx”.");
+  for (const query of ["  GŁĘBIEJ ", "glebiej"]) {
+    const found = catalogLines(input({ solvedMaps: solved, query }));
+    assert.equal(found.none, null);
+    assert.deepEqual(
+      found.regions.map((region) => region.rows.map((row) => row.id)),
+      [["forestDeep"]],
+      "a region the search finds no map in does not stand, Zbocze and Pustkowie with their empty places too",
+    );
+  }
   const all = catalogLines(input({ solvedMaps: [], query: "   " }));
   assert.deepEqual(all.regions[0].rows, [edgeRow]);
   assert.equal(all.none, null);
@@ -363,7 +363,7 @@ test("the search finds open maps by name or resource, ignoring case, trimmed, fo
 // name does not hold the text and whose resource name is another, a map found by its name that stands in one
 // group alone, and a group left standing with no row.
 test("the search by a resource's name keeps that resource's group and no other, and the search by a map's name keeps the map in each of its groups", () => {
-  // decision: D-325 "The search finds the open maps by a fragment of the name of the map or of a resource: in „Co daje” and „Postęp” the lists keep only the rows it finds, and in „Krainy” each circle it does not find stands dimmed."
+  // decision: D-325 "The search finds the open maps by a fragment of the name of the map or of a resource, each Polish letter taken for plain, „ł” for „l”: in „Co daje” and „Postęp” the lists keep only the rows it finds, and in „Krainy” each circle it does not find stands dimmed."
   const result = catalogLines(
     input({ view: "coDaje", solvedMaps: [], query: "jagoda" }),
   );

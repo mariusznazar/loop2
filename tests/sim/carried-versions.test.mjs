@@ -251,7 +251,7 @@ test("the document of version 38 is carried with its camp, its lantern and nothi
   assert.deepEqual(report.lost, []);
   assert.equal(state.camp.campfireMinutes, 95);
   assert.deepEqual(state.camp.leaveAtLeast, { stick: 3 });
-  assert.equal(state.team.chest.pieces.lantern, 1);
+  assert.equal(state.team.chest.pieces.lantern, 2);
 });
 
 test("the sword, the furnace and its actions of a version 36 document stay after the carrying", () => {
@@ -461,14 +461,21 @@ for (const older of [
     });
     // The chest's own pieces, then the club of the loop's gear and the backpack of the manual run.
     const [ownClub, runClub] = ENCHANTED[older.version] ?? [{}, {}];
+    // From version 38 on the chest and the backpack of the manual run each hold a lantern too.
+    const lantern = (minutes, wear) =>
+      older.version >= 38
+        ? [{ kind: "lantern", numbers: { minutes }, wear }]
+        : [];
     assert.deepEqual(state.team.chestPieces, [
       { kind: "club", numbers: { damage: 11, blows: 19 }, wear: 4, ...ownClub },
       { kind: "fiberCap", numbers: { insulation: 9, minutes: 470 }, wear: 12 },
       { kind: "hideShield", numbers: { reduction: 2, blows: 22 }, wear: 0 },
       { kind: "flint", numbers: { shortening: 0, uses: 18 }, wear: 6 },
+      ...lantern(340, 25),
       { kind: "club", numbers: { damage: 14, blows: 23 }, wear: 9 },
       { kind: "club", numbers: { damage: 13, blows: 24 }, wear: 0, ...runClub },
       { kind: "stoneHatchet", numbers: { shortening: 4, uses: 30 }, wear: 9 },
+      ...lantern(300, 17),
     ]);
     assert.equal(state.team.chest.pieces.club, 3);
     assert.equal(state.team.chest.pieces.stoneHatchet, 1);

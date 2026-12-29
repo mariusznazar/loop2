@@ -7,8 +7,6 @@
  * `rule-picks.ts`; `rule-panel.tsx` holds which pick stands open and draws the editing with these.
  * Nothing runs when the module is imported.
  */
-import { useRef, useState } from "react";
-import type { FocusEvent, KeyboardEvent } from "react";
 import { ACTIONS } from "../sim/data/actions.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { conditionNumber } from "../sim/program.js";
@@ -26,7 +24,6 @@ import type {
 import { IconMask, ReactButton } from "./controls/react-button.js";
 import { ReactJoinedSwitch } from "./controls/react-joined-switch.js";
 import { ReactNumberField } from "./controls/react-number-field.js";
-import { ReactPickCell } from "./controls/react-pick-cell.js";
 import {
   actionFieldValue,
   actionPriceText,
@@ -34,15 +31,16 @@ import {
   readNumberField,
   type RuleField,
 } from "./program-editor.js";
+import { GroupPills, PickGrid } from "./pick-grid.js";
 import { useProgramKind } from "./program-kind.js";
 import {
   actionPickGroups,
   actionTargetStep,
   conditionPickGroups,
   conditionTargetPick,
-  type RulePickCell,
 } from "./rule-picks.js";
 import { actionSentence, namesResource } from "./rule-sentence.js";
+import { ThingPick } from "./thing-pick.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 
 /** The words of each field above its value or its pick; the fields and their order are D-306's. */
@@ -54,54 +52,6 @@ export const FIELD_LABELS: Record<RuleField, string> = {
   action: "Czynność",
   actionTarget: "Cel czynności",
 };
-
-/**
- * Cells to a line as the page draws the grid of the pick in `grid`: the number of its column tracks,
- * which the browser gives in pixels, so the arrow keys go to the line above or below in either layout.
- * Where the page gives no tracks in pixels — a document laid out by no browser — the two columns of
- * the computer layout (D-290).
- */
-function drawnColumns(grid: HTMLElement | null): number {
-  const cells = grid?.querySelector(".rule-panel-cells");
-  const view = cells?.ownerDocument.defaultView;
-  if (cells == null || view == null) return 2;
-  const tracks = view
-    .getComputedStyle(cells)
-    .gridTemplateColumns.split(" ")
-    .filter((track) => track !== "");
-  return tracks.length > 0 && tracks.every((track) => track.endsWith("px"))
-    ? tracks.length
-    : 2;
-}
-
-/**
- * The cell an arrow key moves to from the cell at `at` of `total` cells, `columns` to a line. Left
- * and right step through the cells in their order; up and down go to the line above or below, keeping
- * the column, or the last cell of a shorter line. At an edge the cell stays.
- */
-function cellAfterKey(
-  total: number,
-  columns: number,
-  at: number,
-  key: string,
-): number {
-  const line = Math.floor(at / columns);
-  if (key === "ArrowLeft") return Math.max(0, at - 1);
-  if (key === "ArrowRight") return Math.min(total - 1, at + 1);
-  if (key === "ArrowDown")
-    return (line + 1) * columns < total
-      ? Math.min((line + 1) * columns + (at % columns), total - 1)
-      : at;
-  if (key === "ArrowUp") return line > 0 ? at - columns : at;
-  return at;
-}
-
-/** The cells of a grid, in the order the panel draws them. */
-function cellsOf(grid: HTMLElement | null): HTMLElement[] {
-  return grid === null
-    ? []
-    : [...grid.querySelectorAll<HTMLElement>(".pick-cell")];
-}
 
 /**
  * Where the panel puts the focus once it stands drawn: the cell the keyboard stands on in the pick of
@@ -131,126 +81,6 @@ export function focusTarget(
         ".rule-panel-action-row > .button",
       );
   }
-}
-
-/** What a pick shows under the name of each cell of its grid: its description, where „Objaśnienia” is on. */
-type Describe = ((value: string) => string | null) | null;
-
-/**
- * The grid of the cells of one pick, `label` its name for a reader of the screen: each cell with its
- * time beside it. The keys move the cursor among the cells, a greyed one included so that its reason
- * can be read, and Enter picks a cell that is not greyed; the cell the cursor stands on, the chosen
- * one before the cursor moves, is the only one in the order of Tab, so Tab leaves the grid.
- */
-function PickGrid({
-  label,
-  cells,
-  icon,
-  describe,
-  onChoose,
-}: {
-  label: string;
-  cells: RulePickCell<string>[];
-  /** The file name of the icon of the cell of each value, where the cells carry one. */
-  icon?: (value: string) => string;
-  describe: Describe;
-  onChoose: (value: string) => void;
-}) {
-  const grid = useRef<HTMLDivElement>(null);
-  const [cursor, setCursor] = useState<number | null>(null);
-  const chosenAt = cells.findIndex((cell) => cell.chosen);
-  const tabbable =
-    cursor !== null && cursor < cells.length ? cursor : Math.max(0, chosenAt);
-
-  function gridKey(event: KeyboardEvent<HTMLDivElement>): void {
-    const stands = cellsOf(grid.current);
-    const at = stands.indexOf(event.target as HTMLElement);
-    if (at < 0) return;
-    if (event.key === "Enter") {
-      event.preventDefault();
-      const cell = cells[at];
-      if (cell !== undefined && !cell.greyed) onChoose(cell.value);
-      return;
-    }
-    if (!event.key.startsWith("Arrow")) return;
-    event.preventDefault();
-    const to = cellAfterKey(
-      cells.length,
-      drawnColumns(grid.current),
-      at,
-      event.key,
-    );
-    setCursor(to);
-    stands[to]?.focus();
-  }
-
-  function gridFocus(event: FocusEvent<HTMLDivElement>): void {
-    const at = cellsOf(grid.current).indexOf(event.target);
-    if (at >= 0 && at !== cursor) setCursor(at);
-  }
-
-  return (
-    <div
-      className="rule-panel-pick"
-      role="group"
-      aria-label={label}
-      ref={grid}
-      onKeyDown={gridKey}
-      onFocus={gridFocus}
-    >
-      <div className="rule-panel-cells">
-        {cells.map((cell, at) => (
-          <div className="rule-panel-cell" key={cell.value}>
-            <ReactPickCell
-              text={cell.label}
-              icon={icon?.(cell.value)}
-              description={describe?.(cell.value) ?? null}
-              note={cell.note}
-              chosen={cell.chosen}
-              greyed={cell.greyed}
-              reason={cell.reason}
-              onPick={() => onChoose(cell.value)}
-              // Only the cell the keyboard stands on is in the order of Tab, so Tab leaves the grid.
-              tabIndex={at === tabbable ? 0 : -1}
-            />
-            {cell.time === null ? null : (
-              <span className="rule-panel-time">{cell.time}</span>
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/**
- * The names of the groups of a pick in a row, as pills selected in their group, the one `shown`
- * selected (D-290); a click on a name shows the cells of its group and changes no rule.
- */
-function GroupPills({
-  label,
-  groups,
-  shown,
-  onShow,
-}: {
-  label: string;
-  groups: { id: string; label: string }[];
-  shown: string;
-  onShow: (id: string) => void;
-}) {
-  return (
-    <div className="rule-panel-groups" role="group" aria-label={label}>
-      {groups.map((group) => (
-        <ReactButton
-          key={group.id}
-          text={group.label}
-          variant="filter-pill"
-          selected={group.id === shown}
-          onClick={() => onShow(group.id)}
-        />
-      ))}
-    </div>
-  );
 }
 
 /**
@@ -394,6 +224,9 @@ export function ConditionPickView({
   const groups = conditionPickGroups(state, condition, programKind);
   const shown = group ?? groups.find((each) => each.shown)?.id ?? "";
   const targets = conditionTargetPick(state, condition);
+  // A place of the gear is no thing, so its pick has no kinds and no search.
+  const ConditionTarget =
+    !isGonePart(condition) && "place" in condition ? PickGrid : ThingPick;
   return (
     <>
       <GroupPills
@@ -423,7 +256,8 @@ export function ConditionPickView({
           <span className="rule-panel-label">
             {FIELD_LABELS.conditionTarget}
           </span>
-          <PickGrid
+          <ConditionTarget
+            key={isGonePart(condition) ? "" : condition.kind}
             label={FIELD_LABELS.conditionTarget}
             cells={targets.map((cell) => ({ ...cell, time: null, note: null }))}
             describe={
@@ -547,7 +381,8 @@ export function ActionPickView({
           <p className="rule-panel-step">
             <span className="rule-panel-step-number">2</span> {step.question}
           </p>
-          <PickGrid
+          <ThingPick
+            key={isGonePart(action) ? "" : action.kind}
             label={FIELD_LABELS.actionTarget}
             cells={step.cells}
             describe={
