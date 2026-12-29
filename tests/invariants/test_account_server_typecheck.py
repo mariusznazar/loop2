@@ -35,7 +35,10 @@ Covers:
   it checks out no code, holds no secret and runs no Docker command
   (tests/deploy/test_check_address_workflow.py). The workflow of the tests
   (`.github/workflows/tests.yml`) runs on a pull request, before any merge, holds no secret and
-  ships nothing to a server (tests/quality/test_ci_workflow.py).
+  ships nothing to a server (tests/quality/test_ci_workflow.py). The workflow of the measurement
+  of the maps (`.github/workflows/measure-progression.yml`) is started by hand, holds no secret,
+  its token only reads, and it ships nothing to a server: it counts a measurement and gives the
+  result back as an artifact of its run (tests/agent_workflow/test_measure_workflow.py).
 
 Does NOT cover: a deployment defined outside this repository; that the script stops before `up`
 when the build fails (the script's own tests read that: whatever it does, the image `up` starts
@@ -80,6 +83,7 @@ LOGROTATE_CONFIG = "deploy/loop2-app.logrotate"
 WATCH_SCRIPT = "deploy/loop2-watch"
 SCHEDULED_CHECK_WORKFLOW = ".github/workflows/check-address.yml"
 TESTS_WORKFLOW = ".github/workflows/tests.yml"
+MEASUREMENT_WORKFLOW = ".github/workflows/measure-progression.yml"
 NOT_ROUTES = (
     BACKUP_SCRIPT,
     "deploy/loop2-backup.cron",
@@ -88,6 +92,7 @@ NOT_ROUTES = (
     "deploy/loop2-watch.cron",
     SCHEDULED_CHECK_WORKFLOW,
     TESTS_WORKFLOW,
+    MEASUREMENT_WORKFLOW,
 )
 
 TYPECHECK_COMMAND = ["npm", "run", "typecheck"]

@@ -167,6 +167,33 @@ class MeasureProgressionWorkflow(unittest.TestCase):
             self.assertRegex(action, r"^[\w./-]+@[0-9a-f]{40}$")
         self.assertIn("          persist-credentials: false", code_lines())
 
+    def test_it_ships_nothing_to_a_server(self):
+        # invariant: account-server-typecheck
+        # Breaking it: add a step, an action, a container or an environment of GitHub, or let the
+        # script of the step start another program than `git rev-parse` and the instrument. The
+        # invariant's check leaves this file out of the deployment routes on the strength of this
+        # test and of the one of the token above.
+        text = code()
+        self.assertEqual(re.findall(r"(?m)^\s*(?:- )?run:\s*(.*)$", text), ["npm ci", "|"])
+        self.assertEqual(
+            [a.split("@")[0] for a in re.findall(r"(?m)^\s*(?:- )?uses:\s*(\S+)", text)],
+            ["actions/checkout", "actions/setup-node", "actions/upload-artifact"],
+        )
+        self.assertNotRegex(text, r"(?m)^\s*(environment|container|services):")
+        step = script()
+        self.assertEqual(
+            re.findall(r"(?m)^(?:from \S+ )?import (\S+)$", step),
+            ["os", "shlex", "subprocess", "sys", "time", "Path"],
+        )
+        self.assertEqual(set(re.findall(r"\bos\.(\w+)", step)), {"environ"})
+        self.assertEqual(
+            re.findall(r"\bsubprocess\.(\w+)", step), ["check_output", "Popen", "PIPE"]
+        )
+        self.assertIn('head = ["git", "rev-parse", "HEAD"]\n', step)
+        self.assertIn(
+            'command = ["npm", "run", "--silent", "balance", "--", "progression", *words]\n', step
+        )
+
     def test_an_empty_field_is_the_quick_measurement_of_every_map_on_four_threads(self):
         self.assertEqual(Step(self, "").flags_given(), ["--jobs", "4"])
 
