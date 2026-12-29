@@ -248,6 +248,9 @@ const TITLES = {
   sun: "Sun icon",
   "edge-crack": "Edge crack icon",
   character: "Character icon",
+  "camp-cooking-pot": "Camp cooking pot icon",
+  cauldron: "Cauldron icon",
+  "teapot-leaves": "Teapot leaves icon",
 };
 
 /** The icon files that are the product's own drawings, which take no credit (D-27). */
@@ -271,6 +274,8 @@ const ITEM_ICONS = [
   { name: "opatrunek", icon: "first-aid-kit" },
   { name: "suszona jagoda", icon: "berries-bowl" },
   { name: "grzyb", icon: "mushrooms" },
+  { name: "zupa jagodowa", icon: "cauldron" },
+  { name: "gorący wywar z mchu", icon: "teapot-leaves" },
   { name: "szczapa", icon: "log" },
   { name: "pochodnia", icon: "primitive-torch" },
   { name: "zioło", icon: "herbs-bundle" },
@@ -320,6 +325,7 @@ const ACTION_ICONS = [
   { name: "Zasil, Dołóż do pieca", icon: "logging" },
   { name: "Rozbierz — ognisko", icon: "crowbar" },
   { name: "Zjedz", icon: "meal" },
+  { name: "Ugotuj, Ugotuj garnek", icon: "camp-cooking-pot" },
   { name: "Uderz", icon: "deadly-strike" },
   { name: "Rzuć", icon: "thrown-knife" },
   { name: "Kopnij", icon: "boot-kick" },

@@ -38,4 +38,19 @@ export const CONTENT_ICON_CREDITS = {
     sourceUrl: "https://game-icons.net/1x1/lorc/mining.html",
     changes: "zmienione (bez tła, jasny kolor, bez skały)",
   },
+  "camp-cooking-pot": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/camp-cooking-pot.html",
+    changes: CHANGES,
+  },
+  cauldron: {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/cauldron.html",
+    changes: CHANGES,
+  },
+  "teapot-leaves": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/teapot-leaves.html",
+    changes: CHANGES,
+  },
 } as const;
