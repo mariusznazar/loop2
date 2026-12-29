@@ -236,7 +236,7 @@ No function that a file of the simulation exports changes a value passed to it.
 ## content-identifiers
 
 No TypeScript file under `src/browser/` outside `src/browser/sim/data/` names a game map, a
-resource, an item or an archetype, outside its comments, by the identifier or the name that the files of `src/browser/sim/data/` give it, or an archetype by the word they give it for the game's sentences, also with a capital first letter.
+resource, an item, a creature or an archetype, outside its comments, by the identifier or the name that the files of `src/browser/sim/data/` give it, or an archetype by the word they give it for the game's sentences, also with a capital first letter.
 
 - **Method:** test
 - **Rests on:** none
