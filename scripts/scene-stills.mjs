@@ -18,7 +18,7 @@
 // the sky, the far strips, the ground with the marks on it, then the standing things and the side
 // walls from the farthest line to the nearest. No light, shadow, haze, fog, weather, prop or fire is
 // added. Built-in modules and the skill's picture code only.
-import { readFileSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { isAbsolute, join, relative, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Refusal } from "../.claude/skills/loop2-scene-art/cli.mjs";
@@ -244,7 +244,12 @@ async function drawStills({ layout, farScale }) {
   );
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+// Node.js loads a script by its real path, so a path that leads through a link is
+// resolved before the two are compared; a plain comparison would do nothing and end with 0.
+if (
+  existsSync(process.argv[1] ?? "") &&
+  import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
+) {
   let given;
   try {
     given = parseArguments(process.argv.slice(2));

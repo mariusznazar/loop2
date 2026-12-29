@@ -33,8 +33,10 @@ import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import {
   closeSync,
+  existsSync,
   openSync,
   readSync,
+  realpathSync,
   statSync,
   createReadStream,
 } from "node:fs";
@@ -600,6 +602,11 @@ export async function run(argv) {
   return code;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+// Node.js loads a script by its real path, so a path that leads through a link is
+// resolved before the two are compared; a plain comparison would do nothing and end with 0.
+if (
+  existsSync(process.argv[1] ?? "") &&
+  import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
+) {
   process.exitCode = await run(process.argv.slice(2));
 }

@@ -27,8 +27,8 @@ export function assertUsage(result) {
   );
 }
 
-// A directory of the test's own, removed after it. It is given by its real path: a script runs only
-// when the path it was called by is its own module's.
+// A directory of the test's own, removed after it. It is given by its real path, by which Node.js
+// names the modules it loads from there.
 export function scratchDirectory(t) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "loop2-script-")));
   t.after(() => rmSync(root, { recursive: true, force: true }));
