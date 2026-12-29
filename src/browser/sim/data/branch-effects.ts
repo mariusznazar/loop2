@@ -70,10 +70,16 @@ export type BranchEffect =
   | { kind: "slowedDamage"; actions: readonly ActionId[]; amount: number }
   /**
    * Raises the number `number` of each piece that the making of its kind grows and whose row draws that
-   * number, by `amount` for each rank its maker holds at the making (D-473). A piece won has no maker and
-   * gets none, and a piece keeps the raise for good.
+   * number, by `amount` for each rank its maker holds at the making (D-473); `otherNumber` is raised
+   * the same way, for a tree whose things differ in the number their wear reaches. A piece won has no
+   * maker and gets none, and a piece keeps the raise for good.
    */
-  | { kind: "pieceNumber"; number: PieceNumberName; amount: number }
+  | {
+      kind: "pieceNumber";
+      number: PieceNumberName;
+      otherNumber?: PieceNumberName;
+      amount: number;
+    }
   /**
    * Damage that „Odskocz” also deals to the creature at the moment of the dodge, `amount` for each rank,
    * only while the character holds no shield in the second hand (D-144, D-498).
@@ -154,4 +160,11 @@ export const EXTRA_BLOW_UNIT: UnitForms = {
   one: "dodatkowy cios",
   few: "dodatkowe ciosy",
   many: "dodatkowych ciosów",
+};
+
+/** The unit of what a piece withstands more, blows or uses, after a number. */
+export const EXTRA_BLOW_OR_USE_UNIT: UnitForms = {
+  one: "dodatkowy cios lub użycie",
+  few: "dodatkowe ciosy lub użycia",
+  many: "dodatkowych ciosów lub użyć",
 };

@@ -102,6 +102,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/tutorial.ts` | copy | — |
 | `src/browser/sim/types.ts` | copy | — |
 | `src/browser/sim/understanding.ts` | copy | — |
+| `src/browser/sim/unusable-rules.ts` | copy | — |
 | `src/browser/sim/walk-targets.ts` | copy | — |
 | `src/browser/sim/wear.ts` | copy | — |
 | `src/browser/sim/world.ts` | copy | — |

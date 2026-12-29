@@ -597,11 +597,12 @@ of that file. That nothing looks like a prop to gather no test holds: look for i
 
 ### A new layout or a new kind
 
-In the kind `slope` no layout is free: `slope1` to `slope8` each belong to a map, `slope8` to
-„Zbocze — stary piec”. Its maps take these pairs of time and weather (D-621): `morning` with
-`lightSnow`, `afternoon` with `overcast`, `noon` with `heavySnow`, `sunset` with `clear`, `dusk` with
-`fog`, `noon` with `overcast`, `sunset` with `overcast` and `morning` with `overcast`; every other pair
-is free.
+In the kind `slope` no layout is free: `slope1` to `slope10` each belong to a map, `slope8` to
+„Zbocze — stary piec”, `slope9` to „Zbocze — długi stok” and `slope10` to „Zbocze — kuźnia pod
+granią”. Its maps take these pairs of time and weather (D-621): `morning` with `lightSnow`,
+`afternoon` with `overcast`, `noon` with `heavySnow`, `sunset` with `clear`, `dusk` with `fog`,
+`noon` with `overcast`, `sunset` with `overcast`, `morning` with `overcast`, `noon` with `clear` and
+`dusk` with `lightSnow`; every other pair is free.
 
 A layout: its key in `LANDSCAPE_LAYOUTS`, its entry in the table of layouts of its kind's file
 (`forest1` stands in

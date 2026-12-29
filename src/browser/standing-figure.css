@@ -28,3 +28,19 @@
     animation-iteration-count: infinite;
   }
 }
+
+/*
+ * The whole figure of a character (character-figure.tsx; D-445), in the tab „Wyposażenie” of the screen
+ * Postać and at the top of the window that introduces its archetype: a box whose size TypeScript gives from
+ * the data, at twice the size of the picture band, with the standing figure inside it at its place, on the
+ * flat background of the area it stands in.
+ */
+.character-figure {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+}
+
+.character-figure-sprite {
+  position: absolute;
+}

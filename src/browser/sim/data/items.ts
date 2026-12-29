@@ -28,9 +28,9 @@ export type NumberRule = NumberDraw | "fixed";
 
 /**
  * The names of the numbers a row can give a kind kept piece by piece: those of `weapon`, of
- * `clothing`, of `shield`, of `tool` and of `lamp`. A piece of a kind carries each number its own row names
- * (D-471). `shortening` and `uses` are the two numbers of a tool; `minutes` is the clothing's and the
- * one number of a lamp.
+ * `clothing`, of `shield`, of `armour`, of `tool` and of `lamp`. A piece of a kind carries each number
+ * its own row names (D-471). `shortening` and `uses` are the two numbers of a tool; `minutes` is the
+ * clothing's and the one number of a lamp.
  */
 /** What a dish slows: the fall of satiety, or the cooling of the body (D-1022). */
 export type DishNeed = "satiety" | "cooling";
@@ -83,7 +83,8 @@ export type ItemDef = {
   /**
    * Present for a kind kept piece by piece: for each number its row gives the kind, how it is drawn
    * for a piece or that it is fixed, by the name of the number (D-472, D-18). The number the row gives
-   * in `weapon`, `clothing`, `shield` or `tool` is the centre of the draw, or the fixed number itself.
+   * in `weapon`, `clothing`, `shield`, `armour` or `tool` is the centre of the draw, or the fixed number
+   * itself.
    */
   drawn?: Partial<Record<PieceNumberName, NumberRule>>;
   /** Present for an item that can be fed to a burning campfire. */
@@ -193,6 +194,16 @@ export type ItemDef = {
     blows: number;
   };
   /**
+   * Present for a piece of armour, which is neither clothing nor a shield (D-1021): by how much it
+   * lowers the damage of each blow of a creature, its insulation, a whole percent from 0 to 100 (D-58),
+   * and the blows it withstands before it breaks.
+   */
+  armour?: {
+    reduction: number;
+    insulation: number;
+    blows: number;
+  };
+  /**
    * Present for a tool kept piece by piece (D-469): the minutes by which one piece of it shortens the
    * action it serves, and the uses it withstands before it breaks, which the wear of the piece reaches
    * when it breaks (D-471). The verb and the target of that action stand apart, in `serves`. A tool
@@ -253,8 +264,8 @@ export type ItemDef = {
    */
   standsInFor?: ItemId;
   /**
-   * Present for a weapon that „Przekuj” turns back at the furnace: the pieces one reforging gives
-   * back (D-995).
+   * Present for a thing made at the furnace that „Przekuj” turns back there: the pieces one reforging
+   * gives back (D-995).
    */
   reforge?: {
     returns: { item: ItemId; count: number };
@@ -326,6 +337,23 @@ function wordsOf(resource: ResourceId) {
     description,
   };
 }
+
+/**
+ * `T` with `never` in place of each value under a key that `Shape` does not have. A spread hides such a key
+ * from `satisfies`, so the rows spread from item-rows-clothing.ts are checked against this.
+ */
+type KnownKeys<T, Shape> = T extends readonly (infer Entry)[]
+  ? readonly KnownKeys<
+      Entry,
+      Shape extends readonly (infer Wanted)[] ? Wanted : never
+    >[]
+  : T extends object
+    ? {
+        [Key in keyof T]: Key extends keyof Shape
+          ? KnownKeys<T[Key], Extract<NonNullable<Shape[Key]>, object>>
+          : never;
+      }
+    : T;
 
 /**
  * What a row of `ITEM_ROWS` is checked against, which cannot be `ItemDef` itself: `ItemId` is read
@@ -708,7 +736,10 @@ const ITEM_ROWS = {
     // No mark of binding, repair or sharpening: nothing mends or improves it with rope or stone (D-996).
     reforge: { returns: { item: "ore", count: 3 } },
   },
-  ...CLOTHING_ROWS,
+  ...(CLOTHING_ROWS satisfies KnownKeys<
+    typeof CLOTHING_ROWS,
+    Record<keyof typeof CLOTHING_ROWS, ItemRow>
+  >),
   stoneHatchet: {
     group: "tools",
     name: "toporek",
@@ -847,6 +878,36 @@ const ITEM_ROWS = {
     tool: { uses: 30 },
     drawn: { uses: { width: 6, bonus: 2 } },
     sharpen: { uses: { item: "stone", count: 1 }, wear: 20 },
+  },
+  // The iron pickaxe takes ore and is sharpened as the pickaxe does and only lasts longer (D-953);
+  // it stands after the pickaxe, which `extractionTool` takes first from the order of the items.
+  ironPickaxe: {
+    group: "tools",
+    name: "żelazny kilof",
+    gender: "masculine",
+    accusative: "żelazny kilof",
+    instrumental: "żelaznym kilofem",
+    genitive: "żelaznego kilofa",
+    plural: { few: "żelazne kilofy", many: "żelaznych kilofów" },
+    icon: "war-pick",
+    iconTitle: "War pick icon",
+    description: "Żelazny kilof, który odłupuje rudę i długo wytrzymuje.",
+    revealedBy: { kind: "furnaceLit" },
+    keeping: "piece-by-piece",
+    recipe: {
+      uses: [
+        { item: "ore", count: 4 },
+        { item: "stick", count: 1 },
+        { item: "rope", count: 1 },
+      ],
+      minutes: 40,
+      workplace: "furnace",
+    },
+    fits: "mainHand",
+    tool: { uses: 50 },
+    drawn: { uses: { width: 6, bonus: 2 } },
+    sharpen: { uses: { item: "stone", count: 1 }, wear: 20 },
+    reforge: { returns: { item: "ore", count: 2 } },
   },
   whetstone: {
     group: "tools",

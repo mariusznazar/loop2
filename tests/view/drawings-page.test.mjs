@@ -585,6 +585,7 @@ test("the choices of the outfit and of the weapon list those of the data and dre
         "nóż z kła",
         "miecz",
         "kilof",
+        "żelazny kilof",
       ],
     );
     assert.deepEqual(
@@ -597,10 +598,12 @@ test("the choices of the outfit and of the weapon list those of the data and dre
         "kaftan ze skóry",
         "kaftan z futra",
         "tarcza ze skóry",
+        "napierśnik",
         "nosidło ze skóry",
         "komplet: kaftan z włókna",
         "komplet: kaftan ze skóry",
         "komplet: kaftan z futra",
+        "komplet: napierśnik",
       ],
     );
 

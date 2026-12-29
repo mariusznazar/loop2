@@ -7,8 +7,9 @@
 // pieces with numbers of their own), D-471 (the numbers and the wear of a piece), D-22 (a generator of
 // its own for the draw of a piece's numbers, seeded by the map run's seed), D-206 (a document of another
 // version is discarded whole) and D-213 (a crafted document is refused, and no value a document can hold
-// makes the load throw) and D-456 (a piece is refused in a slot whose place its kind does not fit) in
-// foundations/decisions.md. The pieces are written out by hand.
+// makes the load throw), D-456 (a piece is refused in a slot whose place its kind does not fit), D-1021
+// (the breastplate is armour that wears at blows and takes no enchantment) and D-953 (the iron pickaxe is
+// a pickaxe that only withstands more uses) in foundations/decisions.md. The pieces are written out by hand.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
@@ -280,10 +281,10 @@ test("pieces load at the edges of what a piece admits", () => {
 // version held under any of them are discarded with them.
 test("a document of version 13 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(SAVED_GAME_VERSION, 39);
+  assert.equal(SAVED_GAME_VERSION, 40);
   for (const version of [
     13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
-    32, 33, 34, 35, 36, 37, 38,
+    32, 33, 34, 35, 36, 37, 38, 39,
   ])
     assertRefused(
       `the game of the current version held under version ${version}`,
@@ -728,6 +729,179 @@ test("a piece of clothing or the shield in a slot it does not fit is refused who
           wornChanged(read, (holder) => moved(holder, from, to)),
           "shape",
         );
+});
+
+/** A piece of the breastplate, with its reduction, its insulation, its blows and those it has borne. */
+const plate = (reduction, insulation, blows, wear) => ({
+  kind: "breastplate",
+  numbers: { reduction, insulation, blows },
+  wear,
+});
+
+/**
+ * The document of `documentWithPieces` with a breastplate in the chest and in each backpack and on
+ * each torso, with their counts and slots.
+ */
+function documentWithPlates() {
+  return changed((game) => {
+    const { team, run } = game;
+    for (const [counts, pieces] of [
+      [team.chest.pieces, team.chestPieces],
+      [run.character.backpack, run.character.backpackPieces],
+      [fought(game).backpack, fought(game).backpackPieces],
+    ]) {
+      counts.breastplate = 1;
+      pieces.push(plate(2, 10, 41, 39));
+    }
+    for (const holder of [team.characters[0], run.character, fought(game)]) {
+      holder.gear.torso = "breastplate";
+      holder.gearPieces.torso = plate(2, 10, 37, 0);
+    }
+  });
+}
+
+/** Each breastplate of the document of `documentWithPlates`, by its place. */
+const PLATE_AT = {
+  "the chest": (game) => game.team.chestPieces[2],
+  "the team's character's torso": (game) =>
+    game.team.characters[0].gearPieces.torso,
+  "the map run's backpack": (game) => game.run.character.backpackPieces[1],
+  "the map run's torso": (game) => game.run.character.gearPieces.torso,
+  "the combat result's backpack": (game) => fought(game).backpackPieces[1],
+  "the combat result's torso": (game) => fought(game).gearPieces.torso,
+};
+
+/** The document of `documentWithPlates` with `change` made to the piece `read` gives. */
+function plateChanged(read, change) {
+  const document = documentWithPlates();
+  change(read(document.game));
+  return document;
+}
+
+// invariant: save-version
+// Catches a load that reads no numbers of armour, or reads them as those of clothing or of a shield, so
+// that the first save of a character holding a breastplate is discarded whole at the next load.
+test("a breastplate loads with its reduction, insulation and blows, in the chest, the backpack, the torso and a combat result", () => {
+  // decision: D-1021 "It wears by the blows of creatures that reach it, as a shield does, and not by the time it is worn"
+  const document = documentWithPlates();
+  assert.deepEqual(loadSavedGame(structuredClone(document)), {
+    ok: true,
+    state: document.game,
+  });
+  const { state } = loadSavedGame(structuredClone(document));
+  assert.deepEqual(state.team.chestPieces[2], plate(2, 10, 41, 39));
+  assert.deepEqual(
+    state.run.lastCombat.result.gearPieces.torso,
+    plate(2, 10, 37, 0),
+  );
+  const edges = [
+    plate(0, 0, 1, 0),
+    plate(2, 100, 40, 39),
+    plate(
+      Number.MAX_SAFE_INTEGER,
+      10,
+      Number.MAX_SAFE_INTEGER,
+      Number.MAX_SAFE_INTEGER - 1,
+    ),
+  ];
+  for (const piece of edges)
+    for (const [at, read] of Object.entries(PLATE_AT)) {
+      const edge = plateChanged(read, (held) =>
+        Object.assign(held, structuredClone(piece)),
+      );
+      assert.deepEqual(
+        loadSavedGame(edge),
+        { ok: true, state: edge.game },
+        `${JSON.stringify(piece)}, at ${at}`,
+      );
+    }
+});
+
+// invariant: save-version
+// Catches a load that admits on a breastplate the numbers of another kind, a number outside its range, a
+// wear that has reached its blows, an enchantment or a slot of another place.
+test("a breastplate with other numbers, a number outside its range, a wear at its blows, an enchantment or a slot it does not fit is refused whole as shape, at each place", () => {
+  // decision: D-1021 "Neither chance nor its maker changes its protection, and the mage does not enchant it."
+  // decision: D-456 "The data of each item name the place it fits"
+  const numbers = (given) => (piece) => {
+    piece.numbers = given;
+    piece.wear = 0;
+  };
+  const crafted = {
+    "the numbers of clothing": numbers({ insulation: 10, minutes: 40 }),
+    "the numbers of a shield": numbers({ reduction: 2, blows: 40 }),
+    "minutes beside its numbers": (piece) => (piece.numbers.minutes = 40),
+    "no reduction": (piece) => delete piece.numbers.reduction,
+    "no insulation": (piece) => delete piece.numbers.insulation,
+    "no blows": (piece) => delete piece.numbers.blows,
+    "a reduction below 0": numbers({
+      reduction: -1,
+      insulation: 10,
+      blows: 40,
+    }),
+    "an insulation above 100": numbers({
+      reduction: 2,
+      insulation: 101,
+      blows: 40,
+    }),
+    "blows of 0": numbers({ reduction: 2, insulation: 10, blows: 0 }),
+    "a wear at its blows": (piece) => (piece.wear = piece.numbers.blows),
+    "an enchantment of warmth": (piece) =>
+      (piece.enchantment = { kind: "warmth", value: 30 }),
+  };
+  assert.equal(
+    loadSavedGame(documentWithPlates()).ok,
+    true,
+    "precondition: the document unchanged loads",
+  );
+  for (const [at, read] of Object.entries(PLATE_AT))
+    for (const [name, change] of Object.entries(crafted))
+      assertRefused(`${name}, at ${at}`, plateChanged(read, change), "shape");
+  for (const [at, read] of Object.entries(GEAR_OF))
+    for (const to of ["mainHand", "secondHand", "head", "legs", "pocket1"])
+      assertRefused(
+        `the breastplate in ${to}, in the gear of ${at}`,
+        plateChanged(read, (holder) => moved(holder, "torso", to)),
+        "shape",
+      );
+});
+
+/** A piece of the iron pickaxe, which names its uses alone, and those it has borne. */
+const ironPick = (uses, wear) => ({
+  kind: "ironPickaxe",
+  numbers: { uses },
+  wear,
+});
+
+/** The gear of each holder of the document with the iron pickaxe `piece` in its main hand. */
+function withIronPickInHand(piece) {
+  return changed((game) => {
+    for (const read of Object.values(GEAR_OF)) {
+      const holder = read(game);
+      holder.gear.mainHand = "ironPickaxe";
+      holder.gearPieces.mainHand = structuredClone(piece);
+    }
+  });
+}
+
+// invariant: save-version
+// Catches a load that refuses a worn iron pickaxe in the hand, asks a shortening of it, or admits one that
+// has borne all its uses.
+test("a worn iron pickaxe loads in each main hand with its uses, and is refused whole as shape with a shortening or a wear at its uses", () => {
+  // decision: D-953 "The iron pickaxe, „żelazny kilof”, takes ore and is sharpened (D-561) as the pickaxe does, and in that work differs from it only in withstanding more uses."
+  const document = withIronPickInHand(ironPick(52, 31));
+  assert.deepEqual(loadSavedGame(structuredClone(document)), {
+    ok: true,
+    state: document.game,
+  });
+  for (const [name, piece] of [
+    [
+      "a shortening",
+      { kind: "ironPickaxe", numbers: { shortening: 0, uses: 52 }, wear: 0 },
+    ],
+    ["a wear at its uses", ironPick(52, 52)],
+  ])
+    assertRefused(name, withIronPickInHand(piece), "shape");
 });
 
 /** A row of a tool kept piece by piece, laid on the data for the cases of `withAxe`. */

@@ -85,7 +85,7 @@ export const BRANCHES_OF_MAKING = {
     tier: 4,
     name: "Ostrzenie",
     description:
-      "Kamień lub użycie osełki cofa 10 użyć zużycia toporka i 20 kilofa.",
+      "Kamień lub użycie osełki cofa 10 użyć zużycia toporka, 20 kilofa i żelaznego kilofa.",
     costs: [3],
     effect: { kind: "action", action: "sharpen" },
   },

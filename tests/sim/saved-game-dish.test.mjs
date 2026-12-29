@@ -17,10 +17,10 @@ import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 
 const NOW = 1_760_000_100_000;
 
-/** A copy of `source` as version 39 writes it: the fields the version adds, at their empty values. */
+/** A copy of `source` as version 40 writes it: the fields the version adds, at their empty values. */
 function current(source) {
   const document = structuredClone(source);
-  document.version = 39;
+  document.version = 40;
   const { run, loops, camp } = document.game;
   for (const mapRun of [run, ...Object.values(loops).map((loop) => loop.run)]) {
     if (mapRun === null) continue;
@@ -235,9 +235,9 @@ test("a new map run starts with no dish and with a stream of cooking of its own"
   assert.equal(run.cookingRandom, streamState(run.seed, "cooking"));
 });
 
-test("a game of version 38 with the cook met holds the cooking, both dishes and the tree after the load", () => {
+test("a game of version 39 with the cook met holds the cooking, both dishes and the tree after the load", () => {
   const document = structuredClone(DOCUMENT);
-  assert.equal(document.version, 38, "precondition");
+  assert.equal(document.version, 39, "precondition");
   const known = document.game.understanding;
   known.archetypes = [...known.archetypes, "cook"];
   assert.ok(!known.actions.includes("cookDish"), "precondition");

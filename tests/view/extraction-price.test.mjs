@@ -29,6 +29,18 @@ test("„Rozłup — ruda” shows one pickaxe, which it breaks", () => {
   assert.equal(priceText(actionPrice("split", {}, "ore")), "1 kilof");
 });
 
+// Catches a price that names the stone pickaxe while the iron one is in the hand.
+test("„Odłup” and „Rozłup” name the iron pickaxe held", () => {
+  assert.equal(
+    priceText(actionPrice("chip", {}, "ore", "ironPickaxe")),
+    "10 użyć żelaznego kilofa",
+  );
+  assert.equal(
+    priceText(actionPrice("split", {}, "ore", "ironPickaxe")),
+    "1 żelazny kilof",
+  );
+});
+
 // Catches a price of „Naostrz — Kilof” that names the whetstone or another count of stones.
 // decision: D-363 "„Naostrz — Kilof (1 kamień)” names the stone and never the whetstone."
 test("„Naostrz — Kilof” shows one stone and never the whetstone", () => {

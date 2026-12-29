@@ -118,6 +118,13 @@ export type ActionDef = {
    * takes nothing of it, neither then nor at its end (D-451, D-560).
    */
   needsInBackpack?: ItemId;
+  /**
+   * Present for an action that lights a campfire, or an item that then burns on its own: the actions
+   * of one mark light the same thing with the means of different archetypes, so the card „Wyślij na
+   * wyprawę” gives one for another a character does not do (D-1020). The lighting of a furnace has
+   * none, since every archetype that uses a furnace lights it alike.
+   */
+  lights?: "campfire" | "item";
   /** The pieces of an item the action puts into the backpack when it ends (D-68). */
   returns?: { item: ItemId; count: number };
   /**
@@ -339,6 +346,7 @@ export const ACTIONS = {
     group: "fire",
     status: "Zapala ognisko",
     minutes: 5,
+    lights: "campfire",
     addsToBackpack: "none",
     revealedBy: { kind: "gathered", item: "stick" },
     natureEnergy: 10,
@@ -353,6 +361,7 @@ export const ACTIONS = {
     group: "fire",
     status: "Zapala",
     minutes: 5,
+    lights: "item",
     addsToBackpack: "none",
     itemTargets: { property: "lightable" },
     revealedBy: { kind: "gathered", item: "stick" },
@@ -370,6 +379,7 @@ export const ACTIONS = {
     group: "fire",
     status: "Zapala ognisko",
     minutes: 5,
+    lights: "campfire",
     addsToBackpack: "none",
     revealedBy: { kind: "crafted", item: "flint" },
     icon: "sparkles",
@@ -382,6 +392,7 @@ export const ACTIONS = {
     group: "fire",
     status: "Zapala",
     minutes: 5,
+    lights: "item",
     addsToBackpack: "none",
     itemTargets: { property: "lightable" },
     revealedBy: { kind: "crafted", item: "flint" },
@@ -397,6 +408,7 @@ export const ACTIONS = {
     group: "fire",
     status: "Zapala ognisko",
     minutes: 5,
+    lights: "campfire",
     addsToBackpack: "none",
     revealedBy: { kind: "met", archetype: "cook" },
     onlyWithoutNatureEnergy: true,
@@ -794,7 +806,7 @@ export const ACTIONS = {
     icon: "claw-hammer",
     iconTitle: "Claw hammer icon",
     description:
-      "Przy płonącym piecu przekuwa mocno zużytą broń z plecaka z powrotem w materiał, a jej zaklęcie przepada.",
+      "Przy płonącym piecu przekuwa mocno zużyty miecz, żelazny kilof albo napierśnik z plecaka z powrotem w materiał, a jego zaklęcie przepada.",
   },
   // The ordinary spells of the group Czary (D-290). „Otul” is a spell with no target; „Wyczuj” takes
   // any resource of the maps, and „Odnów” the targets of the mark of repair, as „Napraw” does.

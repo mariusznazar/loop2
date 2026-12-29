@@ -154,6 +154,8 @@ const REGISTER = {
     "ore",
     "pickaxe",
     "whetstone",
+    "ironPickaxe",
+    "breastplate",
   ],
   skills: [
     "exploration",
@@ -306,6 +308,8 @@ const REGISTER = {
     "slopeGully",
     "slopeGully2",
     "slopeFurnace",
+    "slopeLong",
+    "slopeForge",
     "forestLair",
     "forestRavine",
     "deadZone",

@@ -113,8 +113,8 @@ type Reforging = Pick<
   "traits" | "gear" | "backpack" | "backpackPieces"
 >;
 
-/** The blows a piece must have lost to be reforged: half of its blows, a half blow counted whole. */
-function blowsToReforge(piece: Piece): number {
+/** The wear a piece must have to be reforged: half of what it withstands, a half counted whole. */
+function wearToReforge(piece: Piece): number {
   return Math.ceil(wearLimit(piece) / 2);
 }
 
@@ -128,7 +128,7 @@ function turnedBack(
   item: ItemId,
 ): Pick<RunCharacter, "backpack" | "backpackPieces"> | null {
   const at = character.backpackPieces.findIndex(
-    (piece) => piece.kind === item && piece.wear >= blowsToReforge(piece),
+    (piece) => piece.kind === item && piece.wear >= wearToReforge(piece),
   );
   if (at < 0) return null;
   const { returns } = ITEMS[item].reforge!;
@@ -154,7 +154,8 @@ function reforgePieceRefusal(
     const [worst] = character.backpackPieces
       .filter((piece) => piece.kind === item)
       .sort((left, right) => right.wear - left.wear);
-    return `za małe zużycie: ${worst.wear} z ${blowsToReforge(worst)} ciosów`;
+    const unit = ITEMS[item].tool === undefined ? "ciosów" : "użyć";
+    return `za małe zużycie: ${worst.wear} z ${wearToReforge(worst)} ${unit}`;
   }
   const { count } = ITEMS[item].reforge!.returns;
   const room = backpackRoom({

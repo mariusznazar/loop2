@@ -17,6 +17,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/accounts-entry.ts` | copy | — |
 | `src/browser/view/accounts-screen.tsx` | copy | — |
 | `src/browser/view/app.ts` | copy | — |
+| `src/browser/view/archetype-picture.tsx` | copy | — |
 | `src/browser/view/away-report.ts` | copy | — |
 | `src/browser/view/body-row.ts` | copy | — |
 | `src/browser/view/camp-lines.ts` | copy | — |
@@ -138,6 +139,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/trip-editor.ts` | copy | — |
 | `src/browser/view/trip-lines.ts` | copy | — |
 | `src/browser/view/trip-plan.tsx` | copy | — |
+| `src/browser/view/unusable-rule-words.ts` | copy | — |
 | `src/browser/view/waiting-screen.tsx` | copy | — |
 | `src/browser/view/world-area.tsx` | copy | — |
 | `src/browser/view/worn-layers.ts` | copy | — |

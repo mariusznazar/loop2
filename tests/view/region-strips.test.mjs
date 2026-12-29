@@ -178,7 +178,7 @@ test("the counter of a region is its solved maps over all its maps of the data, 
     });
     assert.deepEqual(
       all(computer.host, ".region-count").map((count) => count.textContent),
-      ["3 z 19 rozwiązanych", "0 z 13 rozwiązanych", "0 z 8 rozwiązanych"],
+      ["3 z 19 rozwiązanych", "0 z 15 rozwiązanych", "0 z 8 rozwiązanych"],
       "Las holds sixteen maps the player has not solved, and they count",
     );
     const phone = await mount(page, {
@@ -188,7 +188,7 @@ test("the counter of a region is its solved maps over all its maps of the data, 
     });
     assert.deepEqual(
       all(phone.host, ".region-count").map((count) => count.textContent),
-      ["3 z 19", "0 z 13", "0 z 8"],
+      ["3 z 19", "0 z 15", "0 z 8"],
     );
     const count = phone.host.querySelector(".region-count");
     assert.equal(
@@ -372,16 +372,16 @@ test("the circles stand in the order of the data on a path through their centres
     );
     assert.equal(las.querySelector(".region-track").style.minWidth, "2680px");
     const zbocze = regionOf(computer.host, "Zbocze");
-    assert.equal(zbocze.querySelector("svg").getAttribute("width"), "1840");
-    // Zbocze — żleb II, the rung of Zbocze — żleb, and Zbocze — stary piec, which Zbocze — żleb also
-    // opens, stand last, after the eleven maps before them (D-466).
+    assert.equal(zbocze.querySelector("svg").getAttribute("width"), "2120");
+    // Zbocze — długi stok and Zbocze — kuźnia pod granią, which Zbocze — stary piec opens, stand last,
+    // after the thirteen maps before them (D-466).
     assert.deepEqual(
       circlesOf(zbocze)
         .slice(-2)
         .map((circle) => [circle.style.left, circle.style.top]),
       [
-        ["1620px", "124px"],
-        ["1760px", "72px"],
+        ["1900px", "124px"],
+        ["2040px", "72px"],
       ],
     );
 
@@ -722,7 +722,7 @@ test("the strip of a region whose every map is a padlock stands under a darker l
         "its condition in full colour",
       );
     }
-    assert.equal(zbocze.querySelectorAll(".region-circle.padlock").length, 13);
+    assert.equal(zbocze.querySelectorAll(".region-circle.padlock").length, 15);
 
     const opened = await mount(page, {
       solvedMaps: LAS_START,
@@ -1170,7 +1170,7 @@ test("the computer layout holds the arrows „W lewo” and „W prawo” at the
 test("a strip that fits its area has both arrows inactive, no fade and no counter", async () => {
   // decision: D-331 "A strip longer than its area scrolls sideways"
   await withPage(async (page) => {
-    layOutStrips(page.window, 2000);
+    layOutStrips(page.window, 2400);
     const { host } = await mount(page, {
       solvedMaps: [],
       layout: "computer",
@@ -1185,7 +1185,7 @@ test("a strip that fits its area has both arrows inactive, no fade and no counte
     assert.equal(counterOf(zbocze), null);
     assert.ok(
       fadesOf(regionOf(host, "Las")).includes("right"),
-      "Las, 2680 px of path, does not fit 2000 px",
+      "Las, 2680 px of path, does not fit 2400 px",
     );
   });
 });

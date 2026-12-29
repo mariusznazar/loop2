@@ -160,6 +160,8 @@ test("each map's data name its region, and the region stands in the list of regi
     slopeGully: "Zbocze",
     slopeGully2: "Zbocze",
     slopeFurnace: "Zbocze",
+    slopeLong: "Zbocze",
+    slopeForge: "Zbocze",
     forestLair: "Las",
     forestRavine: "Las",
     deadZone: "Pustkowie",
@@ -213,6 +215,8 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
     "slopeGully",
     "slopeGully2",
     "slopeFurnace",
+    "slopeLong",
+    "slopeForge",
     "forestLair",
     "forestRavine",
     "deadZone",
@@ -230,7 +234,7 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
   }
 });
 
-test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań, its own line of rungs, the four order maps and Zbocze — żleb, which opens its rung and Zbocze — stary piec, each order map opens its rung, each line of rungs growing by one rung after another, the wolf pack opens the lair, Las — jar and its own line of rungs, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its", () => {
+test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań, its own line of rungs, the four order maps and Zbocze — żleb, which opens its rung and Zbocze — stary piec, which opens Zbocze — długi stok and Zbocze — kuźnia pod granią, each order map opens its rung, each line of rungs growing by one rung after another, the wolf pack opens the lair, Las — jar and its own line of rungs, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its", () => {
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it"
   const openedBy = (opener) =>
@@ -269,7 +273,9 @@ test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each run
   ]);
   assert.deepEqual(openedBy("slopeGully"), ["slopeGully2", "slopeFurnace"]);
   assert.deepEqual(openedBy("slopeGully2"), []);
-  assert.deepEqual(openedBy("slopeFurnace"), []);
+  assert.deepEqual(openedBy("slopeFurnace"), ["slopeLong", "slopeForge"]);
+  assert.deepEqual(openedBy("slopeLong"), []);
+  assert.deepEqual(openedBy("slopeForge"), []);
   for (const id of [
     "forestGlade",
     "slopeScree",
@@ -912,16 +918,20 @@ test("the actions of the furnace carry their groups, labels, status texts, times
   });
 });
 
-test("the sword alone is reforged, into 3 pieces of ore", () => {
+test("the sword, the breastplate and the iron pickaxe alone are reforged, into 3, 3 and 2 pieces of ore", () => {
   const reforged = Object.entries(ITEMS)
     .filter(([, row]) => row.reforge !== undefined)
     .map(([id, row]) => [id, row.reforge]);
   assert.deepEqual(reforged, [
     ["sword", { returns: { item: "ore", count: 3 } }],
+    ["breastplate", { returns: { item: "ore", count: 3 } }],
+    ["ironPickaxe", { returns: { item: "ore", count: 2 } }],
   ]);
 });
 
 test("the conditions of the furnace take the directions, the unit and the range of those of the campfire", () => {
+  // decision: D-376 "„Czas palenia pieca” takes the range, the step and the first number of „Czas palenia ogniska”"
+  // decision: D-994 "The condition „Czas palenia pieca” reads from any tile the minutes of burning the furnace of the map has left, 0 for a cold one, for embers (D-995) and for a map with none, and takes the numbers of „Czas palenia ogniska” (D-376)."
   // The unit, the range and the step written out from the campfire's two conditions (D-376).
   assert.deepEqual(withoutPinnedWords(CONDITIONS.furnaceLeftBelow), {
     label: "Czas palenia pieca",
@@ -1423,7 +1433,7 @@ test("a new character's traits hold carrying capacity 15, apart from the archety
 
 // The minutes a stick adds as fuel and burns when lit, its warmth and the satiety of a berry are
 // those of D-387.
-test("the items are the eight resources, the rope, the club, the bandage, the catalog's items, the toporek, the flint, the hide carrier, the pickaxe and the whetstone, with their words and their uses", () => {
+test("the items are the eight resources, the rope, the club, the bandage, the catalog's items, the toporek, the flint, the hide carrier, the pickaxe, the whetstone, the breastplate and the iron pickaxe, with their words and their uses", () => {
   // decision: D-387 "Making a campfire lasts 20 game minutes and uses 6 sticks"
   // decision: D-456 "The data of each item name the place it fits."
   // decision: D-443 "An action is a verb with a target, and the targets a verb takes follow from the properties of the items in the game's data"
@@ -1457,11 +1467,13 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
     "leatherTunic",
     "furTunic",
     "hideShield",
+    "breastplate",
     "stoneHatchet",
     "flint",
     "lantern",
     "ore",
     "pickaxe",
+    "ironPickaxe",
     "whetstone",
     "hideCarrier",
   ]);
@@ -1679,6 +1691,7 @@ test("every kind kept piece by piece draws each number of its row from an interv
     weapon: ["damage", "blows"],
     clothing: ["insulation", "minutes"],
     shield: ["reduction", "blows"],
+    armour: ["reduction", "insulation", "blows"],
     tool: ["shortening", "uses"],
     // The lantern's minutes are a starting value that no draw changes (D-1016, D-469).
     lamp: ["minutes"],
@@ -1962,7 +1975,7 @@ test("the campfire holds its name, costs, burning minutes, warmth and icon", () 
 
 test("every item of a resource takes its words from the resource, and every item of the campfire names an item of the data", () => {
   // The bandage, the rope, the club, the made items of the catalog, the loot of the beaten creatures, the
-  // weapons, the clothing, the shield, the toporek no map holds and the two dishes are no resource, as no map holds them (D-444); the other items take their words from
+  // weapons, the clothing, the shield, the breastplate, the toporek and the iron pickaxe no map holds and the two dishes are no resource, as no map holds them (D-444); the other items take their words from
   // their resource row.
   for (const [id, item] of Object.entries(ITEMS)) {
     if (
@@ -1989,11 +2002,13 @@ test("every item of a resource takes its words from the resource, and every item
         "leatherTunic",
         "furTunic",
         "hideShield",
+        "breastplate",
         "stoneHatchet",
         "flint",
         "lantern",
         "hideCarrier",
         "pickaxe",
+        "ironPickaxe",
         "whetstone",
       ].includes(id)
     )
@@ -2056,12 +2071,14 @@ test("every item carries the gender, the accusative and the instrumental of its 
       leatherTunic: ["masculine", "kaftan ze skóry", "kaftanem ze skóry"],
       furTunic: ["masculine", "kaftan z futra", "kaftanem z futra"],
       hideShield: ["feminine", "tarczę ze skóry", "tarczą ze skóry"],
+      breastplate: ["masculine", "napierśnik", "napierśnikiem"],
       stoneHatchet: ["masculine", "toporek", "toporkiem"],
       flint: ["neuter", "krzesiwo", "krzesiwem"],
       lantern: ["feminine", "latarenkę", "latarenką"],
       hideCarrier: ["neuter", "nosidło ze skóry", "nosidłem ze skóry"],
       ore: ["feminine", "rudę", "rudą"],
       pickaxe: ["masculine", "kilof", "kilofem"],
+      ironPickaxe: ["masculine", "żelazny kilof", "żelaznym kilofem"],
       whetstone: ["feminine", "osełkę", "osełką"],
     },
   );
@@ -2103,9 +2120,11 @@ test("each item of the data fits the one place D-456 gives it, and every other i
       furTunic: "torso",
       fiberLeggings: "legs",
       hideShield: "secondHand",
+      breastplate: "torso",
       stoneHatchet: "pocket",
       hideCarrier: "back",
       pickaxe: "mainHand",
+      ironPickaxe: "mainHand",
     },
   );
 });
@@ -2207,6 +2226,7 @@ test("the character skills grow the listed pairs of verb and target, and the wal
           { action: "craft", item: "stoneHatchet" },
           { action: "sharpen", item: "stoneHatchet" },
           { action: "sharpen", item: "pickaxe" },
+          { action: "sharpen", item: "ironPickaxe" },
           { action: "craft", item: "flint" },
           { action: "craft", item: "hideCarrier" },
           { action: "craft", item: "pickaxe" },
@@ -2234,14 +2254,19 @@ test("the character skills grow the listed pairs of verb and target, and the wal
         [{ action: "flintCampfire" }, { action: "flintItem" }],
       ],
       ["Wydobycie", [{ action: "chip" }, { action: "split" }]],
+      // decision: D-479 "The making of the iron pickaxe and of the breastplate (D-1021) grows that skill alone too."
       [
         "Praca przy piecu",
         [
           { action: "lightFurnace" },
           { action: "feedFurnace" },
           { action: "craft", item: "sword" },
+          { action: "craft", item: "ironPickaxe" },
+          { action: "craft", item: "breastplate" },
           { action: "rekindleFurnace" },
           { action: "reforge", item: "sword" },
+          { action: "reforge", item: "ironPickaxe" },
+          { action: "reforge", item: "breastplate" },
         ],
       ],
       [
@@ -2629,12 +2654,12 @@ const ROWS = [
     items: [],
   },
   {
-    // D-998: the first lighting of a furnace brings „Dołóż do pieca” and the sword. „Rozdmuchaj —
-    // piec” and „Przekuj” come with their tree, not with this event.
+    // The first lighting of a furnace brings „Dołóż do pieca” and the three things made at it.
+    // „Rozdmuchaj — piec” and „Przekuj” come with their tree, not with this event (D-998).
     event: { kind: "furnaceLit" },
     actions: ["feedFurnace"],
     conditions: [],
-    items: ["sword"],
+    items: ["sword", "breastplate", "ironPickaxe"],
   },
   {
     // D-121: the first piece of the bandage crafted brings „Opatrz”.
@@ -2953,11 +2978,13 @@ test("the campfire is revealed by the first gathered stick and has an identifier
     "leatherTunic",
     "furTunic",
     "hideShield",
+    "breastplate",
     "stoneHatchet",
     "flint",
     "lantern",
     "ore",
     "pickaxe",
+    "ironPickaxe",
     "whetstone",
     "hideCarrier",
   ]);

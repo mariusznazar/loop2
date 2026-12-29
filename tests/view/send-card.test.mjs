@@ -981,7 +981,7 @@ test("the card is framed in accent and its heading is a section heading that sta
 // Catches a line that reads the account's solved maps and one that reads the first character.
 test("the line of the practice reads the picked character's own completion of the map, in text-secondary", async () => {
   // decision: D-489 "The page of a map shows, for the character picked in its card „Wyślij na wyprawę” (D-329), whether its completion would still pay practice."
-  // decision: D-329 "The line of the practice of the map reads „Za pierwsze rozwiązanie tej mapy dostanie wprawę.” at a character that has not completed the map and „Tę mapę już rozwiązała: przejście nie da jej wprawy.” at one that has (D-489)."
+  // decision: D-489 "In that card the line of the practice of the map reads „Za pierwsze rozwiązanie tej mapy dostanie wprawę.” at a character that has not completed the map and „Tę mapę już rozwiązała: przejście nie da jej wprawy.” at one that has."
   await withPage(async (page) => {
     const declared = styledBy(page);
     const unsolved = teamOf("Ala", "Bob");
@@ -1248,7 +1248,7 @@ function holdFrames(window) {
 // Catches a button at each character, one that stands only at a solved map, one that is no action of a
 // section, one at the wrong place of the card, and one that names another character than the picked.
 test("„Oceń na 12 ziarnach” stands under the main button beside the line of the practice at the picked character, on a map not yet solved and on a solved one, as the action of a section", async () => {
-  // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name, the line of where it is and of its resurrection (D-217) and at its right the round mark of the pick, then the list of the program the picked character enters with (D-170), beside it the judging remembered for that program (D-440), „Wejdzie: …” in `text-secondary` always, „Wejdzie: nic” included, the warnings of D-188 and D-327, the main button „Wejdź jako {imię} →”, and under it the line of the practice of the map in `text-secondary` beside „Oceń na 12 ziarnach”"
+  // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name, the line of where it is and of its resurrection (D-217) and at its right the round mark of the pick, then the list of the program the picked character enters with (D-170), beside it the judging remembered for that program (D-440), „Wejdzie: …” in `text-secondary` always, „Wejdzie: nic” included, the warnings of D-188 and D-327, the rules of the program the character will not carry out (D-1020), the main button „Wejdź jako {imię} →”, and under it the line of the practice of the map in `text-secondary` beside „Oceń na 12 ziarnach”"
   // decision: D-439 "A program can be judged on every map open to the player, a map not yet solved included"
   // decision: D-274 "The action of a section stands at an action that works within one section of a screen, such as „Kup” of a branch, „+ reguła” and „+ grupa” (D-304) of a program, and „Oceń na 12 ziarnach” and „Puść w pętlę”, also as „Puść mimo to” (D-243), of the card „Wyślij na wyprawę”."
   await withPage(async (page) => {
@@ -1297,7 +1297,7 @@ test("„Oceń na 12 ziarnach” stands under the main button beside the line of
 // jsdom lays nothing out, so the case reads the rules the real stylesheet gives the two; the width the row
 // really takes is the browser check's (D-88).
 test("the line of the practice takes the room left of the button of a judging and breaks inside its own area, so the button stands beside it", async () => {
-  // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name, the line of where it is and of its resurrection (D-217) and at its right the round mark of the pick, then the list of the program the picked character enters with (D-170), beside it the judging remembered for that program (D-440), „Wejdzie: …” in `text-secondary` always, „Wejdzie: nic” included, the warnings of D-188 and D-327, the main button „Wejdź jako {imię} →”, and under it the line of the practice of the map in `text-secondary` beside „Oceń na 12 ziarnach”"
+  // decision: D-329 "The card „Wyślij na wyprawę”, framed in `accent`, stands in the computer layout in the right column of the page of a map, held in the window while the page scrolls, and holds from the top a tile for each character in the order of D-54, with its picture, its name, the line of where it is and of its resurrection (D-217) and at its right the round mark of the pick, then the list of the program the picked character enters with (D-170), beside it the judging remembered for that program (D-440), „Wejdzie: …” in `text-secondary` always, „Wejdzie: nic” included, the warnings of D-188 and D-327, the rules of the program the character will not carry out (D-1020), the main button „Wejdź jako {imię} →”, and under it the line of the practice of the map in `text-secondary` beside „Oceń na 12 ziarnach”"
   await withPage(async (page) => {
     const declared = styledBy(page);
     const unsolved = teamOf("Ala");
@@ -2857,7 +2857,7 @@ const barProgram = (root) =>
 // another character or program than the picked, a „Wejdź →” of the card's larger size and one that is a
 // plain button.
 test("the bar of the phone stands on the page of a map after the card, with the name and the program of the picked character and „Wejdź →” in the main look, as large as a plain button", async () => {
-  // decision: D-329 "In the phone layout the card stands last on the page, in its flow, and a bar pinned at the bottom of the screen stands on the page at all times, with the name and the program of the picked character and „Wejdź →” in the main look, which does what „Wejdź jako {imię} →” does."
+  // decision: D-329 "In the phone layout the card stands last on the page, in its flow, and a bar pinned at the bottom of the screen stands on the page at all times, with the name and the program of the picked character, under the program in `warning` how many of its rules the character will not carry out there (D-1020), and „Wejdź →” in the main look, which does what „Wejdź jako {imię} →” does."
   // decision: D-274 "The main button stands at the one action that takes the player on from a screen, where the screen has one — such as „Wybierz mapę →” in the header card of the screen Postać, „Wejdź jako {imię} →” of the card „Wyślij na wyprawę” and „Wejdź →” in the bar pinned to the bottom of the screen in the phone layout"
   await withPage(async (page) => {
     const state = createProgram(teamOf("Ala", "Bob")).state;
@@ -2899,7 +2899,7 @@ test("the bar of the phone stands on the page of a map after the card, with the 
 // map and the program the list shows. Catches a bar button that sends the first character whoever is picked,
 // one that sends no program of the list and one that does nothing.
 test("the click on „Wejdź →” of the bar hands the page the picked character, the map and the program its list shows, as the card's button does", async () => {
-  // decision: D-329 "In the phone layout the card stands last on the page, in its flow, and a bar pinned at the bottom of the screen stands on the page at all times, with the name and the program of the picked character and „Wejdź →” in the main look, which does what „Wejdź jako {imię} →” does."
+  // decision: D-329 "In the phone layout the card stands last on the page, in its flow, and a bar pinned at the bottom of the screen stands on the page at all times, with the name and the program of the picked character, under the program in `warning` how many of its rules the character will not carry out there (D-1020), and „Wejdź →” in the main look, which does what „Wejdź jako {imię} →” does."
   await withPage(async (page) => {
     const state = createProgram(teamOf("Ala", "Bob")).state;
     const [, second] = state.programs;
@@ -2921,7 +2921,7 @@ test("the click on „Wejdź →” of the bar hands the page the picked charact
 // program. Catches a bar that goes with the pick, one that names a character that is not picked, and one that
 // stays active where the card's button is inactive.
 test("with no character picked the bar stands with „Wejdź →” inactive and no name and no program, and while a manual map run waits or has ended it stands inactive with the character picked", async () => {
-  // decision: D-329 "Where no character takes a pick, or the team has none, the card holds no pick, no list of the program and none of the lines of a picked character — „Wejdzie: …”, the line of the practice, „Oceń na 12 ziarnach”, „Puść w pętlę” — and its main button, as „Wejdź →” of the bar of the phone, stands in its place inactive as „Wejdź →”, with no name and no program."
+  // decision: D-329 "Where no character takes a pick, or the team has none, the card holds no pick, no list of the program and none of the lines of a picked character — „Wejdzie: …”, the rules it will not carry out, the line of the practice, „Oceń na 12 ziarnach”, „Puść w pętlę” — and its main button, as „Wejdź →” of the bar of the phone, stands in its place inactive as „Wejdź →”, with no name and no program."
   // decision: D-287 "While the game state holds a manual map run that waits in a pause, or that has ended and waits for „Restart” or „Zakończ”, Siedziba, the screen Postać and the screen Mapy keep active what the simulation allows, while „Wejdź jako {imię} →” and „Wejdź →” of the bar of the phone stand inactive"
   await withPage(async (page) => {
     const empty = await mount(

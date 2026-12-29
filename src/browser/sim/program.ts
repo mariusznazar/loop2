@@ -201,7 +201,7 @@ export type ActionPrice = {
   natureEnergy: number;
   /**
    * The tool it takes uses of, and how many: one use of the flint from the backpack for „Skrzesaj” and „Rozpal — piec”,
-   * the uses of the pickaxe for „Odłup” in the main hand (D-953); absent for an action that takes none.
+   * the uses of the tool of extraction for „Odłup” (D-953); absent for an action that takes none.
    */
   toolUse?: { item: ItemId; uses: number };
   /** The tool of extraction that „Rozłup” breaks, shown as one piece of it; it leaves no piece (D-953, D-954). */
@@ -209,10 +209,13 @@ export type ActionPrice = {
 };
 
 /**
- * The tool of extraction, the item of the data whose row names the main hand and holds a tool's uses:
- * the pickaxe, read from its mark, not from its name (D-953).
+ * The tool of extraction a price names: the one `held` in the main hand, and otherwise the first item
+ * of the data whose row names the main hand and holds a tool's uses, the pickaxe. Read from the marks,
+ * not from a name (D-953). The main hand takes weapons and tools of extraction alone, so a tool
+ * held there is one.
  */
-function extractionTool(): ItemId | undefined {
+function extractionTool(held?: ItemId | null): ItemId | undefined {
+  if (held && ITEMS[held].tool !== undefined) return held;
   return (Object.keys(ITEMS) as ItemId[]).find(
     (id) => ITEMS[id].tool !== undefined && ITEMS[id].fits === WIELDING_SLOT,
   );
@@ -231,14 +234,16 @@ function extractionTool(): ItemId | undefined {
  * target, and one use of the flint; the bare verb, with no target, uses up no piece, and the bare
  * „Zapal” takes no nature energy either, since its whole price is read at its target (D-363). An item
  * that is no target of the verb prices it as the bare verb (D-443). „Odłup” with a material as its
- * target is priced by the uses of the pickaxe it takes, less the ranks of „Lekka ręka”, and „Rozłup” by
- * the pickaxe it breaks (D-953, D-954). A strike has no price, whatever its target, and nor does any
- * action of walking, gathering or any other of combat but „Ucisk” and „Rzuć”. Pure.
+ * target is priced by the uses it takes of the tool of extraction, less the ranks of „Lekka ręka”, and
+ * „Rozłup” by the tool it breaks; `held`, what the main hand holds, says which tool is named (D-953,
+ * D-954). A strike has no price, whatever its target, and nor does any action of walking, gathering or
+ * any other of combat but „Ucisk” and „Rzuć”. Pure.
  */
 export function actionPrice(
   kind: Action["kind"],
   skills: CharacterSkills,
   item?: ItemId,
+  held?: ItemId | null,
 ): ActionPrice {
   // „Odłup” and „Rozłup” take a material by its mark of extraction, whether a map of the data holds it
   // or not, so the price of a material reads from its row alone (D-953).
@@ -260,7 +265,7 @@ export function actionPrice(
   let extractionUse: ActionPrice["toolUse"];
   switch (kind) {
     case "chip": {
-      const tool = extractionTool();
+      const tool = extractionTool(held);
       const uses = target === undefined ? undefined : ITEMS[target].extraction;
       if (tool !== undefined && uses !== undefined)
         extractionUse = {
@@ -270,7 +275,7 @@ export function actionPrice(
       break;
     }
     case "split":
-      if (target !== undefined) breaks = extractionTool();
+      if (target !== undefined) breaks = extractionTool(held);
       break;
     case "craftCampfire":
       pieces.push(CAMPFIRE.craft);

@@ -3,24 +3,13 @@
 // makes the sword and stays alive for the streak of the map (D-997).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BRANCHES } from "../../dist/browser/sim/data/skills.js";
-import { putOnPiece } from "../../dist/browser/sim/gear.js";
-import {
-  advanceMinutes,
-  createCharacter,
-  send,
-  setProgram,
-} from "../../dist/browser/sim/game.js";
-import {
-  keptPieceByPiece,
-  pieceOfKind,
-} from "../../dist/browser/sim/pieces.js";
-import { buyBranch } from "../../dist/browser/sim/skills.js";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
+import { advanceMinutes, send } from "../../dist/browser/sim/game.js";
+import { craftsmanGame } from "./furnace-fixture.mjs";
 import {
   REFERENCE_PROGRAM_NEEDS,
   slopeFurnaceSword,
 } from "./reference-programs.mjs";
-import { completedByAll, newKnowingGame } from "./understanding-fixture.mjs";
 
 const SENT = { mapId: "slopeFurnace", characterId: 1 };
 const FIRST_REAL_MS = 1_760_000_000_000;
@@ -37,61 +26,15 @@ const PRACTICE = {
   eating: 273,
   fireStriking: 127,
 };
-const SLOTS = {
-  pickaxe: "mainHand",
-  hideCarrier: "back",
-  leatherTunic: "torso",
-  fiberCap: "head",
-  fiberLeggings: "legs",
-};
-
-/**
- * A craftsman with that practice, „Ostrzenie” and every rank of the branches the program names, wearing
- * the gear it names, with what its trip plan takes in the chest.
- */
-function ready() {
-  const pieces = Object.fromEntries(
-    slopeFurnaceSword.tripPlan.take.map(({ item, count }) => [item, count]),
-  );
-  for (const item of gear) pieces[item] = 1;
-  const chestPieces = Object.entries(pieces).flatMap(([item, count]) =>
-    keptPieceByPiece(item)
-      ? Array.from({ length: count }, () => pieceOfKind(item))
-      : [],
-  );
-  let state = setProgram(newKnowingGame(), slopeFurnaceSword).state;
-  state = createCharacter(state, "Kuba", "craftsman").state;
-  const [character] = state.team.characters;
-  state = {
-    ...state,
+/** A craftsman who holds „Ostrzenie” and every rank of the branches the program names. */
+const ready = () =>
+  craftsmanGame({
+    program: slopeFurnaceSword,
     solvedMaps: ["forestEdge", "slopeGully"],
-    team: {
-      ...state.team,
-      chest: { pieces },
-      chestPieces,
-      characters: [
-        {
-          ...character,
-          skills: {
-            ...character.skills,
-            ...Object.fromEntries(
-              Object.entries(PRACTICE).map(([skill, practice]) => [
-                skill,
-                { ...character.skills[skill], practice },
-              ]),
-            ),
-          },
-        },
-      ],
-    },
-  };
-  for (const branch of ["sharpening", ...branches])
-    for (let rank = 0; rank < BRANCHES[branch].costs.length; rank += 1)
-      state = buyBranch(state, 1, branch).state;
-  for (const item of gear)
-    state = putOnPiece(state, 1, SLOTS[item], item).state;
-  return completedByAll(state);
-}
+    practice: PRACTICE,
+    gear,
+    bought: ["sharpening", ...branches],
+  });
 
 test("the reference program of Zbocze — stary piec solves its map with a sword made at the furnace it keeps burning", () => {
   const state = ready();
@@ -102,7 +45,11 @@ test("the reference program of Zbocze — stary piec solves its map with a sword
     "precondition",
   );
   for (const item of gear)
-    assert.equal(character.gear[SLOTS[item]], item, `precondition: ${item}`);
+    assert.equal(
+      character.gear[ITEMS[item].fits],
+      item,
+      `precondition: ${item}`,
+    );
   for (const seed of SEEDS) {
     const sent = send(state, SENT, FIRST_REAL_MS + seed).state;
     const { run } = advanceMinutes(sent, MINUTES).state;

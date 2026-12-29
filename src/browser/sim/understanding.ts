@@ -25,11 +25,7 @@ import {
   type SkillId,
 } from "./data/skills.js";
 import { itemTargets } from "./action-targets.js";
-import {
-  goneRuleReason,
-  holdsActionOfToday,
-  isGonePart,
-} from "./gone-parts.js";
+import { goneWords, holdsActionOfToday, isGonePart } from "./gone-parts.js";
 import {
   branchActionAvailable,
   branchConditionAvailable,
@@ -44,6 +40,7 @@ import type {
   CharacterSkills,
   Condition,
   GameState,
+  GonePart,
   JoinedCondition,
   MapRun,
   Program,
@@ -183,6 +180,26 @@ export function couldEverMake(
 ): boolean {
   const open = unsuppressed(predispositions, suppressedOn(mapId));
   return pairOpen("craft", item, open, undefined);
+}
+
+/**
+ * Whether a character of `archetype` could ever do an action on the map `mapId`: its pair of verb and
+ * item is open to it without the skills the map suppresses (D-120). As `couldEverMake`, it looks at no
+ * discovery, item or bought branch.
+ */
+export function couldEverDo(
+  action: Action,
+  archetype: ArchetypeId,
+  mapId: MapId,
+): boolean {
+  const { predispositions, hasNatureEnergy } = ARCHETYPES[archetype];
+  const open = unsuppressed(predispositions, suppressedOn(mapId));
+  return pairOpen(
+    action.kind,
+    targetItem(action),
+    open,
+    hasNatureEnergy ? undefined : open,
+  );
 }
 
 /**
@@ -368,24 +385,6 @@ function lackedByCondition(
 }
 
 /**
- * The first part of a condition of one or of several that lies outside the repertoire, in the order
- * the row reads, into brackets, named as the player sees it, a gone part by its former name; null
- * where the condition lies inside.
- */
-export function undiscoveredConditionPart(
-  repertoire: Repertoire,
-  condition: JoinedCondition,
-): string | null {
-  if (isGonePart(condition)) return condition.gone;
-  if ("kind" in condition) return lackedByCondition(repertoire, condition);
-  for (const part of condition.parts) {
-    const lacked = undiscoveredConditionPart(repertoire, part);
-    if (lacked !== null) return lacked;
-  }
-  return null;
-}
-
-/**
  * Whether the Understanding holds an action, with the resource or the item it names, whatever the
  * predispositions of the repertoire open: an action of an archetype the character does not teach is
  * held here, and it lies outside the repertoire (D-310).
@@ -524,27 +523,31 @@ function allBranchesBought(): CharacterSkills {
   return skills;
 }
 
+/** What the Understanding holds that `archetype` teaches, bought or not. */
+function taughtRepertoire(
+  understanding: Understanding,
+  archetype: ArchetypeId,
+): Repertoire {
+  return repertoireThrough(understanding, [archetype], allBranchesBought());
+}
+
 /**
  * What the Understanding holds that the archetype of the character the editor is shown through
  * teaches, bought or not: the knowledge, of which `editorRepertoire` is the part the character may
  * carry out now.
  */
 export function knownRepertoire(state: GameState): Repertoire {
-  return repertoireThrough(
-    state.understanding,
-    [runnerArchetype(state)],
-    allBranchesBought(),
-  );
+  return taughtRepertoire(state.understanding, runnerArchetype(state));
 }
 
 /**
  * What the Understanding holds through every archetype it holds, taken together, bought or not: the
  * knowledge that judges whether an action is discovered at all, „jeszcze nieodkryte” (D-310).
  */
-export function understoodRepertoire(state: GameState): Repertoire {
+export function understoodRepertoire(understanding: Understanding): Repertoire {
   return repertoireThrough(
-    state.understanding,
-    knownArchetypes(state.understanding),
+    understanding,
+    knownArchetypes(understanding),
     allBranchesBought(),
   );
 }
@@ -560,11 +563,41 @@ export type Reach = {
   taught: Repertoire;
 };
 
+/**
+ * The reach of one character: of `archetype` with `skills`, its bought branches among them, on the map
+ * `mapId`, whose suppressed skills open nothing there (D-120). The one source for the character in a map
+ * run and for one that is only picked to be sent on the map, so both get the same reasons.
+ */
+export function characterReach(
+  understanding: Understanding,
+  archetype: ArchetypeId,
+  skills: CharacterSkills,
+  mapId: MapId,
+): Reach {
+  return {
+    repertoire: repertoireThrough(
+      understanding,
+      [archetype],
+      skills,
+      suppressedOn(mapId),
+    ),
+    known: understoodRepertoire(understanding),
+    taught: taughtRepertoire(understanding, archetype),
+  };
+}
+
 /** The reach of the map run's character, or of the editor's offer outside a run (see `editorRepertoire`). */
 export function reachOf(state: GameState): Reach {
+  if (state.run)
+    return characterReach(
+      state.understanding,
+      runnerArchetype(state),
+      state.run.character.skills,
+      state.run.mapId,
+    );
   return {
     repertoire: editorRepertoire(state),
-    known: understoodRepertoire(state),
+    known: understoodRepertoire(state.understanding),
     taught: knownRepertoire(state),
   };
 }
@@ -576,23 +609,11 @@ export const BRANCH_NOT_BOUGHT = "gałąź niewykupiona";
 export const SUPPRESSED_ON_MAP = "wygaszone na tej mapie";
 
 /**
- * The first thing of a rule the knowledge lacks, in the order the row reads: its condition, that
- * condition's target, its action, that action's target — named as the player sees it, a kind by its
- * label, a resource by its name and an item by the name its row gives. An action whose kind and item
- * the repertoire holds, but whose pair of verb and item its predispositions close, is named by the
- * label of its kind, as a kind the predispositions close whole.
+ * The name of what the knowledge lacks of an action, as the player sees it: its kind by its label, or
+ * its target, a resource or an item, by its name. An action whose kind and item the repertoire holds,
+ * but whose pair of verb and item its predispositions close, is named by the label of its kind, as a
+ * kind the predispositions close whole.
  */
-function undiscoveredPart(
-  repertoire: Repertoire,
-  rule: ProgramRule & { action: Action },
-): string {
-  return (
-    undiscoveredConditionPart(repertoire, rule.condition) ??
-    undiscoveredActionPart(repertoire, rule.action)
-  );
-}
-
-/** The name of what the repertoire lacks of an action, as `undiscoveredPart` names it. */
 function undiscoveredActionPart(
   repertoire: Repertoire,
   action: Action,
@@ -617,56 +638,120 @@ function undiscoveredActionPart(
 }
 
 /**
- * Why a program rule lies outside the repertoire, in the words of its row; null where it lies
- * inside. The first of these that holds is given (D-310): a gone part, „nie działa w tej wersji:
- * {name}”, then a thing the Understanding does not hold yet, „jeszcze nieodkryte: {name}”, then an
- * action the archetype of the character does not teach, „robi to {archetyp}”, then an action or a
- * condition of a branch the character did not buy, „gałąź niewykupiona”, then one of a skill the
- * map of the map run suppresses, „wygaszone na tej mapie”. `reach` holds the three repertoires
- * these are judged by (`reachOf`); `skills` are the character's own, bought branches included, and
- * `mapId` the map of the map run, outside a run none.
+ * The causes a rule or a rule group lies outside the repertoire for, in the order in which the first
+ * that holds is given (D-310): a gone part, „nie działa w tej wersji: {name}”, a thing the
+ * Understanding does not hold yet, „jeszcze nieodkryte: {name}”, an action the archetype of the
+ * character does not teach, „robi to {archetyp}”, a branch the character did not buy, „gałąź
+ * niewykupiona”, and a skill the map of the map run suppresses, „wygaszone na tej mapie”.
  */
+const CAUSES = [
+  "gone",
+  "undiscovered",
+  "taught",
+  "branch",
+  "suppressed",
+] as const;
+type Cause = (typeof CAUSES)[number];
+
+/** Why an action or a condition lies outside the repertoire: the cause, and its words for the player. */
+type Outside = { cause: Cause; reason: string };
+
+/** What the reason of a rule concerns: its action, or the part of its condition the character cannot use. */
+export type OutsidePart =
+  | { of: "action"; action: Action | GonePart }
+  | { of: "condition"; condition: Condition | GonePart };
+
+/** Why a rule or a rule group lies outside the repertoire, and what of it that concerns. */
+export type OutsideRule = Outside & { part: OutsidePart };
+
+/**
+ * Why a program rule lies outside the repertoire, in the words of its row, and what of it that
+ * concerns; null where it lies inside. The first of `CAUSES` that holds for its action or its condition
+ * is given; of one cause that both have, the condition's stands, save that a reason the two share
+ * concerns the action. `reach` holds the three repertoires these are judged by (`characterReach`);
+ * `skills` are the character's own, bought branches included, and `mapId` the map of the map run,
+ * outside a run none.
+ */
+export function outsideRule(
+  reach: Reach,
+  rule: ProgramRule,
+  skills: CharacterSkills = {},
+  mapId?: MapId,
+): OutsideRule | null {
+  if (ruleInRepertoire(reach.repertoire, rule)) return null;
+  const condition = outsideCondition(reach, rule.condition, skills);
+  const { action } = rule;
+  const judged: Outside | null = isGonePart(action)
+    ? { cause: "gone", reason: goneWords(action.gone) }
+    : outsideAction(reach, action, skills, mapId);
+  if (judged === null) return condition;
+  const ofAction: OutsideRule = { ...judged, part: { of: "action", action } };
+  if (condition === null || condition.reason === judged.reason) return ofAction;
+  return CAUSES.indexOf(judged.cause) < CAUSES.indexOf(condition.cause)
+    ? ofAction
+    : condition;
+}
+
+/** The reason of `outsideRule` alone, as the row of a rule shows it; null where the rule lies inside. */
 export function outsideReason(
   reach: Reach,
   rule: ProgramRule,
   skills: CharacterSkills = {},
   mapId?: MapId,
 ): string | null {
-  const gone = goneRuleReason(rule);
-  if (gone !== null || !holdsActionOfToday(rule)) return gone;
-  if (ruleInRepertoire(reach.repertoire, rule)) return null;
-  if (undiscoveredConditionPart(reach.known, rule.condition) !== null)
-    return `jeszcze nieodkryte: ${undiscoveredPart(reach.known, rule)}`;
-  const action = actionReason(reach, rule.action, skills, mapId);
-  // A branch not bought comes before the suppression, whether the action or the condition has it.
-  if (action !== null && action !== SUPPRESSED_ON_MAP) return action;
-  return conditionReason(reach.repertoire, rule.condition, skills) ?? action;
+  return outsideRule(reach, rule, skills, mapId)?.reason ?? null;
 }
 
-/** Whether the character of `skills` bought every branch that a condition of one or of several needs. */
-function conditionBranchesBought(
-  skills: CharacterSkills,
-  condition: JoinedCondition,
-): boolean {
-  if (isGonePart(condition)) return true;
-  return "kind" in condition
-    ? branchConditionAvailable(skills, condition.kind)
-    : condition.parts.every((part) => conditionBranchesBought(skills, part));
+/** The conditions of the closed list and the gone parts of a condition of one or of several, in reading order. */
+function conditionLeaves(condition: JoinedCondition): (Condition | GonePart)[] {
+  return isGonePart(condition) || "kind" in condition
+    ? [condition]
+    : condition.parts.flatMap(conditionLeaves);
 }
 
 /**
- * Why a condition the Understanding knows lies outside the repertoire, which only a branch not bought
- * or a suppressed skill can cause (D-120, D-310); null where it lies inside.
+ * Why a condition of one or of several, of a rule or of a rule group, lies outside the repertoire, and
+ * the first of its parts, in the order the row reads, that this concerns; null where it lies inside. A
+ * condition the Understanding knows lies outside for a branch not bought or a suppressed skill alone
+ * (D-120, D-310).
  */
-function conditionReason(
-  repertoire: Repertoire,
+export function outsideCondition(
+  reach: Reach,
   condition: JoinedCondition,
+  skills: CharacterSkills = {},
+): OutsideRule | null {
+  if (joinedConditionInRepertoire(reach.repertoire, condition)) return null;
+  const judged = conditionLeaves(condition).flatMap((part): OutsideRule[] => {
+    const outside = outsideLeaf(reach, part, skills);
+    return outside === null
+      ? []
+      : [{ ...outside, part: { of: "condition", condition: part } }];
+  });
+  for (const cause of CAUSES) {
+    const first = judged.find((outside) => outside.cause === cause);
+    if (first !== undefined) return first;
+  }
+  return null;
+}
+
+/** Why one condition of the closed list, or a gone part in its place, lies outside the repertoire; null inside. */
+function outsideLeaf(
+  reach: Reach,
+  part: Condition | GonePart,
   skills: CharacterSkills,
-): string | null {
-  if (joinedConditionInRepertoire(repertoire, condition)) return null;
-  return conditionBranchesBought(skills, condition)
-    ? SUPPRESSED_ON_MAP
-    : BRANCH_NOT_BOUGHT;
+): Outside | null {
+  if (isGonePart(part)) return { cause: "gone", reason: goneWords(part.gone) };
+  if (conditionInRepertoire(reach.repertoire, part)) return null;
+  const lacked = lackedByCondition(reach.known, part);
+  if (lacked !== null) return undiscovered(lacked);
+  return branchConditionAvailable(skills, part.kind)
+    ? { cause: "suppressed", reason: SUPPRESSED_ON_MAP }
+    : { cause: "branch", reason: BRANCH_NOT_BOUGHT };
+}
+
+/** The reason of a thing the Understanding does not hold yet, which names it. */
+function undiscovered(name: string): Outside {
+  return { cause: "undiscovered", reason: `jeszcze nieodkryte: ${name}` };
 }
 
 /** The start of the reason „robi to {archetyp}”, which the pick of the rule panel recognizes (D-289). */
@@ -694,33 +779,34 @@ function teachingArchetype(
 }
 
 /**
- * Why an action lies outside the repertoire, in the words of the player (D-310); null where it lies
- * inside. The first of these that holds is given: a thing the Understanding does not hold, „jeszcze
- * nieodkryte: {name}”, then an action the archetype of the character does not teach, „robi to
- * {archetyp}”, then a branch the character did not buy, „gałąź niewykupiona”, then an action of a skill
- * the map suppresses, „wygaszone na tej mapie”. Judged for an action alone: an action with no target
- * names every target of its kind, as the rule panel's cell does.
+ * Why an action lies outside the repertoire (D-310); null where it lies inside. The first of `CAUSES`
+ * that holds is given. Judged for an action alone: an action with no target names every target of its
+ * kind, as the rule panel's cell does.
  */
-function actionReason(
+function outsideAction(
   reach: Reach,
   action: Action,
   skills: CharacterSkills,
   mapId: MapId | undefined,
-): string | null {
+): Outside | null {
   if (actionInRepertoire(reach.repertoire, action)) return null;
   if (!actionHeld(reach.known, action))
-    return `jeszcze nieodkryte: ${undiscoveredActionPart(reach.known, action)}`;
+    return undiscovered(undiscoveredActionPart(reach.known, action));
   const teacher = teachingArchetype(reach.known, action);
   if (teacher !== null && !actionInRepertoire(reach.taught, action))
-    return `${TAUGHT_BY_PREFIX}${ARCHETYPES[teacher].word}`;
-  if (!branchActionAvailable(skills, action.kind)) return BRANCH_NOT_BOUGHT;
+    return {
+      cause: "taught",
+      reason: `${TAUGHT_BY_PREFIX}${ARCHETYPES[teacher].word}`,
+    };
+  if (!branchActionAvailable(skills, action.kind))
+    return { cause: "branch", reason: BRANCH_NOT_BOUGHT };
   const item = targetItem(action);
   const suppressed =
     item === undefined
       ? suppressedActionOn(action.kind, mapId)
       : suppressedPair(mapId, action.kind, item);
-  if (suppressed) return SUPPRESSED_ON_MAP;
-  return `jeszcze nieodkryte: ${undiscoveredActionPart(reach.known, action)}`;
+  if (suppressed) return { cause: "suppressed", reason: SUPPRESSED_ON_MAP };
+  return undiscovered(undiscoveredActionPart(reach.known, action));
 }
 
 /**
@@ -766,12 +852,13 @@ export function actionOutsideReason(
   state: GameState,
   action: Action,
 ): string | null {
-  return actionReason(
+  const outside = outsideAction(
     reachOf(state),
     action,
     state.run?.character.skills ?? {},
     state.run?.mapId,
   );
+  return outside?.reason ?? null;
 }
 
 /** What a game minute revealed, and the Understanding with it. */

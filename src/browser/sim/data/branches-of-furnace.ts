@@ -1,4 +1,4 @@
-import { EXTRA_BLOW_UNIT } from "./branch-effects.js";
+import { EXTRA_BLOW_OR_USE_UNIT } from "./branch-effects.js";
 
 /**
  * The branches of the tree of the work at a furnace, „Praca przy piecu”. `BRANCHES` in `skills.ts`
@@ -10,7 +10,8 @@ export const BRANCHES_OF_FURNACE = {
     skill: "furnaceWork",
     tier: 1,
     name: "Wprawne kucie",
-    description: "Krótsze wytwarzanie miecza i przekuwanie",
+    description:
+      "Krótsze wytwarzanie i przekuwanie miecza, żelaznego kilofa i napierśnika",
     costs: [1, 1, 2],
     effect: {
       kind: "grownDuration",
@@ -42,17 +43,22 @@ export const BRANCHES_OF_FURNACE = {
     tier: 4,
     name: "Hartowanie",
     description:
-      "Wytwarzany miecz znosi więcej ciosów — stopień dodaje je przy wytworzeniu",
+      "Miecz, żelazny kilof i napierśnik wytrzymują więcej — stopień dodaje ciosy albo użycia przy wytworzeniu",
     costs: [1, 2],
-    effect: { kind: "pieceNumber", number: "blows", amount: 5 },
-    preview: { base: 0, step: 5, unit: EXTRA_BLOW_UNIT },
+    effect: {
+      kind: "pieceNumber",
+      number: "blows",
+      otherNumber: "uses",
+      amount: 5,
+    },
+    preview: { base: 0, step: 5, unit: EXTRA_BLOW_OR_USE_UNIT },
   },
   reforging: {
     skill: "furnaceWork",
     tier: 5,
     name: "Przekucie",
     description:
-      "Przekuwanie mocno zużytego miecza z plecaka z powrotem w rudę",
+      "Przekuwanie mocno zużytego miecza, żelaznego kilofa albo napierśnika z plecaka z powrotem w rudę",
     costs: [3],
     effect: { kind: "action", action: "reforge" },
   },

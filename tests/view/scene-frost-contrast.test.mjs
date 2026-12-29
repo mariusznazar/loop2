@@ -34,8 +34,9 @@ const contrast = (a, b) => ratio(luminance(a), luminance(b));
 
 // The condition of D-271 for the frost: it stands out from the ground it lies on by 3:1. The colours are
 // fixed literals, measured on 2026-12-24, those of the eight order maps on 2026-12-25, those of the two
-// maps of Zbocze — żleb on 2026-12-27 and those of Zbocze — stary piec, with its furnace cold and burning,
-// on 2026-12-28, in screenshots of the built game at density 1, the clock held, at both sizes of the scene,
+// maps of Zbocze — żleb on 2026-12-27 and those of the three maps with a furnace, Zbocze — stary piec,
+// długi stok and kuźnia pod granią, with the furnace cold and burning, on 2026-12-28, in screenshots of
+// the built game at density 1, the clock held, at both sizes of the scene,
 // with the drawing of the frost taken out of the page so that the ground under it is seen. For each map
 // that can have frost and each state stands the
 // one colour, of every pixel within the outer 16 pixels of the scene, at which the better of the outline and
@@ -81,6 +82,8 @@ const WORST_GROUND = {
   slopeGully: ["#898ea9", "#a18990", "#b38840", "#7a8ec8"],
   slopeGully2: ["#ac8497", "#be7f79", "#be833b", "#878ac8"],
   slopeFurnace: ["#8a8ea0", "#a28888", "#b3873d", "#758ecf"],
+  slopeLong: ["#8f8da0", "#a68889", "#b5873d", "#6f8fcb"],
+  slopeForge: ["#ab83a2", "#bf7e7e", "#bc843c", "#868aca"],
   forestWolfTrail: ["#9b8a9b", "#ae8585", "#b58740", "#768cd7"],
   forestWolfTrail2: ["#8a8f9e", "#9b8c88", "#b3883c", "#748ece"],
   forestLair: ["#928d9a", "#af8582", "#b5873c", "#7e8cca"],

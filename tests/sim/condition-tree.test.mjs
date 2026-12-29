@@ -16,8 +16,8 @@ import {
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import {
   joinedConditionInRepertoire,
+  outsideCondition,
   repertoireOf,
-  undiscoveredConditionPart,
 } from "../../dist/browser/sim/understanding.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { all, any } from "./reference-programs.mjs";
@@ -245,6 +245,13 @@ const repertoire = () =>
     ),
   );
 
+/** The reason a rule group under `condition` lies outside `repertoire`, which is all that is known. */
+const reasonIn = (repertoire, condition) =>
+  outsideCondition(
+    { repertoire, known: repertoire, taught: repertoire },
+    condition,
+  )?.reason ?? null;
+
 test("a condition of several lies in the repertoire where every part of it does", () => {
   const condition = frozen(
     all(
@@ -255,7 +262,7 @@ test("a condition of several lies in the repertoire where every part of it does"
   );
 
   assert.equal(joinedConditionInRepertoire(repertoire(), condition), true);
-  assert.equal(undiscoveredConditionPart(repertoire(), condition), null);
+  assert.equal(reasonIn(repertoire(), condition), null);
 });
 
 test("one part outside the repertoire puts the whole condition outside it, also under „którykolwiek”", () => {
@@ -283,8 +290,8 @@ test("one part outside the repertoire puts the whole condition outside it, also 
       name,
     );
     assert.equal(
-      undiscoveredConditionPart(repertoire(), condition),
-      part,
+      reasonIn(repertoire(), condition),
+      `jeszcze nieodkryte: ${part}`,
       name,
     );
   }
@@ -300,7 +307,7 @@ test("the part named is the first outside the repertoire as the row reads, into 
     ),
   );
 
-  assert.equal(undiscoveredConditionPart(repertoire(), condition), "mech");
+  assert.equal(reasonIn(repertoire(), condition), "jeszcze nieodkryte: mech");
 });
 
 // Breaks: a condition whose kind is not held named by its target, as a held kind with a target not
@@ -324,8 +331,8 @@ test("a kind with a target that is not held is named by its kind, whether its ta
   };
   for (const [name, [part, named]] of Object.entries(outside))
     assert.equal(
-      undiscoveredConditionPart(knowing, frozen(any(ALWAYS, part))),
-      named,
+      reasonIn(knowing, frozen(any(ALWAYS, part))),
+      `jeszcze nieodkryte: ${named}`,
       name,
     );
 });

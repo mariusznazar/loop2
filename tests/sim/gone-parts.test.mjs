@@ -24,9 +24,9 @@ import { ruleSigns } from "../../dist/browser/sim/run-readouts.js";
 import { tripEntryCut } from "../../dist/browser/sim/trip.js";
 import {
   joinedConditionInRepertoire,
+  outsideCondition,
   programInRepertoire,
   repertoireOf,
-  undiscoveredConditionPart,
 } from "../../dist/browser/sim/understanding.js";
 import { all, any } from "./reference-programs.mjs";
 import {
@@ -213,8 +213,11 @@ test("a gone part lies outside every repertoire, so the program reduced to one l
     false,
   );
   assert.equal(
-    undiscoveredConditionPart(repertoire, all(ALWAYS, GONE_CONNECTIVE)),
-    "na przemian",
+    outsideCondition(
+      { repertoire, known: repertoire, taught: repertoire },
+      all(ALWAYS, GONE_CONNECTIVE),
+    ).reason,
+    "nie działa w tej wersji: na przemian",
   );
   const kept = rule(14, ALWAYS, EXPLORE);
   const carried = program(

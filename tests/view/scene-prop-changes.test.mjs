@@ -61,6 +61,15 @@ test("the props are those of the tile the character has come to, not of the one 
   assert.deepEqual(resourcesOf(onTile(there, { moss: 2 })), ["moss"]);
 });
 
+test("on the long slope ore and stone show only on a tile that holds them, and the forge under the ridge draws neither", () => {
+  // decision: D-316 "The scene shows the prop of a resource only while the character's tile is revealed and holds at least one piece of it"
+  const on = (mapId, stock) =>
+    resourcesOf(onTile(withRun(sent(), { mapId }), stock));
+  assert.deepEqual(on("slopeLong", { stick: 1 }), ["stick"]);
+  assert.deepEqual(on("slopeLong", { ore: 1, stone: 1 }), ["ore", "stone"]);
+  assert.deepEqual(on("slopeForge", { ore: 1, stone: 1, stick: 1 }), ["stick"]);
+});
+
 // --- coming and going ------------------------------------------------------------------------------
 
 test("a prop appears evenly from transparent to full over 300 ms", () => {

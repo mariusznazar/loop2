@@ -270,22 +270,6 @@
 }
 
 /*
- * The figure of the character (D-445) in the tab „Wyposażenie”: a box whose size TypeScript gives
- * from the data, at twice the size of the picture band, with the standing figure inside it at its place,
- * on the flat background of its card. The standing figure and its motion are those of the picture band
- * too, in standing-figure.css.
- */
-.character-figure {
-  position: relative;
-  flex: none;
-  overflow: hidden;
-}
-
-.character-figure-sprite {
-  position: absolute;
-}
-
-/*
  * The header card (D-446; styleguide rule "The screen Postać"): a card of a section across the content, with
  * no heading, holding the picture, the facts and the button of the character's state in a row, 16 px apart
  * (`postac.html` lines 113–114), the picture and the button each at its own size and

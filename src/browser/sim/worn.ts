@@ -1,7 +1,9 @@
 // What the gear of a character does in a map run by being worn, with no action of the character:
-// clothing takes a share of the cooling of the body away (D-58) and wears by the game minutes it is
-// worn (D-481). A warm meal takes its share of the same cooling under the same cap, so it stands here
-// with the minutes it lasts. Each function reads what it is given and changes nothing passed to it.
+// clothing and armour take a share of the cooling of the body away (D-58), clothing wears by the game
+// minutes it is worn (D-481), and a shield and armour take damage off the blows of a creature and wear
+// by them (D-144, D-1021). A warm meal takes its share of the same cooling under the same cap, so it
+// stands here with the minutes it lasts. Each function reads what it is given and changes nothing
+// passed to it.
 import { gearSlots, newGear, newGearPieces } from "./character.js";
 import { BALANCE } from "./data/balance.js";
 import type { GearSlot } from "./data/gear.js";
@@ -19,26 +21,42 @@ export function nothingWorn(): Worn {
   return { gear: newGear(), gearPieces: newGearPieces() };
 }
 
-/** The pieces of clothing the slots of the gear hold, each with its slot. */
-function clothingOn(pieces: GearPieces): { slot: GearSlot; piece: Piece }[] {
+/** The pieces of clothing, or of armour, the slots of the gear hold, each with its slot. */
+function piecesOn(
+  pieces: GearPieces,
+  of: "clothing" | "armour",
+): { slot: GearSlot; piece: Piece }[] {
   return gearSlots().flatMap((slot) => {
     const piece = pieces[slot];
-    return piece !== null && ITEMS[piece.kind].clothing !== undefined
+    return piece !== null && ITEMS[piece.kind][of] !== undefined
       ? [{ slot, piece }]
       : [];
   });
 }
 
+/** What is worn with `left` in `slot`; a piece that broke leaves none, and its slot is emptied. */
+function withWorn<C extends Worn>(
+  worn: C,
+  slot: GearSlot,
+  left: Piece | null,
+): C {
+  return {
+    ...worn,
+    gear: left === null ? { ...worn.gear, [slot]: null } : worn.gear,
+    gearPieces: { ...worn.gearPieces, [slot]: left },
+  };
+}
+
 /**
  * The share of the cooling of the body, in whole percents, that what is worn takes away: the
- * insulations of the pieces of clothing on, added, up to the cap of the body's data (D-58). 0 with no
- * clothing on.
+ * insulations of the pieces of clothing and of armour on, added, up to the cap of the body's data
+ * (D-58). 0 with neither on.
  */
 export function wornInsulation(worn: Worn): number {
-  const sum = clothingOn(worn.gearPieces).reduce(
-    (total, { piece }) => total + piece.numbers.insulation!,
-    0,
-  );
+  const sum = [
+    ...piecesOn(worn.gearPieces, "clothing"),
+    ...piecesOn(worn.gearPieces, "armour"),
+  ].reduce((total, { piece }) => total + piece.numbers.insulation!, 0);
   return Math.min(BALANCE.body.insulationCap, sum);
 }
 
@@ -90,17 +108,43 @@ export function shieldBlow<C extends Pick<RunCharacter, "gear" | "gearPieces">>(
   const piece = character.gearPieces.secondHand;
   if (piece === null || ITEMS[piece.kind].shield === undefined)
     return character;
-  const worn = wornOnce(piece);
-  if (worn === null)
-    return {
-      ...character,
-      gear: { ...character.gear, secondHand: null },
-      gearPieces: { ...character.gearPieces, secondHand: null },
-    };
-  return {
-    ...character,
-    gearPieces: { ...character.gearPieces, secondHand: worn },
-  };
+  return withWorn(character, "secondHand", wornOnce(piece));
+}
+
+/**
+ * What a blow of `damage` still takes past the armour worn (D-1021): less the reductions of its
+ * pieces, but at least 1 of a blow that would take at least 1 without them.
+ */
+export function throughArmour(
+  character: Pick<RunCharacter, "gearPieces">,
+  damage: number,
+): number {
+  if (damage === 0) return 0;
+  const reduction = piecesOn(character.gearPieces, "armour").reduce(
+    (total, { piece }) => total + piece.numbers.reduction!,
+    0,
+  );
+  return Math.max(1, damage - reduction);
+}
+
+/**
+ * The character after a blow of a creature reached the armour it wears: each piece one blow more worn,
+ * one whose blows that reaches gone from its slot and the game, and `broken` naming the items of those
+ * (D-481, D-1021). The very character where it wears none. The character passed is not changed.
+ */
+export function armourBlow<C extends Worn>(
+  character: C,
+): { character: C; broken: ItemId[] } {
+  const broken: ItemId[] = [];
+  const after = piecesOn(character.gearPieces, "armour").reduce(
+    (current, { slot, piece }) => {
+      const left = wornOnce(piece);
+      if (left === null) broken.push(piece.kind);
+      return withWorn(current, slot, left);
+    },
+    character,
+  );
+  return { character: after, broken };
 }
 
 /**
@@ -110,19 +154,15 @@ export function shieldBlow<C extends Pick<RunCharacter, "gear" | "gearPieces">>(
  * was.
  */
 export function wornMinute<C extends Worn>(worn: C): C {
-  return clothingOn(worn.gearPieces).reduce((after, { slot, piece }) => {
-    const left = wornOnce(piece);
-    return {
-      ...after,
-      gear: left === null ? { ...after.gear, [slot]: null } : after.gear,
-      gearPieces: { ...after.gearPieces, [slot]: left },
-    };
-  }, worn);
+  return piecesOn(worn.gearPieces, "clothing").reduce(
+    (after, { slot, piece }) => withWorn(after, slot, wornOnce(piece)),
+    worn,
+  );
 }
 
 /** The pieces of clothing that break in the game minute `wornMinute` counts, in the order of the gear slots. */
 export function breakingClothing(worn: Worn): ItemId[] {
-  return clothingOn(worn.gearPieces).flatMap(({ piece }) =>
+  return piecesOn(worn.gearPieces, "clothing").flatMap(({ piece }) =>
     wornOnce(piece) === null ? [piece.kind] : [],
   );
 }

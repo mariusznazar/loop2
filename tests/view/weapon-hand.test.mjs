@@ -20,8 +20,8 @@ import { faceOf, faults, filled, OUTFITS, turned } from "./figure-pixels.mjs";
 
 const CHARACTERS = Object.keys(ARCHETYPES);
 const WEAPONS = Object.keys(ITEMS).filter((id) => ITEMS[id].weapon);
-/** What the main hand can hold and shows: the weapons, and the pickaxe, which is none (D-953). */
-const WIELDED = [...WEAPONS, "pickaxe"];
+/** What the main hand can hold and shows: the weapons, and the pickaxes, which are none (D-953). */
+const WIELDED = [...WEAPONS, "pickaxe", "ironPickaxe"];
 const DESCRIBED = Object.entries(MOVEMENTS).filter(
   ([, { kind }]) => kind === "described",
 );

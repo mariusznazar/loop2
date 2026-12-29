@@ -22,6 +22,16 @@ export const CONTENT_ICON_CREDITS = {
     sourceUrl: "https://game-icons.net/1x1/lorc/broadsword.html",
     changes: CHANGES,
   },
+  breastplate: {
+    author: "Lorc",
+    sourceUrl: "https://game-icons.net/1x1/lorc/breastplate.html",
+    changes: CHANGES,
+  },
+  "war-pick": {
+    author: "Delapouite",
+    sourceUrl: "https://game-icons.net/1x1/delapouite/war-pick.html",
+    changes: CHANGES,
+  },
   furnace: {
     author: "Delapouite",
     sourceUrl: "https://game-icons.net/1x1/delapouite/furnace.html",

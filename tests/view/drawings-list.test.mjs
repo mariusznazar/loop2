@@ -341,6 +341,7 @@ test("the page shows a row for each weapon and each picture of a spell and a sig
     "nóż z kła",
     "miecz",
     "kilof",
+    "żelazny kilof",
   ]);
   assert.equal(labels("spells").length, 10);
   assert.deepEqual(labels("spells").slice(0, 2), [
@@ -391,6 +392,7 @@ test("the names of the present data label the groups and their motions", () => {
       "Napraw",
       "Naostrz",
       "Naostrz · kilof",
+      "Naostrz · żelazny kilof",
       "Odłup, Rozłup",
       "Załataj",
       "Otul, Zaklnij płomykiem, Zaklnij żarem, Zaklnij szronem, Zaklnij ciepłem",
@@ -468,6 +470,8 @@ test("the names of the present data label the groups and their motions", () => {
     "Zbocze — żleb",
     "Zbocze — żleb II",
     "Zbocze — stary piec",
+    "Zbocze — długi stok",
+    "Zbocze — kuźnia pod granią",
   ]);
   assert.deepEqual(backgrounds("ridge"), [
     "Zbocze — grań",
@@ -893,6 +897,7 @@ const SWING_AT_GATHER = [
 // The layers the data give each character, by the ends of their files' names.
 const LAYERS = [
   "body",
+  "breastplate",
   "fiber-cap",
   "fiber-leggings",
   "fiber-tunic",
@@ -928,7 +933,14 @@ test("a movement added to the data is a row at each character, with both facings
     const layers = LAYERS.map((name) => `${character}-${name}-parts`);
     assert.deepEqual(
       cell.loads.map((load) => load.href).sort(),
-      ["rod", "held-pickaxe", "held-sword", "held-weapons", ...layers]
+      [
+        "rod",
+        "held-iron-pickaxe",
+        "held-pickaxe",
+        "held-sword",
+        "held-weapons",
+        ...layers,
+      ]
         .map((name) => `/sprites/${name}.png`)
         .sort(),
     );
@@ -1057,6 +1069,7 @@ test("the ready motions of a character are figures of layers, and load every lay
       .cells[0].loads.map((load) => load.href)
       .sort(),
     [
+      "held-iron-pickaxe",
       "held-pickaxe",
       "held-sword",
       "held-weapons",

@@ -34,7 +34,8 @@ import {
 } from "../sim/reference-programs.mjs";
 import { WARM_MAP } from "./progression-fixture.mjs";
 
-// The ore of the mage's stock in the mode `progression` (D-477, D-956, D-982), on made-up maps laid by an
+// The ore of a stock brought out apart in the mode `progression` (D-477, D-956, D-982), for the mage and for
+// a craftsman who brings it from home, on made-up maps laid by an
 // overlay after the game's own and measured in the order of LADDER. Larder, a map of the mage, lays
 // berries. Scree and Gully are maps of the craftsman: Scree lays all a pickaxe is made of, and Gully ore
 // and berries, so that nobody chips the ore of Gully with what Gully lays, and its runs for the ore start
@@ -158,12 +159,37 @@ const WANTING_MINER = {
   },
 };
 
+/** A map of the craftsman that lays no ore, so that its programs bring it from home. */
+const FORGE = {
+  extForge: {
+    ...WARM_MAP,
+    name: "Forge",
+    resources: laying("berry"),
+    solving: { streak: 10, backpackItem: { item: "whetstone", count: 1 } },
+    measuredBy: CRAFTSMAN,
+  },
+};
+/** A second such map, which takes its stocks from Forge among others. */
+FORGE.extAnvil = { ...FORGE.extForge, name: "Anvil" };
+/** The programs beyond `PROGRAMS`: Forge's smith, and a packer of the same list written for Gully. */
+const FORGE_PROGRAMS = {
+  extSmith: PROGRAMS.extBearer,
+  extPacker: PROGRAMS.extBearer,
+};
+const FORGE_WRITTEN_FOR = {
+  extSmith: ["extForge", CRAFTSMAN],
+  extPacker: ["extGully", CRAFTSMAN],
+};
+
 /** Runs `work` with the made-up maps and programs laid, and takes them away once it has ended. */
 async function withMadeUp(work, maps = {}, programs = {}) {
-  const restore = applyOverlay({ MAPS: { ...OVERLAY.MAPS, ...maps } });
-  Object.assign(REFERENCE_PROGRAMS, PROGRAMS, programs);
+  const restore = applyOverlay({
+    MAPS: { ...OVERLAY.MAPS, ...FORGE, ...maps },
+  });
+  Object.assign(REFERENCE_PROGRAMS, PROGRAMS, FORGE_PROGRAMS, programs);
   REFERENCE_PROGRAM_NEEDS.extMiner = { gear: ["pickaxe"] };
-  for (const [id, [mapId, archetype]] of Object.entries(WRITTEN_FOR)) {
+  const writtenFor = { ...WRITTEN_FOR, ...FORGE_WRITTEN_FOR };
+  for (const [id, [mapId, archetype]] of Object.entries(writtenFor)) {
     REFERENCE_PROGRAM_MAPS[id] = mapId;
     REFERENCE_PROGRAM_ARCHETYPES[id] = archetype;
   }
@@ -171,7 +197,7 @@ async function withMadeUp(work, maps = {}, programs = {}) {
     return await work();
   } finally {
     delete REFERENCE_PROGRAM_NEEDS.extMiner;
-    for (const id of Object.keys(PROGRAMS)) {
+    for (const id of Object.keys(writtenFor)) {
       delete REFERENCE_PROGRAMS[id];
       delete REFERENCE_PROGRAM_MAPS[id];
       delete REFERENCE_PROGRAM_ARCHETYPES[id];
@@ -282,7 +308,7 @@ function oreStock(sources, count, maxRuns = 100) {
 }
 
 // Catches ore runs that start with an empty chest, supplies that reach the mage, and runs left uncounted.
-// decision: D-956 "Each run of such a map for the ore starts anew with the stock brought out for that map in its own measurement, beside what the run gets as above, where that stock was complete, and nothing of these supplies enters the stock of the mage."
+// decision: D-956 "Each run of such a map for the ore starts anew with the stock brought out for that map in its own measurement, beside what the run gets as above, where that stock was complete, and nothing of these supplies enters the stock of the measured character."
 // decision: D-956 "The report says how many of the runs went into the supplies."
 test("a run for ore that brings none from an empty chest brings it with the supplies of its map, which the mage never holds and the report counts", async () => {
   const { asked, on, result } = await fullWithoutSupplier();
@@ -537,18 +563,47 @@ test("what a fill brings a later map's chest to leaves out the ore of a map of t
   assert.deepEqual(feed.target, [{ item: "berry", count: 2 }]);
 });
 
-// Catches the list of a craftsman split too, whose ore comes from his candidates with all else.
-test("in a measurement with the craftsman the list is brought out whole", async () => {
+// Catches the list split for a craftsman who finds the ore on the map his program is written for, and
+// one kept whole for a craftsman who brings it from home, also when the measured map is another.
+// decision: D-956 "In a measurement with the craftsman the instrument does so only for the list of a program written for a map that lays none of the materials of its extracted part at a density above 0, on whatever map that list is brought out, and every other list is brought out as D-477 alone gives."
+test("a craftsman's list is brought out whole where his program's map lays its ore, and without the ore where it lays none", async () => {
   const { asked } = await wholeOf();
-  const [first] = await withMadeUp(() =>
-    chunksOf(asked, { programIds: ["extBearer"], archetype: CRAFTSMAN }),
-  );
-  assert.deepEqual(first.args.takes, [
+  const [whole, parted] = await withMadeUp(async () => [
+    await chunksOf(asked, { programIds: ["extPacker"], archetype: CRAFTSMAN }),
+    await chunksOf(asked, {
+      programIds: ["extSmith"],
+      archetype: CRAFTSMAN,
+      mapId: "extGully",
+    }),
+  ]);
+  assert.deepEqual(whole[0].args.takes, [
     [
       { item: "ore", count: 2 },
       { item: "berry", count: 2 },
     ],
   ]);
+  assert.deepEqual(parted[0].args.takes, [[{ item: "berry", count: 2 }]]);
+});
+
+// Catches a craftsman who goes to his map without the ore its program brings from home.
+// decision: D-956 "Each run of such a map for the ore starts anew with the stock brought out for that map in its own measurement, beside what the run gets as above, where that stock was complete, and nothing of these supplies enters the stock of the measured character."
+test("a craftsman on a map that lays no ore gets the ore of his list from an earlier map of ore", async () => {
+  const { asked, on } = await withMadeUp(() =>
+    fullOf({
+      mapIds: ["extForge", "extAnvil"],
+      ladder: [...LADDER, "extForge", "extAnvil"],
+      programIds: ["extPicker", "extQuarry", "extMiner", "extSmith"],
+    }),
+  );
+  const { row, results } = on("extForge", "extSmith");
+  assert.equal(row.stock.complete, true);
+  assert.equal(row.stock.chest.ore, 2);
+  assert.equal(row.stock.parts.extracted.mapId, "extGully");
+  for (const { taken } of results) assert.equal(taken.whetstone, 1);
+  // What a fill brings Forge's chest to, for a later map, leaves out the ore no supplier of it brings.
+  const { candidates } = asked.find(({ mapId }) => mapId === "extAnvil");
+  const { feed } = candidates.find(({ mapId }) => mapId === "extForge");
+  assert.deepEqual(feed.target, [{ item: "berry", count: 2 }]);
 });
 
 // decision: D-956 "Of what the runs of the extracted part bring out, the stock holds the materials of that part alone, up to the count the list asks."

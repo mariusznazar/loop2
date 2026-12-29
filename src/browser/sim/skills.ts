@@ -176,7 +176,7 @@ export function pieceNumberBonusOf(
     const effect: BranchEffect = branch.effect;
     if (
       effect.kind !== "pieceNumber" ||
-      effect.number !== name ||
+      (effect.number !== name && effect.otherNumber !== name) ||
       !growing.includes(branch.skill)
     )
       continue;

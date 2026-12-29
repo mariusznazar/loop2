@@ -1,4 +1,5 @@
 import type { ActionId } from "./actions.js";
+import { ARCHETYPES, type ArchetypeId } from "./archetypes.js";
 import { CAMPFIRE } from "./campfire.js";
 import type { ConditionList } from "../types.js";
 import type { SharedPlace } from "../shared-condition.js";
@@ -77,8 +78,9 @@ export type HintScreen = "headquarters" | "character" | "maps";
  * The moment a hint stands in: a visit of a screen, the first map run, the entry to the screen Postać that
  * shows the tab „Umiejętności”, a bracket in the editing of a rule or a rule group, the band of a
  * discovery, the character chilled, the band of a discovery that names the item, the copy changed, a
- * program rule that cannot start, the copy holding two program rules, or a common condition that rules
- * of a rule group share (D-810).
+ * program rule that cannot start, the copy holding two program rules, a common condition that rules
+ * of a rule group share (D-810), or an archetype met on a map, whose window stands at the meeting and
+ * otherwise at the next entry to Siedziba (D-1019).
  */
 export type HintMoment =
   | { kind: "visit"; screen: HintScreen }
@@ -94,7 +96,8 @@ export type HintMoment =
         | "copyTwoRules"
         | "sharedCondition";
     }
-  | { kind: "discoveryNames"; item: ItemId | typeof CAMPFIRE.id };
+  | { kind: "discoveryNames"; item: ItemId | typeof CAMPFIRE.id }
+  | { kind: "archetypeMet"; archetype: ArchetypeId };
 
 /** The second place of a hint: the editing of a program rule at a pick of one of these actions. */
 export type HintSecondPlace = {
@@ -146,6 +149,14 @@ export type HintSkillsWindow = HintWindowBase & {
   kind: "window";
   points: readonly [HintText, HintText, HintText];
   note: HintText;
+};
+
+/** The window that introduces an archetype met on a map, with its picture, a sentence and three points (D-1019). */
+export type HintArchetypeWindow = HintWindowBase & {
+  kind: "window";
+  moment: Extract<HintMoment, { kind: "archetypeMet" }>;
+  text: HintText;
+  points: readonly [HintText, HintText, HintText];
 };
 
 /**
@@ -208,6 +219,7 @@ export type HintDef =
   | HintPath
   | HintLoopWindow
   | HintSkillsWindow
+  | HintArchetypeWindow
   | HintBracketWindow
   | HintMomentStep
   | HintAdvice
@@ -262,6 +274,21 @@ const later = (
   heading: "Podpowiedź",
   title,
   text,
+  buttons: { main: understood },
+});
+
+/** The window of an archetype met on a map, titled with its name, with „Rozumiem” alone. */
+const archetypeWindow = (
+  archetype: ArchetypeId,
+  text: string,
+  points: HintArchetypeWindow["points"],
+): HintArchetypeWindow => ({
+  kind: "window",
+  moment: { kind: "archetypeMet", archetype },
+  heading: "Nowa postać",
+  title: ARCHETYPES[archetype].name,
+  text: [{ text }],
+  points,
   buttons: { main: understood },
 });
 
@@ -505,6 +532,52 @@ export const HINTS = {
     },
     buttons: { main: understood },
   },
+  // The windows of the archetypes met on a map stand in the order of the archetypes (D-1019), and before
+  // the step of the discovery that falls on the same meeting.
+  cookWindow: archetypeWindow("cook", "Od teraz możesz grać też kucharzem.", [
+    [
+      { text: "Tylko on", role: "strong" },
+      {
+        text: " będzie gotował. Potrawy dojdą w jednej z następnych zmian gry.",
+      },
+    ],
+    [
+      { text: "Nie rzuca czarów", role: "strong" },
+      {
+        text: " i nie robi broni, narzędzi ani ubrań. Zamiast otuliny grzeje go ognisko i założone ubranie. Ognisko rozpala latarenką od maga.",
+      },
+    ],
+    [
+      { text: "Zakładasz go w Siedzibie:", role: "strong" },
+      {
+        text: " kliknij „+ nowa postać” i wybierz kucharza. Program maga trzeba dla niego zmienić.",
+      },
+    ],
+  ]),
+  craftsmanWindow: archetypeWindow(
+    "craftsman",
+    "Od teraz możesz grać też rzemieślnikiem.",
+    [
+      [
+        { text: "Tylko on", role: "strong" },
+        {
+          text: " robi broń, narzędzia i ubrania, wydobywa rudę i kuje przy piecu. Co zrobi, mogą nosić też inne postacie.",
+        },
+      ],
+      [
+        { text: "Nie rzuca czarów.", role: "strong" },
+        {
+          text: " Zamiast otuliny grzeje go ognisko i ubranie, które sam robi. Ogień krzesze krzesiwem z kamienia i patyka; kamienie leżą na mapach Zbocza. Ognisko rozpali też latarenką od maga.",
+        },
+      ],
+      [
+        { text: "Zakładasz go w Siedzibie:", role: "strong" },
+        {
+          text: " kliknij „+ nowa postać” i wybierz rzemieślnika. Program maga trzeba dla niego zmienić.",
+        },
+      ],
+    ],
+  ),
   discovery: later({ kind: "discoveryBand" }, "discoveryBand", "Odkrycie", [
     {
       text: "Przy każdym odkryciu gra staje, żeby można było dopisać regułę z tym, co postać poznała. Co leży na odkrytych polach, pokazuje tabela odkrytych kafelków — w zakładce „Teren”, a gdy jej nie ma, w zakładce „Plecak”.",
