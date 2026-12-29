@@ -17,14 +17,15 @@ Czytaj również ogólne wytyczne kodowania.
 | --- | --- | --- | --- |
 | `scripts/measure-passwords.mjs` | exemplar | D-537 | polecenie |
 | `scripts/build.mjs` | copy | — | polecenie |
-| `scripts/kitchen-sink.mjs` | do not copy | — | polecenie |
+| `scripts/kitchen-sink.mjs` | copy | — | polecenie |
 | `scripts/local-start.mjs` | copy | — | polecenie |
 | `scripts/cook-sprites.mjs` | copy | — | polecenie |
 | `scripts/craftsman-sprites.mjs` | copy | — | polecenie |
 | `scripts/drawing-variants.mjs` | copy | — | moduł |
-| `scripts/drawings.mjs` | do not copy | — | polecenie |
+| `scripts/drawings.mjs` | copy | — | polecenie |
 | `scripts/mage-materials.mjs` | copy | — | moduł |
 | `scripts/mage-sprites.mjs` | copy | — | polecenie |
+| `scripts/open-in-browser.mjs` | copy | — | moduł |
 | `scripts/scene-stills.mjs` | copy | — | polecenie |
 | `scripts/restore-trial.mjs` | copy | — | polecenie |
 | `scripts/png-check.mjs` | copy | — | moduł |
@@ -35,10 +36,9 @@ Nowy plik rodzaju dopisz do tabeli w zmianie, która go dodaje. Nowy moduł dopi
 też do listy `MODULES` w `tests/invariants/test_node_script_rules.py`; każdy
 plik spoza tej listy test sprawdza jak polecenie.
 
-`kitchen-sink.mjs` i `drawings.mjs` mają `do not copy`, bo ich `openInBrowser`
-gubi błąd uruchomienia przeglądarki (`child.on("error", …)` i `catch` nic
-z nim nie robią), a reguła *Recording a failure* z `guidelines/coding.md` chce
-awarii zapisanej z przyczyną.
+Polecenie, które serwuje stronę i otwiera ją w przeglądarce, bierze `openInBrowser`
+z `scripts/open-in-browser.mjs`: gdy przeglądarka się nie otworzy, funkcja pisze to
+z przyczyną na wyjście błędów, a strona działa dalej pod wypisanym adresem.
 
 ## Rules
 
@@ -98,14 +98,12 @@ w skrypcie, który może dostać sekret.
 
 Node.js ładuje skrypt po rzeczywistej ścieżce, więc strażnik, który porównuje
 `import.meta.url` z samym `process.argv[1]`, przy starcie przez dowiązanie,
-także windowsową junction, nic nie robi i kończy się kodem 0. Nowe polecenie
-bierze więc strażnik ze `scripts/build.mjs`, a nie ze wzorca: porównuje ścieżkę
+także windowsową junction, nic nie robi i kończy się kodem 0. Wzorzec
+i wszystkie polecenia mają więc ten sam strażnik: porównuje ścieżkę
 po `realpathSync`, a najpierw przez `existsSync` sprawdza, że `process.argv[1]`
 coś wskazuje, bo import obok argumentu, który nie nazywa pliku, też niczego nie
-robi. Dopisz je do listy `GUARDED_BY_REAL_PATH`
-w `tests/invariants/test_node_script_rules.py`, który oba przypadki sprawdza
-u `build.mjs`, `kitchen-sink.mjs`, `local-start.mjs` i `test-node-file.mjs`.
-Wzorzec i pozostałe polecenia porównują samo `process.argv[1]`.
+robi. `tests/invariants/test_node_script_rules.py` sprawdza oba przypadki u każdego
+polecenia z `scripts/`, więc nowe polecenie bez tego strażnika nie przechodzi.
 
 ## Where in code
 
