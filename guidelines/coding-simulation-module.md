@@ -29,6 +29,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/attack-cooldown.ts` | copy | — |
 | `src/browser/sim/body.ts` | copy | — |
 | `src/browser/sim/branch-actions.ts` | copy | — |
+| `src/browser/sim/branch-ranks.ts` | copy | — |
 | `src/browser/sim/burning-pieces.ts` | copy | — |
 | `src/browser/sim/camp-landing.ts` | copy | — |
 | `src/browser/sim/camp-minutes.ts` | copy | — |
@@ -80,8 +81,10 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/mending.ts` | copy | — |
 | `src/browser/sim/now-next.ts` | copy | — |
 | `src/browser/sim/pick-reading.ts` | copy | — |
+| `src/browser/sim/piece-keeping.ts` | copy | — |
 | `src/browser/sim/pieces.ts` | copy | — |
 | `src/browser/sim/program-check.ts` | copy | — |
+| `src/browser/sim/program-lookup.ts` | copy | — |
 | `src/browser/sim/program.ts` | copy | — |
 | `src/browser/sim/programs.ts` | copy | — |
 | `src/browser/sim/random.ts` | copy | — |
@@ -157,6 +160,24 @@ export function copyValue(value: object): object {
   return value;
 }
 ```
+
+### Gdzie dochodzi nowa mechanika
+
+- **Decision:** D-1040
+- **Invariant:** simulation-import-cycles
+- **Good:** Nowa czynność ma swój plik z odmową, ceną i skutkiem, a `program.ts` ma dla niej gałąź, która tylko woła funkcję z tego pliku, jak `return cookingRefusal(run, action);`.
+- **Bad:** Warunki odmowy i cena nowej czynności wpisane wprost w `program.ts` albo w `landing.ts`, albo plik mechaniki importujący plik, który pośrednio importuje jego.
+
+Zasady mechaniki — kiedy odmawia, ile kosztuje, co zmienia — leżą w jej własnym
+pliku, a pliki wspólne dostają tylko wpis, który do niego odsyła: gałąź, która
+woła funkcję z pliku mechaniki. Dla nowej czynności są to `types.ts` (jej
+kształt), `program.ts` (odmowa i cena), `program-check.ts` (sprawdzenie reguły),
+`activity-start.ts` (start) i `landing.ts` (skutek), a do tego dane gry
+w `data/`. Mechanika, która nie jest czynnością, trzyma się tej samej zasady:
+pliki, w których musi zadziałać, tylko ją wołają. Plik mechaniki nie importuje
+pliku, który pośrednio importuje jego. Reguła nie każe przepisywać istniejących
+czynności. Powód: zasady zebrane w jednym pliku zmienia się w jednym miejscu,
+a pliki wspólne nie obrastają w zależności, które zamykają się w kółko.
 
 ## Examples
 
