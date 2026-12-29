@@ -1,28 +1,35 @@
 name: tests
 
 # The one command of tests, `npm test`, on every pull request into `main`, so that a red result shows
-# before the merge. Each machine runs one part of it, `npm test -- --part <name>`, and the parts
-# together are the whole (`PARTS` in `scripts/test.py`), so a request waits for the longest part and
-# not for the sum. At most 4 parts, so that several requests at once fit in the number of jobs
-# GitHub runs for one account at the same time (D-950).
+# before the merge, and where it is ordered by hand on a branch (`workflow_dispatch`, with no
+# field), with or without a pull request. A run by hand does the same as the run of a pull request
+# but takes the branch as pushed, without joining `main`, so it is not the gate before a merge.
+# `guidelines/testing.md`, "Test files in the gate", says how to order it.
 #
-# The job `tests` gives the result of all the parts. Its name stays as it is: the rule of the
-# repository that requires this check names it.
+# Each machine runs one part of the tests, `npm test -- --part <name>`, and the parts together are
+# the whole (`PARTS` in `scripts/test.py`), so a run waits for the longest part and not for the sum.
+# At most 4 parts, so that several runs at once fit in the number of jobs GitHub runs for one
+# account at the same time (D-950).
+#
+# The job `tests` gives the result of all the parts. On a pull request its name stays as it is: the
+# rule of the repository that requires this check names it. A run by hand reports it under another
+# name, `tests-manual`, so that it cannot stand for that check.
 #
 # It runs on Linux. The reason stands in D-413 of `foundations/decisions.md`, "How does CI check a
 # pull request into `main`?". A test of containers is skipped, with a message in the log, where no
 # Docker daemon answers and there is no Docker Desktop to start (D-390), so the log of a run shows
 # whether those tests ran.
 #
-# The trigger is `pull_request`, never `pull_request_target`: the code of a request runs with a
-# read-only token and no secret, and no step uses the text of the request (its title, its branch
-# name, its description). The actions stand at the commits of their releases, so that a moved tag
-# changes nothing. Beside `npm test` no other command checks anything: the steps before it set the
-# machine up, the job `tests` only reads how the parts ended, and nothing in the file scans for
-# secrets, which GitHub's own scan does.
+# The triggers are `pull_request` and `workflow_dispatch`, never `pull_request_target`: the code of a
+# request runs with a read-only token and no secret, and no step uses the text of the request (its
+# title, its branch name, its description). The actions stand at the commits of their releases, so
+# that a moved tag changes nothing. Beside `npm test` no other command checks anything: the steps
+# before it set the machine up, the job `tests` only reads how the parts ended, and nothing in the
+# file scans for secrets, which GitHub's own scan does.
 on:
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -72,7 +79,7 @@ jobs:
   # as a passed check, which would let a red request be merged. The result is `success` only where
   # every part succeeded; a failed, a skipped and a canceled part each give another word.
   tests:
-    name: tests
+    name: ${{ github.event_name == 'pull_request' && 'tests' || 'tests-manual' }}
     needs: part
     if: ${{ always() }}
     runs-on: ubuntu-24.04
