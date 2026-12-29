@@ -206,6 +206,7 @@ test("a map run of Zbocze begun without the craftsman carries the figure on the 
 });
 
 test("„Eksploruj” on the entrance brings the craftsman in the minute it reveals the tile and not before, and the map run keeps the figure after it", () => {
+  // decision: D-543 "The icon stays to the end of that map run"
   // decision: D-541 "The mage stands in the Understanding from the start of a new game, and another archetype enters it when exploring reveals a tile on which a figure of that archetype stands, on a map whose data place the figure there; the map run stops as at every discovery (D-122)"
   const sent = sentOn(beforeZbocze());
   const before = advanceMinutes(sent, 19);

@@ -29,7 +29,7 @@ function runWithDish(minutesLeft) {
 
 test("the condition is in the group Ciało, after „Miejsce wyposażenia”, with the numbers 0 to 240 and 1 at first", () => {
   // decision: D-376 "Every character has „Działanie potrawy”: 0 to 240 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1023), 0 where none works."
-  // decision: D-290 "„Ugotuj” and „Ugotuj garnek” stand in this order right after „Zjedz” in Żywność, and the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało."
+  // decision: D-290 "„Ugotuj” and „Ugotuj w garnku” stand in this order right after „Zjedz” in Żywność, and the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało."
   const def = CONDITIONS.dishBelow;
   assert.ok(def, "the data lists the condition");
   assert.equal(def.label, "Działanie potrawy");

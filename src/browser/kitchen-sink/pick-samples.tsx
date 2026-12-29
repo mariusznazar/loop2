@@ -13,6 +13,7 @@ import {
 } from "../view/controls/react-more-menu.js";
 import { ReactPickCell } from "../view/controls/react-pick-cell.js";
 import { FormFigure, Forced, reason, Section } from "./sample-parts.js";
+import { actionLook } from "../view/icon-look.js";
 
 /** The made-up description and note of the pick cell: the note is what the screen says of the target. */
 const SAMPLE_DESCRIPTION = "Przykładowy opis tego, co robi czynność.";
@@ -41,7 +42,7 @@ function NoteCell({
     <Forced state={state}>
       <ReactPickCell
         text="Zbierz"
-        icon="grab"
+        {...actionLook("gather")}
         description={SAMPLE_DESCRIPTION}
         note={SAMPLE_NOTE}
         chosen={false}

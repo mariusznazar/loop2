@@ -1,13 +1,14 @@
 ---
 name: loop2-scene-art
-description: Ready scripts and an order of steps for the pictures of the game's scene - frames cut from a pack's sheet, recoloured, reworked as text or drawn as the game's own - with three checks of a new picture or effect (scale, colour against the prop, what covers it) and a measure of flashes. Use in a task that adds or changes a picture, a landscape, weather, an effect or a movement of the scene.
+description: Scripts, steps and checks for the pictures of the game's scene (cut frames, recolouring, own drawings, scale, colour, flashes), and the rules for drawing the game's icons with the list of icons reserved for planned things. Use in a task that adds or changes a picture, a landscape, weather, an effect or a movement of the scene, or adds a thing, a creature or an action that needs an icon.
 ---
 
 # loop2-scene-art
 
 Scripts and an order of steps for a task that adds or changes a picture, a landscape, the light or the
 weather, an effect or a movement of the scene:
-the scene of a map run, the picture band at the top of Siedziba, the picture behind the login card. The
+the scene of a map run, the picture band at the top of Siedziba, the picture behind the login card. A
+task that draws an icon needs only the section "Icons". The
 scripts read and write PNG with Node.js alone, so there is nothing to install. Run every command
 below in the repository's root.
 
@@ -681,6 +682,44 @@ flash threshold of WCAG 2.3.1 at the screen, which D-317 rests on (D-42 keeps it
 both by `--scale` to the frame's pixels before it sets them beside the counts, and without `--scale`
 it prints the counts in frame pixels and no comparison. The paused map run gives one frame, and the
 script needs two.
+
+## Icons
+
+An icon of a thing, a creature, an archetype, a building or an action is the game's own drawing (D-27).
+The task that adds the thing or the action draws its icon, by the rules below; no icon is drawn ahead
+for a thing that is only planned.
+
+How to draw one:
+
+- The grid is 16 × 16 pixels, the light comes from the top left, and the colours are those the icon files
+  already hold. The game shows an icon at 16 or 32 px, so look at both sizes.
+- The file is `assets/icons/<name>.svg`, named after the identifier in the game's data: `viewBox="0 0 16 16"`,
+  `shape-rendering="crispEdges"` and one `path` for each colour, made of squares of the grid. Take a present
+  file as the pattern.
+- An icon of a thing stands on no plate. An icon of an action has a dark edge, `#17110d`, around its
+  drawing, because it stands on the coloured plate of its kind (D-291); the row of the action in the
+  game's data names that kind.
+
+What it shows:
+
+- A kind of thing has a constant sign, so that a player reads the kind at once. Things of one kind differ
+  in hue and in silhouette, also at 16 px.
+
+  | Kind | Sign |
+  |---|---|
+  | something dried | hangs on a string |
+  | a carcass | hangs on a pole, head down |
+  | a hide or a fur | lies spread flat, with the shape of the animal's head |
+  | a tunic | the garment seen from the front |
+
+- An action done with various things shows no particular one of them: „Zbierz” is a basket, not a fruit.
+  „Przywołaj” with its berry is the one exception.
+- One picture has one meaning (D-1060). An action with another target, or a second action that does the
+  same, may take the same icon; add it with its reason to the list of allowed repeats in
+  `tests/view/icons.test.mjs`, which stops any other repeat.
+- `reserved_icons.md` beside this file lists the pictures reserved for planned things. Read it before
+  you draw. A task that adds a thing of that list takes its drawing from there and removes its entry; a
+  thing dropped from the plan leaves the list too.
 
 ## Who judges, and the reviewer
 

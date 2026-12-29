@@ -12,10 +12,10 @@
  * pure `terrainPicture` and `tileKey` and builds no element after the pattern of a DOM module
  * (D-265). Nothing runs when the module is imported.
  */
-import type { CSSProperties } from "react";
 import type { GameState } from "../sim/types.js";
 import { terrainPicture, type PictureIconPlace } from "./terrain-picture.js";
 import { tileKey } from "./tile-list.js";
+import { GameIcon } from "./controls/react-game-icon.js";
 
 /** Room around the tiles for the outlines' stroke. */
 const MARGIN = 4;
@@ -38,11 +38,7 @@ function tileKeyOf(target: EventTarget): string | null {
   return tile?.getAttribute("data-tile") ?? null;
 }
 
-/**
- * An icon of the drawing: the mask of the icon file, which takes the colour `text-strong` from the
- * styles, in the square of a foreign object, so the drawing draws an icon as the game does
- * elsewhere (D-43).
- */
+/** An icon of the drawing, in the square of a foreign object, so the drawing draws an icon as the game does elsewhere. */
 function Icon({
   place,
   className,
@@ -58,10 +54,7 @@ function Icon({
       height={place.size}
       className={className}
     >
-      <div
-        className="icon-mask"
-        style={{ "--icon": `url("${place.href}")` } as CSSProperties}
-      />
+      <GameIcon icon={place.icon} />
     </foreignObject>
   );
 }

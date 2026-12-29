@@ -9,8 +9,8 @@ import type { GameState } from "../sim/types.js";
 
 /** Where an icon is drawn. */
 export type PictureIconPlace = {
-  /** URL of the icon file. */
-  href: string;
+  /** File name in `assets/icons`, without the extension. */
+  icon: string;
   /** Top-left corner and side of the square the icon is drawn in. */
   x: number;
   y: number;
@@ -66,9 +66,14 @@ export const TILE_SIZE = 24;
 /** The side of the square the icons of a tile share, as a multiple of the tile's size. */
 export const ICON_SQUARE = 1.4;
 
+/** The side of the grid of squares an icon is drawn on, in pixels (D-27). */
+const ICON_GRID = 16;
+
 /**
- * Places `count` icons on a tile centred at cx, cy: two a row, centred, in a square of side
- * `box`; an icon's side is half the box, or a third of it where the icons take three rows.
+ * Places `count` icons on a tile centred at cx, cy: two a row, centred, in a square of side `box`. The
+ * place of an icon is half the box, or a third of it where the icons take three rows; its side is the
+ * largest multiple of the icon's own grid that fits the place, or the place where none fits (D-512).
+ * At a multiple of the grid the corners stand on whole pixels, so the squares of an icon keep one size.
  */
 export function iconPlaces(
   count: number,
@@ -77,12 +82,15 @@ export function iconPlaces(
   box: number,
 ): { x: number; y: number; size: number }[] {
   const rows = Math.ceil(count / 2);
-  const size = box / Math.max(2, rows);
+  const room = box / Math.max(2, rows);
+  const whole = room >= ICON_GRID;
+  const size = whole ? Math.floor(room / ICON_GRID) * ICON_GRID : room;
+  const at = (corner: number) => (whole ? Math.round(corner) : corner);
   return Array.from({ length: count }, (_, i) => {
     const inRow = Math.min(2, count - Math.floor(i / 2) * 2);
     return {
-      x: cx + (i % 2) * size - (inRow * size) / 2,
-      y: cy + Math.floor(i / 2) * size - (rows * size) / 2,
+      x: at(cx + (i % 2) * size - (inRow * size) / 2),
+      y: at(cy + Math.floor(i / 2) * size - (rows * size) / 2),
       size,
     };
   });
@@ -143,7 +151,7 @@ export function terrainPicture(
     );
     const icons = present.map((resource, i): PictureIcon => ({
       resource,
-      href: `/icons/${RESOURCES[resource].icon}.svg`,
+      icon: RESOURCES[resource].icon,
       ...places[i],
       dimmed: tile.stock[resource] === 0,
     }));
@@ -151,23 +159,22 @@ export function terrainPicture(
       campfireHere === undefined
         ? null
         : {
-            href: `/icons/${
+            icon:
               campfireHere.minutesLeft > 0
                 ? CAMPFIRE.icon
-                : CAMPFIRE.extinguished.icon
-            }.svg`,
+                : CAMPFIRE.extinguished.icon,
             ...places[present.length],
           };
     const archetype =
       figureHere === null
         ? null
         : {
-            href: `/icons/${ARCHETYPES[figureHere.archetype].icon}.svg`,
+            icon: ARCHETYPES[figureHere.archetype].icon,
             ...places[present.length + (campfireHere === undefined ? 0 : 1)],
           };
     // The furnace takes the last place, so the figure's icon keeps following the campfire's (D-543).
     const furnace = furnaceHere
-      ? { href: `/icons/${FURNACE.icon}.svg`, ...places[places.length - 1] }
+      ? { icon: FURNACE.icon, ...places[places.length - 1] }
       : null;
     const outline = sameHex(tile.at, run.character.at)
       ? "character"

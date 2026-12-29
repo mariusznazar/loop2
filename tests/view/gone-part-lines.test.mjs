@@ -138,7 +138,7 @@ test("a rule with a gone action is drawn with its words in the warning role, no 
     html,
   );
   assert.ok(html.includes("bar-blocked"), "the bar of the rule stays amber");
-  assert.ok(!html.includes("icon-mask"), "no icon of an action in the line");
+  assert.ok(!html.includes("game-icon"), "no icon of an action in the line");
   assert.ok(!html.includes("rule-time"), "no time in the line");
   assert.ok(
     !html.includes("rule-reason"),
@@ -156,7 +156,7 @@ test("a rule with a gone condition shows its words where the condition stands, a
     html.includes(`<span class="rule-gone">${WORDS("Zbierz — Mech")}</span>`),
     html,
   );
-  assert.ok(html.includes("icon-mask"), "the action keeps its icon");
+  assert.ok(html.includes("game-icon"), "the action keeps its icon");
   assert.ok(html.includes("rule-time"), "the action keeps its time");
   assert.ok(
     html.includes("bar-unmet"),

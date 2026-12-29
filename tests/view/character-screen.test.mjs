@@ -264,7 +264,7 @@ const inOrder = (first, second) =>
 // frame of the character's state standing on.
 test("under „← Siedziba” stands the header card: the picture, the name as the title of the screen, the line of the generation from 2 up, the archetype's icon from its data, the archetype's name and what the character does, and the plaque under it", async () => {
   // decision: D-446 "At the top of the screen Postać, under „← Siedziba”, stands across the content the header card of the character: the character's picture, cut from the frames of its figure (D-445), beside it the character's name as the heading of the screen, under the name one line with „pokolenie {n}” from generation number 2 up (D-218), the icon of the character's archetype, the archetype's name and what the character does (D-447), under that line the plaque of the resurrection (D-217), and at the right of the card, under the facts in the phone layout, the button of D-447."
-  // decision: D-446 "The icon of an archetype is an icon of game-icons.net (D-27) whose file the archetype's data names, and it stands before the archetype's name, drawn as a mask in the colour of that name."
+  // decision: D-446 "The icon of an archetype is a drawing of the product's own (D-27) whose file the archetype's data names, and it stands before the archetype's name in its own colours."
   // decision: D-218 "The headquarters and the screen Postać show „pokolenie {n}” beside a character's name from generation number 2 up, in `text-secondary`."
   await withPage(async (page) => {
     const { screen } = await mount(page, propsOf(stateWith()));
@@ -313,7 +313,10 @@ test("under „← Siedziba” stands the header card: the picture, the name as 
     const archetype = page.root.querySelector(".character-screen-archetype");
     assert.equal(archetype.textContent, ARCHETYPES[CREATED_ARCHETYPE].name);
     const icon = archetype.firstElementChild;
-    assert.ok(icon.classList.contains("icon-mask"), "the icon is a mask");
+    assert.ok(
+      icon.classList.contains("game-icon"),
+      "the icon is an icon of the game",
+    );
     assert.equal(icon.getAttribute("aria-hidden"), "true");
     assert.equal(
       icon.style.getPropertyValue("--icon"),

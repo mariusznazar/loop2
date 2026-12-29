@@ -244,8 +244,8 @@ function badge(text) {
 
 // Breaks: a badge on `panel` or on `page`, which does not stand off its card; a frame in another
 // role; the corners, the padding or the gap of another size; a text in another role or size; an icon
-// at the size of a line, or not in the colour of its text.
-test("the badge of an item stands on highlight with a frame in divider, in --radius-item-badge corners, its icon --item-badge-icon-size in the colour of its text", async () => {
+// at the size of a line.
+test("the badge of an item stands on highlight with a frame in divider, in --radius-item-badge corners, its icon 16 px", async () => {
   // decision: D-40 "The background `page` means that here is the game, `panel` a block set apart, `highlight` that this row or track is marked, this control under the pointer or, always, this thing set apart on its card, framed in `divider` or none where it takes no click"
   await withStyledPage(async ({ document, draw }) => {
     const element = await draw(badge("Patyk — 8/8 ciosów"));
@@ -276,12 +276,10 @@ test("the badge of an item stands on highlight with a frame in divider, in --rad
       {
         width: read(icon, "width"),
         height: read(icon, "height"),
-        fill: read(icon, "background-color"),
       },
       {
-        width: "var(--item-badge-icon-size)",
-        height: "var(--item-badge-icon-size)",
-        fill: "currentcolor",
+        width: "var(--icon-size-small)",
+        height: "var(--icon-size-small)",
       },
     );
   });

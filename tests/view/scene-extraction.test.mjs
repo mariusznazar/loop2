@@ -19,7 +19,7 @@ const SPLIT = { kind: "split", resource: "ore" };
 const MAGE_AT_ORE = 21;
 const GROUND = 136;
 const ORE_MIDDLE = { x: 67.5, y: 125.5 };
-const ORE_ICON = `/icons/${RESOURCES.ore.icon}.svg`;
+const ORE_ICON = RESOURCES.ore.icon;
 
 /** The state with the character a craftsman, in place of the mage. */
 const asCraftsman = (state) => ({
@@ -93,7 +93,7 @@ test("a piece of ore that „Odłup” puts into the backpack flies its icon fro
   // decision: D-365 "At the end of „Odłup” and of „Rozłup” the icon of the ore flies in the same way from its prop"
   assert.deepEqual(effectOf(0, 1, [finished(CHIP)]), {
     kind: "flight",
-    href: ORE_ICON,
+    look: { icon: ORE_ICON },
     from: ORE_MIDDLE,
     to: { x: 53, y: 118 },
   });
@@ -104,7 +104,7 @@ test("„Rozłup” that brings two pieces flies one icon of the ore for the who
   // decision: D-365 "At the end of „Odłup” and of „Rozłup” the icon of the ore flies in the same way from its prop"
   assert.deepEqual(effectOf(0, 2, [finished(SPLIT)]), {
     kind: "flight",
-    href: ORE_ICON,
+    look: { icon: ORE_ICON },
     from: ORE_MIDDLE,
     to: { x: 53, y: 118 },
   });

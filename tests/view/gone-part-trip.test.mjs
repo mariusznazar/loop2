@@ -80,7 +80,7 @@ test("a list whose bring holds only a gone thing shows it marked in the folded l
       "the list names the marked text, then the count",
     );
     assert.equal(
-      side.querySelectorAll(".icon-mask").length,
+      side.querySelectorAll(".game-icon").length,
       0,
       "a gone thing has no icon",
     );

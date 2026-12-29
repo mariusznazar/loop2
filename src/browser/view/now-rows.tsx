@@ -30,24 +30,14 @@ import {
   type NextRow,
   type NowRow,
 } from "./now-lines.js";
-
-/** The icon of an action, drawn as a mask in the colour of the text beside it (D-291). */
-function ActionIcon({ icon }: { icon: string }) {
-  return (
-    <span
-      className="icon-mask"
-      aria-hidden="true"
-      style={{ "--icon": `url("/icons/${icon}.svg")` } as CSSProperties}
-    />
-  );
-}
+import { GameIcon } from "./controls/react-game-icon.js";
 
 /** The icon where there is one, the text in its role, and the text at the right where there is one. */
 function RowParts({ row }: { row: NowRow | NextRow }) {
   return (
     <>
       <span className="now-main">
-        {row.icon === null ? null : <ActionIcon icon={row.icon} />}
+        {row.icon === null ? null : <GameIcon {...row.icon} />}
         <span
           className={row.role === "text" ? "now-text" : `now-text ${row.role}`}
         >

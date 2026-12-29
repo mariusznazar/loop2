@@ -62,10 +62,10 @@ test("a game without a map run has no columns and no rows", () => {
 test("the columns are the map's resources in the map's order, with names and icons from data", () => {
   const list = tileList(sent());
   assert.deepEqual(list.columns, [
-    { resource: r[0], name: "patyk", href: "/icons/wood-stick.svg" },
-    { resource: r[1], name: "jagoda", href: "/icons/berry-bush.svg" },
-    { resource: r[2], name: "mech", href: "/icons/fern.svg" },
-    { resource: r[3], name: "włókno", href: "/icons/flax.svg" },
+    { resource: r[0], name: "patyk", icon: "stick" },
+    { resource: r[1], name: "jagoda", icon: "berry" },
+    { resource: r[2], name: "mech", icon: "moss" },
+    { resource: r[3], name: "włókno", icon: "fiber" },
   ]);
 });
 

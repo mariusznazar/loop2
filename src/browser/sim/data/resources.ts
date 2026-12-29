@@ -23,13 +23,6 @@ export type ResourceDef = {
   /** File name in assets/icons, without the extension. */
   icon: string;
   /**
-   * Title of the icon, as its page on game-icons.net gives it; the section of credits names it.
-   * Icon titles are game content, so they stand here in the data, not in the view's credits.ts:
-   * content-identifiers keeps the names of resources out of the view, and a title such as
-   * "Wood stick icon" holds the resource identifier `stick` as a word.
-   */
-  iconTitle: string;
-  /**
    * One short sentence of what the thing is and what it is for, one of its words, so the item of this
    * resource takes it from here as it takes its name (D-444). It holds no number and no origin that
    * another field of the data holds (D-487).
@@ -45,8 +38,7 @@ export const RESOURCES = {
     instrumental: "patykiem",
     genitive: "patyka",
     plural: { few: "patyki", many: "patyków" },
-    icon: "wood-stick",
-    iconTitle: "Wood stick icon",
+    icon: "stick",
     description: "Sucha gałązka: paliwo do ognia i najprostsza broń.",
   },
   berry: {
@@ -56,8 +48,7 @@ export const RESOURCES = {
     instrumental: "jagodą",
     genitive: "jagody",
     plural: { few: "jagody", many: "jagód" },
-    icon: "berry-bush",
-    iconTitle: "Berry bush icon",
+    icon: "berry",
     description: "Leśny owoc, który postać może zjeść, gdy jest głodna.",
   },
   moss: {
@@ -67,8 +58,7 @@ export const RESOURCES = {
     instrumental: "mchem",
     genitive: "mchu",
     plural: { few: "mchy", many: "mchów" },
-    icon: "fern",
-    iconTitle: "Fern icon",
+    icon: "moss",
     description: "Miękki leśny mech, materiał do opatrywania ran.",
   },
   fiber: {
@@ -78,8 +68,7 @@ export const RESOURCES = {
     instrumental: "włóknem",
     genitive: "włókna",
     plural: { few: "włókna", many: "włókien" },
-    icon: "flax",
-    iconTitle: "Flax icon",
+    icon: "fiber",
     description: "Włókna roślin, materiał do wiązania i do ubrań.",
   },
   stone: {
@@ -89,8 +78,7 @@ export const RESOURCES = {
     instrumental: "kamieniem",
     genitive: "kamienia",
     plural: { few: "kamienie", many: "kamieni" },
-    icon: "rock",
-    iconTitle: "Rock icon",
+    icon: "stone",
     description: "Twardy kamień, materiał do narzędzi i broni.",
   },
   mushroom: {
@@ -100,8 +88,7 @@ export const RESOURCES = {
     instrumental: "grzybem",
     genitive: "grzyba",
     plural: { few: "grzyby", many: "grzybów" },
-    icon: "mushrooms",
-    iconTitle: "Mushrooms icon",
+    icon: "mushroom",
     description: "Jadalny leśny grzyb na szybki posiłek.",
   },
   herb: {
@@ -111,8 +98,7 @@ export const RESOURCES = {
     instrumental: "ziołem",
     genitive: "zioła",
     plural: { few: "zioła", many: "ziół" },
-    icon: "herbs-bundle",
-    iconTitle: "Herbs bundle icon",
+    icon: "herb",
     description: "Lecznicze zioło, materiał do okładów na rany.",
   },
   ore: {
@@ -123,7 +109,6 @@ export const RESOURCES = {
     genitive: "rudy",
     plural: { few: "rudy", many: "rud" },
     icon: "ore",
-    iconTitle: "Ore icon",
     description: "Twarda ruda, którą ze skały odłupuje tylko kilof.",
   },
 } as const satisfies Record<string, ResourceDef>;

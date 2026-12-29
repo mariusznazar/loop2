@@ -196,7 +196,7 @@
  * other slot that holds a piece, with the icon of its item, the slot's name and the words of the item, as
  * „Ręka główna” and „Tłuk — 14/20 ciosów, 12 obrażeń” or „Głowa” and „Czapka z włókna — 480/500 min, −9 %
  * chłodu”. Each line is divided from the next by a line in `divider` with its padding above and below
- * (`postac.html` lines 75–77); the icon is 18 px and takes the colour of the words, the slot's name stands in
+ * (`postac.html` lines 75–77); the icon is 16 px, the slot's name stands in
  * `text-secondary` at the small size in a column 88 px wide, and the words in `text` (values to read, D-40).
  * The lines stand beside the tiles in the computer layout and under them in the phone layout (D-467).
  */
@@ -210,12 +210,6 @@
   border-bottom-style: solid;
   border-bottom-color: var(--divider);
   color: var(--text);
-}
-
-.character-gear-wear > .icon-mask {
-  flex: none;
-  width: var(--gear-wear-icon-size);
-  height: var(--gear-wear-icon-size);
 }
 
 .character-gear-wear-slot {
@@ -364,7 +358,7 @@
 /*
  * The line of facts, in flowing text so that its joining „ · ” stands between the parts and the line
  * breaks between words where the card is narrow: the generation and the archetype in `text-secondary`
- * (D-218, D-40), the archetype's icon a mask in the colour of its name (D-43), and what the character does
+ * (D-218, D-40), the archetype's icon before its name, and what the character does
  * in `text` with the dot „●” before it (D-447). The line holds the name of a map and the numbers of an
  * earning loop, so it breaks inside a word that does not fit, as a name typed by the player does.
  */

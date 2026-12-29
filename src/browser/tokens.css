@@ -111,12 +111,9 @@
   --tab-padding-inline-run-phone: 2px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/przejscie.html and samouczek.html line 123 (`.phone .tabs button`, `flex:1`, `padding:6px 2px`), taken into the build by his remark 2 on the request of the task siedziba-i-postac, 2026-12-12 („w układzie telefonu zakładki rozciągnięte na równe części paska”): the side padding of a tab of the screen of a map run in the phone layout; its computer layout draws 16 px (line 122, `padding:6px 16px`), the default of the bar */
   --tab-fade-width: 44px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/wiedza.html line 52: the width of the fade at an edge of the bar of tabs beyond which tabs remain */
   --item-tile-size: 56px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 112–119 (`.slots`, the grid of the chest): the side of an item tile of the chest in the computer layout */
-  --item-tile-icon-size: 30px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 112–119: the side of the icon of an item in the middle of its item tile */
   --item-grid-gap: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 112 (`.slots`, `gap:6px`): the gap between the item tiles of the chest */
   --chest-bar-height: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 122 (`.cap`, `height:6px`): the height of the bar of how full the chest is */
   --slot-tile-size: 64px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 71–73: the side of a tile of a slot of the gear */
-  --slot-tile-icon-size: 34px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 71–73: the side of the icon of a piece in the tile of its slot */
-  --gear-wear-icon-size: 18px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 75–77 (`.wear img`, `width:18px;height:18px`): the side of the icon of the item in a line of wear of the gear */
   --gear-wear-padding-block: 5px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 75–77 (`.wear li`, `padding:5px 0`): over and under a line of wear of the gear */
   --gear-wear-gap: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 75–77 (`.wear li`, `gap:10px`): between the icon, the name of the slot and the words of the item in a line of wear of the gear, off the spacing scale */
   --gear-wear-list-offset: 14px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html lines 75–77 (`.wear`, `margin:14px 0 0`): between the sentence over the lines of wear of the gear and the first line, off the spacing scale */
@@ -172,9 +169,23 @@
   --sheet-handle-height: 4px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 144 (`.phone .itempop.sheet::before`, `height:4px`): the height of the handle of the sheet */
   --sheet-handle-radius: 2px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 144 (`.phone .itempop.sheet::before`, `border-radius:2px`): the corners of the handle of the sheet */
 
+  /* The icons and the plates of the actions (D-27, D-291, D-40) */
+  --icon-size-small: 16px; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: the side of an icon in a line of text, one pixel for each square of its drawing */
+  --icon-size-large: 32px; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: the side of every other icon, two pixels for each square of its drawing */
+  --plate-extent-small: 2px; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: how far the plate goes beyond a drawing of 16 px on each side */
+  --plate-extent-large: 3px; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: how far the plate goes beyond a drawing of 32 px on each side */
+  --radius-plate: 4px; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: the corners of the plate */
+  --creature-line-width: 1px; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: the line around the icon of an animal in the circle of its map */
+  --plate-move: #3b754e; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: the plate of the actions of going and gathering */
+  --plate-fire: #8a5a1c; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: the plate of the actions of fire and food */
+  --plate-combat: #4c1d20; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: the plate of the actions of fighting and healing */
+  --plate-crafting: #22354c; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: the plate of the actions of making */
+  --plate-spells: #613e8a; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: the plate of the spells */
+  --plate-unavailable: #2a2520; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: the plate of an action that cannot be picked now */
+
   /* The content of an item's details: its icon in a square, and the parts under the name (D-503) */
   --item-details-icon-square: 40px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html lines 42 and 134 (`.itempop .hd img`, `width:40px;height:40px` under `#app * { box-sizing:border-box }`): the side of the square of the icon of an item in its details, frame and padding inside it */
-  --item-details-icon-padding: 5px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 134 (`.itempop .hd img`, `padding:5px`): the space between the icon and the frame of its square */
+  --item-details-icon-padding: 3px; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: the space between the icon of 32 px and the frame of its square, which stays 40 px a side */
   --radius-item-details-icon: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 134 (`.itempop .hd img`, `border-radius:6px`): the corners of the square of the icon in the details */
   --over-screen-close-offset: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 140 (`.itempop .x`, `right:10px; top:10px`): from the upper edge and the right edge of a block over the screen to its „✕”, off the spacing scale */
   --item-details-part-gap: 10px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 136 (`.itempop p`, `margin:10px 0`): over and under the description and the numbers of a piece in the details */
@@ -442,7 +453,7 @@
   --character-switch-shift-y: -14px; /* Source: the mockup makiety_interfejsu/mapy-przejscia-postaci-warianty-ab.html (`.mock-picture`, `zoom: .7` of the picture of the tile), which Mariusz saw on 2026-12-28 for question 1 of the task mapy-postaci and whose variant B he chose: the top shift of the strip in that field */
   --character-mark-size: 18px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/mapy.html line 119 (`.radio`, `width:18px;height:18px`): the side of the round mark of the pick at the right of a character's tile */
   --character-mark-frame-width: 2px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/mapy.html line 119 (`.radio`, `border:2px solid`): the frame of the round mark of the pick */
-  --dimmed-circle-share: 0.8; /* Source: Mariusz's choice, question Q6.1 c1 of the task mapy, accepted on 2026-12-11: the circle the search of Mapy does not find draws its frame and its icon in accent and positive, each mixed with panel at this share (D-331, D-325); at 0.8 accent stands at 5.86:1 and positive at 4.96:1 against panel, and at 0.7 positive falls to 4.08:1 under the 4.5:1 of D-42 */
+  --dimmed-circle-share: 0.8; /* Source: Mariusz's choice, question Q6.1 c1 of the task mapy, accepted on 2026-12-11: the circle the search of Mapy does not find draws its frame and its icon in accent and positive, each mixed with panel at this share (D-331, D-325), and an animal's icon with its line the same way; at 0.8 accent stands at 5.86:1 and positive at 4.96:1 against panel, and at 0.7 positive falls to 4.08:1 under the 4.5:1 of D-42 */
 
   /* Glow of Otulina around the mage */
   --scene-otulina-glow: #e8a838; /* Source: the agent's choice, which task czary-maga (To do 11, question Q4, answer b: „obrazek z paczki albo warstwa CSS”, D-271) leaves to it, 2026-11-30; no threshold of contrast of D-42 bounds it: D-271 asks that the colour of an effect stand out from the ground it stands on and gives a least ratio for the frost alone, and D-415 gives the judgement of the colour against the ground and the prop to the maker of a change to the scene, from the numbers and the picture of the request; read from this file, src/browser/tokens.css: the value of scene-gold, the warm gold of a completion, which is Mariusz's choice from the preview of the values of appearance, 2026-11-11, variant A of the pair of tints the scene had then; chosen from four colours tried in the built game in a real browser on 2026-11-30, over the flame orange #de5325 of pixel (13, 15) of assets/sprites/fire.png, which the cool tint turned to a pink */
@@ -465,7 +476,6 @@
   --body-card-gap: 5px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/przejscie.html line 84 (`.cell`, `gap:5px`): between the parts of a card of the body row */
   --radius-item-badge: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/przejscie.html line 91 (`.pslot`, `border-radius:6px`): the corners of a badge of an item */
   --item-badge-gap: 6px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/przejscie.html lines 90–91 (`.pack` and `.pslot`, `gap:6px`): between the badges and inside one */
-  --item-badge-icon-size: 16px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/przejscie.html line 92 (`.pslot img`, `width:16px;height:16px`): the side of the icon of a badge of an item */
   --font-size-scene-badge: 12px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/przejscie.html line 72 (`.scene .bubble`, `font-size:12px`): the words of the badge over the head of the mage */
 
   /* The tutorial: the picture at the top of a window that opens a new part of the game, the dimming under a
@@ -495,7 +505,6 @@
 
   /* The tile of a thing in Wiedza, its plaque „nowe”, the dot of a tab that holds something new, and the
      step tiles of a branch */
-  --thing-tile-icon-size: 34px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/wiedza.html line 71 (`.tile .ic`, `width:34px;height:34px`): the side of the icon of a thing in its tile */
   --font-size-thing-tile-name: 14px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/wiedza.html line 72 (`.tile .nm`, `font-size:14px`): the name of a thing under its icon in its tile */
   --thing-tile-name-line-height: 1.25; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/wiedza.html line 72 (`.tile .nm`, `line-height:1.25`): the line height of the name of a thing in its tile */
   --radius-thing-tile: 8px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/wiedza.html line 68 (`.tile`, `border-radius:8px`): the corners of the tile of a thing */

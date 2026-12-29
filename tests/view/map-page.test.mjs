@@ -10,7 +10,7 @@ import { assert, inAct, withPage } from "./page-document.mjs";
 import {
   all,
   bars,
-  maskIcons,
+  iconFiles,
   maybePart,
   mountPage,
   part,
@@ -248,7 +248,7 @@ test("„Cel” of Zbocze holds the bar of the stones and the row „10 × kamie
       "w tej samej minucie, w której domyka się passa — zapas trzeba utrzymać, nie zdobyć raz",
       "the sentence stands under the words of the row",
     );
-    assert.deepEqual(maskIcons(hold), ['url("/icons/rock.svg")']);
+    assert.deepEqual(iconFiles(hold), ['url("/icons/stone.svg")']);
     assert.equal(hold.querySelector("img"), null, "the icon is no picture");
     assert.deepEqual(
       [...goal.children].map((child) => child.className.split(" ")[0]),
@@ -334,11 +334,11 @@ test("„Co tu jest” holds the resources with their icons and then the wolf wi
       "wilk",
       "24 zdrowia · cios 7 | 1 % szansy na minutę, 180 min spokoju od wejścia i po każdej walce — średnio co ≈ 280 min",
     ]);
-    const icons = maskIcons(here);
-    assert.equal(icons[0], 'url("/icons/wood-stick.svg")');
+    const icons = iconFiles(here);
+    assert.equal(icons[0], 'url("/icons/stick.svg")');
     assert.equal(
       icons[icons.length - 1],
-      'url("/icons/wolf-head.svg")',
+      'url("/icons/wolf.svg")',
       "the attacker stands after the resources with the icon its data name",
     );
     assert.equal(here.querySelector("img"), null, "no icon is a picture");

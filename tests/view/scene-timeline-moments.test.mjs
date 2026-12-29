@@ -69,8 +69,8 @@ test("the plaques of a discovery come out of the landscape one after another, 60
   const scene = discovery();
   const start = after(scene, 0);
   assert.deepEqual(
-    start.elements.plaques.map(({ href }) => href),
-    ["/icons/binoculars.svg", "/icons/hiking.svg", "/icons/wood-stick.svg"],
+    start.elements.plaques.map(({ look }) => look.icon),
+    ["explore", "wander", "stick"],
   );
   assert.deepEqual(places(start.elements.plaques), [
     [120, 50, 0],

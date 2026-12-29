@@ -21,9 +21,7 @@ async function drawCard(document, props) {
 
 /** What the card shows, read from the drawn elements in the order the card stands. */
 function readCard(host) {
-  const picture = host.querySelector(
-    ".item-details-icon .item-details-picture",
-  );
+  const picture = host.querySelector(".item-details-icon .game-icon");
   const text = (selector) =>
     [...host.querySelectorAll(selector)].map((node) => node.textContent);
   const iconStyle = picture === null ? null : picture.getAttribute("style");
@@ -58,7 +56,7 @@ test("the card of an action shows its icon, name, description and Czas with the 
       thing: { kind: "action", id: "explore" },
     });
     assert.deepEqual(readCard(host), {
-      icon: "binoculars",
+      icon: "explore",
       name: ["Eksploruj"],
       description: [
         "Odkrywa kafelek, na którym stoi postać, i to, co na nim leży.",
@@ -101,7 +99,7 @@ test("the card of an item shows its icon, name, description and its two pairs, w
       thing: { kind: "item", id: "stick" },
     });
     assert.deepEqual(readCard(host), {
-      icon: "wood-stick",
+      icon: "stick",
       name: ["Patyk"],
       description: ["Sucha gałązka: paliwo do ognia i najprostsza broń."],
       plaque: [],
@@ -186,7 +184,7 @@ test("the card of a creature shows its open maps as Skąd and its loot as Łup, 
       isNew: true,
     });
     assert.deepEqual(readCard(host), {
-      icon: "wolf-head",
+      icon: "wolf",
       name: ["Wilk"],
       description: ["Zwinny drapieżnik, który napada postać."],
       plaque: ["nowe"],
@@ -214,7 +212,7 @@ test("the card of a creature with no loot and no open map shows no Skąd, no Łu
       isNew: false,
     });
     assert.deepEqual(readCard(host), {
-      icon: "fox-head",
+      icon: "fox",
       name: ["Lis"],
       description: ["Chytry drapieżnik, który napada postać."],
       plaque: [],

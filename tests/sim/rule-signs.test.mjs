@@ -248,8 +248,7 @@ function withSecondUse(body) {
   ITEMS.probe = {
     name: "próbka",
     plural: { few: "próbki", many: "próbek" },
-    icon: "meal",
-    iconTitle: "Meal icon",
+    icon: "eat",
     revealedBy: { kind: "gathered", item: "moss" },
     keeping: "counted",
     food: { satiety: 10 },

@@ -895,8 +895,7 @@ test("a piece that a recipe uses only beside another item brings „Wytwórz”,
   ITEMS.splint = {
     name: "szyna",
     plural: { few: "szyny", many: "szyn" },
-    icon: "first-aid-kit",
-    iconTitle: "First aid kit icon",
+    icon: "bandage",
     revealedBy: { kind: "chilled" },
     recipe: {
       uses: [

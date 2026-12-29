@@ -18,7 +18,7 @@ import { itemFacts } from "../../dist/browser/view/knowledge-card-facts.js";
 
 /** The values of the stick that the shared part takes from its caller, written out from the game's data (D-503). */
 const STICK = {
-  icon: "wood-stick",
+  icon: "stick",
   name: "Patyk",
   description: "Sucha gałązka: paliwo do ognia i najprostsza broń.",
 };
@@ -63,12 +63,13 @@ function texts(host, selector) {
 // --- the look -------------------------------------------------------------------------------
 
 // Catches the square of the icon counted with the frame and the padding outside its size, which would make
-// the square 52 px instead of 40 px with an icon of 28 px in it, and an icon missing its square on highlight.
-test("the icon square is 40 by 40 px in all on highlight framed in divider, with radius 6 px and padding 5 px, its icon 28 px", () => {
+// the square larger than 40 px with an icon of 32 px in it, and an icon missing its square on highlight.
+test("the icon square is 40 by 40 px in all on highlight framed in divider, with radius 6 px and padding 3 px, its icon 32 px", () => {
   // decision: D-40 "The background `page` means that here is the game, `panel` a block set apart, `highlight` that this row or track is marked, this control under the pointer or, always, this thing set apart on its card, framed in `divider` or none where it takes no click"
-  // The values are the mockup's (siedziba.html, line 134, `.itempop .hd img` under `#app * { box-sizing:border-box }`, line 42), each with its source in tokens.css.
+  assert.equal(tokenValue("icon-size-large"), "32px");
+  // The size of the square and its corners are the mockup's (siedziba.html, line 134, `.itempop .hd img` under `#app * { box-sizing:border-box }`, line 42), each with its source in tokens.css.
   assert.equal(tokenValue("item-details-icon-square"), "40px");
-  assert.equal(tokenValue("item-details-icon-padding"), "5px");
+  assert.equal(tokenValue("item-details-icon-padding"), "3px");
   assert.equal(tokenValue("frame-width"), "1px");
   assert.equal(tokenValue("radius-item-details-icon"), "6px");
   assert.match(ruleOf(".item-details-icon"), /box-sizing: border-box/);
@@ -128,11 +129,9 @@ test("the details of a counted item show its icon, its name, the count in the ch
       document,
       createElement(ItemDetails, { item: "stick", piece: null, inChest: 4 }),
     );
-    const picture = host.querySelector(
-      ".item-details-icon .item-details-picture",
-    );
+    const picture = host.querySelector(".item-details-icon .game-icon");
     assert.ok(picture, "the icon stands in its square");
-    assert.match(picture.getAttribute("style"), /\/icons\/wood-stick\.svg/);
+    assert.match(picture.getAttribute("style"), /\/icons\/stick\.svg/);
     assert.deepEqual(texts(host, ".item-details-name"), ["Patyk"]);
     assert.deepEqual(texts(host, ".item-details-count"), ["w skrzynce: 4"]);
     assert.deepEqual(texts(host, ".item-details-description"), [

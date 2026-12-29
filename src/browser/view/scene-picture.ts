@@ -31,12 +31,13 @@ import { goalOf } from "./scene-actions.js";
 import type { MageGoal } from "./scene-actions.js";
 import { creatureOf, drawnCreature } from "./scene-fight.js";
 import type { SceneCreature } from "./scene-fight.js";
-import { iconHref, momentOf } from "./scene-moments.js";
+import { momentOf } from "./scene-moments.js";
 import type { SceneMoment } from "./scene-moments.js";
 import type { SceneDoing } from "./scene-movement.js";
 import { placedOf, spriteOf } from "./scene-sprite.js";
 import type { ScenePlacedSprite, SceneStanding } from "./scene-sprite.js";
 import { dressOf, type Dress } from "./worn-layers.js";
+import { actionLook, type IconLook } from "./icon-look.js";
 
 /**
  * The archetype the player meets at this stop (D-541): its figure in its starting clothes, the frames
@@ -124,7 +125,7 @@ export function standingOf(state: GameState, run: GameMapRun): SceneStanding {
 }
 
 /** What the badge over the mage's head draws: the icon, the words beside it and the progress bar. */
-export type SceneBadge = { href: string; words: string; progress: number };
+export type SceneBadge = { look: IconLook; words: string; progress: number };
 
 /** The met archetype of a stop at a discovery that revealed one; a map run that ended shows none. */
 function metOf(
@@ -208,7 +209,7 @@ function badgeOf(state: GameState, run: GameMapRun): SceneBadge | null {
   const length = endMinute - startMinute;
   const passed = run.minute - startMinute + state.realMsCarry / 1000;
   return {
-    href: iconHref(ACTIONS[action.kind].icon),
+    look: actionLook(action.kind),
     words: badgeWords(action),
     progress: Math.min(1, Math.max(0, passed / length)),
   };

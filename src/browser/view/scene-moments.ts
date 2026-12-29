@@ -1,9 +1,7 @@
 /**
  * The moments of the scene of a map run in which time stands still, with their plaques and specks
- * (D-322), and the url of an icon, which the plaques take and the badge over the mage takes too.
- * Pure; nothing runs when the module is imported.
+ * (D-322). Pure; nothing runs when the module is imported.
  */
-import { ACTIONS } from "../sim/data/actions.js";
 import { ARCHETYPES } from "../sim/data/archetypes.js";
 import { CREATURES as CREATURE_DATA } from "../sim/data/creatures.js";
 import { MAPS } from "../sim/data/maps.js";
@@ -15,10 +13,11 @@ import { DISCOVERABLE_ITEMS } from "../sim/understanding.js";
 import type { GameMapRun, GameState, Understanding } from "../sim/types.js";
 import { mapLandscape } from "./map-landscape.js";
 import type { ScenePoint, SceneStanding } from "./scene-sprite.js";
+import { actionLook, type IconLook } from "./icon-look.js";
 
 /** An icon of what a discovery revealed on its plaque: where the plaque stands and where it comes out of the landscape. */
 export type ScenePlaque = {
-  href: string;
+  look: IconLook;
   x: number;
   y: number;
   from: ScenePoint;
@@ -36,11 +35,6 @@ export type SceneMoment =
   | { kind: "death"; key: string; cold: boolean }
   | { kind: "completion"; key: string; specks: readonly SceneSpeck[] };
 
-/** The url of an icon of the game, as the badge over the mage's head takes it. */
-export function iconHref(icon: string): string {
-  return `/icons/${icon}.svg`;
-}
-
 /**
  * The plaques of what a discovery revealed: the icon of each action, each item, the campfire's and the furnace's
  * included, each creature and each archetype that the data gives one, each icon once however many
@@ -54,19 +48,23 @@ function plaquesOf(
   discovery: Understanding,
   from: SceneLayout["plaques"],
 ): ScenePlaque[] {
-  const icons = new Set([
-    ...discovery.actions.map((kind) => iconHref(ACTIONS[kind].icon)),
-    ...discovery.items.map((id) => iconHref(DISCOVERABLE_ITEMS[id].icon)),
-    ...discovery.creatures.map((id) => iconHref(CREATURE_DATA[id].icon)),
-    ...discovery.archetypes.map((id) => iconHref(ARCHETYPES[id].icon)),
-  ]);
+  const looks: IconLook[] = [
+    ...discovery.actions.map((kind) => actionLook(kind)),
+    ...discovery.items.map((id) => ({ icon: DISCOVERABLE_ITEMS[id].icon })),
+    ...discovery.creatures.map((id) => ({ icon: CREATURE_DATA[id].icon })),
+    ...discovery.archetypes.map((id) => ({ icon: ARCHETYPES[id].icon })),
+  ];
+  const plaques = looks.filter(
+    ({ icon }, index) =>
+      looks.findIndex((each) => each.icon === icon) === index,
+  );
   const { centreX, y, step, perRow, rowStep } = SCENE_MOMENTS.discovery;
-  return [...icons].map((href, index) => {
+  return plaques.map((look, index) => {
     const row = Math.floor(index / perRow);
-    const inRow = Math.min(perRow, icons.size - row * perRow);
+    const inRow = Math.min(perRow, plaques.length - row * perRow);
     const x = centreX + (index - row * perRow - (inRow - 1) / 2) * step;
     return {
-      href,
+      look,
       x,
       y: y - row * rowStep,
       from: x < centreX ? from.left : from.right,

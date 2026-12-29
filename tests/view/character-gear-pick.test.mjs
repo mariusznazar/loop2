@@ -91,7 +91,7 @@ function cellFace(cell) {
   return {
     name: cell.querySelector(".pick-cell-name").textContent,
     icon:
-      cell.querySelector(".icon-mask")?.style.getPropertyValue("--icon") ??
+      cell.querySelector(".game-icon")?.style.getPropertyValue("--icon") ??
       null,
     reason: cell.querySelector(".pick-cell-reason")?.textContent ?? null,
     greyed: cell.getAttribute("aria-disabled") === "true",
@@ -134,7 +134,7 @@ test("a touch of the tile of a held slot opens the pick of the chest's items tha
     assert.deepEqual(facesOf(page.root), [
       {
         name: "2 × patyk",
-        icon: iconOf("wood-stick"),
+        icon: iconOf("stick"),
         reason: null,
         greyed: false,
       },
@@ -152,7 +152,7 @@ test("a touch of the tile of a held slot opens the pick of the chest's items tha
     assert.deepEqual(facesOf(page.root), [
       {
         name: "3 × opatrunek",
-        icon: iconOf("first-aid-kit"),
+        icon: iconOf("bandage"),
         reason: null,
         greyed: false,
       },
