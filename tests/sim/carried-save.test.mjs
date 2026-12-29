@@ -406,17 +406,25 @@ test("a character whose number is too great to hand out the next keeps no gear i
 });
 
 test("of two characters of one number the loop is of the one still carried, and the lost one's gear reaches the chest", () => {
-  const { state } = fromLoop((game) => {
-    const [ala] = game.team.characters;
-    const druid = { ...structuredClone(ala), archetypeId: "druid" };
-    druid.gear = { ...druid.gear, mainHand: "stone", pocket1: null };
-    druid.gearPieces.mainHand = null;
-    druid.changedSlots = [];
-    ala.changedSlots = [];
-    game.team.characters = [druid, ala];
+  // Carried under today's archetype, and under a former one that the data renamed to it (D-549).
+  const source = formerly({
+    archetypes: { oldMage: { became: "elementalMage" } },
   });
-  assert.equal(state.team.chest.pieces.stone, 1);
-  assert.equal(byName(state, "Ala").gear.mainHand, "stick");
+  for (const archetypeId of ["elementalMage", "oldMage"]) {
+    const document = older(HEADQUARTERS, (game) => {
+      const [ala] = game.team.characters;
+      const druid = { ...structuredClone(ala), archetypeId: "druid" };
+      druid.gear = { ...druid.gear, mainHand: "stone", pocket1: null };
+      druid.gearPieces.mainHand = null;
+      druid.changedSlots = [];
+      ala.archetypeId = archetypeId;
+      ala.changedSlots = [];
+      game.team.characters = [druid, ala];
+    });
+    const { state } = carried(document, source);
+    assert.equal(state.team.chest.pieces.stone, 1, archetypeId);
+    assert.equal(byName(state, "Ala").gear.mainHand, "stick", archetypeId);
+  }
 });
 
 test("of two characters of one number both still carried, the loop is of the first, and the second keeps its own gear", () => {
@@ -755,6 +763,138 @@ test("a tree whose branch is gone comes back empty and is named, its practice co
     ]),
     [["flameSpell", "Ala"]],
   );
+});
+
+/**
+ * A copy of `document` with each identifier of the game's data written under a former one, at every
+ * place of a full document where the reader looks one up, and the former names that lead each back.
+ */
+function underFormerNames(document) {
+  const rows = {};
+  const old = (catalogue, id) => {
+    (rows[catalogue] ??= {})[`old-${id}`] = { became: id };
+    return `old-${id}`;
+  };
+  // The campfire is discovered as an item and is none of the data.
+  const item = (id) => (Object.hasOwn(ITEMS, id) ? old("items", id) : id);
+  const keys = (record, rename) =>
+    Object.fromEntries(
+      Object.entries(record).map(([key, value]) => [rename(key), value]),
+    );
+  const skill = (id) => old("skills", id);
+  const map = (id) => old("maps", id);
+
+  const element = (held, catalogue) => {
+    if (held.gone !== undefined) return;
+    if (held.connective !== undefined) {
+      held.connective = old("connectives", held.connective);
+      for (const part of held.parts) element(part, "conditions");
+      return;
+    }
+    held.kind = old(catalogue, held.kind);
+    for (const field of ["item", "resource"])
+      if (held[field] !== undefined) held[field] = item(held[field]);
+    if (held.place !== undefined) held.place = old("gearPlaces", held.place);
+  };
+  const program = ({ groups, tripPlan }) => {
+    for (const group of groups) {
+      element(group.condition, "conditions");
+      for (const rule of group.rules) {
+        element(rule.condition, "conditions");
+        element(rule.action, "actions");
+      }
+    }
+    for (const entry of [...tripPlan.take, ...tripPlan.bring])
+      if (entry.item !== undefined) entry.item = item(entry.item);
+  };
+  const pieces = (list) => {
+    for (const piece of list) if (piece) piece.kind = item(piece.kind);
+  };
+  const outfit = (holder) => {
+    for (const [slot, id] of Object.entries(holder.gear))
+      if (id !== null) holder.gear[slot] = item(id);
+    pieces(Object.values(holder.gearPieces));
+  };
+
+  // Through JSON, so that no object stands at two places and is renamed twice.
+  const copy = JSON.parse(JSON.stringify(document));
+  const { game } = copy;
+  for (const saved of game.programs) program(saved.program);
+  program(game.run.copy.program);
+  program(game.run.copy.base);
+  for (const character of game.team.characters) {
+    character.archetypeId = old("archetypes", character.archetypeId);
+    character.skills = keys(character.skills, skill);
+    for (const held of Object.values(character.skills))
+      held.ranks = keys(held.ranks, (id) => old("branches", id));
+    character.completedMaps = character.completedMaps.map(map);
+    outfit(character);
+  }
+  game.team.chest.pieces = keys(game.team.chest.pieces, item);
+  pieces(game.team.chestPieces);
+  const loops = Object.values(game.loops);
+  for (const loop of loops) loop.practice = keys(loop.practice, skill);
+  for (const run of [game.run, ...loops.map((loop) => loop.run)]) {
+    run.practice = keys(run.practice, skill);
+    outfit(run.character);
+    run.character.backpack = keys(run.character.backpack, item);
+    pieces(run.character.backpackPieces);
+  }
+  for (const [list, rename] of Object.entries({
+    trees: skill,
+    actions: (id) => old("actions", id),
+    conditions: (id) => old("conditions", id),
+    items: item,
+    creatures: (id) => old("creatures", id),
+    archetypes: (id) => old("archetypes", id),
+  }))
+    game.understanding[list] = game.understanding[list].map(rename);
+  game.solvedMaps = game.solvedMaps.map(map);
+  game.camp.leaveAtLeast = keys(game.camp.leaveAtLeast, item);
+  return { document: copy, source: formerly(rows) };
+}
+
+test("a full document whose identifiers the data renamed since is carried as the one under today's", () => {
+  // decision: D-549 "The reader of D-206 takes an element with such a successor as that successor, following entry after entry to today's data or to a removal, names a removed one by its former name, and names one with no entry by its identifier."
+  // The copy of the full document holds unsaved changes and is kept as a program; the second copy
+  // holds none, so that its program or its base alone read under a former identifier would differ.
+  const changed = structuredClone(DOCUMENT);
+  // What the full document lacks: a condition that names a place of the gear.
+  changed.game.programs[1].program.groups[0].rules[3].condition = {
+    kind: "emptyPlace",
+    place: "head",
+  };
+  const unchanged = structuredClone(changed);
+  const { program } = unchanged.game.programs[1];
+  unchanged.game.run.copy = {
+    program,
+    programId: 3,
+    deletedName: null,
+    base: program,
+  };
+  for (const [document, kept] of [
+    [changed, "Program 2 (z wyprawy)"],
+    [unchanged, null],
+  ]) {
+    const expected = carried(document);
+    assert.deepEqual(expected.report.lost, [], "precondition: nothing is lost");
+    assert.equal(expected.report.keptProgram, kept, "precondition: the copy");
+    const renamed = underFormerNames(document);
+    assert.deepEqual(carried(renamed.document, renamed.source), expected);
+  }
+});
+
+test("practice that waits under a skill's former identifier is paid with that under today's", () => {
+  // decision: D-546 "The manual map run and the earning loops of a carried game (D-206) end: every character gets its gear back as at the end of a map run, the contents of each backpack go to the chest as far as it has room, whatever the trip plan and the map's exit cap give, and each loop pays the practice waiting in it, that of its map run going on included"
+  const { state } = carried(
+    older(HEADQUARTERS, (game) => {
+      game.team.characters[0].skills.exploration.practice = 1;
+      game.loops[1].practice = { exploration: 4, oldExploration: 2 };
+      game.loops[1].run.practice = {};
+    }),
+    formerly({ skills: { oldExploration: { became: "exploration" } } }),
+  );
+  assert.equal(state.team.characters[0].skills.exploration.practice, 7);
 });
 
 test("a gone discovery is lost and named and lowers what was seen by itself alone, the campfire staying", () => {

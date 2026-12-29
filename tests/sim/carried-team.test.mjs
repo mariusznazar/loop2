@@ -141,6 +141,23 @@ test("a skill the document lacks comes with practice 0", () => {
   assert.deepEqual(read.lost, []);
 });
 
+test("the gear of a lost character under a former identifier reaches the chest as today's item", () => {
+  // decision: D-206 "A bad or unknown value takes with it only the thing it belongs to — a piece, a skill, a program — and not the character that holds it, and a character is lost only where the data lack its archetype, its gear then going to the chest."
+  const read = carriedTeam(
+    team([
+      character({
+        archetypeId: "druid",
+        gear: { ...emptyGear(), pocket1: "oldHide" },
+      }),
+    ]),
+    2,
+    NOW,
+    FORMER,
+  );
+  assert.deepEqual(read.pile.counts, { bandage: 1 });
+  assert.deepEqual(read.lost, [{ kind: "character", name: "Ola" }]);
+});
+
 test("two keys of one skill keep the one under today's identifier and name the other as lost", () => {
   const read = carriedTeam(
     team([
