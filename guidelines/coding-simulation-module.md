@@ -163,10 +163,10 @@ export function copyValue(value: object): object {
 
 ### Gdzie dochodzi nowa mechanika
 
-- **Decision:** none
-- **Invariant:** none
+- **Decision:** D-1040
+- **Invariant:** simulation-import-cycles
 - **Good:** Nowa czynność ma swój plik z odmową, ceną i skutkiem, a `program.ts` ma dla niej gałąź, która tylko woła funkcję z tego pliku, jak `return cookingRefusal(run, action);`.
-- **Bad:** Warunki odmowy i cena nowej czynności wpisane wprost w `program.ts` albo w `landing.ts`.
+- **Bad:** Warunki odmowy i cena nowej czynności wpisane wprost w `program.ts` albo w `landing.ts`, albo plik mechaniki importujący plik, który pośrednio importuje jego.
 
 Zasady mechaniki — kiedy odmawia, ile kosztuje, co zmienia — leżą w jej własnym
 pliku, a pliki wspólne dostają tylko wpis, który do niego odsyła: gałąź, która
@@ -174,19 +174,10 @@ woła funkcję z pliku mechaniki. Dla nowej czynności są to `types.ts` (jej
 kształt), `program.ts` (odmowa i cena), `program-check.ts` (sprawdzenie reguły),
 `activity-start.ts` (start) i `landing.ts` (skutek), a do tego dane gry
 w `data/`. Mechanika, która nie jest czynnością, trzyma się tej samej zasady:
-pliki, w których musi zadziałać, tylko ją wołają. Reguła nie każe przepisywać
-istniejących czynności. Powód: zasady zebrane w jednym pliku zmienia się
-w jednym miejscu.
-
-### Importy bez kółek
-
-- **Decision:** D-1040
-- **Invariant:** simulation-import-cycles
-- **Good:** Plik mechaniki importuje to, czego potrzebuje, z plików, które go nie importują nawet pośrednio.
-- **Bad:** Plik mechaniki importuje plik, który pośrednio importuje jego.
-
-Plik symulacji nie importuje pliku, który pośrednio importuje jego. Funkcję,
-która zamknęłaby kółko, przenieś do pliku, który mogą importować obie strony.
+pliki, w których musi zadziałać, tylko ją wołają. Plik mechaniki nie importuje
+pliku, który pośrednio importuje jego. Reguła nie każe przepisywać istniejących
+czynności. Powód: zasady zebrane w jednym pliku zmienia się w jednym miejscu,
+a pliki wspólne nie obrastają w zależności, które zamykają się w kółko.
 
 ## Examples
 
