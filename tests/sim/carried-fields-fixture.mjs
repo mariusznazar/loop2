@@ -1,16 +1,20 @@
 // What the tests of the fields share (D-206): every field of a saved document is either carried by the
 // reader or listed here as skipped, so a field added to the shape with neither fails with its name.
 // A field is a path of keys, the elements of a list and the entries of a table each written `*`.
-// The current version is checked in `carried-fields.test.mjs` and each older one from 26 up in a file
-// of its own, `carried-fields-<version>.test.mjs`, so that they run beside one another.
+// The current version is checked in `carried-fields.test.mjs`, which carries every full document without
+// each of its places, and each older one from 26 up in a file of its own,
+// `carried-fields-<version>.test.mjs`, which carries only what can change the verdict of its fields.
 import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
-import { carriedSave } from "../../dist/browser/sim/carried-save.js";
+import {
+  carriesWithoutEach,
+  carry,
+  holderOf,
+  watchedCarrying,
+  withoutPlaces,
+} from "./carried-reading.mjs";
 import { DOCUMENTS } from "./saved-game-documents.mjs";
-import { editedAt, placesIn } from "./saved-game-fixture.mjs";
-
-/** The real moment of the carrying, after the save of every document here. */
-const NOW = 1_760_000_100_000;
+import { placesIn } from "./saved-game-fixture.mjs";
 
 /** The objects whose keys are identifiers, numbers of characters or slots: each entry is one `*`. */
 const TABLES =
@@ -33,26 +37,40 @@ const isEmpty = (value) =>
   value === "" ||
   (typeof value === "object" && Object.keys(value).length === 0);
 
+/** Whether taking the place `path` out of `document` changes `whole`, what its carrying gives. */
+function changesWithout(document, path, whole) {
+  const { copy } = withoutPlaces(document, [path]);
+  let answer;
+  try {
+    answer = carry(copy);
+  } catch (error) {
+    const name = fieldOf(document, path);
+    throw new Error(`${name}: missing, the reader throws`, { cause: error });
+  }
+  return !isDeepStrictEqual(answer, whole);
+}
+
 /**
  * What taking out each place of each document does, by the field it stands for: whether some place
  * of it changes the outcome of the carrying, and whether some place holds a value that is not empty.
+ * Every place is taken out, also one the reader never looked at, which shows on every run that such a
+ * place changes nothing: the older versions rest on it.
  */
 export function observed(documents) {
   const fields = new Map();
   for (const document of documents) {
-    const whole = carriedSave(structuredClone(document), NOW);
+    const { answer, looksAt } = watchedCarrying(document);
     for (const path of placesIn(document)) {
-      let value;
-      const without = editedAt(document, path, (holder, key) => {
-        value = holder[key];
-        if (Array.isArray(holder)) holder.splice(Number(key), 1);
-        else delete holder[key];
-      });
-      const changes = !isDeepStrictEqual(carriedSave(without, NOW), whole);
+      const holder = holderOf(document, path);
+      const changes = changesWithout(document, path, answer);
       const name = fieldOf(document, path);
+      assert.ok(
+        !changes || looksAt(holder, path.at(-1)),
+        `${name}: changes the outcome, though the reader never looked at it`,
+      );
       const field = fields.get(name) ?? { changes: false, filled: false };
       field.changes ||= changes;
-      field.filled ||= !isEmpty(value);
+      field.filled ||= !isEmpty(holder[path.at(-1)]);
       fields.set(name, field);
     }
   }
@@ -332,18 +350,20 @@ const EMPTY_IN_EVERY_SAVE = [
   "game.loops.*.run.completion",
 ];
 
+/** The row of `rows` that lists the field `name`, itself or by the branch it stands in. */
+const rowOf = (rows, name) =>
+  rows.find(
+    (row) =>
+      row.name === name || (row.branch && name.startsWith(`${row.name}.`)),
+  );
+
 /** What is wrong with the observed fields against the rows, each failure with the field's name. */
 export function faults(fields, skipped) {
-  const covering = (name) =>
-    skipped.find(
-      (row) =>
-        row.name === name || (row.branch && name.startsWith(`${row.name}.`)),
-    );
   const found = skipped
     .filter((row) => !fields.has(row.name))
     .map((row) => `${row.name}: listed as skipped, held by no document`);
   for (const [name, { changes, filled }] of fields) {
-    const row = covering(name);
+    const row = rowOf(skipped, name);
     if (row && changes)
       found.push(`${name}: listed as skipped, yet changes the outcome`);
     if (!row && !changes)
@@ -373,24 +393,47 @@ export function checkFieldsOfVersion(frozen, testFile) {
   // shows that the reader carries a field of it. The program a character used last is a field of the
   // versions before 35 alone, and the frozen documents name a deleted one there, so the full documents
   // name one their list holds.
-  const own = observed([frozen]);
-  const beside = observed(
-    made.map((document) => ({
-      ...document,
-      version: frozen.version,
-      game: { ...document.game, lastUsedPrograms: { 1: 4 } },
-    })),
-  );
-  const unaccounted = [...own].filter(([name, field]) => {
-    const listed = SKIPPED.some(
-      (row) =>
-        row.name === name || (row.branch && name.startsWith(`${row.name}.`)),
+  const beside = made.map((document) => ({
+    ...document,
+    version: frozen.version,
+    game: { ...document.game, lastUsedPrograms: { 1: 4 } },
+  }));
+  const own = new Set(placesIn(frozen).map((path) => fieldOf(frozen, path)));
+  const changing = new Set();
+  const held = new Set();
+  for (const document of [frozen, ...beside]) {
+    const { answer, looksAt } = watchedCarrying(document);
+    const later = [];
+    for (const path of placesIn(document)) {
+      // A place the reader never looked at changes nothing; `observed` shows it at every place.
+      if (!looksAt(holderOf(document, path), path.at(-1))) continue;
+      const name = fieldOf(document, path);
+      // One place that changes the outcome settles its field; the others can only make it throw.
+      if (changing.has(name) || !own.has(name)) later.push(path);
+      else if (changesWithout(document, path, answer)) changing.add(name);
+    }
+    carriesWithoutEach(
+      document,
+      later.filter(firstHeld(document, held)),
+      (path) => fieldOf(document, path),
     );
-    const changes = field.changes || beside.get(name)?.changes === true;
-    return listed === changes;
-  });
+  }
   assert.deepEqual(
-    unaccounted.map(([name]) => name),
+    [...own].filter(
+      (name) => (rowOf(SKIPPED, name) !== undefined) === changing.has(name),
+    ),
     [],
   );
+}
+
+/** Tells the places of `document` whose part of the game no document of `held` before it held the same. */
+function firstHeld(document, held) {
+  const texts = Object.entries(document.game).map(([part, value]) => {
+    const text = JSON.stringify([part, value]);
+    const seen = held.has(text);
+    held.add(text);
+    return [part, seen];
+  });
+  const seenBefore = new Map(texts);
+  return ([, part]) => part === undefined || !seenBefore.get(part);
 }
