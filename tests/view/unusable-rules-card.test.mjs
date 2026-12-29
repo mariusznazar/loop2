@@ -186,6 +186,29 @@ test("the card lists the rules after „Wejdzie: …” and the warnings and bef
   );
 });
 
+// Catches lines or a note left on the page of a character that is not picked.
+test("with no character to pick neither the card nor the bar says anything of the rules", async () => {
+  // decision: D-329 "Where no character takes a pick, or the team has none, the card holds no pick, no list of the program and none of the lines of a picked character — „Wejdzie: …”, the rules it will not carry out"
+  const props = propsFor(...OF_THE_MAGE);
+  const loop = {
+    runNumber: 3,
+    completed: 2,
+    run: { mapId: "forest", minute: 212 },
+  };
+  const shown = async (state) => {
+    let found = null;
+    await withPage(async (page) => {
+      await mountPage(page, { ...props, state });
+      found = page.root.querySelectorAll(
+        ".send-card-unusable, .maps-phone-bar-unusable",
+      ).length;
+    });
+    return found;
+  };
+  assert.equal(await shown(props.state), 2, "precondition: both stand");
+  assert.equal(await shown({ ...props.state, loops: { 1: loop, 2: loop } }), 0);
+});
+
 test("the lines of the card and the note of the bar stand in warning", () => {
   for (const selector of ["send-card-unusable", "maps-phone-bar-unusable"])
     assert.match(
