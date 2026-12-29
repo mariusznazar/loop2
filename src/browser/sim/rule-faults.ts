@@ -1,6 +1,7 @@
 // The one fault of each program rule that surely will not start (D-305), and whether it is in sight in a
 // map run. A fault of the conditions comes from `rule-conditions.ts`; a stock threshold too low is
 // found here, only where the lacking item can come by gathering alone. It holds no words.
+import { addsBy, type ActionsWith } from "./action-kinds.js";
 import { actionPrice } from "./action-price.js";
 import { judgeProgram, joinedConditionHolds, type RunView } from "./program.js";
 import { newGear } from "./character.js";
@@ -129,6 +130,22 @@ function highestBelow(
   return highest === Infinity ? null : highest;
 }
 
+/** The most pieces of its resource that one end of a gathering puts into the backpack. */
+function gatheredAtOnce(
+  action: ActionsWith<{ addsToBackpack: "gathers" }>,
+  skills: CharacterSkills,
+): number {
+  switch (action.kind) {
+    case "gather":
+      return gatheringAmount(skills, false);
+    case "patrol":
+      return gatheringAmount(skills, true);
+    case "chip":
+    case "split":
+      return extractionAmount(action, skills);
+  }
+}
+
 /** Null where no live rule gathers `item` or one of them has no limit: then nothing is certain. */
 function supplyOf(
   live: Candidate[],
@@ -138,15 +155,10 @@ function supplyOf(
   let supply: Supply | null = null;
   for (const { rule, alternatives } of live) {
     const { action } = rule;
-    if (ACTIONS[action.kind].addsToBackpack !== "gathers") continue;
-    if (!("resource" in action) || action.resource !== item) continue;
+    if (!addsBy(action, "gathers") || action.resource !== item) continue;
     const below = highestBelow(alternatives, item);
     if (below === null) return null;
-    const amount =
-      action.kind === "chip" || action.kind === "split"
-        ? extractionAmount(action, skills)
-        : gatheringAmount(skills, action.kind === "patrol");
-    const bound = below - 1 + amount;
+    const bound = below - 1 + gatheredAtOnce(action, skills);
     const stopsAt = Math.max(below, supply?.stopsAt ?? 0);
     if (supply !== null && bound <= supply.bound) supply.stopsAt = stopsAt;
     else supply = { bound, gatherer: rule.id, below, stopsAt };
