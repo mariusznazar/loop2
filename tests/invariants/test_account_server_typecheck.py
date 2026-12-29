@@ -34,9 +34,9 @@ Covers:
   scheduled check of the public address (`.github/workflows/check-address.yml`) deploys nothing:
   it checks out no code, holds no secret and runs no Docker command
   (tests/deploy/test_check_address_workflow.py). The workflow of the tests
-  (`.github/workflows/tests.yml`) runs on a pull request, before any merge, holds no secret and
-  ships nothing to a server (tests/quality/test_ci_workflow.py). The workflow of the measurement
-  of the maps (`.github/workflows/measure-progression.yml`) is started by hand, holds no secret,
+  (`.github/workflows/tests.yml`) runs on a pull request and where it is started by hand, holds no
+  secret and ships nothing to a server (tests/quality/test_ci_workflow.py). The workflow of the
+  measurement of the maps (`.github/workflows/measure-progression.yml`) is started by hand, holds no secret,
   its token only reads, and it ships nothing to a server: it counts a measurement and gives the
   result back as an artifact of its run (tests/agent_workflow/test_measure_workflow.py).
 
