@@ -1124,13 +1124,6 @@ test("the wolf has its icon, 24 health, a bite and a leap, and dodges with its s
     revealedBy: { kind: "attacked", creature: "wolf" },
     health: 24,
     strikeDamage: 10,
-    rules: [
-      {
-        condition: { kind: "healthBelow", value: 8 },
-        action: { kind: "dodge" },
-      },
-      { condition: { kind: "always" }, action: { kind: "strike" } },
-    ],
     moves: [
       {
         id: "bite",
@@ -1155,6 +1148,7 @@ test("the wolf has its icon, 24 health, a bite and a leap, and dodges with its s
       against: ["strike", "kick"],
       stamina: { max: 30, cost: 30, regain: 30 },
     },
+    defenceWords: "unika ciosu bronią i kopnięcia",
     // The loot a beaten wolf leaves, in pieces, in the order of its row (D-480).
     loot: [
       { item: "wolfHide", count: 1 },
@@ -1182,7 +1176,6 @@ test("the bear has its icon, 66 health, two paw blows and a crush, and counterat
     revealedBy: { kind: "attacked", creature: "bear" },
     health: 66,
     strikeDamage: 24,
-    rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
     moves: [
       paw,
       paw,
@@ -1201,6 +1194,7 @@ test("the bear has its icon, 66 health, two paw blows and a crush, and counterat
       against: ["strike", "kick"],
       stamina: { max: 100, cost: 100, regain: 50 },
     },
+    defenceWords: "na cios bronią odpowiada ciosem",
     // The loot a beaten bear leaves: one fur (D-480).
     loot: [{ item: "bearFur", count: 1 }],
   });
@@ -1215,7 +1209,6 @@ test("the fox has its icon, 30 health, a bite and a strong bite, and no defence"
     revealedBy: { kind: "attacked", creature: "fox" },
     health: 30,
     strikeDamage: 10,
-    rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
     moves: [
       {
         id: "bite",
@@ -1234,6 +1227,7 @@ test("the fox has its icon, 30 health, a bite and a strong bite, and no defence"
         carriedOut: "mocno kąsa",
       },
     ],
+    defenceWords: "się nie broni",
     loot: [],
   });
 });

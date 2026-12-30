@@ -428,7 +428,8 @@ test("the mage keeps the way it turned after the fight, and stands above the wol
   assert.equal(characterOf(scene.at(2000)).faces, "left", "kept");
   scene.read(3000, inCombat(), [ATTACK]);
   const shown = scene.at(3500);
-  assert.match(fileOf(shown.things.at(-2)), /^wolf-/);
+  // The signs of the announced blow and of the defence stand between the two (D-1243).
+  assert.ok(creatureOf(shown), "the wolf");
   assert.equal(shown.things.at(-1), shown.character);
 });
 

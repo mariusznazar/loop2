@@ -52,9 +52,9 @@ const minuteRun = {
 const NOTHING_KNOWN = completeUnderstanding();
 const attacked = (creature) => [{ kind: "attacked", minute: 181, creature }];
 
-// Catches a wrong number, move or rule in the fox's entry, a missing „z” form, or the icon or its
+// Catches a wrong number, move or word of the defence in the fox's entry, a missing „z” form, or the icon or its
 // title missing, and the fox revealed by anything but its own attack.
-test("the fox has its icon, 30 health, bites for 4 and 10 and keeps one rule, a strike, as the bear does", () => {
+test("the fox has its icon, 30 health, bites for 4 and 10 and has no defence", () => {
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   // decision: D-1240 "The fox has 30 health and its moves are a bite of 4, an ordinary blow, and a strong bite of 10, a strong blow; it has no defence."
   // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name"
@@ -67,7 +67,6 @@ test("the fox has its icon, 30 health, bites for 4 and 10 and keeps one rule, a 
     revealedBy: { kind: "attacked", creature: "fox" },
     health: 30,
     strikeDamage: 10,
-    rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
     moves: [
       {
         ...bite,
@@ -86,6 +85,7 @@ test("the fox has its icon, 30 health, bites for 4 and 10 and keeps one rule, a 
         carriedOut: "mocno kąsa",
       },
     ],
+    defenceWords: "się nie broni",
     // The fox leaves no loot (D-480).
     loot: [],
   });
