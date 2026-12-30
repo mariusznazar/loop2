@@ -5,6 +5,12 @@
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { send } from "../../dist/browser/sim/game.js";
+import {
+  editFunctionInCopy,
+  unfoldUseInCopy,
+} from "../../dist/browser/sim/function-acts.js";
+import { innerRuleId } from "../../dist/browser/sim/program-functions.js";
+import { actEntries } from "../../dist/browser/view/chronicle-entries.js";
 import { createProgramPanelActs } from "../../dist/browser/view/program-panel-acts.js";
 import { createProgramPanel } from "../../dist/browser/view/program-panel.js";
 import {
@@ -21,12 +27,13 @@ import {
   programOf,
   rule,
   saved,
+  withCondition,
 } from "../sim/function-fixture.mjs";
 
 const SENT = { mapId: "forest", characterId: 1 };
 const REAL_MS = 1760000000000;
 const use = { use: 5 };
-const COLD = below("temperatureBelow", 40);
+const COLD = below("temperatureBelow", 35);
 const PACK = functionOf(5, "Zdobądź", [
   rule(1, ALWAYS, EXPLORE),
   rule(2, below("healthBelow", 30), WANDER),
@@ -332,3 +339,42 @@ test("in a rule just added a condition picked after a function writes no action 
     assert.equal(added.condition.kind, "itemBelow");
     assert.deepEqual(added.action, use);
   }));
+
+/** The texts the chronicle gives for the edit of the copy that took `before` to `after`. */
+const entries = (before, after, move = null) =>
+  actEntries({ kind: "edit", move }, before, after).map((each) => each.text);
+
+test("the chronicle names the function of a use a rule of the copy gets or loses", () => {
+  const before = sent([rule(1, ALWAYS, use)], [PACK]);
+  const after = unfoldUseInCopy(before, 1).state;
+  assert.equal(
+    entries(before, after)[0],
+    "Usunięto regułę 1.1: Zawsze → Zdobądź",
+  );
+});
+
+test("a change of a function in a map run gives one entry, under the number of its first use", () => {
+  const rules = [
+    rule(1, ALWAYS, EXPLORE),
+    rule(2, ALWAYS, use),
+    rule(3, ALWAYS, use),
+  ];
+  const before = sent(rules, [PACK]);
+  const changed = withCondition(PACK, 2, below("healthBelow", 50));
+  const after = editFunctionInCopy(before, 5, changed).state;
+  assert.deepEqual(entries(before, after), [
+    "Zmieniono regułę 1.2.2: „Zdrowie poniżej 30 pkt → Wędruj” na " +
+      "„Zdrowie poniżej 50 pkt → Wędruj”",
+  ]);
+  const moved = editFunctionInCopy(before, 5, {
+    rules: [PACK.rules[1], PACK.rules[0]],
+    nextRuleId: PACK.nextRuleId,
+  }).state;
+  assert.deepEqual(
+    entries(before, moved, {
+      kind: "rule",
+      ruleId: innerRuleId({ user: 3, inner: 2 }),
+    }),
+    ["Przesunięto regułę 1.2.2 na 1.2.1: Zdrowie poniżej 30 pkt → Wędruj"],
+  );
+});
