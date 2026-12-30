@@ -1,0 +1,165 @@
+import { JOURNEY, LANDS, type Bound, type LandId } from "./data/lands.js";
+import type { ResourceId } from "./data/resources.js";
+import { hexDistance } from "./hex.js";
+import { nextRandom } from "./random.js";
+import type { Hex } from "./types.js";
+
+/** The patch of a land that holds a tile, by its place in the lattice of the patches; the camp's is 0, 0. */
+export type Patch = { a: number; b: number };
+
+/** The numbers a tile drew for one resource of its land, and whether the resource lies on it. */
+export type DrawnResource = {
+  id: ResourceId;
+  chance: number;
+  stock: number;
+  renewMinutes: number;
+  lies: boolean;
+};
+
+export type DrawnTile = {
+  land: LandId;
+  temperature: number;
+  /** Every resource of the land, in the order of the land's data; none on the camp tile (D-1167). */
+  resources: DrawnResource[];
+};
+
+export type JourneyTile = {
+  land: LandId;
+  temperature: number;
+  /** The resources that lie on the tile, each with the stock it was made with. */
+  resources: { id: ResourceId; stock: number; renewMinutes: number }[];
+};
+
+/** A constant for each use of a world's seed, so that no use moves the draws of another. */
+const TILE_DRAWS = 0x54494c45;
+const STRAY_DRAWS = 0x53545259;
+const SIDE_DRAW = 0x53494445;
+
+/** The height of a row of tiles, the steps between two tiles of a row being 1. */
+const ROW_HEIGHT = Math.sqrt(3) / 2;
+const CAMP: Hex = { q: 0, r: 0 };
+
+/** The generator state that a state and one more value give. */
+function derive(state: number, value: number): number {
+  const mixed = nextRandom((state ^ value) >>> 0).value;
+  return Math.floor(mixed * 4294967296);
+}
+
+/** The stray drawn at one corner of the grid: each of its two parts from -1 to 1 times √½, so no longer than 1. */
+function strayAt(seed: number, i: number, j: number): [number, number] {
+  const first = nextRandom(derive(derive(derive(seed, STRAY_DRAWS), i), j));
+  const second = nextRandom(first.state);
+  return [
+    (first.value * 2 - 1) * Math.SQRT1_2,
+    (second.value * 2 - 1) * Math.SQRT1_2,
+  ];
+}
+
+/** The stray at a point of the plane, evenly between the four corners of the grid around it. */
+function stray(seed: number, x: number, y: number): [number, number] {
+  const u = x / JOURNEY.strayScale;
+  const v = y / JOURNEY.strayScale;
+  const i = Math.floor(u);
+  const j = Math.floor(v);
+  const fx = u - i;
+  const fy = v - j;
+  const [a, b, c, d] = [
+    strayAt(seed, i, j),
+    strayAt(seed, i + 1, j),
+    strayAt(seed, i, j + 1),
+    strayAt(seed, i + 1, j + 1),
+  ];
+  const mix = (k: 0 | 1): number =>
+    (a[k] * (1 - fx) + b[k] * fx) * (1 - fy) +
+    (c[k] * (1 - fx) + d[k] * fx) * fy;
+  return [mix(0), mix(1)];
+}
+
+/**
+ * The patch that holds a tile. The patches are the hexagons of a lattice `patchWidth` tiles wide, the
+ * camp in the middle of one, and the tile is looked up at a point moved by the stray of the world's
+ * seed, which is what makes their borders irregular.
+ */
+export function journeyPatch(seed: number, at: Hex): Patch {
+  const x = at.q + at.r / 2;
+  const y = at.r * ROW_HEIGHT;
+  const fade =
+    (hexDistance(at, CAMP) - JOURNEY.startRadius) / JOURNEY.startRadius;
+  const reach = JOURNEY.patchStray * Math.min(Math.max(fade, 0), 1);
+  const [dx, dy] = stray(seed, x, y);
+  const r = (y + reach * dy) / ROW_HEIGHT;
+  const q = x + reach * dx - r / 2;
+  // The nearest centre of the lattice, by rounding the three coordinates of a hex (cube rounding).
+  const exact = [q / JOURNEY.patchWidth, r / JOURNEY.patchWidth] as const;
+  const third = -exact[0] - exact[1];
+  let a = Math.round(exact[0]);
+  let b = Math.round(exact[1]);
+  const c = Math.round(third);
+  const offA = Math.abs(a - exact[0]);
+  const offB = Math.abs(b - exact[1]);
+  const offC = Math.abs(c - third);
+  if (offA > offB && offA > offC) a = -b - c;
+  else if (offB > offC) b = -a - c;
+  // Adding 0 turns a -0 into 0.
+  return { a: a + 0, b: b + 0 };
+}
+
+/**
+ * The land of a patch. `a - b` leaves another remainder by 3 for each of the six patches beside one,
+ * so no two that touch share a land (D-1163); the seed says which of the two other lands takes which
+ * remainder.
+ */
+function landOfPatch(seed: number, { a, b }: Patch): LandId {
+  const remainder = (((a - b) % 3) + 3) % 3;
+  if (remainder === 0) return JOURNEY.startingLand;
+  const swapped = nextRandom(derive(seed, SIDE_DRAW)).value < 0.5;
+  return JOURNEY.otherLands[(remainder === 1) === swapped ? 1 : 0];
+}
+
+/**
+ * Everything the world of this seed draws at this place, the same whatever was asked for before. Each
+ * number is drawn on its own from the half of the bounds that the distance from the camp gives
+ * (D-1165).
+ */
+export function drawnTile(seed: number, at: Hex): DrawnTile {
+  const land = landOfPatch(seed, journeyPatch(seed, at));
+  const distance = hexDistance(at, CAMP);
+  const hardness = Math.min(distance / JOURNEY.fullHardnessDistance, 1);
+  let state = derive(derive(derive(seed, TILE_DRAWS), at.q), at.r);
+  const draw = (): number => {
+    const next = nextRandom(state);
+    state = next.state;
+    return next.value;
+  };
+  const number = ([easy, hard]: Bound): number =>
+    easy + (hard - easy) * ((hardness + draw()) / 2);
+  // Adding 0 turns a -0 into 0.
+  const whole = (bound: Bound): number => Math.round(number(bound)) + 0;
+  const temperature = whole(LANDS[land].temperature);
+  if (distance === 0) return { land, temperature, resources: [] };
+  const resources = LANDS[land].resources.map((resource) => {
+    const chance = number(resource.chance);
+    const stock = whole(resource.stock);
+    const renewMinutes = whole(resource.renewMinutes);
+    return {
+      id: resource.id,
+      chance,
+      stock,
+      renewMinutes,
+      lies: draw() < chance,
+    };
+  });
+  return { land, temperature, resources };
+}
+
+/** The tile of the world of this seed at this place. */
+export function journeyTile(seed: number, at: Hex): JourneyTile {
+  const { land, temperature, resources } = drawnTile(seed, at);
+  return {
+    land,
+    temperature,
+    resources: resources
+      .filter(({ lies }) => lies)
+      .map(({ id, stock, renewMinutes }) => ({ id, stock, renewMinutes })),
+  };
+}

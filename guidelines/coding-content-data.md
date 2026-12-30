@@ -43,6 +43,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/hints.ts` | copy | — |
 | `src/browser/sim/data/item-rows-dishes.ts` | copy | — |
 | `src/browser/sim/data/items.ts` | copy | — |
+| `src/browser/sim/data/lands.ts` | copy | — |
 | `src/browser/sim/data/item-rows-clothing.ts` | copy | — |
 | `src/browser/sim/data/landscape-clearcut.ts` | copy | — |
 | `src/browser/sim/data/landscape-dead-zone.ts` | copy | — |
