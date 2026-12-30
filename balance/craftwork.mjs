@@ -239,9 +239,10 @@ function inMakingOrder(list) {
 
 /**
  * The stock after the craftsman's things and the dishes that the list names are made from it, in the
- * order `inMakingOrder` gives, up to each entry's count (D-477, D-1292). A thing is made while the stock holds
- * its ingredients; one short of an ingredient it is not made, and the stock keeps what it holds. Any
- * other entry is not made here, and a caller leaves out a dish that `staysUncooked` for its map. The stock given is not changed.
+ * order `inMakingOrder` gives, up to each entry's count (D-477, D-1292). A thing is made while the
+ * stock holds its ingredients; one short of an ingredient it is not made, and the stock keeps what it
+ * holds. Any other entry is not made here, and a caller leaves out a dish that `staysUncooked` for its
+ * map. The stock given is not changed.
  */
 export function makeFromStock(stock, list) {
   let state = {

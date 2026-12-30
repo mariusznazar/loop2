@@ -181,10 +181,11 @@ function lessGiven(list, given) {
 
 /**
  * The list the stock of `namedList` is gathered for: each craftsman's thing and each dish replaced by
- * its raw ingredients, a dish that stays uncooked for the map standing as it is (D-477, D-1292), and for each item of `enchanted` that stands on the map, the fang its
- * enchantment uses up, beside any fang a recipe asks (D-794). What the character is given for the map
- * (`givenTo`) the stock is not asked for: a thing the list names leaves it before it is opened into its
- * ingredients, and what is left of the gift leaves the ingredients.
+ * its raw ingredients, a dish that stays uncooked for the map standing as it is (D-477, D-1292), and
+ * for each item of `enchanted` that stands on the map, the fang its enchantment uses up, beside any
+ * fang a recipe asks (D-794). What the character is given for the map (`givenTo`) the stock is not
+ * asked for: a thing the list names leaves it before it is opened into its ingredients, and what is
+ * left of the gift leaves the ingredients.
  */
 export function rawNamedList(
   take,
@@ -214,8 +215,8 @@ export function thingsAmong(gear) {
 }
 
 /**
- * The stock with the craftsman's things and the dishes of `list` made from it, each entry up to its count less the
- * pieces `held` says the character already has (D-477).
+ * The stock with the craftsman's things and the dishes of `list` made from it, each entry up to its
+ * count less the pieces `held` says the character already has (D-477).
  */
 function withMade(stock, list, held) {
   const missing = list.map(({ item, count }) => ({
@@ -258,10 +259,10 @@ export function standingThings({ mapId, program, gear = [], archetype }) {
 }
 
 /**
- * The state in which the character of a candidate of a fed attempt goes with its `standing` things,
- * the craftsman's things and the dishes its program names that are made for its map, as
- * `standingThings` gives them, none where it is not given (D-477): the ones it lacks, worn or in the chest, are made from the
- * chest, those of the `gear` it does not wear yet are put on, and each worn one it names an
+ * The state in which the character of a candidate of a fed attempt goes with its `standing` things, the
+ * craftsman's things and the dishes its program names that are made for its map, as `standingThings`
+ * gives them, none where it is not given (D-477): the ones it lacks, worn or in the chest, are made
+ * from the chest, those of the `gear` it does not wear yet are put on, and each worn one it names an
  * enchantment for takes it (`enchantAll`). With no standing thing, the state as given.
  */
 export function withThings(

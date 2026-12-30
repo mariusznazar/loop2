@@ -226,13 +226,13 @@ const DATA_LISTS = [
     letIn: ["stick", "rope", "flint"],
     worn: "sword",
   },
-  // Las — rozstaje lists only what can be eaten (D-1092), so no piece in the hand is listed: no worn one.
   {
     id: "forestSaplings",
     listed: ["fiber", "berry", "driedBerry", "mushroom"],
     letIn: ["berrySoup", "mossBrew", "mushroomsWithBerries", "stick", "flint"],
     worn: null,
   },
+  // Las — rozstaje lists only what can be eaten (D-1092), so no piece in the hand is listed: no worn one.
   {
     id: "forestCrossroads",
     listed: [
