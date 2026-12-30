@@ -4,6 +4,7 @@
 // (D-88), which the rows take once a screen can make a variable.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
+import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { send } from "../../dist/browser/sim/game.js";
 import { innerRuleId } from "../../dist/browser/sim/program-functions.js";
 import { createProgramPanelActs } from "../../dist/browser/view/program-panel-acts.js";
@@ -293,3 +294,24 @@ test("the lines „teraz:” and „potem:” give the filled rule", async () =>
       "teraz: 1. Zapas poniżej 3 szt. · Jagoda → Eksploruj",
     ]);
   }));
+
+// Breaks: a name of a variable on another background or in another colour of text, in the rules of a
+// function or at a chosen place, and a value of a use with no line under it.
+test("the stylesheet puts a name of a variable on its field and underlines a value of a use", () => {
+  const sheets = gameStylesheetText();
+  const look = (selector) =>
+    sheets.split(`\n${selector} {`)[1]?.split("}")[0] ?? "";
+  // decision: D-1208 "In the rules of a function on its page, and in the rules on which variables are chosen (D-1207), the name of a variable stands in place of the thing or the number, in `text-strong` on the turquoise background `variable-field`, which means that here stands the name of a variable of a function and stands for nothing else."
+  for (const selector of [
+    ".rule-variable-name",
+    ".variable-choice-place.chosen > .button",
+  ]) {
+    assert.match(look(selector), /\bbackground: var\(--variable-field\);/);
+    assert.match(look(selector), /\bcolor: var\(--text-strong\);/);
+  }
+  // decision: D-1147 "The rules of the unfolded function stand with the values of that use written in and underlined."
+  assert.match(
+    look(".rule-variable-value"),
+    /text-decoration: underline solid/,
+  );
+});
