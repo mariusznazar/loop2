@@ -1,0 +1,372 @@
+// The row of a rule with a function in the list of rules (D-1147, D-93, D-292, D-305, D-308, D-310,
+// D-334) on jsdom through tests/view/page-document.mjs: the folded row, the rows of the function that
+// unfold under it with their numbers and signs, and the scroll that leads to them. The panels stand on
+// real simulation calls; the list is drawn alone where a fault or a play of the pick comes in as a
+// prop. The look, the colours and the layout of the phone, is the browser walk's (D-88).
+import { assert, inAct, press, withPage } from "./page-document.mjs";
+import { test } from "node:test";
+import { createElement } from "react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
+import { passRealTime, send, setProgram } from "../../dist/browser/sim/game.js";
+import { innerRuleId } from "../../dist/browser/sim/program-functions.js";
+import { createProgramPanel } from "../../dist/browser/view/program-panel.js";
+import { RuleListView } from "../../dist/browser/view/rule-list.js";
+import { pickMarks } from "../../dist/browser/view/rule-row.js";
+import {
+  ALWAYS,
+  EXPLORE,
+  WANDER,
+  functionOf,
+  gameWith,
+  programOf,
+  rule,
+  saved,
+} from "../sim/function-fixture.mjs";
+import { newKnowingGame } from "../sim/understanding-fixture.mjs";
+
+const SENT = { mapId: "forest", characterId: 1 };
+const REAL_MS = 1760000000000;
+/** „Tu leży mniej niż 0 szt. · Patyk”, which holds nowhere. */
+const NEVER = { kind: "hereBelow", resource: "stick", value: 0 };
+/** The mage starts with an empty backpack, so it cannot eat. */
+const EAT = { kind: "eat", item: "berry" };
+const use = (id) => ({ use: id });
+
+/** Rule 1 never holds, rule 2 cannot start, rule 3 explores. */
+const GATHER = functionOf(5, "Zdobądź", [
+  rule(1, NEVER, EXPLORE),
+  rule(2, ALWAYS, EAT),
+  rule(3, ALWAYS, EXPLORE),
+]);
+
+/** GATHER with a wander after it, which acts once the exploration has revealed all it can. */
+const ROAM = functionOf(5, "Zdobądź", [
+  ...GATHER.rules,
+  rule(4, ALWAYS, WANDER),
+]);
+
+/** The panel of the screen `mode` over `start`, its copy edits being real simulation calls. */
+async function wired({ root }, start, mode = "run") {
+  const game = {
+    state: start,
+    change: (result) =>
+      inAct(() => {
+        game.state = result.state;
+        game.panel.update(game.state, result.events);
+      }),
+  };
+  const refused = () => {
+    throw new Error("the case calls no other control");
+  };
+  game.panel = createProgramPanel(
+    {
+      editCopy: (edited) => game.change(setProgram(game.state, edited)),
+      editProgram: refused,
+      createProgram: refused,
+      renameProgram: refused,
+      deleteProgram: refused,
+      saveCopy: refused,
+      saveCopyAsNew: refused,
+      discardCopy: refused,
+      switchProgram: refused,
+    },
+    mode,
+  );
+  game.root = game.panel.element;
+  root.append(game.root);
+  await inAct(() => game.panel.update(game.state, []));
+  return game;
+}
+
+/** A game whose program 1 holds `rules`, with `functions`, the character Ala sent to the forest. */
+function sentWith(functions, ...rules) {
+  const game = gameWith([saved(1, "A", programOf(rules))], functions);
+  return send(game, SENT, REAL_MS).state;
+}
+
+const rowOf = (root, id) => root.querySelector(`[data-rule="${id}"]`);
+const inner = (user, own) => innerRuleId({ user, inner: own });
+const textOf = (row, selector) =>
+  row.querySelector(selector)?.textContent ?? null;
+const textsOf = (row, selector) =>
+  [...row.querySelectorAll(selector)].map((each) => each.textContent);
+const barOf = (row) =>
+  [...row.classList].filter((name) => name.startsWith("bar-"));
+const folder = (row) => row.querySelector(".collapser");
+const unfold = (row) => inAct(() => press(folder(row)));
+
+test("a rule with a function is one folded row with its name, the number of its rules and no time", async () =>
+  withPage(async (page) => {
+    const five = functionOf(
+      6,
+      "Walka maga",
+      [1, 2, 3, 4, 5].map((id) => rule(id, ALWAYS, EXPLORE)),
+    );
+    const { root } = await wired(
+      page,
+      sentWith([five], rule(1, ALWAYS, use(6))),
+    );
+    const row = rowOf(root, 1);
+    assert.equal(textOf(row, ".rule-action"), "Walka maga");
+    assert.equal(textOf(row, ".rule-use-size"), "funkcja · 5 reguł");
+    assert.ok(row.querySelector(".game-icon"), "the icon of a function");
+    assert.equal(row.querySelector(".rule-time"), null);
+    assert.equal(folder(row).getAttribute("aria-expanded"), "false");
+    assert.equal(folder(row).getAttribute("aria-label"), "Rozwiń funkcję");
+    assert.equal(root.querySelectorAll("[data-rule]").length, 1);
+  }));
+
+test("the folded row counts its rules in that use alone, and the header counts them all", async () =>
+  withPage(async (page) => {
+    const { root } = await wired(
+      page,
+      sentWith([GATHER], rule(1, ALWAYS, use(5)), rule(2, ALWAYS, use(5))),
+    );
+    // decision: D-93 "A rule with a function shows as „Wykonano {n}×” the sum of the firings of the function's rules in that use, each use counting apart"
+    assert.equal(textOf(rowOf(root, 1), ".rule-count"), "Wykonano 1×");
+    assert.equal(textOf(rowOf(root, 2), ".rule-count"), "Wykonano 0×");
+    assert.equal(textOf(root, ".rule-list-count"), "Wykonano 1×");
+  }));
+
+test("the folded row of the running use shows the rule that acts, only in that use", async () =>
+  withPage(async (page) => {
+    const { root } = await wired(
+      page,
+      sentWith([ROAM], rule(1, ALWAYS, use(5)), rule(2, ALWAYS, use(5))),
+    );
+    const row = rowOf(root, 1);
+    assert.ok(row.classList.contains("winning"), "the use that wins");
+    assert.deepEqual(barOf(row), ["bar-go"]);
+    assert.deepEqual(textsOf(row, ".rule-plaque"), ["teraz", "potem"]);
+    assert.equal(
+      textsOf(row, ".rule-use-line")[1],
+      "potem: 4. Zawsze → Wędruj",
+    );
+    assert.equal(
+      textsOf(row, ".rule-use-line")[0],
+      "teraz: 3. Zawsze → Eksploruj",
+    );
+    const other = rowOf(root, 2);
+    assert.deepEqual(textsOf(other, ".rule-use-line"), []);
+    assert.deepEqual(textsOf(other, ".rule-plaque"), []);
+    assert.ok(!other.classList.contains("winning"));
+  }));
+
+test("a folded row none of whose rules can start gives the reason of the first whose condition holds", async () =>
+  withPage(async (page) => {
+    const stuck = functionOf(7, "Jedz", [
+      rule(1, NEVER, EXPLORE),
+      rule(2, ALWAYS, EAT),
+    ]);
+    const { root } = await wired(
+      page,
+      sentWith(
+        [stuck, functionOf(8, "Pusta", [])],
+        rule(1, ALWAYS, use(7)),
+        rule(2, NEVER, use(7)),
+        rule(3, ALWAYS, use(8)),
+        rule(4, ALWAYS, WANDER),
+      ),
+    );
+    assert.deepEqual(barOf(rowOf(root, 1)), ["bar-blocked"]);
+    assert.equal(textOf(rowOf(root, 1), ".rule-reason"), "brakuje 1 × jagoda");
+    assert.deepEqual(barOf(rowOf(root, 2)), ["bar-unmet"]);
+    assert.equal(textOf(rowOf(root, 2), ".rule-reason"), null);
+    assert.deepEqual(barOf(rowOf(root, 3)), ["bar-unmet"]);
+    assert.equal(textOf(rowOf(root, 3), ".rule-reason"), null);
+    assert.equal(textOf(rowOf(root, 3), ".rule-use-size"), "funkcja · 0 reguł");
+  }));
+
+test("a use whose own condition holds a gone part gives no reason a second time", async () =>
+  withPage(async (page) => {
+    const { root } = await wired(
+      page,
+      sentWith([GATHER], rule(1, { gone: "Deszcz" }, use(5))),
+    );
+    assert.deepEqual(barOf(rowOf(root, 1)), ["bar-blocked"]);
+    assert.equal(textOf(rowOf(root, 1), ".rule-reason"), null);
+  }));
+
+test("an unfolded function shows its rules numbered under the use, with the signs of a plain rule", async () =>
+  withPage(async (page) => {
+    const { root } = await wired(
+      page,
+      sentWith([ROAM], rule(1, ALWAYS, use(5))),
+    );
+    await unfold(rowOf(root, 1));
+    assert.equal(folder(rowOf(root, 1)).getAttribute("aria-expanded"), "true");
+    assert.equal(
+      folder(rowOf(root, 1)).getAttribute("aria-label"),
+      "Zwiń funkcję",
+    );
+    const rows = [1, 2, 3, 4].map((own) => rowOf(root, inner(1, own)));
+    // decision: D-292 "A program rule of a function bears in each use the number of the rule that uses the function and its own number in it, such as „3.1.2”"
+    assert.deepEqual(
+      rows.map((row) => textOf(row, ".rule-number")),
+      ["1.1.1", "1.1.2", "1.1.3", "1.1.4"],
+    );
+    assert.deepEqual(
+      rows.map((row) => barOf(row)[0]),
+      ["bar-unmet", "bar-blocked", "bar-go", "bar-go"],
+    );
+    assert.equal(textOf(rows[1], ".rule-reason"), "brakuje 1 × jagoda");
+    assert.ok(rows[2].classList.contains("winning"));
+    assert.deepEqual(textsOf(rows[2], ".rule-plaque"), ["teraz"]);
+    assert.deepEqual(textsOf(rows[3], ".rule-plaque"), ["potem"]);
+    assert.equal(textOf(rows[2], ".rule-count"), "Wykonano 1×");
+    const use1 = rowOf(root, 1);
+    assert.ok(
+      !use1.classList.contains("winning"),
+      "the sign is on the inner row",
+    );
+    assert.deepEqual(textsOf(use1, ".rule-plaque"), []);
+    assert.deepEqual(textsOf(use1, ".rule-use-line"), []);
+  }));
+
+test("an unfolded function stays unfolded through the change of the action until the player folds it", async () =>
+  withPage(async (page) => {
+    const game = await wired(page, sentWith([GATHER], rule(1, ALWAYS, use(5))));
+    await unfold(rowOf(game.root, 1));
+    // Thirty game minutes, past the 20 of the first exploration.
+    await game.change(passRealTime(game.state, 30_000));
+    assert.ok(rowOf(game.root, inner(1, 3)), "still unfolded");
+    await unfold(rowOf(game.root, 1));
+    assert.equal(rowOf(game.root, inner(1, 3)), null);
+  }));
+
+test("on Programy a function unfolds with no signs of a map run", async () =>
+  withPage(async (page) => {
+    const { root } = await wired(
+      page,
+      gameWith([saved(1, "A", programOf([rule(1, ALWAYS, use(5))]))], [GATHER]),
+      "programs",
+    );
+    await unfold(rowOf(root, 1));
+    const row = rowOf(root, inner(1, 2));
+    assert.equal(textOf(row, ".rule-number"), "1.1.2");
+    assert.equal(textOf(row, ".rule-action"), "Zjedz — Jagoda");
+    assert.equal(root.querySelector("[class*='bar-']"), null);
+    assert.equal(root.querySelector(".rule-plaque, .rule-reason"), null);
+  }));
+
+test("a scroll to a rule of a function leads to its row when unfolded and to the folded row otherwise", async () =>
+  withPage(async (page) => {
+    const game = await wired(page, sentWith([GATHER], rule(1, ALWAYS, use(5))));
+    const scrolled = [];
+    const { Element } = game.root.ownerDocument.defaultView;
+    Element.prototype.scrollIntoView = function () {
+      scrolled.push(this.getAttribute("data-rule"));
+    };
+    game.panel.scrollToRule(inner(1, 3));
+    await unfold(rowOf(game.root, 1));
+    game.panel.scrollToRule(inner(1, 3));
+    assert.deepEqual(scrolled, ["1", String(inner(1, 3))]);
+  }));
+
+/** The list alone, which keeps no memory: what it asks to unfold is given back to it. */
+async function listed({ root }, props) {
+  const element = root.ownerDocument.createElement("div");
+  const reactRoot = createRoot(element);
+  root.append(element);
+  let unfolded = [];
+  const draw = () =>
+    flushSync(() =>
+      reactRoot.render(
+        createElement(RuleListView, {
+          state: newKnowingGame(),
+          program: programOf([rule(1, ALWAYS, use(5))]),
+          functions: [GATHER],
+          counts: null,
+          folded: [],
+          unfolded,
+          onUnfoldedChange: (next) => {
+            unfolded = next;
+            draw();
+          },
+          onCommit: () => {},
+          onOpen: () => {},
+          onFoldedChange: () => {},
+          name: "Ala",
+          ...props,
+        }),
+      ),
+    );
+  await inAct(draw);
+  return element;
+}
+
+test("the mark of a rule of a function stands on the folded row too and unfolds it with its explanation", async () =>
+  withPage(async (page) => {
+    const element = await listed(page, {
+      faults: {
+        [inner(1, 3)]: { kind: "covered", by: inner(1, 2) },
+      },
+    });
+    const mark = rowOf(element, 1).querySelector(".rule-fault-mark button");
+    assert.ok(mark, "the folded row has the mark");
+    await inAct(() => press(mark));
+    assert.equal(
+      rowOf(element, 1).querySelector(".rule-fault-mark"),
+      null,
+      "the unfolded function marks its own rule",
+    );
+    const row = rowOf(element, inner(1, 3));
+    assert.equal(
+      row
+        .querySelector(".rule-fault-mark button")
+        .getAttribute("aria-expanded"),
+      "true",
+    );
+    assert.ok(
+      row.nextElementSibling.textContent.startsWith(
+        "Do tej reguły postać nie dojdzie.",
+      ),
+      row.nextElementSibling.textContent,
+    );
+    assert.equal(
+      element.ownerDocument.activeElement === folder(rowOf(element, 1)),
+      true,
+      "focus stays by the row whose mark is gone",
+    );
+  }));
+
+test("the pick marks a folded function with what it found in its rules", () => {
+  const play = {
+    round: 1,
+    rows: [
+      { kind: "group", id: 1, found: "holds" },
+      { kind: "rule", id: inner(1, 1), found: "doesNotHold" },
+      { kind: "rule", id: inner(1, 2), found: "cannotStart" },
+      { kind: "rule", id: inner(1, 3), found: "wins" },
+    ],
+  };
+  const program = programOf([rule(1, ALWAYS, use(5))]);
+  const folded = pickMarks(play, program, [], []);
+  assert.deepEqual([...folded.marks.keys()], ["group:1", "rule:1"]);
+  assert.equal(folded.marks.get("rule:1").tone, "met");
+  const unfolded = pickMarks(play, program, [], [1]);
+  assert.deepEqual(
+    [...unfolded.marks.keys()],
+    ["group:1", ...[1, 2, 3].map((own) => `rule:${inner(1, own)}`)],
+  );
+});
+
+test("the mark of a folded rule group leads to a fault inside a function, unfolding both", async () =>
+  withPage(async (page) => {
+    let folded = [1];
+    const element = await listed(page, {
+      faults: { [inner(1, 3)]: { kind: "covered", by: inner(1, 2) } },
+      get folded() {
+        return folded;
+      },
+      onFoldedChange: (next) => (folded = next),
+    });
+    const mark = element.querySelector(
+      ".rule-list-header .rule-fault-mark button",
+    );
+    assert.ok(mark, "the folded header has the mark");
+    await inAct(() => press(mark));
+    assert.ok(rowOf(element, inner(1, 3)), "the function is unfolded");
+    assert.deepEqual(folded, []);
+  }));

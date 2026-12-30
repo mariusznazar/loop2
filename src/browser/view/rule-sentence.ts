@@ -20,7 +20,7 @@ import type {
 } from "../sim/types.js";
 
 import { goneWords, isGonePart } from "../sim/gone-parts.js";
-import { isFunctionUse } from "../sim/program-functions.js";
+import { isFunctionUse, useCount } from "../sim/program-functions.js";
 import {
   actionName,
   conditionName,
@@ -190,6 +190,7 @@ export function countText(count: number): string {
 /**
  * What a rule group's header says: its name, its condition, the number of its rules and, where
  * counts stand, the sum of its rules' counts, a rule with no entry counting zero; null where none do.
+ * A use of a function counts what the function's rules did in it (D-93).
  */
 export function groupSummary(
   group: RuleGroup,
@@ -207,6 +208,13 @@ export function groupSummary(
     executed:
       counts === null
         ? null
-        : group.rules.reduce((sum, rule) => sum + (counts[rule.id] ?? 0), 0),
+        : group.rules.reduce(
+            (sum, rule) =>
+              sum +
+              (isFunctionUse(rule.action)
+                ? useCount(counts, rule.id)
+                : (counts[rule.id] ?? 0)),
+            0,
+          ),
   };
 }

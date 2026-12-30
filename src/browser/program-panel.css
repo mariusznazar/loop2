@@ -721,8 +721,8 @@
  * which takes a tap on the text apart from the collapser of a header; in the computer layout it draws
  * no box, so its parts stand in the row as items of the row's own line, and the cover behind a
  * collapser (`rule-list-gap`) is not drawn. The phone layout gives the text and the cover a box (the
- * block below), and a row holds no button there nor in the computer layout, save the mark of its
- * fault (D-305).
+ * block below), and a plain row holds no button there nor in the computer layout, save the mark of its
+ * fault (D-305); the row of a use of a function holds its collapser as a header does (D-1147).
  */
 .rule-list-body {
   display: contents;
@@ -1300,8 +1300,9 @@
 /*
  * The rows and headers of the rule list in the phone layout (D-396, D-288, D-296): a row of a rule and
  * the header of a group are controls the keyboard reaches, so each holds the touch target of the
- * minimum high and wide. A row is its text alone, and a header its collapser and its text: a row holds
- * no button, so no tap on it reaches a button that moves or deletes. Chromium gives a tap that lands a
+ * minimum high and wide. A plain row is its text alone, and a header its collapser and its text, as is
+ * the row of a use of a function (D-1147): no row holds a button that moves or deletes, so no tap on it
+ * reaches one. Chromium gives a tap that lands a
  * few pixels from a button to that button unless an element that takes clicks and holds no button lies
  * under the finger, and passes over the header, which holds the collapser; so no part of a header
  * outside the collapser's touch field is bare (D-306, D-296): the text is a box over the line, its

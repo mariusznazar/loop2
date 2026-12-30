@@ -1,7 +1,8 @@
 /**
  * The mark of a rule that surely will not start in a manual map run, and the explanation that a click on
  * it unfolds under the row (D-305, D-308). The mark is the shared button of the variant `square` with „!”
- * in `warning`; it is the only button of its row and it opens no editing. The explanation is a row of its
+ * in `warning`; it is the only button of a plain row, the row of a use of a function holding its
+ * collapser beside it (D-1147), and it opens no editing. The explanation is a row of its
  * own under the rule's row, so a click on its words does not open the rule. The faults come from the
  * simulation (`standingMarks`) and their words from `rule-fault-words.ts`; this file only draws them.
  */

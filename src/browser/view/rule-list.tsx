@@ -15,6 +15,10 @@
  * the foot of the list adds a group (D-304). The program panel draws it
  * as `RuleListView` in its own tree. Nothing runs when the module is imported.
  *
+ * A rule with a function is drawn folded by `function-rows.tsx` (D-1147), which the list hands to the
+ * rows of a group. Which uses stand unfolded comes in the props and goes out through
+ * `onUnfoldedChange`, like the folding of groups.
+ *
  * Where the page gives it the signs of the copy of a map run (`signs`, from `ruleSigns` of the
  * simulation; D-308, D-309, D-310) a row stands on the background `rule-winning` when it wins now
  * and on `rule-running` when its action is being carried out and another rule wins, and every row
@@ -27,19 +31,28 @@
  * function of the simulation that picks the rule; the list works out no mark itself. The timing and the
  * setting for reduced motion are the stylesheet's (`program-panel.css`), so the list reads no setting.
  */
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import type { HintElement } from "../sim/data/hints.js";
 import { nowAndNext, type RuleSigns } from "../sim/run-readouts.js";
+import { expandedProgram, innerRuleOf } from "../sim/program-functions.js";
 import type { RuleFault } from "../sim/rule-faults.js";
 import type {
   GameState,
   GroupId,
   Program,
+  ProgramFunction,
   RuleGroup,
   RuleId,
 } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
+import { UseRow } from "./function-rows.js";
 import { causeOf } from "./rule-fault.js";
 import { waitsInPause } from "./now-lines.js";
 import { addGroup, addRule } from "./program-editor.js";
@@ -48,6 +61,7 @@ import { useProgramKind } from "./program-kind.js";
 import { useRuleDrag } from "./rule-drag.js";
 import { addedRuleAction } from "./rule-picks.js";
 import {
+  faultedRule,
   pickMarks,
   useAmberMark,
   type ListParts,
@@ -71,6 +85,10 @@ export type RuleListProps = {
   counts: GameState["ruleCounts"];
   /** The groups folded to their header; the list keeps no memory of this (D-295). */
   folded: readonly GroupId[];
+  /** The functions the program's uses name: those of the copy, or the player's for a saved program. */
+  functions?: readonly ProgramFunction[];
+  /** The uses whose function stands unfolded (D-1147); the list keeps no memory of this. */
+  unfolded?: readonly RuleId[];
   /**
    * What the rows and headers show of the condition of each rule and group: only for the copy of a
    * map run, otherwise null or left out.
@@ -105,6 +123,7 @@ export type RuleListProps = {
 
 const NO_FAULTS: Record<RuleId, RuleFault> = {};
 const NO_APART: RuleId[] = [];
+const NO_USES: readonly RuleId[] = [];
 
 /**
  * The bottom of the lowest bar of tabs that sticks to the top of the window and so hides what lies under it
@@ -119,10 +138,11 @@ function stuckBarBottom(): number {
   return bottom;
 }
 
-/** The groups that hold one of the rules `ids`. */
+/** The groups that hold one of the rules `ids`, a rule of a function standing in that of its use. */
 function groupsHolding(program: Program, ids: RuleId[]): GroupId[] {
+  const held = ids.map((id) => innerRuleOf(id)?.user ?? id);
   return program.groups
-    .filter((group) => group.rules.some((rule) => ids.includes(rule.id)))
+    .filter((group) => group.rules.some((rule) => held.includes(rule.id)))
     .map((group) => group.id);
 }
 
@@ -137,6 +157,8 @@ export type RuleListHandlers = {
   onOpen: (target: RuleListTarget) => void;
   /** Called with the whole list of folded groups after a fold or an unfold. */
   onFoldedChange: (folded: GroupId[]) => void;
+  /** Called with the whole list of unfolded uses after a function unfolds or folds. */
+  onUnfoldedChange?: (unfolded: RuleId[]) => void;
 };
 
 /**
@@ -247,27 +269,34 @@ function DropLine({ top }: { top: number }) {
 
 type RuleListViewProps = RuleListHandlers & RuleListProps;
 
-/** The list of groups and rules, with the drag, the fold and the edits of its rows. */
-export function RuleListView({
-  state,
+type OpenedProps = {
+  program: Program;
+  expanded: Program;
+  folded: readonly GroupId[];
+  unfolded: readonly RuleId[];
+  faults: Record<RuleId, RuleFault>;
+  root: RefObject<HTMLDivElement | null>;
+  controls: RefObject<Map<string, HTMLElement>>;
+  onFoldedChange: RuleListHandlers["onFoldedChange"];
+  onUnfoldedChange: RuleListHandlers["onUnfoldedChange"];
+};
+
+/**
+ * What stands open in the list beside the rows: the explanation of one fault (D-305), the pair of rows
+ * „Pokaż obie reguły” sets apart (D-811), and what unfolds a group or a function to show them
+ * (D-1147). Which groups and uses stand open is the caller's memory.
+ */
+function useOpened({
   program,
-  counts,
+  expanded,
   folded,
-  signs = null,
-  legend = false,
-  pick = null,
-  copyOfRun = false,
-  faults = NO_FAULTS,
-  name = "",
-  onCommit,
-  onOpen,
+  unfolded,
+  faults,
+  root,
+  controls,
   onFoldedChange,
-}: RuleListViewProps) {
-  const root = useRef<HTMLDivElement>(null);
-  const controls = useRef(new Map<string, HTMLElement>());
-  // The keys the focus goes to once the program an edit made is drawn, in the order tried.
-  const pendingFocus = useRef<string[] | null>(null);
-  const phone = usePhoneLayout();
+  onUnfoldedChange,
+}: OpenedProps) {
   const [openFault, setOpenFault] = useState<RuleId | null>(null);
   // The rule of the open explanation and its cause, set apart by „Pokaż obie reguły” (D-811).
   const [apartPair, setApartPair] = useState<{
@@ -304,35 +333,114 @@ export function RuleListView({
         top: (top + bottom) / 2 - (barBottom + window.innerHeight) / 2,
       });
     else cause.scrollIntoView({ block: "center" });
-  }, [folded, apartPair]);
+  }, [folded, unfolded, apartPair]);
 
   function toggleFault(id: RuleId): void {
     setApartPair(null);
     setOpenFault((current) => (current === id ? null : id));
   }
 
+  /** Unfolds the functions that hold the rules `ids`. */
+  function unfoldUses(ids: RuleId[]): void {
+    const users = ids.flatMap((id) => innerRuleOf(id)?.user ?? []);
+    const added = [...new Set(users)].filter(
+      (user) => !unfolded.includes(user),
+    );
+    if (added.length > 0) onUnfoldedChange?.([...unfolded, ...added]);
+  }
+
+  function toggleUse(id: RuleId): void {
+    onUnfoldedChange?.(
+      unfolded.includes(id)
+        ? unfolded.filter((each) => each !== id)
+        : [...unfolded, id],
+    );
+  }
+
+  // The mark of a folded function goes as it unfolds, so the focus goes to its collapser first.
+  function openUseFault(user: RuleId, inner: RuleId): void {
+    controls.current.get(`rule:${user}:fold`)?.focus();
+    setApartPair(null);
+    setOpenFault(inner);
+    unfoldUses([inner]);
+  }
+
   function showBoth(id: RuleId): void {
     const fault = faults[id];
     const cause = fault === undefined ? null : causeOf(fault);
     if (cause === null) return;
-    const unfolded = folded.filter(
+    const open = folded.filter(
       (each) => !groupsHolding(program, [id, cause]).includes(each),
     );
     setApartPair({ of: id, cause });
     pendingScroll.current = { of: id, cause };
-    if (unfolded.length !== folded.length) onFoldedChange(unfolded);
+    if (open.length !== folded.length) onFoldedChange(open);
+    unfoldUses([id, cause]);
   }
 
   // The mark of a folded header unfolds the group and the explanation of its first rule with a fault.
   function openGroupFault(groupId: GroupId): void {
     const group = program.groups.find((each) => each.id === groupId);
-    const first = group?.rules.find((each) => faults[each.id] !== undefined);
+    const first = group?.rules
+      .map((each) => faultedRule(expanded, faults, each))
+      .find((id) => id !== undefined);
     if (first === undefined) return;
     setApartPair(null);
-    setOpenFault(first.id);
+    setOpenFault(first);
     onFoldedChange(folded.filter((each) => each !== groupId));
+    unfoldUses([first]);
   }
 
+  return {
+    openFault,
+    toggleFault,
+    apart:
+      apartPair !== null && apartPair.of === openFault
+        ? [apartPair.of, apartPair.cause]
+        : NO_APART,
+    showBoth,
+    openGroupFault,
+    toggleUse,
+    openUseFault,
+  };
+}
+
+/** The list of groups and rules, with the drag, the fold and the edits of its rows. */
+export function RuleListView({
+  state,
+  program,
+  counts,
+  folded,
+  functions,
+  unfolded = NO_USES,
+  signs = null,
+  legend = false,
+  pick = null,
+  copyOfRun = false,
+  faults = NO_FAULTS,
+  name = "",
+  onCommit,
+  onOpen,
+  onFoldedChange,
+  onUnfoldedChange,
+}: RuleListViewProps) {
+  const root = useRef<HTMLDivElement>(null);
+  const controls = useRef(new Map<string, HTMLElement>());
+  // The keys the focus goes to once the program an edit made is drawn, in the order tried.
+  const pendingFocus = useRef<string[] | null>(null);
+  const phone = usePhoneLayout();
+  const expanded = expandedProgram(program, functions);
+  const opened = useOpened({
+    program,
+    expanded,
+    folded,
+    unfolded,
+    faults,
+    root,
+    controls,
+    onFoldedChange,
+    onUnfoldedChange,
+  });
   function commit(next: Program, focus: string[], move?: MoveHint): void {
     pendingFocus.current = focus;
     onCommit(next, move);
@@ -399,19 +507,16 @@ export function RuleListView({
     folded,
     signs,
     plaques: plaqueRules(state, signs),
-    pick: pickMarks(pick, program, folded),
+    pick: pickMarks(pick, program, folded, unfolded),
     amber,
     program,
+    expanded,
+    functions,
+    unfolded,
+    UseRow,
     faults,
     name,
-    openFault,
-    toggleFault,
-    apart:
-      apartPair !== null && apartPair.of === openFault
-        ? [apartPair.of, apartPair.cause]
-        : NO_APART,
-    showBoth,
-    openGroupFault,
+    ...opened,
     drag,
     track,
     onOpen,

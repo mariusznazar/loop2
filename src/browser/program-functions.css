@@ -6,3 +6,60 @@
 .plate-function {
   --plate-fill: var(--plate-function);
 }
+
+/*
+ * The row of a rule with a function (D-1147; `function-rows.tsx`): the number of its rules beside its
+ * name, and under the line of the action the rule that acts now and the next one, at the size of a
+ * label.
+ */
+.rule-use-size,
+.rule-use-line {
+  font-size: var(--font-size-label);
+  color: var(--text-secondary);
+}
+
+.rule-use-line {
+  margin-top: var(--space-2xs);
+  overflow-wrap: break-word;
+}
+
+/*
+ * The rules of an unfolded function stand set in under the row of their use, each parted from the row
+ * above like the rows of a group. They are only read: they neither open nor drag, so the pointer takes
+ * no hand over them and they take no background under it, save that of the rule that wins or runs.
+ */
+.rule-inner {
+  list-style: none;
+}
+
+.rule-inner-list {
+  list-style: none;
+  margin: 0 0 0 var(--space-l);
+  padding: 0;
+}
+
+.rule-inner-list > .rule-list-row {
+  border-top: var(--frame-width) solid var(--divider);
+  cursor: default;
+}
+
+.rule-inner-list > .rule-list-row:hover:not(.winning):not(.running) {
+  background: transparent;
+}
+
+/*
+ * The phone layout (D-396): the row of a use holds its collapser beside its text, as the header of a
+ * group does, the text a box over the rest of the row; the rules inside are set in by a smaller step,
+ * to keep the width of their text.
+ */
+@media (width < 1280px) {
+  .rule-list-row.rule-use .rule-list-body {
+    flex: 1 1 0;
+    align-self: stretch;
+    align-content: center;
+  }
+
+  .rule-inner-list {
+    margin-left: var(--space-s);
+  }
+}

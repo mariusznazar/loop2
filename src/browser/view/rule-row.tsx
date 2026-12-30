@@ -2,20 +2,25 @@
  * The row of a rule and the header of a group in the list of rules (D-288, D-296, D-306), with the
  * parts only they draw; a press on either may become its drag (`rule-drag.ts`). It is kept apart from
  * `rule-list.tsx` so that the rows can change on their own, and it imports nothing from that file
- * (D-425): what both use is defined here. A row holds no button but the mark of its fault (D-305), a
- * header holds none but its collapser, and none stands as open, since the editing takes the place of the
- * list (D-288, D-308).
+ * (D-425): what both use is defined here. A plain row holds no button but the mark of its fault
+ * (D-305), the row of a use of a function also holds its collapser (D-1147), a header holds none but its
+ * collapser, and none stands as open, since the editing takes the place of the list (D-288, D-308).
+ * The row of a use is drawn by `function-rows.tsx` on the frame of a row here; the list hands it in, so
+ * that this file does not read that one.
  */
 import { Fragment, useRef } from "react";
 import type {
+  ComponentType,
   CSSProperties,
   KeyboardEvent,
   MouseEvent,
+  PointerEvent,
   ReactNode,
 } from "react";
 import { HINTS, type HintElement } from "../sim/data/hints.js";
 import { goneRuleReason, isGonePart } from "../sim/gone-parts.js";
-import { isFunctionUse } from "../sim/program-functions.js";
+import { innerRuleOf, isFunctionUse } from "../sim/program-functions.js";
+import type { ConditionBar } from "../sim/program.js";
 import type { RuleSigns } from "../sim/run-readouts.js";
 import type { PickRow } from "../sim/pick-reading.js";
 import type { RuleFault } from "../sim/rule-faults.js";
@@ -23,7 +28,10 @@ import { actionTarget } from "../sim/skills.js";
 import type {
   GameState,
   GroupId,
+  JoinedCondition,
   Program,
+  ProgramFunction,
+  ProgramRule,
   RuleGroup,
   RuleId,
 } from "../sim/types.js";
@@ -71,8 +79,8 @@ export type RuleListTarget = {
   justAdded?: true;
 };
 
-/** „1 reguła”, „2 reguły”, „5 reguł”: the number of a group's rules in the player's words. */
-function ruleCountText(count: number): string {
+/** „1 reguła”, „2 reguły”, „5 reguł”: the number of the rules of a group or a function in the player's words. */
+export function ruleCountText(count: number): string {
   const last = count % 10;
   const tens = count % 100;
   if (count === 1) return "1 reguła";
@@ -215,29 +223,53 @@ function markOf(found: PickRow["found"]): Omit<PickMark, "step"> {
   }
 }
 
+/** Which of two findings the row of a folded function shows: the higher says more of the pick. */
+const WEIGHT: Record<PickRow["found"], number> = {
+  skipped: 0,
+  holds: 0,
+  doesNotHold: 1,
+  cannotStart: 2,
+  wins: 3,
+};
+
 /**
  * The marks of a play over the rows the list draws now: a row the pick read is marked with what it
  * found, and the steps count only the rows that are drawn, so a rule in a folded group, which has no
- * row, takes no step and the lighting does not wait for it. Null with no play.
+ * row, takes no step and the lighting does not wait for it. The pick reads the rules of a function
+ * (D-1141): where the function is folded, their row is that of the use, which shows the most that was
+ * found among them. Null with no play.
  */
 export function pickMarks(
   play: PickPlay | null,
   program: Program,
   folded: readonly GroupId[],
+  unfolded: readonly RuleId[] = [],
 ): PickMarks | null {
   if (play === null) return null;
   const drawn = new Set<string>();
+  const uses = new Set<RuleId>();
   for (const group of program.groups) {
     drawn.add(`group:${group.id}`);
     if (folded.includes(group.id)) continue;
-    for (const each of group.rules) drawn.add(`rule:${each.id}`);
+    for (const each of group.rules) {
+      drawn.add(`rule:${each.id}`);
+      if (isFunctionUse(each.action)) uses.add(each.id);
+    }
+  }
+  const found = new Map<string, PickRow["found"]>();
+  for (const row of play.rows) {
+    const inner = row.kind === "rule" ? innerRuleOf(row.id) : null;
+    const user = inner !== null && uses.has(inner.user) ? inner.user : null;
+    const own = user !== null && unfolded.includes(user);
+    const key = `${row.kind}:${user === null || own ? row.id : user}`;
+    if (!own && !drawn.has(key)) continue;
+    const before = found.get(key);
+    if (before === undefined || WEIGHT[row.found] > WEIGHT[before])
+      found.set(key, row.found);
   }
   const marks = new Map<string, PickMark>();
-  for (const row of play.rows) {
-    const key = `${row.kind}:${row.id}`;
-    if (drawn.has(key))
-      marks.set(key, { step: marks.size, ...markOf(row.found) });
-  }
+  for (const [key, what] of found)
+    marks.set(key, { step: marks.size, ...markOf(what) });
   return { round: play.round, marks };
 }
 
@@ -281,6 +313,18 @@ export type ListParts = {
   plaques: PlaqueRules;
   /** The marks of the animation of the pick being played, or null where none plays (D-518). */
   pick: PickMarks | null;
+  /** `program` with the rules of each function in the place of its use (`expandedProgram`). */
+  expanded: Program;
+  /** The functions the program's uses name. */
+  functions: readonly ProgramFunction[] | undefined;
+  /** The rules of a use whose function stands unfolded (D-1147). */
+  unfolded: readonly RuleId[];
+  /** Unfolds the function of the use at rule `id`, or folds it. */
+  toggleUse: (id: RuleId) => void;
+  /** Unfolds the function of the use at `user` and the explanation of the fault of its rule `inner`. */
+  openUseFault: (user: RuleId, inner: RuleId) => void;
+  /** Draws the row of a use of a function (`function-rows.tsx`). */
+  UseRow: ComponentType<UseRowProps>;
   /** The rule whose amber bar carries the mark of the step „Pomarańczowy pasek” (D-527); null where none does. */
   amber: RuleId | null;
   /** The program the rows draw: a covered rule's explanation quotes the row of the rule that covers it. */
@@ -393,139 +437,253 @@ function RuleSide({
   );
 }
 
-type RowProps = {
+type FrameProps = {
   parts: ListParts;
-  group: RuleGroup;
-  groupIndex: number;
-  index: number;
+  /** The number the row stands under in the marks, the signs and the counts: a rule's, or a composed one. */
+  id: RuleId;
+  number: string;
+  condition: JoinedCondition;
+  /** What stands after „→” before the reason. */
+  action: ReactNode;
+  reason: string | null | undefined;
+  /** The bar of the row and the class of the background it stands on; none without signs. */
+  bar: ConditionBar | undefined;
+  standing: "" | " winning" | " running";
+  plaqueWords: string[];
+  mark: ReactNode;
+  time: string | null;
+  count: number | null;
+  /** Opens the editing; left out for a row that is only read, which neither opens nor drags. */
+  open?: () => void;
+  /** The control that unfolds and folds the function of the row. */
+  collapser?: { expanded: boolean; onToggle: () => void };
+  /** What stands under the line of the action, inside the sentence. */
+  below?: ReactNode;
 };
 
 /**
- * The row of a rule: its number in a column of its own, its sentence — the condition as one text that
- * breaks with the width, and „→” with the action under it, the reason the rule cannot start after the
- * action — and at the right its column (`RuleSide`). The bar at the left edge and the background say
- * the state of the rule (D-308).
+ * The frame of a row of a rule: its number in a column of its own, its sentence — the condition as one
+ * text that breaks with the width, and „→” with the action under it, the reason the rule cannot start
+ * after the action — and at the right its column (`RuleSide`). The bar at the left edge and the
+ * background say the state of the rule (D-308). The row of a use of a function also holds its
+ * collapser (D-1147), with a cover behind it that opens as its text does, as in a header (D-296).
  */
-function RuleRow({ parts, group, groupIndex, index }: RowProps) {
-  const { state, counts, signs, drag, track, onOpen, pick } = parts;
+export function RuleFrame({
+  parts,
+  id,
+  number,
+  condition,
+  action,
+  reason,
+  bar,
+  standing,
+  plaqueWords,
+  mark,
+  time,
+  count,
+  open,
+  collapser,
+  below,
+}: FrameProps) {
+  const { drag, track, pick } = parts;
   const programKind = useProgramKind();
-  const each = group.rules[index];
-  const mark = pick?.marks.get(`rule:${each.id}`);
-  const fault: RuleFault | undefined = parts.faults[each.id];
-  const explained = fault !== undefined && parts.openFault === each.id;
+  const scanned = pick?.marks.get(`rule:${id}`);
+  const lifted = drag.dragged?.kind === "rule" && drag.dragged.id === id;
+  const opening =
+    open === undefined
+      ? {}
+      : {
+          tabIndex: 0,
+          ref: track(`rule:${id}:open`),
+          onClick: (event: MouseEvent<HTMLElement>) => {
+            if (clickedBare(event)) open();
+          },
+          onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+            if (!asksToOpen(event)) return;
+            event.preventDefault();
+            open();
+          },
+          onPointerDown: (event: PointerEvent<HTMLElement>) =>
+            drag.press(event, { kind: "rule", id }),
+        };
+  return (
+    <li
+      className={`rule-list-row${standing}${
+        bar === undefined ? "" : ` bar-${bar}`
+      }${collapser === undefined ? "" : " rule-use"}${lifted ? " lifted" : ""}${
+        scanned === undefined ? "" : " scanning"
+      }${parts.apart.includes(id) ? " rule-apart" : ""}`}
+      data-rule={id}
+      {...(parts.amber === id ? { [TUTORIAL_MARKS.element]: AMBER_MARK } : {})}
+      {...opening}
+    >
+      {pick === null || scanned === undefined ? null : (
+        <PickLight key={pick.round} mark={scanned} />
+      )}
+      {collapser === undefined || open === undefined ? null : (
+        <span className="rule-list-fold">
+          <Gap onOpen={open} />
+          <ReactButton
+            kind="collapser"
+            label={collapser.expanded ? "Zwiń funkcję" : "Rozwiń funkcję"}
+            expanded={collapser.expanded}
+            ownTouchField
+            buttonRef={track(`rule:${id}:fold`)}
+            onClick={collapser.onToggle}
+          />
+        </span>
+      )}
+      <RowText onOpen={open ?? (() => undefined)}>
+        {open === undefined ? null : <Grip />}
+        <span className="rule-number">{number}</span>
+        <span className="rule-sentence">
+          <span className="rule-condition">
+            <SentenceParts pieces={conditionParts(condition, programKind)} />
+          </span>
+          <span className="rule-line">
+            <span className="rule-arrow">→</span>
+            <span className="rule-line-text rule-line-flow">
+              {action}
+              {reason == null ? null : (
+                <span className="rule-reason">{reason}</span>
+              )}
+              {pick === null || scanned === undefined ? null : (
+                <PickWords key={pick.round} mark={scanned} />
+              )}
+            </span>
+          </span>
+          {below}
+        </span>
+        <RuleSide
+          plaqueWords={plaqueWords}
+          mark={mark}
+          time={time}
+          count={count}
+        />
+      </RowText>
+    </li>
+  );
+}
+
+/** The words „teraz” and „potem” where the row is that of the rule the rows of the run name. */
+export function plaqueWordsOf(
+  plaques: PlaqueRules,
+  names: (id: RuleId) => boolean,
+): string[] {
+  return [
+    plaques.now !== null && names(plaques.now) ? "teraz" : null,
+    plaques.next !== null && names(plaques.next) ? "potem" : null,
+  ].filter((word) => word !== null);
+}
+
+/** The background of a row: that of the rule that wins now, or of the one whose action runs (D-308). */
+export function standingOf(
+  signs: RuleSigns | null,
+  names: (id: RuleId) => boolean,
+): "" | " winning" | " running" {
+  if (signs === null) return "";
+  if (signs.judgement.winner && names(signs.judgement.winner.id))
+    return " winning";
+  return signs.running !== null && names(signs.running) ? " running" : "";
+}
+
+/**
+ * The rule whose fault the row of `rule` shows: the rule itself, or, for a use of a function, the first
+ * of the function's rules from the top that has one (D-1147); none where no mark stands.
+ */
+export function faultedRule(
+  expanded: Program,
+  faults: Record<RuleId, RuleFault>,
+  rule: ProgramRule,
+): RuleId | undefined {
+  if (!isFunctionUse(rule.action))
+    return faults[rule.id] === undefined ? undefined : rule.id;
+  return expanded.groups
+    .flatMap((group) => group.rules)
+    .find(
+      ({ id }) => innerRuleOf(id)?.user === rule.id && faults[id] !== undefined,
+    )?.id;
+}
+
+export type RuleRowProps = {
+  parts: ListParts;
+  groupId: GroupId;
+  /** The rule as the row writes it: of the program, or of a function, under its own number. */
+  rule: ProgramRule;
+  /** The number the marks, the signs and the counts hold the rule under. */
+  id: RuleId;
+  number: string;
+  /** A rule of a function, which is only read: it neither opens the editing nor drags. */
+  inner?: boolean;
+};
+
+export type UseRowProps = Omit<RuleRowProps, "id" | "inner">;
+
+/** The row of a plain rule, or of a rule of an unfolded function, with the signs and the mark. */
+export function RuleRow({
+  parts,
+  groupId,
+  rule,
+  id,
+  number,
+  inner = false,
+}: RuleRowProps) {
+  const { state, counts, signs, onOpen } = parts;
+  const fault: RuleFault | undefined = parts.faults[id];
+  const explained = fault !== undefined && parts.openFault === id;
   const words =
     fault === undefined
       ? null
-      : faultWords(parts.program, each.id, fault, parts.name);
-  const plaqueWords = [
-    parts.plaques.now === each.id ? "teraz" : null,
-    parts.plaques.next === each.id ? "potem" : null,
-  ].filter((word) => word !== null);
+      : faultWords(parts.expanded, id, fault, parts.name);
   // The time of an action whose target gives it is that of the target, and no price stands in the row;
   // a gone action has no time (D-547), and a use of a function none of its own.
   const time =
-    isGonePart(each.action) || isFunctionUse(each.action)
+    isGonePart(rule.action) || isFunctionUse(rule.action)
       ? null
-      : actionTime(state, each.action.kind, actionTarget(each.action));
-  const openRule = () => onOpen({ groupId: group.id, ruleId: each.id });
-  const lifted = drag.dragged?.kind === "rule" && drag.dragged.id === each.id;
-  const judged = signs?.judgement.rules[each.id];
-  // The words of a gone part already stand in the line, so the reason they give is not repeated (D-547).
-  const reason = goneRuleReason(each) === null ? judged?.reason : null;
-  const standing =
-    signs === null
-      ? ""
-      : signs.judgement.winner?.id === each.id
-        ? " winning"
-        : signs.running === each.id
-          ? " running"
-          : "";
+      : actionTime(state, rule.action.kind, actionTarget(rule.action));
+  const judged = signs?.judgement.rules[id];
   return (
     <Fragment>
-      <li
-        className={`rule-list-row${standing}${
-          judged === undefined ? "" : ` bar-${judged.bar}`
-        }${lifted ? " lifted" : ""}${mark === undefined ? "" : " scanning"}${
-          parts.apart.includes(each.id) ? " rule-apart" : ""
-        }`}
-        data-rule={each.id}
-        {...(parts.amber === each.id
-          ? { [TUTORIAL_MARKS.element]: AMBER_MARK }
-          : {})}
-        tabIndex={0}
-        ref={track(`rule:${each.id}:open`)}
-        onClick={(event) => {
-          if (clickedBare(event)) openRule();
-        }}
-        onKeyDown={(event) => {
-          if (!asksToOpen(event)) return;
-          event.preventDefault();
-          openRule();
-        }}
-        onPointerDown={(event) =>
-          drag.press(event, { kind: "rule", id: each.id })
-        }
-      >
-        {pick === null || mark === undefined ? null : (
-          <PickLight key={pick.round} mark={mark} />
-        )}
-        <RowText onOpen={openRule}>
-          <Grip />
-          <span className="rule-number">{ruleNumber(groupIndex, index)}</span>
-          <span className="rule-sentence">
-            <span className="rule-condition">
-              <SentenceParts
-                pieces={conditionParts(each.condition, programKind)}
-              />
-            </span>
-            <span className="rule-line">
-              <span className="rule-arrow">→</span>
-              <span className="rule-line-text rule-line-flow">
-                <span
-                  className={
-                    isGonePart(each.action)
-                      ? "rule-action rule-gone"
-                      : "rule-action"
-                  }
-                >
-                  {isGonePart(each.action) ||
-                  isFunctionUse(each.action) ? null : (
-                    <GameIcon {...actionLook(each.action.kind)} />
-                  )}
-                  {actionSentence(each.action)}
-                </span>
-                {reason == null ? null : (
-                  <span className="rule-reason">{reason}</span>
-                )}
-                {pick === null || mark === undefined ? null : (
-                  <PickWords key={pick.round} mark={mark} />
-                )}
-              </span>
-            </span>
-          </span>
-          <RuleSide
-            plaqueWords={plaqueWords}
-            mark={
-              fault === undefined ? null : (
-                <FaultMark
-                  id={each.id}
-                  open={explained}
-                  onToggle={() => parts.toggleFault(each.id)}
-                />
-              )
+      <RuleFrame
+        parts={parts}
+        id={id}
+        number={number}
+        condition={rule.condition}
+        action={
+          <span
+            className={
+              isGonePart(rule.action) ? "rule-action rule-gone" : "rule-action"
             }
-            time={time}
-            count={counts === null ? null : (counts[each.id] ?? 0)}
-          />
-        </RowText>
-      </li>
+          >
+            {isGonePart(rule.action) || isFunctionUse(rule.action) ? null : (
+              <GameIcon {...actionLook(rule.action.kind)} />
+            )}
+            {actionSentence(rule.action)}
+          </span>
+        }
+        // The words of a gone part already stand in the line, so the reason they give is not repeated (D-547).
+        reason={goneRuleReason(rule) === null ? judged?.reason : null}
+        bar={judged?.bar}
+        standing={standingOf(signs, (each) => each === id)}
+        plaqueWords={plaqueWordsOf(parts.plaques, (each) => each === id)}
+        mark={
+          fault === undefined ? null : (
+            <FaultMark
+              id={id}
+              open={explained}
+              onToggle={() => parts.toggleFault(id)}
+            />
+          )
+        }
+        time={time}
+        count={counts === null ? null : (counts[id] ?? 0)}
+        open={inner ? undefined : () => onOpen({ groupId, ruleId: id })}
+      />
       {explained && words !== null ? (
         <FaultExplanation
-          id={each.id}
+          id={id}
           words={words}
-          onBoth={
-            causeOf(fault) === null ? null : () => parts.showBoth(each.id)
-          }
+          onBoth={causeOf(fault) === null ? null : () => parts.showBoth(id)}
         />
       ) : null}
     </Fragment>
@@ -551,7 +709,9 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
   const isFolded = folded.includes(group.id);
   // The mark stands in a folded header only, when one of the group's rules has a fault (D-305).
   const groupFault = isFolded
-    ? group.rules.find((each) => parts.faults[each.id] !== undefined)
+    ? group.rules.find(
+        (each) => faultedRule(parts.expanded, parts.faults, each) !== undefined,
+      )
     : undefined;
   const openGroup = () => onOpen({ groupId: group.id, ruleId: null });
   const bar = signs?.judgement.groups[group.id];
@@ -644,15 +804,27 @@ export function GroupSection({ parts, group, groupIndex }: GroupProps) {
             <p className="rule-list-empty">Pusta grupa — przepuszcza dalej.</p>
           ) : null}
           <ol className="rule-list-rules">
-            {group.rules.map((each, index) => (
-              <RuleRow
-                key={each.id}
-                parts={parts}
-                group={group}
-                groupIndex={groupIndex}
-                index={index}
-              />
-            ))}
+            {group.rules.map((each, index) => {
+              const number = ruleNumber(groupIndex, index);
+              return isFunctionUse(each.action) ? (
+                <parts.UseRow
+                  key={each.id}
+                  parts={parts}
+                  groupId={group.id}
+                  rule={each}
+                  number={number}
+                />
+              ) : (
+                <RuleRow
+                  key={each.id}
+                  parts={parts}
+                  groupId={group.id}
+                  rule={each}
+                  id={each.id}
+                  number={number}
+                />
+              );
+            })}
           </ol>
           <div className="rule-list-actions">
             <ReactButton

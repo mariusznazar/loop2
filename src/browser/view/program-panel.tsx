@@ -13,8 +13,8 @@
  * panel; while the editing stands the copy's section stands none. The panel asks the game for every
  * change through `ProgramPanelControls` and never writes the game state. Which program it shows is the
  * boundary's, changed by picking on the list and by the operations of the game. The folding of rule
- * groups is one memory of the page, `createFolding`, which the page makes once and gives to both
- * panels. On the screen of a map run the panel and its list of rules carry the marks of two steps of the
+ * groups and of the functions unfolded in the rows of rules (D-1147) is one memory of the page,
+ * `createFolding`, which the page makes once and gives to both panels. On the screen of a map run the panel and its list of rules carry the marks of two steps of the
  * first map run (D-482). Nothing runs when the module is imported.
  */
 import {
@@ -27,6 +27,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import type { HintElement } from "../sim/data/hints.js";
 import { standingMarks } from "../sim/fault-marks.js";
+import { innerRuleOf } from "../sim/program-functions.js";
 import { ruleSigns } from "../sim/run-readouts.js";
 import type { GameEvent } from "../sim/run.js";
 import { mapRunEnded } from "../sim/run-end.js";
@@ -122,7 +123,9 @@ export type ProgramPanelMode = "run" | "programs";
  * their header. It lives in the page, outside the game state and the save, so a reload
  * forgets it; the panels of the two screens read and change the one memory, so a group folded on one
  * screen stays folded on the other for the same program. A program's key is its number, the copy's
- * is „copy”.
+ * is „copy”. The same memory holds, under `usesKey` of a program, the uses whose function stands
+ * unfolded in its list, by the numbers of their rules (D-1147), so a function stays unfolded until the
+ * player folds it.
  */
 export type Folding = {
   /** The groups folded now, by the key of each program; a stable value until a change. */
@@ -184,6 +187,11 @@ export type ProgramPanel = {
 };
 
 const NO_GROUPS: readonly GroupId[] = [];
+
+/** The key the unfolded uses of the program under `key` stand under in the memory of folding. */
+function usesKey(key: string): string {
+  return `uses:${key}`;
+}
 
 /** The mark of the sentence of the rule that the advice of a common condition speaks of first (D-810). */
 const SHARED_RULE_MARK: HintElement = "sharedRule";
@@ -392,6 +400,7 @@ export function ProgramPanelView({
   });
 
   const folded = memory.get(key) ?? NO_GROUPS;
+  const unfolded = memory.get(usesKey(key)) ?? NO_GROUPS;
 
   function remove(): void {
     if (shown.kind !== "saved") return;
@@ -519,6 +528,8 @@ export function ProgramPanelView({
             program={content.program}
             counts={content.counts}
             folded={folded}
+            functions={copyShown ? run.copy.functions : state.functions}
+            unfolded={unfolded}
             signs={copyShown ? ruleSigns(state) : null}
             legend={copyShown && described}
             pick={copyShown ? pick : null}
@@ -528,6 +539,7 @@ export function ProgramPanelView({
             onCommit={actions.edit}
             onOpen={openRule}
             onFoldedChange={(groups) => folding.set(key, groups)}
+            onUnfoldedChange={(uses) => folding.set(usesKey(key), uses)}
           />
         )}
       </div>
@@ -635,10 +647,12 @@ export function createProgramPanel(
     update(next: GameState, events: readonly GameEvent[]): void {
       const previous = state;
       state = next;
-      // A new copy has every rule group unfolded: the folds of the copy before it do not pass to it
-      // (D-294). The panel of Programy keeps its folds, which are of saved programs.
-      if (mode === "run" && (switching || startsNewCopy(events)))
+      // A new copy has every rule group unfolded and every function folded: the folds of the copy before
+      // it do not pass to it (D-294). The panel of Programy keeps its folds, which are of saved programs.
+      if (mode === "run" && (switching || startsNewCopy(events))) {
         folding.set(COPY_VALUE, []);
+        folding.set(usesKey(COPY_VALUE), []);
+      }
       shown =
         mode === "run"
           ? nextShown(shown, previous, next, events)
@@ -656,12 +670,15 @@ export function createProgramPanel(
     scrollToRule(ruleId: RuleId): void {
       if (mode !== "run" || state === null || shown.kind !== "copy") return;
       const groups = state.run?.copy.program.groups ?? [];
+      // The rule of the program whose row holds `ruleId`: itself, or the use a rule of a function is in.
+      const user = innerRuleOf(ruleId)?.user ?? ruleId;
       const group = groups.find((each) =>
-        each.rules.some((rule) => rule.id === ruleId),
+        each.rules.some((rule) => rule.id === user),
       );
       if (group === undefined) return;
       const target =
         element.querySelector(`[data-rule="${ruleId}"]`) ??
+        element.querySelector(`[data-rule="${user}"]`) ??
         element.querySelector(`[data-group="${group.id}"] .rule-list-header`);
       target?.scrollIntoView({ block: "center" });
     },
