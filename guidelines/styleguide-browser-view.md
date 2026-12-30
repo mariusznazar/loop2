@@ -808,7 +808,7 @@ Odnośnik w nagłówku:
 
 ### A line at a text takes the colour of that text
 
-- **Decision:** D-279 · D-39 · D-40 · D-274 · D-499 · D-149 · D-510 · D-331 · D-288 · D-1208
+- **Decision:** D-279 · D-39 · D-40 · D-274 · D-499 · D-149 · D-510 · D-331 · D-288 · D-1208 · D-1221
 - **Invariant:** none
 - **Good:** Ramka akcji sekcji w `currentColor` obok jej tekstu w `accent`; belka zdania po prośbie o odnośnik w kolorze tego zdania.
 - **Bad:** Belka zdania po prośbie o odnośnik w `text-secondary` obok zdania w `text` albo ramka akcji sekcji w `control-border` obok tekstu w `accent`; linia wybranej zakładki w `selected`.
@@ -820,7 +820,8 @@ belką nie są belka po lewej nagłówka sekcji ani ramka bloku, który leży na
 ekranem, jak ramka kroku i okna samouczka: obejmuje blok, a nie tekst w nim,
 i stoi w `accent` (D-499, D-40). Nie jest nią też ramka kółka mapy (D-331,
 D-149) ani karty „Wyślij na wyprawę” (D-329): obejmuje kółko albo kartę, nie
-tekst obok. Nie jest nią także przerywane podkreślenie miejsca do wyboru
+tekst obok, ani ramka i linia przy tym, co gracz właśnie zmienił w programie
+(D-1221). Nie jest nią także przerywane podkreślenie miejsca do wyboru
 w `variable-place` (D-1208): mówi, że tę rzecz albo liczbę można zrobić
 zmienną, więc ma swoją rolę, nie kolor tekstu pod sobą. Przegląd zmiany czyta
 kolor każdej takiej ramki i belki wobec tekstu, przy którym stoi.
@@ -1007,7 +1008,7 @@ Wejściem na ekran jest zmiana adresu na jego adres z adresu spoza ekranu — z 
 
 ### Program editor and the editing of a rule
 
-- **Decision:** D-288 · D-516 · D-289 · D-290 · D-992 · D-291 · D-292 · D-293 · D-294 · D-295 · D-296 · D-297 · D-298 · D-299 · D-1018 · D-300 · D-301 · D-302 · D-303 · D-304 · D-305 · D-306 · D-308 · D-309 · D-310 · D-350 · D-363 · D-93 · D-124 · D-57 · D-171 · D-173 · D-482 · D-486 · D-491 · D-501 · D-507 · D-987 · D-988 · D-989 · D-270 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-45 · D-47 · D-274 · D-396 · D-499 · D-500 · D-510 · D-811 · D-180 · D-181
+- **Decision:** D-288 · D-516 · D-289 · D-290 · D-992 · D-291 · D-292 · D-293 · D-294 · D-295 · D-296 · D-297 · D-298 · D-299 · D-1018 · D-300 · D-301 · D-302 · D-303 · D-304 · D-305 · D-306 · D-308 · D-309 · D-310 · D-350 · D-363 · D-93 · D-124 · D-57 · D-171 · D-173 · D-482 · D-486 · D-491 · D-501 · D-507 · D-987 · D-988 · D-989 · D-270 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-45 · D-47 · D-274 · D-396 · D-499 · D-500 · D-510 · D-811 · D-1220 · D-1221 · D-180 · D-181
 - **Invariant:** none
 - **Good:** Wiersz reguły, która wygrywa, na `rule-winning` z paskiem w `positive`; edycja reguły w miejscu listy, w ramce `accent`, bez cienia.
 - **Bad:** none
@@ -1036,6 +1037,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - W telefonie słowo szersze niż miejsce obok kolumny po prawej w wierszu reguły z funkcją, jak nazwa bez odstępów, stawia tę kolumnę pod zdaniem, a łamie się dopiero na szerokości wiersza. Powód: obok kolumny i zwijaka zostałoby na nazwę po kilka liter w linii.
 - Wyjaśnienie znaku stoi pod swoim wierszem, wewnątrz ramki listy reguł, wcięte jak tekst wiersza: zdania w `text` na `panel`, a pod nimi mały zwykły przycisk „Pokaż obie reguły”. Nic z wyjaśnienia nie leży nad innymi wierszami. Powód: wyjaśnienie mówi, dlaczego ta reguła stoi, obok niej, a nie w oknie nad ekranem, które zasłania resztę programu (D-305, D-288).
 - „Pokaż obie reguły” wyróżnia oba wiersze obrysem wewnątrz ich krawędzi (D-811), więc belka stanu wiersza zostaje widoczna. Powód: tło i belka wiersza mówią o stanie reguły (D-308).
+- Po zamknięciu edycji wiersz utworzonej albo zmienionej reguły i nagłówek takiej grupy mają przez około 1 s ramkę wewnątrz krawędzi, a miejsce po usuniętej regule albo grupie linię na środku granicy wierszy, obie w `accent` i w grubości `--bar-width` (D-1221). Leżą nad listą i nie biorą w niej miejsca, a gasną tylko w `@media (prefers-reduced-motion: no-preference)`, inaczej stoją tyle samo i znikają od razu. Powód: tło i belka wiersza mówią o stanie reguły (D-308), a lista ma stać tam, gdzie gracz ją zostawił (D-1220).
 - Strona wszystkich stanów nie ma próbki znaku ani wyjaśnienia: ich treść to stan gry, którego żadna funkcja symulacji nie zwróciła jako próbki (D-45). Powód: próbka zmyślonej reguły pokazałaby powód, którego gra by nie podała (D-04, D-45).
 
 ### Hints of the tutorial
