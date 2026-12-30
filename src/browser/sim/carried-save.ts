@@ -112,8 +112,9 @@ const LOSS_KINDS = [
   "map",
   "discovery",
   "program",
+  "function",
   "part",
-] as const satisfies readonly (LostKind | "discovery" | "part")[];
+] as const satisfies readonly (LostKind | "discovery" | "function" | "part")[];
 
 /** A loss as the notice names it: a skill and a branch with their character, equal losses as one. */
 export type CarryingLoss = {
@@ -601,7 +602,7 @@ function carriedGame(
   if (!found.read) unread.add("understanding");
   if (!maps.read) unread.add("maps");
   if (!programs.listRead) unread.add("programs");
-  if (functions.unread) unread.add("functions");
+  if (!functions.listRead) unread.add("functions");
   const named = (kind: CarryingLoss["kind"], names: readonly string[]) =>
     names.map((name) => ({ kind, name }));
   return {
@@ -626,6 +627,7 @@ function carriedGame(
         ...named("map", maps.lost),
         ...named("discovery", found.lost),
         ...named("program", programs.lost),
+        ...named("function", functions.lost),
         ...named(
           "part",
           (Object.keys(PART_NAMES) as Part[])

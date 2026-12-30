@@ -305,14 +305,17 @@ export type CarriedFunctions = {
    * be another, or the name of one that cannot be read.
    */
   byDocumentNumber: ReadonlyMap<unknown, ProgramFunction | string>;
-  /** Whether the document holds functions that could not be read. */
-  unread: boolean;
+  /** The names of the functions that could not be read. */
+  lost: string[];
+  /** Whether the document's list could be read, or it holds none, as before the functions. */
+  listRead: boolean;
 };
 
 const NO_FUNCTIONS: CarriedFunctions = {
   list: {},
   byDocumentNumber: new Map(),
-  unread: false,
+  lost: [],
+  listRead: true,
 };
 
 /** The name of a function whose own cannot be read. */
@@ -591,7 +594,8 @@ export function carriedFunctions(
   return {
     list: { functions, nextFunctionId: next },
     byDocumentNumber,
-    unread: items === undefined || lost.length > 0,
+    lost: lost.map(([, name]) => name),
+    listRead: items !== undefined,
   };
 }
 

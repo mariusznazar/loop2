@@ -23,8 +23,10 @@ const NOW = 1_760_000_100_000;
 const ALWAYS = { kind: "always" };
 const EXPLORE = { kind: "explore" };
 const EAT = { kind: "eat", item: "berry" };
-/** The loss that names the functions as a part nobody could read whole. */
+/** The loss that names the list of functions as a part nobody could read. */
 const UNREAD = [{ kind: "part", name: "Funkcje", count: 1 }];
+/** The loss of one function that could not be read. */
+const lostFunction = (name) => ({ kind: "function", name, count: 1 });
 
 const rule = (id, action, condition = ALWAYS) => ({ id, condition, action });
 
@@ -150,7 +152,7 @@ test("a function that cannot be read goes from the list and leaves its name in e
   assert.deepEqual(rulesOf(state, "Las"), left);
   assert.deepEqual(rulesOf(state, "Las (z wyprawy)"), left);
   assert.deepEqual(actionsOf(state, "Bór"), [{ gone: "Jedzenie" }]);
-  assert.deepEqual(report.lost, UNREAD);
+  assert.deepEqual(report.lost, [lostFunction("Jedzenie")]);
   assert.deepEqual(report.programsWithGone, ["Las", "Bór", "Las (z wyprawy)"]);
 });
 
@@ -163,7 +165,27 @@ test("a function unreadable in the copy and in its base alike makes no differenc
   );
   assert.deepEqual(actionsOf(state, "Las"), [{ gone: "Jedzenie" }]);
   assert.equal(report.keptProgram, null);
-  assert.deepEqual(report.lost, UNREAD);
+  assert.deepEqual(report.lost, [lostFunction("Jedzenie")]);
+});
+
+test("each function that cannot be read is named as lost, one no program uses too, and the list of the others as no lost part", () => {
+  // decision: D-96 "After it stand, in this order, only those sentences that are true:"
+  const { state, report } = carried(
+    documentOf({
+      programs: [saved(1, "Las", program(rule(1, { use: 2 })))],
+      functions: [
+        fn(2, "Jedzenie"),
+        { ...fn(3, "Ognisko nocą"), rules: null },
+        fn(4, "Zwiad", [rule(1, EXPLORE)]),
+      ],
+    }),
+  );
+  assert.deepEqual(
+    state.functions.map(({ name }) => name),
+    ["Jedzenie", "Zwiad"],
+  );
+  assert.deepEqual(report.lost, [lostFunction("Ognisko nocą")]);
+  assert.deepEqual(report.programsWithGone, []);
 });
 
 test("a gone element inside a function stays there under its name, and the programs that use the function are named", () => {
@@ -358,7 +380,11 @@ test("a use of a function nobody can name reads „Funkcja”, and a name too lo
     { gone: "Funkcja" },
     { gone: `${"ż".repeat(98)}…` },
   ]);
-  assert.deepEqual(report.lost, UNREAD);
+  assert.deepEqual(report.lost, [
+    lostFunction("Funkcja"),
+    lostFunction("ż".repeat(150)),
+    lostFunction(`${"ż".repeat(98)}${"𝄞".repeat(5)}`),
+  ]);
 });
 
 test("a function of the other kind, or one that itself uses a function, costs no program", () => {
