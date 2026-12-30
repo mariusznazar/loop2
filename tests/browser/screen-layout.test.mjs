@@ -168,6 +168,7 @@ for (const layout of Object.keys(LAYOUTS)) {
     // Catches a name longer than its place, a row wider than the window and a button drawn small.
     test(`${kind} fits the ${layout} layout under each of its tabs`, async () => {
       // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
+      // decision: D-396 "Nothing in the phone layout scrolls to the side, in a frame either, save a bar of tabs wider than its frame (D-276) and the strip of a region on Mapy (D-331), each scrolling inside its own frame while the page keeps the width of the window."
       // decision: D-75 "Permanent tests in a real browser hold a chosen set of what the player meets: every screen opened and measured, a screen scrolled under its tabs, a rule dragged to another group, the focus after a change of the address, and a save whose answer was lost (D-209, D-211)."
       // decision: D-88 "Real browser events, focus and SVG rendering are checked manually after a change, save what the permanent tests in a real browser hold: the scrolling of a screen under its tabs, the dragging of a rule, the focus after a change of the address and the measure of the layout."
       await game.onPage({ layout, player: owner }, async ({ page }) => {
