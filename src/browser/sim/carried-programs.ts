@@ -837,6 +837,35 @@ export function carriedFunctions(
 }
 
 /**
+ * `saved` with each use read against `functions`, so that it holds the values of the variables those have:
+ * the copy of a map run may hold another version of a function than the player's list (D-164, D-1204). It is
+ * not `programBroughtTo`, which brings values over and checks nothing: a use the check refuses against
+ * `functions`, as of one of the other kind in a damaged save, becomes a gone part here.
+ */
+export function withUsesOf(
+  saved: SavedProgram,
+  functions: readonly ProgramFunction[],
+): SavedProgram {
+  const byDocumentNumber = new Map(
+    functions.map((now) => {
+      const variables = new Map(now.variables?.map((each) => [each.id, each]));
+      return [now.id, { now, variables }] as const;
+    }),
+  );
+  const program = carriedProgram(saved.program, {
+    kind: saved.kind,
+    source: undefined,
+    functions: {
+      ...NO_FUNCTIONS,
+      list: { functions: [...functions] },
+      byDocumentNumber,
+    },
+    variables: NO_VARIABLES,
+  });
+  return { ...saved, program: program ?? saved.program };
+}
+
+/**
  * The names of the programs that hold a gone part, in their trip plan, in a value of a use or in one of
  * the `functions` they use included (D-547).
  */

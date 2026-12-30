@@ -847,6 +847,26 @@ test("the program kept from a closed map run holds the values of the variables i
   ]);
 });
 
+// Catches the kept map program using a camp function of the list, for which the load refuses the game.
+test("a use in the program kept from a closed map run is a gone element where the list's function under its number is of the other kind", () => {
+  const inRun = fn(2, "Zwiad", [rule(1, EXPLORE)]);
+  const listed = fn(2, "Zwiad", [rule(1, EXPLORE)], "camp");
+  const { state, report } = carried(
+    documentOf({
+      programs: [saved(1, "Las", program(rule(1, EXPLORE)))],
+      functions: [listed],
+      copy: {
+        program: program(rule(1, { use: 2 })),
+        functions: [inRun],
+        baseFunctions: [inRun],
+      },
+    }),
+  );
+  assert.equal(report.keptProgram, "Las (z wyprawy)");
+  assert.deepEqual(actionsOf(state, "Las (z wyprawy)"), [{ gone: "Zwiad" }]);
+  assert.deepEqual(report.programsWithGone, ["Las (z wyprawy)"]);
+});
+
 test("a list of functions nobody can read is named, and a save of a game that never had one gets none", () => {
   // decision: D-206 "Carried with the programs are the player's functions (D-1140), a rule inside one read as a rule of a program, and a saved game state from before the functions gives none."
   const unread = carried(
