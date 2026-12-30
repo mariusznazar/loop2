@@ -37,6 +37,7 @@ import {
   branchConditionAvailable,
   skillBonus,
   targetItem,
+  skillsOn,
 } from "./skills.js";
 import { backpackTool, backpackToolKind } from "./tools.js";
 import {
@@ -44,7 +45,6 @@ import {
   joinedConditionInRepertoire,
   outsideReason,
   type Reach,
-  skillsOn,
 } from "./understanding.js";
 import {
   goneInCondition,
@@ -223,7 +223,7 @@ function kindHolds(
     case "itemBelow":
       return run.character.backpack[condition.item] < condition.value;
     case "backpackRoomBelow":
-      return backpackRoom(run.character) < condition.value;
+      return backpackRoom(run.character, run.mapId) < condition.value;
     case "campfireLeftBelow":
       return nearestCampfireMinutes(run) < condition.value;
     case "awayFromCampfire":
@@ -459,13 +459,14 @@ function worldRefusal(run: RunView, action: Action): string | null {
     case "patrol":
       if (stockHere(run, action.resource) <= 0)
         return `tu nie leży ${resourceName(action.resource)}`;
-      return backpackCount(backpack) < backpackCap(run.character)
+      return backpackCount(backpack) < backpackCap(run.character, run.mapId)
         ? null
         : "plecak pełny";
     case "chip":
     case "split":
       return extractionRefusal(
         run.character,
+        run.mapId,
         stockHere(run, action.resource),
         action,
       );

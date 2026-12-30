@@ -241,7 +241,7 @@ function PickedLines({
   const program = rowProgram(state, character.id);
   const positions = programPositions(state.programs, program);
   const plan = program.program.tripPlan;
-  const height = backpackCap(character);
+  const height = backpackCap(character, mapId);
   const unmakeable = cannotMakeSentence(character.archetypeId, mapId);
   const warnings = [
     ...tripWarnings(plan, height, map),

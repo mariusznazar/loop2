@@ -33,7 +33,12 @@ function missingList(
   holder: Parameters<typeof backpackCap>[0],
   mapId: MapId,
 ): string | null {
-  const missing = tripMissing(plan, chest, backpackCap(holder), MAPS[mapId]);
+  const missing = tripMissing(
+    plan,
+    chest,
+    backpackCap(holder, mapId),
+    MAPS[mapId],
+  );
   return missing.length === 0 ? null : itemList(missing);
 }
 

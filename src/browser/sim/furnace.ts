@@ -6,10 +6,10 @@ import { backpackRoom, shortOfOne } from "./character.js";
 import { ACTIONS } from "./data/actions.js";
 import { FURNACE } from "./data/furnace.js";
 import { ITEMS, type ItemId } from "./data/items.js";
+import type { MapId } from "./data/maps.js";
 import { sameHex } from "./hex.js";
 import { wearLimit, type Piece } from "./pieces.js";
-import { actionMinutes, skillBonus } from "./skills.js";
-import { skillsOn } from "./understanding.js";
+import { actionMinutes, skillBonus, skillsOn } from "./skills.js";
 import type {
   Action,
   CharacterSkills,
@@ -19,7 +19,7 @@ import type {
 } from "./types.js";
 
 /** The part of a map run that says where the furnace and the character stand. */
-type AtFurnace = Pick<MapRun, "furnace" | "character">;
+type AtFurnace = Pick<MapRun, "mapId" | "furnace" | "character">;
 
 /** The furnace on the character's tile; undefined away from it and on a map without one. */
 export function furnaceHere({
@@ -57,7 +57,7 @@ export function feedFurnaceRefusal(run: AtFurnace): string | null {
  * furnace goes out is done.
  */
 export function furnaceWorkRefusal(
-  run: AtFurnace & Pick<MapRun, "mapId">,
+  run: AtFurnace,
   minutes: number,
   kind: Action["kind"],
   item: ItemId,
@@ -110,7 +110,7 @@ export function fedFurnace(
 /** What „Przekuj” reads of a character and changes in it. */
 type Reforging = Pick<
   RunCharacter,
-  "traits" | "gear" | "backpack" | "backpackPieces"
+  "traits" | "gear" | "skills" | "backpack" | "backpackPieces"
 >;
 
 /** The wear a piece must have to be reforged: half of what it withstands, a half counted whole. */
@@ -146,6 +146,7 @@ function turnedBack(
  */
 function reforgePieceRefusal(
   character: Reforging,
+  mapId: MapId,
   item: ItemId,
 ): string | null {
   const missing = shortOfOne(character.backpack, item);
@@ -158,21 +159,21 @@ function reforgePieceRefusal(
     return `za małe zużycie: ${worst.wear} z ${wearToReforge(worst)} ${unit}`;
   }
   const { count } = ITEMS[item].reforge!.returns;
-  const room = backpackRoom({
-    ...character,
-    backpack: { ...character.backpack, [item]: character.backpack[item] - 1 },
-  });
+  const room = backpackRoom(
+    {
+      ...character,
+      backpack: { ...character.backpack, [item]: character.backpack[item] - 1 },
+    },
+    mapId,
+  );
   return room < count ? `za mało miejsca w plecaku: ${room} z ${count}` : null;
 }
 
 /** Why „Przekuj — {rzecz}” cannot start: the reasons of the furnace, then those of the piece. */
-export function reforgeRefusal(
-  run: AtFurnace & Pick<MapRun, "mapId">,
-  item: ItemId,
-): string | null {
+export function reforgeRefusal(run: AtFurnace, item: ItemId): string | null {
   return (
     furnaceWorkRefusal(run, ACTIONS.reforge.minutes, "reforge", item) ??
-    reforgePieceRefusal(run.character, item)
+    reforgePieceRefusal(run.character, run.mapId, item)
   );
 }
 
@@ -184,6 +185,6 @@ export function reforgeRefusal(
 export function reforged(run: AtFurnace, item: ItemId): RunCharacter | null {
   const { character } = run;
   if (furnaceHere(run) === undefined) return null;
-  if (reforgePieceRefusal(character, item) !== null) return null;
+  if (reforgePieceRefusal(character, run.mapId, item) !== null) return null;
   return { ...character, ...turnedBack(character, item)! };
 }

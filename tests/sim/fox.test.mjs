@@ -42,6 +42,7 @@ const minuteRun = {
     backpack: {},
     gear: newGear(),
     traits: { carryingCapacity: 15 },
+    skills: {},
   },
   campfires: [],
   tiles: [],

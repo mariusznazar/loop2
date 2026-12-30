@@ -43,6 +43,8 @@ export type BranchEffect =
         | "extraPortion";
       amount: number;
     }
+  /** Raises the character's carrying capacity, the height of its backpack, by `amount` pieces for each rank (D-64). */
+  | { kind: "carryingCapacity"; amount: number }
   /**
    * What the ranks add to the branches' own extraction, by `amount` for each rank (D-954): the chance
    * that „Odłup” hits, the pickaxe uses an attempt takes less, and the pieces a hit brings more.
@@ -123,6 +125,13 @@ export type BranchEffect =
  * value it shows.
  */
 export type UnitForms = { one: string; few: string; many: string };
+
+/** The unit of places of the backpack after a number: 1 miejsce, 22 miejsca, 23 miejsca, 15 miejsc. */
+export const PLACE_UNIT: UnitForms = {
+  one: "miejsce",
+  few: "miejsca",
+  many: "miejsc",
+};
 
 /** The unit of points of damage after a number: 1 obrażenie, 2 obrażenia, 5 obrażeń. */
 export const DAMAGE_UNIT: UnitForms = {

@@ -100,7 +100,7 @@ test("the tab „Umiejętności” lists the known trees in the order of the dat
       ]),
       [
         ["Eksploracja", "4 gałęzie"],
-        ["Zbieranie małych przedmiotów", "4 gałęzie"],
+        ["Zbieranie małych przedmiotów", "5 gałęzi"],
         ["Kopanie", "3 gałęzie"],
       ],
     );
@@ -187,6 +187,22 @@ test("a click anywhere on a tree's row opens it to its branches with their steps
         steps: [],
       },
       {
+        head: "Mocne plecy · 8 stopni · od poziomu 5",
+        costs: "1 · 1 · 1 · 1 · 1 · 2 · 2 · 3 pkt",
+        description: "Więcej miejsca w plecaku, a nosidło dodaje swoje osobno",
+        steps: [
+          ["bez gałęzi", "15 miejsc"],
+          ["I · 1 pkt", "16 miejsc"],
+          ["II · 1 pkt", "17 miejsc"],
+          ["III · 1 pkt", "18 miejsc"],
+          ["IV · 1 pkt", "19 miejsc"],
+          ["V · 1 pkt", "20 miejsc"],
+          ["VI · 2 pkt", "21 miejsc"],
+          ["VII · 2 pkt", "22 miejsca"],
+          ["VIII · 3 pkt", "23 miejsca"],
+        ],
+      },
+      {
         head: "Zwinne palce · 2 stopnie · od poziomu 6",
         costs: "1 · 1 pkt",
         description: "Krótsze zbieranie",
@@ -198,7 +214,7 @@ test("a click anywhere on a tree's row opens it to its branches with their steps
       },
     ]);
     await press(rowNamed(page.root, "Eksploracja"));
-    assert.equal(all(page.root, ".knowledge-branch").length, 8, "both open");
+    assert.equal(all(page.root, ".knowledge-branch").length, 9, "both open");
     await press(gathering);
     assert.equal(gathering.getAttribute("aria-expanded"), "false");
     assert.deepEqual(branchesOf(page.root), [
@@ -268,6 +284,10 @@ test("a branch of a tier above the first reads „od poziomu {n}” after its st
       [
         "Obchód · 1 stopień · od poziomu 4",
         "Zbiera do 12 sztuk bez losowania przez 40 minut",
+      ],
+      [
+        "Mocne plecy · 8 stopni · od poziomu 5",
+        "Więcej miejsca w plecaku, a nosidło dodaje swoje osobno",
       ],
       ["Zwinne palce · 2 stopnie · od poziomu 6", "Krótsze zbieranie"],
     ]);

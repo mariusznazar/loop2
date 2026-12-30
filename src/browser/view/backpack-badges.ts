@@ -1,11 +1,12 @@
 import { backpackCap, backpackCount } from "../sim/character.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
+import type { MapId } from "../sim/data/maps.js";
 import type { RunCharacter } from "../sim/types.js";
 import type { ItemBadge } from "./controls/react-item-badge.js";
 
 /** The heading of the backpack, „Plecak {pieces}/{cap}”, the cap being its height (D-64). */
-function backpackHeading(character: RunCharacter): string {
-  return `Plecak ${backpackCount(character.backpack)}/${backpackCap(character)}`;
+function backpackHeading(character: RunCharacter, mapId: MapId): string {
+  return `Plecak ${backpackCount(character.backpack)}/${backpackCap(character, mapId)}`;
 }
 
 /** The items the backpack holds a piece of, in the items' order in the data. */
@@ -24,9 +25,12 @@ export type BackpackBadges = { heading: string; badges: ItemBadge[] };
  * the icon of the item, „1 × patyk” too. The pieces of a kind kept piece by piece count as one kind.
  * The gear is no part of it (D-455). Pure.
  */
-export function backpackBadges(character: RunCharacter): BackpackBadges {
+export function backpackBadges(
+  character: RunCharacter,
+  mapId: MapId,
+): BackpackBadges {
   return {
-    heading: backpackHeading(character),
+    heading: backpackHeading(character, mapId),
     badges: heldItems(character).map((id) => ({
       icon: ITEMS[id].icon,
       text: `${character.backpack[id]} × ${ITEMS[id].name}`,

@@ -235,7 +235,7 @@ export function startOf(state, mapId, seed, skills) {
   const equipment = takeTrip(
     program.tripPlan,
     state.team.chest,
-    backpackCap(character),
+    backpackCap({ ...character, skills }, mapId),
     map,
     state.team.chestPieces,
   );

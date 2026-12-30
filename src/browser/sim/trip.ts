@@ -192,7 +192,7 @@ export function depositTrip(
  * neither of the run's marks, `solvedMapRun` and `characterCompletedMap`.
  */
 export function tripLoot(
-  run: Pick<GameMapRun, "bringPlan" | "character">,
+  run: Pick<GameMapRun, "mapId" | "bringPlan" | "character">,
   chest: Chest,
   map: MapDef,
 ): TripEntry[] {
@@ -200,7 +200,7 @@ export function tripLoot(
     run.bringPlan,
     run.character.backpack,
     Math.min(
-      backpackCap(run.character),
+      backpackCap(run.character, run.mapId),
       map.carryOut ?? Infinity,
       chestRoom(chest),
     ),

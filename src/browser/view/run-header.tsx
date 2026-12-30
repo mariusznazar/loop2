@@ -242,7 +242,7 @@ export function RunHeader({
   const requirements = solvingRequirements(run, map);
   const warnings = tripWarnings(
     run.copy.program.tripPlan,
-    backpackCap(run.character),
+    backpackCap(run.character, run.mapId),
     map,
   );
   const missing = restartMissing(state);

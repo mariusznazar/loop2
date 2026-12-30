@@ -13,7 +13,8 @@ import {
   type RuleFault,
 } from "./rule-faults.js";
 import { mapRunEnded } from "./run-end.js";
-import { reachOf, skillsOn, type Reach } from "./understanding.js";
+import { skillsOn } from "./skills.js";
+import { reachOf, type Reach } from "./understanding.js";
 import type {
   CharacterId,
   CharacterSkills,
