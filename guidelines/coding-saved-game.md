@@ -106,7 +106,9 @@ symulacja, brak luk w listach i liczba egzemplarzy równa egzemplarzom w
 miejscach, w których stoją. Do budowy dokumentu należy też zgodność pól tego
 samego dokumentu między sobą, która nie czyta danych gry — minuta przebiegu
 zapisana dwa razy, suma minut na czynności równa minucie przebiegu, najdłuższa
-passa nie mniejsza od bieżącej i nie większa od minuty, liczba ukończonych
+passa nie mniejsza od bieżącej i nie większa od minuty, licznik minut, przez które
+karmieni na mapie są najedzeni (D-136), nie większy od minuty, a jego najdłuższy
+ciąg nie mniejszy od bieżącego i nie większy od minuty, liczba ukończonych
 przebiegów pętli mniejsza od numeru przebiegu, krok ruchu na pole sąsiednie
 postaci, wpłata do skrzyni w granicach planu wynoszenia, ranga tylko w drzewie,
 które trzyma Zrozumienie tego dokumentu, archetyp postaci tylko taki, jaki
@@ -189,7 +191,10 @@ jej wiersz nie podaje minut, a ona sama nie jest czynnością walki, bo tylko ta
 ma w zapisie kafelek `stepTo`; tempo z zamkniętej
 listy, liczbę pól planszy każdej mapy i kafelek jej pieca, za którymi idzie
 symulacja, więc przebieg mapy ma `furnace` równe `null` dokładnie na mapie,
-której dane nie stawiają pieca (D-993); przedmiot
+której dane nie stawiają pieca (D-993); karmionych, których dają dane mapy
+(D-1090), więc przebieg mapy ma `fed` równe `null` dokładnie na mapie bez nich,
+a na mapie z nimi tyle pozycji, ilu ich dają dane, każdą na miejscu jednego z nich
+w kolejności danych, bez jego nazwy, z sytością od 0 i działającą potrawą; przedmiot
 w miejscu wyposażenia, do którego pasuje, bo symulacja czyta przedmiot miejsca
 jako rodzaj tego miejsca (D-456); egzemplarz tylko rodzaju trzymanego
 egzemplarzami, z dokładnie tymi liczbami, które jego rodzaj nazywa (D-469,

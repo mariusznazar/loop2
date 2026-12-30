@@ -45,11 +45,14 @@ export const MINUTES_BY_ACTION = {
   split: 0,
   cookDish: 0,
   cookPot: 0,
+  walkToWanderers: 0,
+  feed: 0,
 };
 
 /** What the record of the manual map run of `DOCUMENT` holds beside its game minutes by action. */
 export const RUN_RECORD = {
   longestStreak: 40,
+  longestFedStreak: 0,
   enteredWith: [
     { item: "stick", count: 4 },
     { item: "rope", count: 1 },
@@ -76,12 +79,13 @@ export const SEEN = {
  * the counts of the iron pickaxe and the breastplate of version 39, the switch „Czekaj na komplet” and a
  * report line of a loop that waited of version 40 included, and of version 41 the two dishes, the working
  * dish of a map run and of the camp, the cooking's generators, the embers of the campfires and of the
- * camp, and a program holding the cooking and „Działanie potrawy”, and of version 42 the lanterns with
- * uses and the archetypes that left their first tool. Every change of the shape raises the
- * version (D-206).
+ * camp, and a program holding the cooking and „Działanie potrawy”, of version 42 the lanterns with uses
+ * and the archetypes that left their first tool, and of version 43 the dish of Las — rozstaje, the
+ * actions and the condition on those fed, and those fed of a map run with their counts, none here and
+ * filled in `saved-game-documents.mjs`. Every change of the shape raises the version (D-206).
  */
 export const DOCUMENT = {
-  version: 42,
+  version: 43,
   game: {
     programs: [
       {
@@ -297,11 +301,21 @@ export const DOCUMENT = {
                   condition: { kind: "always" },
                   action: { kind: "cookPot", item: "mossBrew" },
                 },
+                {
+                  id: 15,
+                  condition: { kind: "fedSatietyBelow", value: 40 },
+                  action: { kind: "feed", item: "mushroomsWithBerries" },
+                },
+                {
+                  id: 16,
+                  condition: { kind: "always" },
+                  action: { kind: "walkToWanderers" },
+                },
               ],
             },
           ],
           nextGroupId: 2,
-          nextRuleId: 15,
+          nextRuleId: 17,
           tripPlan: { take: [], bring: [] },
         },
         contentRevision: 1,
@@ -965,6 +979,7 @@ export const DOCUMENT = {
           breastplate: 0,
           berrySoup: 0,
           mossBrew: 0,
+          mushroomsWithBerries: 0,
           stone: 1,
           rope: 1,
           club: 1,
@@ -1030,6 +1045,8 @@ export const DOCUMENT = {
         },
       ],
       furnace: null,
+      fed: null,
+      fedStreak: 0,
       burningItems: [{ item: "stick", at: { q: 1, r: 1 }, minutesLeft: 2 }],
       current: {
         activity: {
@@ -1214,6 +1231,7 @@ export const DOCUMENT = {
             breastplate: 0,
             berrySoup: 0,
             mossBrew: 0,
+            mushroomsWithBerries: 0,
             stone: 1,
             rope: 1,
             club: 1,
@@ -1452,6 +1470,7 @@ export const DOCUMENT = {
       solvedMapRun: false,
       deathSettlement: null,
       longestStreak: 40,
+      longestFedStreak: 0,
       minutesByAction: {
         explore: 40,
         wander: 30,
@@ -1495,6 +1514,8 @@ export const DOCUMENT = {
         split: 0,
         cookDish: 0,
         cookPot: 0,
+        walkToWanderers: 0,
+        feed: 0,
       },
       enteredWith: [
         { item: "stick", count: 4 },
@@ -1809,6 +1830,7 @@ export const DOCUMENT = {
               breastplate: 0,
               berrySoup: 0,
               mossBrew: 0,
+              mushroomsWithBerries: 0,
               bandage: 0,
               stone: 0,
               rope: 1,
@@ -1859,6 +1881,8 @@ export const DOCUMENT = {
           figure: null,
           campfires: [],
           furnace: null,
+          fed: null,
+          fedStreak: 0,
           burningItems: [],
           current: {
             activity: {
@@ -1958,6 +1982,7 @@ export const DOCUMENT = {
                 breastplate: 0,
                 berrySoup: 0,
                 mossBrew: 0,
+                mushroomsWithBerries: 0,
                 bandage: 0,
                 stone: 0,
                 rope: 1,
@@ -2120,7 +2145,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 42,
+  version: 43,
   game: {
     programs: [
       {
@@ -2473,6 +2498,7 @@ export const HEADQUARTERS = {
               breastplate: 0,
               berrySoup: 0,
               mossBrew: 0,
+              mushroomsWithBerries: 0,
               bandage: 0,
               stone: 0,
               rope: 0,
@@ -2518,6 +2544,8 @@ export const HEADQUARTERS = {
           figure: null,
           campfires: [],
           furnace: null,
+          fed: null,
+          fedStreak: 0,
           burningItems: [],
           current: null,
           activeCombat: {

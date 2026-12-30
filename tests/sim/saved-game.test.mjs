@@ -54,7 +54,7 @@ import { frozen as deepFreeze } from "./frozen.mjs";
  * the firewood, the torch, the herb and the poultice, and with the six items of the loot and the weapons
  * (D-121, D-128, D-144, D-145): the wolf's skin and fang, the bear's fur, the stone knife, the spear and the
  * fang knife, and with the six of the clothing and the shield (D-121, D-456, D-469): the fibre cap, tunic and
- * leggings, the leather tunic, the fur tunic and the hide shield, and with the breastplate. A backpack of
+ * leggings, the leather tunic, the fur tunic and the hide shield, and with the breastplate and the three dishes. A backpack of
  * the saved game holds every item of the data, so the counts of a backpack written out here gain these;
  * the chest may hold any subset of the items.
  */
@@ -82,6 +82,7 @@ const withCatalogItems = (counts) => ({
   breastplate: 0,
   berrySoup: 0,
   mossBrew: 0,
+  mushroomsWithBerries: 0,
 });
 
 /** `backpack` with the counts of „nosidło ze skóry”, of the things of extraction and of the lantern at none. */
@@ -105,14 +106,15 @@ const withCarrierCount = (backpack) => ({
 // discovery held, counts beside the copy's rules, and a character with an empty gear; a flight and a
 // lost turn in a combat record, an Otulina of minutes and one of blows, hints of the tutorial counted
 // as shown and brought back, and counts of the screen Wiedza; a working dish in the manual map run and
-// at the camp, the stream of cooking of each, the two dishes counted at none in each backpack, and the embers of a
+// at the camp, the stream of cooking of each, the three dishes counted at none in each backpack, and the embers of a
 // campfire and of the camp (D-1024). `HEADQUARTERS` holds the counts beside a
 // program of the list, which a game state holds only outside a map run, and an earning loop in a combat
 // going on, with no manual map run, no hint shown and none brought back. Their map runs are written
 // paused, so the load's pause changes nothing in them. A change of the game state's shape makes the
 // load refuse these documents; they are rewritten only together with a raised version, or while no
 // saved game state of the current version exists anywhere. The furnace of their map runs is null, as their
-// maps place none (D-993); `saved-game-documents.mjs` holds the document with a furnace.
+// maps place none (D-993), and so are those fed, whom their maps lack (D-1090); `saved-game-documents.mjs`
+// holds a document with a furnace and one with those fed, which `saved-game-fed.test.mjs` reads.
 
 /** A tile of Las — głębiej, whose game minutes to enter a tile are 5; `q` written out by hand. */
 function tile(col, row, q, revealed, stock) {
@@ -324,8 +326,12 @@ test("the server's save of the current version loads into the game it holds, its
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 42 is the current version since the raise, so 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27,
+  // D-206: 43 is the current version since the raise, so 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27,
   // 26, 25, 24, 23, 22, 21, 20, 19 and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 42 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 41 }), {
     ok: false,
     reason: "version",
@@ -822,11 +828,11 @@ test("a game with no map run and no faults loads, a fault with no map run and no
 
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 42 is the current version, so 41 and the earlier ones stand in for another one.
+  // D-206: 43 is the current version, so 42 and the earlier ones stand in for another one.
   for (const version of [
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
     21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
-    40, 41, -1,
+    40, 41, 42, -1,
   ]) {
     assertRefused(
       `version ${version}`,

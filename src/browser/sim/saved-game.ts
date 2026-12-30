@@ -125,7 +125,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 42;
+export const SAVED_GAME_VERSION = 43;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -1730,12 +1730,12 @@ function plainMapRun(
 
 /**
  * What a manual map run keeps for its end: the longest streak and the longest stretch of those fed,
- * each no lower than the one going on and no higher than the game minute; a count of game minutes for each kind of the closed list,
- * summing to the game minute, since each minute counts once; and the items the character entered
- * with, read as a trip list is. Those fields agree with the map run's own, reading no game data, so
- * a record that disagrees is of a document badly formed (D-213); what the map lets its character
- * do, the order of the data's items and the height of the backpack are not compared, since a change
- * of the data would otherwise refuse a save the game itself wrote.
+ * each no lower than the one going on and no higher than the game minute; a count of game minutes for
+ * each kind of the closed list, summing to the game minute, since each minute counts once; and the
+ * items the character entered with, read as a trip list is. Those fields agree with the map run's own,
+ * reading no game data, so a record that disagrees is of a document badly formed (D-213); what the map
+ * lets its character do, the order of the data's items and the height of the backpack are not compared,
+ * since a change of the data would otherwise refuse a save the game itself wrote.
  */
 function record(
   read: Record<
