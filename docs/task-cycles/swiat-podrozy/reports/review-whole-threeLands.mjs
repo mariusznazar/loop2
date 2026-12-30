@@ -1,2 +1,0 @@
-import { journeyTile } from "../../dist/browser/sim/journey-tiles.js";
-for(const N of [24,26,40]){let all=0;const T=20000;for(let s=0;s<T;s++){const seed=Math.floor(Math.random()*2**32),an=Math.random()*2*Math.PI,l=new Set();for(let k=0;k<=N;k++){const x=k*Math.cos(an),y=k*Math.sin(an);const r=Math.round(y/(Math.sqrt(3)/2));l.add(journeyTile(seed,{q:Math.round(x-r/2),r}).land)}if(l.size===3)all++}console.log(N,(all/T*100).toFixed(1)+"%")}
