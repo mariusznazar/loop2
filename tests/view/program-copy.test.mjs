@@ -175,7 +175,12 @@ for (const mode of SCREENS) {
             .querySelector(".rule-panel-bottom")
             .querySelectorAll("button"),
         ].map((button) => button.textContent),
-        ["Usuń z regułami", "Kopiuj z regułami", "Gotowe"],
+        [
+          "Usuń z regułami",
+          "Kopiuj z regułami",
+          "Zrób z tego funkcję",
+          "Gotowe",
+        ],
       );
       const scrolls = recordScrolls(page.document.defaultView);
       await pressed(buttonNamed(game.root, "Kopiuj z regułami"), "the button");

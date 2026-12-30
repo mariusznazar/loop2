@@ -93,6 +93,12 @@ export type ProgramPanelControls = {
   ): void;
   /** An edit of the rules of a function of the player's list, which reaches every program that uses it. */
   editFunction(functionId: FunctionId, content: FunctionContent): void;
+  /** „Zrób z tego funkcję” in the map run and in the saved program numbered `programId` (D-1142). */
+  makeFunctionInCopy(groupId: GroupId): void;
+  makeFunction(programId: ProgramId, groupId: GroupId): void;
+  /** „Rozwiń na reguły” in the map run and in the saved program numbered `programId` (D-1143). */
+  unfoldUseInCopy(ruleId: RuleId): void;
+  unfoldUse(programId: ProgramId, ruleId: RuleId): void;
   /** „Nowy program”: a program with the suggested name at the end of the list. */
   createProgram(): void;
   /** „Zapisz” of „Zmień nazwę”, called only with a name the name rule takes. */
@@ -458,6 +464,7 @@ export function ProgramPanelView({
           actions,
           showCopied,
         )}
+        functionActs={actions}
         open={followed}
         copy={copyShown}
         onClose={() => closeRule()}
@@ -642,6 +649,14 @@ export function createProgramPanel(
       if (shown.kind === "copy")
         controls.editFunctionInCopy(functionId, content, move);
       else controls.editFunction(functionId, content);
+    },
+    makeFunction(groupId) {
+      if (shown.kind === "copy") controls.makeFunctionInCopy(groupId);
+      else controls.makeFunction(shown.programId, groupId);
+    },
+    unfoldUse(ruleId) {
+      if (shown.kind === "copy") controls.unfoldUseInCopy(ruleId);
+      else controls.unfoldUse(shown.programId, ruleId);
     },
     createProgram() {
       if (state === null) return;

@@ -49,6 +49,7 @@ import { ruleSigns } from "../sim/run-readouts.js";
 import type {
   Action,
   Condition,
+  FunctionId,
   GameState,
   GonePart,
   GroupId,
@@ -74,6 +75,7 @@ import { ConditionField, openRowOf, rowAt } from "./condition-field.js";
 import { ReactTextField } from "./controls/react-text-field.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
 import type { FunctionView } from "./function-editing.js";
+import { editedFunctions, withFunctionUse } from "./function-picks.js";
 import { namesItem } from "./item-target-pick.js";
 import {
   offeredItems,
@@ -86,6 +88,7 @@ import {
   type RuleField,
 } from "./program-editor.js";
 import { useProgramKind } from "./program-kind.js";
+import type { PanelActions } from "./program-panel-parts.js";
 import {
   ActionPickView,
   ActionRow,
@@ -145,6 +148,8 @@ export type RulePanelHandlers = {
    * editing of a rule and shows a group on the list (D-987).
    */
   onCopied: (copy: RulePanelOpen) => void;
+  /** „Zrób z tego funkcję” and „Rozwiń na reguły” of the program shown (D-1142, D-1143). */
+  functionActs: Pick<PanelActions, "makeFunction" | "unfoldUse">;
 };
 
 /**
@@ -474,7 +479,8 @@ function usePickedAction(
     hints?.report({ pickedAction: action });
   }, [hints, action]);
   useEffect(() => () => hints?.report({ pickedAction: null }), [hints]);
-  return (value: ActionId): void => setPicked({ key: openKey, action: value });
+  return (value: ActionId | null): void =>
+    setPicked(value === null ? null : { key: openKey, action: value });
 }
 
 /**
@@ -542,6 +548,7 @@ function pickToggles(
 function ActionSection({
   state,
   action,
+  functionName,
   open,
   described,
   onToggle,
@@ -554,6 +561,7 @@ function ActionSection({
           <ActionRow
             state={state}
             action={action}
+            functionName={functionName}
             open={open}
             described={described}
             onToggle={onToggle}
@@ -574,6 +582,7 @@ export function RulePanelView({
   onCommit,
   onClose,
   onCopied,
+  functionActs,
   within,
   descriptions,
   hints,
@@ -618,6 +627,7 @@ export function RulePanelView({
   // What the map of the run asks for, whose count the note of its copy names (D-302).
   const solving =
     state.run === null ? undefined : MAPS[state.run.mapId].solving;
+  const functions = editedFunctions(state, copy, programKind, action, within);
 
   const { openRow, openAction, fold } = pickToggles(opened, pendingFocus);
 
@@ -639,6 +649,15 @@ export function RulePanelView({
       program,
       changed,
     );
+    if (next !== null) onCommit(next);
+  }
+
+  /** A pick of a function: no action is picked, and no condition writes over it (D-988). */
+  function chooseFunction(id: FunctionId): void {
+    if (index === null) return;
+    pickedAction(null);
+    suggestion.end(opened.openKey);
+    const next = withFunctionUse(program, groupId, index, id);
     if (next !== null) onCommit(next);
   }
 
@@ -710,7 +729,7 @@ export function RulePanelView({
       />
       {rule === undefined ? null : (
         <p className="rule-panel-sentence">
-          {ruleAsSentence(rule, programKind)}
+          {ruleAsSentence(rule, programKind, functions.name)}
         </p>
       )}
       {index === null ? (
@@ -736,6 +755,7 @@ export function RulePanelView({
         <ActionSection
           state={state}
           action={action}
+          functionName={functions.name}
           open={active === "action"}
           described={described}
           onToggle={openAction}
@@ -747,6 +767,8 @@ export function RulePanelView({
               state={state}
               action={action}
               onDone={() => fold("action")}
+              functions={functions.offered}
+              onChooseFunction={chooseFunction}
             />
           ) : null}
         </ActionSection>
@@ -760,6 +782,8 @@ export function RulePanelView({
         onCommit={onCommit}
         onCopied={onCopied}
         onDone={close}
+        functions={functions.held}
+        functionActs={functionActs}
       />
     </section>
   );
