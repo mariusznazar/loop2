@@ -399,8 +399,9 @@ of than the list asks, or whose best program makes and brings out such an item t
 density above 0 (the bandage of Las — wyręb II), and whose own best program took its stock from a map (its supplier), gets one
 more attempt. In it the supplier's best program fills the chest before each run of the candidate, up
 to what the candidate's own stock held of each item its best program takes, a craftsman's thing of its
-list or its gear counted as its ingredients. The candidate's best program then runs, with the
-craftsman's things it names made from the chest, and at the end the supplier fills the chest with the
+list or its gear and a dish of its list counted as their ingredients. The candidate's best program then
+runs, with the craftsman's things and the dishes it names made from the chest, and at the end the
+supplier fills the chest with the
 rest of the list's items, and with the candidate's own items that the supplier's map lays, since its
 runs eat of them, up to the count the list asks. Every run of a fed attempt, the candidate's and the
 supplier's, brings out only what the chest lacks, once the run's program took its things, of the list,

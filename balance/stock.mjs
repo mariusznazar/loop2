@@ -1,6 +1,7 @@
 // The stock of the take lists of the mode `progression` of the balance instrument (D-477): what the chest
 // holds of a program's list „Zabierz”, with one piece of each item of the gear the program names, the
-// craftsman's things as their raw ingredients, after manual runs of solved candidate maps, each run made
+// craftsman's things and the dishes as their raw ingredients, after manual runs of solved candidate
+// maps, each run made
 // by a character of the archetype its candidate or supplier names, the mage where it names none, with that
 // one's practice and best program of the map (D-982), through the game's own `send`, `advanceMinutes` and
 // `end`, so that the chest takes and keeps by the rules of the game, counted, and beside the counts the
@@ -262,13 +263,14 @@ function fedStart({ candidate, practice, gear }) {
 }
 
 /**
- * The runs of a fed attempt on `candidate` (D-477) from `start`, a state and the character that waits, if
- * any: `runOf` makes one run of a source, the candidate or its supplier, by the character of its archetype
- * with the program and ranks of its map, the candidate with the craftsman's things its program names made
- * from the chest (D-477), seeded by its place among the runs of the attempt, and bringing out only what
- * the chest lacks of `need`; `fill` makes runs of the supplier until the chest holds a list or `maxRuns` of
- * them are made, and says whether it holds the list; `holds` says whether the chest holds a list; `made`
- * gives the state the runs have left and their number.
+ * The runs of a fed attempt on `candidate` (D-477) from `start`, a state and the character that waits,
+ * if any: `runOf` makes one run of a source, the candidate or its supplier, by the character of its
+ * archetype with the program and ranks of its map, the candidate with the craftsman's things and the
+ * dishes its program names made from the chest (D-477, D-1292), seeded by its place among the runs of
+ * the attempt, and bringing out only what the chest lacks of `need`; `fill` makes runs of the supplier
+ * until the chest holds a list or `maxRuns` of them are made, and says whether it holds the list;
+ * `holds` says whether the chest holds a list; `made` gives the state the runs have left and their
+ * number.
  */
 function fedRuns({ candidate, practice, maxRuns, need }, start) {
   let { state, waiting } = start;
@@ -349,7 +351,8 @@ function fedAttempt(
  * map lays. The candidate's runs, each fill and the closing fill are each at most `maxRuns`, and a fill
  * that ends short of its target ends the candidate's runs. Each run has the program and ranks of its map
  * and is seeded by its place among the runs of the attempt. A run of the candidate goes with its
- * `standing` things, the craftsman's things its program names that stand on its map, made from the chest
+ * `standing` things, the craftsman's things and the dishes its program names that are made for its map,
+ * made from the chest
  * (`withThings`). Gives the attempts in the order of `entries`, each of the shape of an attempt on the
  * candidate's map, with the supplier's map as `feederMapId`.
  */
@@ -529,7 +532,8 @@ export function countedHere(steps) {
  * The stocks the take lists `takes` are brought out with by manual runs of the solved maps among
  * `candidates` (`{ mapId, program, branches, archetype, practice, given, gear, enchanted, standing, feed
  * }`, each map solved, each program its best, `branches` the passive branches, `gear` the gear and
- * `enchanted` the enchantments it names, `standing` the craftsman's things that stand on its map,
+ * `enchanted` the enchantments it names, `standing` the craftsman's things and the dishes made for its
+ * map,
  * `archetype` and `practice` those of the character that runs it, the mage and the `practice` of the
  * options where it names none, and `given` what that character enters the map with beside the chest), one
  * stock for each list in their order, each the one `stockFor` gives for it alone, counted in the calling

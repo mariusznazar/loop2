@@ -238,7 +238,8 @@ function programStock({
 /**
  * What `partedStocks` is given for the stocks of the programs `programIds`, one stock list of each program's
  * take list with one piece of each item of the gear it names, for the map `mapId`, its craftsman's
- * things as their raw ingredients or left out (`rawNamedList`), from `candidates`, for the character of
+ * things and its dishes as their raw ingredients or left out (`rawNamedList`), from `candidates`, for
+ * the character of
  * `archetype` with `practiceIn`, which a candidate that names no practice of its own runs with; where
  * `bringsOreApart` says so of a list, as `apart` marks, its ore comes apart, from `extractionSources`,
  * none by default (D-956).
@@ -289,7 +290,8 @@ export function programStocksBy(measurement, countChunk) {
 /**
  * What each map run of a program measured on a map starts from, its seed aside: the `archetype` of the
  * character, the map's own where none is given, the ranks it buys, the
- * craftsman's things it names made from its stock, the gear it names put on from that stock over the
+ * craftsman's things and the dishes it names made from its stock, the gear it names put on from that
+ * stock over the
  * caller's `gear`, the enchantments it names put in, and what of the stock stays. The things, and the
  * stone the character is given, are those of `listMapId`, the map the character was built and its stock
  * brought out for, the measured map by default: a list asks for no stone that is given, so a character
@@ -400,7 +402,8 @@ function sourceOf({ mapId, archetype, bestProgramId }, practices) {
 /**
  * The feed of the candidate of `map`, a map's summary (D-477): the map its own measurement took the stock
  * of its best program from, with that map's best program, and as the fill target the take list of its best
- * program, with the craftsman's things of its gear, each thing as its raw ingredients, each count cut to
+ * program, with the craftsman's things of its gear, each thing and each dish as its raw ingredients,
+ * each count cut to
  * what that stock held; where the ore of that list was brought out apart (`bringsOreApart`), without the
  * materials taken by extraction, which came from other maps than its supplier, so that no fill could
  * reach them (D-956). Null where the stock came from
@@ -441,7 +444,8 @@ function solvedOf(before) {
 /**
  * The candidates a map is measured with: each of the maps it takes from that can be solved (D-438),
  * with the character that runs it, its best program, the passive branches, the gear and the
- * enchantments it names, the craftsman's things that stand on its map for that character and its feed
+ * enchantments it names, the craftsman's things and the dishes made for its map for that character, and
+ * its feed
  * (D-477, D-982). `before` holds the summaries of the maps it takes from, and `practices` the practice
  * of each archetype among them.
  */
@@ -1113,7 +1117,7 @@ export function renderProgression({
     mapsBeforeSeeds === undefined
       ? ""
       : `, measured on seeds ${seedsText(mapsBeforeSeeds)}`;
-  const sentence = `Each map was measured with the practice and ranks from the first solvings of the maps before it that were measured with a character of the same archetype${before}, each by that map's best program for that archetype, the best of the programs written for that archetype and for that map or a map before it in the order of the game maps' data, and with the stock its program takes and the gear it names, put on from that stock, both brought out by manual runs of solved maps, a craftsman's thing as its ingredients, from which it is made (${parts.join("; ")}).\n`;
+  const sentence = `Each map was measured with the practice and ranks from the first solvings of the maps before it that were measured with a character of the same archetype${before}, each by that map's best program for that archetype, the best of the programs written for that archetype and for that map or a map before it in the order of the game maps' data, and with the stock its program takes and the gear it names, put on from that stock, both brought out by manual runs of solved maps, a craftsman's thing or a dish as its ingredients, from which it is made (${parts.join("; ")}).\n`;
   const text = `${table}\n${sentence}${enchantedLine(rows, comparisons)}${outOfReachLine(rows, comparisons)}${charactersLine(others)}\n${openerTable(maps, basis)}\n${rulesLine(maps)}`;
   return comparisons.length === 0
     ? text
