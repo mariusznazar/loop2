@@ -60,22 +60,12 @@ test("each spell has its icon", () => {
   );
 });
 
-test("the five actions name their own icon file", () => {
+test("the four actions name their own icon file", () => {
   assert.deepEqual(
-    [
-      "dismantleCampfire",
-      "kickPaw",
-      "greatRenewal",
-      "throwWeapon",
-      "summon",
-    ].map((id) => ACTIONS[id].icon),
-    [
-      "dismantle-campfire",
-      "kick-paw",
-      "great-renewal",
-      "throw-weapon",
-      "summon",
-    ],
+    ["dismantleCampfire", "greatRenewal", "throwWeapon", "summon"].map(
+      (id) => ACTIONS[id].icon,
+    ),
+    ["dismantle-campfire", "great-renewal", "throw-weapon", "summon"],
   );
 });
 
@@ -109,16 +99,16 @@ test("Odnów takes the targets of the mark of repair, as Napraw does", () => {
 test("the five spells of combat each carry their combat effect and no minutes", () => {
   // decision: D-582 "The mage uses the spells „Żar” and „Szron” in combat as well, each with no target: „Żar” sets the creature burning, taking a base 3 of its health a turn for a base 4 of its turns"
   // decision: D-144 "The mage uses the spells „Iskra”, „Podmuch” and „Zawierucha” in combat as well"
-  assert.deepEqual(ACTIONS.spark.combat, { damage: 6 });
+  assert.deepEqual(ACTIONS.spark.combat, { damage: 12 });
   assert.deepEqual(ACTIONS.gust.combat, { endsInFlight: true });
   assert.deepEqual(ACTIONS.gale.combat, {
-    leaves: { kind: "stun", turns: 2, recast: "refreshes" },
+    leaves: { kind: "stun", turns: 2, recast: "refused" },
   });
   assert.deepEqual(ACTIONS.ember.combat, {
     leaves: { kind: "burn", turns: 4, damage: 3, recast: "refused" },
   });
   assert.deepEqual(ACTIONS.frost.combat, {
-    leaves: { kind: "slow", turns: 2, recast: "refused" },
+    leaves: { kind: "stun", turns: 1, recast: "refused" },
   });
   assert.deepEqual(ACTIONS.kick.combat, { damage: 3 });
   for (const id of ["wrap", "sense", "renew"])
@@ -142,7 +132,7 @@ test("the spells' status words read as the combat record and the pick need them"
 });
 
 test("the group Czary is the seventh, after Wytwarzanie, and holds the three ordinary spells with the two that branches open and the four enchantings, last", () => {
-  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary"
+  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” in Walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary"
   // decision: D-290 "The pick of an action sets the actions in seven named groups"
   assert.deepEqual(Object.keys(ACTION_GROUPS), [
     "move",
@@ -171,7 +161,7 @@ test("the group Czary is the seventh, after Wytwarzanie, and holds the three ord
 });
 
 test("the combat spells stand in Walka after Odskocz and before Ucisk and Opatrz, Załóż last", () => {
-  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary"
+  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” in Walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary"
   // decision: D-290 "The pick of an action sets the actions in seven named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność — „Zjedz”; Walka — „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Opatrz”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”"
   assert.deepEqual(
     Object.keys(ACTIONS).filter((id) => ACTIONS[id].group === "combat"),
@@ -179,7 +169,6 @@ test("the combat spells stand in Walka after Odskocz and before Ucisk and Opatrz
       "strike",
       "throwWeapon",
       "kick",
-      "kickPaw",
       "dodge",
       "spark",
       "gust",
@@ -290,14 +279,14 @@ test("the branches of the spell trees keep their names, prices and descriptions"
       "sparkSpell",
       "Rozbłysk",
       [3],
-      "Pierwszy cios starcia zawsze należy do postaci, także napadniętej",
+      "Iskra zabiera stworzeniu siły na obronę, jak kopnięcie",
     ],
     [
       "galeOpening",
       "gustSpell",
       "Zawierucha",
       [3],
-      "Odbiera stworzeniu dwie najbliższe tury, a starcie trwa",
+      "Odbiera stworzeniu dwie następne tury, a starcie trwa",
     ],
     [
       "furtherSense",
@@ -390,14 +379,14 @@ test("the branches of the spell trees keep their names, prices and descriptions"
       "frostSpell",
       "Dłuższy szron",
       [1, 2],
-      "Szron trzyma dłużej",
+      "Szron odbiera stworzeniu więcej tur",
     ],
     [
       "brittleIce",
       "frostSpell",
       "Kruchy lód",
       [3],
-      "Iskra mocniej rani spowolnione stworzenie",
+      "Iskra mocniej rani stworzenie, które traci tury",
     ],
   ];
   for (const [id, skill, name, costs, description] of expected) {
@@ -414,7 +403,7 @@ test("the numeric branches carry their unit and preview, the others none", () =>
     longerWrap: { base: 0, step: 20, unit: "min dłużej" },
     cheaperWrap: { base: 25, step: -5, unit: "energii natury" },
     strongerSpark: {
-      base: 6,
+      base: 12,
       step: 2,
       unit: { one: "obrażenie", few: "obrażenia", many: "obrażeń" },
     },
@@ -448,8 +437,8 @@ test("the numeric branches carry their unit and preview, the others none", () =>
     },
     cheaperFrost: { base: 25, step: -5, unit: "energii natury" },
     longerFrost: {
-      base: 2,
-      step: 2,
+      base: 1,
+      step: 1,
       unit: { one: "tura", few: "tury", many: "tur" },
     },
   };
@@ -479,14 +468,14 @@ test("a preview whose unit has the forms of a count holds whole numbers and thre
     assert.ok(Number.isInteger(preview.base), `${id} base is whole`);
     assert.ok(Number.isInteger(preview.step), `${id} step is whole`);
   }
-  // The ten of the fighting and spell branches, and the three of the making that name a count of their
+  // The seven of the fighting and spell branches, and the three of the making that name a count of their
   // own: „Ostra krawędź”, „Wytrzymałe narzędzia” and „Mocna tarcza” (D-562). The
   // three of „Żar” and „Szron” that count damage or turns (D-581). The one of „Mocniejszy płomyk”,
   // which counts the damage it takes off (D-793).
   // The one of „Lekka ręka”, which counts the uses of the pickaxe (D-954).
   // The one of „Hartowanie”, which counts the blows of the sword (D-995).
   // The one of „Mocne plecy”, which counts the places of the backpack (D-64).
-  assert.equal(withForms, 20, "the inflecting units of the data");
+  assert.equal(withForms, 17, "the inflecting units of the data");
 });
 
 test("the branch effects of the spells: damage, the opening of Odnów and Zawierucha, and the new kinds", () => {
@@ -511,7 +500,10 @@ test("the branch effects of the spells: damage, the opening of Odnów and Zawier
     kind: "lastingWrap",
     blows: 3,
   });
-  assert.deepEqual(BRANCHES.firstBlow.effect, { kind: "firstStrike" });
+  assert.deepEqual(BRANCHES.firstBlow.effect, {
+    kind: "drainsDefence",
+    actions: ["spark"],
+  });
   assert.deepEqual(BRANCHES.furtherSense.effect, {
     kind: "senseRadius",
     amount: 1,
@@ -539,8 +531,8 @@ test("the branch effects of the spells: damage, the opening of Odnów and Zawier
       { kind: "burnTurns", amount: 1 },
       { kind: "burnFeed", actions: ["spark"], amount: 1 },
       { kind: "spellEnergy", actions: ["frost"], amount: 5 },
-      { kind: "slowTurns", amount: 2 },
-      { kind: "slowedDamage", actions: ["spark"], amount: 3 },
+      { kind: "lostTurns", actions: ["frost"], amount: 1 },
+      { kind: "losingDamage", actions: ["spark"], amount: 3 },
     ],
   );
 });

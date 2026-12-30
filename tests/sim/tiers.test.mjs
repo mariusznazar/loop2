@@ -72,16 +72,13 @@ const TIERS = {
   oneHandedCombat: [
     ["strongerStrike", 1],
     ["weaponThrow", 4],
-    ["parry", 5],
   ],
   kicking: [
     ["heavierKick", 1],
     ["legSweep", 4],
-    ["pawKick", 4],
   ],
   dodging: [
-    ["agileDodge", 1],
-    ["counter", 4],
+    ["counter", 1],
     ["vigilance", 4],
   ],
   eating: [

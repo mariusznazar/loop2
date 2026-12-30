@@ -108,21 +108,19 @@ function wolfFight(mapId, skills, action) {
   return resolveCombat(run, "wolf", programFromRules(rule(action)));
 }
 
-// Catches the order of the turns read from the bought branch whatever the map, and the order lost on a
-// map that suppresses nothing.
-test("a character that bought „Rozbłysk” fights a wolf on Martwa strefa with the wolf first, and on Las — jar first itself", () => {
+// Catches the drain of „Rozbłysk” read from the bought branch whatever the map, and lost on a map that
+// suppresses nothing.
+test("„Iskra” of a character that bought „Rozbłysk” leaves the wolf its strength on Martwa strefa, and takes that of a defence on Las — jar", () => {
   // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
-  const onDeadZone = wolfFight(DEAD_ZONE, FLARE, { kind: "kick" });
-  const onRavine = wolfFight(RAVINE, FLARE, { kind: "kick" });
+  const first = (mapId) =>
+    wolfFight(mapId, FLARE, { kind: "spark" }).exchanges[0];
+  const onDeadZone = first(DEAD_ZONE);
+  const onRavine = first(RAVINE);
 
-  assert.equal(onDeadZone.characterFirst, false);
-  assert.equal(
-    onDeadZone.exchanges[0].characterAction.characterHealth,
-    93,
-    "the bite of 7 comes before the first kick",
-  );
-  assert.equal(onRavine.characterFirst, true);
-  assert.equal(onRavine.exchanges[0].characterAction.characterHealth, 100);
+  assert.equal(onDeadZone.characterAction.reaction, null);
+  assert.equal(onDeadZone.strengths.afterCharacter.creature, 30);
+  assert.deepEqual(onRavine.characterAction.reaction, { kind: "drained" });
+  assert.equal(onRavine.strengths.afterCharacter.creature, 0);
 });
 
 // Catches the skills as the map lets them act written back into the map run or into the team, so that a
@@ -163,10 +161,10 @@ test("the ranks bought in the tree of „Rozbłysk” stand as they were in the 
   const fought = advanceMinutes(attacked, 10).state;
   const ended = end(fought).state;
 
-  assert.equal(
-    fought.run.lastCombat.result.characterFirst,
-    false,
-    "precondition: the fight resolved with the wolf first",
+  assert.notEqual(
+    fought.run.lastCombat.result,
+    null,
+    "precondition: the fight resolved",
   );
   assert.deepEqual(fought.run.character.skills.sparkSpell, {
     practice: 70,
@@ -261,15 +259,15 @@ test("„Druga skóra” makes no Otulina lasting on Martwa strefa: minutes ther
 });
 
 // Catches the damage of „Mocniejsza iskra” added on a map that suppresses its tree.
-test("„Mocniejsza iskra” adds no damage to „Iskra” on Martwa strefa: 6 there, 8 on Las — jar", () => {
+test("„Mocniejsza iskra” adds no damage to „Iskra” on Martwa strefa: 12 there, 14 on Las — jar", () => {
   // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
   const skills = bought("sparkSpell", 10, { strongerSpark: 1 });
   const damage = (mapId) =>
     wolfFight(mapId, skills, { kind: "spark" }).exchanges[0].characterAction
       .damage;
 
-  assert.equal(damage(DEAD_ZONE), 6);
-  assert.equal(damage(RAVINE), 8);
+  assert.equal(damage(DEAD_ZONE), 12);
+  assert.equal(damage(RAVINE), 14);
 });
 
 // Catches the step of „Dalsze wyczucie” added to the radius on a map that suppresses its tree, at the
@@ -362,20 +360,21 @@ test("„Dłuższy żar” adds no turn to the fire on Martwa strefa: 4 turns th
   const skills = bought("emberSpell", 100, { longerEmber: 1 });
   const ends = (mapId) => endsIn(spellTurns(mapId, skills, ["ember"]), "burn");
 
-  assert.equal(ends(DEAD_ZONE), 4);
-  assert.equal(ends(RAVINE), 5);
+  // The fire burns first in the turn after the cast's action, so its 4th turn is that of index 3.
+  assert.equal(ends(DEAD_ZONE), 3);
+  assert.equal(ends(RAVINE), 4);
 });
 
 // Catches the fire fed by „Podsycenie” on a map that suppresses its tree.
 test("„Podsycenie” feeds no fire on Martwa strefa: it ends after 4 turns there despite „Iskra”, not on Las — jar", () => {
   // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
   const skills = bought("emberSpell", 100, { emberFeeding: 1 });
-  const fifth = (mapId) =>
-    spellTurns(mapId, skills, ["ember", "spark"], "bear")[4].creatureEffects
+  const fourth = (mapId) =>
+    spellTurns(mapId, skills, ["ember", "spark"], "bear")[3].creatureEffects
       .burn.ends;
 
-  assert.equal(fifth(DEAD_ZONE), true);
-  assert.equal(fifth(RAVINE), false);
+  assert.equal(fourth(DEAD_ZONE), true);
+  assert.equal(fourth(RAVINE), false);
 });
 
 // Catches the price of „Szron” lessened by „Tańszy szron” on a map that suppresses its tree.
@@ -391,24 +390,28 @@ test("„Tańszy szron” takes nothing off the price of „Szron” on Martwa s
 });
 
 // Catches the turns of „Dłuższy szron” added on a map that suppresses its tree.
-test("„Dłuższy szron” adds no turn to the frost on Martwa strefa: 2 turns there, 4 on Las — jar", () => {
+test("„Dłuższy szron” takes no turn more on Martwa strefa: the wolf loses 1 turn there, 2 on Las — jar", () => {
   // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
   const skills = bought("frostSpell", 100, { longerFrost: 1 });
-  const ends = (mapId) => endsIn(spellTurns(mapId, skills, ["frost"]), "slow");
+  // The creature's turns after that of the cast, in which the announced bite still comes.
+  const after = (mapId) =>
+    spellTurns(mapId, skills, ["frost"])
+      .slice(1, 3)
+      .map((turn) => turn.creatureAction.kind);
 
-  assert.equal(ends(DEAD_ZONE), 2);
-  assert.equal(ends(RAVINE), 4);
+  assert.deepEqual(after(DEAD_ZONE), ["lost", "strike"]);
+  assert.deepEqual(after(RAVINE), ["lost", "lost"]);
 });
 
 // Catches the damage of „Kruchy lód” added on a map that suppresses its tree.
-test("„Kruchy lód” adds no damage to „Iskra” on a slowed wolf on Martwa strefa: 6 there, 9 on Las — jar", () => {
+test("„Kruchy lód” adds no damage to „Iskra” on a wolf that loses its turn on Martwa strefa: 12 there, 15 on Las — jar", () => {
   // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
   const skills = bought("frostSpell", 100, { brittleIce: 1 });
   const damage = (mapId) =>
     spellTurns(mapId, skills, ["frost", "spark"])[1].characterAction.damage;
 
-  assert.equal(damage(DEAD_ZONE), 6);
-  assert.equal(damage(RAVINE), 9);
+  assert.equal(damage(DEAD_ZONE), 12);
+  assert.equal(damage(RAVINE), 15);
 });
 
 /** A club of 12 damage with „płomyk” of 4, and a tunic of 20 percent with „ciepło” of 60 minutes. */
@@ -440,7 +443,8 @@ const enchantedThings = (mapId, fields) =>
         torso: WARM_TUNIC,
       },
     },
-    fields,
+    // A craftsman strikes with stamina (D-1260).
+    fields: { hasNatureEnergy: false, ...fields },
   });
 
 // Catches the power of a weapon acting on a map that suppresses enchanting, for a character that has no
@@ -455,13 +459,15 @@ test("a craftsman's club with „płomyk” gives no power in a fight on Martwa 
     );
   const onDeadZone = fought(DEAD_ZONE);
   const onForest = fought("forest");
-  const firstBlows = (result) =>
-    result.exchanges.slice(0, 2).map((turn) => turn.creatureAction.damage);
+  const blows = (result) =>
+    result.exchanges.slice(0, 4).map((turn) => turn.creatureAction.damage);
 
-  assert.deepEqual(firstBlows(onDeadZone), [7, 7]);
-  assert.equal(onDeadZone.exchanges[0].characterAction.power, undefined);
-  assert.equal(onForest.exchanges[0].characterAction.power, "flame");
-  assert.deepEqual(firstBlows(onForest), [7, 3]);
+  // The wolf dodges the first three strikes on this seed, so the fourth is the first to carry a power.
+  assert.deepEqual(blows(onDeadZone), [4, 10, 4, 10]);
+  assert.equal(onDeadZone.exchanges[3].characterAction.damage, 12);
+  assert.equal(onDeadZone.exchanges[3].characterAction.power, undefined);
+  assert.equal(onForest.exchanges[3].characterAction.power, "flame");
+  assert.deepEqual(blows(onForest), [4, 10, 4, 6]);
 });
 
 // Catches warm clothing that warms the body on a map that suppresses enchanting, one that stays silent

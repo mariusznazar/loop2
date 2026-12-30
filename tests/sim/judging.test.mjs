@@ -94,9 +94,9 @@ const asked = (mapId, characterId = 1) => ({
  * The map run of `seed` of the character of `state` with the program of the list, passed minute by minute
  * with the engine's steps to its end or to `cap`: the equipment is what an earning loop's map run takes
  * (`takeTrip`), the program is reduced to the character's repertoire, the skills, traits, gear and
- * counts of blows are the character's.
+ * counts of blows are the character's. It stops early at the minute `until` holds.
  */
-function passed(state, ids, seed, cap = 4000) {
+function passed(state, ids, seed, cap = 4000, until = () => false) {
   const map = MAPS[ids.mapId];
   const character = state.team.characters.find(
     (listed) => listed.id === ids.characterId,
@@ -127,7 +127,7 @@ function passed(state, ids, seed, cap = 4000) {
       wear: character.wear,
     },
   ).run;
-  while (!mapRunEnded(run) && run.minute < cap)
+  while (!mapRunEnded(run) && run.minute < cap && !until(run))
     run = stepMinute(run, map, program).run;
   return run;
 }
@@ -179,7 +179,7 @@ test("each seed's line is the map run of that seed, in the order 1 to 12, whethe
   const cases = [
     ["forestNaive", "forestEdge", ["solved", "hunger"]],
     ["forestBest", "forest", ["solved", "cold"]],
-    ["emptyProgram", "forestDeep", ["combat", "cold"]],
+    ["forestDeepDecent", "forestDeep", ["combat", "cold"]],
   ];
   for (const [name, mapId, seen] of cases) {
     const state = {
@@ -543,8 +543,8 @@ test("the act of a judging leaves the very state it got where an earning loop or
     assert.throws(() => judgeAndRecord(state, ids), ownRefusal, what);
 });
 
-/** The wolf of Las — głębiej has 24 health (D-144). */
-const WOLF_HEALTH = 24;
+/** The fox of Las — głębiej has 24 health (D-1240). */
+const FOX_HEALTH = 24;
 /** The game with the maps of Las — głębiej open, as the judgings below ask for them. */
 const openDeep = (program) => ({
   ...game(program),
@@ -559,7 +559,7 @@ const dealtIn = (result) =>
 
 test("a judging gives the most health a fight took from the map's creature in each seed: a fight the character won gives the creature's whole health", () => {
   // decision: D-440 "On a map whose data name a creature for the record, the game remembers in the browser that made it the record of the most health of that creature that any judging took in one fight, a fight the character won giving the creature's whole health, a fight in which the character died counting as any other and a seed with no fight giving 0, and the largest of the twelve seeds of a judging counting."
-  // decision: D-144 "The wolf has 24 health"
+  // decision: D-1240 "The fox has 24 health and its moves are a bite of 3, an ordinary blow, and a strong bite of 8, a strong blow; it has no defence."
   const state = openDeep(REFERENCE_PROGRAMS.forestDeepDecent);
   const ids = asked("forestDeep");
   const judging = judgeOnSeeds(state, ids);
@@ -570,7 +570,7 @@ test("a judging gives the most health a fight took from the map's creature in ea
     won += 1;
     assert.equal(
       judging.creatureDamage[index],
-      WOLF_HEALTH,
+      FOX_HEALTH,
       `seed ${index + 1}`,
     );
   });
@@ -579,7 +579,13 @@ test("a judging gives the most health a fight took from the map's creature in ea
 
 test("a fight in which the character died counts by the health the creature lost, and a seed whose fight took none gives 0", () => {
   // decision: D-440 "On a map whose data name a creature for the record, the game remembers in the browser that made it the record of the most health of that creature that any judging took in one fight, a fight the character won giving the creature's whole health, a fight in which the character died counting as any other and a seed with no fight giving 0, and the largest of the twelve seeds of a judging counting."
-  const state = openDeep(REFERENCE_PROGRAMS.forestDeepDecent);
+  // Kicks only when almost dead, so that a fight the character dies in takes some of the fox's health.
+  const state = openDeep(
+    programFromRules({
+      condition: condition("healthBelow", 10),
+      action: { kind: "kick" },
+    }),
+  );
   const ids = asked("forestDeep");
   const judging = judgeOnSeeds(state, ids);
   const reference = SEEDS.map((seed) => passed(state, ids, seed));
@@ -597,6 +603,7 @@ test("a fight in which the character died counts by the health the creature lost
     // A seed that won a fight before the one it dies in has its most from the won one, see below.
     if (run.defeatedAttacks > 0) return;
     died += 1;
+    assert.ok(dealtIn(run.lastCombat.result) > 0, `precondition: ${index + 1}`);
     assert.equal(
       judging.creatureDamage[index],
       dealtIn(run.lastCombat.result),
@@ -608,24 +615,30 @@ test("a fight in which the character died counts by the health the creature lost
 
 test("a judging gives the largest of the twelve seeds' fights: a seed that wins one fight and dies in a later one gives the whole health of the first", () => {
   // decision: D-440 "On a map whose data name a creature for the record, the game remembers in the browser that made it the record of the most health of that creature that any judging took in one fight, a fight the character won giving the creature's whole health, a fight in which the character died counting as any other and a seed with no fight giving 0, and the largest of the twelve seeds of a judging counting."
-  // decision: D-144 "The wolf has 24 health"
+  // decision: D-1240 "The fox has 24 health and its moves are a bite of 3, an ordinary blow, and a strong bite of 8, a strong blow; it has no defence."
   const state = openDeep(REFERENCE_PROGRAMS.forestDeepDecent);
   const ids = asked("forestDeep");
   const judging = judgeOnSeeds(state, ids);
-  // Seed 11 ends in a death in its second fight, which took 12 of the wolf's health.
+  // Seed 11 beats the fox in earlier fights and dies in a later one, which took 6 of its health.
   assert.equal(
     passed(state, ids, 11).lastCombat.result.outcome,
     "characterDied",
   );
-  assert.equal(judging.creatureDamage[10], WOLF_HEALTH);
+  assert.equal(judging.creatureDamage[10], FOX_HEALTH);
 });
 
 test("a fight the judging stops before its turns resolve gives 0 for its seed", () => {
   // decision: D-440 "On a map whose data name a creature for the record, the game remembers in the browser that made it the record of the most health of that creature that any judging took in one fight, a fight the character won giving the creature's whole health, a fight in which the character died counting as any other and a seed with no fight giving 0, and the largest of the twelve seeds of a judging counting."
   const state = openDeep(REFERENCE_PROGRAMS.forestDeepDecent);
   const ids = asked("forestDeep");
-  // Seed 2 wins its only fight, which starts at the attack minute and resolves five minutes later.
-  const attackMinute = passed(state, ids, 2).lastCombat.attackMinute;
+  // Seed 2 wins its first fight, which starts at the attack minute and resolves five minutes later.
+  const fought = passed(state, ids, 2, 4000, (run) => run.lastCombat?.result);
+  assert.equal(
+    fought.lastCombat.result.outcome,
+    "creatureDefeated",
+    "precondition",
+  );
+  const { attackMinute } = fought.lastCombat;
   const cut = withCap(attackMinute + 2, () => judgeOnSeeds(state, ids));
   assert.equal(cut.results[1].kind, "undecided");
   assert.equal(cut.creatureDamage[1], 0);
