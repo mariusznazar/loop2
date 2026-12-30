@@ -1,9 +1,11 @@
 import { GEAR_SLOTS, type GearSlot } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { RESOURCES, type ResourceId } from "./data/resources.js";
+import type { MapId } from "./data/maps.js";
 import { TRAITS, type Traits } from "./data/traits.js";
 import type { Backpack, Gear, GearPieces, RunCharacter } from "./types.js";
 import type { Piece } from "./pieces.js";
+import { skillBonus, skillsOn } from "./skills.js";
 
 /** The traits of a new character, from the data; the one place traits are made. */
 export function newTraits(): Traits {
@@ -99,15 +101,22 @@ export function using(
 }
 
 /**
- * The backpack's cap, its height: the character's carrying capacity, raised by the pieces the item
- * worn on „Plecy” carries, where one is worn (D-64).
+ * The backpack's cap, its height, on the map `mapId`: the character's carrying capacity, raised by the
+ * branches the map lets act (D-120) and by the pieces the item worn on „Plecy” carries, where one is
+ * worn (D-64). `mapId` is undefined at the camp, which is on no map.
  */
 export function backpackCap(
-  character: Pick<RunCharacter, "traits" | "gear">,
+  character: Pick<RunCharacter, "traits" | "gear" | "skills">,
+  mapId: MapId | undefined,
 ): number {
   const worn = character.gear.back;
   const raise = worn === null ? 0 : (ITEMS[worn].carries?.pieces ?? 0);
-  return character.traits.carryingCapacity + raise;
+  const skills = skillsOn(character.skills, mapId);
+  return (
+    character.traits.carryingCapacity +
+    skillBonus(skills, "carryingCapacity") +
+    raise
+  );
 }
 
 /**
@@ -115,11 +124,12 @@ export function backpackCap(
  * above its height, which a loaded document leaves and which reads as full (D-386).
  */
 export function backpackRoom(
-  character: Pick<RunCharacter, "traits" | "gear" | "backpack">,
+  character: Pick<RunCharacter, "traits" | "gear" | "skills" | "backpack">,
+  mapId: MapId | undefined,
 ): number {
   return Math.max(
     0,
-    backpackCap(character) - backpackCount(character.backpack),
+    backpackCap(character, mapId) - backpackCount(character.backpack),
   );
 }
 

@@ -225,7 +225,7 @@ function phoneTabs(run: GameMapRun, newEntries: number): Tab<PhoneTab>[] {
     {
       key: "backpack",
       text: "Plecak",
-      counter: { text: `${pieces}/${backpackCap(run.character)}` },
+      counter: { text: `${pieces}/${backpackCap(run.character, run.mapId)}` },
     },
   ];
 }

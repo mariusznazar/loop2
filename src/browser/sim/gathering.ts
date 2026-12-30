@@ -14,14 +14,17 @@ import type { ResourceId } from "./data/resources.js";
 import { wornOnce } from "./wear.js";
 
 /** What the end of a gathering changes. */
-export type Gathering = Pick<MapRun, "tiles" | "character" | "gatherRandom">;
+export type Gathering = Pick<
+  MapRun,
+  "mapId" | "tiles" | "character" | "gatherRandom"
+>;
 
 /**
  * What the end of a gathering changes, and the kind of the toporek it broke, or null where none broke
  * (D-145, D-451): the toporek of the pocket the gathering took, worn by one use and out of its pocket
  * at its last use.
  */
-export type GatheringEnd = Gathering & { broken: ItemId | null };
+export type GatheringEnd = Omit<Gathering, "mapId"> & { broken: ItemId | null };
 
 /**
  * The end of a gathering of `resource`, step 5 of D-71: one draw from the gathering generator. A
@@ -87,7 +90,7 @@ function gatherPieces(
   resource: ResourceId,
   patrol: boolean,
   skills: CharacterSkills,
-): Gathering {
+): Omit<Gathering, "mapId"> {
   const draw = patrol
     ? { state: state.gatherRandom, value: 0 }
     : nextRandom(state.gatherRandom);
@@ -100,14 +103,14 @@ function gatherPieces(
   if (
     !hit ||
     pieces <= 0 ||
-    backpackCount(character.backpack) >= backpackCap(character)
+    backpackCount(character.backpack) >= backpackCap(character, state.mapId)
   )
     return { ...state, gatherRandom: draw.state };
   // The item of a resource is the item of the same identifier (items.ts).
   const item: ItemId = resource;
   const amount = Math.min(
     pieces,
-    backpackRoom(character),
+    backpackRoom(character, state.mapId),
     gatheringAmount(skills, patrol),
   );
   return {

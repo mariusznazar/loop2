@@ -23,7 +23,7 @@ import type { HintElement } from "../sim/data/hints.js";
 import { MAPS } from "../sim/data/maps.js";
 import type { GameEvent } from "../sim/run.js";
 import type { MapRun, Pace } from "../sim/types.js";
-import { skillsOn } from "../sim/understanding.js";
+import { skillsOn } from "../sim/skills.js";
 import { blowMarker } from "./body-blow.js";
 import type { SceneStanding } from "./scene-sprite.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";

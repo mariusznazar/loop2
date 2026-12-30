@@ -1470,7 +1470,7 @@ test("the body starts at its caps, with the rates and thresholds of D-387", () =
 });
 
 test("a new character's traits hold carrying capacity 15, apart from the archetype", () => {
-  // decision: D-64 "Carrying capacity is 15 pieces"
+  // decision: D-64 "The carrying capacity of a new character is 15 pieces"
   // decision: D-192 "A number that acts in one action only belongs to the tree of that action's character skill, never to a trait"
   assert.deepEqual(TRAITS, { carryingCapacity: 15 });
   for (const archetype of Object.values(ARCHETYPES)) {

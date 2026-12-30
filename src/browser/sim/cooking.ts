@@ -6,13 +6,12 @@
  * that name what a start or a landing changes, which the run applies.
  */
 import type { ActionsWith } from "./action-kinds.js";
-import { backpackRoom, lackingFirst, takenFrom } from "./character.js";
+import { lackingFirst, takenFrom } from "./character.js";
 import { campfireHere } from "./branch-actions.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { type DishNeed, ITEMS, type ItemId } from "./data/items.js";
 import { nextRandom } from "./random.js";
-import { skillBonus } from "./skills.js";
-import { skillsOn } from "./understanding.js";
+import { skillBonus, skillsOn } from "./skills.js";
 import type { Action, Campfire, CharacterSkills, MapRun } from "./types.js";
 
 /** The part of a map run a cooking reads: its map, campfires and character. */
@@ -161,7 +160,7 @@ export function cookingLanded<T extends CookingLanding>(
   state: T,
   action: CookingAction,
   skills: CharacterSkills,
-  roomFor: (taken: CookingLanding["character"]) => number = backpackRoom,
+  roomFor: (taken: CookingLanding["character"]) => number,
 ): T | null {
   const { character } = state;
   const backpack = takenFrom(

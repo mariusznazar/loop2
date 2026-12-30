@@ -28,6 +28,7 @@ function carrying(backpack, carryingCapacity = 15, gear = newGear()) {
     id: 1,
     at: { q: 0, r: 0 },
     traits: { carryingCapacity },
+    skills: {},
     gear,
     backpack: { stick: 0, berry: 0, moss: 0, fiber: 0, ...backpack },
   };

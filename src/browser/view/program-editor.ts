@@ -19,8 +19,8 @@ import { actionPrice } from "../sim/action-price.js";
 import { onStep, type ConditionNumber } from "../sim/program.js";
 import { freeName } from "../sim/programs.js";
 import { sameData } from "../sim/program-lookup.js";
-import { actionMinutes } from "../sim/skills.js";
-import { editorRepertoire, skillsOn } from "../sim/understanding.js";
+import { actionMinutes, skillsOn } from "../sim/skills.js";
+import { editorRepertoire } from "../sim/understanding.js";
 import type {
   Action,
   GameState,

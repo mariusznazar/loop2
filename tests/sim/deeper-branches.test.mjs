@@ -107,6 +107,7 @@ test("each new branch stands after the branches of its tree, in the order of the
     "keenEye",
     "fullHand",
     "patrol",
+    "strongBack",
     "nimbleFingers",
   ]);
   assert.deepEqual(orderOf("oneHandedCombat"), [

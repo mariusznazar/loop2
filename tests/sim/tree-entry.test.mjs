@@ -20,6 +20,7 @@ function run(temperature, backpack) {
       backpack,
       gear: newGear(),
       traits: { carryingCapacity: 15 },
+      skills: {},
     },
     campfires: [],
     tiles: [],

@@ -125,7 +125,7 @@ export function judgeOnSeeds(
     tripPlan,
     state.team.chest,
     state.team.chestPieces,
-    backpackCap(character),
+    backpackCap(character, mapId),
     map,
   );
   const backpack = newBackpack();
