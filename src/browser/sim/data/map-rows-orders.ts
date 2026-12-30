@@ -65,7 +65,7 @@ export const ORDER_ROWS = {
     ambientTemperature: -8,
     stepMinutes: 5,
     resources: [
-      { id: "stick", density: 0.5, stock: 11 },
+      { id: "stick", density: 0.5, stock: 9 },
       { id: "berry", density: 0.4, stock: 6, renewMinutes: 50 },
       { id: "fiber", density: 0.3, stock: 6, renewMinutes: 60 },
     ],

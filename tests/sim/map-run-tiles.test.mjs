@@ -170,7 +170,7 @@ const MAP_RESOURCES = {
     { id: "fiber", stock: 6 },
   ],
   forestSaplings: [
-    { id: "stick", stock: 11 },
+    { id: "stick", stock: 9 },
     { id: "berry", stock: 6 },
     { id: "fiber", stock: 6 },
   ],
