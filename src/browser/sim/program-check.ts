@@ -185,6 +185,8 @@ type ConditionReading = {
   resources: (kind: unknown) => ReadonlySet<string>;
   number: (kind: Condition["kind"], value: unknown) => number;
   place: (value: unknown) => GearPlace;
+  /** The most lists of a condition that may stand one within another. */
+  depth: number;
 };
 
 /**
@@ -207,6 +209,7 @@ function storedReading(allowed: ReadonlySet<string>): ConditionReading {
         `program: place ${shown(value)} is not a place of the gear`,
       );
     },
+    depth: CONDITION_DEPTH_BOUND,
   };
 }
 
@@ -280,6 +283,7 @@ function editorReading(
         : checkNumber(kind, value, programKind),
     place: (value) =>
       kept("emptyPlace", value) ? stored.place(value) : checkPlace(value),
+    depth: CONDITION_DEPTH_BOUND,
   };
 }
 
@@ -407,9 +411,9 @@ function checkConditionList(
   reading: ConditionReading,
   depth: number,
 ): ConditionList {
-  if (depth > CONDITION_DEPTH_BOUND)
+  if (depth > reading.depth)
     throw new ProgramCheckError(
-      `program: lists of conditions stand more than ${CONDITION_DEPTH_BOUND} deep`,
+      `program: lists of conditions stand more than ${reading.depth} deep`,
     );
   const { connective, parts } = value;
   if (typeof connective !== "string" || !Object.hasOwn(CONNECTIVES, connective))
@@ -750,6 +754,22 @@ export function checkStoredProgram(
   return checked;
 }
 
+/**
+ * The program of an earning loop of a saved game state, read as `checkStoredProgram` reads a map program
+ * that uses no function. The rules of functions stand in it as plain ones (D-1141), and a condition
+ * joined with that of its use may stand one list deeper than the player writes (D-1143).
+ */
+export function checkStoredLoopProgram(value: unknown): Program {
+  return checkProgramBy(
+    value,
+    {
+      ...storedReading(allowedResources(null)),
+      depth: CONDITION_DEPTH_BOUND + 1,
+    },
+    { functions: [], programKind: "map" },
+  );
+}
+
 /** What an edit of a function changes in it: its rules and the counter of their numbers. */
 export type FunctionContent = Pick<ProgramFunction, "rules" | "nextRuleId">;
 
@@ -770,7 +790,18 @@ function asProgram(value: unknown) {
   };
 }
 
-function contentOf({ groups: [{ rules }], nextRuleId }: Program) {
+/**
+ * The content of a function read as a program. A rule whose number is too large to compose is refused
+ * also where nothing uses the function, since every program that came to use it would be refused with it.
+ */
+function contentOf({
+  groups: [{ rules }],
+  nextRuleId,
+}: Program): FunctionContent {
+  if (rules.some(({ id }) => id >= COMPOSED_NUMBER_BOUND))
+    throw new ProgramCheckError(
+      "program: the number of a rule of a function is too large to compose",
+    );
   return { rules, nextRuleId };
 }
 

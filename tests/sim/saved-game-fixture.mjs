@@ -82,10 +82,11 @@ export const SEEN = {
  * camp, and a program holding the cooking and „Działanie potrawy”, of version 42 the lanterns with uses
  * and the archetypes that left their first tool, and of version 43 the dish of Las — rozstaje, the
  * actions and the condition on those fed, and those fed of a map run with their counts, none here and
- * filled in `saved-game-documents.mjs`. Every change of the shape raises the version (D-206).
+ * filled in `saved-game-documents.mjs`, and of version 44 the player's functions, two uses of one, those
+ * in the copy of a map run and its base, and the counts and a fault of their rules. Every change of the shape raises the version (D-206).
  */
 export const DOCUMENT = {
-  version: 43,
+  version: 44,
   game: {
     programs: [
       {
@@ -200,11 +201,21 @@ export const DOCUMENT = {
                   condition: { kind: "awayFromCampfire" },
                   action: { kind: "walkToCampfire" },
                 },
+                {
+                  id: 6,
+                  condition: { kind: "temperatureBelow", value: 36 },
+                  action: { use: 2 },
+                },
+                {
+                  id: 7,
+                  condition: { kind: "always" },
+                  action: { use: 2 },
+                },
               ],
             },
           ],
           nextGroupId: 3,
-          nextRuleId: 6,
+          nextRuleId: 8,
           tripPlan: {
             take: [
               { item: "berry", count: 2 },
@@ -367,17 +378,67 @@ export const DOCUMENT = {
                   condition: { kind: "dishBelow", value: 30 },
                   action: { kind: "cookPot", item: "berrySoup" },
                 },
+                {
+                  id: 6,
+                  condition: { kind: "always" },
+                  action: { use: 5 },
+                },
               ],
             },
           ],
           nextGroupId: 2,
-          nextRuleId: 6,
+          nextRuleId: 7,
           tripPlan: { take: [], bring: [] },
         },
         contentRevision: 2,
       },
     ],
     nextProgramId: 6,
+    functions: [
+      {
+        id: 2,
+        name: "Jedzenie",
+        kind: "map",
+        rules: [
+          {
+            id: 1,
+            condition: {
+              connective: "all",
+              parts: [
+                { kind: "satietyBelow", value: 30 },
+                {
+                  kind: "itemBelow",
+                  item: "berry",
+                  value: 1,
+                  opposite: true,
+                },
+              ],
+            },
+            action: { kind: "eat", item: "berry" },
+          },
+          {
+            id: 3,
+            condition: { gone: "Stary warunek" },
+            action: { gone: "Wytwórz — tłuk" },
+          },
+        ],
+        nextRuleId: 4,
+      },
+      {
+        id: 5,
+        name: "Ognisko",
+        kind: "camp",
+        rules: [
+          {
+            id: 1,
+            condition: { kind: "campfireLeftBelow", value: 60 },
+            action: { kind: "feedCampfire", item: "firewood" },
+          },
+        ],
+        nextRuleId: 2,
+      },
+    ],
+    nextFunctionId: 8,
     mapPrograms: { 1: 2, 2: 3 },
     campPrograms: { 2: 5 },
     lastEnteredProgram: 2,
@@ -458,7 +519,20 @@ export const DOCUMENT = {
       // Not in the order of the data and not led by the mage: the list loads as it stands (D-213).
       archetypes: ["craftsman", "elementalMage", "cook"],
     },
-    ruleCounts: { 1: 3, 2: 9, 3: 4, 4: 0, 5: 0, 6: 0 },
+    // Under 0 stand the rules 1 and 3 of the function 2 in its uses by the rules 7 and 8 of the copy: a
+    // rule of a function counts under -(user * 2 ** 26 + inner).
+    ruleCounts: {
+      1: 3,
+      2: 9,
+      3: 4,
+      4: 0,
+      5: 0,
+      6: 0,
+      "-469762049": 2,
+      "-469762051": 0,
+      "-536870913": 0,
+      "-536870915": 0,
+    },
     countsProgram: null,
     // Three reasons, and the waited time of the third still counting: its map run goes on.
     ruleFaults: {
@@ -466,6 +540,7 @@ export const DOCUMENT = {
         1: { reason: "contradictory", waitedMs: 15000 },
         2: { reason: "covered", waitedMs: 15000 },
         3: { reason: "threshold", waitedMs: 7500.5 },
+        "-536870913": { reason: "covered", waitedMs: 12.5 },
       },
       outing: null,
     },
@@ -1355,11 +1430,21 @@ export const DOCUMENT = {
                   condition: { kind: "temperatureBelow", value: 36.5 },
                   action: { gone: "Wytwórz — tłuk" },
                 },
+                {
+                  id: 7,
+                  condition: { kind: "satietyBelow", value: 50 },
+                  action: { use: 2 },
+                },
+                {
+                  id: 8,
+                  condition: { kind: "always" },
+                  action: { use: 2 },
+                },
               ],
             },
           ],
           nextGroupId: 2,
-          nextRuleId: 7,
+          nextRuleId: 9,
           tripPlan: {
             take: [
               { item: "stick", count: 4 },
@@ -1445,11 +1530,21 @@ export const DOCUMENT = {
                   condition: { kind: "healthBelow", value: 40 },
                   action: { kind: "tend", item: "bandage" },
                 },
+                {
+                  id: 7,
+                  condition: { kind: "satietyBelow", value: 50 },
+                  action: { use: 2 },
+                },
+                {
+                  id: 8,
+                  condition: { kind: "always" },
+                  action: { use: 2 },
+                },
               ],
             },
           ],
           nextGroupId: 2,
-          nextRuleId: 6,
+          nextRuleId: 9,
           tripPlan: {
             take: [
               { item: "stick", count: 4 },
@@ -1461,6 +1556,48 @@ export const DOCUMENT = {
             ],
           },
         },
+        // The function the copy uses, changed there, and one made there that no rule uses any more.
+        functions: [
+          {
+            id: 2,
+            name: "Jedzenie",
+            kind: "map",
+            rules: [
+              {
+                id: 1,
+                condition: { kind: "satietyBelow", value: 20 },
+                action: { kind: "eat", item: "berry" },
+              },
+              {
+                id: 3,
+                condition: { gone: "Stary warunek" },
+                action: { gone: "Wytwórz — tłuk" },
+              },
+            ],
+            nextRuleId: 4,
+          },
+          { id: 7, name: "Grupa", kind: "map", rules: [], nextRuleId: 1 },
+        ],
+        baseFunctions: [
+          {
+            id: 2,
+            name: "Jedzenie",
+            kind: "map",
+            rules: [
+              {
+                id: 1,
+                condition: { kind: "satietyBelow", value: 30 },
+                action: { kind: "eat", item: "berry" },
+              },
+              {
+                id: 3,
+                condition: { gone: "Stary warunek" },
+                action: { gone: "Wytwórz — tłuk" },
+              },
+            ],
+            nextRuleId: 4,
+          },
+        ],
       },
       bringPlan: [
         { item: "berry", count: 5 },
@@ -2145,7 +2282,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 43,
+  version: 44,
   game: {
     programs: [
       {
