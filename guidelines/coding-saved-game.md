@@ -311,7 +311,9 @@ i jej baza ze swoich.
 Funkcja przechowuje swoje zmienne (D-1200): `variables` obok licznika `nextVariableId`,
 oba klucze albo żaden, a lista bywa pusta, gdy zniknęła ostatnia zmienna. Użycie
 przechowuje wartości: `values` z jedną wartością na każdą zmienną swojej funkcji, pod
-numerem zmiennej; w użyciu funkcji, która nigdy nie miała zmiennej, klucza nie ma.
+numerem zmiennej; w użyciu funkcji, która nigdy nie miała zmiennej, klucza nie ma,
+a użycie funkcji, której zniknęła ostatnia zmienna, wczytuje się i z `values: {}`,
+i bez `values`.
 Zmienne, znaki zmiennych w regułach funkcji i wartości czyta sprawdzenie programów
 przez `src/browser/sim/variable-check.ts`; `saved-game.ts` przekazuje mu te klucze.
 Lista gracza i kopia mogą trzymać inne zmienne tej samej funkcji, więc wartości programu
