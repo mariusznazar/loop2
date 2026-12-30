@@ -111,7 +111,9 @@ test("a use none of whose rules can go gives the reason of the first whose condi
   // decision: D-310 "A folded row of a rule with a function none of whose rules can start names the reason of the first of its rules from the top whose condition holds (D-1147)."
   // Rule 1 has a reason of its own and a condition that does not hold.
   const stuck = functionOf(5, [NEVER, KICK], [HOLDS, EAT], [ALWAYS, KICK]);
-  const state = sentWith(USES_MIXED, [stuck]);
+  // The condition of the use is a list, so that of each rule is a list of lists.
+  const either = { connective: "any", parts: [NEVER, HOLDS] };
+  const state = sentWith(programOf(rule(1, { use: 5 }, either)), [stuck]);
   const { rules } = ruleSigns(state).judgement;
 
   const judged = judgedUse(state, 1);
