@@ -42,7 +42,7 @@ import {
   type FunctionList,
 } from "./function-copy.js";
 import { MOST_VARIABLES } from "./function-variables.js";
-import { goneParts, holdsActionOfToday, isGonePart } from "./gone-parts.js";
+import { goneParts, holdsActionOfToday, usesGoneValue } from "./gone-parts.js";
 import { conditionNumber } from "./program.js";
 import {
   allowedResources,
@@ -837,43 +837,6 @@ export function carriedFunctions(
 }
 
 /**
- * `saved` with each use read against `functions`, so that it holds the values of the variables those have:
- * the copy of a map run may hold another version of a function than the player's list (D-164, D-1204).
- */
-export function withUsesOf(
-  saved: SavedProgram,
-  functions: readonly ProgramFunction[],
-): SavedProgram {
-  const byDocumentNumber = new Map(
-    functions.map((now) => {
-      const variables = new Map(now.variables?.map((each) => [each.id, each]));
-      return [now.id, { now, variables }] as const;
-    }),
-  );
-  const program = carriedProgram(saved.program, {
-    kind: saved.kind,
-    source: undefined,
-    functions: {
-      ...NO_FUNCTIONS,
-      list: { functions: [...functions] },
-      byDocumentNumber,
-    },
-    variables: NO_VARIABLES,
-  });
-  return { ...saved, program: program ?? saved.program };
-}
-
-/** Whether a use in `program` holds a gone thing, also for a variable no rule of the function holds. */
-function usesGoneValue(program: Program): boolean {
-  return program.groups.some(({ rules }) =>
-    rules.some(
-      ({ action }) =>
-        "use" in action && Object.values(action.values ?? {}).some(isGonePart),
-    ),
-  );
-}
-
-/**
  * The names of the programs that hold a gone part, in their trip plan, in a value of a use or in one of
  * the `functions` they use included (D-547).
  */
@@ -888,7 +851,10 @@ export function namesWithGone(
       ({ program }) =>
         // The using rule is asked for itself, as an empty function leaves nothing of it in the expansion.
         holdsGone(program) ||
-        usesGoneValue(program) ||
+        // A gone thing in a value of a use, also of a variable no rule of the function holds.
+        program.groups.some(({ rules }) =>
+          rules.some(({ action }) => usesGoneValue(action)),
+        ) ||
         holdsGone(expandedProgram(program, functions)),
     )
     .map((saved) => saved.name);

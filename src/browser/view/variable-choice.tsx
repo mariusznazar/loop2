@@ -7,23 +7,24 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { programConditionDef } from "../sim/camp-programs.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
-import { conditionName, numberText, targetName } from "../sim/element-words.js";
+import { conditionName, targetName } from "../sim/element-words.js";
 import { MOST_VARIABLES } from "../sim/function-variables.js";
 import type { FunctionContent } from "../sim/program-check.js";
 import type {
-  Action,
-  Condition,
   FunctionVariable,
-  JoinedCondition,
   ProgramKind,
   ProgramRule,
   VariableId,
 } from "../sim/types.js";
 import {
   choiceRefusal,
+  partAt,
   placesToChoose,
+  valueIn,
+  variableAt,
   variableName,
   withChoiceTakenBack,
+  withMarkAt,
   withVariableChosen,
   type ValuePlace,
 } from "../sim/variable-edits.js";
@@ -38,6 +39,7 @@ import {
   conditionParts,
   type SentencePiece,
 } from "./rule-sentence.js";
+import { numberWords } from "./variable-words.js";
 
 /** What the player is to do; „dziesięć” here and in the sentence below is `MOST_VARIABLES`. */
 const CHOICE_SENTENCE =
@@ -52,71 +54,9 @@ export const VARIABLE_NAME_MESSAGES = {
   taken: "Zmienna o tej nazwie już istnieje.",
 } as const;
 
-const MARKS = { thing: "thingVariable", number: "numberVariable" } as const;
-
 /** The key of a place, the same before and after a click, so that its button stays and keeps the focus. */
 function placeKey({ ruleId, at, of }: ValuePlace): string {
   return `${ruleId}:${String(at)}:${of}`;
-}
-
-/** The condition or the action of `rules` in which `place` stands; the choice moves no part of a rule. */
-function partAt(
-  rules: readonly ProgramRule[],
-  { ruleId, at }: ValuePlace,
-): Condition | Action {
-  const rule = rules.find((each) => each.id === ruleId);
-  let part: ProgramRule["action"] | JoinedCondition | undefined = rule?.action;
-  if (at !== "action") {
-    part = rule?.condition;
-    for (const index of at)
-      part =
-        part !== undefined && "parts" in part ? part.parts[index] : undefined;
-  }
-  if (part === undefined || !("kind" in part))
-    throw new Error(`variable choice: rule ${ruleId} has no part there`);
-  return part;
-}
-
-/** The variable that stands at `place`; undefined where the thing or the number stands plainly. */
-function variableAt(
-  { rules }: FunctionContent,
-  place: ValuePlace,
-): VariableId | undefined {
-  const part = partAt(rules, place);
-  if (place.of === "number")
-    return "numberVariable" in part ? part.numberVariable : undefined;
-  return "thingVariable" in part ? part.thingVariable : undefined;
-}
-
-/** `rule` with the variable `id` marked at `place`. */
-function markedRule(
-  rule: ProgramRule,
-  { at, of }: ValuePlace,
-  id: VariableId,
-): ProgramRule {
-  const marked = <One extends object>(part: One): One => ({
-    ...part,
-    [MARKS[of]]: id,
-  });
-  if (at === "action") return { ...rule, action: marked(rule.action) };
-  const within = (
-    condition: JoinedCondition,
-    [next, ...rest]: readonly number[],
-  ): JoinedCondition =>
-    next === undefined || !("parts" in condition)
-      ? marked(condition)
-      : {
-          ...condition,
-          parts: condition.parts.map((part, index) =>
-            index === next ? within(part, rest) : part,
-          ),
-        };
-  return { ...rule, condition: within(rule.condition, at) };
-}
-
-function thingOf(part: Condition | Action): ItemId | undefined {
-  if ("resource" in part) return part.resource;
-  return "item" in part ? part.item : undefined;
 }
 
 /** What the rules hold at `place`, under a variable too: „Jagoda”, or „3” and apart from it the unit after it, „ szt.”. */
@@ -126,14 +66,9 @@ function plainWords(
   programKind: ProgramKind,
 ): { value: string; unit: string } {
   const part = partAt(rules, place);
-  if (place.of === "number" && "value" in part) {
-    const { unit } = programConditionDef(programKind, part.kind);
-    return {
-      value: numberText(part.value),
-      unit: unit === undefined ? "" : ` ${unit}`,
-    };
-  }
-  const thing = thingOf(part);
+  if (place.of === "number" && "value" in part)
+    return numberWords(part.value, part.kind, programKind);
+  const thing = valueIn(part, "thing") as ItemId | undefined;
   return {
     value: thing === undefined ? "" : targetName(ITEMS[thing].name),
     unit: "",
@@ -155,7 +90,7 @@ function drawnRule(
 ): DrawnPiece[] {
   const places = placesToChoose({ rules: [rule] });
   const marked = places.reduce(
-    (made, place, index) => markedRule(made, place, -1 - index),
+    (made, place, index) => withMarkAt([made], place, -1 - index)[0],
     rule,
   );
   const nameOf = (id: VariableId | undefined) =>
@@ -166,7 +101,7 @@ function drawnRule(
     const place = places[-1 - id];
     if (place === undefined)
       return { text: nameOf(id) ?? "", gone: false, variable: "name" };
-    const chosen = variableAt(content, place);
+    const chosen = variableAt(content.rules, place);
     const { value, unit } = plainWords(content, place, programKind);
     const piece: SentencePiece =
       chosen === undefined
@@ -197,7 +132,7 @@ function standsFor(
   if (place.of === "thing" || !("value" in part)) return value;
   const about: ValuePlace = { ...place, of: "thing" };
   // A thing that is a variable of the finished function stands under its name here too.
-  const variable = variableAt(before, about);
+  const variable = variableAt(before.rules, about);
   const name =
     before.variables?.find((each) => each.id === variable)?.name ??
     plainWords(before, about, programKind).value;
@@ -361,7 +296,7 @@ export function VariableChoice({
   const chosen = (typed.variables ?? []).flatMap((variable) => {
     if (before.variables?.some((each) => each.id === variable.id)) return [];
     const place = places.find(
-      (each) => variableAt(content, each) === variable.id,
+      (each) => variableAt(content.rules, each) === variable.id,
     );
     if (place === undefined) return [];
     const checked = variableName(content, variable.id, variable.name);
@@ -370,7 +305,7 @@ export function VariableChoice({
   });
 
   const onPlace = (place: ValuePlace): void => {
-    const id = variableAt(content, place);
+    const id = variableAt(content.rules, place);
     setTyped(
       id === undefined
         ? withVariableChosen(content, place)

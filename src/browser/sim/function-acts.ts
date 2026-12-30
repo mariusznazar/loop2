@@ -136,14 +136,30 @@ function contentOfGroup(
 }
 
 /**
+ * The name a function made of `group` will bear: that of the group, numbered where a function of the list,
+ * or in the map run of its copy too, bears it (D-169).
+ */
+export function madeFunctionName(
+  { functions = [], run }: Pick<GameState, "functions" | "run">,
+  group: RuleGroup,
+  inCopy: boolean,
+): string {
+  const taken = takenNames([
+    ...functions,
+    ...((inCopy ? run?.copy.functions : undefined) ?? []),
+  ]);
+  return freeName(taken, group.name.trim() || UNNAMED_FUNCTION);
+}
+
+/**
  * The function made of the group numbered `groupId`, with the content `chosen` on its rules, and the
- * program that uses it in the place of those rules.
+ * program that uses it in the place of those rules; `nameOf` gives the name it bears.
  */
 function madeOfGroup(
   program: Program,
   groupId: GroupId,
   own: Pick<ProgramFunction, "id" | "kind">,
-  taken: ReadonlySet<string>,
+  nameOf: (group: RuleGroup) => string,
   chosen: FunctionContent | undefined,
   discovered: Discovered,
 ): { program: Program; made: ProgramFunction } {
@@ -158,7 +174,7 @@ function madeOfGroup(
     );
   const made: ProgramFunction = {
     ...own,
-    name: freeName(taken, group.name.trim() || UNNAMED_FUNCTION),
+    name: nameOf(group),
     ...contentOfGroup(group, chosen, own.kind, discovered.run ?? null),
   };
   const using: ProgramRule = {
@@ -198,7 +214,7 @@ export function makeFunction(
     saved.program,
     groupId,
     { id, kind: saved.kind },
-    takenNames(state.functions),
+    (group) => madeFunctionName(state, group, false),
     chosen,
     { items: state.understanding.items },
   );
@@ -224,7 +240,7 @@ export function makeFunctionInCopy(
     copy.program,
     groupId,
     { id, kind: "map" },
-    takenNames([...(state.functions ?? []), ...(copy.functions ?? [])]),
+    (group) => madeFunctionName(state, group, true),
     chosen,
     { items: state.understanding.items, run },
   );

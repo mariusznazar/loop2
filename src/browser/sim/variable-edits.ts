@@ -26,7 +26,7 @@ import type {
 } from "./types.js";
 
 /** The action of a rule, or one condition of it by its index in each list on the way down. */
-type PartPlace = { ruleId: RuleId; at: "action" | readonly number[] };
+export type PartPlace = { ruleId: RuleId; at: "action" | readonly number[] };
 
 /** The place of a thing or of a number in the rules. */
 export type ValuePlace = PartPlace & { of: "thing" | "number" };
@@ -78,7 +78,7 @@ function partsOf(
 }
 
 /** The thing or the number a part names, a marked one included; undefined where it names none. */
-function valueIn(
+export function valueIn(
   part: Part,
   of: ValuePlace["of"],
 ): ItemId | number | undefined {
@@ -115,12 +115,35 @@ function samePlace(one: PartPlace, other: PartPlace): boolean {
   return one.ruleId === other.ruleId && String(one.at) === String(other.at);
 }
 
+function findPart(
+  rules: readonly ProgramRule[],
+  place: PartPlace,
+): Part | undefined {
+  return partsOf(rules).find((each) => samePlace(each.place, place))?.part;
+}
+
+/** The condition or the action at `place`; throws where the rules have none there. */
+export function partAt(rules: readonly ProgramRule[], place: PartPlace): Part {
+  const part = findPart(rules, place);
+  if (!part)
+    throw new Error(`variables: rule ${place.ruleId} has no part there`);
+  return part;
+}
+
 /** The part at `place`; throws where nothing there names what the place is of. */
-function partAt(rules: readonly ProgramRule[], place: ValuePlace): Part {
-  const found = partsOf(rules).find((each) => samePlace(each.place, place));
-  if (!found || valueIn(found.part, place.of) === undefined)
+function namedPartAt(rules: readonly ProgramRule[], place: ValuePlace): Part {
+  const part = findPart(rules, place);
+  if (!part || valueIn(part, place.of) === undefined)
     throw new Error(`variables: rule ${place.ruleId} has no ${place.of} there`);
-  return found.part;
+  return part;
+}
+
+/** The variable that stands at `place`; undefined where the thing or the number stands plainly. */
+export function variableAt(
+  rules: readonly ProgramRule[],
+  place: ValuePlace,
+): VariableId | undefined {
+  return markIn(partAt(rules, place), place.of);
 }
 
 function variablesOf({
@@ -206,7 +229,7 @@ export function withVariableChosen(
   if (refusal !== null)
     throw new Error(`variables: the choice is refused as ${refusal}`);
   const { of } = place;
-  const chosen = partAt(content.rules, place);
+  const chosen = namedPartAt(content.rules, place);
   if (markIn(chosen, of) !== undefined)
     throw new Error("variables: a variable stands there already");
   const initial = valueIn(chosen, of);
@@ -318,6 +341,15 @@ function changedAt(
   );
 }
 
+/** `rules` with the mark of the variable `id` at `place`, whatever stood there left under it. */
+export function withMarkAt(
+  rules: readonly ProgramRule[],
+  place: ValuePlace,
+  id: VariableId,
+): ProgramRule[] {
+  return changedAt(rules, place, (part) => marked(part, place.of, id));
+}
+
 /** A variable of the kind a place takes, and whether it may stand there. */
 export type OfferedVariable = { variable: FunctionVariable; fits: boolean };
 
@@ -330,14 +362,12 @@ export function variablesAt(
   place: ValuePlace,
 ): OfferedVariable[] {
   const { of } = place;
-  const part = partAt(held.rules, place);
+  const part = namedPartAt(held.rules, place);
   return variablesOf(held).flatMap((variable): OfferedVariable[] => {
     if (variable.kind !== of) return [];
     if (variable.kind === "number")
       return variable.condition === part.kind ? [{ variable, fits: true }] : [];
-    const rules = changedAt(held.rules, place, (each) =>
-      marked(each, of, variable.id),
-    );
+    const rules = withMarkAt(held.rules, place, variable.id);
     const fits =
       thingsFitting({ kind: held.kind, rules }, variable.id).length > 0;
     return [{ variable, fits }];
@@ -358,7 +388,7 @@ export function withVariableAt(
     throw new Error(`variables: ${id} may not stand there`);
   return {
     ...held,
-    rules: changedAt(held.rules, place, (part) => marked(part, place.of, id)),
+    rules: withMarkAt(held.rules, place, id),
   };
 }
 
@@ -368,7 +398,7 @@ export function withPlainAt(
   place: ValuePlace,
   value: ItemId | number,
 ): FunctionContent {
-  partAt(content.rules, place);
+  namedPartAt(content.rules, place);
   const plain = <One extends Part>(part: One): One => {
     const named = "resource" in part ? "resource" : "item";
     const key = place.of === "number" ? "value" : named;

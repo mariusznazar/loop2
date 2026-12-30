@@ -103,7 +103,7 @@ export function goneRuleReason(rule: ProgramRule): string | null {
 }
 
 /** Whether an action is a use of a function with a gone thing among its values. */
-function usesGoneValue(action: ProgramRule["action"]): boolean {
+export function usesGoneValue(action: ProgramRule["action"]): boolean {
   return "use" in action && Object.values(action.values ?? {}).some(isGonePart);
 }
 

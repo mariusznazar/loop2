@@ -9,8 +9,10 @@ import { createContext, useContext } from "react";
 import { programConditionDef } from "../sim/camp-programs.js";
 import { ITEMS } from "../sim/data/items.js";
 import { numberText, targetName } from "../sim/element-words.js";
+import { valueInUse } from "../sim/function-variables.js";
 import { goneWords, isGonePart } from "../sim/gone-parts.js";
 import type {
+  Condition,
   FunctionUse,
   FunctionVariable,
   ProgramFunction,
@@ -32,25 +34,38 @@ export function useShownVariables(): ShownVariables | null {
   return useContext(ShownVariablesContext);
 }
 
+/** A number with the unit of the condition it stands in, apart from it, „3” and „ szt.”; none without one. */
+export function numberWords(
+  number: number,
+  condition: Condition["kind"] | undefined,
+  programKind: ProgramKind,
+): { value: string; unit: string } {
+  const unit =
+    condition === undefined
+      ? undefined
+      : programConditionDef(programKind, condition).unit;
+  return {
+    value: numberText(number),
+    unit: unit === undefined ? "" : ` ${unit}`,
+  };
+}
+
 /** What `use` puts in the place of `variable`: „Patyk”, „3 szt.” or the words of a thing the game no longer has. */
 function valueWords(
   variable: FunctionVariable,
   use: FunctionUse,
   programKind: ProgramKind,
 ): SentencePiece {
-  const value = use.values?.[variable.id] ?? variable.initial;
+  const value = valueInUse(variable, use);
   if (isGonePart(value)) return { text: goneWords(value.gone), gone: true };
   if (typeof value !== "number")
     return { text: targetName(ITEMS[value].name), gone: false };
-  const unit =
-    variable.kind === "number"
-      ? programConditionDef(programKind, variable.condition).unit
-      : undefined;
-  return {
-    text:
-      unit === undefined ? numberText(value) : `${numberText(value)} ${unit}`,
-    gone: false,
-  };
+  const words = numberWords(
+    value,
+    variable.kind === "number" ? variable.condition : undefined,
+    programKind,
+  );
+  return { text: words.value + words.unit, gone: false };
 }
 
 /** The pieces a sentence of a rule of the function takes in the places of its variables. */

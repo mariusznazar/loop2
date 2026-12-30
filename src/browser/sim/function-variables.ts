@@ -11,6 +11,7 @@ import type {
   Action,
   Condition,
   FunctionUse,
+  FunctionVariable,
   GonePart,
   JoinedCondition,
   MisfitPart,
@@ -137,16 +138,27 @@ export function thingsFitting(
 type Used = Pick<ProgramFunction, "kind" | "rules" | "variables">;
 
 /**
- * What stands for the variable `id` in `use`. A use holds a value for each variable, so the initial one
- * answers only for a use that lacks it; undefined for a mark of no variable, which leaves the plain rule.
+ * The value `use` holds for `variable`. A use holds one for each variable of its function, so the
+ * initial one answers only for a use that lacks it.
+ */
+export function valueInUse(
+  { id, initial }: FunctionVariable,
+  { values }: FunctionUse,
+): VariableValue {
+  return values?.[id] ?? initial;
+}
+
+/**
+ * What stands for the variable `id` in `use`; undefined for a mark of no variable, which leaves the plain
+ * rule.
  */
 function valueOf(
   id: VariableId | undefined,
   { variables }: Used,
-  { values }: FunctionUse,
+  use: FunctionUse,
 ): VariableValue | undefined {
   const variable = variables?.find((each) => each.id === id);
-  return variable && (values?.[variable.id] ?? variable.initial);
+  return variable && valueInUse(variable, use);
 }
 
 /** `part` with its marks taken off and the values of `use` under them, or what is passed over instead. */

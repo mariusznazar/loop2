@@ -43,9 +43,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { takenNames, UNNAMED_FUNCTION } from "../sim/function-copy.js";
+import { madeFunctionName } from "../sim/function-acts.js";
 import type { FunctionContent } from "../sim/program-check.js";
-import { freeName } from "../sim/programs.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import type {
   GameState,
@@ -455,12 +454,7 @@ function useFunctionMaking({
     else setChoosingFor(openKey);
   };
   if (choosingFor !== openKey) return { start, choice: null };
-  // The name the function will bear, as `function-acts.ts` gives it.
-  const taken = takenNames([
-    ...(state.functions ?? []),
-    ...((copy ? state.run?.copy.functions : undefined) ?? []),
-  ]);
-  const name = freeName(taken, group.name.trim() || UNNAMED_FUNCTION);
+  const name = madeFunctionName(state, group, copy);
   const choice = (
     <VariableChoice
       before={groupContent(group)}
