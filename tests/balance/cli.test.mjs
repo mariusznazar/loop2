@@ -404,6 +404,19 @@ test("an action with an item as its target is described as the game words it, wi
     assert.ok(!new RegExp(`\\b${word}\\b`).test(text), word);
 });
 
+test("„Idź” with several things is described with each of them", () => {
+  const walk = {
+    kind: "walkTo",
+    resource: "stick",
+    besides: [{ resource: "berry" }, { resource: "moss" }],
+  };
+  const walking = program({ groups: [{ name: "x", rules: [[always, walk]] }] });
+  assert.match(
+    describeProgram("walking", walking),
+    /Idź — patyk, jagoda i mech$/m,
+  );
+});
+
 test("an action whose item the data lack is refused with a sentence that names the item, for each verb, not described without it", () => {
   for (const kind of ["craft", "tend"]) {
     const broken = program({

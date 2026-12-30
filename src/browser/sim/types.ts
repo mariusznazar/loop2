@@ -119,10 +119,14 @@ export type ConditionContext = {
   stamina?: number;
 };
 
+/** One thing of „Idź”, or what stands under the mark of a variable there. */
+export type WalkThing = { resource: ResourceId; thingVariable?: VariableId };
+
 export type Action = Markable<
   | { kind: "explore" }
   | { kind: "wander" }
-  | { kind: "walkTo"; resource: ResourceId }
+  /** `besides` holds the second and the third thing, and stands only where there is one (`walk-things.ts`). */
+  | { kind: "walkTo"; resource: ResourceId; besides?: readonly WalkThing[] }
   | { kind: "walkToCampfire" }
   | { kind: "walkToFurnace" }
   | { kind: "walkToWanderers" }

@@ -49,7 +49,9 @@ import {
   withMarks,
   type Refuse,
   type ValueReading,
+  checkWalk,
 } from "./variable-check.js";
+import { namedResources } from "./walk-things.js";
 
 /**
  * The program check's refusal of a value outside the closed lists, told apart from a fault of the
@@ -267,19 +269,20 @@ function heldConditions(program: Program | null): Set<string> {
 /** The resources that the conditions and the actions of `program` name, by the kind that names them. */
 function heldResources(program: Program | null): Map<unknown, Set<string>> {
   const held = new Map<unknown, Set<string>>();
-  const visit = (part: JoinedCondition | RuleAction): void => {
-    if ("parts" in part) part.parts.forEach(visit);
-    else if ("resource" in part)
-      held.set(
-        part.kind,
-        (held.get(part.kind) ?? new Set()).add(part.resource),
-      );
+  const hold = (kind: string, resources: readonly string[]): void => {
+    held.set(kind, new Set([...(held.get(kind) ?? []), ...resources]));
+  };
+  const visit = (condition: JoinedCondition): void => {
+    if ("parts" in condition) condition.parts.forEach(visit);
+    else if ("resource" in condition)
+      hold(condition.kind, [condition.resource]);
   };
   for (const group of program?.groups ?? []) {
     visit(group.condition);
     for (const rule of group.rules) {
       visit(rule.condition);
-      visit(rule.action);
+      if ("kind" in rule.action)
+        hold(rule.action.kind, namedResources(rule.action));
     }
   }
   return held;
@@ -524,10 +527,11 @@ export function checkAction(
     case "wander":
       return { kind: "wander" };
     case "walkTo":
-      return {
-        kind: "walkTo",
-        resource: checkResource(value.resource, allowed),
-      };
+      return checkWalk(
+        value,
+        (resource) => checkResource(resource, allowed),
+        refuse,
+      );
     // „Wyczuj” takes any resource of the maps, as the walk to a resource does (D-289).
     case "sense":
       return {

@@ -73,6 +73,17 @@ export function conditionName({
   return target === undefined ? head : `${head} ${target.joint} ${target.name}`;
 }
 
+/** What stands before the name at `at` of `count` names in a row: „a”, „a i b”, „a, b i c”. */
+export function joint(at: number, count: number): "" | ", " | " i " {
+  if (at === 0) return "";
+  return at === count - 1 ? " i " : ", ";
+}
+
+/** Names in a row, as the game lists the things of „Idź”: „patyk, jagoda i mech”. */
+export function namesInRow(names: readonly string[]): string {
+  return names.map((name, at) => joint(at, names.length) + name).join("");
+}
+
 /** The pieces of an action's name: its label and the target it names, already in the player's words. */
 export type ActionPieces = { label: string; target?: string };
 

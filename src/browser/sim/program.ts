@@ -8,6 +8,7 @@ import {
   lackingFirst,
   shortOfOne,
   unknownPlace,
+  resourcesLie,
 } from "./character.js";
 import { campfireSticks, natureEnergyCost } from "./action-price.js";
 import { attackPossibleWithin } from "./attack-cooldown.js";
@@ -60,6 +61,7 @@ import {
   nearestCampfireMinutes,
   walkTarget,
 } from "./walk-targets.js";
+import { namedResources } from "./walk-things.js";
 import { blowsLostIn } from "./wear.js";
 import { patchRefusal, repairRefusal, sharpenRefusal } from "./mending.js";
 import {
@@ -460,11 +462,11 @@ function worldRefusal(run: RunView, action: Action): string | null {
         ? null
         : "nie ma dokąd iść";
     case "walkTo": {
-      const target = walkTarget(run, action.resource);
-      if (target === null) return unknownPlace(action.resource);
-      return target.minutes > 0
-        ? null
-        : `${resourceName(action.resource)} leży już tutaj`;
+      const resources = namedResources(action);
+      const target = walkTarget(run, resources);
+      if (target === null) return unknownPlace(resources);
+      const { names, verb } = resourcesLie(resources);
+      return target.minutes > 0 ? null : `${names} ${verb} już tutaj`;
     }
     case "walkToCampfire": {
       const target = campfireTarget(run);

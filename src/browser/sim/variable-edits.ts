@@ -23,13 +23,18 @@ import type {
   RuleGroup,
   RuleId,
   VariableId,
+  WalkThing,
 } from "./types.js";
+import { isWalkTo, walkThings } from "./walk-things.js";
 
 /** The action of a rule, or one condition of it by its index in each list on the way down. */
 export type PartPlace = { ruleId: RuleId; at: "action" | readonly number[] };
 
+/** Which value of a part: its number, or its thing, `nth` telling the things of „Idź” apart from zero. */
+type Slot = { of: "thing" | "number"; nth?: number };
+
 /** The place of a thing or of a number in the rules. */
-export type ValuePlace = PartPlace & { of: "thing" | "number" };
+export type ValuePlace = PartPlace & Slot;
 
 type Part = Condition | Action;
 
@@ -77,12 +82,19 @@ function partsOf(
   return parts;
 }
 
+/** The second or the third thing of „Idź”; undefined for one it does not have and for any other part. */
+function besideIn(part: Part, nth: number): WalkThing | undefined {
+  return isWalkTo(part) ? part.besides?.[nth - 1] : undefined;
+}
+
 /** The thing or the number a part names, a marked one included; undefined where it names none. */
 export function valueIn(
   part: Part,
   of: ValuePlace["of"],
+  nth = 0,
 ): ItemId | number | undefined {
   if (of === "number") return "value" in part ? part.value : undefined;
+  if (nth > 0) return besideIn(part, nth)?.resource;
   if ("resource" in part) return part.resource;
   return "item" in part ? part.item : undefined;
 }
@@ -91,28 +103,56 @@ export function valueIn(
 export function markIn(
   part: Part,
   of: ValuePlace["of"],
+  nth = 0,
 ): VariableId | undefined {
   if (of === "number")
     return "numberVariable" in part ? part.numberVariable : undefined;
+  if (nth > 0) return besideIn(part, nth)?.thingVariable;
   return "thingVariable" in part ? part.thingVariable : undefined;
+}
+
+/** The things and the number a part names, each a slot; a second and a third thing in „Idź” alone. */
+function slotsOf(part: Part): Slot[] {
+  const further = isWalkTo(part) ? (part.besides ?? []) : [];
+  const slots: Slot[] = [
+    { of: "thing" },
+    ...further.map((_, at) => ({ of: "thing" as const, nth: at + 1 })),
+    { of: "number" },
+  ];
+  return slots.filter(({ of, nth }) => valueIn(part, of, nth) !== undefined);
 }
 
 function markKey(of: ValuePlace["of"]) {
   return of === "thing" ? "thingVariable" : "numberVariable";
 }
 
-function marked<One extends Part>(
+/** `part` with `change` made to what holds the slot: a further thing of „Idź”, or the part itself. */
+function atSlot<One extends Part>(
   part: One,
-  of: ValuePlace["of"],
-  id: VariableId,
+  { nth = 0 }: Slot,
+  change: <Held extends object>(held: Held) => Held,
 ): One {
-  return { ...part, [markKey(of)]: id };
+  if (nth === 0 || !isWalkTo(part)) return change(part);
+  return {
+    ...part,
+    besides: part.besides?.map((thing, at) =>
+      at === nth - 1 ? change(thing) : thing,
+    ),
+  };
 }
 
-function unmarked<One extends Part>(part: One, of: ValuePlace["of"]): One {
+function marked<One extends Part>(part: One, slot: Slot, id: VariableId): One {
+  return atSlot(part, slot, (held) => ({ ...held, [markKey(slot.of)]: id }));
+}
+
+function withoutKey<Held extends object>(held: Held, gone: string): Held {
   return Object.fromEntries(
-    Object.entries(part).filter(([key]) => key !== markKey(of)),
-  ) as One;
+    Object.entries(held).filter(([key]) => key !== gone),
+  ) as Held;
+}
+
+function unmarked<One extends Part>(part: One, slot: Slot): One {
+  return atSlot(part, slot, (held) => withoutKey(held, markKey(slot.of)));
 }
 
 function samePlace(one: PartPlace, other: PartPlace): boolean {
@@ -137,7 +177,7 @@ export function partAt(rules: readonly ProgramRule[], place: PartPlace): Part {
 /** The part at `place`; throws where nothing there names what the place is of. */
 function namedPartAt(rules: readonly ProgramRule[], place: ValuePlace): Part {
   const part = findPart(rules, place);
-  if (!part || valueIn(part, place.of) === undefined)
+  if (!part || valueIn(part, place.of, place.nth) === undefined)
     throw new Error(`variables: rule ${place.ruleId} has no ${place.of} there`);
   return part;
 }
@@ -147,7 +187,7 @@ export function variableAt(
   rules: readonly ProgramRule[],
   place: ValuePlace,
 ): VariableId | undefined {
-  return markIn(partAt(rules, place), place.of);
+  return markIn(partAt(rules, place), place.of, place.nth);
 }
 
 function variablesOf({
@@ -184,11 +224,9 @@ export function placesToChoose({
   rules,
 }: Pick<FunctionContent, "rules">): ValuePlace[] {
   return partsOf(rules).flatMap(({ part, place }) =>
-    (["thing", "number"] as const).flatMap((of) =>
-      valueIn(part, of) !== undefined && markIn(part, of) === undefined
-        ? [{ ...place, of }]
-        : [],
-    ),
+    slotsOf(part)
+      .filter(({ of, nth }) => markIn(part, of, nth) === undefined)
+      .map((slot) => ({ ...place, ...slot })),
   );
 }
 
@@ -232,11 +270,11 @@ export function withVariableChosen(
   const refusal = choiceRefusal(content);
   if (refusal !== null)
     throw new Error(`variables: the choice is refused as ${refusal}`);
-  const { of } = place;
+  const { of, nth } = place;
   const chosen = namedPartAt(content.rules, place);
-  if (markIn(chosen, of) !== undefined)
+  if (markIn(chosen, of, nth) !== undefined)
     throw new Error("variables: a variable stands there already");
-  const initial = valueIn(chosen, of);
+  const initial = valueIn(chosen, of, nth);
   const id = content.nextVariableId ?? 1;
   const name = suggestedName(content, of);
   const variable = (
@@ -244,15 +282,18 @@ export function withVariableChosen(
       ? { id, name, kind: of, initial }
       : { id, name, kind: of, condition: chosen.kind, initial }
   ) as FunctionVariable;
-  const becomes = (part: Part) =>
-    markIn(part, of) === undefined &&
-    valueIn(part, of) === initial &&
+  const becomes = (part: Part, slot: Slot) =>
+    slot.of === of &&
+    markIn(part, of, slot.nth) === undefined &&
+    valueIn(part, of, slot.nth) === initial &&
     (of === "thing" ||
       (part.kind === chosen.kind && aboutSameThing(part, chosen)));
   return {
     ...content,
     rules: mappedParts(content.rules, (part) =>
-      becomes(part) ? marked(part, of, id) : part,
+      slotsOf(part)
+        .filter((slot) => becomes(part, slot))
+        .reduce((made, slot) => marked(made, slot, id), part),
     ),
     variables: [...variablesOf(content), variable],
     nextVariableId: id + 1,
@@ -276,7 +317,9 @@ export function withChoiceTakenBack(
   return {
     ...content,
     rules: mappedParts(content.rules, (part) =>
-      markIn(part, kind) === id ? unmarked(part, kind) : part,
+      slotsOf(part)
+        .filter(({ of, nth }) => of === kind && markIn(part, of, nth) === id)
+        .reduce(unmarked, part),
     ),
     variables: left,
   };
@@ -351,11 +394,39 @@ export function withMarkAt(
   place: ValuePlace,
   id: VariableId,
 ): ProgramRule[] {
-  return changedAt(rules, place, (part) => marked(part, place.of, id));
+  return changedAt(rules, place, (part) => marked(part, place, id));
 }
 
-/** A variable of the kind a place takes, and whether it may stand there. */
-export type OfferedVariable = { variable: FunctionVariable; fits: boolean };
+/**
+ * A variable of the kind a place takes, and whether it may stand there; `standsBeside` where it may not
+ * since it is another thing of the same „Idź” already (D-1141).
+ */
+export type OfferedVariable = {
+  variable: FunctionVariable;
+  fits: boolean;
+  standsBeside?: true;
+};
+
+/**
+ * `rules` with one more thing in the „Idź” at `place`, whose `nth` is the number of its things: the empty
+ * field the player adds, until a variable or a plain thing takes it (D-1232). It holds the first thing of
+ * that „Idź”, which the check refuses, so an edit that fills it follows at once.
+ */
+export function withNextThing(
+  rules: readonly ProgramRule[],
+  place: ValuePlace,
+): ProgramRule[] {
+  return mappedParts(rules, (part, at) =>
+    samePlace(at, place) &&
+    isWalkTo(part) &&
+    walkThings(part).length === place.nth
+      ? {
+          ...part,
+          besides: [...(part.besides ?? []), { resource: part.resource }],
+        }
+      : part,
+  );
+}
 
 /**
  * The variables for the place `place` of a function (D-1203): the things, or the numbers of the very kind
@@ -367,10 +438,17 @@ export function variablesAt(
 ): OfferedVariable[] {
   const { of } = place;
   const part = namedPartAt(held.rules, place);
+  const beside = slotsOf(part)
+    .filter(
+      (slot) => slot.of === "thing" && (slot.nth ?? 0) !== (place.nth ?? 0),
+    )
+    .map(({ nth }) => markIn(part, of, nth));
   return variablesOf(held).flatMap((variable): OfferedVariable[] => {
     if (variable.kind !== of) return [];
     if (variable.kind === "number")
       return variable.condition === part.kind ? [{ variable, fits: true }] : [];
+    if (beside.includes(variable.id))
+      return [{ variable, fits: false, standsBeside: true }];
     const rules = withMarkAt(held.rules, place, variable.id);
     const fits =
       thingsFitting({ kind: held.kind, rules }, variable.id).length > 0;
@@ -406,7 +484,10 @@ export function withPlainAt(
   const plain = <One extends Part>(part: One): One => {
     const named = "resource" in part ? "resource" : "item";
     const key = place.of === "number" ? "value" : named;
-    return { ...unmarked(part, place.of), [key]: value };
+    return atSlot(unmarked(part, place), place, (held) => ({
+      ...held,
+      [key]: value,
+    }));
   };
   return { ...content, rules: changedAt(content.rules, place, plain) };
 }

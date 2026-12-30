@@ -16,6 +16,7 @@ import {
   furnaceTarget,
   walkTarget,
 } from "./walk-targets.js";
+import { namedResources } from "./walk-things.js";
 import type {
   Activity,
   CurrentActivity,
@@ -55,7 +56,7 @@ function stepOf(run: Omit<MapRun, "current">, action: MoveAction): Step {
       return { ...stepOnto(run, target.at), wanderRandom: draw.state };
     }
     case "walkTo":
-      return stepOnto(run, walkTarget(run, action.resource)!.next);
+      return stepOnto(run, walkTarget(run, namedResources(action))!.next);
     case "walkToCampfire":
       return stepOnto(run, campfireTarget(run)!.next);
     case "walkToFurnace":

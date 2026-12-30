@@ -29,6 +29,7 @@ import {
 } from "../sim/action-targets.js";
 import { isGonePart } from "../sim/gone-parts.js";
 import { isFunctionUse } from "../sim/program-functions.js";
+import { isWalkTo, walkThings } from "../sim/walk-things.js";
 import { fittedPlaces } from "../sim/gear-places.js";
 import {
   branchActionAvailable,
@@ -131,6 +132,7 @@ export const PICK_REASONS = {
   branchWithoutRun: "wybierzesz w przejściu postaci, która ją kupiła",
   noTarget: "nie znasz jeszcze celu",
   notOnMap: "nie ma go na tej mapie",
+  onList: "już na liście",
   suppressedOnMap: SUPPRESSED_ON_MAP,
 } as const;
 
@@ -367,12 +369,14 @@ function actionProbes(kind: ActionKind): Action[] {
 
 /**
  * The pick of a resource: every resource the Understanding holds that the action of `kind` may take,
- * every one for a condition, those the map of the map run lacks greyed.
+ * every one for a condition, those the map of the map run lacks greyed, and so those of `beside`, the
+ * other things of the same „Idź” (D-289). `held` is undefined where none is picked yet.
  */
 function resourcePick(
   state: GameState,
   kind: ActionKind | null,
-  held: ResourceId,
+  held: ResourceId | undefined,
+  beside: readonly ResourceId[] = [],
 ): PickCell<ItemId>[] {
   const resources = knownResources(state);
   const ids = resources.map((resource) => resource.id);
@@ -386,8 +390,9 @@ function resourcePick(
         kind === null
           ? null
           : archetypeReason(state, { kind, resource: id } as Action);
+      const lacked = found && !found.onMap ? PICK_REASONS.notOnMap : null;
       const reason =
-        taught ?? (found && !found.onMap ? PICK_REASONS.notOnMap : null);
+        taught ?? (beside.includes(id) ? PICK_REASONS.onList : lacked);
       return {
         value: id,
         label: targetName(RESOURCES[id].name),
@@ -443,14 +448,23 @@ export function conditionTargetPick(
 /**
  * The pick of the action's target: the resources for „Idź”, „Zbierz”, „Obchód”, „Odłup”, „Rozłup” and
  * „Wyczuj”, of them only those the kind may take, the food for „Przywołaj”, the items its kind takes for
- * „Wytwórz” and „Opatrz”; null for an action that names none. Pure.
+ * „Wytwórz” and „Opatrz”; null for an action that names none. Of „Idź” it is the pick of the thing `nth`,
+ * the number of its things standing for one more. Pure.
  */
 function actionTargetPick(
   state: GameState,
   held: RuleAction,
   programKind: ProgramKind,
+  nth = 0,
 ): PickCell<ItemId>[] | null {
   if (isGonePart(held) || isFunctionUse(held)) return null;
+  if (isWalkTo(held)) {
+    const things = walkThings(held);
+    const beside = things
+      .filter((thing, at) => at !== nth && thing.thingVariable === undefined)
+      .map(({ resource }) => resource);
+    return resourcePick(state, held.kind, things[nth]?.resource, beside);
+  }
   if (namesResource(held)) return resourcePick(state, held.kind, held.resource);
   if (!namesItem(held)) return null;
   return itemTargetPick(state, held).filter((cell) =>
@@ -541,18 +555,20 @@ export function actionPickGroups(
 /**
  * The second step of an action's pick (D-306): the question the data give and the targets the
  * Understanding holds, each with its time where the item's action takes one (D-293) and its note; or
- * the sentence of an action that takes no target. Pure.
+ * the sentence of an action that takes no target. Of „Idź” they are the targets of its thing `nth`, the number
+ * of its things standing for one more. Pure.
  */
 export function actionTargetStep(
   state: GameState,
   held: RuleAction,
   programKind: ProgramKind = "map",
+  nth = 0,
 ): TargetStep {
   // A gone action and a use of a function have no target to pick, so no second step (D-547).
   if (isGonePart(held) || isFunctionUse(held))
     return { takesTarget: false, sentence: NO_TARGET_SENTENCE };
   const def: ActionDef = ACTIONS[held.kind];
-  const targets = actionTargetPick(state, held, programKind);
+  const targets = actionTargetPick(state, held, programKind, nth);
   if (targets === null || def.question === undefined)
     return { takesTarget: false, sentence: NO_TARGET_SENTENCE };
   return {

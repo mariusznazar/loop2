@@ -26,6 +26,8 @@ import type {
   VariableValue,
 } from "./types.js";
 import type { ItemId } from "./data/items.js";
+import type { ResourceId } from "./data/resources.js";
+import { isWalkTo, MOST_WALK_THINGS, type WalkAction } from "./walk-things.js";
 
 /** Throws the refusal of the program check. */
 export type Refuse = (message: string) => never;
@@ -72,7 +74,53 @@ export function withMarks<Part extends Condition | Action>(
       return refuse("program: a mark names no variable that may stand there");
     marked = { ...marked, [key]: variable.id };
   }
-  return marked;
+  if (!isWalkTo(part) || part.besides === undefined) return marked;
+  const read = value.besides as readonly Record<string, unknown>[];
+  const besides = part.besides.map((thing, at) => {
+    if (!Object.hasOwn(read[at], "thingVariable")) return thing;
+    const variable = variables?.get(read[at].thingVariable);
+    return variable?.kind === "thing"
+      ? { ...thing, thingVariable: variable.id }
+      : refuse("program: a mark names no variable that may stand there");
+  });
+  return { ...marked, besides };
+}
+
+/**
+ * „Idź” with one to three things (D-1230), its marks left to `withMarks`. `besides` holds one or two and
+ * no key where there is none, so that one „Idź” has one form; no plain thing and no variable stands twice,
+ * and what is under a mark is not asked (`walk-things.ts`).
+ */
+export function checkWalk(
+  value: Record<string, unknown>,
+  resource: (value: unknown) => ResourceId,
+  refuse: Refuse,
+): WalkAction {
+  const first = { resource: resource(value.resource) };
+  if (!Object.hasOwn(value, "besides")) return { kind: "walkTo", ...first };
+  const { besides } = value;
+  // The count is asked first, so no list is walked that is too long to be taken.
+  const list =
+    Array.isArray(besides) &&
+    besides.length > 0 &&
+    besides.length < MOST_WALK_THINGS
+      ? listWithoutHoles(besides)
+      : undefined;
+  if (!list?.every(isPlainObject))
+    return refuse(
+      `program: an action walks to at most ${MOST_WALK_THINGS} things, those after the first in a list`,
+    );
+  const read = list as Record<string, unknown>[];
+  const names = [value, ...read].map((each) =>
+    Object.hasOwn(each, "thingVariable") ? each.thingVariable : each.resource,
+  );
+  if (new Set(names).size !== names.length)
+    return refuse("program: an action walks to one thing twice");
+  return {
+    kind: "walkTo",
+    ...first,
+    besides: read.map((each) => ({ resource: resource(each.resource) })),
+  };
 }
 
 /**

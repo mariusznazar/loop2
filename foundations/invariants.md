@@ -295,12 +295,12 @@ started from.
 
 ## walk-target
 
-A program rule that goes to a resource takes the character one move toward one of the revealed
-tiles holding some of that resource that lie nearest in game minutes of walking.
+A program rule that goes to one or several resources takes the character one move toward one of the
+revealed tiles holding some of each of them that lie nearest in game minutes of walking.
 
 - **Method:** test
 - **Rests on:** none
-- **Derives from:** D-26
+- **Derives from:** D-26 · D-1230
 - **Part:** simulation
 - **Violated:** no
 
@@ -384,12 +384,12 @@ data files of `src/browser/sim/data/` do not list.
 
 ## walk-feasibility
 
-The character can carry out a program rule that goes to a resource where some revealed tile holds
-some of that resource and the character does not stand on one that does, and nowhere else.
+The character can carry out a program rule that goes to one or several resources where some revealed
+tile holds some of each of them and the character does not stand on one that does, and nowhere else.
 
 - **Method:** test
 - **Rests on:** none
-- **Derives from:** D-26
+- **Derives from:** D-26 · D-1230
 - **Part:** simulation
 - **Violated:** no
 

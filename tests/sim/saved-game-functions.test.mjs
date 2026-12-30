@@ -132,7 +132,7 @@ test("the document with functions, two uses of one and a copy with its own versi
 
 test("a game that never had a function has the document of version 43 but for its number", () => {
   // invariant: save-version
-  const document = { ...structuredClone(DOCUMENT_OF_43), version: 45 };
+  const document = { ...structuredClone(DOCUMENT_OF_43), version: 46 };
   assert.deepEqual(loadSavedGame(document), {
     ok: true,
     state: DOCUMENT_OF_43.game,
@@ -363,12 +363,12 @@ test("a composed number is refused in the map run of an earning loop and in a ga
     const composed = structuredClone(inLoop.state);
     put(composed.loops[2].run, inUse(7, 1));
     assert.deepEqual(
-      loadSavedGame({ version: 45, game: composed }),
+      loadSavedGame({ version: 46, game: composed }),
       SHAPE,
       place,
     );
 
-    const without = { ...structuredClone(DOCUMENT_OF_43), version: 45 };
+    const without = { ...structuredClone(DOCUMENT_OF_43), version: 46 };
     put(without.game.run, inUse(7, 1));
     assert.deepEqual(loadSavedGame(without), SHAPE, place);
   }

@@ -12,6 +12,8 @@ import { CREATURES } from "../dist/browser/sim/data/creatures.js";
 import { FED_PEOPLE } from "../dist/browser/sim/data/fed-people.js";
 import { ITEMS } from "../dist/browser/sim/data/items.js";
 import { RESOURCES } from "../dist/browser/sim/data/resources.js";
+import { namesInRow } from "../dist/browser/sim/element-words.js";
+import { namedResources } from "../dist/browser/sim/walk-things.js";
 import { stepMinute } from "../dist/browser/sim/run.js";
 import { mapRunEnded } from "../dist/browser/sim/run-end.js";
 import {
@@ -55,13 +57,14 @@ function lineOf(run, text) {
 }
 
 /**
- * The text of a started rule action: its label of the data and the resource or the item it names, if
+ * The text of a started rule action: its label of the data and the resources or the item it names, if
  * any, each by the name the data give it.
  */
 function startText(activity) {
   const { action } = activity;
   const label = ACTIONS[action.kind].label;
-  const resource = action.resource ? ` ${RESOURCES[action.resource].name}` : "";
+  const names = namedResources(action).map((id) => RESOURCES[id].name);
+  const resource = names.length > 0 ? ` ${namesInRow(names)}` : "";
   const item = action.item ? ` ${ITEMS[action.item].name}` : "";
   return `start ${label}${resource}${item}`;
 }

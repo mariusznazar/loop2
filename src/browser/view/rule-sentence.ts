@@ -26,10 +26,18 @@ import {
   actionName,
   conditionName,
   directionPiece,
+  joint,
+  namesInRow,
   targetName,
   type ConditionPieces,
 } from "../sim/element-words.js";
 import { isOpposite } from "../sim/rule-conditions.js";
+import {
+  isWalkTo,
+  namedResources,
+  walkThings,
+  type WalkAction,
+} from "../sim/walk-things.js";
 import { namesItem } from "./item-target-pick.js";
 
 type ActionKind = Action["kind"];
@@ -181,7 +189,7 @@ export function conditionSentence(
     .join("");
 }
 
-/** An action as a part of a row's sentence: its name and its target — „Zbierz — Patyk”, „Opatrz — Opatrunek”. */
+/** An action as a part of a row's sentence: its name and its targets — „Zbierz — Patyk”, „Idź — Patyk i Jagoda”. */
 export function actionSentence(action: RuleAction): string {
   if (isGonePart(action)) return passedOverPart(action).reason;
   // A use holds only the number of its function, so it has no words of its own to give.
@@ -190,11 +198,42 @@ export function actionSentence(action: RuleAction): string {
   if (namesResource(action))
     return actionName({
       label,
-      target: targetName(RESOURCES[action.resource].name),
+      target: namesInRow(
+        namedResources(action).map((id) => targetName(RESOURCES[id].name)),
+      ),
     });
   return namesItem(action)
     ? actionName({ label, target: targetName(ITEMS[action.item].name) })
     : actionName({ label });
+}
+
+/** The words of each thing of „Idź”: its name, or what `show` puts in the place of its variable. */
+export function walkThingPieces(
+  walk: WalkAction,
+  show: ShowVariable | null,
+): SentencePiece[] {
+  return walkThings(walk).map(
+    ({ resource, thingVariable }) =>
+      show?.(thingVariable) ?? plain(targetName(RESOURCES[resource].name)),
+  );
+}
+
+/**
+ * The things of „Idź” in a sentence, in the order of picking: what `show` puts in the place of a variable is a
+ * piece of its own. Of two things that are one with the values of a use the first alone stands (D-1141).
+ */
+function walkPieces(walk: WalkAction, show: ShowVariable): SentencePiece[] {
+  const pieces = walkThingPieces(walk, show);
+  const isThing = (piece: SentencePiece) => piece.variable !== "name";
+  const once = pieces.filter(
+    (piece, at) =>
+      !isThing(piece) ||
+      pieces.findIndex((each) => isThing(each) && each.text === piece.text) ===
+        at,
+  );
+  return once.flatMap((piece, at) =>
+    at === 0 ? [piece] : [plain(joint(at, once.length)), piece],
+  );
 }
 
 /**
@@ -206,6 +245,15 @@ export function actionParts(
   show: ShowVariable | null = null,
 ): SentencePiece[] {
   if (!isGonePart(action) && !isFunctionUse(action)) {
+    if (
+      show !== null &&
+      isWalkTo(action) &&
+      walkThings(action).some((each) => show(each.thingVariable))
+    )
+      return [
+        plain(actionName({ label: ACTIONS.walkTo.label, target: "" })),
+        ...walkPieces(action, show),
+      ];
     const thing = show?.(
       "thingVariable" in action ? action.thingVariable : undefined,
     );

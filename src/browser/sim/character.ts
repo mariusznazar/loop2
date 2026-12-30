@@ -3,6 +3,7 @@ import { ITEMS, type ItemId } from "./data/items.js";
 import { RESOURCES, type ResourceId } from "./data/resources.js";
 import type { MapId } from "./data/maps.js";
 import { TRAITS, type Traits } from "./data/traits.js";
+import { namesInRow } from "./element-words.js";
 import type { Backpack, Gear, GearPieces, RunCharacter } from "./types.js";
 import type { Piece } from "./pieces.js";
 import { skillBonus, skillsOn } from "./skills.js";
@@ -37,9 +38,21 @@ export function itemName(item: ItemId): string {
   return ITEMS[item].name;
 }
 
-/** „nie znasz miejsca, gdzie leży {rzecz}”: no known tile holds the resource. */
-export function unknownPlace(resource: ResourceId): string {
-  return `nie znasz miejsca, gdzie leży ${RESOURCES[resource].name}`;
+/** „patyk i jagoda leżą”, or „patyk leży”: the subject and the verb of a reason about resources. */
+export function resourcesLie(resources: readonly ResourceId[]): {
+  names: string;
+  verb: "leży" | "leżą";
+} {
+  return {
+    names: namesInRow(resources.map((id) => RESOURCES[id].name)),
+    verb: resources.length === 1 ? "leży" : "leżą",
+  };
+}
+
+/** „nie znasz miejsca, gdzie leży {rzecz}”: no known tile holds the resource, or all of several. */
+export function unknownPlace(resources: readonly ResourceId[]): string {
+  const { names, verb } = resourcesLie(resources);
+  return `nie znasz miejsca, gdzie ${verb} ${names}`;
 }
 
 /** „brakuje {how many} × {item}”: what the backpack lacks of the pieces `need` names. */
