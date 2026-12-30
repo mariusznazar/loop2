@@ -114,9 +114,20 @@ const far = {
   ...advanceMinutes(sent(farProgram()), 60).state,
   hints: { shown: Object.keys(HINTS), restored: false },
 };
+// The same state with every program named by a long name, its first word without a space (D-396).
+const LONG_NAME =
+  "Programzbardzodługąnazwąktórejnierozbijesięnicspacjąanitrochę dalej";
+const longNamed = {
+  ...state,
+  programs: state.programs.map((saved, index) => ({
+    ...saved,
+    name: `${LONG_NAME} ${index + 1}`,
+  })),
+};
 let owner;
 let withFault;
 let withFar;
+let withLong;
 const game = withLocalGame(async () => {
   owner = await game.newPlayer();
   game.operate("account-role", "owner", owner.email);
@@ -125,6 +136,8 @@ const game = withLocalGame(async () => {
   await withFault.putState(faulty);
   withFar = await game.newPlayer();
   await withFar.putState(far);
+  withLong = await game.newPlayer();
+  await withLong.putState(longNamed);
 });
 
 /** Opens the pick of the action of the first rule whose action takes a target, so both steps stand. */
@@ -328,3 +341,29 @@ for (const layout of Object.keys(LAYOUTS)) {
     });
   });
 }
+
+// Catches a long program name that widens the screen of a map run or the screen Programy on a phone,
+// and takes the clock or the „⋯” off the window (D-396).
+test("a long program name fits the screens of a map run and of Programy in the phone layout", async () => {
+  // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
+  await game.onPage({ layout: "phone", player: withLong }, async ({ page }) => {
+    const found = [];
+    await openGame(page, game.origin(), SCREENS.run);
+    const width = await page.evaluate(() => innerWidth);
+    for (const selector of [".run-header-clock", ".run-header .more-menu"]) {
+      const box = await page
+        .locator(`${OPEN_SCREEN} ${selector}`)
+        .boundingBox();
+      if (box === null || box.x < 0 || box.x + box.width > width)
+        found.push(
+          `the run screen: ${selector} is off the window of ${width} px: ${JSON.stringify(box)}`,
+        );
+    }
+    found.push(...(await faults(page, "phone", "run", "a long program name")));
+    await openGame(page, game.origin(), SCREENS.programs);
+    found.push(
+      ...(await faults(page, "phone", "programs", "a long program name")),
+    );
+    measured(found);
+  });
+});
