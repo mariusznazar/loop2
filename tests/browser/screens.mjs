@@ -1,6 +1,11 @@
 // The screens the tests in the browser go through: one of each kind the game knows, opened by its
 // address on the state of known-game.mjs.
-import { CHARACTER_ID, FIRST_MAP, PROGRAM_ID } from "./known-game.mjs";
+import {
+  CHARACTER_ID,
+  FIRST_MAP,
+  FUNCTION_ID,
+  PROGRAM_ID,
+} from "./known-game.mjs";
 
 /** The screen opened for each kind of `SCREEN_KINDS`; screen-layout.test.mjs fails where one lacks. */
 export const SCREENS = {
@@ -8,6 +13,7 @@ export const SCREENS = {
   character: { kind: "character", characterId: CHARACTER_ID },
   programs: { kind: "programs" },
   program: { kind: "program", programId: PROGRAM_ID },
+  function: { kind: "function", functionId: FUNCTION_ID },
   run: { kind: "run", characterId: CHARACTER_ID },
   maps: { kind: "maps" },
   map: { kind: "map", mapId: FIRST_MAP },
