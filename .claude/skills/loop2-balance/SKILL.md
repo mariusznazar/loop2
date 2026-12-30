@@ -295,7 +295,7 @@ four berry soups and seeks no berries while one is left. A comparison of that ma
 thing names `forestSaplingsSoups` as `--thing-program`.
 
 The cook has two programs. `forestDeepSoup`, written for „Las — głębiej”, lights with the lantern, keeps
-one berry soup cooked and fights both wolf attacks. `forestCrossroadsSoups`, written for „Las —
+one berry soup cooked and fights the foxes that attack there. `forestCrossroadsSoups`, written for „Las —
 rozstaje”, takes two lanterns, stores seven soups by its campfire and only then goes to the wanderers,
 whom it feeds again whenever one of them falls below 45 satiety (the condition „Sytość wędrowców”).
 
