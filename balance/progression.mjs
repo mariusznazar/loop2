@@ -32,7 +32,9 @@
 // the maps after the meeting map alone: on that map and before it, it is neither gathered for nor made,
 // and its slot and its entry of „Zabierz” stay empty (`balance/craftwork.mjs`, D-438, D-982). A thing
 // made at a place of work is, for either archetype, neither gathered for nor made on the first map with
-// that place and on the maps before it, and a line under the first table says so (D-1001). A craftsman
+// that place and on the maps before it, and a line under the first table says so (D-1001). A dish the list
+// names is gathered as what a portion of it is cooked of and then made from the stock too, on the maps
+// that stand after the one where the cook is met (D-1292). A craftsman
 // enters a map with one stone for its flint where no map before it lays stone (D-438). The gear the
 // program names is then put on from that stock, and its trip plan takes from what stays
 // (`balance/character.mjs`, D-438). A thing made so for which the program names an enchantment is

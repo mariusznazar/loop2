@@ -1604,7 +1604,8 @@ export const slopeFlintCamp = program({
  * `[condition, resource]`: what he takes and walks to while the condition holds, `takes` being the
  * action that takes it. `makeWhen` is given where the rules of making act beyond the order. `weapon` is a
  * weapon he strikes with before the rules of `fight`, and `leaves` lists the things of a beaten wolf he
- * throws away.
+ * throws away. `dish` is a dish he brings: he eats it before anything else, and while one is left he
+ * neither seeks berries nor picks them.
  */
 function orderCamp({
   take,
@@ -1618,8 +1619,18 @@ function orderCamp({
   weapon,
   fight = FIGHT.rules,
   leaves = ["wolfHide", "wolfFang"],
+  dish,
 }) {
-  const noFood = all(itemBelow("berry", 1), itemBelow("driedBerry", 1));
+  const noDish = dish ? [itemBelow(dish, 1)] : [];
+  const noFood = all(
+    itemBelow("berry", 1),
+    itemBelow("driedBerry", 1),
+    ...noDish,
+  );
+  const berriesBelow = (count) =>
+    dish
+      ? all(itemBelow("berry", count), ...noDish)
+      : itemBelow("berry", count);
   return program({
     take,
     bring,
@@ -1627,6 +1638,7 @@ function orderCamp({
       {
         name: "Jedzenie",
         rules: [
+          ...(dish ? [[satietyBelow(45), eatItem(dish)]] : []),
           [satietyBelow(35), eatItem("driedBerry")],
           [satietyBelow(60), eat],
         ],
@@ -1690,7 +1702,7 @@ function orderCamp({
         name: "Najpierw",
         rules: [
           [itemBelow("stick", 2), gather("stick")],
-          [itemBelow("berry", 1), gather("berry")],
+          [berriesBelow(1), gather("berry")],
         ],
       },
       {
@@ -1702,7 +1714,7 @@ function orderCamp({
         name: "Zapasy",
         rules: [
           [itemBelow("stick", 3), gather("stick")],
-          [itemBelow("berry", 3), gather("berry")],
+          [berriesBelow(3), gather("berry")],
         ],
       },
       {
@@ -1711,12 +1723,12 @@ function orderCamp({
         rules: [
           [always, explore],
           [itemBelow("stick", 2), walkTo("stick")],
-          [itemBelow("berry", 1), walkTo("berry")],
+          [berriesBelow(1), walkTo("berry")],
           ...material.map(([lacks, resource]) => [lacks, walkTo(resource)]),
           [
             any(
               itemBelow("stick", 2),
-              itemBelow("berry", 1),
+              berriesBelow(1),
               ...material.map(([lacks]) => lacks),
             ),
             wander,
@@ -1732,17 +1744,14 @@ function orderCamp({
  * For a map that asks for `count` ropes and keeps fiber out: the craftsman settles where sticks,
  * berries and fiber lie and twists each rope as soon as he has its three pieces of fiber.
  */
-const ropesCamp = (count) =>
+const ropesCamp = (count, { food = ["berry", 6], sticks = 8, ...camp } = {}) =>
   orderCamp({
-    take: [
-      ["flint", 1],
-      ["stick", 8],
-      ["berry", 6],
-    ],
+    take: [["flint", 1], ["stick", sticks], ...(food ? [food] : [])],
     site: ["stick", "berry", "fiber"],
     left: itemBelow("rope", count),
     make: [[itemAtLeast("fiber", 3), craft("rope")]],
     material: [[itemBelow("fiber", 3), "fiber"]],
+    ...camp,
   });
 
 /** For „Las — polana”, which asks for eight ropes. */
@@ -1750,6 +1759,23 @@ export const forestGladeRopes = ropesCamp(8);
 
 /** For „Las — polana II”, which asks for nine ropes. */
 export const forestGladeNineRopes = ropesCamp(9);
+
+/**
+ * For „Las — młodnik”, which asks for six ropes, keeps out every food but dishes and grows no stick
+ * back: he fills the backpack with sticks and lives on the berries of the map.
+ */
+export const forestSaplingsRopes = ropesCamp(6, { food: null, sticks: 14 });
+
+/**
+ * For „Las — młodnik” too, with four soups in place of four of the sticks: he settles without looking
+ * at berries, and the time he would spend on them goes to the fire and the ropes.
+ */
+export const forestSaplingsSoups = ropesCamp(6, {
+  food: ["berrySoup", 4],
+  sticks: 10,
+  site: ["stick", "fiber"],
+  dish: "berrySoup",
+});
 
 /**
  * For a map that asks for `count` hatchets and keeps out stone, sticks, rope and fiber: he brings no
@@ -2475,6 +2501,8 @@ export const REFERENCE_PROGRAMS = {
   deadZoneTenBandages,
   forestDeepSoup,
   forestCrossroadsSoups,
+  forestSaplingsRopes,
+  forestSaplingsSoups,
 };
 
 /**
@@ -2550,6 +2578,8 @@ export const REFERENCE_PROGRAM_MAPS = {
   deadZoneTenBandages: "deadZone",
   forestDeepSoup: "forestDeep",
   forestCrossroadsSoups: "forestCrossroads",
+  forestSaplingsRopes: "forestSaplings",
+  forestSaplingsSoups: "forestSaplings",
 };
 
 /**
@@ -2622,6 +2652,8 @@ export const REFERENCE_PROGRAM_ARCHETYPES = {
   deadZoneTenBandages: "elementalMage",
   forestDeepSoup: "cook",
   forestCrossroadsSoups: "cook",
+  forestSaplingsRopes: "craftsman",
+  forestSaplingsSoups: "craftsman",
 };
 
 /** What both programs of „Zbocze — długi stok” need, with the pickaxe each holds. */
@@ -2744,4 +2776,6 @@ export const REFERENCE_PROGRAM_NEEDS = {
     branches: ["keenEye", "quickCooking"],
     gear: ["fiberCap", "fiberLeggings"],
   },
+  forestSaplingsRopes: { branches: ["keenEye", "quickMeal", "quickFlint"] },
+  forestSaplingsSoups: { branches: ["keenEye", "quickMeal", "quickFlint"] },
 };
