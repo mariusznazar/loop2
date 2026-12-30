@@ -93,8 +93,8 @@ def empty_rows(names):
 
 # What is added, each right after the line that opens the union or the table.
 ADDED = (
-    ("types.ts", "export type Condition =\n", shapes(CONDITIONS)),
-    ("types.ts", "export type Action =\n", shapes(ACTIONS)),
+    ("types.ts", "export type Condition = Markable<\n", shapes(CONDITIONS)),
+    ("types.ts", "export type Action = Markable<\n", shapes(ACTIONS)),
     ("data/actions.ts", "export const ACTIONS = {\n", rows(ACTIONS, ACTION_ROW)),
     ("data/conditions.ts", "export const CONDITIONS = {\n", rows(CONDITIONS, CONDITION_ROW)),
     ("data/camp-programs.ts", "export const CAMP_ACTIONS = {\n", empty_rows(CAMP_ACTIONS)),

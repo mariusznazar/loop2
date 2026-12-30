@@ -178,8 +178,7 @@ export const SKIPPED = [
     "game.run.copy.baseFunctions.*.name",
   ),
   ...skip(
-    "a kept function takes its variables from the list or from the copy, so of the base only what its rules and uses show is read",
-    "game.run.copy.baseFunctions.*.variables.*.name",
+    "a kept function takes its counter of variables from the list or from the copy, never from the base",
     "game.run.copy.baseFunctions.*.nextVariableId",
   ),
   ...skip(
