@@ -127,5 +127,8 @@ export function stateMomentLasts(
       return amberRules(state).length > 0;
     case "copyTwoRules":
       return run !== null && rulesInCopy(state) >= 2;
+    // A kind of moment the game state does not hold yet is not held here either (P-11).
+    default:
+      return null;
   }
 }

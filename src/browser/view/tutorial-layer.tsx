@@ -476,6 +476,9 @@ function partOf(
         },
       };
     }
+    // A kind of hint the layer has no case for draws nothing (P-11).
+    default:
+      return null;
   }
 }
 

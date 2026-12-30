@@ -263,6 +263,21 @@ function nextPlace(
 }
 
 /**
+ * Where the path of `path` stands after the act `act` on its step: the place of the step it goes on at, or
+ * null where the path is over, by a skip or after its last step that stands for the copy (D-482). Pure.
+ */
+function pathAfter(
+  going: Going | undefined,
+  path: HintPath,
+  act: HintAct,
+  state: GameState,
+): Going | null {
+  const next = going && nextPlace(going, path, state);
+  if (act === "skip" || going === undefined || next === undefined) return null;
+  return { ...going, at: next };
+}
+
+/**
  * Where the player is, as the registry of the screens tells it: the screen, the screen the visit
  * began on, the archetypes the player knew then, and whether the hints were brought back during that visit.
  */
@@ -414,8 +429,12 @@ function momentLasts(
       return memory.shared !== null;
     case "firstBracket":
       return facts.bracketEditing;
-    default:
+    case "firstMapRun":
       return memory.firstRun && mapRunGoesOn(state);
+    // A moment of a kind the tracker has no case for never lasts, so a kind added to the data before its case is
+    // read passes over the view (P-11).
+    default:
+      return false;
   }
 }
 
@@ -668,10 +687,9 @@ export function createTutorialTracker(
 
   /** The path at `occasion` goes on from its step, and counts once the player goes past the last. */
   function goOn(occasion: Occasion, path: HintPath, act: HintAct): void {
-    const going = progress.get(occasion.id);
-    const next = going && nextPlace(going, path, game.get());
-    if (act !== "skip" && going !== undefined && next !== undefined) {
-      progress.set(occasion.id, { ...going, at: next });
+    const going = pathAfter(progress.get(occasion.id), path, act, game.get());
+    if (going !== null) {
+      progress.set(occasion.id, going);
       return;
     }
     due.add(occasion.id);
