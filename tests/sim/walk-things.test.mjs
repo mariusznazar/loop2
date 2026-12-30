@@ -485,7 +485,7 @@ function carriedWith(action, content = inFunction(action)) {
 
 test("the reader of an older save keeps „Idź” with its things, and one that lost a thing stands whole as a gone action", () => {
   // invariant: saved-game-reader
-  // decision: D-547 "In that use only the rules of the function in which the thing stands are passed over, not the rule that uses the function."
+  // decision: D-547 "An action, a condition or a part of one, a list of conditions whose connective is gone, or an item of the trip plan that the game's data no longer hold stays in its place in a carried program as an element that does not work in this version"
   for (const action of TAKEN)
     assert.deepEqual(carriedWith(action), {
       inProgram: action,

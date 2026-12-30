@@ -12887,7 +12887,7 @@ The price of „Rozpal latarenką — ognisko” names after its sticks the use 
 
 ### D-1232 — How does the player pick the things of „Idź”?
 
-The things of „Idź” (D-1230) are picked in fields over the list of its second step (D-306): a click on the list changes the marked field, and „+ jeszcze jedna rzecz” adds the next. A thing added to „Idź” or taken away by „✕” is a pick of the player's, after which the condition suggests nothing more (D-988).
+The things of „Idź” (D-1230) are picked in fields over the list of its second step (D-306): a click on the list changes the marked field, and „+ jeszcze jedna rzecz” adds the next. The marked field is framed in `accent`, twice as thick as the frame of the others, as the place the next click on the list acts on. A thing added to „Idź” or taken away by „✕” is a pick of the player's, after which the condition suggests nothing more (D-988).
 
 The empty field „+ jeszcze jedna rzecz” adds changes no rule until a thing is picked in it, and it goes once the player turns to something else. With one thing no field has „✕”.
 
@@ -12895,13 +12895,13 @@ A thing that stands in another field of the same „Idź” stands greyed on the
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-306 · derives from D-988 · narrows D-289
-- **Verification:** No invariant and no test checks the look of the fields. An agent compares a change with that part:
-  - complies: the marked field framed in `accent` and the others in `control-border`, the row of the fields breaking at a page area 360 px wide
-  - violates: the marked field told from the others by nothing on the screen
+- **Relations:** derives from D-306 · derives from D-988 · narrows D-289 · narrows D-499
+- **Verification:** No invariant and no test checks the look of the fields, or that „już na liście” yields to „robi to {archetyp}”, since every archetype teaches „Idź” with every thing today, so no state of the game shows both. An agent compares a change with that part:
+  - complies: the marked field framed in `accent` and the others in `control-border`, the row of the fields breaking at a page area 360 px wide; with an archetype that does not teach „Idź” with „Ruda”, the „Ruda” of another field greyed with „robi to {archetyp}”
+  - violates: the marked field told from the others by nothing on the screen; the same „Ruda” greyed with „już na liście”
 - **Origin:** none
 
-*Rationale:* the fields show every chosen thing at once, whatever part of the list stands in sight, and a thing is changed by one click. Accepted with it: a row more at every „Idź”, and a second thing takes two clicks. The reason „już na liście” tells why a thing that lies on the map cannot be clicked, and it is truer at that field than the reasons of the map; only what no act of the player opens stands before it.
+*Rationale:* the fields show every chosen thing at once, whatever part of the list stands in sight, and a thing is changed by one click. Accepted with it: a row more at every „Idź”, and a second thing takes two clicks. The reason „już na liście” tells why a thing that lies on the map cannot be clicked, and it is truer at that field than the reasons of the map; only what no act of the player opens stands before it. The list under the fields changes the marked one alone, so the player has to see at once which it is; the mockup the author of the game chose frames it in `accent`. Accepted with it: a frame in `accent` at a field, beside the frames of `selected` at the cells of the list.
 *Rejected:* the things ticked on the list itself, a second click taking the pick back — to change one thing for another takes two clicks in place of one, and on a long list in groups the chosen things do not all stand in sight; for the order of the reason „już na liście” among the others and for the empty field, what was weighed is unknown.
 
 ## Screen Mapy and Siedziba

@@ -465,8 +465,9 @@ export function ActionRow({
  * The pick of the action `action`, which unfolds under its row in two steps (D-306): „1 Czynność”,
  * the names of the groups over the cells of the group shown, and, where the action takes a
  * target, „2” under the question its data give with the targets; with none, the sentence that says
- * so. „Idź” has the fields of its things over them (`walk-fields.tsx`). The group „Funkcje”, last, holds `functions` and stands not where there is none (D-290); a pick
- * of one of them goes to `onChooseFunction`. „Gotowe z czynnością” ends it. The open pick is a zone a step of the tutorial keeps clear, so the step on the
+ * so. Over the targets of „Idź” stand the fields of its things (`walk-fields.tsx`). The group „Funkcje”,
+ * last, holds `functions` and stands not where there is none (D-290); a pick of one of them goes to
+ * `onChooseFunction`. „Gotowe z czynnością” ends it. The open pick is a zone a step of the tutorial keeps clear, so the step on the
  * campfire, which stands at the row of the action at a pick (D-482), leaves the cells the player is picking from in sight.
  */
 export function ActionPickView({

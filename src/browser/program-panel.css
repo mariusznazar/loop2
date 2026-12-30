@@ -1149,7 +1149,8 @@
  * The fields of the things of „Idź” in the second step (D-1232; `walk-fields.tsx`), in a row that breaks, the
  * word „i” between two of them. A field is one frame in `control-border` that holds the name of the thing
  * and, set off by a line, its „✕”; the marked one, which the list under the fields changes, has its frame
- * in `accent` and twice as thick (D-499). The empty field keeps the width of a button.
+ * in `accent` and twice as thick. The frame lies over the buttons and takes no room, so a field is as high
+ * as the button beside it. The empty field keeps the width of a button.
  */
 .walk-things {
   display: flex;
@@ -1160,16 +1161,23 @@
 
 .walk-thing {
   display: inline-flex;
+  position: relative;
   box-sizing: border-box;
   max-width: 100%;
   min-width: var(--touch-target-min);
-  border: var(--frame-width) solid var(--control-border);
-  border-radius: var(--radius-control);
 }
 
-.walk-thing.marked {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 var(--frame-width) var(--accent);
+.walk-thing::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--frame-width) solid var(--control-border);
+  border-radius: var(--radius-control);
+  pointer-events: none;
+}
+
+.walk-thing.marked::after {
+  border: calc(2 * var(--frame-width)) solid var(--accent);
 }
 
 .walk-thing > .button {
@@ -1542,7 +1550,7 @@
     padding-left: var(--space-s);
   }
 
-  /* The frame of a field stands round its buttons, so each of them holds the touch target by itself (D-396). */
+  /* Each button of a field holds the touch target by itself (D-396). */
   .walk-thing > .button,
   .walk-things > .button {
     min-width: var(--touch-target-min);

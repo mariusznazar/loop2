@@ -260,8 +260,9 @@ test("a thing of another field stands greyed „już na liście”, over „nie 
     assert.equal(await at.reason("Kamień"), "nie ma go na tej mapie");
   }));
 
-test("„robi to {archetyp}” stands over „już na liście”", () => {
-  // decision: D-1232 "A thing that stands in another field of the same „Idź” stands greyed on the list with „już na liście”, a reason that yields to „robi to {archetyp}” alone (D-289)"
+// Breaks: „już na liście” that yields to the reason of the map, for any thing the map lacks.
+test("each thing of another field stands with „już na liście”, whatever the map says of it", () => {
+  // decision: D-1232 "A thing that stands in another field of the same „Idź” stands greyed on the list with „już na liście”"
   const { state } = send(
     createCharacter(withEdgeSolved(newKnowingGame()), "Ala").state,
     { mapId: "forest", characterId: 1 },
@@ -274,11 +275,15 @@ test("„robi to {archetyp}” stands over „już na liście”", () => {
         each.reason,
       ]),
     );
-  for (const [id, alone] of Object.entries(reasons(walk("stick")))) {
-    if (id === "stick") continue;
-    const beside = reasons(walk("stick", id))[id];
-    assert.equal(beside, alone?.startsWith("robi to") ? alone : ON_LIST, id);
-  }
+  const alone = reasons(walk("stick"));
+  assert.deepEqual(
+    [...new Set(Object.values(alone))].sort(),
+    ["nie ma go na tej mapie", null].sort(),
+    "precondition: things the map holds and things it lacks",
+  );
+  for (const id of Object.keys(alone))
+    if (id !== "stick")
+      assert.equal(reasons(walk("stick", id))[id], ON_LIST, id);
 });
 
 // Breaks: a pick of a second thing, or „✕”, that a later pick in the condition writes over.
