@@ -225,7 +225,9 @@ function stepsIn(
     const { movementsMs, hit, flashAtMs } = timings[index];
     const { lengthMs } = given;
     after -= lengthMs;
-    const span = { begins, ends: turn.ends - (after * givenMs) / total };
+    // Steps that take no time, of a turn with no action, would give 0/0.
+    const left = total === 0 ? 0 : (after * givenMs) / total;
+    const span = { begins, ends: turn.ends - left };
     begins = span.ends;
     return {
       ...span,

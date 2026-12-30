@@ -7,6 +7,7 @@ import { ACTIONS, type ActionDef } from "../sim/data/actions.js";
 import {
   CREATURE_MOVEMENTS,
   type CreatureDoing,
+  type CreatureMovement,
 } from "../sim/data/creature-movements.js";
 import type { CreatureId } from "../sim/data/creatures.js";
 import { SPELL_PICTURES } from "../sim/data/fight-effects.js";
@@ -33,48 +34,127 @@ export function creatureDoing(
   if (step.side === "creature") {
     if (step.action === "lost") return "lostTurn";
     if (step.action === "dodge") return "dodge";
-    return step.tookHealth ? "bite" : "biteHeldOff";
+    // A blow the character's dodge avoided goes past it, and nothing throws the creature back.
+    return step.tookHealth || step.dodge === "avoided" ? "bite" : "biteHeldOff";
+  }
+  if (step.side === "character") {
+    if (step.counter)
+      return step.counter === "hitTaken" ? "bite" : "biteHeldOff";
+    if (step.answer === "dodge") return "dodge";
   }
   if (step.answer === "hurt" || step.answer === "balanceLost")
     return step.answer;
   return step.answer === "losingTurn" || losingMs !== null ? "lostTurn" : null;
 }
 
-/** What the character does in a step; null where it has no action. */
+/**
+ * What the character does as a step begins; null where it has no action. Before a bite of the creature
+ * lands it jumps at its dodge, or stands ready.
+ */
 export function characterDoing(step: TurnStep): Doing | null {
   if (step.side === "character")
     return { kind: step.action, target: step.thing };
+  if (step.side === "creature" && step.dodge)
+    return { kind: "dodge", target: null };
   if (step.side === "fall" || step.answer === "stands") return null;
-  return { kind: step.answer, target: null };
+  return { kind: "readiness", target: null };
+}
+
+/** How far into a movement it reaches farthest ahead, which is where its blow lands. */
+function reachesAt({
+  images,
+  beatMs,
+}: {
+  images: readonly { shift?: { forward: number }; beats?: number }[];
+  beatMs: number;
+}): number {
+  const reaches = images.map(({ shift }) => shift?.forward ?? 0);
+  const farthest = reaches.indexOf(Math.max(...reaches));
+  return images
+    .slice(0, farthest)
+    .reduce((sum, { beats = 1 }) => sum + beats * beatMs, 0);
+}
+
+/** How far into the bite of a step it lands. */
+export function biteLands(step: TurnStep, creature: CreatureId): number {
+  const doing = creatureDoing(step, null) ?? "bite";
+  return reachesAt(CREATURE_MOVEMENTS[creature][doing]);
+}
+
+/** A movement that takes the place of the one a side began, `atMs` after that began. */
+type Next<Does> = { does: Does; atMs: number } | null;
+
+/** The creature flinches from the character's blow at its dodge once its bite is past. */
+export function creatureNext(
+  step: TurnStep,
+  creature: CreatureId,
+): Next<CreatureDoing> {
+  if (step.side !== "creature" || !step.hurt) return null;
+  return { does: "hurt", atMs: biteLands(step, creature) };
+}
+
+/** The character takes a bite when it lands: that of the creature's turn, or of its counterattack. */
+export function characterNext(
+  step: TurnStep,
+  creature: CreatureId,
+): Next<Doing> {
+  let taken: "hitTaken" | "hitHeldOff" | null = null;
+  if (step.side === "character") taken = step.counter;
+  if (
+    step.side === "creature" &&
+    (step.answer === "hitTaken" || step.answer === "hitHeldOff")
+  )
+    taken = step.answer;
+  if (!taken) return null;
+  const does = { kind: taken, target: null };
+  return { does, atMs: biteLands(step, creature) };
+}
+
+/** The movement of the data, also where a figure lacks a drawing of it. */
+const described = (
+  doing: Doing | null,
+  { movements, plays, things }: MovementData,
+) =>
+  chooseMovement(movements, plays, doing, "place", () => false, things)
+    .movement;
+
+/** The length of a movement that plays once; one that goes over and over takes the time left to it. */
+function onceLength(
+  movement: ReturnType<typeof described> | CreatureMovement,
+): number {
+  if (!("images" in movement) || movement.repeats) return 0;
+  return movementLength(movement);
+}
+
+/** How long the creature's movements of a step and what the character takes of a bite last together. */
+function answerLength(
+  step: TurnStep,
+  creature: CreatureId,
+  data: MovementData,
+): number {
+  const lengthOf = (doing: CreatureDoing | null): number =>
+    doing === null ? 0 : onceLength(CREATURE_MOVEMENTS[creature][doing]);
+  const flinch = creatureNext(step, creature);
+  const taken = characterNext(step, creature);
+  return Math.max(
+    lengthOf(creatureDoing(step, null)),
+    flinch ? flinch.atMs + lengthOf(flinch.does) : 0,
+    taken ? taken.atMs + onceLength(described(taken.does, data)) : 0,
+  );
 }
 
 /**
- * The length of a step: the longer of its two movements. One that goes over and over, as standing
+ * The length of a step: the longer of its two sides' movements. One that goes over and over, as standing
  * ready does, takes what time the other leaves it.
  */
 function stepLength(
   step: TurnStep,
   creature: CreatureId,
-  { movements, plays, things }: MovementData,
+  data: MovementData,
 ): number {
-  const doing = creatureDoing(step, null);
-  // The length is the movement's own, also where a figure lacks a drawing of it.
-  const character = chooseMovement(
-    movements,
-    plays,
-    characterDoing(step),
-    "place",
-    () => false,
-    things,
-  ).movement;
-  const played = [
-    character,
-    ...(doing === null ? [] : [CREATURE_MOVEMENTS[creature][doing]]),
-  ];
   return Math.max(
-    ...played.map((movement) =>
-      "images" in movement && !movement.repeats ? movementLength(movement) : 0,
-    ),
+    onceLength(described(characterDoing(step), data)),
+    answerLength(step, creature, data),
   );
 }
 
@@ -85,28 +165,24 @@ function combatHas(step: CharacterStep, field: string): boolean {
 }
 
 /**
- * The hit of a blow, a kick or a throw that hurts the creature, and the length of its answer; null at any
- * other step: at a spell, whose picture shows when it reaches the creature, and at a dodge, which moves
- * away and hurts at its own moment, with no hit to wait for (D-831, D-833, D-144).
+ * The hit of a blow, a kick or a throw that the creature answers, by the hurt, its dodge or its
+ * counterattack, and the length of that answer; null at any other step: at a spell, whose picture shows
+ * when it reaches the creature, and at „Odskocz”, which moves away and hurts at its own moment, with no
+ * hit to wait for (D-831, D-833, D-144).
  */
 function hitOf(
   step: TurnStep,
   creature: CreatureId,
-  { movements, plays, things }: MovementData,
+  data: MovementData,
 ): StepHit | null {
-  if (step.side !== "character" || step.answer !== "hurt") return null;
+  if (step.side !== "character") return null;
+  if (step.answer !== "hurt" && step.answer !== "dodge" && !step.counter)
+    return null;
   if (SPELL_PICTURES[step.action] !== undefined) return null;
   if (combatHas(step, "avoids")) return null;
-  const { movement } = chooseMovement(
-    movements,
-    plays,
-    characterDoing(step),
-    "place",
-    () => false,
-    things,
-  );
+  const movement = described(characterDoing(step), data);
   if (movement.kind !== "described") return null;
-  const answerMs = movementLength(CREATURE_MOVEMENTS[creature][step.answer]);
+  const answerMs = answerLength(step, creature, data);
   return { atMs: blowLands(step, movement), answerMs };
 }
 
@@ -151,10 +227,5 @@ export function letsGo(movement: DescribedMovement): {
  */
 export function blowLands(step: TurnStep, movement: DescribedMovement): number {
   if (throws(step)) return letsGo(movement).ends + FLIGHT_MS;
-  const { images, beatMs } = movement;
-  const reaches = images.map(({ shift }) => shift?.forward ?? 0);
-  const farthest = reaches.indexOf(Math.max(...reaches));
-  return images
-    .slice(0, farthest)
-    .reduce((sum, { beats = 1 }) => sum + beats * beatMs, 0);
+  return reachesAt(movement);
 }

@@ -12,10 +12,15 @@ import {
   CREATURE_MOVEMENTS,
   CREATURE_POSES,
 } from "../sim/data/creature-movements.js";
-import { CREATURES } from "../sim/data/creatures.js";
+import { CREATURES, MOVE_KINDS } from "../sim/data/creatures.js";
 import { FED_GROUP, FED_PEOPLE } from "../sim/data/fed-people.js";
 import type { FedPersonDef } from "../sim/data/fed-people.js";
-import { EFFECT_SIGNS, SPELL_PICTURES } from "../sim/data/fight-effects.js";
+import {
+  DEFENCE_SIGNS,
+  EFFECT_SIGNS,
+  MOVE_SIGNS,
+  SPELL_PICTURES,
+} from "../sim/data/fight-effects.js";
 import { ARCHETYPE_FIGURES } from "../sim/data/figures.js";
 import type { Figure } from "../sim/data/figures.js";
 import { FURNACE } from "../sim/data/furnace.js";
@@ -165,7 +170,7 @@ export const GAME_DRAWINGS: DrawingsData = {
   poses: CREATURE_POSES,
   creatureMovements: CREATURE_MOVEMENTS,
   spells: SPELL_PICTURES,
-  signs: EFFECT_SIGNS,
+  signs: { ...EFFECT_SIGNS, ...MOVE_SIGNS, ...DEFENCE_SIGNS },
   actions: ACTIONS,
   names: {
     characters: ARCHETYPES,
@@ -260,6 +265,13 @@ const MOTION_LABELS: Readonly<Record<string, string>> = {
   run: "bieg",
   bite: "gryzienie",
   death: "śmierć",
+};
+/** The names of the signs of what a creature announces, which no action leaves. */
+const ANNOUNCED_LABELS: Readonly<Record<string, string>> = {
+  blow: MOVE_KINDS.blow.label,
+  strongBlow: MOVE_KINDS.strongBlow.label,
+  dodge: "unik",
+  counterattack: "kontratak",
 };
 const FLAME_LABELS = { full: "pełny płomień", low: "mały płomień" };
 /** The frames of the furnace's picture, in the order the file holds them. */
@@ -668,7 +680,14 @@ function fightGroups(
 ): DrawingGroup[] {
   const groups: [string, string, ClipRow[]][] = [
     ["spells", "czary", spellRows(data)],
-    ["signs", "znaki", signRows(data)],
+    [
+      "signs",
+      "znaki",
+      signRows(data).map((row) => ({
+        ...row,
+        label: own(ANNOUNCED_LABELS, row.key) ?? row.label,
+      })),
+    ],
     [
       "weapons",
       "broń",
