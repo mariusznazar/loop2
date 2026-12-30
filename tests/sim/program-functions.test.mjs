@@ -465,6 +465,7 @@ test("each rule of a function stands in the place of the use under both conditio
 });
 
 test("an empty function and one that is not there leave the rest of the program", () => {
+  // decision: D-1140 "It may be empty."
   // decision: D-1148 "A function may be left empty, and a program then passes it over"
   const program = programWithRules([
     rule(ALWAYS, { use: 1 }),

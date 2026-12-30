@@ -12,8 +12,7 @@ import {
 import { innerRuleId } from "../../dist/browser/sim/program-functions.js";
 import { actEntries } from "../../dist/browser/view/chronicle-entries.js";
 import { unfiredRules } from "../../dist/browser/view/end-window-lines.js";
-import { createProgramPanelActs } from "../../dist/browser/view/program-panel-acts.js";
-import { createProgramPanel } from "../../dist/browser/view/program-panel.js";
+import { button, wired } from "./function-panel.mjs";
 import {
   ALWAYS,
   EXPLORE,
@@ -41,41 +40,11 @@ const PACK = functionOf(5, "Zdobądź", [
 ]);
 const CAMP = functionOf(7, "Przy ogniu", [], "camp");
 
-/** The panel of `mode` over `start`, with the acts the game gives both panels. */
-async function wired({ root }, start, mode) {
-  const held = { state: start };
-  const store = {
-    get: () => held.state,
-    act: (body) =>
-      body((result) => {
-        held.state = result.state;
-        held.panel.update(held.state, result.events);
-      }),
-    hints: { report() {} },
-  };
-  held.panel = createProgramPanel(
-    createProgramPanelActs(store, {
-      on: () => false,
-      set() {},
-      subscribe: () => () => {},
-    }),
-    mode,
-  );
-  held.root = held.panel.element;
-  root.append(held.root);
-  await inAct(() => held.panel.update(held.state, []));
-  return held;
-}
-
 /** Program 1 „A” of the rules `rules`, with the functions `functions` on the list. */
 const game = (rules, functions) =>
   gameWith([saved(1, "A", programOf(rules))], functions);
 const sent = (...given) => send(game(...given), SENT, REAL_MS).state;
 
-const button = (scope, text) =>
-  [...scope.querySelectorAll("button")].find(
-    (each) => each.textContent === text,
-  );
 const notes = (root) =>
   [...root.querySelectorAll(".rule-panel-note")].map(
     (each) => each.textContent,
@@ -107,6 +76,7 @@ const TWO = () => [rule(1, COLD, EXPLORE), rule(2, ALWAYS, WANDER)];
 
 test("„Zrób z tego funkcję” on Programy makes the function of the list and leaves the group with one rule", async () =>
   withPage(async (page) => {
+    // decision: D-296 "„Zrób z tego funkcję” (D-1142) stands there too."
     // decision: D-1142 "The group stays in the program under its name with the condition „Zawsze” and one rule, the group's former condition → the function"
     const held = await wired(page, game(TWO()), "programs");
     await openGroup(held.root);
@@ -275,6 +245,7 @@ test("the group „Funkcje” stands last with the functions of the program's ki
 
 test("a camp program is offered the camp functions alone", async () =>
   withPage(async (page) => {
+    // decision: D-1146 "Only programs of its kind use it, and the pick of an action of a program shows only the functions of the program's kind."
     const camp = saved(
       2,
       "Obóz",
@@ -355,6 +326,7 @@ test("the chronicle names the function of a use a rule of the copy gets or loses
 });
 
 test("a change of a function in a map run gives one entry, under the number of its first use", () => {
+  // decision: D-292 "A change of a rule of a function that the program uses several times stands in the chronicle as one entry, with the number of the first use."
   const rules = [
     rule(1, ALWAYS, EXPLORE),
     rule(2, ALWAYS, use),

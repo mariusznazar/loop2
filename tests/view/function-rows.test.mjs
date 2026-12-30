@@ -98,6 +98,8 @@ const unfold = (row) => inAct(() => press(folder(row)));
 
 test("a rule with a function is one folded row with its name, the number of its rules and no time", async () =>
   withPage(async (page) => {
+    // decision: D-1147 "The row of a rule with a function holds what unfolds and folds it, an exception to D-288, by which the mark of D-305 is a row's only button."
+    // decision: D-293 "At a rule whose action is a use of a function no time stands, and each rule of the function shows the time of its action."
     const five = functionOf(
       6,
       "Walka maga",
@@ -131,6 +133,9 @@ test("the folded row counts its rules in that use alone, and the header counts t
 
 test("the folded row of the running use shows the rule that acts, only in that use", async () =>
   withPage(async (page) => {
+    // decision: D-1147 "During a manual map run and on its screen after its end, until „Restart” or „Zakończ”, a rule of the copy with a function is one folded row, under which stand the rule of the function that acts now and the one that is next, each only where that rule belongs to this use."
+    // decision: D-1147 "The lines under the folded row number a rule by its place in the function alone, such as „potem: 4.”."
+    // decision: D-1147 "The plaques „teraz” (D-334) and „potem” (D-335) of a rule of a function stand on the folded row, and once the function is unfolded on the row of that rule."
     const { root } = await wired(
       page,
       sentWith([ROAM], rule(1, ALWAYS, use(5)), rule(2, ALWAYS, use(5))),
@@ -155,6 +160,8 @@ test("the folded row of the running use shows the rule that acts, only in that u
 
 test("a folded row none of whose rules can start gives the reason of the first whose condition holds", async () =>
   withPage(async (page) => {
+    // decision: D-1147 "The bar of the row is green when a rule of the function can start and amber when the condition holds and none can, and the mark of D-305 of a rule of the function stands on the folded row too."
+    // decision: D-1147 "Where the condition of the rule that uses the function holds and no rule of the function has a condition that holds, as in an empty function, the folded row shows as that of a plain rule whose condition does not hold, with no reason."
     const stuck = functionOf(7, "Jedz", [
       rule(1, NEVER, EXPLORE),
       rule(2, ALWAYS, EAT),
@@ -190,6 +197,7 @@ test("a use whose own condition holds a gone part gives no reason a second time"
 
 test("an unfolded function shows its rules numbered under the use, with the signs of a plain rule", async () =>
   withPage(async (page) => {
+    // decision: D-1147 "The plaques „teraz” (D-334) and „potem” (D-335) of a rule of a function stand on the folded row, and once the function is unfolded on the row of that rule."
     // decision: D-308 "A program rule of a function carries the same signs in each use, judged with the condition of the rule that uses the function (D-1147)."
     const { root } = await wired(
       page,
@@ -227,6 +235,7 @@ test("an unfolded function shows its rules numbered under the use, with the sign
 
 test("an unfolded function stays unfolded through the change of the action until the player folds it", async () =>
   withPage(async (page) => {
+    // decision: D-1147 "The player unfolds the row into all rules of the function, numbered as D-292 gives, with the signs and the mark of D-305 of a plain rule, judged with the condition of the rule that uses the function, and it stays unfolded until the player folds it, a change of the action folding nothing."
     const game = await wired(page, sentWith([GATHER], rule(1, ALWAYS, use(5))));
     await unfold(rowOf(game.root, 1));
     // Thirty game minutes, past the 20 of the first exploration.
@@ -299,6 +308,7 @@ async function listed({ root }, props) {
 
 test("the mark of a rule of a function stands on the folded row too and unfolds it with its explanation", async () =>
   withPage(async (page) => {
+    // decision: D-1147 "The bar of the row is green when a rule of the function can start and amber when the condition holds and none can, and the mark of D-305 of a rule of the function stands on the folded row too."
     const element = await listed(page, {
       faults: {
         [inner(1, 3)]: { kind: "covered", by: inner(1, 2) },
@@ -376,6 +386,7 @@ test("the mark of a folded rule group leads to a fault inside a function, unfold
 // cannot start.
 test("a rule of a function under way names no reason, folded or unfolded", async () =>
   withPage(async (page) => {
+    // decision: D-310 "While one of its rules is being carried out, the folded row names no reason (D-308)."
     // decision: D-308 "The rule whose action is being carried out names no reason why it could not start, whatever that action is."
     const meals = functionOf(5, "Posiłek", [rule(1, ALWAYS, EAT)]);
     const start = sentWith([meals], rule(1, ALWAYS, use(5)));

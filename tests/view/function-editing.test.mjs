@@ -11,8 +11,7 @@ import {
 } from "../../dist/browser/sim/program-functions.js";
 import { copyHasUnsavedChanges } from "../../dist/browser/sim/programs.js";
 import { usersSentence } from "../../dist/browser/view/function-editing.js";
-import { createProgramPanelActs } from "../../dist/browser/view/program-panel-acts.js";
-import { createProgramPanel } from "../../dist/browser/view/program-panel.js";
+import { button, wired } from "./function-panel.mjs";
 import {
   ALWAYS,
   EXPLORE,
@@ -48,40 +47,10 @@ function game(functions = [PACK], rules = [rule(1, ALWAYS, use)]) {
 
 const sent = (...given) => send(game(...given), SENT, REAL_MS).state;
 
-/** The panel of `mode` over `start`, with the acts the game gives both panels. */
-async function wired({ root }, start, mode) {
-  const held = { state: start };
-  const store = {
-    get: () => held.state,
-    act: (body) =>
-      body((result) => {
-        held.state = result.state;
-        held.panel.update(held.state, result.events);
-      }),
-    hints: { report() {} },
-  };
-  held.panel = createProgramPanel(
-    createProgramPanelActs(store, {
-      on: () => false,
-      set() {},
-      subscribe: () => () => {},
-    }),
-    mode,
-  );
-  held.root = held.panel.element;
-  root.append(held.root);
-  await inAct(() => held.panel.update(held.state, []));
-  return held;
-}
-
 const inner = (user, own) => innerRuleId({ user, inner: own });
 const rowOf = (root, id) => root.querySelector(`[data-rule="${id}"]`);
 const unfold = (root, id = 1) =>
   inAct(() => press(rowOf(root, id).querySelector(".collapser")));
-const button = (scope, text) =>
-  [...scope.querySelectorAll("button")].find(
-    (each) => each.textContent === text,
-  );
 const crumb = (root) =>
   root.querySelector(".rule-panel-crumb")?.textContent ?? null;
 const idsOf = (rules) => rules.map((each) => each.id);

@@ -257,6 +257,7 @@ function playing2(state) {
 }
 
 test("a changed rule of a function or of its use zeroes its counters alone", () => {
+  // decision: D-93 "A rule with a function shows as „Wykonano {n}×” the sum of the firings of the function's rules in that use, each use counting apart, and a change of the condition of that rule starts those counts from zero."
   const at = (user, inner) => innerRuleId({ user, inner });
   const state = {
     ...playing(),

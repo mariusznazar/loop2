@@ -319,10 +319,12 @@ const NAMING_RULES = {
 };
 
 test("the action under way, the turns of a fight and its starts name a rule by a plain or a composed number and by no other", () => {
+  // decision: D-386 "The action under way, a turn of a fight and the starts of rules may name by its number a rule of a function in a use (D-1141) that the copy of the map run no longer holds, as after its deletion while its action goes on, and two functions of a copy may bear one name."
   // invariant: save-version
   for (const [place, put] of Object.entries(NAMING_RULES)) {
     const load = (id) => loadedAfter(({ run }) => put(run, id));
-    for (const id of [4, inUse(7, 1), inUse(8, 3)])
+    // A rule of a use that the copy does not hold: the 9th of the use by rule 7.
+    for (const id of [4, inUse(7, 1), inUse(8, 3), inUse(7, 9)])
       assert.equal(load(id).ok, true, `${place}: ${id}`);
     for (const id of [
       0,
@@ -391,6 +393,7 @@ test("a map run with a function changed and unsaved comes back from a save the s
 });
 
 test("an action goes on after the rule of the function that began it is gone, and such a game comes back", () => {
+  // decision: D-386 "The action under way, a turn of a fight and the starts of rules may name by its number a rule of a function in a use (D-1141) that the copy of the map run no longer holds, as after its deletion while its action goes on, and two functions of a copy may bear one name."
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make"
   const slow = functionOf(4, "Zbiór", [rule(1, ALWAYS, GATHER)]);
   const fight = functionOf(5, "Walka", [rule(1, ALWAYS, EXPLORE)]);
@@ -463,6 +466,7 @@ test("the game states the acts on functions make come back from their saves", ()
 });
 
 test("a copy holds two functions of one name where the list gave the name to another one meanwhile", () => {
+  // decision: D-386 "The action under way, a turn of a fight and the starts of rules may name by its number a rule of a function in a use (D-1141) that the copy of the map run no longer holds, as after its deletion while its action goes on, and two functions of a copy may bear one name."
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make"
   const renamed = renameFunction(playing(), 4, "Dawny marsz").state;
   const taken = renameFunction(renamed, 5, "Marsz").state;
