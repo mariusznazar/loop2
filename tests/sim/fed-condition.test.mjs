@@ -1,6 +1,6 @@
 // What the player writes about those fed on a map (D-1090): „Sytość wędrowców”, which reads the
 // lowest satiety among them, and „Idź — wędrowcy”, the walk to their tile, over tiles not revealed.
-// No map of the game holds those fed, so each case lays them on a map for its own time.
+// Each case lays them on a map of its choice for its own time.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";

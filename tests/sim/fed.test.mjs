@@ -1,6 +1,6 @@
 // Those fed on a map (D-1090): the satiety each of them holds, how it falls with the character's, the
-// count of the game minutes in which none of them is hungry and the longest of its stretches. No map
-// of the game's data holds those fed, so each case lays them on a map for its own time.
+// count of the game minutes in which none of them is hungry and the longest of its stretches. Each case
+// lays them on a map of its choice for its own time.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
@@ -79,12 +79,22 @@ fedTest("a map run holds each of those fed full and with no dish", () => {
 });
 
 test("a map run on a map without those fed holds null and counts nothing", () => {
+  // decision: D-369 "The record holds a fourth thing, the longest count of the game minutes in a row in which those fed on the map stayed fed (D-136), which stands at 0 on a map with nobody to feed."
   const run = started();
   assert.equal(run.fed, null);
   assert.equal(run.fedStreak, 0);
   const later = after(run, 3).run;
   assert.equal(later.fed, null);
   assert.equal(later.fedStreak, 0);
+  const team = game.createCharacter(withEdgeSolved(newKnowingGame()), "Ala");
+  const onForest = game.send(
+    team.state,
+    { mapId: "forest", characterId: 1 },
+    T,
+  ).state;
+  const state = game.advanceMinutes(onForest, 3).state;
+  assert.equal(state.run.fed, null);
+  assert.equal(state.run.longestFedStreak, 0);
 });
 
 fedTest(

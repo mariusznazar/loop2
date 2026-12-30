@@ -169,6 +169,8 @@ test("the lantern stands for the cook on the maps it is measured on, the mage me
 // Catches a cook given a stone it can light nothing with, a cook with no lantern, and a craftsman or a
 // mage whose gift changed.
 test("the cook is given one lantern and no stone, the craftsman its stone as before, the mage nothing", () => {
+  // decision: D-1098 "The one stone for a flint that D-438 gives goes only to a character whose archetype lights with a flint, so a cook enters with none."
+  // decision: D-1098 "The instrument gives it one for each map, the tool that the meeting of the cook leaves in the chest (D-541), and makes each further lantern its program names from what the maps before the measured one gave (D-477), though the mage alone makes it in the game."
   assert.deepEqual(givenTo("forestDeep", COOK), [
     { item: "lantern", count: 1 },
   ]);
@@ -181,6 +183,7 @@ test("the cook is given one lantern and no stone, the craftsman its stone as bef
 // Catches the given lantern still asked of the stock, as itself or as its raw ingredients, and a
 // further lantern given for nothing.
 test("a cook's list asks the stock for no first lantern, and for the ingredients of a second one", () => {
+  // decision: D-1098 "The instrument gives it one for each map, the tool that the meeting of the cook leaves in the chest (D-541), and makes each further lantern its program names from what the maps before the measured one gave (D-477), though the mage alone makes it in the game."
   const list = (count) => [{ item: "lantern", count }];
   assert.deepEqual(rawNamedList(list(1), [], "forestDeep", {}, COOK), []);
   assert.deepEqual(rawNamedList(list(2), [], "forestDeep", {}, COOK), [
@@ -191,6 +194,7 @@ test("a cook's list asks the stock for no first lantern, and for the ingredients
 
 // Catches a lantern counted with no piece behind it, and a second one made of ingredients that lack.
 test("a cook's stock starts with a lantern as a piece and no stone, and with a second lantern made of its ingredients", () => {
+  // decision: D-1098 "The instrument gives it one for each map, the tool that the meeting of the cook leaves in the chest (D-541), and makes each further lantern its program names from what the maps before the measured one gave (D-477), though the mage alone makes it in the game."
   const take = [{ item: "lantern", count: 2 }];
   const one = startOn("forestDeep", COOK, take, [], {});
   assert.equal(one.chest.lantern, 1);
@@ -210,6 +214,7 @@ test("a cook's stock starts with a lantern as a piece and no stone, and with a s
 // stays in the stock though no run brought it out. The cook gathers berries only by a fire it lit, and
 // brings them out only from a run that solves its map; the sticks of the fire and the food are given.
 test("the runs of a stock by the cook light their fire with the given lantern and leave none in the stock", () => {
+  // decision: D-1098 "A cook that the balance instrument measures lights its fires with a lantern (D-1016)."
   const supplies = [
     { item: "stick", count: 8 },
     { item: "driedBerry", count: 20 },

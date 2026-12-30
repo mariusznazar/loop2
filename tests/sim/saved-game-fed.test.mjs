@@ -264,6 +264,7 @@ for (const [place, pick] of RUNS) {
 }
 
 test("the longest stretch of the fed is refused under the present one, above the minute and as no whole number", () => {
+  // decision: D-369 "The load refuses one that lies below the count going on or above the game minute."
   // invariant: save-version
   const manual = RUNS[0][1];
   const held = (fedStreak, longest) =>
@@ -300,6 +301,7 @@ test("the longest stretch of the fed is refused under the present one, above the
 });
 
 test("a saved walk to those fed holds the target tile of its step, a feeding holds none, and only a food is given", () => {
+  // decision: D-443 "Those fed on a map are no item of the data either, so „Idź — wędrowcy” keeps a kind of its own, while „Nakarm” takes its targets from the properties of the items."
   // invariant: save-version
   const under = (action, stepTo) =>
     loadedAfter(RUNS[0][1], (run) => {

@@ -123,10 +123,9 @@ test("importing the catalog touches no DOM", () => {
 
 // D-325, D-149: „Postęp” gives each region of the data with its heading and its counter over all its maps
 // in the data, a region with no open map included, which holds empty places alone, one for each of its maps
-// not yet opened (nineteen maps of Las, fifteen of Zbocze and eight of Pustkowie in the data; none of the last two
+// not yet opened (twenty maps of Las, fifteen of Zbocze and eight of Pustkowie in the data; none of the last two
 // is open before Las — głębiej is solved). Catches a region with no open map left out, a counter that
 // counts only the open maps, and an empty place counted from the open maps.
-// The count of Las is twenty with Las — rozstaje, which Las — głębiej opens.
 test("„Postęp” gives every region of the data with its heading, a region with no open map with empty places alone", () => {
   // decision: D-325 "„Co daje” and „Postęp” are lists, „Co daje” of the open maps grouped by the resources they give and „Postęp” of the open maps of each region in the order of the data with an empty place with no name after them for each map not yet opened, a row of either list being a link to `#/mapy/{map}` with the state circle, the name and the short demand of the map."
   // decision: D-149 "In „Co daje” and „Postęp” such a map has no name and no row, „Postęp” showing an empty place with no name for it, and it counts in the counter of its region (D-325)"

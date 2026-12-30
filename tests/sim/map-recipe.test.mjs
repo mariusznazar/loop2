@@ -1,5 +1,5 @@
 // The recipe a map gives (D-1006): a manual completion of a map whose data name a dish brings the dish,
-// and nothing else, into an Understanding that lacks it. No map of the game names one yet, so each
+// and nothing else, into an Understanding that lacks it. Each
 // case patches Las for its own length.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -80,6 +80,7 @@ const discovered = (events) =>
   events.filter((event) => event.kind === "discovered");
 
 test("a manual completion of a map that gives a recipe brings the dish and nothing else into the Understanding and the discoveries of its minute", (t) => {
+  // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game; every other action, item, condition, creature, archetype and branch enters the Understanding only when discovered in play, each by the need, action, item, encounter or revealed tile that reveals it, by the first entry onto a map with a furnace (D-998) or with somebody to feed (D-1093), or by the completion of a map that gives a recipe (D-1006)."
   // decision: D-1006 "The first completion of a map of the cook brings the recipe that the map's data name into the Understanding"
   teaching(t);
   const before = sentOneShort(unlearned());
@@ -201,7 +202,7 @@ test("a map that names no dish, or one that something else reveals, is refused",
   const naming = (teaches) => () =>
     composeMaps({ trial: { ...MAPS.forest, teaches } });
   // No dish at all.
-  assert.throws(naming("berry"), /recipe/);
+  assert.throws(naming("berry"), /no dish/);
   // A dish that the meeting of the cook reveals already.
   assert.throws(naming("berrySoup"), /recipe/);
   assert.doesNotThrow(naming(DISH));

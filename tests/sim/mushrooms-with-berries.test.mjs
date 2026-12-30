@@ -114,6 +114,7 @@ function livedAtCamp(entry, minutes) {
 }
 
 test("a mage at the camp gets back nature energy twice as fast while the dish works", () => {
+  // decision: D-1023 "A dish that hastens the return of nature energy works at the camp as on a map (D-1007)."
   // decision: D-1007 "While „Grzyby z jagodami” works on the mage (D-1023), nature energy comes back there twice as fast, as on a map."
   const energy = (entry, minutes = 1) =>
     livedAtCamp({ natureEnergy: 10, ...entry }, minutes).natureEnergy;
@@ -247,7 +248,7 @@ test("no crafting, no held entry and no start of a game reveals the dish: its re
   assert.ok(completed.items.includes("mushroom"));
 });
 
-test("no minute of a map run reveals the dish, not one that ends its cooking or its gathering", () => {
+test("no minute of a map run reveals the dish, not one that ends its cooking", () => {
   const action = { kind: "cookDish", item: DISH };
   const program = programFromRules({
     condition: { kind: "always" },

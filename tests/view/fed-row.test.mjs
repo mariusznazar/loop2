@@ -1,6 +1,6 @@
 // The values of those fed on the screen of a map run (D-311, D-1090, D-396) on jsdom through
-// tests/view/page-document.mjs (D-264): the whole screen in the computer and in the phone layout. No
-// map of the game has anybody to feed yet, so the cases patch Las. jsdom applies no `@media` block and
+// tests/view/page-document.mjs (D-264): the whole screen in the computer and in the phone layout. The
+// cases patch Las. jsdom applies no `@media` block and
 // lays nothing out, so the place and the look are checked in the browser. Every comparison is of plain
 // data or of a handful of words (D-268).
 import { assert, inAct, press, withPage } from "./page-document.mjs";

@@ -1,6 +1,6 @@
 // The goal of those fed (D-136): a number of game minutes in a row in which none of them is hungry,
-// asked beside the other requirements of a map's solving condition. No map of the game asks for it yet,
-// so each case composes its own map; the numbers are written out by hand.
+// asked beside the other requirements of a map's solving condition. Each case composes
+// its own map; the numbers are written out by hand.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { composeMaps, MAPS } from "../../dist/browser/sim/data/maps.js";
