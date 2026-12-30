@@ -11,11 +11,10 @@ import {
   type ItemAction,
 } from "../sim/action-targets.js";
 import { actionPrice, type ActionPrice } from "../sim/action-price.js";
-import { actionMinutes } from "../sim/skills.js";
+import { actionMinutes, skillsOn } from "../sim/skills.js";
 import {
   actionOutsideReason,
   editorRepertoire,
-  skillsOn,
   TAUGHT_BY_PREFIX,
 } from "../sim/understanding.js";
 import type { Action, GameState } from "../sim/types.js";

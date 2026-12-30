@@ -3,6 +3,7 @@ import {
   BLOW_UNIT,
   DAMAGE_MORE_UNIT,
   DAMAGE_UNIT,
+  PLACE_UNIT,
   TURN_UNIT,
   type BranchEffect,
   type UnitForms,
@@ -15,6 +16,7 @@ import { BRANCHES_WITHOUT_NUMBER } from "./branches-without-number.js";
 import { ENCHANTING_BRANCHES, ENCHANTING_SKILL } from "./enchanting.js";
 import type { ItemId } from "./items.js";
 import type { Revelation } from "./revelations.js";
+import { TRAITS } from "./traits.js";
 
 /**
  * A pair of verb and target that a character skill grows (D-193): an action and, for an action that
@@ -54,7 +56,10 @@ const skills = {
   smallItemGathering: {
     name: "Zbieranie małych przedmiotów",
     grownBy: [{ action: "gather" }, { action: "patrol" }],
-    thresholds: [30, 80, 160, 280, 450, 680, 980],
+    thresholds: [
+      30, 80, 160, 280, 450, 680, 980, 1350, 1800, 2350, 3000, 3900, 5000, 6300,
+      7800,
+    ],
   },
   campfireCrafting: {
     name: "Wytwarzanie ogniska",
@@ -304,6 +309,16 @@ export const BRANCHES = {
     description: "Zbiera do 12 sztuk bez losowania przez 40 minut",
     costs: [3],
     effect: { kind: "action", action: "patrol" },
+  },
+  strongBack: {
+    skill: "smallItemGathering",
+    tier: 5,
+    name: "Mocne plecy",
+    description: "Więcej miejsca w plecaku, a nosidło dodaje swoje osobno",
+    costs: [1, 1, 1, 1, 1, 2, 2, 3],
+    effect: { kind: "carryingCapacity", amount: 1 },
+    // The whole backpack with nothing worn on „Plecy”, not the gain alone.
+    preview: { base: TRAITS.carryingCapacity, step: 1, unit: PLACE_UNIT },
   },
   nimbleFingers: {
     skill: "smallItemGathering",

@@ -2138,12 +2138,13 @@ test("an open tree stands as tiles of its branches in tiers from the lowest, eac
       [
         ["od poziomu 1", ["Wprawne oko"]],
         ["od poziomu 4", ["Pełna garść", "Obchód"]],
+        ["od poziomu 5", ["Mocne plecy"]],
         ["od poziomu 6", ["Zwinne palce"]],
       ],
     );
     assert.equal(
       all(page.root, ".character-screen-branch").length,
-      4,
+      5,
       "no tile stands outside a tier",
     );
   });

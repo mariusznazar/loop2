@@ -765,3 +765,22 @@ test("the tree „Zaklinanie przedmiotów” stands last among a mage's rows in 
     );
   });
 });
+
+// Catches a tile of „Mocne plecy” that gives the gain alone, in place of the whole backpack, or one
+// form of the word for every number.
+test("„Mocne plecy” shows the whole backpack before and after the purchase, its word declined", () => {
+  const card = (strongBack) =>
+    branchCard(
+      skilledIn("smallItemGathering", 7800, { strongBack }),
+      "strongBack",
+    );
+  assert.equal(card(0).value, "teraz 15 miejsc → po kupnie 16 miejsc");
+  assert.equal(card(2).value, "teraz 17 miejsc → po kupnie 18 miejsc");
+  assert.equal(card(6).value, "teraz 21 miejsc → po kupnie 22 miejsca");
+  assert.equal(card(7).value, "teraz 22 miejsca → po kupnie 23 miejsca");
+  assert.equal(card(8).value, "teraz 23 miejsca");
+  assert.equal(
+    card(0).description,
+    "Więcej miejsca w plecaku, a nosidło dodaje swoje osobno",
+  );
+});

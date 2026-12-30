@@ -99,7 +99,7 @@ function beginRun(
   const equipment = takeTrip(
     program.tripPlan,
     chest,
-    backpackCap(character),
+    backpackCap(character, mapId),
     map,
     chestPieces,
   );
@@ -413,6 +413,7 @@ function takeEnd(
       run.character.backpackPieces,
       tripLoot(
         {
+          mapId: run.mapId,
           bringPlan: workingEntries(loop.program.tripPlan.bring),
           character: run.character,
         },

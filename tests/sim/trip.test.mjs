@@ -821,7 +821,7 @@ function carryingBerries(wornOnBack) {
 // invariant trip-transfer).
 test("a send takes in up to the height of the backpack the item worn on „Plecy” raises, and no more", () => {
   // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
-  // decision: D-64 "Carrying capacity is 15 pieces"
+  // decision: D-64 "The carrying capacity of a new character is 15 pieces"
   // decision: D-187 "The entry cap clips the trip plan when the character enters and the exit cap at completion; gathering during the run is bounded by the backpack's height (D-64), which the map's caps leave unchanged."
   const raise = ITEMS.hideCarrier?.carries?.pieces;
   assert.ok(Number.isInteger(raise) && raise > 0, `the raise ${raise}`);
@@ -840,7 +840,7 @@ test("a send takes in up to the height of the backpack the item worn on „Plecy
 test("the first map run of an earning loop takes in up to the height of the backpack the item worn on „Plecy” raises, and no more", () => {
   // invariant: trip-transfer
   // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
-  // decision: D-64 "Carrying capacity is 15 pieces"
+  // decision: D-64 "The carrying capacity of a new character is 15 pieces"
   const raise = ITEMS.hideCarrier?.carries?.pieces;
   assert.ok(Number.isInteger(raise) && raise > 0, `the raise ${raise}`);
   const looping = startLoop(
