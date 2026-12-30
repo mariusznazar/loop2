@@ -69,7 +69,7 @@ test("the known trees stand in the order of the data, each with its branches, th
     trees.map((tree) => [tree.name, tree.branches]),
     [
       ["Eksploracja", "4 gałęzie"],
-      ["Zbieranie małych przedmiotów", "4 gałęzie"],
+      ["Zbieranie małych przedmiotów", "5 gałęzi"],
       ["Kopanie", "3 gałęzie"],
     ],
   );
@@ -98,6 +98,12 @@ test("the known trees stand in the order of the data, each with its branches, th
         "1 stopień",
         "Zbiera do 12 sztuk bez losowania przez 40 minut",
         "3 pkt",
+      ],
+      [
+        "Mocne plecy",
+        "8 stopni",
+        "Więcej miejsca w plecaku, a nosidło dodaje swoje osobno",
+        "1 · 1 · 1 · 1 · 1 · 2 · 2 · 3 pkt",
       ],
       ["Zwinne palce", "2 stopnie", "Krótsze zbieranie", "1 · 1 pkt"],
     ],
@@ -218,6 +224,7 @@ test("a branch of a tier above the first gives its level as „od poziomu {n}”
     ["Wprawne oko", null],
     ["Pełna garść", "od poziomu 4"],
     ["Obchód", "od poziomu 4"],
+    ["Mocne plecy", "od poziomu 5"],
     ["Zwinne palce", "od poziomu 6"],
   ]);
 });

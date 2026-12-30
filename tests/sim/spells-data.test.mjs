@@ -485,7 +485,8 @@ test("a preview whose unit has the forms of a count holds whole numbers and thre
   // which counts the damage it takes off (D-793).
   // The one of „Lekka ręka”, which counts the uses of the pickaxe (D-954).
   // The one of „Hartowanie”, which counts the blows of the sword (D-995).
-  assert.equal(withForms, 19, "the inflecting units of the data");
+  // The one of „Mocne plecy”, which counts the places of the backpack (D-64).
+  assert.equal(withForms, 20, "the inflecting units of the data");
 });
 
 test("the branch effects of the spells: damage, the opening of Odnów and Zawierucha, and the new kinds", () => {

@@ -10,10 +10,10 @@ import {
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { BRANCHES } from "../../dist/browser/sim/data/skills.js";
 import { ruleFaults } from "../../dist/browser/sim/rule-faults.js";
+import { skillsOn } from "../../dist/browser/sim/skills.js";
 import {
   outsideReason,
   reachOf,
-  skillsOn,
 } from "../../dist/browser/sim/understanding.js";
 import {
   REFERENCE_PROGRAMS,

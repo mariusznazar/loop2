@@ -49,6 +49,7 @@ const TIERS = {
     ["keenEye", 1],
     ["fullHand", 4],
     ["patrol", 4],
+    ["strongBack", 5],
     ["nimbleFingers", 6],
   ],
   campfireCrafting: [

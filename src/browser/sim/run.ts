@@ -26,6 +26,7 @@ import {
   copySkills,
   practiced,
   skillBonus,
+  skillsOn,
   sumPractice,
   targetItem,
 } from "./skills.js";
@@ -65,7 +66,6 @@ import {
   mealMinute,
   wornMinute,
 } from "./worn.js";
-import { skillsOn } from "./understanding.js";
 import { mapRunEnded } from "./run-end.js";
 import { meetsSolving } from "./solving.js";
 import type {
@@ -376,6 +376,7 @@ function gatheredHere(
 ): Landed {
   const gathered = finishGathering(
     {
+      mapId: left.mapId,
       tiles: left.tiles,
       character: left.character,
       gatherRandom: left.gatherRandom,
@@ -452,6 +453,7 @@ function extractedHere(
 ): Landed {
   const end = finishExtraction(
     {
+      mapId: left.mapId,
       tiles: left.tiles,
       character: left.character,
       madeHereCounts: left.madeHereCounts,
@@ -676,6 +678,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
 
   const finished = run.current;
   const before: ActivityLeft = {
+    mapId: run.mapId,
     character,
     madeHereCounts: run.madeHereCounts,
     body,
@@ -824,7 +827,12 @@ export function finishMinute(
       outcome: result.outcome,
     });
     if (result.outcome === "creatureDefeated") {
-      const looting = lootBeaten(run.character, combat.creatureId, run.minute);
+      const looting = lootBeaten(
+        run.character,
+        combat.creatureId,
+        run.minute,
+        run.mapId,
+      );
       run = { ...run, character: looting.character };
       if (looting.event) events.push(looting.event);
     }

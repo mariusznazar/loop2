@@ -193,6 +193,7 @@ const REGISTER = {
     "keenEye",
     "fullHand",
     "patrol",
+    "strongBack",
     "nimbleFingers",
     "carefulFeeding",
     "neatConstruction",

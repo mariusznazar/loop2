@@ -11,8 +11,7 @@ import type { ItemId } from "./data/items.js";
 import type { MapId } from "./data/maps.js";
 import type { SkillId } from "./data/skills.js";
 import { wearLimit, type Enchantment, type Piece } from "./pieces.js";
-import { skillBonus } from "./skills.js";
-import { suppressedOn } from "./understanding.js";
+import { skillBonus, suppressedOn } from "./skills.js";
 import type { Action, MapRun, RunCharacter, WeaponPower } from "./types.js";
 
 /** An action „Zaklnij” with its target. */

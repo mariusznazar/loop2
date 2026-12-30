@@ -160,7 +160,7 @@ export function WorldGoods({
   const trip = tripTexts(state);
   const solved = solvedRunText(state);
   const practice = practiceText(run.practice, !run.characterCompletedMap);
-  const backpack = backpackBadges(run.character);
+  const backpack = backpackBadges(run.character, run.mapId);
   const gear = gearBadges(run.character, run.mapId);
   return (
     <div className="world-goods" hidden={hidden}>

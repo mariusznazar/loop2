@@ -23,7 +23,7 @@ import {
   withUsesAt,
 } from "./resurrection.js";
 import { requireSafeMoment } from "./safe-moment.js";
-import { newSkills, paidPractice } from "./skills.js";
+import { newSkills, paidPractice, suppressedOn } from "./skills.js";
 import { depositTrip, takeTrip, tripLoot } from "./trip.js";
 import { waitsForWholeSet } from "./waiting-loop.js";
 import { newWear } from "./wear.js";
@@ -40,7 +40,6 @@ import {
   newUnderstanding,
   programInRepertoire,
   repertoireThrough,
-  suppressedOn,
   unmetFigure,
   withRecipe,
 } from "./understanding.js";
@@ -207,14 +206,14 @@ function startRun(
   // The state at this start settles what the run's completion returns and pays (D-214).
   const solvedMapRun = state.solvedMaps.includes(mapId);
   const characterCompletedMap = listed.completedMaps.includes(mapId);
+  const skills = state.run?.character.skills ?? listed.skills;
   const equipment = takeTrip(
     copy.program.tripPlan,
     state.team.chest,
-    backpackCap({ traits, gear: listed.gear }),
+    backpackCap({ traits, gear: listed.gear, skills }, mapId),
     mapOf(mapId),
     state.team.chestPieces,
   );
-  const skills = state.run?.character.skills ?? listed.skills;
   const carriedOut = expandedProgram(copy.program, copy.functions);
   const started = newMapRun(
     mapOf(mapId),
@@ -455,13 +454,18 @@ export function send(
 
 /**
  * What a restart of the map run `run` of `state` starts from: the team as the map run stops, and the
- * holder of the backpack it measures a whole set at (D-179), the run's traits with the gear the
- * character then holds; no holder where the team does not list the character.
+ * holder of the backpack it measures a whole set at (D-179): the run's traits with the gear the
+ * character then holds and with the skills the new run takes, those of the run it replaces or, after a
+ * death that took everything, those the character was left with (D-200); no holder where the team does
+ * not list the character.
  */
 export function teamAndHolderAtRestart(
   state: GameState,
   run: GameMapRun,
-): { team: Team; holder: Pick<RunCharacter, "traits" | "gear"> | undefined } {
+): {
+  team: Team;
+  holder: Pick<RunCharacter, "traits" | "gear" | "skills"> | undefined;
+} {
   const team = teamAtRunStop(state);
   const character = team.characters.find(
     (listed) => listed.id === run.character.id,
@@ -471,6 +475,10 @@ export function teamAndHolderAtRestart(
     holder: character && {
       traits: run.character.traits,
       gear: character.gear,
+      skills:
+        run.deathSettlement?.kind === "progressLost"
+          ? character.skills
+          : run.character.skills,
     },
   };
 }

@@ -12,7 +12,7 @@ import type { Campfire, MapRun, RunCharacter, Tile } from "./types.js";
 import { isWeapon, lessWorn } from "./wear.js";
 
 /** The part of a map run these actions read and change. */
-type ActionState = Pick<MapRun, "campfires" | "character">;
+type ActionState = Pick<MapRun, "mapId" | "campfires" | "character">;
 
 /** The campfire on the character's tile, burning or not; a tile holds at most one. */
 export function campfireHere(run: ActionState): Campfire | undefined {
@@ -30,7 +30,7 @@ export function dismantleRefusal(run: ActionState): string | null {
   const here = campfireHere(run);
   if (here === undefined) return "tu nie stoi ognisko";
   if (here.minutesLeft > 0) return "ognisko jeszcze płonie";
-  return backpackRoom(run.character) > 0 ? null : "plecak pełny";
+  return backpackRoom(run.character, run.mapId) > 0 ? null : "plecak pełny";
 }
 
 /**
@@ -39,11 +39,13 @@ export function dismantleRefusal(run: ActionState): string | null {
  * with no room lost; null where it cannot be carried out, in the cases `dismantleRefusal` names. The
  * inputs are not changed.
  */
-export function dismantled(run: ActionState): ActionState | null {
+export function dismantled(
+  run: ActionState,
+): Omit<ActionState, "mapId"> | null {
   if (dismantleRefusal(run) !== null) return null;
   const { item, count } = ACTIONS.dismantleCampfire.returns;
   const { backpack } = run.character;
-  const taken = Math.min(count, backpackRoom(run.character));
+  const taken = Math.min(count, backpackRoom(run.character, run.mapId));
   const here = campfireHere(run);
   return {
     campfires: run.campfires.filter((campfire) => campfire !== here),
@@ -126,7 +128,7 @@ export function thrownAway(
 }
 
 /** The part of a map run „Przywołaj” reads and changes. */
-type SummonState = Pick<MapRun, "tiles" | "character">;
+type SummonState = Pick<MapRun, "mapId" | "tiles" | "character">;
 
 /**
  * The revealed tile „Przywołaj” takes a piece of `resource` from, however far: the nearest by steps of
@@ -162,7 +164,7 @@ export function summonRefusal(
   const source = summonSource(run, resource);
   if (source === undefined) return unknownPlace(resource);
   if (source.steps > reach) return `${name} leży za daleko`;
-  return backpackRoom(run.character) > 0 ? null : "plecak pełny";
+  return backpackRoom(run.character, run.mapId) > 0 ? null : "plecak pełny";
 }
 
 /**
@@ -175,7 +177,7 @@ export function summoned(
   run: SummonState,
   resource: ResourceId,
   reach: number,
-): SummonState | null {
+): Omit<SummonState, "mapId"> | null {
   if (summonRefusal(run, resource, reach) !== null) return null;
   const { tile } = summonSource(run, resource)!;
   const { backpack } = run.character;

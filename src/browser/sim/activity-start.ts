@@ -4,8 +4,12 @@ import { campfiresStarted } from "./cooking.js";
 import { neighbours, tileAt } from "./hex.js";
 import { chooseActivity } from "./program.js";
 import { nextRandom } from "./random.js";
-import { actionMinutes, actionTarget, dataMinutes } from "./skills.js";
-import { skillsOn } from "./understanding.js";
+import {
+  actionMinutes,
+  actionTarget,
+  dataMinutes,
+  skillsOn,
+} from "./skills.js";
 import {
   campfireTarget,
   fedTarget,

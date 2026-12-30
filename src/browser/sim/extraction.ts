@@ -3,6 +3,7 @@
 import { backpackRoom, itemName } from "./character.js";
 import { WIELDING_SLOT } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
+import type { MapId } from "./data/maps.js";
 import { RESOURCES } from "./data/resources.js";
 import { tileAt } from "./hex.js";
 import { madeOnOrder } from "./made-here.js";
@@ -19,7 +20,7 @@ export type ExtractionAction = Extract<Action, { kind: "chip" | "split" }>;
 /** What the end of an extraction changes. */
 export type Extraction = Pick<
   MapRun,
-  "tiles" | "character" | "madeHereCounts" | "extractionRandom"
+  "mapId" | "tiles" | "character" | "madeHereCounts" | "extractionRandom"
 >;
 
 /**
@@ -27,7 +28,7 @@ export type Extraction = Pick<
  * broke, and whether it succeeded. The success stands apart from the state, which a miss changes too.
  */
 export type ExtractionEnd = {
-  state: Extraction;
+  state: Omit<Extraction, "mapId">;
   broken: ItemId | null;
   succeeded: boolean;
 };
@@ -47,7 +48,11 @@ function toolInHand(character: Pick<RunCharacter, "gearPieces">): Piece | null {
  * room that keep a tool from breaking for less than a whole split (D-954).
  */
 export function extractionRefusal(
-  character: Pick<RunCharacter, "gear" | "gearPieces" | "traits" | "backpack">,
+  character: Pick<
+    RunCharacter,
+    "gear" | "gearPieces" | "traits" | "skills" | "backpack"
+  >,
+  mapId: MapId,
   stock: number,
   { kind, resource }: ExtractionAction,
 ): string | null {
@@ -61,7 +66,7 @@ export function extractionRefusal(
   if (stock <= 0) return `tu nie leży ${itemName(resource)}`;
   if (split && stock < splitPieces)
     return `za mało ${RESOURCES[resource].genitive}`;
-  const room = backpackRoom(character);
+  const room = backpackRoom(character, mapId);
   if (room <= 0) return "plecak pełny";
   if (split && room < splitPieces)
     return `za mało miejsca w plecaku: ${room} z ${splitPieces}`;
@@ -112,7 +117,7 @@ export function finishExtraction(
   const stock = here?.revealed ? (here.stock[resource] ?? 0) : 0;
   if (
     tool === null ||
-    (split && extractionRefusal(character, stock, action) !== null)
+    (split && extractionRefusal(character, state.mapId, stock, action) !== null)
   )
     return { state, broken: null, succeeded: false };
   const { chance, uses } = ITEMS[resource].extraction!;
@@ -121,7 +126,11 @@ export function finishExtraction(
     draw === null ||
     draw.value < chance + skillBonus(skills, "extractionChance");
   const taken = hit
-    ? Math.min(stock, backpackRoom(character), extractionAmount(action, skills))
+    ? Math.min(
+        stock,
+        backpackRoom(character, state.mapId),
+        extractionAmount(action, skills),
+      )
     : 0;
   const worn = split
     ? null
