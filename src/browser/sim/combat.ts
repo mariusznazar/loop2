@@ -644,6 +644,57 @@ function outcomeOf(fight: Fight): CombatOutcome {
   return fight.fled ? "characterFled" : "creatureDeparted";
 }
 
+/** The map run as the turns read it: the character's skills as its map lets them act (D-120). */
+function actingIn(run: MapRun): MapRun {
+  const skills = skillsOn(run.character.skills, run.mapId);
+  return { ...run, character: { ...run.character, skills } };
+}
+
+/** The fight against `creatureId` as the first round finds it. */
+function startingFight(run: MapRun, creatureId: CreatureId): Fight {
+  return {
+    characterHealth: run.body.health,
+    creatureHealth: CREATURES[creatureId].health,
+    stamina: startingStamina(run),
+    creatureStamina: creatureFightPool(creatureId)?.start ?? null,
+    nextMove: 0,
+    flame: 0,
+    powerActed: false,
+    practice: {},
+    character: run.character,
+    natureEnergy: run.natureEnergy,
+    wrap: run.wrap,
+    lasting: {},
+    fled: false,
+  };
+}
+
+/**
+ * What the defence of the first round is picked from: the map run and the context of the creature's
+ * turn as the character's first turn by `program` leaves them, and whether the creature gets to
+ * strike, which it does not where that turn ended the fight or the fire beats it first (D-309).
+ */
+export function firstDefenceTurn(
+  run: MapRun,
+  creatureId: CreatureId,
+  program: Program,
+): { view: RunView; context: ConditionContext; strikes: boolean } {
+  const acting = actingIn(run);
+  const round = { run: acting, program, creatureId, number: 1 };
+  const fight = startingFight(acting, creatureId);
+  const { moves }: CreatureDef = CREATURES[creatureId];
+  const move = moves[fight.nextMove];
+  const defends = canDefend(creatureId, fight.creatureStamina);
+  const after = characterTurn(round, fight, move, defends).fight;
+  return {
+    view: viewOf(acting, after),
+    context: turnContext(after, move, defends, "creature"),
+    strikes:
+      outcomeOf(after) === "creatureDeparted" &&
+      underEffects(after, false).fight.creatureHealth > 0,
+  };
+}
+
 /** The gear the character has after each turn of a round, whether that side acted or not. */
 export type TurnGear = { creature: Gear; character: Gear };
 
@@ -745,23 +796,8 @@ export function resolveTurns(
   brokenInTurns: ItemId[][];
 } {
   // The turns read this map run; their result holds no skills, so the character keeps its own.
-  const skills = skillsOn(run.character.skills, run.mapId);
-  const acting: MapRun = { ...run, character: { ...run.character, skills } };
-  let fight: Fight = {
-    characterHealth: run.body.health,
-    creatureHealth: CREATURES[creatureId].health,
-    stamina: startingStamina(run),
-    creatureStamina: creatureFightPool(creatureId)?.start ?? null,
-    nextMove: 0,
-    flame: 0,
-    powerActed: false,
-    practice: {},
-    character: acting.character,
-    natureEnergy: run.natureEnergy,
-    wrap: run.wrap,
-    lasting: {},
-    fled: false,
-  };
+  const acting = actingIn(run);
+  let fight = startingFight(acting, creatureId);
   const exchanges: CombatExchange[] = [];
   const gearAfterTurns: TurnGear[] = [];
   const brokenInTurns: ItemId[][] = [];

@@ -52,6 +52,7 @@ import {
   holdsActionOfToday,
   isGonePart,
 } from "./gone-parts.js";
+import { isFunctionUse } from "./program-functions.js";
 import { isOpposite } from "./rule-conditions.js";
 import {
   campfireTarget,
@@ -117,7 +118,8 @@ export type RunView = Pick<
 > & {
   /**
    * The effects that stay on the creature, at most one of a kind, in a turn of an encounter; absent
-   * outside a turn, so the signs of the rules never read them (D-309).
+   * outside one, so of the signs of the rules only those of the defence, read after the character's
+   * first turn, know of them (D-309).
    */
   lasting?: Partial<Record<LastingEffect["kind"], LastingEffect>>;
 };
@@ -701,11 +703,18 @@ export type JudgeOptions = {
   throughWinner?: boolean;
 };
 
-/** Whether an action works in this turn of a round: „Odskocz” in the creature's alone (D-1263). */
-function worksInTurn(action: Action, turn: FightTurn = "character"): boolean {
+/**
+ * Whose turn of a round a rule works in: „Odskocz” in the creature's, every other action of combat in
+ * the character's (D-1263). Null for a rule whose action is carried out outside a fight, whether it
+ * works in one too, as „Załóż”, or not, and for a use of a function.
+ */
+export function turnOfRule({
+  action,
+}: Pick<ProgramRule, "action">): FightTurn | null {
+  if (isGonePart(action) || isFunctionUse(action)) return null;
   const effect = (ACTIONS[action.kind] as ActionDef).combat;
-  const defends = effect !== undefined && "avoids" in effect;
-  return defends === (turn === "creature");
+  if (effect === undefined) return null;
+  return "avoids" in effect ? "creature" : "character";
 }
 
 /**
@@ -728,7 +737,11 @@ function judgeRule(
   }
   if (!joinedConditionHolds(run, rule.condition, combat))
     return { bar: "unmet", reason: null };
-  if (combat && !worksInTurn(rule.action, combat.turn))
+  // In the creature's turn only a rule that defends acts, in the character's every other one.
+  if (
+    combat &&
+    (turnOfRule(rule) === "creature") !== (combat.turn === "creature")
+  )
     return { bar: "blocked", reason: null };
   const reason = combat
     ? combatRefusal(run, rule.action, combat)

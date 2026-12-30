@@ -14,11 +14,16 @@ import {
   setProgram,
 } from "../../dist/browser/sim/game.js";
 import { nowAndNext, ruleSigns } from "../../dist/browser/sim/run-readouts.js";
+import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
+import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
+import { readPick } from "../../dist/browser/sim/pick-reading.js";
+import { innerRuleId } from "../../dist/browser/sim/program-functions.js";
 import {
   actionFeasible,
   actionRefusal,
   chooseActivity,
   judgeProgram,
+  turnOfRule,
 } from "../../dist/browser/sim/program.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import {
@@ -26,6 +31,7 @@ import {
   knownRepertoire,
   newUnderstanding,
 } from "../../dist/browser/sim/understanding.js";
+import { functionOf, rule as numbered } from "./function-fixture.mjs";
 import { programFromRules } from "./program-fixture.mjs";
 import {
   fullUnderstanding,
@@ -498,8 +504,8 @@ test("in combat the rule the first turn would choose wins, an ordinary rule is a
   assert.deepEqual(judged.rules[13], { bar: "go", reason: null });
   assert.deepEqual(
     judged.rules[14],
-    { bar: "go", reason: null },
-    "a combat rule below the winner that could be chosen is green",
+    { bar: "blocked", reason: null },
+    "a rule that defends is passed over in the character's turn",
   );
   assert.deepEqual(judged.rules[15], { bar: "unmet", reason: null });
 });
@@ -513,14 +519,14 @@ test("combat conditions read the health of the two sides given", () => {
       rule(12, { kind: "opponentHealthBelow", value: 25 }, act("dodge")),
     ]),
   );
-  const at = (health, opponentHealth) =>
+  const at = (health, opponentHealth, turn) =>
     judgeProgram(freshRun(), rules, {
-      combat: { health, opponentHealth },
+      combat: { health, opponentHealth, turn },
     }).rules;
   assert.equal(at(49, 24)[11].bar, "go");
   assert.equal(at(50, 25)[11].bar, "unmet");
-  assert.equal(at(50, 24)[12].bar, "go");
-  assert.equal(at(50, 25)[12].bar, "unmet");
+  assert.equal(at(50, 24, "creature")[12].bar, "go");
+  assert.equal(at(50, 25, "creature")[12].bar, "unmet");
 });
 
 test("stopping at the winner leaves the rules below it unjudged", () => {
@@ -856,7 +862,7 @@ test("in the minutes of an attack the signs show the first turn's pick at the he
       rule(
         12,
         { kind: "opponentHealthBelow", value: WOLF_HEALTH },
-        act("dodge"),
+        act("kick"),
       ),
       rule(
         13,
@@ -900,6 +906,187 @@ test("after a death in combat no action is running", () => {
   assert.equal(signs.running, null);
   assert.equal(signs.judgement.rules[11].bar, "blocked");
   assert.equal(signs.judgement.rules[11].reason, "tylko w walce");
+});
+
+// The two winners of the minutes of an attack (D-309, D-1263). The fox does not defend and has 24
+// health points; a kick takes 3 of them.
+const FOX_HEALTH = 24;
+const WOUNDED = { kind: "opponentHealthBelow", value: FOX_HEALTH };
+const DODGE = act("dodge");
+const KICK = act("kick");
+
+/** `state`, in the minutes of an attack, with the fox in place of the wolf. */
+function againstFox(state) {
+  const activeCombat = { ...state.run.activeCombat, creatureId: "fox" };
+  return { ...state, run: { ...state.run, activeCombat } };
+}
+const foxFight = (rules) => againstFox(fighting([group(1, ALWAYS, rules)]));
+const asMage = (state, natureEnergy) => ({
+  ...state,
+  run: { ...state.run, hasNatureEnergy: true, natureEnergy },
+});
+const winners = ({ judgement, defence }) => [
+  judgement.winner?.id ?? null,
+  defence?.id ?? null,
+];
+
+test("in the minutes of an attack two rules win: that of the character's turn and that of its defence, read on the state the turn leaves", () => {
+  // decision: D-309 "The combat rule that the defence of the character would choose after that turn, on the state the turn leaves, stands on `rule-winning` too (D-1263)."
+  const signs = ruleSigns(
+    foxFight([rule(11, WOUNDED, DODGE), rule(12, ALWAYS, KICK)]),
+  );
+  assert.deepEqual(winners(signs), [12, 11]);
+  // The fox is at 24 at the attack, so only the state after the kick makes the condition hold.
+  assert.deepEqual(signs.judgement.rules[11], { bar: "go", reason: null });
+  assert.equal(signs.judgement.marks.rules[11], true);
+  assert.deepEqual(signs.judgement.rules[12], { bar: "go", reason: null });
+  assert.equal(signs.judgement.groups[1], "go");
+});
+
+test("a dodge below „Zawsze → Kopnij” wins and does not stand in its shade, after a change of the program in the fight too", () => {
+  // decision: D-1263 "A program is one list of rules: in the character's turn the first feasible rule with an action other than „Odskocz” acts, and in the creature's turn the first feasible rule with „Odskocz”, its condition read on the state after the character's turn."
+  const state = foxFight([rule(11, ALWAYS, KICK)]);
+  assert.deepEqual(winners(ruleSigns(state)), [11, null]);
+  const rules = [rule(11, ALWAYS, KICK), rule(12, ALWAYS, DODGE)];
+  const edited = setProgram(state, program(group(1, ALWAYS, rules))).state;
+  const signs = ruleSigns(edited);
+  assert.deepEqual(winners(signs), [11, 12]);
+  assert.deepEqual(signs.judgement.rules[12], { bar: "go", reason: null });
+});
+
+test("the defence that wins inside a function is named by its composed number", () => {
+  // decision: D-309 "The signs of a rule of a function show in the same way what the first combat turn would choose now."
+  const state = foxFight([]);
+  const answers = functionOf(1, "Odpowiedź", [
+    numbered(1, ALWAYS, KICK),
+    numbered(2, WOUNDED, DODGE),
+  ]);
+  const copy = {
+    ...state.run.copy,
+    program: program(group(1, ALWAYS, [rule(11, ALWAYS, { use: 1 })])),
+    functions: [answers],
+  };
+  const signs = ruleSigns({ ...state, run: { ...state.run, copy } });
+  const inner = (id) => innerRuleId({ user: 11, inner: id });
+  assert.deepEqual(winners(signs), [inner(1), inner(2)]);
+  assert.equal(signs.judgement.rules[inner(2)].bar, "go");
+});
+
+test("a group whose condition holds only after the character's turn shows as going by its defence", () => {
+  // decision: D-309 "The combat rule that the defence of the character would choose after that turn, on the state the turn leaves, stands on `rule-winning` too (D-1263)."
+  const signs = ruleSigns(
+    againstFox(
+      fighting([
+        group(1, WOUNDED, [rule(11, ALWAYS, DODGE)]),
+        group(2, ALWAYS, [rule(21, ALWAYS, KICK)]),
+      ]),
+    ),
+  );
+  assert.deepEqual(winners(signs), [21, 11]);
+  assert.equal(signs.judgement.groups[1], "go");
+  assert.equal(signs.judgement.marks.groups[1], true);
+});
+
+test("no defence wins where nothing holds or the resource does not suffice", () => {
+  // decision: D-1263 "A program is one list of rules: in the character's turn the first feasible rule with an action other than „Odskocz” acts, and in the creature's turn the first feasible rule with „Odskocz”, its condition read on the state after the character's turn."
+  const unmet = ruleSigns(
+    foxFight([rule(11, NEVER, DODGE), rule(12, ALWAYS, KICK)]),
+  );
+  assert.deepEqual(winners(unmet), [12, null]);
+  assert.deepEqual(unmet.judgement.rules[11], { bar: "unmet", reason: null });
+  // A mage pays 5 nature energy for „Odskocz” and nothing for „Kopnij”.
+  const spent = ruleSigns(
+    asMage(foxFight([rule(11, ALWAYS, DODGE), rule(12, ALWAYS, KICK)]), 4),
+  );
+  assert.deepEqual(winners(spent), [12, null]);
+  assert.deepEqual(spent.judgement.rules[11], {
+    bar: "blocked",
+    reason: "brak energii natury: 4 z 5",
+  });
+});
+
+test("no defence wins where the character's turn beats the creature", () => {
+  // decision: D-309 "The combat rule that the defence of the character would choose after that turn, on the state the turn leaves, stands on `rule-winning` too (D-1263)."
+  const state = foxFight([
+    rule(11, ALWAYS, DODGE),
+    rule(12, ALWAYS, { kind: "strike", item: "club" }),
+  ]);
+  const club = pieceOfKind("club");
+  const { character } = state.run;
+  const armed = {
+    ...state,
+    run: {
+      ...state.run,
+      character: {
+        ...character,
+        gear: { ...character.gear, mainHand: "club" },
+        gearPieces: {
+          ...character.gearPieces,
+          mainHand: { ...club, numbers: { ...club.numbers, damage: 100 } },
+        },
+      },
+    },
+  };
+  assert.deepEqual(winners(ruleSigns(armed)), [12, null]);
+});
+
+test("no defence wins where the fire beats the creature before its blow", () => {
+  // decision: D-309 "The combat rule that the defence of the character would choose after that turn, on the state the turn leaves, stands on `rule-winning` too (D-1263)."
+  const mage = asMage(
+    foxFight([rule(11, ALWAYS, DODGE), rule(12, ALWAYS, act("ember"))]),
+    100,
+  );
+  assert.deepEqual(winners(ruleSigns(mage)), [12, 11], "precondition");
+  // „Żar” takes 3 health points right before the blow, so a fox of 3 burns down.
+  const { health } = CREATURES.fox;
+  CREATURES.fox.health = 3;
+  try {
+    assert.deepEqual(winners(ruleSigns({ ...mage })), [12, null]);
+  } finally {
+    CREATURES.fox.health = health;
+  }
+});
+
+test("outside a fight no defence wins and a rule with „Odskocz” is amber with „tylko w walce”", () => {
+  // decision: D-309 "Outside those minutes a combat rule whose condition holds is amber with the reason „tylko w walce”"
+  const signs = ruleSigns(
+    sentWith([group(1, ALWAYS, [rule(11, ALWAYS, DODGE), EXPLORE_RULE])]),
+  );
+  assert.equal(signs.defence, null);
+  assert.deepEqual(signs.judgement.rules[11], {
+    bar: "blocked",
+    reason: "tylko w walce",
+  });
+});
+
+test("the reading of the pick in a fight goes to the rule of the character's turn and reads the defence above it as one that cannot start", () => {
+  // decision: D-1263 "A program is one list of rules: in the character's turn the first feasible rule with an action other than „Odskocz” acts, and in the creature's turn the first feasible rule with „Odskocz”, its condition read on the state after the character's turn."
+  const state = foxFight([rule(11, ALWAYS, DODGE), rule(12, ALWAYS, KICK)]);
+  assert.deepEqual(readPick(state), [
+    { kind: "group", id: 1, found: "holds" },
+    { kind: "rule", id: 11, found: "cannotStart" },
+    { kind: "rule", id: 12, found: "wins" },
+  ]);
+  assert.equal(nowAndNext(state).next.ruleId, 12);
+});
+
+test("a rule of a fight works in the character's turn or the creature's, any other in neither", () => {
+  // decision: D-1263 "A rule of a fight carries a caption that says whose turn it works in, „Twoja tura” or „tura zwierzęcia”."
+  const turns = [
+    [DODGE, "creature"],
+    [KICK, "character"],
+    [{ kind: "strike", item: "stick" }, "character"],
+    [act("spark"), "character"],
+    [{ kind: "equip", item: "stick" }, null],
+    [act("explore"), null],
+    [{ use: 1 }, null],
+  ];
+  for (const [action, turn] of turns)
+    assert.equal(
+      turnOfRule(rule(1, ALWAYS, action)),
+      turn,
+      JSON.stringify(action),
+    );
 });
 
 // What „Teraz” and „Potem” name (D-334, D-335, D-147): the one function beside `ruleSigns`. The
