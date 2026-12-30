@@ -80,34 +80,75 @@ function goingOn(game) {
 }
 
 /**
- * The run going on and the loop's run, both moved to Zbocze — stary piec with its tiles as a new map
- * run has them, the manual run by its lit furnace and the loop's by embers.
+ * The run going on and the loop's run, both moved to the map `mapId` with its tiles as a new map run
+ * has them, `manual` and `looped` being what each holds of that map.
  */
-function byTheFurnace(game) {
+function bothOn(game, mapId, manual, looped) {
   goingOn(game);
-  const { run } = newMapRun(MAPS.slopeFurnace, 3, game.run.copy.program, {
-    mapId: "slopeFurnace",
+  const { run } = newMapRun(MAPS[mapId], 3, game.run.copy.program, {
+    mapId,
     characterId: 1,
   });
-  for (const [moved, furnace] of [
-    [game.run, { minutesLeft: 41, emberMinutesLeft: 0 }],
-    [game.loops[2].run, { minutesLeft: 0, emberMinutesLeft: 7 }],
-  ]) {
-    moved.mapId = "slopeFurnace";
-    moved.tiles = structuredClone(run.tiles);
-    moved.furnace = { at: { q: 1, r: 2 }, ...furnace };
-  }
+  for (const [moved, held] of [
+    [game.run, manual],
+    [game.loops[2].run, looped],
+  ])
+    Object.assign(moved, { mapId, tiles: structuredClone(run.tiles) }, held);
   // A loop's run stands on a map its character has completed (D-490).
-  game.solvedMaps.push("slopeFurnace");
-  game.team.characters[1].completedMaps.push("slopeFurnace");
+  game.solvedMaps.push(mapId);
+  game.team.characters[1].completedMaps.push(mapId);
   // The manual run's marks say what its character has done of its map.
   game.run.solvedMapRun = true;
+}
+
+/** Both runs on Zbocze — stary piec, the manual run by its lit furnace and the loop's by embers. */
+function byTheFurnace(game) {
+  const at = { q: 1, r: 2 };
+  bothOn(
+    game,
+    "slopeFurnace",
+    { furnace: { at: { ...at }, minutesLeft: 41, emberMinutesLeft: 0 } },
+    { furnace: { at: { ...at }, minutesLeft: 0, emberMinutesLeft: 7 } },
+  );
+}
+
+/**
+ * Both runs on Las — rozstaje: in the manual run „Starzec” is hungry, so the present stretch is 0 under
+ * a longest of 30, and in each run a dish works on one of those fed.
+ */
+function withThoseFed(game) {
+  bothOn(
+    game,
+    "forestCrossroads",
+    {
+      fed: [
+        { satiety: 24.5, dish: null },
+        {
+          satiety: 88,
+          dish: { item: "mushroomsWithBerries", minutesLeft: 90 },
+        },
+      ],
+      fedStreak: 0,
+      longestFedStreak: 30,
+    },
+    {
+      fed: [
+        { satiety: 61.6, dish: { item: "berrySoup", minutesLeft: 12 } },
+        { satiety: 45, dish: null },
+      ],
+      fedStreak: 42,
+    },
+  );
 }
 
 export const DOCUMENTS = {
   "a run by the furnace of its map and a loop by one": changed(
     DOCUMENT,
     byTheFurnace,
+  ),
+  "a run with those fed on its map and a loop with them": changed(
+    DOCUMENT,
+    withThoseFed,
   ),
   "a run going on with unsaved changes of its copy and a loop": changed(
     DOCUMENT,

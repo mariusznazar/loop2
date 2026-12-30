@@ -267,6 +267,7 @@ test("a click on the row of a condition unfolds under it the names of the four g
       [
         "Temperatura",
         "Sytość",
+        "Sytość wędrowców",
         "Zdrowie",
         "Energia natury",
         "Miejsce wyposażenia",
@@ -280,6 +281,7 @@ test("a click on the row of a condition unfolds under it the names of the four g
       [
         "Temperatura",
         "Sytość",
+        "Sytość wędrowców",
         "Zdrowie",
         "Energia natury",
         "Miejsce wyposażenia",
@@ -492,6 +494,7 @@ test("a click on the row of the action unfolds under it step „1 Czynność” 
       "Idź",
       "Idź — ognisko",
       "Idź — piec",
+      "Idź — wędrowcy",
     ]);
     assert.equal(gridOf(page.root, "Cel czynności"), null, "no step 2");
     const text = squashed(panelOf(page.root));
@@ -499,7 +502,7 @@ test("a click on the row of the action unfolds under it step „1 Czynność” 
     assert.ok(text.includes("Taczynnośćniepotrzebujecelu."));
     assert.equal(
       cellsIn(panelOf(page.root)).length,
-      5,
+      6,
       "no cell of a target stands",
     );
     assert.ok(buttonNamed(page.root, "Gotowe z czynnością"));
@@ -565,6 +568,10 @@ test("the seven groups of the pick of an action hold the actions of D-290 in its
       "Załataj",
       "Przekuj",
     ]);
+    assert.deepEqual(
+      (await names("Żywność")).map((name) => name.replace(/ \(.*\)$/, "")),
+      ["Zjedz", "Ugotuj", "Ugotuj w garnku", "Nakarm"],
+    );
     assert.deepEqual(await names("Czary"), [
       "Otul (25 energii natury)",
       "Wyczuj (10 energii natury)",

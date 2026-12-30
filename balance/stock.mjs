@@ -26,8 +26,9 @@ import {
   send,
   setProgram,
 } from "../dist/browser/sim/game.js";
+import { keptPieceByPiece } from "../dist/browser/sim/piece-keeping.js";
 import { chestRoom, clipTrip } from "../dist/browser/sim/trip.js";
-import { skillsFor, withThings } from "./character.mjs";
+import { skillsFor, withGiven, withThings } from "./character.mjs";
 import { DEFAULT_CAP_MINUTES, makeState, prerequisitesOf } from "./engine.mjs";
 import { LOOP_START_MS } from "./loop.mjs";
 
@@ -47,13 +48,27 @@ export function holdsList(chest, list) {
   return coveredPieces(chest, list) === total(list);
 }
 
-/** The state with `chest` as the counts of its chest. */
-function withChest(state, chest) {
+/** The state with `chest` as the counts of its chest, and `chestPieces` as its pieces where given. */
+function withChest(state, chest, chestPieces = state.team.chestPieces) {
   const { team } = state;
   return {
     ...state,
-    team: { ...team, chest: { ...team.chest, pieces: chest } },
+    team: { ...team, chest: { ...team.chest, pieces: chest }, chestPieces },
   };
+}
+
+/** The state with `count` pieces of `item`, a kind kept piece by piece, out of its chest, the last first. */
+function withoutPieces(state, item, count) {
+  const { chest } = state.team;
+  const chestPieces = [...state.team.chestPieces];
+  let out = 0;
+  for (let at = chestPieces.length - 1; at >= 0 && out < count; at -= 1) {
+    if (chestPieces[at].kind !== item) continue;
+    chestPieces.splice(at, 1);
+    out += 1;
+  }
+  const left = (chest.pieces[item] ?? 0) - out;
+  return withChest(state, { ...chest.pieces, [item]: left }, chestPieces);
 }
 
 /** The pieces the lists ask together, by item. */
@@ -82,10 +97,11 @@ function bringingLacked(sent, need) {
 
 /**
  * One manual map run of the solved map of `source`, from start to its end or to the cap, through the
- * game's functions. The character enters with what `source.given` names, the stone of D-438, put into
- * the chest before `ready` makes it ready for the run; what of it the character does not carry in leaves
- * the chest again, so that no stock ever holds a piece that no run brought out. Where `need` is given,
- * the run brings out only what the chest lacks of it.
+ * game's functions. The character enters with what `source.given` names, the stone of D-438 or the
+ * lantern of the cook (D-1098), put into the chest before `ready` makes it ready for the run. So that no
+ * stock ever holds a piece that no run brought out, what of the stone the character does not carry in
+ * leaves the chest again, and the lantern, which comes back from the run, leaves it at its end. Where
+ * `need` is given, the run brings out only what the chest lacks of it.
  */
 function manualRun(
   state,
@@ -95,18 +111,28 @@ function manualRun(
 ) {
   const { mapId, given = [] } = source;
   const held = state.team.chest.pieces;
-  const supplied = { ...held };
-  for (const { item, count } of given)
-    supplied[item] = (supplied[item] ?? 0) + count;
-  const start = ready(given.length === 0 ? state : withChest(state, supplied));
+  const supplied = withGiven(
+    { chest: held, chestPieces: state.team.chestPieces },
+    given,
+  );
+  const start = ready(
+    given.length === 0
+      ? state
+      : withChest(state, supplied.chest, supplied.chestPieces),
+  );
   let { state: sent } = send(start, { mapId, characterId }, LOOP_START_MS);
-  for (const { item } of given) {
+  for (const { item } of given.filter((each) => !keptPieceByPiece(each.item))) {
     const { pieces } = sent.team.chest;
     const left = Math.min(pieces[item] ?? 0, held[item] ?? 0);
     sent = withChest(sent, { ...pieces, [item]: left });
   }
   if (need !== undefined) sent = bringingLacked(sent, need);
-  return end(advanceMinutes(sent, DEFAULT_CAP_MINUTES).state).state;
+  return given
+    .filter(({ item }) => keptPieceByPiece(item))
+    .reduce(
+      (ended, { item, count }) => withoutPieces(ended, item, count),
+      end(advanceMinutes(sent, DEFAULT_CAP_MINUTES).state).state,
+    );
 }
 
 /**

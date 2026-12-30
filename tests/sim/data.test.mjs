@@ -152,6 +152,7 @@ test("each map's data name its region, and the region stands in the list of regi
     slopeRidge3: "Zbocze",
     slope2: "Zbocze",
     slope3: "Zbocze",
+    forestCrossroads: "Las",
     forestGlade: "Las",
     forestGlade2: "Las",
     slopeScree: "Zbocze",
@@ -183,7 +184,7 @@ test("each map's data name its region, and the region stands in the list of regi
 test("the maps stand in the order D-466 gives, each map's opener standing before it", () => {
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-466 "A new map stands in the order of the game maps' data right after the last map that the map opening it already opens and after the line of rungs (D-465) that grows from that last map"
-  // decision: D-466 "The maps that one map opens stand in the order in which they were added, and the line of rungs that grows from a map stands after the maps that map opened before the line began and after their lines of rungs, so a line of rungs may stand apart from the map it grows from: the maps of Las stand as Skraj lasu, Las, Las — głębiej, Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Las — wyręb, Las — wyręb II, Las — polana, Las — polana II, Las — wilczy trop, Las — wilczy trop II, Las — matecznik, Las — jar, Las — jar II, Las — jar III, Las — wataha II and Las — wataha III, the rungs of Las — głębiej standing after Las — wataha, which it opened before them, and those of Las — wataha after Las — jar, the last map that Las — wataha opens, and the maps behind it; and Zbocze, of the region „Zbocze”, which Las — głębiej opens, stands in the data after Pustkowie III and before Las — matecznik."
+  // decision: D-466 "The maps that one map opens stand in the order in which they were added, and the line of rungs that grows from a map stands after the maps that map opened before the line began and after their lines of rungs, so a line of rungs may stand apart from the map it grows from: the maps of Las stand as Skraj lasu, Las, Las — głębiej, Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Las — wyręb, Las — wyręb II, Las — rozstaje, Las — polana, Las — polana II, Las — wilczy trop, Las — wilczy trop II, Las — matecznik, Las — jar, Las — jar II, Las — jar III, Las — wataha II and Las — wataha III, the rungs of Las — głębiej standing after Las — wataha, which it opened before them, and those of Las — wataha after Las — jar, the last map that Las — wataha opens, and the maps behind it; and Zbocze, of the region „Zbocze”, which Las — głębiej opens, stands in the data after Pustkowie III and before Las — matecznik."
   // decision: D-466 "Zbocze — stary piec, which Zbocze — żleb opens, stands right after Zbocze — żleb II, the rung that Zbocze — żleb opened before it, and before Las — matecznik."
   const ids = Object.keys(MAPS);
   assert.deepEqual(ids, [
@@ -207,6 +208,7 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
     "slopeRidge3",
     "slope2",
     "slope3",
+    "forestCrossroads",
     "forestGlade",
     "forestGlade2",
     "slopeScree",
@@ -247,6 +249,7 @@ test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each run
     "forestPack",
     "forestDeep2",
     "slope",
+    "forestCrossroads",
   ]);
   assert.deepEqual(openedBy("forestDeep2"), ["forestDeep3"]);
   assert.deepEqual(openedBy("forestDeep3"), ["forestDeep4"]);
@@ -663,6 +666,45 @@ test("the sentence of each map's solving condition begins with the minutes of th
       `${id}: ${map.solvingText}`,
     );
   }
+});
+
+test("Las — rozstaje is a forest map that Las — głębiej opens, asks for those fed and teaches a dish, and opens nothing", () => {
+  // decision: D-1090 "Those whom the character feeds on a map stand on one fixed tile of it, which the map's data give together with who they are, the same in every map run, and they are fed on that tile alone."
+  // decision: D-1092 "Nothing that can be eaten, neither a food nor a dish, goes from the chest into a map run on a map that asks in its solving condition for those on it to stay fed (D-136)."
+  // decision: D-466 "Las — rozstaje, which Las — głębiej opens, stands right after Zbocze III, the last of the line of rungs that grows from Zbocze, the map Las — głębiej opened before it, and before Las — polana."
+  const map = MAPS.forestCrossroads;
+  assert.equal(map.name, "Las — rozstaje");
+  assert.equal(map.region, "Las");
+  assert.equal(map.kind, "forest");
+  assert.equal(map.layout, "forest4");
+  assert.equal(map.opensAfter, "forestDeep");
+  assert.equal(map.teaches, "mushroomsWithBerries");
+  assert.deepEqual(map.fed, {
+    at: { col: 2, row: 2 },
+    people: ["oldMan", "girl"],
+  });
+  assert.deepEqual(map.resources, [
+    { id: "berry", density: 0.7, stock: 8, renewMinutes: 40 },
+    { id: "stick", density: 0.5, stock: 8, renewMinutes: 40 },
+    { id: "moss", density: 0.4, stock: 6, renewMinutes: 60 },
+  ]);
+  assert.deepEqual(map.solving, { streak: 240, fedStreak: 240 });
+  assert.ok(map.solvingText.startsWith("240 minut "), map.solvingText);
+  assert.deepEqual([...map.keepsOut].sort(), [
+    "berry",
+    "berrySoup",
+    "driedBerry",
+    "mossBrew",
+    "mushroom",
+    "mushroomsWithBerries",
+  ]);
+  assert.equal(
+    Object.values(MAPS).some(
+      (other) => other.opensAfter === "forestCrossroads",
+    ),
+    false,
+    "precondition: no map is opened by Las — rozstaje",
+  );
 });
 
 test("Las — wataha is a map of wolf attacks that Las — głębiej opens and a streak with beaten attacks solves", () => {
@@ -1101,6 +1143,7 @@ test("each action names its group and each condition its group in the pick", () 
       ["walkTo", "move"],
       ["walkToCampfire", "move"],
       ["walkToFurnace", "move"],
+      ["walkToWanderers", "move"],
       ["gather", "gather"],
       ["patrol", "gather"],
       ["chip", "gather"],
@@ -1120,6 +1163,7 @@ test("each action names its group and each condition its group in the pick", () 
       ["eat", "food"],
       ["cookDish", "food"],
       ["cookPot", "food"],
+      ["feed", "food"],
       ["strike", "combat"],
       ["throwWeapon", "combat"],
       ["kick", "combat"],
@@ -1153,6 +1197,7 @@ test("each action names its group and each condition its group in the pick", () 
     always: "other",
     temperatureBelow: "body",
     satietyBelow: "body",
+    fedSatietyBelow: "body",
     healthBelow: "body",
     natureEnergyBelow: "body",
     itemBelow: "backpack",
@@ -1192,6 +1237,7 @@ test("each condition carries its name, the words of its two directions and its g
     always: ["Zawsze", "other"],
     temperatureBelow: ["Temperatura", "body", ...below],
     satietyBelow: ["Sytość", "body", ...below],
+    fedSatietyBelow: ["Sytość wędrowców", "body", ...below],
     healthBelow: ["Zdrowie", "body", ...below],
     natureEnergyBelow: ["Energia natury", "body", ...below],
     emptyPlace: ["Miejsce wyposażenia", "body", "puste", "zajęte", "plain"],
@@ -1238,6 +1284,8 @@ test("each condition suggests the action it writes or the group it opens in each
     hereBelow: { plain: ["walkTo"], opposite: ["gather", "chip"] },
     temperatureBelow: { plain: "fire" },
     satietyBelow: { plain: "food" },
+    // D-988: „Sytość wędrowców” below a number opens „Żywność”, and „co najmniej” suggests nothing.
+    fedSatietyBelow: { plain: "food" },
     natureEnergyBelow: { opposite: "spells" },
     itemBelow: {
       plain: [
@@ -1449,6 +1497,7 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
     "mushroom",
     "berrySoup",
     "mossBrew",
+    "mushroomsWithBerries",
     "firewood",
     "torch",
     "herb",
@@ -1582,7 +1631,11 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
 test("each item stands under its one kind", () => {
   // decision: D-1018 "Where an action or a condition of a rule takes a thing as its target and the pick shows more than eight things, the greyed ones counted, the pick sets them in named groups by kind"
   for (const [group, label, ids] of [
-    ["food", "Jedzenie", "berry driedBerry mushroom berrySoup mossBrew"],
+    [
+      "food",
+      "Jedzenie",
+      "berry driedBerry mushroom berrySoup mossBrew mushroomsWithBerries",
+    ],
     ["healing", "Leczenie", "bandage poultice"],
     ["weapons", "Broń", "club stoneKnife spear fangKnife sword"],
     [
@@ -1973,6 +2026,7 @@ test("every item of a resource takes its words from the resource, and every item
         "driedBerry",
         "berrySoup",
         "mossBrew",
+        "mushroomsWithBerries",
         "firewood",
         "torch",
         "poultice",
@@ -2041,6 +2095,11 @@ test("every item carries the gender, the accusative and the instrumental of its 
       driedBerry: ["feminine", "suszoną jagodę", "suszoną jagodą"],
       berrySoup: ["feminine", "zupę jagodową", "zupą jagodową"],
       mossBrew: ["masculine", "gorący wywar z mchu", "gorącym wywarem z mchu"],
+      mushroomsWithBerries: [
+        "plural",
+        "grzyby z jagodami",
+        "grzybami z jagodami",
+      ],
       firewood: ["feminine", "szczapę", "szczapą"],
       torch: ["feminine", "pochodnię", "pochodnią"],
       poultice: ["masculine", "okład z ziół", "okładem z ziół"],
@@ -2176,7 +2235,11 @@ test("the character skills grow the listed pairs of verb and target, and the wal
       ],
       [
         "Jedzenie",
-        [{ action: "eat" }, { action: "craft", item: "driedBerry" }],
+        [
+          { action: "eat" },
+          { action: "craft", item: "driedBerry" },
+          { action: "feed" },
+        ],
       ],
       [
         "Walka bronią jednoręczną",
@@ -2299,6 +2362,7 @@ test("the character skills grow the listed pairs of verb and target, and the wal
     "walkTo",
     "walkToCampfire",
     "walkToFurnace",
+    "walkToWanderers",
     "drop",
     "equip",
   ]);
@@ -2540,6 +2604,20 @@ test("the tree of Eksploracja, whose first action is held from the start, is rev
 
 /** The rows of D-121, by the revealing event: what each reveals. */
 const ROWS = [
+  {
+    // D-1093: the first game minute on a map with those fed brings „Idź — wędrowcy”, „Nakarm” and „Sytość wędrowców”.
+    event: { kind: "fedEntered" },
+    actions: ["walkToWanderers", "feed"],
+    conditions: ["fedSatietyBelow"],
+    items: [],
+  },
+  {
+    // The dish comes into the Understanding with its given recipe, as its row in the items' data says.
+    event: { kind: "recipeGiven", item: "mushroomsWithBerries" },
+    actions: [],
+    conditions: [],
+    items: ["mushroomsWithBerries"],
+  },
   {
     event: { kind: "chilled" },
     actions: ["wander", "wrap"],
@@ -2947,6 +3025,7 @@ test("the campfire is revealed by the first gathered stick and has an identifier
     "mushroom",
     "berrySoup",
     "mossBrew",
+    "mushroomsWithBerries",
     "firewood",
     "torch",
     "herb",

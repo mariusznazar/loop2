@@ -30,6 +30,31 @@ export type NumberRule = NumberDraw | "fixed";
 export type DishNeed = "satiety" | "cooling";
 
 /**
+ * The one effect of a dish (D-1023), for the game minutes it works: it slows a need by `percent`, or it
+ * hastens the return of nature energy by `percent`, so 100 doubles it (D-377). A dish holds one of the two.
+ */
+type DishEffect =
+  | {
+      slows: { need: DishNeed; percent: number; minutes: number };
+      hastens?: never;
+    }
+  | {
+      hastens: { what: "natureEnergy"; percent: number; minutes: number };
+      slows?: never;
+    };
+
+/** The `dish` of a row, its pieces named by `Item`. */
+type Dish<Item> = DishEffect & {
+  /**
+   * The pieces one cooking of one portion takes, at least one entry, in the order of the reasons for
+   * lacking them.
+   */
+  of: readonly { item: Item; count: number }[];
+  /** The short word of the note that names the dish. */
+  note: string;
+};
+
+/**
  * The names of the numbers a row can give a kind kept piece by piece: those of `weapon`, of
  * `clothing`, of `shield`, of `armour` and of `tool`. A piece of a kind carries each number
  * its own row names (D-471). `shortening` and `uses` are the two numbers of a tool; `minutes` is the
@@ -56,8 +81,12 @@ export type ItemDef = {
    * it.
    */
   instrumental: string;
-  /** The plural forms of the name, for a count; as `plural` of a resource row gives them. */
-  plural: { few: string; many: string };
+  /**
+   * The plural forms of the name, for a count; as `plural` of a resource row gives them. `one` is the
+   * word for a single piece where it is not the name itself, as with a portion of a dish; `oneAccusative`
+   * is that word in the accusative, where a sentence asks for it after „na”, when it differs.
+   */
+  plural: { one?: string; oneAccusative?: string; few: string; many: string };
   /** File name in assets/icons, without the extension. */
   icon: string;
   /**
@@ -95,18 +124,11 @@ export type ItemDef = {
     minutes: number;
   };
   /**
-   * Present for a dish (D-1023): what one piece is cooked of, the one thing it slows and by how much
-   * for how many game minutes, and the short word of its note. `dish` stands beside `recipe` and is not
-   * one, so „Wytwórz” does not offer a dish (D-1025).
+   * Present for a dish (D-1023): what one piece is cooked of, its one effect with the game minutes it
+   * works, and the short word of its note. `dish` stands beside `recipe` and is not one, so „Wytwórz”
+   * does not offer a dish (D-1025).
    */
-  dish?: {
-    /** The pieces one cooking of a dish takes. */
-    of: { item: ItemId; count: number };
-    /** What the dish slows, in percent, for the game minutes it works. */
-    slows: { need: DishNeed; percent: number; minutes: number };
-    /** The short word of the note that names the dish. */
-    note: string;
-  };
+  dish?: Dish<ItemId>;
   /**
    * Present for a material taken by extraction alone, its mark (D-953): the game minutes one attempt
    * takes, the chance that it hits, the uses it takes from the pickaxe, the pieces „Rozłup” brings and
@@ -363,11 +385,7 @@ type ItemRow = Omit<
   | "reforge"
   | "dish"
 > & {
-  dish?: {
-    of: { item: string; count: number };
-    slows: { need: DishNeed; percent: number; minutes: number };
-    note: string;
-  };
+  dish?: Dish<string>;
   standsInFor?: string;
   reforge?: { returns: { item: string; count: number } };
   revealedBy: RevealedByRow | readonly RevealedByRow[];

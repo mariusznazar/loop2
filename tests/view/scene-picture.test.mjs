@@ -299,6 +299,7 @@ test("Eksploruj, Wędruj, Idź and Idź — ognisko lead the mage to the right e
     { kind: "wander" },
     { kind: "walkTo", resource: "stick" },
     { kind: "walkToCampfire" },
+    { kind: "walkToWanderers" },
   ];
   for (const action of actions) {
     assert.deepEqual(goalOf(doing(action)), AT_THE_EDGE, action.kind);
@@ -487,6 +488,7 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
     feedCampfire: "stick",
     drop: "stick",
     eat: "berry",
+    feed: "berry",
     cookDish: "berrySoup",
     cookPot: "berrySoup",
     craft: "bandage",
@@ -939,6 +941,7 @@ test("no effect where an action that takes pieces out of the backpack ended in t
     "lightItem",
     "feedCampfire",
     "eat",
+    "feed",
     "dismantleCampfire",
     "enchantFlame",
     "enchantEmber",

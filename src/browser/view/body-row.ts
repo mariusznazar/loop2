@@ -4,6 +4,7 @@ import {
   type SatietyNote,
   type TemperatureNote,
 } from "../sim/body.js";
+import { dishHaste, dishSlowing } from "../sim/cooking.js";
 import { BALANCE } from "../sim/data/balance.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { ENCHANTMENTS } from "../sim/data/enchanting.js";
@@ -148,16 +149,19 @@ export type BodyRowCell = {
 };
 
 /**
- * The line under the note of a value while a working dish slows it: „zupa {n} min” under satiety
- * while the soup works, „wywar {n} min” under temperature while the brew works, with {n} the minutes
- * the dish has left (D-1027). Null where no dish works on this value. Pure.
+ * The line under the note of a value while a working dish acts on it: „zupa {n} min” under satiety
+ * while the soup works, „wywar {n} min” under temperature while the brew works, and „grzyby {n} min”
+ * under nature energy while the dish that hastens its return works, with {n} the minutes the dish has
+ * left (D-1027). Null where no dish works on this value. Pure.
  */
 function dishLine(dish: WorkingDish | null, id: BodyCellId): string | null {
+  if (dish === null) return null;
+  if (id === "natureEnergy")
+    return dishHaste(dish.item) > 0 ? dishWords(dish) : null;
   const need: DishNeed | null =
     id === "satiety" ? "satiety" : id === "temperature" ? "cooling" : null;
-  const row = dish === null ? undefined : ITEMS[dish.item].dish;
-  if (dish === null || row === undefined || row.slows.need !== need)
-    return null;
+  const slowing = dishSlowing(dish.item);
+  if (slowing === null || slowing.need !== need) return null;
   return dishWords(dish);
 }
 
@@ -303,6 +307,17 @@ function plain(value: number): string {
 }
 
 /**
+ * A number of degrees a minute as the explanation of temperature writes it (D-1096): its fraction keeps
+ * at most two significant digits, so 0.02604 reads „0,026” and 0.01992 reads „0,02”; a whole number,
+ * and a fraction of one or two significant digits, stay as they are. The rules of the game stay exact.
+ */
+function perMinute(value: number): string {
+  const whole = Math.trunc(value);
+  const fraction = Number((value - whole).toPrecision(2));
+  return plain(whole + fraction);
+}
+
+/**
  * Whether a slot of the gear holds a piece that slows the cooling, clothing or armour (D-58); a shield
  * and a weapon are none.
  */
@@ -329,7 +344,7 @@ function clothingSentence(run: WarmedRun | undefined): string {
   const minutes = clothingWarmthLeft(run);
   return minutes === null
     ? ""
-    : ` Ciepłe ubranie ogrzewa ciało o ${plain(ENCHANTMENTS.warmth.degreesPerMinute)} °C na minutę, jeszcze przez ${minutes} min.`;
+    : ` Ciepłe ubranie ogrzewa ciało o ${perMinute(ENCHANTMENTS.warmth.degreesPerMinute)} °C na minutę, jeszcze przez ${minutes} min.`;
 }
 
 /** The name of a working dish with its first letter capitalised, as a sentence starts with it. */
@@ -345,13 +360,12 @@ function slowedBy(
   dish: WorkingDish | null,
   need: DishNeed,
 ): { name: string; minutes: number; percent: number } | null {
-  const row = dish === null ? undefined : ITEMS[dish.item].dish;
-  if (dish === null || row === undefined || row.slows.need !== need)
-    return null;
+  const slowing = dish === null ? null : dishSlowing(dish.item);
+  if (dish === null || slowing === null || slowing.need !== need) return null;
   return {
     name: upperFirst(ITEMS[dish.item].name),
     minutes: dish.minutesLeft,
-    percent: row.slows.percent,
+    percent: slowing.percent,
   };
 }
 
@@ -364,6 +378,20 @@ function soupSentence(dish: WorkingDish | null): string {
   return soup === null
     ? ""
     : ` ${soup.name} działa jeszcze przez ${soup.minutes} min i spowalnia ten spadek o ${soup.percent} %.`;
+}
+
+/**
+ * The sentence of the working dish that hastens the return of nature energy, led by its space; empty
+ * where none works. Its name takes the verb of its gender, plural for the mushrooms (D-1027).
+ */
+function hasteSentence(dish: WorkingDish | null): string {
+  const hastens = dish === null ? 0 : dishHaste(dish.item);
+  if (dish === null || hastens === 0) return "";
+  const row = ITEMS[dish.item];
+  const plural = row.gender === "plural";
+  const works = plural ? "działają" : "działa";
+  const hastenVerb = plural ? "przyspieszają" : "przyspiesza";
+  return ` ${upperFirst(row.name)} ${works} jeszcze przez ${dish.minutesLeft} min i ${hastenVerb} ten powrót o ${hastens} %.`;
 }
 
 /**
@@ -406,7 +434,7 @@ function mealSentence(worn: Worn, meal: WarmMeal | null): string {
 function furnaceWords(run: WarmedRun | undefined): string {
   const furnace = run?.furnace;
   return furnace && sameHex(furnace.at, run.character.at)
-    ? `, ${FURNACE.name} o ${plain(FURNACE.warmth)} °C na minutę`
+    ? `, ${FURNACE.name} o ${perMinute(FURNACE.warmth)} °C na minutę`
     : "";
 }
 
@@ -444,14 +472,14 @@ export function bodyExplanation(
       const below = `Poniżej ${plain(rules.chilledBelow)} °C postać marznie — traci ${plain(rules.healthLossChilled)} zdrowia na minutę, a passa się zeruje.`;
       const ambient = `Otoczenie ${withMinusSign(plain(map.ambientTemperature))} °C`;
       return cooling > 0
-        ? `${below} ${ambient}: temperatura spada tu o ${plain(cooling)} °C na minutę${clothed}, a ognisko podnosi ją o ${plain(CAMPFIRE.warmth)} °C na minutę${furnaceWords(run)}, najwyżej do ${plain(rules.startTemperature)} °C.${clothingSentence(run)}${brewSentence(character, meal, dish)}${mealSentence(character, meal)}`
+        ? `${below} ${ambient}: temperatura spada tu o ${perMinute(cooling)} °C na minutę${clothed}, a ognisko podnosi ją o ${perMinute(CAMPFIRE.warmth)} °C na minutę${furnaceWords(run)}, najwyżej do ${plain(rules.startTemperature)} °C.${clothingSentence(run)}${brewSentence(character, meal, dish)}${mealSentence(character, meal)}`
         : `${below} ${ambient}: ciało tu nie stygnie.`;
     }
     case "satiety":
       return `Poniżej ${plain(rules.starvingBelow)} % postać głoduje — traci ${plain(rules.healthLossStarving)} zdrowia na minutę, a passa się zeruje. Sytość spada o ${plain(rules.satietyLossPerMinute)} % na minutę, tak samo na każdej mapie.${soupSentence(run?.dish ?? null)}`;
     case "natureEnergy": {
       const energy = BALANCE.natureEnergy;
-      return `Czary kosztują energię natury; pusta energia nie odbiera zdrowia, zamyka tylko czary. Energia wraca o ${plain(energy.regain)} na minutę, ale tylko przy sytości od ${plain(energy.wellFedFrom)} %, najwyżej do ${plain(energy.max)}.`;
+      return `Czary kosztują energię natury; pusta energia nie odbiera zdrowia, zamyka tylko czary. Energia wraca o ${plain(energy.regain)} na minutę, ale tylko przy sytości od ${plain(energy.wellFedFrom)} %, najwyżej do ${plain(energy.max)}.${hasteSentence(run?.dish ?? null)}`;
     }
     case "health": {
       const regain =

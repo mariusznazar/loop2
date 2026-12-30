@@ -48,6 +48,32 @@ export function lacking(
   return `brakuje ${need.count - backpack[need.item]} × ${itemName(need.item)}`;
 }
 
+/**
+ * `lacking` of the first entry of `needs` the backpack does not hold, in the order of the list; null where
+ * it holds every one.
+ */
+export function lackingFirst(
+  backpack: Backpack,
+  needs: readonly { item: ItemId; count: number }[],
+): string | null {
+  const need = needs.find((each) => !holds(backpack, each));
+  return need === undefined ? null : lacking(backpack, need);
+}
+
+/**
+ * The backpack with every entry of `needs` taken out, or null where it does not hold every one. The
+ * backpack given is not changed.
+ */
+export function takenFrom(
+  backpack: Backpack,
+  needs: readonly { item: ItemId; count: number }[],
+): Backpack | null {
+  if (!needs.every((need) => holds(backpack, need))) return null;
+  const left = { ...backpack };
+  for (const { item, count } of needs) left[item] -= count;
+  return left;
+}
+
 /** „brakuje 1 × {item}” where the backpack holds no piece of `item`; null where it holds one. */
 export function shortOfOne(backpack: Backpack, item: ItemId): string | null {
   const need = { item, count: 1 };

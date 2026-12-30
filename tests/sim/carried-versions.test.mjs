@@ -1,12 +1,12 @@
-// The carried versions: one full document each of versions 24 to 41 carried into a new game,
+// The carried versions: one full document each of versions 24 to 42 carried into a new game,
 // what stayed of each and what was named as lost, the identifiers of the version 24 document found in
 // today's data, and the numbers at their edge and the former names made up beside it (D-206, D-213,
 // D-549). The documents of versions 24 to 29 stand in `carried-documents.mjs`, and those of
-// versions 30 to 40 in `carried-document-30.mjs`, `carried-document-31.mjs`,
+// versions 30 to 42 in `carried-document-30.mjs`, `carried-document-31.mjs`,
 // `carried-document-32.mjs`, `carried-document-33.mjs`, `carried-document-34.mjs`,
 // `carried-document-35.mjs`, `carried-document-36.mjs`, `carried-document-37.mjs`,
-// `carried-document-38.mjs`, `carried-document-39.mjs`, `carried-document-40.mjs` and
-// `carried-document-41.mjs`.
+// `carried-document-38.mjs`, `carried-document-39.mjs`, `carried-document-40.mjs`,
+// `carried-document-41.mjs` and `carried-document-42.mjs`.
 // invariant: save-version
 // invariant: saved-game-reader
 import assert from "node:assert/strict";
@@ -37,6 +37,7 @@ import {
 } from "./carried-documents.mjs";
 import { DOCUMENT } from "./saved-game-fixture.mjs";
 import { DOCUMENT_OF_41 } from "./carried-document-41.mjs";
+import { DOCUMENT_OF_42 } from "./carried-document-42.mjs";
 import { DOCUMENT_OF_30 } from "./carried-document-30.mjs";
 import { DOCUMENT_OF_31 } from "./carried-document-31.mjs";
 import { DOCUMENT_OF_32 } from "./carried-document-32.mjs";
@@ -1082,4 +1083,76 @@ test("a lantern of version 41 in the backpack of a loop's run comes back to the 
     state.team.chestPieces.filter(({ kind }) => kind === "lantern"),
     [NEW_LANTERN, NEW_LANTERN, NEW_LANTERN],
   );
+});
+
+test("the document of version 42 is carried with its characters, its lantern, its tools left and nothing lost, its map run ended, and the strict load refuses it as of another version", () => {
+  // invariant: save-version
+  // invariant: saved-game-reader
+  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest, the spent uses of the resurrection, the Understanding, the opened maps, the programs with their kinds and trip plans"
+  assert.deepEqual(loadSavedGame(structuredClone(DOCUMENT_OF_42)), {
+    ok: false,
+    reason: "version",
+  });
+  const { state, report } = carried(DOCUMENT_OF_42);
+  assert.equal(report.rescued, false);
+  assert.deepEqual(report.lost, []);
+  assert.deepEqual(characterNames(state), ["Ala", "Ola", "Ewa", "Ula"]);
+  assert.deepEqual(programNames(state), [
+    "Program",
+    "Las nocą",
+    "Trzy czasowniki",
+    "Obóz",
+    "Program 2 (z wyprawy)",
+  ]);
+  assert.deepEqual(state.solvedMaps, ["forestEdge", "forest"]);
+  assert.deepEqual(state.team.characters[0].completedMaps, [
+    "forestEdge",
+    "forest",
+  ]);
+  assert.equal(state.team.resurrectionUsesSpent, 2);
+  assert.equal(state.camp.campfireMinutes, 95);
+  // The lantern of the chest and the one of the backpack of the manual run, each with its own wear.
+  assert.deepEqual(
+    state.team.chestPieces.filter(({ kind }) => kind === "lantern"),
+    [
+      { kind: "lantern", numbers: { uses: 20 }, wear: 5 },
+      { kind: "lantern", numbers: { uses: 20 }, wear: 17 },
+    ],
+  );
+  assert.deepEqual(state.toolsLeftBy, ["cook", "craftsman"]);
+  assert.equal(report.outingEnded, true);
+  assert.equal(state.run, null);
+  assert.deepEqual(state.loops, {});
+});
+
+test("the dish, the actions and the condition of those fed stay in the game carried from the current version", () => {
+  // invariant: saved-game-reader
+  // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest"
+  const document = edited(DOCUMENT, (game) => {
+    game.team.chest.pieces.mushroomsWithBerries = 3;
+    game.understanding.items.push("mushroomsWithBerries");
+    game.understanding.actions.push("walkToWanderers", "feed");
+    game.understanding.conditions.push("fedSatietyBelow");
+    game.solvedMaps.push("forestDeep", "forestCrossroads");
+  });
+  const { state, report } = carried(document);
+  assert.deepEqual(report.lost, []);
+  assert.equal(state.team.chest.pieces.mushroomsWithBerries, 3);
+  assert.ok(state.understanding.items.includes("mushroomsWithBerries"));
+  for (const action of ["walkToWanderers", "feed"])
+    assert.ok(state.understanding.actions.includes(action), action);
+  assert.ok(state.understanding.conditions.includes("fedSatietyBelow"));
+  assert.ok(state.solvedMaps.includes("forestCrossroads"));
+  const { rules } = state.programs.find(
+    ({ name }) => name === "Trzy czasowniki",
+  ).program.groups[0];
+  const held = rules.map(({ condition, action }) => [condition, action]);
+  assert.deepEqual(held.slice(-2), [
+    [
+      { kind: "fedSatietyBelow", value: 40 },
+      { kind: "feed", item: "mushroomsWithBerries" },
+    ],
+    [{ kind: "always" }, { kind: "walkToWanderers" }],
+  ]);
 });

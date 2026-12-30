@@ -125,7 +125,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 42;
+export const SAVED_GAME_VERSION = 43;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -1480,6 +1480,8 @@ const MAP_RUN_KEYS = [
   "campfires",
   "burningItems",
   "furnace",
+  "fed",
+  "fedStreak",
   "current",
   "activeCombat",
   "lastCombat",
@@ -1501,6 +1503,7 @@ const MAP_RUN_KEYS = [
 const GAME_MAP_RUN_KEYS = [
   ...MAP_RUN_KEYS,
   "longestStreak",
+  "longestFedStreak",
   "minutesByAction",
   "enteredWith",
   "copy",
@@ -1562,6 +1565,24 @@ function furnace(value: unknown, map: MapDef): Furnace | null {
   const emberMinutesLeft = count(read.emberMinutesLeft);
   if (minutesLeft > 0 && emberMinutesLeft > 0) refuse();
   return { at, minutesLeft, emberMinutesLeft };
+}
+
+/**
+ * Those fed of a map run: none exactly on a map whose data hold none (D-1090), else one for each of
+ * the data in their order, with a satiety from 0 and the dish that works. A satiety above the starting
+ * one of the data loads as it stands (D-386).
+ */
+function fedPeople(value: unknown, map: MapDef): MapRun["fed"] {
+  if (!map.fed) {
+    if (value !== null) refuse();
+    return null;
+  }
+  const people = list(value);
+  if (people.length !== map.fed.people.length) refuse();
+  return people.map((person) => {
+    const read = fields(person, ["satiety", "dish"]);
+    return { satiety: finite(read.satiety, 0), dish: workingDish(read.dish) };
+  });
 }
 
 /**
@@ -1665,7 +1686,9 @@ function plainMapRun(
 
   const attackCooldownStart = count(read.attackCooldownStart);
   const streak = count(read.streak);
-  if (attackCooldownStart > minute || streak > minute) refuse();
+  const fedStreak = count(read.fedStreak);
+  if (attackCooldownStart > minute || streak > minute || fedStreak > minute)
+    refuse();
 
   return {
     practice: practice(read.practice),
@@ -1685,6 +1708,8 @@ function plainMapRun(
     campfires,
     burningItems,
     furnace: furnace(read.furnace, MAPS[mapId]),
+    fed: fedPeople(read.fed, MAPS[mapId]),
+    fedStreak,
     current,
     activeCombat,
     lastCombat:
@@ -1704,20 +1729,26 @@ function plainMapRun(
 }
 
 /**
- * What a manual map run keeps for its end: the longest streak, no lower than the streak going on
- * and no higher than the game minute; a count of game minutes for each kind of the closed list,
- * summing to the game minute, since each minute counts once; and the items the character entered
- * with, read as a trip list is. Those fields agree with the map run's own, reading no game data, so
- * a record that disagrees is of a document badly formed (D-213); what the map lets its character
- * do, the order of the data's items and the height of the backpack are not compared, since a change
- * of the data would otherwise refuse a save the game itself wrote.
+ * What a manual map run keeps for its end: the longest streak and the longest stretch of those fed,
+ * each no lower than the one going on and no higher than the game minute; a count of game minutes for
+ * each kind of the closed list, summing to the game minute, since each minute counts once; and the
+ * items the character entered with, read as a trip list is. Those fields agree with the map run's own,
+ * reading no game data, so a record that disagrees is of a document badly formed (D-213); what the map
+ * lets its character do, the order of the data's items and the height of the backpack are not compared,
+ * since a change of the data would otherwise refuse a save the game itself wrote.
  */
 function record(
-  read: Record<"longestStreak" | "minutesByAction" | "enteredWith", unknown>,
-  run: Pick<MapRun, "streak" | "minute">,
+  read: Record<
+    "longestStreak" | "longestFedStreak" | "minutesByAction" | "enteredWith",
+    unknown
+  >,
+  run: Pick<MapRun, "streak" | "fedStreak" | "minute">,
 ): RunRecord {
   const longestStreak = count(read.longestStreak);
   if (longestStreak < run.streak || longestStreak > run.minute) refuse();
+  const longestFedStreak = count(read.longestFedStreak);
+  if (longestFedStreak < run.fedStreak || longestFedStreak > run.minute)
+    refuse();
   const counts = fields(read.minutesByAction, MINUTE_KINDS);
   const minutesByAction = {} as MinutesByAction;
   let total = 0;
@@ -1728,6 +1759,7 @@ function record(
   if (total !== run.minute) refuse();
   return {
     longestStreak,
+    longestFedStreak,
     minutesByAction,
     enteredWith: tripList(read.enteredWith),
   };

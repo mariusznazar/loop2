@@ -92,6 +92,9 @@ export function UseRow({ parts, groupId, rule, number }: UseRowProps) {
   const expanded = parts.unfolded.includes(user);
   const ofUse = (id: RuleId) => innerRuleOf(id)?.user === user;
   const judged = judgedUse(parts, groupId, rule);
+  // The row of a use whose rule is under way is the running row, so it names no reason (D-308).
+  const running = parts.signs?.running ?? null;
+  const silent = expanded || (running !== null && ofUse(running));
   const faulted = expanded
     ? undefined
     : faultedRule(parts.expanded, parts.faults, rule);
@@ -114,7 +117,7 @@ export function UseRow({ parts, groupId, rule, number }: UseRowProps) {
           </>
         }
         // Unfolded, each rule of the function gives its own reason and carries its own signs.
-        reason={expanded ? null : judged?.reason}
+        reason={silent ? null : judged?.reason}
         bar={judged?.bar}
         standing={expanded ? "" : standingOf(parts.signs, ofUse)}
         plaqueWords={expanded ? [] : plaqueWordsOf(parts.plaques, ofUse)}

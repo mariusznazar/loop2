@@ -58,7 +58,8 @@ names a map of another archetype, with a sentence that names the map.
   opens), `wastelandDen2` (Pustkowie — legowisko II), `wasteland2` and `wasteland3` (Pustkowie II and
   III), `slope` (Zbocze, which Las — głębiej opens),
   `slopeRidge` (Zbocze — grań, which Zbocze opens), `slopeRidge2` and `slopeRidge3` (Zbocze — grań II
-  and III), `slope2` and `slope3` (Zbocze II and III), the four order maps of the craftsman, each
+  and III), `slope2` and `slope3` (Zbocze II and III), `forestCrossroads` (Las — rozstaje, the map of
+  the cook, which Las — głębiej opens), the four order maps of the craftsman, each
   opened by Zbocze and each followed by its rung: `forestGlade` and `forestGlade2` (Las — polana and
   II), `slopeScree` and `slopeScree2` (Zbocze — rumowisko and II), `slopePass` and `slopePass2`
   (Zbocze — przełęcz and II), `forestWolfTrail` and `forestWolfTrail2` (Las — wilczy trop and II); the
@@ -155,7 +156,7 @@ Every map goes through this check before a package is defined.
    npm run --silent balance -- check-map --overlay .runs/<name>.json
    ```
 
-   It prints one row for each map the overlay adds and each reference program (63 programs; about 1
+   It prints one row for each map the overlay adds and each reference program (65 programs; about 1
    minute 20 seconds for one map on 19 threads was taken with the older set of 42). Narrow it with
    `--maps <id>` and `--programs <id,id>`, or write the table with `--out <path>` outside the tracked
    files.
@@ -232,6 +233,12 @@ tables show the mage's:
 Measured with the craftsman: Zbocze (beside the character of the tables, best share 22 %), Las — polana.
 ```
 
+The cook measures one map alone, Las — rozstaje, and beside the mage Las — głębiej, which opens it and
+for which a program of his is written. What only the cook measures gives nothing to a measurement with
+another archetype, while the cook takes the stocks of every map before his (D-982). On Las — rozstaje
+his best program solved 86 % of the seeds 1-100. With the opener's character it solved 29 %, against
+91 % of the cook's best program on Las — głębiej, so the map is harder than its opener.
+
 Each map is measured from the state the maps before it give. The maps before a map are those that
 stand before it in the order of the rows of
 the game maps' data, `src/browser/sim/data/maps.ts`, whether they open it or not (D-438), so Zbocze
@@ -248,9 +255,11 @@ the item worn on „Plecy” raises, as the program's gear or `--gear` may give 
 manual runs is made on a map by the character of the measured archetype where that one measures the
 map, and else by that of the map's data, each with its own practice and best program of the map. A map
 that the mage does not measure gives the mage nothing but the materials taken by extraction alone
-(D-438, D-982; below, "The ore brought from home"). The instrument gives one thing
-of itself, one stone to the craftsman for his flint where no map before the measured one lays stone;
-no run brings it out. The stock is what that best program brings out of the map, not what a player
+(D-438, D-982; below, "The ore brought from home"). The instrument gives each
+archetype at most one thing of itself, which no run brings out: one stone to the craftsman for his
+flint where no map before the measured one lays stone, and one lantern to the cook on every map
+(D-1098). A further lantern on a list is made from its ingredients in the stock. The stock is what
+that best program brings out of the map, not what a player
 with another program could bring; where it brings out none of an item the measured program takes, the
 stock ends "not gathered in full" after 100 runs, and the row is measured with less than a generous
 state, so a failure on it does not yet say the map needs a loop. The character that brings out the
@@ -278,6 +287,11 @@ program with the iron pickaxe: he camps by the ore, sharpens the pickaxe and mak
 furnace, one after the other. The one written for „Zbocze — kuźnia pod granią” is `slopeForgeArms`: he
 brings twelve pieces of ore and the rope of the sword, lives at the furnace, takes the hides of the
 wolves that attack him there and makes a sword and a breastplate.
+
+The cook has two programs. `forestDeepSoup`, written for „Las — głębiej”, lights with the lantern, keeps
+one berry soup cooked and fights both wolf attacks. `forestCrossroadsSoups`, written for „Las —
+rozstaje”, takes two lanterns, stores seven soups by its campfire and only then goes to the wanderers,
+whom it feeds again whenever one of them falls below 45 satiety (the condition „Sytość wędrowców”).
 
 A reference program names the passive branches, the gear and the enchantments it needs in
 `REFERENCE_PROGRAM_NEEDS`, another export of the same file, by the program's identifier; the program itself
@@ -437,7 +451,7 @@ second table the command always prints one line with its result, the maps checke
 failed, named, and no branch or skill:
 
 ```
-Every rule of the best program usable by the character built for its map: 42 maps checked, none failed.
+Every rule of the best program usable by the character built for its map: 43 maps checked, none failed.
 ```
 
 A failure names the maps, as `1 failed: Las — matecznik`. Every map named there is a failure, as a
@@ -847,9 +861,10 @@ The flags of a program give it what it uses:
 - `--chest`: the items of its list „Zabierz” in the numbers given there; `programs --out <dir>`
   writes each program with that list as `tripPlan.take`.
 
-A flag with nothing to give is left out. A program of the craftsman on a map that the mage measures
-(today one, `slopeFlintCamp` on Zbocze) takes an overlay that writes `measuredBy: "craftsman"` into
-that map; without it `sweep` plays the program with the mage, who cannot strike a fire:
+A flag with nothing to give is left out. A program of another archetype on a map that the mage measures
+(today two, `slopeFlintCamp` of the craftsman on Zbocze and `forestDeepSoup` of the cook on Las —
+głębiej) takes an overlay that writes its archetype into `measuredBy` of that map; without it `sweep`
+plays the program with the mage, who can neither strike a fire nor light a lantern:
 
 ```json
 { "MAPS": { "slope": { "measuredBy": "craftsman" } } }
@@ -937,7 +952,7 @@ included, and the run of the workflow from its start to its end 60 min 19 s: mea
 of the workflow. The quick measurement was not measured there.
 
 The times below were taken on an older set of the game, 29 maps and at most 47 reference programs; the
-game now has 42 maps and 63 programs, so expect more. `progression` over every map of that set, on
+game now has 43 maps and 65 programs, so expect more. `progression` over every map of that set, on
 seeds 1-500 and `--jobs 8`, measured once each on the commit `0af24ea2` on 2026-12-24, one after another, on this
 computer: 20 logical processors (6 performance cores of two threads each and 8 efficiency cores) and
 32 GB of memory, 10 to 19 GB of it free at the lowest, beside other agent sessions whose load was not

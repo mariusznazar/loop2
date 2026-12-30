@@ -453,7 +453,8 @@ test("where the stock of the craftsman's map was not complete, the ore comes fro
   );
 });
 
-// Catches the maps before measured for the ore of the cook, with whom no map of the game is measured.
+// Catches the maps before measured for the ore of the cook, who measures Las — rozstaje and has a program
+// of his on Las — głębiej: neither map lays ore.
 test("the ore of the game's maps is asked of the craftsman's measurements alone, and of none of the cook's", async () => {
   const ladder = Object.keys(MAPS);
   const programIds = Object.keys(REFERENCE_PROGRAMS);
@@ -469,6 +470,10 @@ test("the ore of the game's maps is asked of the craftsman's measurements alone,
     },
     candidatesOf: () => [],
   });
+  assert.ok(
+    Object.values(REFERENCE_PROGRAM_ARCHETYPES).includes("cook"),
+    "precondition: a program of the cook is among those measured",
+  );
   assert.deepEqual(asked, [CRAFTSMAN]);
 });
 

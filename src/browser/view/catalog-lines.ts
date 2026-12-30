@@ -3,6 +3,7 @@
 // D-149, D-327). Importing the module touches no DOM, and it names no map, resource or creature:
 // every identifier comes from the data it reads.
 import { CREATURES } from "../sim/data/creatures.js";
+import { FED_GROUP } from "../sim/data/fed-people.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import {
   REGIONS,
@@ -160,8 +161,8 @@ function countText(count: number, forms: Forms): string {
 }
 
 /**
- * The facts of a row in the old game's order (D-325): the demand — the streak, the attacks to beat, the pieces
- * to hold in the backpack, „{n} × {Przedmiot}” with the item's name from its data, and the pieces to make on
+ * The facts of a row in the old game's order (D-325): the demand — the streak, „{n} min najedzeni wędrowcy”
+ * for those fed (D-133), the attacks to beat, the pieces to hold in the backpack, „{n} × {Przedmiot}” with the item's name from its data, and the pieces to make on
  * the map, „{n} × {Przedmiot} do zrobienia” or the kit's name for several items, the pieces to extract there,
  * „{n} × {Przedmiot} do wydobycia” — what the map takes, the terrain, and last the record of D-440 in the role
  * `text` where one stands. The mark „⊘” stands on the first of what the map takes only; the step is named only
@@ -173,10 +174,21 @@ function rowFacts(
   record: number | null,
 ): CatalogFact[] {
   const facts: CatalogFact[] = [];
-  const { streak, defeatedAttacks, backpackItem, madeHere, extractedHere } =
-    map.solving;
+  const {
+    streak,
+    fedStreak,
+    defeatedAttacks,
+    backpackItem,
+    madeHere,
+    extractedHere,
+  } = map.solving;
   if (streak !== undefined)
     facts.push({ text: streakText(streak), warning: false });
+  if (fedStreak !== undefined)
+    facts.push({
+      text: `${fedStreak} min najedzeni ${FED_GROUP.name}`,
+      warning: false,
+    });
   if (defeatedAttacks !== undefined)
     facts.push({ text: `${defeatedAttacks} do pokonania`, warning: false });
   if (backpackItem !== undefined)

@@ -701,6 +701,7 @@ test("the buttons stand after the scrolling part, outside it: „Restart” plai
       "Otwarte: Las — wataha →",
       "Otwarte: Las — głębiej II →",
       "Otwarte: Zbocze →",
+      "Otwarte: Las — rozstaje →",
     ]);
     const last = withRun(SOLVED, { mapId: "forestLair" });
     await show(last);

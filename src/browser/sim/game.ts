@@ -42,6 +42,7 @@ import {
   repertoireThrough,
   suppressedOn,
   unmetFigure,
+  withRecipe,
 } from "./understanding.js";
 import { BALANCE, INITIAL_SEED } from "./data/balance.js";
 import { MAPS, type MapId } from "./data/maps.js";
@@ -799,9 +800,19 @@ function passMinutes(
         event.kind === "activityStarted" || event.kind === "mapRunCompleted",
     );
     events.push(...finished.events.filter((event) => !ending.includes(event)));
-    if (together) {
-      current = { ...current, understanding: together.understanding };
-      revealed = together.revealed;
+    // Only a completion by hand passes here; an earning loop and the camp give no recipe (D-1006).
+    const given =
+      finished.run.completion && map.teaches !== undefined
+        ? withRecipe(
+            together?.understanding ?? current.understanding,
+            together?.revealed ?? null,
+            map.teaches,
+          )
+        : null;
+    const shown = given ?? together;
+    if (shown) {
+      current = { ...current, understanding: shown.understanding };
+      revealed = shown.revealed;
       events.push({
         kind: "discovered",
         minute: finished.run.minute,

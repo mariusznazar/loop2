@@ -154,6 +154,11 @@ const MAP_RESOURCES = {
     { id: "mushroom", stock: 5 },
     { id: "herb", stock: 5 },
   ],
+  forestCrossroads: [
+    { id: "berry", stock: 8 },
+    { id: "stick", stock: 8 },
+    { id: "moss", stock: 6 },
+  ],
   forestGlade: [
     { id: "stick", stock: 8 },
     { id: "berry", stock: 6 },

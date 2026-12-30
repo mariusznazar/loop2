@@ -654,6 +654,13 @@ export function RuleRow({ parts, groupId, rule, id, number }: RuleRowProps) {
       ? null
       : actionTime(state, rule.action.kind, actionTarget(rule.action));
   const judged = signs?.judgement.rules[id];
+  // The words of a gone part already stand in the line, so the reason they give is not repeated (D-547).
+  // The rule whose action goes on names no reason, so it does not say at once that it runs and cannot
+  // start; the reason stands again once the action has ended (D-308). The judging keeps the reason.
+  const reason =
+    goneRuleReason(rule) === null && signs?.running !== id
+      ? judged?.reason
+      : null;
   return (
     <Fragment>
       <RuleFrame
@@ -673,8 +680,7 @@ export function RuleRow({ parts, groupId, rule, id, number }: RuleRowProps) {
             {actionSentence(rule.action)}
           </span>
         }
-        // The words of a gone part already stand in the line, so the reason they give is not repeated (D-547).
-        reason={goneRuleReason(rule) === null ? judged?.reason : null}
+        reason={reason}
         bar={judged?.bar}
         standing={standingOf(signs, (each) => each === id)}
         plaqueWords={plaqueWordsOf(parts.plaques, (each) => each === id)}

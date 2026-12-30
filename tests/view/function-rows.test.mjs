@@ -370,3 +370,41 @@ test("the mark of a folded rule group leads to a fault inside a function, unfold
     assert.ok(rowOf(element, inner(1, 3)), "the function is unfolded");
     assert.deepEqual(folded, []);
   }));
+
+// Catches the folded row of a use, or the rule inside it, saying at once that it runs and that it
+// cannot start.
+test("a rule of a function under way names no reason, folded or unfolded", async () =>
+  withPage(async (page) => {
+    // decision: D-308 "The rule whose action is being carried out names no reason why it could not start, whatever that action is."
+    const meals = functionOf(5, "Posiłek", [rule(1, ALWAYS, EAT)]);
+    const start = sentWith([meals], rule(1, ALWAYS, use(5)));
+    const idle = await wired(page, start);
+    assert.notEqual(
+      textOf(rowOf(idle.root, 1), ".rule-reason"),
+      null,
+      "precondition: the folded row names the reason while nothing runs",
+    );
+    idle.panel.element.remove();
+
+    const minute = start.run.minute;
+    const eating = {
+      ...start,
+      run: {
+        ...start.run,
+        current: {
+          activity: { kind: "rule", ruleId: inner(1, 1), action: EAT },
+          startMinute: minute,
+          endMinute: minute + 5,
+          stepTo: null,
+        },
+      },
+    };
+    const { root } = await wired(page, eating);
+    const folded = rowOf(root, 1);
+    assert.ok(folded.classList.contains("running"), "precondition");
+    assert.equal(textOf(folded, ".rule-reason"), null);
+    await unfold(folded);
+    const unfolded = rowOf(root, inner(1, 1));
+    assert.ok(unfolded.classList.contains("running"), "precondition");
+    assert.equal(textOf(unfolded, ".rule-reason"), null);
+  }));

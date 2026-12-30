@@ -1,9 +1,11 @@
 import { ARCHETYPES } from "../sim/data/archetypes.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
+import { FED_GROUP } from "../sim/data/fed-people.js";
 import { FURNACE } from "../sim/data/furnace.js";
 import { MAPS } from "../sim/data/maps.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import type { ResourceId } from "../sim/data/resources.js";
+import { fedTile } from "../sim/fed.js";
 import { hexCenter, hexCorners, sameHex } from "../sim/hex.js";
 import type { GameState } from "../sim/types.js";
 
@@ -48,6 +50,12 @@ export type PictureTile = {
    * cold, never with its minutes (D-19).
    */
   furnace: PictureIconPlace | null;
+  /**
+   * The icon of those fed on the map, the wanderers, on their tile, or null. It stands there also where
+   * the tile is not revealed, since the player sees them from the entry (D-19, D-1090), and it is the
+   * same whatever their satiety.
+   */
+  fed: PictureIconPlace | null;
   outline: "character" | "stepTarget" | null;
 };
 
@@ -120,6 +128,7 @@ export function terrainPicture(
   );
   // The square the icons of a tile share, see `ICON_SQUARE`.
   const iconBox = size * ICON_SQUARE;
+  const fedAt = fedTile(run);
   const tiles = run.tiles.map((tile, index): PictureTile => {
     const centre = centres[index];
     const cx = centre.x + offsetX;
@@ -140,15 +149,14 @@ export function terrainPicture(
     // The furnace is seen from the entry, so its tile need not be revealed (D-993).
     const furnaceHere =
       run.furnace !== null && sameHex(run.furnace.at, tile.at);
-    const places = iconPlaces(
-      present.length +
-        (campfireHere === undefined ? 0 : 1) +
-        (figureHere === null ? 0 : 1) +
-        (furnaceHere ? 1 : 0),
-      cx,
-      cy,
-      iconBox,
-    );
+    // Those fed stand on their tile from the entry too, as the furnace does (D-19, D-1090).
+    const fedHere = fedAt !== null && sameHex(fedAt, tile.at);
+    // The places follow one order: resources, campfire, figure, furnace, those fed (D-543).
+    const campfireSlot = present.length;
+    const figureSlot = campfireSlot + (campfireHere === undefined ? 0 : 1);
+    const furnaceSlot = figureSlot + (figureHere === null ? 0 : 1);
+    const fedSlot = furnaceSlot + (furnaceHere ? 1 : 0);
+    const places = iconPlaces(fedSlot + (fedHere ? 1 : 0), cx, cy, iconBox);
     const icons = present.map((resource, i): PictureIcon => ({
       resource,
       icon: RESOURCES[resource].icon,
@@ -163,19 +171,19 @@ export function terrainPicture(
               campfireHere.minutesLeft > 0
                 ? CAMPFIRE.icon
                 : CAMPFIRE.extinguished.icon,
-            ...places[present.length],
+            ...places[campfireSlot],
           };
     const archetype =
       figureHere === null
         ? null
         : {
             icon: ARCHETYPES[figureHere.archetype].icon,
-            ...places[present.length + (campfireHere === undefined ? 0 : 1)],
+            ...places[figureSlot],
           };
-    // The furnace takes the last place, so the figure's icon keeps following the campfire's (D-543).
     const furnace = furnaceHere
-      ? { icon: FURNACE.icon, ...places[places.length - 1] }
+      ? { icon: FURNACE.icon, ...places[furnaceSlot] }
       : null;
+    const fed = fedHere ? { icon: FED_GROUP.icon, ...places[fedSlot] } : null;
     const outline = sameHex(tile.at, run.character.at)
       ? "character"
       : run.current?.stepTo && sameHex(tile.at, run.current.stepTo)
@@ -190,6 +198,7 @@ export function terrainPicture(
       campfire,
       archetype,
       furnace,
+      fed,
       outline,
     };
   });

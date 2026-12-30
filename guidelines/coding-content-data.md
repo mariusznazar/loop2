@@ -14,6 +14,8 @@ Czytaj również ogólne wytyczne kodowania.
 |---|---|---|
 | `src/browser/sim/data/resources.ts` | exemplar | D-34 |
 | `src/browser/sim/data/about.ts` | copy | — |
+| `src/browser/sim/data/action-nouns.ts` | copy | — |
+| `src/browser/sim/data/action-rows-furnace.ts` | copy | — |
 | `src/browser/sim/data/actions.ts` | copy | — |
 | `src/browser/sim/data/archetypes.ts` | copy | — |
 | `src/browser/sim/data/balance.ts` | copy | — |
@@ -28,6 +30,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/campfire.ts` | copy | — |
 | `src/browser/sim/data/conditions.ts` | copy | — |
 | `src/browser/sim/data/creature-movements.ts` | copy | — |
+| `src/browser/sim/data/fed-people.ts` | copy | — |
 | `src/browser/sim/data/fight-effects.ts` | copy | — |
 | `src/browser/sim/data/figure-parts.ts` | copy | — |
 | `src/browser/sim/data/figures.ts` | copy | — |
@@ -53,7 +56,9 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/landscape-slope.ts` | copy | — |
 | `src/browser/sim/data/landscape-wasteland.ts` | copy | — |
 | `src/browser/sim/data/landscape-words.ts` | copy | — |
+| `src/browser/sim/data/map-checks.ts` | copy | — |
 | `src/browser/sim/data/map-defs.ts` | copy | — |
+| `src/browser/sim/data/map-rows-cook.ts` | copy | — |
 | `src/browser/sim/data/map-rows-furnace.ts` | copy | — |
 | `src/browser/sim/data/map-rows-ore.ts` | copy | — |
 | `src/browser/sim/data/map-rows-orders.ts` | copy | — |

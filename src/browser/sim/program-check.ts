@@ -306,11 +306,12 @@ function checkKind(
       return { kind: "itemBelow", item: checkItem(value.item), value: number };
     }
     // The body's conditions, nature energy's, that on the free places, those on the campfire and
-    // the furnace and on the next attack name nothing: the simulation reads the character's body,
-    // energy and backpack, the campfire on its tile or the nearest one, the furnace of the map, the
-    // quiet of the map run and the working dish.
+    // the furnace, on those fed and on the next attack name nothing: the simulation reads the
+    // character's body, energy and backpack, the campfire on its tile or the nearest one, the furnace
+    // of the map, those fed on it, the quiet of the map run and the working dish.
     case "temperatureBelow":
     case "satietyBelow":
+    case "fedSatietyBelow":
     case "dishBelow":
     case "natureEnergyBelow":
     case "backpackRoomBelow":
@@ -508,6 +509,7 @@ export function checkAction(
     case "eat":
     case "cookDish":
     case "cookPot":
+    case "feed":
     case "craft":
     case "tend":
     case "pressure":
@@ -537,8 +539,10 @@ export function checkAction(
       return { kind: "flintCampfire" };
     case "lanternCampfire":
       return { kind: "lanternCampfire" };
-    // The actions on the furnace alone name nothing: a map has one.
+    // The actions on the furnace and the walk to those fed name nothing: a map has one furnace and
+    // one tile of those fed.
     case "walkToFurnace":
+    case "walkToWanderers":
     case "lightFurnace":
     case "rekindleFurnace":
       return { kind };

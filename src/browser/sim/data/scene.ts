@@ -1,6 +1,7 @@
 import type { ArchetypeId } from "./archetypes.js";
 import { BALANCE } from "./balance.js";
 import type { CreatureId } from "./creatures.js";
+import type { FedPersonId } from "./fed-people.js";
 import type { ResourceId } from "./resources.js";
 
 /** A picture in assets/sprites/: its file, the size of one frame and the frames it holds. */
@@ -29,6 +30,9 @@ export type SceneSpot = {
   /** Left edge of the mage's frame when the mage stands at the picture. */
   mageAt: number;
 };
+
+/** A picture of those fed and its place: its left edge and the line it stands on. */
+export type SceneFedPlace = Pick<SceneSpot, "picture" | "place">;
 
 /**
  * A prop and the way the gathering mage faces at it: the side of the mage on which the prop lies, as
@@ -298,6 +302,39 @@ export const SCENE_FURNACE = {
   mageAt: 240,
   mageFaces: "right",
 } as const satisfies SceneSpot & ScenePropPlace;
+
+/**
+ * Those fed on a map (D-1090), the game's own drawings: a log and, sitting on it, the two of them, each a
+ * picture of two frames, one for fed and one for hungry, which `frames` numbers. The log is drawn first.
+ * All three pictures reach down to the same line, so that they stay laid on one another as drawn; the
+ * transparent rows under the log and the old man are part of that. A campfire and the props of the
+ * resources their map holds may stand on their tile with them, so they take columns that none of those
+ * takes (D-1097); they lie over the places of the herb and of the mushroom, so a map of those fed holds
+ * neither. The character stands to their left and faces them.
+ */
+export const SCENE_FED = {
+  log: {
+    picture: { file: "fed-log.png", width: 45, height: 10, frames: 1 },
+    place: { x: 192, y: SCENE.groundLine },
+  },
+  people: {
+    oldMan: {
+      picture: { file: "fed-old-man.png", width: 21, height: 34, frames: 2 },
+      place: { x: 196, y: SCENE.groundLine },
+    },
+    girl: {
+      picture: { file: "fed-girl.png", width: 21, height: 28, frames: 2 },
+      place: { x: 220, y: SCENE.groundLine },
+    },
+  },
+  frames: { fed: 0, hungry: 1 },
+  mageAt: 144,
+  mageFaces: "right",
+} as const satisfies ScenePropPlace & {
+  log: SceneFedPlace;
+  people: Record<FedPersonId, SceneFedPlace>;
+  frames: { fed: number; hungry: number };
+};
 
 /**
  * The frost on the edges of the scene's frame follows the body's temperature (D-316): none at the

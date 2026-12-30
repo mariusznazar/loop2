@@ -162,7 +162,7 @@ function priceOfKind(
     case "cookDish":
     case "cookPot":
       return {
-        pieces: target === undefined ? [] : [cookingPieces(kind, target)],
+        pieces: target === undefined ? [] : cookingPieces(kind, target),
       };
     case "lightFurnace":
     case "rekindleFurnace":
@@ -173,6 +173,7 @@ function priceOfKind(
     case "feedCampfire":
     case "feedFurnace":
     case "eat":
+    case "feed":
     case "tend":
     case "pressure":
     case "throwWeapon":
@@ -197,6 +198,7 @@ function priceOfKind(
     case "walkTo":
     case "walkToCampfire":
     case "walkToFurnace":
+    case "walkToWanderers":
     case "gather":
     case "patrol":
     case "dismantleCampfire":

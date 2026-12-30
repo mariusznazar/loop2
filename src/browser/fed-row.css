@@ -1,0 +1,65 @@
+/*
+ * The stylesheet of the row of those fed on the screen of a map run (D-421, D-311, D-1090): one value
+ * for each of them right under the body row, side by side in equal columns in both layouts. The page
+ * links it after run-screen.css, and it reads each value of appearance from the design tokens of
+ * tokens.css by var(--…).
+ */
+.fed-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-s);
+  margin: var(--space-s) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A value, not a button: the name, the satiety, the word of hunger and the dish, breaking as they must. */
+.fed-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--space-s);
+  row-gap: var(--body-card-gap);
+  padding: var(--space-s) var(--body-card-padding-inline);
+  background: var(--panel);
+  color: var(--text);
+  border: var(--frame-width) solid var(--divider);
+  border-radius: var(--radius-card);
+  overflow-wrap: anywhere;
+}
+
+.fed-name {
+  color: var(--text-strong);
+}
+
+.fed-hunger,
+.fed-dish {
+  font-size: var(--font-size-detail);
+}
+
+.fed-dish {
+  color: var(--text-secondary);
+}
+
+/* Hunger is marked as the character's: the number and the word in `danger` (D-337, D-509). */
+.fed-value.alarm .fed-satiety,
+.fed-hunger {
+  color: var(--danger);
+}
+
+/*
+ * In the phone layout the gap of the screen's one column sets the row off from the body row, and each
+ * name takes a line of its own, so that both values break alike in their narrow columns (D-396).
+ */
+@media (width < 1280px) {
+  .fed-row {
+    margin-top: 0;
+  }
+
+  .fed-name {
+    flex-basis: 100%;
+  }
+}

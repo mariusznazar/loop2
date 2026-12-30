@@ -35,13 +35,19 @@ export function startRecord(backpack: Backpack): RunRecord {
   const enteredWith = (Object.keys(ITEMS) as ItemId[])
     .filter((item) => backpack[item] > 0)
     .map((item) => ({ item, count: backpack[item] }));
-  return { longestStreak: 0, minutesByAction: noMinutes(), enteredWith };
+  return {
+    longestStreak: 0,
+    longestFedStreak: 0,
+    minutesByAction: noMinutes(),
+    enteredWith,
+  };
 }
 
-/** The three fields of a map run that make up its record, as they stand. */
+/** The fields of a map run that make up its record, as they stand. */
 export function recordOf(run: RunRecord): RunRecord {
   return {
     longestStreak: run.longestStreak,
+    longestFedStreak: run.longestFedStreak,
     minutesByAction: run.minutesByAction,
     enteredWith: run.enteredWith,
   };
@@ -72,6 +78,7 @@ export function nextRecord(
   const kind = minuteKind(before);
   return {
     longestStreak: Math.max(record.longestStreak, after.streak),
+    longestFedStreak: Math.max(record.longestFedStreak, after.fedStreak),
     minutesByAction: {
       ...record.minutesByAction,
       [kind]: record.minutesByAction[kind] + 1,

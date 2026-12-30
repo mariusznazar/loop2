@@ -12,14 +12,17 @@
  */
 import type { ReactNode } from "react";
 import { MAPS, type MapId } from "../sim/data/maps.js";
+import type { Understanding } from "../sim/types.js";
 import {
   attackerLines,
   capLines,
+  fedCountLine,
   goalBars,
   goalSentence,
   holdRow,
   orderSentence,
   resourceLines,
+  rewardLine,
   solvingSentence,
   stateTag,
   terrainRows,
@@ -56,13 +59,22 @@ function Part({
  * „Cel” (D-327, D-133): the short sentence of the map's data, a bar at zero for each requirement of its
  * solving condition in the order and with the names of the header of a map run, the row of the pieces to
  * hold in the backpack where the condition asks them or else, where it asks for pieces made or extracted on
- * the map, the sentence of the same minute, and under them the sentence of the solving condition.
+ * the map, the sentence of the same minute, and under them the sentence of the solving condition, how many
+ * there are to feed and the recipe the map gives (D-1094).
  */
-function Goal({ mapId }: { mapId: MapId }) {
+function Goal({
+  mapId,
+  knownItems,
+}: {
+  mapId: MapId;
+  knownItems: Understanding["items"];
+}) {
   const map = MAPS[mapId];
   const bars = goalBars(map);
   const hold = holdRow(map);
   const sentence = orderSentence(map);
+  const fed = fedCountLine(map);
+  const reward = rewardLine(map, knownItems);
   return (
     <Part name="Cel" mark="mapGoal">
       <p className="map-page-goal">{goalSentence(mapId)}</p>
@@ -95,6 +107,8 @@ function Goal({ mapId }: { mapId: MapId }) {
         <p className="map-page-order-sentence">{sentence}</p>
       )}
       <p className="map-page-condition">{solvingSentence(mapId)}</p>
+      {fed === null ? null : <p className="map-page-condition">{fed}</p>}
+      {reward === null ? null : <p className="map-page-condition">{reward}</p>}
     </Part>
   );
 }
@@ -191,18 +205,21 @@ function Takes({ mapId }: { mapId: MapId }) {
 
 /**
  * The page of the map `mapId`, `solved` once any character has completed it, saying that somebody is
- * there where `somebody`, the figure of the map that the player has not met, with `record` the most health
+ * there where `somebody`, the figure of the map that the player has not met, with `knownItems` the items of
+ * the Understanding, `record` the most health
  * the creature of its record lost in one fight (D-440) or null, and `side` the section the right column holds.
  */
 export function MapPage({
   mapId,
   solved,
+  knownItems,
   somebody,
   record,
   side,
 }: {
   mapId: MapId;
   solved: boolean;
+  knownItems: Understanding["items"];
   somebody: boolean;
   record: number | null;
   side: ReactNode;
@@ -229,7 +246,7 @@ export function MapPage({
       </div>
       <div className="map-page-columns card-stack">
         <div className="map-page-main card-stack">
-          <Goal mapId={mapId} />
+          <Goal mapId={mapId} knownItems={knownItems} />
           <div className="map-page-pair card-stack">
             <Terrain mapId={mapId} />
             <Here mapId={mapId} record={record} />

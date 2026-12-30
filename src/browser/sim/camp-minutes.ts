@@ -168,7 +168,7 @@ export function campMinuteStarts(frame: CampFrame): CampFrame {
 
 /**
  * The entry after what a minute does to every character: hunger, which a working dish may slow, the
- * dish itself, nature energy and the action.
+ * dish itself, nature energy, whose return it may hasten, and the action.
  */
 function livedMinute(character: Character, camp: CampCharacter): CampCharacter {
   const satiety = satietyAfterMinute(camp.satiety, satietyFallOf(camp.dish));
@@ -177,7 +177,7 @@ function livedMinute(character: Character, camp: CampCharacter): CampCharacter {
     satiety,
     dish: dishMinute(camp.dish),
     natureEnergy: ARCHETYPES[character.archetypeId].hasNatureEnergy
-      ? regainedNatureEnergy(camp.natureEnergy, satiety)
+      ? regainedNatureEnergy(camp.natureEnergy, satiety, camp.dish)
       : camp.natureEnergy,
     current: camp.current && {
       ...camp.current,

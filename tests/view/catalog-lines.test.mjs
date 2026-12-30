@@ -126,6 +126,7 @@ test("importing the catalog touches no DOM", () => {
 // not yet opened (nineteen maps of Las, fifteen of Zbocze and eight of Pustkowie in the data; none of the last two
 // is open before Las — głębiej is solved). Catches a region with no open map left out, a counter that
 // counts only the open maps, and an empty place counted from the open maps.
+// The count of Las is twenty with Las — rozstaje, which Las — głębiej opens.
 test("„Postęp” gives every region of the data with its heading, a region with no open map with empty places alone", () => {
   // decision: D-325 "„Co daje” and „Postęp” are lists, „Co daje” of the open maps grouped by the resources they give and „Postęp” of the open maps of each region in the order of the data with an empty place with no name after them for each map not yet opened, a row of either list being a link to `#/mapy/{map}` with the state circle, the name and the short demand of the map."
   // decision: D-149 "In „Co daje” and „Postęp” such a map has no name and no row, „Postęp” showing an empty place with no name for it, and it counts in the counter of its region (D-325)"
@@ -135,10 +136,10 @@ test("„Postęp” gives every region of the data with its heading, a region wi
   assert.deepEqual(result.regions, [
     {
       region: "Las",
-      header: "Las · 0 z 19",
-      count: "· 0 z 19",
+      header: "Las · 0 z 20",
+      count: "· 0 z 20",
       rows: [edgeRow],
-      empty: 18,
+      empty: 19,
     },
     {
       region: "Zbocze",
@@ -180,6 +181,7 @@ test("the facts of a row keep the old order: the demand, what the map takes with
         "forestDeep",
         "forestPack",
         "forestDeep2",
+        "forestCrossroads",
         "forestLair",
         "forestRavine",
         "forestPack2",
@@ -190,6 +192,19 @@ test("the facts of a row keep the old order: the demand, what the map takes with
   );
   const las = result.regions[0].rows;
   assert.deepEqual(rowOf(las, "forestLair"), lairRow);
+  // Las — rozstaje: 240 minutes of streak, read in hours, and 240 minutes of those fed, read in minutes as the
+  // row of the lists names them (D-133); its minutes without fire are 57 at −5 °C (D-333).
+  assert.deepEqual(rowOf(las, "forestCrossroads"), {
+    id: "forestCrossroads",
+    name: "Las — rozstaje",
+    solved: false,
+    icons: [],
+    facts: [
+      plain("4 h"),
+      plain("240 min najedzeni wędrowcy"),
+      plain("bez ognia 57 min"),
+    ],
+  });
   assert.deepEqual(
     ["forestEdge", "forest", "forestDeep", "forestPack"].map(
       (id) => rowOf(las, id).facts,
@@ -397,8 +412,8 @@ test("„Postęp” gives an empty place for each map not yet opened, and none w
   assert.deepEqual(searched.regions, [
     {
       region: "Las",
-      header: "Las · 0 z 19",
-      count: "· 0 z 19",
+      header: "Las · 0 z 20",
+      count: "· 0 z 20",
       rows: [edgeRow],
       empty: 0,
     },
@@ -426,8 +441,8 @@ test("„Postęp” shows the rungs of Las in the data's order: Las — głębie
       ],
     }),
   );
-  assert.equal(postep.counter, "6 rozwiązanych z 12 poznanych");
-  assert.equal(postep.regions[0].header, "Las · 6 z 19");
+  assert.equal(postep.counter, "6 rozwiązanych z 13 poznanych");
+  assert.equal(postep.regions[0].header, "Las · 6 z 20");
   assert.equal(
     postep.regions[0].empty,
     9,
@@ -443,6 +458,7 @@ test("„Postęp” shows the rungs of Las in the data's order: Las — głębie
       ["forestDeep2", true],
       ["forestDeep3", true],
       ["forestDeep4", false],
+      ["forestCrossroads", false],
       ["forestLair", false],
       ["forestRavine", false],
       ["forestPack2", false],
@@ -497,15 +513,15 @@ test("„Postęp” shows the three walls in their regions, each right after its
       ],
     }),
   );
-  assert.equal(postep.counter, "11 rozwiązanych z 24 poznanych");
+  assert.equal(postep.counter, "11 rozwiązanych z 25 poznanych");
   assert.deepEqual(
     postep.regions.map((region) => region.header),
-    ["Las · 9 z 19", "Zbocze · 1 z 15", "Pustkowie · 1 z 8"],
+    ["Las · 9 z 20", "Zbocze · 1 z 15", "Pustkowie · 1 z 8"],
   );
   assert.deepEqual(
     postep.regions.map((region) => [region.region, region.count]),
     [
-      ["Las", "· 9 z 19"],
+      ["Las", "· 9 z 20"],
       ["Zbocze", "· 1 z 15"],
       ["Pustkowie", "· 1 z 8"],
     ],
@@ -522,6 +538,7 @@ test("„Postęp” shows the three walls in their regions, each right after its
         "forestDeep3",
         "forestDeep4",
         "forestClearcut",
+        "forestCrossroads",
         "forestGlade",
         "forestWolfTrail",
         "forestLair",
@@ -684,7 +701,7 @@ test("the record is asked for only the map whose data name a creature for it, an
 
 // D-325: the counter of „Postęp” declines by its number, as the counters of the screen Wiedza do (D-416): the
 // open maps are „z 1 poznanej”, „z 2 poznanych”, and the solved ones „1 rozwiązana”, „2 rozwiązane”,
-// „5 rozwiązanych”. The cases give one to ten open maps; the rule for 12 and 22 is the shared one, tested in
+// „5 rozwiązanych”. The cases give one to eleven open maps; the rule for 12 and 22 is the shared one, tested in
 // counted-name.test.mjs. Catches a „z 1 poznanych” and a „1 rozwiązanych”.
 test("the counter of „Postęp” declines the open maps and the solved ones by their number", () => {
   // decision: D-416 "The counters of the screen decline by the number, as in loop: „1 drzewo”, „3 drzewa”, „8 drzew”, „1 gałąź”, „3 gałęzie”, „1 stopień”, „3 stopnie”"
@@ -693,10 +710,10 @@ test("the counter of „Postęp” declines the open maps and the solved ones by
     [[], "0 rozwiązanych z 1 poznanej"],
     [["forestEdge"], "1 rozwiązana z 2 poznanych"],
     [["forestEdge", "forest"], "2 rozwiązane z 4 poznanych"],
-    [["forestEdge", "forest", "forestDeep"], "3 rozwiązane z 7 poznanych"],
+    [["forestEdge", "forest", "forestDeep"], "3 rozwiązane z 8 poznanych"],
     [
       ["forestEdge", "forest", "forestDeep", "forestPack"],
-      "4 rozwiązane z 10 poznanych",
+      "4 rozwiązane z 11 poznanych",
     ],
   ];
   for (const [solvedMaps, postep] of cases)
@@ -763,5 +780,35 @@ test("Zbocze — stary piec opens with Zbocze — żleb and its row reads the st
       plain("bez ognia 41 min"),
       plain("krok 8 min"),
     ],
+  });
+});
+
+// D-325, D-133, D-466: Las — rozstaje, which Las — głębiej opens, is open once that map is solved, and it holds moss
+// on its 25 tiles: 0.4 × 25 = 10 tiles, the stock 6 and the renewal of 60 minutes. Its row in „Co daje” carries the
+// facts of its map, the requirement of those fed named beside the streak, and the numbers of moss on it. Catches
+// a row of the rung left out of its group, a count taken on the wrong grid, and a requirement named as the streak.
+test("„Co daje” holds Las — rozstaje under moss with the facts of its map, the fed named beside the streak, and the numbers of moss on it", () => {
+  // decision: D-133 "The row of such a map in the lists of the screen Mapy names the requirement beside the streak, as „240 min najedzeni wędrowcy”."
+  // decision: D-325 "A row of „Co daje” holds under the name of the map both the line of the facts of the map with its short demand, the same as the row of that map in „Postęp”, and the numbers of the resource of its group, how much of it the map holds and how fast it comes back."
+  const result = catalogLines(
+    input({
+      view: "coDaje",
+      solvedMaps: ["forestEdge", "forest", "forestDeep"],
+    }),
+  );
+  const moss = result.groups.find((group) => group.name === "mech");
+  assert.ok(moss, "moss stands in reach of the open maps");
+  assert.deepEqual(rowOf(moss.rows, "forestCrossroads"), {
+    id: "forestCrossroads",
+    name: "Las — rozstaje",
+    solved: false,
+    icons: [],
+    facts: [
+      plain("4 h"),
+      plain("240 min najedzeni wędrowcy"),
+      plain("bez ognia 57 min"),
+    ],
+    spread: "≈ 10 z 25 · po 6",
+    renewal: { text: "+1 co 60 min", warning: false },
   });
 });

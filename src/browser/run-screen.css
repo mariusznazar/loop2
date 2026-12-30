@@ -23,7 +23,8 @@
  * In the computer layout the program and the area with the tabs are cards of a dense place (styles.css,
  * `.card`, `.dense-place`), and the gap between them, as between the world and its goods, is the gap of the
  * cards, which `.card-stack` sets on the grid. The world is an area with no box of its own, whose parts are
- * the card of the scene and the body row (below), and its goods are two cards.
+ * the card of the scene, the body row (below) and, on a map with those fed, their row (fed-row.css),
+ * and its goods are two cards.
  *
  * - The left column is the scene's width with the padding and the frame of the card that holds it,
  *   2 × 16 px and 2 × 1 px: 672 + 34 = 706 px.
@@ -54,8 +55,9 @@
 
 /*
  * The world draws no box of its own (D-311, D-334; styleguide rule "Section headings, group headings and
- * cards"): its parts are the card of the scene with „Teraz / Potem” and the body row on the page, and its
- * goods, two cards, stand under it by the grid, as the mock-up draws them, so no card stands in another.
+ * cards"): its parts are the card of the scene with „Teraz / Potem”, the body row and the row of those
+ * fed on the page, and its goods, two cards, stand under it by the grid, as the mock-up draws them, so no
+ * card stands in another.
  */
 .screen-area.run-world {
   min-height: 0;
@@ -353,8 +355,8 @@
  * rounded by half of that, the track clipping the fill to them; the mock-up draws it 6 px (przejscie.html
  * line 58), and the bar over the mage's head and the bar of a tree stand twice as thick as the bar of the
  * header (D-513). Its length is a layout dimension (D-43); the fill is as long as the share the header
- * gives in `--share`. The end-of-run window draws the bar of its longest streak in the same class, so it
- * is as thick (D-135, D-368). The group takes the space the clock gives up, so the buttons stay at the
+ * gives in `--share`. The end-of-run window draws the bars of its longest streak and of the longest stretch
+ * of those fed in the same class, so they are as thick (D-135, D-368). The group takes the space the clock gives up, so the buttons stay at the
  * right edge.
  */
 .run-header-clock:has(+ .run-header-solving) {
@@ -365,8 +367,8 @@
  * The requirements stand side by side as in the mock-up (przejscie.html lines 56-60 and 189-192): each
  * a column with its words over its bar, a gap of `--space-s` between them and a group of at least 20em,
  * 320 px at the size of the text. The bar takes the width of its column. The words are
- * in the size of the mock-up's, `--font-size-requirement`. The rules are scoped to the group, so the bar of
- * the longest streak in the end-of-run window, in the same classes, stays as it is. In the computer
+ * in the size of the mock-up's, `--font-size-requirement`. The rules are scoped to the group, so the bars of
+ * the end-of-run window, in the same classes, stay as they are. In the computer
  * layout no column is narrower than its words, so those of an order stay on one line and its column is
  * the wider one; the phone layout's block below lets the columns take equal shares of its line.
  */
