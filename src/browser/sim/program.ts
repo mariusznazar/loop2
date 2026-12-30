@@ -669,7 +669,8 @@ function judgeRule(
   options: JudgeOptions,
 ): RuleJudgement {
   const { reach, combat } = options;
-  // A gone part comes before every other reason, with a reach or without one (D-310, D-547).
+  // A gone part comes before every other reason, with a reach or without one, and after it a thing of a
+  // use that does not fit the rule of the function (D-310, D-547, D-1202).
   const gone = goneRuleReason(rule);
   if (gone !== null || !holdsActionOfToday(rule))
     return { bar: "blocked", reason: gone };

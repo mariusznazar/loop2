@@ -263,7 +263,7 @@ it passes over in the program.
 
 ## program-functions-as-rules
 
-At the same seed, a program written with functions gives on a map, in a fight and at the camp the same course and result as the same program with each use unfolded into plain program rules, each under the condition of the rule that used the function joined with its own, and a program that uses no function is carried out as its program rules are written.
+At the same seed, a program written with functions gives on a map, in a fight and at the camp the same course and result as the same program with each use unfolded into plain program rules, each under the condition of the rule that used the function joined with its own, with the values of that use written in the places of the function's variables and without the rules that a thing of the use does not fit (D-1202), and a program that uses no function is carried out as its program rules are written.
 
 - **Method:** test
 - **Rests on:** none

@@ -17,9 +17,19 @@ import {
   setProgram,
 } from "../../dist/browser/sim/game.js";
 import {
+  thingsFitting,
+  unfitRules,
+  variablePlaces,
+} from "../../dist/browser/sim/function-variables.js";
+import {
+  goneParts,
+  groupHoldsGone,
+} from "../../dist/browser/sim/gone-parts.js";
+import {
   checkFunctionContent,
   checkProgram,
   checkStoredFunctionContent,
+  checkStoredLoopProgram,
   checkStoredProgram,
   ProgramCheckError,
 } from "../../dist/browser/sim/program-check.js";
@@ -27,7 +37,10 @@ import {
   expandedProgram,
   innerRuleId,
   innerRuleOf,
+  plainProgram,
 } from "../../dist/browser/sim/program-functions.js";
+import { ruleSigns } from "../../dist/browser/sim/run-readouts.js";
+import { unusableRules } from "../../dist/browser/sim/unusable-rules.js";
 import { waitedThings } from "../../dist/browser/sim/waited-things.js";
 import { ALWAYS, campEntry } from "./camp-fixture.mjs";
 import { frozen } from "./frozen.mjs";
@@ -267,6 +280,168 @@ test("a program with functions gives on a map and in a fight the course of its u
   assert.ok(struck.has(2), "no kick of the function in a fight");
 });
 
+/** A place under the mark of the variable `id`: a plain thing or number stands beside the mark. */
+const thing = (id, part) => ({ ...part, thingVariable: id });
+const number = (id, part) => ({ ...part, numberVariable: id });
+const here = (resource, value) => ({ kind: "hereBelow", resource, value });
+
+/** `held` with variables numbered from 1: a thing for a text, a number of a kind for a pair. */
+function withVariables(held, ...initials) {
+  return {
+    ...held,
+    variables: initials.map((initial, index) => ({
+      id: index + 1,
+      name: `zmienna ${index + 1}`,
+      ...(Array.isArray(initial)
+        ? { kind: "number", condition: initial[0], initial: initial[1] }
+        : { kind: "thing", initial }),
+    })),
+    nextVariableId: initials.length + 1,
+  };
+}
+
+// „Przerób” (a material, what is made of it, how much to gather), „Znajdź miejsce” with three things
+// in one condition, and a blow with a weapon. What stands under a mark is never what a use hands in.
+const REWORK = withVariables(
+  functionOf(1, [
+    rule(thing(1, number(3, stock("moss", 1))), thing(1, walkTo("moss"))),
+    rule(
+      thing(1, number(3, stock("moss", 1))),
+      thing(1, { kind: "sense", resource: "moss" }),
+    ),
+    rule(thing(1, number(3, stock("moss", 1))), thing(1, gather("moss"))),
+    rule(
+      thing(2, stock("bandage", 1)),
+      thing(2, { kind: "craft", item: "bandage" }),
+    ),
+  ]),
+  "moss",
+  "bandage",
+  ["itemBelow", 1],
+);
+const FIND = withVariables(
+  functionOf(2, [
+    rule(
+      any(
+        thing(1, here("moss", 1)),
+        all(thing(2, here("moss", 1)), thing(3, stock("moss", 9))),
+      ),
+      EXPLORE,
+    ),
+    rule(
+      all(
+        thing(1, here("moss", 1)),
+        thing(2, here("moss", 1)),
+        thing(3, here("moss", 1)),
+      ),
+      WANDER,
+    ),
+  ]),
+  "moss",
+  "moss",
+  "moss",
+);
+const BLOW = withVariables(
+  functionOf(3, [
+    rule(
+      number(2, below("opponentHealthBelow", 1)),
+      thing(1, { kind: "strike", item: "spear" }),
+    ),
+  ]),
+  "spear",
+  ["opponentHealthBelow", 1],
+);
+const VARIED = programWithRules([
+  rule(ALWAYS, { use: 3, values: { 1: "club", 2: 100 } }),
+  rule(below("healthBelow", 101), { use: 3, values: { 1: "stick", 2: 70 } }),
+  rule(ALWAYS, { kind: "kick" }),
+  rule(ALWAYS, { use: 1, values: { 1: "berry", 2: "driedBerry", 3: 3 } }),
+  rule(ALWAYS, { use: 1, values: { 1: "stick", 2: "firewood", 3: 2 } }),
+  rule(ALWAYS, { use: 2, values: { 1: "stick", 2: "stick", 3: "berry" } }),
+  rule(ALWAYS, EXPLORE),
+  rule(ALWAYS, WANDER),
+]);
+const craft = (item) => ({ kind: "craft", item });
+const sense = (resource) => ({ kind: "sense", resource });
+const VARIED_TWIN = programWithRules([
+  rule(below("opponentHealthBelow", 100), { kind: "strike", item: "club" }),
+  rule(all(below("healthBelow", 101), below("opponentHealthBelow", 70)), {
+    kind: "strike",
+    item: "stick",
+  }),
+  rule(ALWAYS, { kind: "kick" }),
+  rule(stock("berry", 3), walkTo("berry")),
+  rule(stock("berry", 3), sense("berry")),
+  rule(stock("berry", 3), gather("berry")),
+  rule(stock("driedBerry", 1), craft("driedBerry")),
+  rule(stock("stick", 2), walkTo("stick")),
+  rule(stock("stick", 2), sense("stick")),
+  rule(stock("stick", 2), gather("stick")),
+  rule(stock("firewood", 1), craft("firewood")),
+  rule(
+    any(here("stick", 1), all(here("stick", 1), stock("berry", 9))),
+    EXPLORE,
+  ),
+  rule(all(here("stick", 1), here("stick", 1), here("berry", 1)), WANDER),
+  rule(ALWAYS, EXPLORE),
+  rule(ALWAYS, WANDER),
+]);
+const VARIED_NUMBERS = twinNumbers({
+  "1/1": 1,
+  "2/1": 2,
+  3: 3,
+  "4/1": 4,
+  "4/2": 5,
+  "4/3": 6,
+  "4/4": 7,
+  "5/1": 8,
+  "5/2": 9,
+  "5/3": 10,
+  "5/4": 11,
+  "6/1": 12,
+  "6/2": 13,
+  7: 14,
+  8: 15,
+});
+
+test("functions with variables give on a map and in a fight the course of the rules with the values written in", () => {
+  // decision: D-1141 "Each use holds values of its own, also beside another use in the same program, and one use may hold the same thing in two variables."
+  // invariant: program-functions-as-rules
+  const started = new Set();
+  const struck = new Set();
+  for (const [mapId, seedMs, minutes] of [
+    ["forest", 1000, 300],
+    ["forest", 2000, 300],
+    ["forestDeep", 1000, 500],
+    ["forestDeep", 3000, 500],
+  ]) {
+    const solved = {
+      ...newKnowingGame(),
+      solvedMaps: ["forestEdge", "forest"],
+    };
+    const play = { mapId, seedMs, minutes };
+    const twin = course(gameWith(VARIED_TWIN, undefined, solved), play);
+    const used = course(gameWith(VARIED, [REWORK, FIND, BLOW], solved), {
+      ...play,
+      named: VARIED_NUMBERS,
+    });
+    assertSameCourse(used, twin, `${mapId}, ${seedMs}`);
+    for (const { events } of twin)
+      for (const event of events) {
+        if (event.kind === "activityStarted")
+          started.add(event.activity.ruleId);
+        if (event.kind === "combatExchange")
+          struck.add(event.exchange.characterAction?.ruleId);
+      }
+  }
+  // Precondition: both uses of „Przerób” gathered and made, and both conditions of „Znajdź miejsce” held.
+  assert.deepEqual(
+    [6, 7, 10, 11, 12, 13].filter((id) => !started.has(id)),
+    [],
+  );
+  assert.ok(struck.has(2), "no blow of a function in a fight");
+});
+
 const CAMP_EAT = functionOf(
   3,
   [
@@ -373,6 +548,341 @@ test("a camp program with functions gives the course of its unfolded twin", () =
   // Precondition: a rule of each function was carried out.
   for (const kind of ["eat", "lightCampfire", "craft"])
     assert.ok(kinds.has(kind), kind);
+});
+
+test("a camp program with variables gives the course of the rules with the values written in", () => {
+  // invariant: program-functions-as-rules
+  const eat = (item) => ({ kind: "eat", item });
+  const feed = (item) => ({ kind: "feedCampfire", item });
+  const working = withVariables(
+    functionOf(
+      4,
+      [
+        rule(number(2, below("satietyBelow", 1)), thing(1, eat("mushroom"))),
+        rule(
+          any(
+            number(5, below("campfireLeftBelow", 1)),
+            below("satietyBelow", 1),
+          ),
+          thing(3, feed("stick")),
+        ),
+        rule(
+          all(thing(4, stock("torch", 3)), below("satietyBelow", 101)),
+          thing(4, craft("torch")),
+        ),
+      ],
+      "camp",
+    ),
+    "mushroom",
+    ["satietyBelow", 1],
+    "stick",
+    "torch",
+    ["campfireLeftBelow", 1],
+  );
+  const program = programWithRules([
+    // Nothing of this use fits at the camp, where no furnace makes the sword.
+    rule(ALWAYS, {
+      use: 4,
+      values: { 1: "stick", 2: 100, 3: "rope", 4: "sword", 5: 1440 },
+    }),
+    rule(ALWAYS, {
+      use: 4,
+      values: { 1: "berry", 2: 80, 3: "stick", 4: "rope", 5: 20 },
+    }),
+    rule(below("satietyBelow", 95), {
+      use: 4,
+      values: { 1: "driedBerry", 2: 90, 3: "firewood", 4: "firewood", 5: 40 },
+    }),
+  ]);
+  const hungry = below("satietyBelow", 95);
+  const written = programWithRules([
+    rule(below("satietyBelow", 80), eat("berry")),
+    rule(
+      any(below("campfireLeftBelow", 20), below("satietyBelow", 1)),
+      feed("stick"),
+    ),
+    rule(all(stock("rope", 3), below("satietyBelow", 101)), craft("rope")),
+    rule(all(hungry, below("satietyBelow", 90)), eat("driedBerry")),
+    rule(
+      all(
+        hungry,
+        any(below("campfireLeftBelow", 40), below("satietyBelow", 1)),
+      ),
+      feed("firewood"),
+    ),
+    rule(
+      all(hungry, stock("firewood", 3), below("satietyBelow", 101)),
+      craft("firewood"),
+    ),
+  ]);
+  const pieces = { berry: 3, driedBerry: 2, stick: 20, fiber: 20 };
+  const done = new Set();
+  let used = campGame(program, [working], pieces, "craftsman");
+  let twin = campGame(written, undefined, pieces, "craftsman");
+  for (let minute = 0; minute < 600; minute += 1) {
+    used = campMinute(used);
+    twin = campMinute(twin);
+    assert.deepEqual(used.camp, twin.camp, `${minute}`);
+    assert.deepEqual(used.team, twin.team, `${minute}`);
+    const { current } = twin.camp.characters[1];
+    if (current) done.add(`${current.action.kind} ${current.action.item}`);
+  }
+  // Precondition: each use ate, fed the campfire and made its own thing.
+  assert.deepEqual([...done].sort(), [
+    "craft firewood",
+    "craft rope",
+    "eat berry",
+    "eat driedBerry",
+    "feedCampfire firewood",
+    "feedCampfire stick",
+  ]);
+});
+
+test("a filled rule is, data for data, the rule written by hand", () => {
+  // invariant: program-functions-as-rules
+  const lying = { ...here("moss", 1), opposite: true };
+  const held = withVariables(
+    functionOf(1, [
+      rule(thing(1, number(2, lying)), thing(1, gather("moss"))),
+      rule(stock("rope", 2), WANDER),
+    ]),
+    "moss",
+    ["hereBelow", 1],
+  );
+  const filled = (action) => {
+    const program = programWithRules([rule(ALWAYS, action)]);
+    const [{ rules }] = expandedProgram(program, [held]).groups;
+    return rules.map(({ condition, action: own }) => [condition, own]);
+  };
+  const written = (resource, value) => [
+    [{ kind: "hereBelow", resource, value, opposite: true }, gather(resource)],
+    [{ kind: "itemBelow", item: "rope", value: 2 }, { kind: "wander" }],
+  ];
+  assert.deepEqual(
+    filled({ use: 1, values: { 1: "herb", 2: 3 } }),
+    written("herb", 3),
+  );
+  assert.deepEqual(filled({ use: 1 }), written("moss", 1), "no value held");
+  // The counts of the rules are kept by their text, so the order of the keys counts too.
+  assert.equal(
+    JSON.stringify(filled({ use: 1, values: { 1: "herb", 2: 3 } })),
+    JSON.stringify(written("herb", 3)),
+  );
+});
+
+// Each rule holds the thing of variable 1, the last one that of variable 2.
+const PICKY = withVariables(
+  functionOf(1, [
+    rule(ALWAYS, thing(1, { kind: "eat", item: "berry" })),
+    rule(any(thing(1, here("berry", 1)), ALWAYS), WANDER),
+    rule(ALWAYS, thing(1, { kind: "drop", item: "berry" })),
+    rule(ALWAYS, thing(2, sense("berry"))),
+  ]),
+  "berry",
+  "berry",
+);
+const inner = (id) => innerRuleId({ user: 1, inner: id });
+
+/** A map run of a program with one use of `held` with `values` and „Eksploruj” under it. */
+function sentWith(values, held = PICKY) {
+  const program = programWithRules([
+    rule(ALWAYS, { use: 1, values }),
+    rule(ALWAYS, EXPLORE),
+  ]);
+  const game = gameWith(program, [held]);
+  return send(game, { mapId: "forest", characterId: 1 }, 1000).state;
+}
+
+test("a thing that does not fit a rule costs that rule alone, with its reason", () => {
+  // decision: D-1202 "Where the thing a use of a function holds does not fit a rule of the function, that rule alone is passed over in that use, with the reason „{rzecz} tu nie pasuje” (D-310), and the value stays until the player changes it."
+  // decision: D-126 "So is, in one use alone, a rule of the function into which that use puts a thing that does not fit it (D-1202)."
+  const reasons = (values) => {
+    const { rules } = ruleSigns(sentWith(values)).judgement;
+    return [1, 2, 3, 4].map((id) => rules[inner(id)].reason);
+  };
+  const stick = reasons({ 1: "stick", 2: "stick" });
+  assert.equal(stick[0], "patyk tu nie pasuje");
+  assert.ok(!stick.slice(1).some((reason) => reason?.includes("nie pasuje")));
+  // „którykolwiek” does not save the rule: a part of it that holds is not enough.
+  assert.deepEqual(reasons({ 1: "rope", 2: "stick" }).slice(0, 2), [
+    "sznur tu nie pasuje",
+    "sznur tu nie pasuje",
+  ]);
+
+  // „Wędruj” of the second rule acts under a thing that fits it, and is passed over under the other.
+  const doing = (values) =>
+    advanceMinutes(sentWith(values), 60).state.run.minutesByAction;
+  assert.ok(doing({ 1: "stick", 2: "stick" }).wander > 0);
+  assert.equal(doing({ 1: "rope", 2: "stick" }).wander, 0);
+  assert.ok(doing({ 1: "rope", 2: "stick" }).sense > 0);
+});
+
+test("a use with a thing that does not fit gives the course of the program without that rule", () => {
+  // invariant: program-functions-as-rules
+  const eating = withVariables(
+    functionOf(1, [
+      rule(below("satietyBelow", 101), thing(1, { kind: "eat", item: "moss" })),
+      rule(thing(1, stock("moss", 5)), thing(1, gather("moss"))),
+      rule(thing(1, stock("moss", 5)), thing(1, walkTo("moss"))),
+    ]),
+    "moss",
+  );
+  const play = { mapId: "forest", seedMs: 1000, minutes: 200 };
+  const program = programWithRules([
+    rule(ALWAYS, { use: 1, values: { 1: "stick" } }),
+    rule(ALWAYS, EXPLORE),
+    rule(ALWAYS, WANDER),
+  ]);
+  const twin = programWithRules([
+    rule(stock("stick", 5), gather("stick")),
+    rule(stock("stick", 5), walkTo("stick")),
+    rule(ALWAYS, EXPLORE),
+    rule(ALWAYS, WANDER),
+  ]);
+  const named = twinNumbers({ "1/1": 9, "1/2": 1, "1/3": 2, 2: 3, 3: 4 });
+  const used = course(gameWith(program, [eating]), { ...play, named });
+  for (const minute of used)
+    assert.deepEqual(
+      minute.counts.pop(),
+      [9, 0],
+      "the rule passed over started",
+    );
+  assertSameCourse(used, course(gameWith(twin), play), "forest");
+});
+
+test("a thing the game no longer has costs only the rules it stands in", () => {
+  // decision: D-547 "In that use only the rules of the function in which the thing stands are passed over, not the rule that uses the function."
+  const state = sentWith({ 1: { gone: "Bukłak" }, 2: "stick" });
+  const { rules } = ruleSigns(state).judgement;
+  const gone = "nie działa w tej wersji: Bukłak";
+  assert.deepEqual(
+    [1, 2, 3].map((id) => rules[inner(id)]),
+    [1, 2, 3].map(() => ({ bar: "blocked", reason: gone })),
+  );
+  assert.notEqual(rules[inner(4)].reason, gone);
+  assert.ok(advanceMinutes(state, 60).state.run.minutesByAction.sense > 0);
+});
+
+test("a gone thing gives the reason of a rule before one that does not fit", () => {
+  // decision: D-310 "A rule with an element that does not work in this version (D-547) in its action or anywhere in its condition names the reason „nie działa w tej wersji: {name}”, before every other reason of this decision."
+  const both = withVariables(
+    functionOf(1, [
+      rule(thing(1, here("moss", 1)), thing(2, { kind: "eat", item: "berry" })),
+    ]),
+    "moss",
+    "berry",
+  );
+  const values = { 1: "rope", 2: { gone: "Bukłak" } };
+  const state = sentWith(values, both);
+  const reason = "nie działa w tej wersji: Bukłak";
+  assert.equal(ruleSigns(state).judgement.rules[inner(1)].reason, reason);
+  assert.deepEqual(unfitRules(both, { use: 1, values }), [
+    { ruleId: 1, reason },
+  ]);
+  const { copy } = state.run;
+  const [mage] = state.team.characters;
+  const { lines } = unusableRules(
+    state.understanding,
+    mage,
+    expandedProgram(copy.program, copy.functions),
+    "forest",
+  );
+  assert.deepEqual(
+    lines.map((line) => line.reason),
+    [reason],
+  );
+});
+
+test("a thing that does not fit is no element gone from the game and enters no stored program", () => {
+  const values = { 1: "rope", 2: "stick" };
+  const program = programWithRules([rule(ALWAYS, { use: 1, values })]);
+  const expanded = expandedProgram(program, [PICKY]);
+  assert.deepEqual(goneParts(expanded), {
+    actions: [],
+    conditions: [],
+    take: [],
+    bring: [],
+  });
+  assert.equal(groupHoldsGone(expanded.groups[0]), false);
+
+  const plain = plainProgram(program, [PICKY]);
+  assert.deepEqual(
+    plain.groups[0].rules.map(({ id, action }) => [id, action]),
+    [
+      [2, { kind: "drop", item: "rope" }],
+      [3, sense("stick")],
+    ],
+  );
+  assert.equal(plain.nextRuleId, 4);
+  assert.deepEqual(checkStoredLoopProgram(plain), plain);
+});
+
+test("the rules a value does not fit stand from the top with their numbers and reasons", () => {
+  const unfit = (values) => unfitRules(PICKY, { use: 1, values });
+  assert.deepEqual(unfit({ 1: "berry", 2: "berry" }), []);
+  assert.deepEqual(unfit({ 1: "rope", 2: "club" }), [
+    { ruleId: 1, reason: "sznur tu nie pasuje" },
+    { ruleId: 2, reason: "sznur tu nie pasuje" },
+    { ruleId: 4, reason: "tłuk tu nie pasuje" },
+  ]);
+});
+
+test("the things of a variable are those that fit every place it stands in", () => {
+  // decision: D-1206 "For a thing the pick shows only the things the player has discovered that fit every place where the variable stands in the rules of the function, and every discovered thing where it stands in none; a value the use already holds stays, also where it does not fit."
+  // decision: D-992 "Its variables (D-1200) take only the things and numbers that these take in a camp program."
+  const fitting = (kind, ...rules) =>
+    thingsFitting(functionOf(1, rules, kind), 1);
+  const eating = rule(ALWAYS, thing(1, { kind: "eat", item: "berry" }));
+  const gathering = rule(ALWAYS, thing(1, gather("berry")));
+  const making = rule(ALWAYS, thing(1, craft("rope")));
+  const anything = fitting("map", rule(ALWAYS, WANDER));
+  assert.ok(["sword", "berry", "lantern"].every((id) => anything.includes(id)));
+  assert.deepEqual(fitting("map", eating, gathering), ["berry", "mushroom"]);
+  assert.deepEqual(
+    fitting(
+      "map",
+      eating,
+      rule(any(ALWAYS, thing(1, here("moss", 1))), WANDER),
+    ),
+    ["berry", "mushroom"],
+  );
+  assert.deepEqual(
+    fitting("map", rule(ALWAYS, thing(1, { kind: "chip", resource: "ore" }))),
+    ["ore"],
+  );
+  assert.ok(
+    fitting("map", rule(ALWAYS, thing(1, walkTo("moss")))).includes("ore"),
+  );
+  // The camp has no furnace, at which the sword is made.
+  assert.ok(fitting("map", making).includes("sword"));
+  assert.ok(!fitting("camp", making).includes("sword"));
+  assert.ok(fitting("camp", making).includes("rope"));
+  assert.deepEqual(fitting("map", eating, making), ["driedBerry"]);
+});
+
+test("the places of a variable stand in reading order, at any depth of a condition", () => {
+  const places = (id) =>
+    variablePlaces(FIND.rules, id).map(({ ruleId, of }) => [ruleId, of]);
+  assert.deepEqual(places(3), [
+    [1, "condition"],
+    [2, "condition"],
+  ]);
+  const amounts = variablePlaces(REWORK.rules, 3);
+  assert.deepEqual(
+    amounts.map(({ ruleId, of }) => [ruleId, of]),
+    [
+      [1, "condition"],
+      [2, "condition"],
+      [3, "condition"],
+    ],
+  );
+  assert.deepEqual(
+    variablePlaces(REWORK.rules, 2).map(({ ruleId, of }) => [ruleId, of]),
+    [
+      [4, "condition"],
+      [4, "action"],
+    ],
+  );
 });
 
 test("a saved change of a function acts at the camp at the next choice", () => {
@@ -751,8 +1261,13 @@ test("a waiting loop is told of what a function of a camp program makes", () => 
 });
 
 test("a program is expanded without a change of what it is given", () => {
-  const program = frozen(structuredClone(GROUPED));
-  const functions = frozen(structuredClone(FUNCTIONS));
-  expandedProgram(program, functions);
-  assert.deepEqual([program, functions], [GROUPED, FUNCTIONS]);
+  for (const [given, held] of [
+    [GROUPED, FUNCTIONS],
+    [VARIED, [REWORK, FIND, BLOW]],
+  ]) {
+    const program = frozen(structuredClone(given));
+    const functions = frozen(structuredClone(held));
+    expandedProgram(program, functions);
+    assert.deepEqual([program, functions], [given, held]);
+  }
 });
