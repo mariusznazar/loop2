@@ -6,12 +6,7 @@
  * It names no creature, action or thing: they come from the plan, the sides and the data (D-18). Pure:
  * no page and no clock, so a plan and an instant always give the same answer.
  */
-import {
-  ACTIONS,
-  type ActionDef,
-  type ActionId,
-  type LastingEffect,
-} from "../sim/data/actions.js";
+import type { ActionId, LastingEffect } from "../sim/data/actions.js";
 import {
   CREATURE_BACKS,
   CREATURE_MOVEMENTS,
@@ -40,16 +35,21 @@ import {
   fightAt,
   type FightInstant,
   type FightPlan,
-  type FightTurn,
   type PlannedStep,
   type PlannedTurn,
-  type StepHit,
 } from "./scene-fight-plan.js";
+import {
+  blowLands,
+  characterDoing,
+  creatureDoing,
+  FLIGHT_MS,
+  letsGo,
+  throws,
+} from "./scene-fight-steps.js";
 import { figureLayers } from "./scene-figure.js";
 import type { FigureLayer } from "./scene-figure.js";
 import type { Facing } from "./scene-memory.js";
 import {
-  chooseMovement,
   figureMovement,
   GAME_MOVEMENTS,
   movementImage,
@@ -59,19 +59,13 @@ import {
   type MovementData,
 } from "./scene-movement.js";
 import { spriteOf, type SceneSprite } from "./scene-sprite.js";
-import type {
-  CharacterStep,
-  TurnLook,
-  TurnStep,
-  Worn,
-} from "./scene-turn-looks.js";
+import type { CharacterStep, TurnStep, Worn } from "./scene-turn-looks.js";
 
 /** How far each half of a broken weapon drifts from where it broke, in the scene's pixels. */
 const APART_PX = 3;
 
-/** How far a thrown weapon flies from the hand to the creature, in the scene's pixels, and how long. */
+/** How far a thrown weapon flies from the hand to the creature, in the scene's pixels. */
 const FLIGHT_PX = 14;
-const FLIGHT_MS = 100;
 
 /** The two sides of a fight: the creature, and the character's figure and the way it faces. */
 export type FightSides = {
@@ -158,110 +152,6 @@ export function creatureImage(
   return { picture: spriteOf(picture), frame, shift, sunk, signShifts };
 }
 
-/** What the creature does in a step; null where it only stands. */
-function creatureDoing(
-  step: TurnStep,
-  losingMs: number | null,
-): CreatureDoing | null {
-  if (step.side === "fall") return "fall";
-  if (step.side === "creature") {
-    if (step.action === "lost") return "lostTurn";
-    if (step.action === "dodge") return "dodge";
-    return step.tookHealth ? "bite" : "biteHeldOff";
-  }
-  if (step.answer === "hurt" || step.answer === "balanceLost")
-    return step.answer;
-  return step.answer === "losingTurn" || losingMs !== null ? "lostTurn" : null;
-}
-
-/** What the character does in a step; null where it has no action. */
-function characterDoing(step: TurnStep): Doing | null {
-  if (step.side === "character")
-    return { kind: step.action, target: step.thing };
-  if (step.side === "fall" || step.answer === "stands") return null;
-  return { kind: step.answer, target: null };
-}
-
-/**
- * The length of a step: the longer of its two movements. One that goes over and over, as standing
- * ready does, takes what time the other leaves it.
- */
-function stepLength(
-  step: TurnStep,
-  creature: CreatureId,
-  { movements, plays, things }: MovementData,
-): number {
-  const doing = creatureDoing(step, null);
-  // The length is the movement's own, also where a figure lacks a drawing of it.
-  const character = chooseMovement(
-    movements,
-    plays,
-    characterDoing(step),
-    "place",
-    () => false,
-    things,
-  ).movement;
-  const played = [
-    character,
-    ...(doing === null ? [] : [CREATURE_MOVEMENTS[creature][doing]]),
-  ];
-  return Math.max(
-    ...played.map((movement) =>
-      "images" in movement && !movement.repeats ? movementLength(movement) : 0,
-    ),
-  );
-}
-
-/** Whether the effect of the character's action in combat has `field` in the data. */
-function combatHas(step: CharacterStep, field: string): boolean {
-  const { combat }: ActionDef = ACTIONS[step.action];
-  return combat !== undefined && field in combat;
-}
-
-/**
- * The hit of a blow, a kick or a throw that hurts the creature, and the length of its answer; null at any
- * other step: at a spell, whose picture shows when it reaches the creature, and at a dodge, which moves
- * away and hurts at its own moment, with no hit to wait for (D-831, D-833, D-144).
- */
-function hitOf(
-  step: TurnStep,
-  creature: CreatureId,
-  { movements, plays, things }: MovementData,
-): StepHit | null {
-  if (step.side !== "character" || step.answer !== "hurt") return null;
-  if (SPELL_PICTURES[step.action] !== undefined) return null;
-  if (combatHas(step, "avoids")) return null;
-  const { movement } = chooseMovement(
-    movements,
-    plays,
-    characterDoing(step),
-    "place",
-    () => false,
-    things,
-  );
-  if (movement.kind !== "described") return null;
-  const answerMs = movementLength(CREATURE_MOVEMENTS[creature][step.answer]);
-  return { atMs: blowLands(step, movement), answerMs };
-}
-
-/** The turns of a fight with `creature` as the plan takes them, from what the scene shows of each. */
-export function fightTurns(
-  looks: readonly TurnLook[],
-  creature: CreatureId,
-  data: MovementData = GAME_MOVEMENTS,
-): FightTurn[] {
-  return looks.map((look) => ({
-    look,
-    stepsMs: look.steps.map((step) => stepLength(step, creature, data)),
-    hits: look.steps.map((step) => hitOf(step, creature, data)),
-    flashesAtMs: look.steps.map((step) =>
-      step.side === "character"
-        ? (SPELL_PICTURES[step.action]?.flash.startsAtMs ?? null)
-        : null,
-    ),
-  }));
-}
-
 /** A character that lacks a drawing of the movement stands as with none (D-711). */
 function characterMovement(
   doing: Doing | null,
@@ -277,34 +167,6 @@ function blowEnds(movement: DescribedMovement): number {
   const [first, ...rest] = movement.images;
   const images = [first, ...rest.slice(0, movement.still)] as const;
   return movementLength({ ...movement, images });
-}
-
-const throws = (step: TurnStep): boolean =>
-  step.side === "character" && combatHas(step, "throws");
-
-/** Where the hand of a throw lets the weapon go: the last image that shows it, and when it ends. */
-function letsGo(movement: DescribedMovement): { at: number; ends: number } {
-  const [first, ...rest] = movement.images;
-  const at = movement.images.reduce(
-    (last, { things }, index) => (things === undefined ? last : index),
-    -1,
-  );
-  const images = [first, ...rest.slice(0, at)] as const;
-  return { at, ends: movementLength({ ...movement, images }) };
-}
-
-/**
- * How far into the movement of a step its blow lands: where the image begins in which the character
- * reaches farthest ahead, and at a throw where the weapon ends its flight.
- */
-function blowLands(step: TurnStep, movement: DescribedMovement): number {
-  if (throws(step)) return letsGo(movement).ends + FLIGHT_MS;
-  const { images, beatMs } = movement;
-  const reaches = images.map(({ shift }) => shift?.forward ?? 0);
-  const farthest = reaches.indexOf(Math.max(...reaches));
-  return images
-    .slice(0, farthest)
-    .reduce((sum, { beats = 1 }) => sum + beats * beatMs, 0);
 }
 
 /** The layer of the thing in the hand in an image, and the way ahead of the figure; none where it shows none. */

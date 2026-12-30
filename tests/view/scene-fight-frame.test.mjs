@@ -5,11 +5,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ARCHETYPE_FIGURES } from "../../dist/browser/sim/data/figures.js";
 import { MOVEMENTS } from "../../dist/browser/sim/data/movements.js";
-import {
-  fightFrame,
-  fightTurns,
-} from "../../dist/browser/view/scene-fight-frame.js";
+import { fightFrame } from "../../dist/browser/view/scene-fight-frame.js";
 import { planFight } from "../../dist/browser/view/scene-fight-plan.js";
+import { fightTurns } from "../../dist/browser/view/scene-fight-steps.js";
 import { GAME_MOVEMENTS } from "../../dist/browser/view/scene-movement.js";
 import { turnLooks } from "../../dist/browser/view/scene-turn-looks.js";
 
