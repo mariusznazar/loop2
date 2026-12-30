@@ -16,6 +16,7 @@ import {
 import { MapCard } from "../../dist/browser/view/map-card.js";
 import { TerrainDrawing } from "../../dist/browser/view/terrain-drawing.js";
 import { terrainPicture } from "../../dist/browser/view/terrain-picture.js";
+import { TileTable } from "../../dist/browser/view/tile-table.js";
 import { tileList } from "../../dist/browser/view/tile-list.js";
 import { withLaidMap } from "../sim/laid-map.mjs";
 import { programFromRules } from "../sim/program-fixture.mjs";
@@ -134,6 +135,7 @@ test("the drawn component puts the icon of those fed in the group of their tile 
 // Breaks: a large map that leaves out those fed, or draws them only once their tile is revealed.
 test("the window of the large map shows those fed on their tile not revealed, and on no other tile", () =>
   withLaidMap("forest", { fed: FED }, () =>
+    // decision: D-512 "The icon of those fed on a map (D-1090) stands on `tile-hidden` too."
     withPage(async ({ document, root }) => {
       const container = document.createElement("div");
       root.append(container);
@@ -173,5 +175,21 @@ test("the row of a revealed tile names those fed as wędrowcy, and no row names 
       rows.map((row) => [row.col, row.row, row.fed]),
       [[3, 3, "wędrowcy"]],
     );
+  });
+});
+
+// Breaks: a table of revealed tiles that draws the row of their tile without naming them.
+test("the drawn table of revealed tiles names those fed in the row of their tile alone", () => {
+  // decision: D-19 "The row of that tile in the list of revealed tiles names them, as „wędrowcy”."
+  withLaidMap("forest", { fed: FED }, () => {
+    const state = withTile(sent(), 3, 3, { revealed: true });
+    const markup = renderToStaticMarkup(
+      createElement(TileTable, { state, hovered: null, onHover: () => {} }),
+    );
+    const rows = markup.split("data-tile=");
+    const own = rows.find((row) => row.startsWith('"3,3"'));
+    assert.ok(own, "precondition: the row of the tile of those fed");
+    assert.match(own, />wędrowcy</);
+    assert.equal(rows.filter((row) => />wędrowcy</.test(row)).length, 1);
   });
 });

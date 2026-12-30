@@ -1,6 +1,6 @@
 // Those fed on the running scene and on the drawings page: what the drawing holds of them, which of
 // their two frames shows, where they and the character stand and how they lie among the other things.
-// No map of the game holds those fed yet, so each scene case lays them on Las (forest), whose entrance
+// Each scene case lays them on Las (forest), whose entrance
 // on column 1 and row 1 is the tile of the character. Every place, file and frame is written out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -159,6 +159,7 @@ const BESIDE = { kind: "at", place: { x: 144, y: 136 }, faces: "right" };
 const FEED = { kind: "feed", item: "berry" };
 
 test("on their tile the character waits and feeds beside them, facing them, and works a prop at the prop", () => {
+  // decision: D-318 "With „Nakarm” it goes to those fed on the map, and with „Idź — wędrowcy” to the right edge of the scene."
   fedOn(HERE, () => {
     const goalOf = (state) => sceneDrawing(fed(state, 80, 80)).mage.goal;
     assert.deepEqual(goalOf(waiting()), BESIDE);

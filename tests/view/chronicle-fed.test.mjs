@@ -1,6 +1,6 @@
 // The entries of those fed on a map (D-344, D-1090, D-1091): the event of a portion given and of one of
-// them who got hungry turned into the words of the chronicle. No map of the game has anybody to feed
-// yet, so the case that plays a map run patches Las. The words are the decision's, written out by hand.
+// them who got hungry turned into the words of the chronicle. The case
+// that plays a map run patches Las. The words are the decision's, written out by hand.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";

@@ -2015,7 +2015,7 @@ test("the campfire holds its name, costs, burning minutes, warmth and icon", () 
 
 test("every item of a resource takes its words from the resource, and every item of the campfire names an item of the data", () => {
   // The bandage, the rope, the club, the made items of the catalog, the loot of the beaten creatures, the
-  // weapons, the clothing, the shield, the breastplate, the toporek and the iron pickaxe no map holds and the two dishes are no resource, as no map holds them (D-444); the other items take their words from
+  // weapons, the clothing, the shield, the breastplate, the toporek and the iron pickaxe no map holds and the dishes are no resource, as no map holds them (D-444); the other items take their words from
   // their resource row.
   for (const [id, item] of Object.entries(ITEMS)) {
     if (

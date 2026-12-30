@@ -10,7 +10,7 @@ import {
 import { BALANCE } from "../../dist/browser/sim/data/balance.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 
-/** A made-up list of two entries, as no dish of the data has one yet. */
+/** A made-up list of two entries, whose counts differ from those of any dish of the data. */
 const TWO_ENTRIES = [
   { item: "berry", count: 2 },
   { item: "moss", count: 3 },

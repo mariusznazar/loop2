@@ -151,7 +151,6 @@ export function terrainPicture(
       run.furnace !== null && sameHex(run.furnace.at, tile.at);
     // Those fed stand on their tile from the entry too, as the furnace does (D-19, D-1090).
     const fedHere = fedAt !== null && sameHex(fedAt, tile.at);
-    // The places follow one order: resources, campfire, figure, furnace, those fed (D-543).
     const campfireSlot = present.length;
     const figureSlot = campfireSlot + (campfireHere === undefined ? 0 : 1);
     const furnaceSlot = figureSlot + (figureHere === null ? 0 : 1);

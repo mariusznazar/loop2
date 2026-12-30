@@ -1,6 +1,6 @@
 // What the end of a map run says of those fed and of a recipe (D-135, D-368, D-1006) on jsdom through
-// tests/view/page-document.mjs (D-264). No map of the data holds them yet, so the drawn window puts them
-// in the data of a map. Every text is written out here.
+// tests/view/page-document.mjs (D-264). The drawn window puts them in
+// the data of a map of its choice. Every text is written out here.
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";

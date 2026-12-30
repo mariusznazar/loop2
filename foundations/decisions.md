@@ -6335,9 +6335,9 @@ A map's data may hold those who are fed on it, with their one tile (D-1090), and
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-22 · derives from D-1090
-- **Verification:** invariants: map-run-tiles. No invariant and no test checks that how often a creature attacks stands in the map's data, or that a map's data may hold one furnace with its tile, or that a map's data may hold those fed on it with their tile and the dish whose recipe it gives. An agent compares a change with that part:
-  - complies: a new game map added as a row of the game maps' data, with the wolf and its chance per game minute among its attackers; the tile of a furnace written in the row of its map; the tile of those fed and the dish of the recipe written in the row of their map
-  - violates: the wolf's chance per game minute of attacking written as a number in the code of attacks; the tile of a furnace drawn by the map run or written in the code of the map run; the dish a map gives written in the code of a completion
+- **Verification:** invariants: map-run-tiles. No invariant and no test checks that how often a creature attacks stands in the map's data, or that a map's data may hold one furnace with its tile. An agent compares a change with that part:
+  - complies: a new game map added as a row of the game maps' data, with the wolf and its chance per game minute among its attackers; the tile of a furnace written in the row of its map
+  - violates: the wolf's chance per game minute of attacking written as a number in the code of attacks; the tile of a furnace drawn by the map run or written in the code of the map run
 - **Origin:** none
 
 *Rationale:* six neighbours at an equal distance make a move always mean the same. A resource that
@@ -6405,9 +6405,9 @@ The satiety of those fed (D-1090) falls and their dish passes in the step in whi
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-04 · derives from D-23 · derives from D-118 · derives from D-136 · narrows D-140 · narrows D-141 · derives from D-142 · derives from D-146 · derives from D-175 · derives from D-1021 · derives from D-1090
-- **Verification:** invariants: minute-span-split · nature-energy-range. No invariant and no test checks the place of the warmth of enchanted clothing before the ending action, the wear of clothing in a minute of death, the place of the warmth of a furnace in the step of the body, or that a furnace lit in a game minute warms from the next, or the step of the satiety of those fed. An agent compares a change with that part:
-  - complies: a body in a tunic with „ciepło” cooled by the map and warmed by the tunic before the ending action takes effect; a tunic slowing the cooling of a minute and wearing by that minute in the same step; a furnace lit in minute 5 warming from minute 6 and losing a minute in each minute of a fight; a portion that lands in a game minute raising a satiety that has already fallen in that minute
-  - violates: the warmth of enchanted clothing added after the ending action; a tunic that does not wear in the minute in which the step of the body ends the run in death; embers that stand still through a fight or lose a minute while the furnace burns; the satiety of those fed falling after the ending action, or in a game minute of combat
+- **Verification:** invariants: minute-span-split · nature-energy-range. No invariant and no test checks the place of the warmth of enchanted clothing before the ending action, the wear of clothing in a minute of death, the place of the warmth of a furnace in the step of the body, or that a furnace lit in a game minute warms from the next. An agent compares a change with that part:
+  - complies: a body in a tunic with „ciepło” cooled by the map and warmed by the tunic before the ending action takes effect; a tunic slowing the cooling of a minute and wearing by that minute in the same step; a furnace lit in minute 5 warming from minute 6 and losing a minute in each minute of a fight
+  - violates: the warmth of enchanted clothing added after the ending action; a tunic that does not wear in the minute in which the step of the body ends the run in death; embers that stand still through a fight or lose a minute while the furnace burns
 - **Origin:** none
 
 *Rationale:* Outside combat the world passes the game minute first and the action of the character ending in it lands at its end, after which the program picks; so an ordinary action's effect acts from the next game minute — a campfire's minutes of burning are as many warm minutes — and death goes before whatever was about to land. Otulina warms and passes in the step of the body, and its „Otul” lands at the end of its minute, so the 60 minutes of an „Otul” are 60 warm minutes. With every effect inside one game minute, in one order, a span split into any calls of the simulation gives the same state at every game minute, death included. A discovery lands where what brings it lands, so the pick at the end of its game minute sees it, and the program rule written at the first chill acts in that same minute; a stop between whole game minutes leaves every game minute whole, and in the game minute of death the effect of the action ending in it does not take hold, so its discovery does not either. A map run of an earning loop takes the same order and discovers nothing (D-249): a character of an earning loop that meets what is not yet discovered leaves it to the player, who discovers it in a manual map run, since on a solved map there are few discoveries and nothing loses them. The streak follows the body, which decides whether the game minute lost health to cold or hunger, and a completion takes the place of the pick, so the state after a completion is that of the whole game minute, the effect of an action ending in it included. Nature energy comes back with the body, as health does, before the action ending in the game minute lands, so a spell paid in that minute pays from the energy the minute has already given back. In the minutes of combat the return of nature energy and Otulina stand still with the body, so a minute of combat is one where the body stands still without exception; the turns, which take effect together in the last combat minute, take the energy of the combat spells there, since a spell pays when it takes place (D-177), and count the creature's blows against Otulina with „Druga skóra” there too. Accepted with it: the order carries the completion as its last step; a mage at full nature energy loses the energy one game minute gives back for each lighting it finishes; a feeding started while its campfire burned lands on that campfire at its end even where the campfire burnt out meanwhile, and lights it again for one piece of fuel; combat adds an ordering of turns inside the final game minute, and an earlier completion can leave an encounter unresolved. The clothing, the loot and the warm meal stand in the order because it is the one place that gives it: a change made by an order that left them out would break in silence the maps that count loot. The furnace is a fire as the campfire is, so it keeps the campfire's place in the order, and its embers pass with the time of the map. Those fed get hungry as the character does, so their satiety keeps its step.
@@ -6475,9 +6475,9 @@ A change of the program rules of a function that the copy uses, its discard incl
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-164
-- **Verification:** invariants: streak-program-change · saved-program-edit · copy-save · trip-plan-progress. No invariant and no test checks the beaten attacks at a switch and at a discard, what cold and hunger leave of the counts, the count of those fed, or the reset at a change of a function. An agent compares a change with that part:
-  - complies: „Porzuć zmiany” and a switch, at one beaten attack, setting the beaten attacks to 0; „Zapisz w programie”, „Zapisz jako nowy program” and a drag of the first program rule let go at its own place leaving one beaten attack at 1; a game minute of loss to hunger leaving the beaten attacks as they stood; „Porzuć zmiany” and a switch setting the count of those fed to 0; a game minute of loss to cold leaving that count as it grows; the streak set to zero when a rule of a function is changed in the map run
-  - violates: a switch or „Porzuć zmiany” leaving the beaten attacks as they stood; a save of the copy or a drag of the first program rule let go at its own place setting the beaten attacks to 0; a game minute of loss to hunger setting the beaten attacks to 0; a restart carrying over the beaten attacks of the map run it replaces; a switch leaving the count of those fed as it stood; the hunger of one of them setting the streak to 0; the streak set to zero by a change of that function saved on Programy
+- **Verification:** invariants: streak-program-change · saved-program-edit · copy-save · trip-plan-progress. No invariant and no test checks the beaten attacks at a switch and at a discard, what cold and hunger leave of the beaten attacks and of the count of pieces, the count of those fed at a discard, that the hunger of one of them leaves the streak as it stands, or the reset at a change of a function. An agent compares a change with that part:
+  - complies: „Porzuć zmiany” and a switch, at one beaten attack, setting the beaten attacks to 0; „Zapisz w programie”, „Zapisz jako nowy program” and a drag of the first program rule let go at its own place leaving one beaten attack at 1; a game minute of loss to hunger leaving the beaten attacks as they stood; „Porzuć zmiany” setting the count of those fed to 0; the streak set to zero when a rule of a function is changed in the map run
+  - violates: a switch or „Porzuć zmiany” leaving the beaten attacks as they stood; a save of the copy or a drag of the first program rule let go at its own place setting the beaten attacks to 0; a game minute of loss to hunger setting the beaten attacks to 0; a restart carrying over the beaten attacks of the map run it replaces; „Porzuć zmiany” leaving the count of those fed as it stood; the hunger of one of them setting the streak to 0; the streak set to zero by a change of that function saved on Programy
 - **Origin:** none
 
 *Rationale:* a map checks whether a program survives on its own, not whether the player keeps
@@ -6561,9 +6561,7 @@ Where the condition asks that those fed on the map stay fed (D-136), a bar „Na
 - **Scope:** browser-view, simulation
 - **Based on:** none
 - **Relations:** derives from D-136 · narrows D-39 · narrows D-40
-- **Verification:** invariants: design-token-contrast. No invariant and no test checks the bar and the words of the requirement of those fed. An agent compares a change with that part:
-  - complies: the bar „Najedzeni wędrowcy” between „Passa” and any other bar
-  - violates: the two requirements joined in one bar; a row of the map that names the streak alone
+- **Verification:** invariants: design-token-contrast.
 - **Origin:** none
 
 *Rationale:* the player sees during a map run how far the program has come towards the map's
@@ -6614,9 +6612,7 @@ After a completion that brought a recipe (D-1006) the window says so in a senten
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-369 · derives from D-1006 · narrows D-122
-- **Verification:** No invariant and no test checks the longest stretch of those fed, or the sentence of the recipe. An agent compares a change with that part:
-  - complies: a second bar under „najdłuższa passa” after a death on a map that asks for feeding; „Poznano przepis: grzyby z jagodami.” at the first completion and not at the second
-  - violates: the second bar standing on a map with nobody to feed; the dish of the recipe named in „Odkryto: …” too
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* at a death of cold or hunger the streak stands at zero, so only the longest streak tells how near the map run came, and it gives a measure of progress between attempts. The streak a map's solving condition counts is the one the bar of the solving condition in the header shows, and the longest streak stands in the same form, as the end of loop shows a bar of its longest streak. The field stands in the game state, so the longest streak comes back after a load and the window shows it after a reload as well (D-212, D-369). Accepted with it: one more field in the game state and a bump of the version of the save, which a change of the shape of the game state brings once, in its own change, and which discards a saved game state of the older version (D-206). The count of those fed stands at zero after a hunger as the streak does after a loss, so its longest stretch tells as much. A recipe is the reward of the map, so the word „przepis” stands in a sentence of its own. That sentence is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -6641,9 +6637,9 @@ A condition may also ask that the people whom the character feeds on the map sta
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-1090
-- **Verification:** invariants: streak-program-change · trip-plan-progress. No invariant and no test checks that a solving condition names neither the action, the tool nor the archetype that brings its result about, or the count of those fed on the map. An agent compares a change with that part:
-  - complies: a map whose data name, apart from its solving condition, the archetype with which the balance instrument measures it; a game minute after which one of those fed is hungry setting their count to 0 while the map run goes on
-  - violates: the solving condition of a map, or the code of the game that counts it in a map run, naming an archetype, an action or a tool; a map run that ends because one of those fed is hungry, or one of them leaving the map
+- **Verification:** invariants: streak-program-change · trip-plan-progress. No invariant and no test checks that a solving condition names neither the action, the tool nor the archetype that brings its result about. An agent compares a change with that part:
+  - complies: a map whose data name, apart from its solving condition, the archetype with which the balance instrument measures it
+  - violates: the solving condition of a map, or the code of the game that counts it in a map run, naming an archetype, an action or a tool
 - **Origin:** none
 
 *Rationale:* a map checks whether a program survives on its own, not whether the player keeps fixing
@@ -6983,9 +6979,9 @@ Each of them has a satiety of its own, which starts a map run at 100 and falls b
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-24 · derives from D-26 · derives from D-387
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: both of Las — rozstaje on its middle tile in every map run, seen at the entry, one of them at 40 satiety while the other is at 90; the tile explored as any other, bringing its berries into the list of revealed tiles
-  - violates: a tile of those fed drawn by the map run, or shown only once it is revealed; one satiety shared by all of them; a cold map lowering their satiety faster
+- **Verification:** No invariant and no test checks that the tile of those fed is revealed as any other and may hold resources, or that cold does not act on them. An agent compares a change with that part:
+  - complies: the tile of those fed explored as any other, bringing its berries into the list of revealed tiles
+  - violates: a tile of those fed that the map run lays with no resource; a cold map lowering their satiety faster
 - **Origin:** none
 
 *Rationale:* What is to be interesting is the keeping of others fed and not the search for them, and a random place would let the layout decide whether the character comes in time before their hunger. A satiety for each makes the number of those fed matter, and the numbers of the character are ones the player already knows. Accepted with it: a map with those fed leaves less to discover. The fixed tile is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -7821,9 +7817,9 @@ The minutes of a working dish pass in the step of the body, as those of a warm m
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-71
-- **Verification:** No invariant and no test checks that no dish is the best for everything, each being better than the others in a context of its own, or the numbers of „Grzyby z jagodami” and its work at the camp. An agent compares a change with that part:
-  - complies: a new dish that slows hunger for longer than the soup and gives less satiety, so that each of the two is the better one somewhere; a mage at the camp with „Grzyby z jagodami” working getting back 1 of nature energy in a game minute in which it is fed enough
-  - violates: a new dish with more satiety than the soup, a stronger and longer slowing of hunger and the same ingredients; „Grzyby z jagodami” giving its satiety alone at the camp
+- **Verification:** No invariant and no test checks that no dish is the best for everything, each being better than the others in a context of its own. An agent compares a change with that part:
+  - complies: a new dish that slows hunger for longer than the soup and gives less satiety, so that each of the two is the better one somewhere
+  - violates: a new dish with more satiety than the soup, a stronger and longer slowing of hunger and the same ingredients
 - **Origin:** none
 
 *Rationale:* A dish is worth most on a map that leaves no time to gather berries over and over, since it gives that time back for other work. Cooking is an area of play of its own only while there is something to choose, and dishes of the same effect from other ingredients let the player cook from what the characters brought. With one dish working, the player picks which one the character needs now; accepted with it: eating the second too early wastes the first, so the game shows it. The soup gives by a reckoning about 104 satiety, eaten and saved, against 75 of the dried berry from the same 3 berries, which fire and 15 minutes of cooking pay for, and the part eaten above 50 satiety is lost. Berries and moss lie on the maps before the meeting of the cook, so the first dishes use them. „Grzyby z jagodami” gives the spells back sooner, a use neither of the first two has, and since nature energy comes back at the camp, a dish that did nothing for it there would be hard to explain. Accepted with it: it gives the cook and the craftsman nothing but satiety, and the mage's work at the camp gets more productive, which nobody has measured. Its satiety and its work at the camp are an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -7866,9 +7862,9 @@ A dish works on one of those fed as on a character (D-1023): the last one given 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-443 · derives from D-1023 · derives from D-1090
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: at 40 and 35 satiety the portion going to the one at 35, also where the other was the hungrier when the action started; a soup given to one of them slowing the hunger of that one alone
-  - violates: a rule that names whom to feed; one portion raising the satiety of all of them; the ranks of a branch of the character added to the portion
+- **Verification:** No invariant and no test checks that no branch of the character adds to the portion. An agent compares a change with that part:
+  - complies: a character with a rank of a branch that makes its food give more, the one it feeds gaining what the data give the food
+  - violates: the ranks of a branch of the character added to the portion
 - **Origin:** none
 
 *Rationale:* One action and one number are enough for a program to keep any number of people fed, and the player learns no second rule for how a dish works. Accepted with it: the player cannot give the soup to one and the berries to another on purpose. The choice of whom the portion goes to and the work of a dish on them are an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -8704,9 +8700,7 @@ While „Grzyby z jagodami” works on the mage (D-1023), nature energy comes ba
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-175 · derives from D-176 · derives from D-1023
-- **Verification:** invariants: nature-energy-range. No invariant and no test checks the return of nature energy while „Grzyby z jagodami” works. An agent compares a change with that part:
-  - complies: a mage at 80 satiety with „Grzyby z jagodami” working getting back 1 in a game minute outside combat
-  - violates: nature energy coming back below 60 satiety or in combat because the dish works
+- **Verification:** invariants: nature-energy-range.
 - **Origin:** none
 
 *Rationale:* the rate of 0.5 a game minute and the satiety of 60 are those of the old loop game's data, and its tests compare the satiety with the threshold after the fall of the same game minute, as this decision does. The place of the game minute in which the energy comes back is D-71's, and the cap and the full start of a map run are D-176's. The dish hastens the return and does not change when it happens, so the player keeps the one rule of 60 satiety.
@@ -8778,9 +8772,9 @@ Every character may feed those on a map (D-1090), and each portion given with �
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-191 · derives from D-193 · derives from D-953 · derives from D-1026 · derives from D-1091
-- **Verification:** No invariant and no test checks which skill the use of the sword in a fight grows, or the skill a portion given grows. An agent compares a change with that part:
-  - complies: a strike of the sword adding practice to „Walka bronią jednoręczną”; a mage giving a berry with „Nakarm” and gaining 1 of practice in „Jedzenie”
-  - violates: a strike of the sword adding practice to „Praca przy piecu”; „Nakarm” open to the cook alone; a portion given growing „Gotowanie”
+- **Verification:** No invariant and no test checks which skill the use of the sword in a fight grows. An agent compares a change with that part:
+  - complies: a strike of the sword adding practice to „Walka bronią jednoręczną”
+  - violates: a strike of the sword adding practice to „Praca przy piecu”
 - **Origin:** none
 
 *Rationale:* The archetypes are to make sense: the mage makes simple food, heals and keeps a fire, but does not know making well enough to make a hatchet, which is the craftsman's work. A skill of its own for weapons, for tools and for clothing lets two craftsmen be different specialists, as two characters of one archetype differ by the branches they bought. The rope goes into the recipes of weapons, tools and the hide carrier and into the repair alone, so it is the craftsman's too. Accepted with it: three trees to design and to balance in place of one, and the mage helping the craftsman only by enchanting and by the loot of combat. Extraction is a trade the craftsman learns and the mage does not, so it has a skill of its own. One skill for all that is done at a furnace is a simple rule, and nothing done there teaches twice. Accepted with it: a grown „Wytwarzanie broni” gives the sword nothing, which may surprise a player, and the choice is dear to undo once players hold levels. For the furnace it is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. The lantern holds the flame of the mage, and „Płomyk” is among the predispositions of the mage alone, so no ban is needed for the others; that too is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. Handing somebody a berry asks for no trade, so every character may do it, and what it teaches is a skill every character has. Accepted with it: a mage with a grown gathering can solve a map of the cook on raw berries and get its recipe with no cook played. That a portion given grows „Jedzenie” is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -9187,9 +9181,9 @@ discovered, game time stops by itself. The one exception is the carrying of a sa
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-1006
-- **Verification:** invariants: player-map-run-pace · minute-span-split. No invariant and no test checks that a load of a saved game state of the current version adds no discovery, or that a completion which gives a recipe reveals its dish. An agent compares a change with that part:
-  - complies: a save of the current version loaded with the Understanding it holds; a dish entering the Understanding with the completion of the map whose data name it
-  - violates: a load of a saved game state of the current version adding a discovery to its Understanding; a dish of a later map shown as known from the start of a new game
+- **Verification:** invariants: player-map-run-pace · minute-span-split. No invariant and no test checks that a load of a saved game state of the current version adds no discovery. An agent compares a change with that part:
+  - complies: a save of the current version loaded with the Understanding it holds
+  - violates: a load of a saved game state of the current version adding a discovery to its Understanding
 - **Origin:** none
 
 *Rationale:* discovery is written into how the game works rather than into text; the tuning screen
@@ -9699,20 +9693,20 @@ The first gathered stone brings the pickaxe, as it brings the hatchet, and the f
 
 ### D-1006 — When does the player learn a recipe of a dish?
 
-The first completion of a map of the cook brings the recipe that the map's data name into the Understanding, while the two dishes known from the start come with the meeting of the cook (D-1017). Work at the camp discovers nothing.
+The first completion of a map of the cook brings the recipe that the map's data name into the Understanding, while the two dishes known from the start come with the meeting of the cook (D-1017). A later completion by hand brings it too where the Understanding lacks it, as after a reset of the discoveries that leaves the map solved (D-402). Work at the camp discovers nothing.
 
 The page of the map names the recipe it gives before the map is solved.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** narrows D-118 · narrows D-121 · derives from D-249 · derives from D-1017
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: the first bandage of the game made at the camp bringing no „Opatrz” into the Understanding; the first completion of a map whose data name a dish, in a manual map run, bringing that dish into the Understanding, and the page of that map naming the dish before it
-  - violates: a making at the camp that reveals an action and stops game time; a recipe brought by a map run of an earning loop; a page that says nothing of the recipe until the map is solved
+- **Relations:** narrows D-118 · narrows D-121 · derives from D-249 · derives from D-402 · derives from D-1017
+- **Verification:** No invariant and no test checks that work at the camp discovers nothing. An agent compares a change with that part:
+  - complies: the first bandage of the game made at the camp bringing no „Opatrz” into the Understanding
+  - violates: a making at the camp that reveals an action and stops game time
 - **Origin:** none
 
-*Rationale:* Recipes are the reward of the cook's maps, so there is a reason to go to the next one, and the page names the recipe so that the player sees what to go there for. Accepted with it: the page gives the dish away earlier. That the page names it is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. A discovery stays something the player is present at, as in an earning loop (D-249).
-*Rejected:* for the recipe on the page of the map: the recipe named only in the end-of-run window — the player does not see what to go there for; for the rest, unknown
+*Rationale:* Recipes are the reward of the cook's maps, so there is a reason to go to the next one, and the page names the recipe so that the player sees what to go there for. Accepted with it: the page gives the dish away earlier. That the page names it is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. A discovery stays something the player is present at, as in an earning loop (D-249). A reset of the discoveries can take the dish and leave the map solved, so a later completion has to be able to give it back.
+*Rejected:* for the recipe at a later completion, what was weighed is unknown; for the recipe on the page of the map: the recipe named only in the end-of-run window — the player does not see what to go there for; for the rest, unknown
 
 ### D-998 — What does a furnace bring into the Understanding?
 
@@ -9749,9 +9743,7 @@ The first game minute passed on a map with those fed (D-1090) brings „Idź —
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-118 · derives from D-121 · derives from D-1090
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: a mage that has just entered Las — rozstaje bringing all three into the Understanding in the first game minute
-  - violates: „Nakarm” brought only once the character stands on the tile of those fed, or only by a cook
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* Those fed are seen from the entry (D-1090), so what it takes to go there and feed them comes with the entry, as with a furnace (D-998).
@@ -10138,9 +10130,7 @@ At „Nakarm” „nie ma tu wędrowców” stands before the lack of the portio
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-308 · derives from D-310 · derives from D-458 · derives from D-145 · derives from D-560 · derives from D-561 · derives from D-792 · derives from D-953 · derives from D-954 · derives from D-994 · derives from D-995 · derives from D-1091
-- **Verification:** No invariant and no test checks the order of the reasons of „Nakarm”. An agent compares a change with that part:
-  - complies: „Nakarm — Jagoda” with no berry, off the tile of those fed, naming „nie ma tu wędrowców”
-  - violates: „brakuje 1 × jagoda” named there
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a reason about the state of things stands before one about a lack in the backpack, so „zdrowie pełne” stands before „brakuje …” as „ognisko już płonie” stands before it. Accepted with it: a player with no bandage learns of it only after losing some health, since at full health there is nothing to dress anyway. The strike with another weapon in the main hand names that weapon, a state of the hand, since the strike swaps no weapon (D-144). „Napraw — {rzecz}” names the hand first, then the wear, so the player reads how many blows are lacking in the piece the hand holds, the wear being the piece's (D-471), and the lack of the rope last, as the reasons of the state of things stand before a lack. „Załóż” names a state of a slot before the lack in the backpack, as healing names full health before it. The reasons of the spells name states of things too, a lasting Otulina, a radius with nothing left to reveal and a piece that needs no renewal, so they stand with the reasons of the world and the backpack and before the lack of nature energy (D-310). „Ucisk” with no pocket empty or holding its thing, while the thing lies in the backpack, names the full pockets, a true reason and the one „Załóż” gives, where a lack would speak of a thing the character carries; with one hatchet at the belt, full pockets are the player's own doing with what it put there. Accepted with it: dressing in combat is then lost, and no rule of a program keeps one pocket free, since „Miejsce wyposażenia puste — Kieszeń” holds with any pocket empty (D-459) and „Zapas” counts no piece of the gear (D-455). „Załóż” refuses a further piece of an item of a pocket kept piece by piece as already put on also where every pocket is taken, since what the rule would put on is at the belt already. „Naostrz” and „Załataj” give wear back as „Napraw” does, so they name their reasons in its order, and the flint stands in „Skrzesaj” in place of the nature energy of „Zapal”, so its lack stands in the same place. At a furnace the player reads first what is wrong with the fire, which decides whether the work can be done at all, and then what the backpack lacks. The lantern stands in its lighting where the flint stands in „Skrzesaj”, so its lack stands in the same place. At „Nakarm” the player reads first that nobody is there to be fed, which decides whether the portion matters at all.
@@ -10157,7 +10147,7 @@ Those fed on a map are no item of the data either, so „Idź — wędrowcy” k
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-26
-- **Verification:** No invariant and no test checks that no former kind of action is translated, or the kinds and the targets of the actions of a furnace, or the kinds of „Idź — wędrowcy” and „Nakarm”. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks that no former kind of action is translated, the kinds and the targets of the actions of a furnace, or that an item laid with the property of a food becomes a target of „Nakarm”. An agent compares a change with that part:
   - complies: a former kind of action of a version before 24 translated nowhere, no saved game state that holds one being read (D-206); an item laid with the property of a fuel becoming a target of „Dołóż do pieca”; an item laid with the property of a food becoming a target of „Nakarm”
   - violates: a table that translates „Uderz — patyk” kept for the reader of saved game states; the sword named in the code as the target of „Przekuj”; the foods named in the code as the targets of „Nakarm”
 - **Origin:** none
@@ -10247,9 +10237,7 @@ A function of the kind „obóz” (D-1146) holds only these actions and conditi
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-376 · derives from D-1090 · derives from D-1091
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: at 40 and 90 satiety „Sytość wędrowców poniżej 50” holding and „co najmniej 50” not; neither holding on Las
-  - violates: the condition reading the mean satiety of those fed; „co najmniej 0” holding on a map with nobody to feed
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The portion goes to the one of the lowest satiety (D-1091), so the condition reads the number that the next portion answers, and where there is nobody to ask about both directions are false, as in D-376. That it reads the lowest one is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -11062,9 +11050,9 @@ Nothing that can be eaten, neither a food nor a dish, goes from the chest into a
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-187
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: a new food added to the data and to the list of Las — rozstaje in the same change; sticks, moss and the lantern going in from the chest
-  - violates: a map that asks for feeding whose list leaves out one of the dishes; portions marked by where they come from
+- **Verification:** No invariant and no test checks a map other than Las — rozstaje that asks for feeding. An agent compares a change with that part:
+  - complies: a second map that asks for feeding keeping out every food and every dish
+  - violates: a second such map whose list leaves out one of the dishes
 - **Origin:** none
 
 *Rationale:* Those on the map are to be fed from what grows or is won there, and the list of a map is a rule the player already meets on other maps. Accepted with it: each later food has to be written on the list of each such map. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -11666,9 +11654,7 @@ While „Grzyby z jagodami” works on the mage (D-1023), nature energy comes ba
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-377 · derives from D-1004 · narrows D-379 · narrows D-387 · derives from D-1023
-- **Verification:** No invariant and no test checks the return of nature energy at the camp while „Grzyby z jagodami” works. An agent compares a change with that part:
-  - complies: a mage at the camp at 80 satiety with the dish working getting back 1 in a game minute
-  - violates: the dish doing nothing for nature energy at the camp
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* one mage is to keep one character together with the fire. At the numbers of a map a fire kept all day takes 48 to 72 sticks, and at the numbers of the camp 6, fed or lit anew, while an earning loop on berries and sticks brought about 5 to 6 sticks a day beside the food of one character; that measurement, a new character on the first two maps with a chest empty at the start over 24 hours, is the product's own, and its record is not open to a reader of the repository. The threshold of nature energy is the one of a map, so the player learns one rule and sees to it that the mage eats earlier or has dried berries. Accepted with it: on fresh berries and with a rule that eats below 30 satiety the mage never reaches 60, so its energy runs out, which is why the lack is named.
@@ -12239,9 +12225,9 @@ Besides these the pick of an action holds the group „Funkcje” with the playe
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-288
-- **Verification:** No invariant and no test checks the columns of the cells of a pick, the places of „Idź — wędrowcy”, „Nakarm” and „Sytość wędrowców”, or the group „Funkcje” of the pick. An agent compares a change with that part:
-  - complies: the cells in two columns in the computer layout and in one at a page area 360 px wide; „Nakarm” standing after „Ugotuj w garnku” in Żywność; no group „Funkcje” for a player with no function
-  - violates: two columns of cells at a page area 360 px wide; „Sytość wędrowców” standing in Teren or in a group of its own; the group „Funkcje” at the editing of a rule of a function
+- **Verification:** No invariant and no test checks the columns of the cells of a pick, or the group „Funkcje” of the pick. An agent compares a change with that part:
+  - complies: the cells in two columns in the computer layout and in one at a page area 360 px wide; no group „Funkcje” for a player with no function
+  - violates: two columns of cells at a page area 360 px wide; the group „Funkcje” at the editing of a rule of a function
 - **Origin:** none
 
 *Rationale:* cells give a condition one click and keep one control for every pick (D-288). The conditions take named groups, as the actions do, so that the player finds a condition by what it asks of — the body, the backpack, the terrain — and „Zdrowie przeciwnika”, which asks of none of them, stands with „Zawsze” under Inne; a pick shows one group at a time, so that it stays short under the row it opens from, which a pick of every cell at once did not. Accepted with it: a condition sought in another group than its own takes a click on the name of its group first. „Wyrzuć” stands
@@ -12365,10 +12351,9 @@ In a rule just added a pick in the condition may change the action too (D-988), 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-282 · derives from D-288 · derives from D-491
-- **Verification:** No invariant and no test checks the number confirmed by leaving its field or
-  the tap of a real phone, or the note at the targets of „Nakarm”. An agent compares a change with that part:
-  - complies: 8 typed into the number field of the editing and the focus moved to the cell „Patyk” with the mouse, the rule then holding 8; in the phone layout at a page area 360 px wide a tap with no hold at the centre of a rule's row, on its text and on its empty strip opening the rule and moving no rule; „brak w plecaku — reguła poczeka” at the berry of „Nakarm” with no berry in the backpack
-  - violates: a number typed and left with no Enter dropped, the rule keeping the number it held; a tap with no hold on a rule's row in the phone layout that moves the rule; a target of „Nakarm” with no note in a map run
+- **Verification:** No invariant and no test checks the number confirmed by leaving its field or the tap of a real phone. An agent compares a change with that part:
+  - complies: 8 typed into the number field of the editing and the focus moved to the cell „Patyk” with the mouse, the rule then holding 8; in the phone layout at a page area 360 px wide a tap with no hold at the centre of a rule's row, on its text and on its empty strip opening the rule and moving no rule
+  - violates: a number typed and left with no Enter dropped, the rule keeping the number it held; a tap with no hold on a rule's row in the phone layout that moves the rule
 - **Origin:** none
 
 *Rationale:* To a new player the editor was a block in which something clicked made something appear and something vanish, so the editing opens with no pick open, a pick opens under the row the player clicked and folds when the player says it is done, and one stands open at a time, so that what stands open is what the player last chose. The pick of an action goes in two steps, the action and then its target only where it takes one (D-282), so that the target stands under the question it answers. Each pick changes the rule at once, so the map run carries out the rule as the player writes it, and a number typed and not yet confirmed is part of what the player wrote, so closing the editing keeps it, as leaving the field does. The mark answers why a rule does not start and is no wish to change the rule, so a click on it leaves the list where it is. A greyed cell stays within the keyboard's reach so that its reason can be read. The note at a target says what the player would otherwise look for in the backpack or on the map before picking it, and that a rule whose target is missing waits. Each note says the truth of where its action takes its target from, so the actions that take a target are parted by that. Accepted with it: in the phone layout a stray tap on a cell changes the rule of the copy at once and sets the streak of the map run to zero, where an editing that kept its changes until they were confirmed would let the player drop it at no cost; a pick folds only when the player folds it, a click more than a pick that moved on by itself; the note of a target reads the backpack and the map of the map run anew at each opening of the pick; at a weapon in the main hand and at a pocket of the belt no note tells the player whether the character holds the thing, though „Uderz” and „Ucisk” take a piece from the backpack into an empty hand or pocket (D-457); at „Załóż” an item already worn may stand with „2 w plecaku” while the rule is not carried out, since the game refuses an item already worn before it looks into the backpack, so the note says the truth of the backpack and not whether the rule is carried out. „Skrzesaj” takes its target from the backpack as „Zapal” does, while „Naostrz” and „Załataj” take theirs from the gear, as „Napraw” does. A pick of the value the rule holds changes nothing, so a stray tap on it neither resets the streak nor writes an entry. A condition names what it asks of and the switch under it chooses the direction, so that the condition reads in order, its name, its direction and its number, and the list of conditions does not hold each of them twice; accepted with it: the switch shows only once a condition is picked. In a rule just added the thing of the condition is the likeliest target of the action, so the player does not look for it on a long list while the rule already acts on another thing, and a wrong click on an action costs nothing more than the click on the right one. Accepted with it: the same action starts from one thing in a new rule and from another in an old one; where the player changed the action on purpose, the thing of the condition may not fit and another takes one click.
@@ -12399,12 +12384,8 @@ A program rule of a function carries the same signs in each use, judged with the
 - **Based on:** none
 - **Relations:** derives from D-23 · derives from D-120 · derives from D-126 · derives from D-127 · derives from D-334
 - **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the colours the marks take, the signs after a completion on the screen, or the signs of a rule of a function. An agent compares a change with that part:
-  - complies: the row that wins now on `rule-winning`, the running row on `rule-running` with its bar in `running`; the bar of a rule that can start in `positive`, of one that cannot in
-    `warning` and of one whose condition does not hold in `condition-unmet`; the same signs on the
-    screen after a completion until „Restart”; a cooking whose campfire goes out standing with „teraz” and no reason until it ends; a rule of a function dark where the condition of the rule that uses it does not hold
-  - violates: the row that wins now on `highlight` or on `rule-running`; the bar of a rule that can
-    start in `warning`; the bar of the running row in `positive` while another rule wins; the bar of a condition that does not hold in the colour of the text beside
-    it; the signs gone after a completion; „teraz” and „nie pali się tu ognisko” in one row; that rule green
+  - complies: the row that wins now on `rule-winning`, the running row on `rule-running` with its bar in `running`; the bar of a rule that can start in `positive`, of one that cannot in `warning` and of one whose condition does not hold in `condition-unmet`; the same signs on the screen after a completion until „Restart”; a rule of a function dark where the condition of the rule that uses it does not hold
+  - violates: the row that wins now on `highlight` or on `rule-running`; the bar of a rule that can start in `warning`; the bar of the running row in `positive` while another rule wins; the bar of a condition that does not hold in the colour of the text beside it; the signs gone after a completion; that rule green
 - **Origin:** none
 
 *Rationale:* the player does not know why rules the player expected to run do not run. Loop showed the
@@ -12562,9 +12543,9 @@ The price of „Skrzesaj — ognisko” and of „Skrzesaj — {rzecz}”, which
 - **Scope:** browser-view, simulation
 - **Based on:** none
 - **Relations:** derives from D-288 · derives from D-63 · derives from D-293 · derives from D-310 · derives from D-443 · derives from D-560 · derives from D-561 · derives from D-953 · derives from D-955
-- **Verification:** No invariant and no test checks the field of the action chosen as the panel draws it with „Zjedz”, „Zasil” or „Zapal”, or the row of a rule with „Zjedz”, „Zasil”, „Zapal”, „Ucisk” or „Wyrzuć”, or the price of „Nakarm”. An agent compares a change with that part:
-  - complies: the row of a rule with „Ucisk — Opatrunek” standing with the action's name and no price, and with „Zjedz”, „Zasil”, „Zapal” and „Wyrzuć” standing with their names and no price; „Zapal — Patyk (1 patyk, 10 energii natury)” as the action chosen in the panel with the stick; „Nakarm — Zupa jagodowa (1 zupa jagodowa)” as the action chosen in the panel
-  - violates: the row of a rule with „Ucisk — Opatrunek” showing a price; the row of a rule with „Zasil — Patyk” showing a price; the row of a rule with „Wyrzuć — Patyk” showing a price; „Zbierz — Patyk (1 użycie toporka)”; a price at the cell of „Nakarm” in the pick of actions
+- **Verification:** No invariant and no test checks the field of the action chosen as the panel draws it with „Zjedz”, „Zasil” or „Zapal”, or the row of a rule with „Zjedz”, „Zasil”, „Zapal”, „Ucisk” or „Wyrzuć”. An agent compares a change with that part:
+  - complies: the row of a rule with „Ucisk — Opatrunek” standing with the action's name and no price, and with „Zjedz”, „Zasil”, „Zapal” and „Wyrzuć” standing with their names and no price; „Zapal — Patyk (1 patyk, 10 energii natury)” as the action chosen in the panel with the stick
+  - violates: the row of a rule with „Ucisk — Opatrunek” showing a price; the row of a rule with „Zasil — Patyk” showing a price; the row of a rule with „Wyrzuć — Patyk” showing a price; „Zbierz — Patyk (1 użycie toporka)”
 - **Origin:** none
 
 *Rationale:* the four verbs of a campfire stand side by side, and a player who sees no price learns it only after the fact, so a rule that waits for a missing stick looks like a fault. In a trial of 2026-10-31 an agent playing in the role of a new player had the four verbs „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal — patyk” and „Zasil — ognisko” side by side with no price anywhere: it counted that a campfire takes 6 sticks only when they left the backpack, counted the price of lighting from the screen, did not know how many sticks were needed or how the two lightings differ, and did not know that nature energy is a fuel; with 3 sticks in the backpack both rules of the campfire stayed at „0×” and the game did not say what was missing. The price stands where the action is picked, as the time does; the row of a rule does not grow, and a rule that waits for a stick is explained there by its reason (D-310). A price read as a sentence, as the row of a rule is (D-288), with the names of things in the form their count takes and the energy by its full name, as the reason does (D-310), is the form of the example „Wytwórz — ognisko (6 patyków)” that the binding sentence gives, and every new thing will need those forms; the price stands in the same text as the name, so it needs no new role of the style guide. The price follows the character of the map run, so it tells the truth about what leaves the backpack and agrees with the reason at the rule. Accepted with it: reading a program, the player sees no prices without opening the panel, which is poorer in that row than the old loop, and the same rule shows another price on two screens. „Zjedz”, „Zasil” and „Zapal” take their piece from their target, so their price is read at the target too and names no item the rule does not use. „Wyrzuć” uses up the piece of its target as „Zjedz” does, so its price is read where that of „Zjedz” is. „Ucisk” uses up the piece of its target as „Opatrz” does, so its price is read where that of „Opatrz” is, and „Napraw” uses up a rope with its target, so its price is read at the target in the same way, its cell in the pick of actions showing none, as at „Wytwórz”, „Opatrz” and „Ucisk”. An action whose price its target gives shows the price at each target, so the player compares the targets before choosing one; while a verb has a single target, that gives the player nothing more than the chosen action does. The price of „Skrzesaj” names the use of the flint, since a price says without what an action does not start, as the energy does for the mage, and it gives the highest cost, while the chance of „Oszczędne krzesanie” is read at the branch. A gathering goes on without a hatchet, so its use is no price. Accepted with it: with „Oszczędne krzesanie” a lighting may take no use though the price names one, and the two tools read differently. The uses „Odłup” takes from the pickaxe are what the program of a map with ore is planned round, so they are a price, where the one use of a hatchet at a gathering is none. „Nakarm” uses up the piece of its target as „Zjedz” does, so its price is read where that of „Zjedz” is.
@@ -12600,9 +12581,7 @@ A condition suggests an action only in a rule just added by „+ reguła” (D-1
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-124 · derives from D-306
-- **Verification:** No invariant and no test checks what „Sytość wędrowców” suggests. An agent compares a change with that part:
-  - complies: a new rule with „Sytość wędrowców poniżej 50” opening „Żywność” and writing no action
-  - violates: „Sytość wędrowców” writing „Nakarm — Jagoda” into the rule by itself
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* most conditions ask of a thing or of a need that a few actions answer, so the game takes the player to those actions, and in a new rule the action standing there is one nobody chose, so nothing of the player's is lost. Once the player has picked an action it is the player's, and no condition changes it. Accepted with it: during a map run the rule acts at once, before the player has finished it, as „Eksploruj” acted before; in a copied rule a change of the thing in the condition leaves the action as it was. A dish that stops working, or runs out, is answered by eating or cooking, and both stand in „Żywność”. The hunger of those fed is answered by feeding or by cooking, which stand in „Żywność” too.
@@ -13200,9 +13179,7 @@ The page of a map with those fed (D-1090) says how many there are to feed, as �
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-327 · derives from D-1000 · derives from D-1006 · derives from D-1090
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: the page of Las — rozstaje naming the reward before the first completion, and with „poznany” after it
-  - violates: the page promising the recipe with no „poznany” to a player who holds it; „Do nakarmienia” on the page of Las
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The player reads on the page what a map asks and what it gives before sending a character, and a promise of what the player already has would mislead. Accepted with it: a little more code and more tests. The word „poznany” is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -13228,9 +13205,9 @@ From the entry on the drawing shows the icon of those fed on the map on their ti
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-993 · derives from D-1090
-- **Verification:** invariants: terrain-drawing-numbers. No invariant and no test checks hovering and a tap as a real browser delivers them, or what the player does on the drawing other than a click, or those fed on the drawing. An agent compares a change with that part:
-  - complies: in a browser, hovering a tile marks its row in the list of revealed tiles, and hovering that row marks the tile, while the tab „Teren” of the area under the world on the screen of a map run is picked (D-311); in a browser with touch at a page area 360 px wide, a tap with a finger on a revealed tile marking its row in that list and the line under the drawing giving its numbers, and a tap elsewhere taking the mark off; the icon of „wędrowcy” on the middle tile of Las — rozstaje at the entry, with no berry shown there
-  - violates: a double click or a drag on a tile that sends the character there or changes the program; a tap on a tile in a browser with touch that leaves its row unmarked, or a mark that stays after a tap elsewhere; the icon of those fed appearing only once their tile is revealed
+- **Verification:** invariants: terrain-drawing-numbers. No invariant and no test checks hovering and a tap as a real browser delivers them, or what the player does on the drawing other than a click. An agent compares a change with that part:
+  - complies: in a browser, hovering a tile marks its row in the list of revealed tiles, and hovering that row marks the tile, while the tab „Teren” of the area under the world on the screen of a map run is picked (D-311); in a browser with touch at a page area 360 px wide, a tap with a finger on a revealed tile marking its row in that list and the line under the drawing giving its numbers, and a tap elsewhere taking the mark off
+  - violates: a double click or a drag on a tile that sends the character there or changes the program; a tap on a tile in a browser with touch that leaves its row unmarked, or a mark that stays after a tap elsewhere
 - **Origin:** none
 
 *Rationale:* the player writes the condition that fewer than N of a resource lie on the
@@ -13381,20 +13358,9 @@ On a map with those fed (D-1090) each of them stands by name with its satiety ri
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-280 · derives from D-282 · derives from D-1090
-- **Verification:** No invariant and no test checks the two columns, the clock while the editing of a
-  rule stands, that the editing stands again as it was once the end-of-run window closes, the place of
-  that window under the menu bar and the width of the badges, or where the values of those fed stand. An agent compares a change with that part:
-  - complies: on the screen of a map run of Las in a window 1280 px wide, the world and under it the
-    area with the tabs in the left column and the program in the right column, the scene, „Teraz /
-    Potem”, the body row, the backpack, the gear and the drawing of the map in sight together with
-    no tab; after a completion the window standing under the menu bar and the row of warnings, the menu bar
-    in sight above it; the clock going on while the editing of a rule stands in the column of the program; the badges of the gear with a club in the main hand
-    breaking into rows within their column; at a page area 360 px wide the satiety of „Starzec” and of „Dziewczynka” in sight under the tab „Kronika”, before the character reaches them
-  - violates: the program standing under the world in a window 1280 px wide; the tabs standing in
-    the column of the program or in a third column of their own; the backpack, the gear or the
-    drawing of the map behind a tab in the computer layout; the window
-    covering the menu bar or the row of warnings; the editing of a rule pausing the map run while it stands; „Zakończ” filled in `danger`; a
-    badge of the gear crossing its column or scrolling the page to the side; the values of those fed behind a tab, or shown only once the character stands on their tile
+- **Verification:** No invariant and no test checks the two columns, the clock while the editing of a rule stands, that the editing stands again as it was once the end-of-run window closes, the place of that window under the menu bar or the width of the badges. An agent compares a change with that part:
+  - complies: on the screen of a map run of Las in a window 1280 px wide, the world and under it the area with the tabs in the left column and the program in the right column, the scene, „Teraz / Potem”, the body row, the backpack, the gear and the drawing of the map in sight together with no tab; after a completion the window standing under the menu bar and the row of warnings, the menu bar in sight above it; the clock going on while the editing of a rule stands in the column of the program; the badges of the gear with a club in the main hand breaking into rows within their column
+  - violates: the program standing under the world in a window 1280 px wide; the tabs standing in the column of the program or in a third column of their own; the backpack, the gear or the drawing of the map behind a tab in the computer layout; the window covering the menu bar or the row of warnings; the editing of a rule pausing the map run while it stands; „Zakończ” filled in `danger`; a badge of the gear crossing its column or scrolling the page to the side
 - **Origin:** none
 
 *Rationale:* fixed areas with fixed roles tell the player where to look in each state of the game.
@@ -13884,13 +13850,9 @@ What the window says of those fed on the map and of a recipe the completion brou
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-62 · derives from D-132 · narrows D-40
-- **Verification:** No invariant and no test checks the menu bar and the row of warnings staying above the window, the place of the sections, or the middle part scrolling while the buttons stay fixed, or „Idź — wędrowcy” joining „W drodze”. An agent compares a change with that part:
-  - complies: after a completion of Las the menu bar and the row of warnings standing above the
-    window; the sections of why under the line „Do skrzynki: …”; with many rules that never fired
-    the sections scrolling while „Restart”, „Zakończ” and „Otwarte: Las — głębiej →” stay fixed at
-    the bottom of the window; the minutes of „Idź — wędrowcy” counted with those of „Idź” in „W drodze”
-  - violates: the window covering the menu bar; a section of why standing above the line of what
-    the end gave or cost; the buttons scrolling away with the sections; a piece „Idź — wędrowcy” of its own in the bar „Na co poszedł czas”
+- **Verification:** No invariant and no test checks the menu bar and the row of warnings staying above the window, the place of the sections, or the middle part scrolling while the buttons stay fixed. An agent compares a change with that part:
+  - complies: after a completion of Las the menu bar and the row of warnings standing above the window; the sections of why under the line „Do skrzynki: …”; with many rules that never fired the sections scrolling while „Restart”, „Zakończ” and „Otwarte: Las — głębiej →” stay fixed at the bottom of the window
+  - violates: the window covering the menu bar; a section of why standing above the line of what the end gave or cost; the buttons scrolling away with the sections
 - **Origin:** none
 
 *Rationale:* a lost map run teaches only when the game says why it was lost — without it the player guesses, in the stretch from the fifth to the thirtieth minute of play that a review of the game found the hardest — and a solved map reads as a win when its reward comes first. One line of the end, below „Teraz” and „Potem” in the world area, does not say how near the map run came to the map's condition, what happened in the last minutes, which rules did not fire or where the time went. The player's main complaint is that the player does not know why rules did not fire, and the window names the rules that never did. The sections, their rows and the buttons come from the end of the old Loop, the model of this window: there the end was a window over the whole screen with the header, with a title of the cause, a bar of the longest streak, a sentence accounting for the map run, the sections „Ostatnie minuty”, „Nie zadziałały ani razu”, „Na co poszedł czas” and „Wyprawa i teren”, buttons fixed at the bottom, „Otwarte: {mapa} →” after a win, and „✕” that closed the window and uncovered the program with its final counters. The old Loop's „Ostatnie minuty” took the last four entries of its journal, ending with the death, and it had no section for a fight. „Czeka” stands for waiting because it is the word the game uses for waiting in „Teraz” and in the chronicle, and there is no line „odłożyła” because the line „Do skrzynki” says the same (D-185). The end holds much to read, and a window gives it room, at the cost of hiding the screen it covers. A window over the screen puts the end where nothing that stood there before has to move, and the menu bar with the row of warnings stays above it, so a failed save (D-208) and a broken game (D-323) are seen while it stands. Its buttons stand fixed because they are the way on: in the old Loop the end stood under an open rule editor, so after a death with a rule open it started more than half way down the window and its buttons fell under the lower edge. „Restart” and „Zakończ” stand in the window and in the header as before, and the window covers the header, so one set of them shows at a time. „✕” with the button of the header let the player read the scene and the program with its counters that the window explains; the window opens again at every entry, so the explanation is not lost by leaving or by a reload. After a load everything but „Ostatnie minuty” comes back from the game state (D-212). The pieces of the bar „Na co poszedł czas” stand in `text`, a role of the kind text, though they are no text, as the fill of an unmet requirement in the header does (D-133), so that their colour is a use of the roles this window makes and not a departure from D-40. Accepted with it: the window hides the scene while it stands; it does not cover the whole page as the end of the old Loop does; a few new fields of the state of the map run and a bump of the version of the save (D-369); in „Ostatnie minuty” an attack does not stand among the other entries, though its paragraph gives the game minute of the attack; and after a load that section does not stand at all, since the chronicle then holds only that paragraph (D-339). The title names the character that died by the word of its archetype, in the words of „Teraz” (D-334), so the player reads who died. On a phone the many „Otwarte: {mapa} →” of a map such as Zbocze would take the room of the report, so they scroll apart and „Restart” and „Zakończ” stay in sight; accepted with it: a second scroll in the window.
@@ -13905,9 +13867,7 @@ The record holds a fourth thing, the longest count of the game minutes in a row 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-135 · derives from D-206 · derives from D-64 · derives from D-136
-- **Verification:** No invariant and no test checks the longest count of those fed. An agent compares a change with that part:
-  - complies: the longest count of those fed kept through a hunger that sets the count going on to 0, and coming back after a load
-  - violates: the map run of an earning loop holding that longest count; a load that takes one below the count going on
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the window tells how near the map run came, where its time went and what the character entered with, and all three must come back after a load (D-212), so they stand in the game state, and not in the chronicle, which lives in the memory of the page and is lost at a load (D-339). The game state holds the counters of how many times each rule fired (D-93), which the window reads for „Nie zadziałały ani razu”, so the record adds only the three. The sections of the window and their rows come from the end of the old Loop, the model of this window. Everything the window shows comes back after a load but „Ostatnie minuty”, which come from the chronicle and so show what it holds. They stand in the manual map run alone, since every earning loop would otherwise carry and save them, and the saved game state would grow with the number of earning loops against the limits of D-207 and D-208 for nothing the earning loops use. The longest streak is read at the end of every game minute, the one in which the map run ends included, so a fall of the streak that ends the map run does not lose it. The kinds are those of the simulation and the grouping the window shows is the view's, so a new action needs no wording in the simulation. The load is strict, as D-213 asks, so a record whose counting disagrees with the game minute is refused and not shown. Accepted with it: a wrong counting reaches saved documents until a new version of the save drops them (D-206); a sound document refused where the counting has an exception nobody found, the player starting anew as D-206 gives; the saved game state growing by the record and its version rising once for it, as the version rises once in the change that alters the shape of the game state, which discards a saved game state of the older version, the player's programs in it included (D-206); the version rising again in every later change that adds an ordinary action to the data or removes one, since the kinds of the ordinary actions are the keys of the counts, so each such change alters the shape of the record and discards every saved game state of the older version in full (D-206). The longest count of those fed is lost at a hunger as the longest streak would be at a loss of health, so it stands in the same record.
@@ -14081,9 +14041,9 @@ The icon of those fed on a map (D-1090) stands on `tile-hidden` too.
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-27 · derives from D-41 · derives from D-43 · derives from D-1090
-- **Verification:** No invariant and no test checks how well an icon stands out from `tile-revealed` or `tile-hidden`, or the icon of those fed on `tile-hidden`. An agent compares a change with that part:
-  - complies: a new drawing of a resource looked at on a tile of the map, in both layouts, before the human chooses it; the icon of „wędrowcy” standing in its own colours on a tile not revealed
-  - violates: an outline put round an icon of the map with this decision unchanged; that icon greyed on a tile not revealed
+- **Verification:** No invariant and no test checks how well an icon stands out from `tile-revealed` or `tile-hidden`. An agent compares a change with that part:
+  - complies: a new drawing of a resource looked at on a tile of the map, in both layouts, before the human chooses it
+  - violates: an outline put round an icon of the map with this decision unchanged
 - **Origin:** none
 
 *Rationale:* The colours of an icon belong to its picture, so the player finds on the map the thing known from the chest. The squares of a drawing take whole pixels at a multiple of 16 px, so it stays sharp, and a place smaller than 16 px still shows the whole drawing. Accepted with it: the drawing on a tile smaller than 16 px loses the evenness of its squares; no threshold of contrast holds between a drawing and its tile, so a dark drawing can stand out little.
@@ -14132,9 +14092,7 @@ While a dish works in a map run (D-1023), a second line stands under the note of
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-337 · derives from D-1023 · derives from D-450
-- **Verification:** No invariant and no test checks what the row shows of „Grzyby z jagodami”. An agent compares a change with that part:
-  - complies: „grzyby 140 min” under the nature energy of a mage
-  - violates: „grzyby {n} min” under the satiety of a craftsman
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The player sees beside each value the dish that slows it and how long it still does, and keeps the minutes until hunger or cold. That the dish is shown so, with the condition „Działanie potrawy” (D-376), is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. A dish stands at the value it acts on, so the new one stands at nature energy.
@@ -14147,9 +14105,9 @@ The explanation of temperature on the screen of a map run (D-450) writes each nu
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-450
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: 0.01992 written as „0,02”; 0.5 written as „0,5”
-  - violates: „0,02604 °C na minutę” in the explanation; the cooling of the body itself rounded in the rules of the game
+- **Verification:** No invariant and no test checks that the numbers of the game's rules stay exact. An agent compares a change with that part:
+  - complies: the cooling of the body counted with every digit while the explanation writes two significant ones
+  - violates: the cooling of the body itself rounded in the rules of the game
 - **Origin:** none
 
 *Rationale:* A player reads from the explanation how fast the body cools, and digits beyond the second say nothing the player can use. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -14457,9 +14415,9 @@ A portion given to one of those fed on the map (D-1091) stands there too, in `te
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-338 · derives from D-334 · derives from D-132 · derives from D-39 · derives from D-1023 · derives from D-1090 · derives from D-1091
-- **Verification:** No invariant and no test checks the entries of a portion given and of one of those fed who gets hungry. An agent compares a change with that part:
-  - complies: „Dziewczynka jest głodna” once, in the game minute her satiety falls below 30, and again only after she was fed and got hungry anew
-  - violates: an entry of hunger in each game minute it lasts
+- **Verification:** No invariant and no test checks that a dish a portion replaces writes no entry. An agent compares a change with that part:
+  - complies: a soup given to „Starzec” under a working brew writing „Starzec zjadł zupę jagodową” alone
+  - violates: an entry that the brew of „Starzec” stopped working
 - **Origin:** none
 
 *Rationale:* a chronicle with no entry of a campfire going out is worse than loop's, which had one,
@@ -14782,9 +14740,9 @@ With „Nakarm” it goes to those fed on the map, and with „Idź — wędrowc
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-316 · derives from D-953 · derives from D-1091
-- **Verification:** No invariant and no test checks „Zasil” with a fuel other than the stick, „Zapal” with a thing to light other than the stick, or „Zjedz” with a food other than the berry, or where „Nakarm” and „Idź — wędrowcy” take the character. An agent compares a change with that part:
-  - complies: „Zasil — Szczapa” taking the mage to the place of the campfire; „Zjedz — Grzyb” leaving it where it stands; „Nakarm — Jagoda” taking the mage to those fed
-  - violates: „Zapal — Pochodnia” taking the mage to the campfire; a mage walking to a prop for „Zjedz — Grzyb”; „Nakarm” leaving the character where it stands, away from them
+- **Verification:** No invariant and no test checks „Zasil” with a fuel other than the stick, „Zapal” with a thing to light other than the stick, or „Zjedz” with a food other than the berry, or where „Idź — wędrowcy” takes the character. An agent compares a change with that part:
+  - complies: „Zasil — Szczapa” taking the mage to the place of the campfire; „Zjedz — Grzyb” leaving it where it stands; „Idź — wędrowcy” taking the mage to the right edge of the scene
+  - violates: „Zapal — Pochodnia” taking the mage to the campfire; a mage walking to a prop for „Zjedz — Grzyb”; „Idź — wędrowcy” leaving the character where it stands
 - **Origin:** none
 
 *Rationale:* each place tells the player what the character does: the props it gathers from, the
@@ -15206,9 +15164,9 @@ The layout of a map with those fed (D-1090) also keeps clear the place where the
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-314 · derives from D-322 · derives from D-349 · derives from D-1097
-- **Verification:** No invariant and no test checks how a layout comes about and what its things look like, or that a far strip may reach into the furnace's place, or the place of those fed. An agent compares a change with that part:
-  - complies: a further ravine added to the data as a layout of walls, roots and a stream, with no change of the code of the scene; logs of the clearcut drawn much thicker than the sticks and with cut faces; a layout of a map with those fed whose trees stand beside their log
-  - violates: a layout drawn at random at each entry; a rock that a player would take for a stone to gather; a trunk of a layout covering one of those fed
+- **Verification:** No invariant and no test checks how a layout comes about and what its things look like, or that a far strip may reach into the furnace's place. An agent compares a change with that part:
+  - complies: a further ravine added to the data as a layout of walls, roots and a stream, with no change of the code of the scene; logs of the clearcut drawn much thicker than the sticks and with cut faces
+  - violates: a layout drawn at random at each entry; a rock that a player would take for a stone to gather
 - **Origin:** none
 
 *Rationale:* a list placed by hand lets one tree be moved where it hides something or gives no point for a plaque, and a further map of a kind comes by data alone. A size written at an element would have to be set anew at every change of the perspective, while a size that follows from the place changes in one place for all landscapes and for the still pictures alike (D-551). The room is left for eight because each of the eight resources has a prop with a place of its own (D-720), and a prop hidden by a rock is a thing the player cannot see the character gather. Accepted with it: a layout set by hand for each map; standing things have their place behind the props alone; a map whose landscape is an exception holds fewer props. Few maps have a furnace, so the layouts of the others keep the things they have there. Few maps have somebody to feed, so the layouts of the others keep the things they have there.
@@ -15297,9 +15255,9 @@ At „Nakarm” the character stands at those fed, faces them and hands the port
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-710 · derives from D-953 · derives from D-318
-- **Verification:** invariants: scene-picture-coverage. No invariant and no test checks what the movements, the props, the things in the hands and the worn things look like, whether a player tells at 1× the actions this decision sets apart, or the beat at a faster pace of an action outside a fight other than a gathering, or how „Nakarm” and „Idź — wędrowcy” are shown. An agent compares a change with that part:
-  - complies: a new resource dug from the ground and gathered in the movement of the moss, at a prop that shows what is dug; „Nakarm” in the movement of another action, the character turned to those fed
-  - violates: a new resource whose prop looks like another thing than the one it is gathered from; a new action of a fight whose movement differs from that of „Uderz” only by a beat a player does not notice at 1×; „Nakarm” shown with the character turned away from them
+- **Verification:** invariants: scene-picture-coverage. No invariant and no test checks what the movements, the props, the things in the hands and the worn things look like, whether a player tells at 1× the actions this decision sets apart, or the beat at a faster pace of an action outside a fight other than a gathering. An agent compares a change with that part:
+  - complies: a new resource dug from the ground and gathered in the movement of the moss, at a prop that shows what is dug
+  - violates: a new resource whose prop looks like another thing than the one it is gathered from; a new action of a fight whose movement differs from that of „Uderz” only by a beat a player does not notice at 1×
 - **Origin:** https://github.com/mariusznazar/loop2/pull/253#issuecomment-8026743059, point 8, for the movements that may repeat and for the step of „Idź” and „Idź — ognisko”
 
 *Rationale:* watching the program one wrote turn into concrete actions is a part of the fun of the game, and a figure that bends over bare snow hides what the program gathers. A resource that enters with its picture and its movement keeps the scene whole while the game gains resources. A movement that repeats and is hurried to fit a short action would be a flicker, so it keeps its beat and is cut by the end of the action. The human wants the character to go to the very thing it gathers and a few different movements for variety, not a different one for every thing, so outside a fight movements and held things may repeat. An action the scene does not show is one the player has to read, and the thing in the hand is seen where the hands alone are too small. The thing is held because the character does most of these actions wherever it happens to stand, where a thing on the ground would lie on the props of the resources or on the campfire. Several actions of walking in a row leave the character at the edge with no way to go, so only a step in place says that it walks. An action of a fight and a creature that enter with their pictures keep the scene whole in the same way. A thing shown at an action of a fight that uses none would be made up, so it has none, and whether such an action uses a thing is read from the game's data and from no list of names. The belt of „Załóż” stands for everything that can be put on, so a new piece of clothing or a new weapon asks for no drawing in the hands. Accepted with it: each new resource costs a drawing, and each new action of a fight and each new creature a drawing and a movement; and a step in place under a landscape that stands still, which a player may find odd; and actions outside a fight that the picture alone does not tell apart, such as the four of enchanting (D-792), which show what „Otul” shows. The place and the pickaxe tell extraction from other work, so its movement may be one the figure already has. At a furnace the place tells the work, so its movement may be one the figure already has. The place tells the feeding as it tells the work at a furnace, so its movement may be one the figure already has.
@@ -15456,9 +15414,7 @@ The scene shows those fed on a map (D-1090) only while the character stands on t
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-316 · derives from D-1090
-- **Verification:** No invariant and no test checks that those fed are shown only while the character stands on their tile, and that each of them shows the picture its own satiety gives. An agent compares a change with that part:
-  - complies: „Dziewczynka” drawn hungry at 20 satiety beside „Starzec” drawn fed at 80, both gone from the scene once the character leaves their tile
-  - violates: one picture of the whole group that turns hungry with the first of them; those fed drawn in the scene while the character stands on another tile
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The scene shows the tile the character stands on, as it does with a furnace, a campfire and the props, and the drawing of the map shows where those fed are from elsewhere (D-19). A picture for each lets the player see who is hungry without reading a number.
@@ -15554,7 +15510,7 @@ How the instrument enchants a named thing, D-794 gives; whose runs give the stoc
   - violates: the runs of a supplier fed in their turn by runs of its own supplier
 - **Origin:** none
 
-*Rationale:* the stock is what a player gathers on the maps before a map, by runs of the game, and never a chest given from above. The one stone for the flint that D-438 gives a craftsman, where no map before the measured one lays stone, is the only thing given so: without it the craftsman would go with no fire. A map whose best program cannot live through it from an empty chest brings out its own items only when the chest holds the supply its best program takes, so the map that supplied that program in its own measurement fills the chest before each run, as a player brings supplies there, and the closing fill puts back what the last runs of the candidate took, so the chest stands as a player's would. In the product's own measurement on the seeds 1 to 500, whose record is not open to a reader of the repository, the best program of Zbocze, which takes 8 sticks and 7 berries, solved none of them from an empty chest and 4.2 % of them in its own check with that stock, so the stone of Zbocze, the one map that lays it, reached no list „Zabierz” from an empty chest, and manual runs started once from the stock that Zbocze's own measurement took out brought none either, the first run taking it whole and dying. The attempts from an empty chest stand first and a fed attempt is made only where none of them completes the list, so the stock of every list that one map completes stays as it was. What the runs that take a stock bring out of their maps, and why, D-952 gives. Accepted with it: a fed attempt is one level deep, so a candidate whose supplier itself needs a fed supply runs only from an empty chest; a fed attempt adds runs to a measurement where it is made. The candidates are the maps that stand before the measured map in the order of the data and not only those that open it (D-438), and the gear a program names is brought out with its list, so that what the measured character wears comes from runs of the game as its stock does. A candidate is run by its best program as D-438 reads it, so that the stock of a map comes from programs that count on the maps it is brought out of. A candidate's best program can also live through its runs from an empty chest and bring out what its map lays without the thing it makes only of what its supplier brings: in the product's own measurement on the seeds 1 to 100, whose record is not open to a reader of the repository, with a program of Zbocze that made a club and the character built for Las — matecznik, those runs brought 60 stones out in 100 runs and no club, and since the stone was then held, no fed attempt was made and the club reached no list. So an item that no map lays and that a candidate's best program brings out counts as an own item of that candidate, as the stone of its map does. The mage makes no weapon, tool or clothing, and the stock of a map comes also from maps measured with the mage alone, so the instrument makes such a thing itself, from what the maps before gave, as the player's craftsman does. Accepted with it: the measurement does not see the better pieces of a grown craftsman, so a map may read harder than it is for the player, while D-438 asks only whether it can be solved.
+*Rationale:* the stock is what a player gathers on the maps before a map, by runs of the game, and never a chest given from above. The only things given so are the one stone for the flint that D-438 gives a craftsman, where no map before the measured one lays stone, without which the craftsman would go with no fire, and the first lantern of a cook (D-1098), which the game leaves in the chest at the meeting (D-541). A map whose best program cannot live through it from an empty chest brings out its own items only when the chest holds the supply its best program takes, so the map that supplied that program in its own measurement fills the chest before each run, as a player brings supplies there, and the closing fill puts back what the last runs of the candidate took, so the chest stands as a player's would. In the product's own measurement on the seeds 1 to 500, whose record is not open to a reader of the repository, the best program of Zbocze, which takes 8 sticks and 7 berries, solved none of them from an empty chest and 4.2 % of them in its own check with that stock, so the stone of Zbocze, the one map that lays it, reached no list „Zabierz” from an empty chest, and manual runs started once from the stock that Zbocze's own measurement took out brought none either, the first run taking it whole and dying. The attempts from an empty chest stand first and a fed attempt is made only where none of them completes the list, so the stock of every list that one map completes stays as it was. What the runs that take a stock bring out of their maps, and why, D-952 gives. Accepted with it: a fed attempt is one level deep, so a candidate whose supplier itself needs a fed supply runs only from an empty chest; a fed attempt adds runs to a measurement where it is made. The candidates are the maps that stand before the measured map in the order of the data and not only those that open it (D-438), and the gear a program names is brought out with its list, so that what the measured character wears comes from runs of the game as its stock does. A candidate is run by its best program as D-438 reads it, so that the stock of a map comes from programs that count on the maps it is brought out of. A candidate's best program can also live through its runs from an empty chest and bring out what its map lays without the thing it makes only of what its supplier brings: in the product's own measurement on the seeds 1 to 100, whose record is not open to a reader of the repository, with a program of Zbocze that made a club and the character built for Las — matecznik, those runs brought 60 stones out in 100 runs and no club, and since the stone was then held, no fed attempt was made and the club reached no list. So an item that no map lays and that a candidate's best program brings out counts as an own item of that candidate, as the stone of its map does. The mage makes no weapon, tool or clothing, and the stock of a map comes also from maps measured with the mage alone, so the instrument makes such a thing itself, from what the maps before gave, as the player's craftsman does. Accepted with it: the measurement does not see the better pieces of a grown craftsman, so a map may read harder than it is for the player, while D-438 asks only whether it can be solved.
 *Rejected:* the candidates taken from the maps that open the measured map one after another alone — Las — matecznik would have to be set so that it can be solved without the club, and the hatchet would stay out of the measurement of every map that does not lie behind Zbocze; those maps widened by the maps that one of them opens — more generous than the game of a player who takes the shortest way, and it shows no character that is really built; the order of the maps kept as a number of its own in each map's data — a new number to keep and a rule to keep it; the gear of each map written by hand in the settings of the instrument — it stops checking that a map can be solved with what the maps before it gave; the program making its gear on the map — impossible on Las — matecznik, whose entry cap is 0 and which lays no stone; for the things of the craftsman: their numbers drawn by chance as a maker at the first level draws them — nearer to the game, but the result of a measurement then rests on the pieces drawn too, and its repeatability needs a seed; for making the things of the craftsman that a program of the mage names, a craftsman built by the instrument and played by its reference programs on the maps before the measured one — the nearest to the game, but it needs reference programs of the craftsman, its survival on those maps and a much longer measurement; for the enchanting of a thing, the ways weighed stand in D-794; for the ore of a list brought out apart, what was weighed is unknown.
 
 ### D-483 — How many threads do the modes `progression` and `check-map` of the balance instrument count on?
@@ -15645,9 +15601,7 @@ A map measured with the cook alone is neither a candidate map nor a supplier for
 - **Scope:** balance-tools
 - **Based on:** none
 - **Relations:** derives from D-438 · derives from D-448
-- **Verification:** No invariant and no test checks the maps measured with the cook alone. An agent compares a change with that part:
-  - complies: the stock of a map measured with the craftsman standing the same with and without a map of the cook before it
-  - violates: the berries of a map measured with the cook alone counted in the stock of a craftsman
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a player's mage does not solve a map that only the craftsman is measured on, so what that map gives is not counted for the maps of the mage, while a map both are measured with still gives its stock to both. A program says something only of a character of the archetype it is written for, so a map measured with the archetype of the measured character is run by that archetype, as that character's player would run it. Things of ore are kept out of the chest too, since a map of the mage that stands before may bring them out or carry them back. The program of the cook says nothing of how a mage or a craftsman fares on its map, so what it brings out counts for neither, and the results of their maps stay as they are when a map of the cook is added before them.
@@ -15740,17 +15694,15 @@ The progression measurement of the balance instrument can be ordered by hand on 
 
 ### D-1098 — With what does the balance instrument let the cook light a fire?
 
-A cook that the balance instrument measures lights its fires with a lantern (D-1016), which the instrument makes from what the maps before the measured one gave (D-477), though the mage alone makes it in the game. The one stone for a flint that D-438 gives goes only to a character whose archetype lights with a flint, so a cook enters with none.
+A cook that the balance instrument measures lights its fires with a lantern (D-1016). The instrument gives it one for each map, the tool that the meeting of the cook leaves in the chest (D-541), and makes each further lantern its program names from what the maps before the measured one gave (D-477), though the mage alone makes it in the game. The one stone for a flint that D-438 gives goes only to a character whose archetype lights with a flint, so a cook enters with none.
 
 - **Scope:** balance-tools
 - **Based on:** none
-- **Relations:** derives from D-438 · derives from D-477 · derives from D-560 · derives from D-1016
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: a cook entering Las — głębiej with a lantern made from the stock of the maps before it; a craftsman entering with its stone as before
-  - violates: a cook given a stone it can light nothing with; a lantern put into the stock with its ingredients missing
+- **Relations:** derives from D-438 · derives from D-477 · derives from D-541 · derives from D-560 · derives from D-1016
+- **Verification:** none
 - **Origin:** none
 
-*Rationale:* The player's mage makes the lantern for the cook, so the instrument makes it as it makes the things of the craftsman, and a stone would give the cook nothing.
+*Rationale:* The game leaves a lantern in the chest at the meeting of the cook, so a player's cook starts with one, and so does the cook the instrument measures. A further lantern is work the player's mage does, so the instrument makes it as it makes the things of the craftsman, and a stone would give the cook nothing.
 *Rejected:* unknown
 
 ## Judging a program
@@ -15952,10 +15904,8 @@ The actions of a furnace that take pieces from the backpack, „Rozpal — piec�
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-451 · derives from D-64
-- **Verification:** No invariant and no test checks „Wyrzuć — {rzecz}” with its thing in a pocket,
-  „Skrzesaj — Patyk” with a stick in the main hand alone, the actions of a furnace with their piece in the gear alone, or „Rozpal latarenką — ognisko” with its stick in the main hand alone, or where „Nakarm” takes its portion from. An agent compares a change with that
-  part:
-  - complies: „Wyrzuć — opatrunek” leaving the bandage of a pocket where it is; „Skrzesaj — Patyk” refused with a stick in the main hand alone; „Przekuj — miecz” refused with a worn sword in the main hand alone; „Rozpal latarenką — ognisko” refused with one stick in the backpack and one in the main hand; „Nakarm” refused where no portion lies in the backpack
+- **Verification:** No invariant and no test checks „Wyrzuć — {rzecz}” with its thing in a pocket, „Skrzesaj — Patyk” with a stick in the main hand alone, the actions of a furnace with their piece in the gear alone, or „Rozpal latarenką — ognisko” with its stick in the main hand alone, or that „Nakarm” takes no portion from the gear. An agent compares a change with that part:
+  - complies: „Wyrzuć — opatrunek” leaving the bandage of a pocket where it is; „Skrzesaj — Patyk” refused with a stick in the main hand alone; „Przekuj — miecz” refused with a worn sword in the main hand alone; „Rozpal latarenką — ognisko” refused with one stick in the backpack and one in the main hand
   - violates: „Wyrzuć — opatrunek” taking the bandage out of a pocket; „Skrzesaj — Patyk” lighting the stick of the main hand; „Dołóż do pieca — Patyk” burning the stick of the main hand; „Rozpal latarenką — ognisko” burning it; a badge of the gear counted as a portion of „Nakarm”
 - **Origin:** none
 

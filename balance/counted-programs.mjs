@@ -77,6 +77,8 @@ export function mapsBefore(ladder, mapId) {
  * - `needed(mapIds)`: the measurements the maps of `mapIds` need, each with the archetype of its data,
  *   those of the maps that open them with the same one, and every one they take from, in the order of
  *   the maps;
+ * - `gives(mapId, archetype)`: whether the map gives anything to a measurement with `archetype`, which
+ *   one measured with the cook alone does only to the cook's (D-982);
  * - `beside(mapId)`: the other archetypes the map is measured with, but one for which some map it needs
  *   has no program that counts there, as where the caller names a part of the programs.
  */
@@ -90,6 +92,8 @@ export function charactersOf({ ladder, programIds }) {
         .map(archetypeOfProgram),
     ]),
   ];
+  const gives = (mapId, archetype) =>
+    archetype === COOK || !measuring(mapId).every((each) => each === COOK);
   const takenBefore = (mapId, archetype) => {
     const earlier = mapsBefore(ladder, mapId);
     const measuredWith = (each) =>
@@ -98,8 +102,7 @@ export function charactersOf({ ladder, programIds }) {
         .map((id) => ({ mapId: id, archetype: each }));
     const sources = earlier.flatMap((id) => {
       if (measuring(id).includes(archetype)) return [{ mapId: id, archetype }];
-      const ofCookAlone = measuring(id).every((each) => each === COOK);
-      return archetype === CREATED_ARCHETYPE || ofCookAlone
+      return archetype === CREATED_ARCHETYPE || !gives(id, archetype)
         ? []
         : [{ mapId: id, archetype: archetypeOf(id) }];
     });
@@ -127,6 +130,7 @@ export function charactersOf({ ladder, programIds }) {
   };
   return {
     takenBefore,
+    gives,
     needed: (mapIds) =>
       reachedFrom(
         mapIds.flatMap((mapId) => {

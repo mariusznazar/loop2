@@ -68,6 +68,7 @@ const precondition = () =>
   assert.ok("forestCrossroads" in MAPS, "precondition: the map stands");
 
 test("Las — rozstaje feeds the old man and the girl on its middle tile and asks for 240 minutes of streak and of them fed", () => {
+  // decision: D-24 "A map's data may hold those who are fed on it, with their one tile (D-1090), and the dish whose recipe the map gives (D-1006)."
   // decision: D-1090 "Those whom the character feeds on a map stand on one fixed tile of it, which the map's data give together with who they are, the same in every map run, and they are fed on that tile alone."
   precondition();
   // Where its things stand is judged by eye and held by no number.

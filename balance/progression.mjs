@@ -656,6 +656,7 @@ async function measureMap({
   });
   character.extractionSources = await extractionSourcesOf({
     mapId,
+    archetype,
     takes: takes.filter((_, at) => apart[at]),
     programIds,
     characters,

@@ -1,6 +1,6 @@
 // „Nakarm — {jedzenie}” (D-1091): one portion to the hungriest of those fed, and what the first minute
-// on a map with those fed reveals (D-1093). No map of the game holds those fed, so each case lays them
-// on a map for its own time. A character starts a map run of Las with seed 3 on the tile of column 1
+// on a map with those fed reveals (D-1093). Each case lays those fed
+// on a map of its choice for its own time. A character starts a map run of Las with seed 3 on the tile of column 1
 // and row 1; a minute takes 0.6 of satiety, or 0.3 under „Zupa jagodowa”.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -76,6 +76,7 @@ function fedOnce(item, ...people) {
 
 fedTest("the portion leaves the backpack at the end, to the hungriest", () => {
   // decision: D-1091 "It lasts 5 game minutes and uses the portion up at its end"
+  // decision: D-455 "„Nakarm” takes its portion from the backpack and none from the gear."
   const program = feeding("berry");
   const run = fedWith(sent(program, { berry: 1 }), [90], [40]);
   const before = after(run, 4, program).run;
@@ -161,6 +162,7 @@ test("„nie ma tu wędrowców” is named before the missing portion", () => {
 });
 
 test("an attack breaks the feeding and nothing is lost", () => {
+  // decision: D-1091 "It lasts 5 game minutes and uses the portion up at its end, so an attack that breaks it off costs no portion."
   const map = MAPS.forestDeep;
   const ids = { mapId: "forestDeep", characterId: 1 };
   const minute = map.attackers[0].cooldownMinutes;

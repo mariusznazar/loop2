@@ -1,6 +1,6 @@
 // „Nakarm — {jedzenie}” grows „Jedzenie” for every character (D-479), „Długi krok” shortens „Idź — wędrowcy”
-// as it shortens „Idź — piec”, and each portion given yields an event with the person and the food. No map
-// of the game holds those fed, so each case lays them on Las for its own time, as in feed.test.mjs.
+// as it shortens „Idź — piec”, and each portion given yields an event with the person and the food. Each case
+// lays those fed on Las for its own time, as in feed.test.mjs.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { newBackpack } from "../../dist/browser/sim/character.js";
@@ -92,6 +92,27 @@ test("each portion given yields one event with the person and the food", () => {
     assert.deepEqual(
       events.filter((event) => event.kind === "fedPortion"),
       [{ kind: "fedPortion", minute: 5, person: "oldMan", item: "berry" }],
+    );
+  });
+});
+
+test("a berry the character eats among those fed yields no event of a portion", () => {
+  withLaidMap("forest", { fed: HERE }, () => {
+    const program = programFromRules({
+      condition: { kind: "always" },
+      action: { kind: "eat", item: "berry" },
+    });
+    const skills = createCharacter(newKnowingGame(), "Ala").state.team
+      .characters[0].skills;
+    const { run, events } = after(
+      fedWith(sent(program, skills), 40, 40),
+      5,
+      program,
+    );
+    assert.equal(run.character.backpack.berry, 0, "precondition: eaten");
+    assert.deepEqual(
+      events.filter((event) => event.kind === "fedPortion"),
+      [],
     );
   });
 });

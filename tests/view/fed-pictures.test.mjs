@@ -80,7 +80,7 @@ const propsOverFed = () =>
 
 test("those fed take columns that neither the campfire nor a prop of a resource their map holds takes, to the right of the character that faces them", () => {
   // decision: D-1097 "The scene shows those fed on a map (D-1090) only while the character stands on their tile, at a place of their own, so that a campfire and the props of the resources that their map holds may stand there with them."
-  // The resources of the first map of those fed, which the data do not hold yet, and the campfire.
+  // The resources of Las — rozstaje, and the campfire.
   const { stick, berry, moss } = SCENE_PROPS;
   for (const other of [SCENE_FIRE, stick, berry, moss])
     assert.ok(!takesFedColumns(other), other.picture.file);

@@ -23,7 +23,7 @@ import type {
   SceneMageMotions,
   ScenePicture,
 } from "../sim/data/scene.js";
-import { standsOnFedTile } from "../sim/fed.js";
+import { isHungry, standsOnFedTile } from "../sim/fed.js";
 import { furnaceHere } from "../sim/furnace.js";
 import { stockHere } from "../sim/program.js";
 import type { Action, GameMapRun, GameState } from "../sim/types.js";
@@ -261,9 +261,9 @@ function fedOf(run: GameMapRun): (ScenePlacedSprite & { frame: number })[] {
   const { log, frames } = SCENE_FED;
   return [
     { ...placedOf(log), frame: 0 },
-    ...run.fed.map(({ satiety }, index) => ({
+    ...run.fed.map((person, index) => ({
       ...placedOf(SCENE_FED.people[people[index]]),
-      frame: satiety < BALANCE.body.starvingBelow ? frames.hungry : frames.fed,
+      frame: isHungry(person) ? frames.hungry : frames.fed,
     })),
   ];
 }

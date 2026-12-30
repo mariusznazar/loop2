@@ -1,5 +1,5 @@
 // The bar of those fed in the header of a map run (D-133), on jsdom through
-// tests/view/page-document.mjs (D-264). No map of the game asks for it yet, so the test patches Las.
+// tests/view/page-document.mjs (D-264). The test patches Las.
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";

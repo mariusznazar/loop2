@@ -4,9 +4,9 @@
  * below the threshold of hunger is marked by the word the body row gives a starving character. Pure:
  * nothing here keeps state or draws. Nothing runs when the module is imported.
  */
-import { BALANCE } from "../sim/data/balance.js";
 import { FED_GROUP, FED_PEOPLE } from "../sim/data/fed-people.js";
 import { MAPS } from "../sim/data/maps.js";
+import { isHungry } from "../sim/fed.js";
 import type { MapRun } from "../sim/types.js";
 import { satietyNoteText } from "./body-row.js";
 import { dishWords } from "./camp-lines.js";
@@ -30,13 +30,12 @@ export type FedLine = {
 export function fedLines(run: Pick<MapRun, "fed" | "mapId">): FedLine[] {
   if (!run.fed) return [];
   const { people } = MAPS[run.mapId].fed!;
-  return run.fed.map(({ satiety, dish }, index) => ({
+  return run.fed.map((person, index) => ({
     name: FED_PEOPLE[people[index]].name,
-    satiety: `sytość ${Math.floor(satiety)} %`,
-    hunger:
-      satiety < BALANCE.body.starvingBelow
-        ? satietyNoteText({ kind: "starving" }).text
-        : null,
-    dish: dish === null ? null : dishWords(dish),
+    satiety: `sytość ${Math.floor(person.satiety)} %`,
+    hunger: isHungry(person)
+      ? satietyNoteText({ kind: "starving" }).text
+      : null,
+    dish: person.dish === null ? null : dishWords(person.dish),
   }));
 }

@@ -1,5 +1,5 @@
 // What the page of a map and the row of the catalogue say of those fed on a map and of the recipe it
-// gives (D-133, D-1094). No map of the data holds them yet, so each case puts them in the data of a map.
+// gives (D-133, D-1094). Each case puts them in the data of a map of its choice.
 // Every text is written out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -84,6 +84,7 @@ test("the page of a map that gives a recipe names it, and adds „poznany” onc
 });
 
 test("the drawn page holds the count of those fed and the reward, solved or not", () => {
+  // decision: D-1006 "The page of the map names the recipe it gives before the map is solved."
   const before = MAPS.forest;
   MAPS.forest = { ...FEEDING, teaches: "mushroomsWithBerries" };
   try {
