@@ -1605,7 +1605,8 @@ export const slopeFlintCamp = program({
  * action that takes it. `makeWhen` is given where the rules of making act beyond the order. `weapon` is a
  * weapon he strikes with before the rules of `fight`, and `leaves` lists the things of a beaten wolf he
  * throws away. `dish` is a dish he brings: he eats it before anything else, and while one is left he
- * neither seeks berries nor picks them.
+ * neither seeks berries nor picks them. `dries` is false for a map no berry goes into from the chest: he
+ * never holds the four berries the drying asks for there.
  */
 function orderCamp({
   take,
@@ -1620,11 +1621,12 @@ function orderCamp({
   fight = FIGHT.rules,
   leaves = ["wolfHide", "wolfFang"],
   dish,
+  dries = true,
 }) {
   const noDish = dish ? [itemBelow(dish, 1)] : [];
   const noFood = all(
     itemBelow("berry", 1),
-    itemBelow("driedBerry", 1),
+    ...(dries ? [itemBelow("driedBerry", 1)] : []),
     ...noDish,
   );
   const berriesBelow = (count) =>
@@ -1639,7 +1641,7 @@ function orderCamp({
         name: "Jedzenie",
         rules: [
           ...(dish ? [[satietyBelow(45), eatItem(dish)]] : []),
-          [satietyBelow(35), eatItem("driedBerry")],
+          ...(dries ? [[satietyBelow(35), eatItem("driedBerry")]] : []),
           [satietyBelow(60), eat],
         ],
       },
@@ -1696,7 +1698,7 @@ function orderCamp({
       {
         name: "Suszenie",
         when: all(itemAtLeast("berry", 4), itemBelow("driedBerry", 2)),
-        rules: [[always, craft("driedBerry")]],
+        rules: dries ? [[always, craft("driedBerry")]] : [],
       },
       {
         name: "Najpierw",
@@ -1764,7 +1766,11 @@ export const forestGladeNineRopes = ropesCamp(9);
  * For „Las — młodnik”, which asks for six ropes, keeps out every food but dishes and grows no stick
  * back: he fills the backpack with sticks and lives on the berries of the map.
  */
-export const forestSaplingsRopes = ropesCamp(6, { food: null, sticks: 14 });
+export const forestSaplingsRopes = ropesCamp(6, {
+  food: null,
+  sticks: 14,
+  dries: false,
+});
 
 /**
  * For „Las — młodnik” too, with four soups in place of four of the sticks: he settles without looking
@@ -1775,6 +1781,7 @@ export const forestSaplingsSoups = ropesCamp(6, {
   sticks: 10,
   site: ["stick", "fiber"],
   dish: "berrySoup",
+  dries: false,
 });
 
 /**
