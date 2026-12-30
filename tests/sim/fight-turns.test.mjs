@@ -5,7 +5,7 @@
 // stamina; the bear has 66, strikes for 7, 7 and 24 and strikes back for 15 with 100 of its 100
 // stamina, of which 50 come back a round. A character of stamina has 100 and gets 20 back a round:
 // „Uderz” and „Rzuć” take 40 and „Odskocz” 10; of a mage's nature energy they take 4 and 5. A stick
-// deals 6 and a kick 3; „Iskra” deals 6 for 10 nature energy, „Żar” burns 3 for 4 turns for 15, „Szron”
+// deals 6 and a kick 3; „Iskra” deals 12 for 10 nature energy, „Żar” burns 3 for 4 turns for 15, „Szron”
 // costs 25 and „Zawierucha” 30.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -388,7 +388,7 @@ test("a spell and a throw hit a wolf that would dodge, and take none of its stam
   const more = { creature: "wolf", seed, pieces: { mainHand: club(10) } };
   const sparked = fight([rule(does("spark"))], { ...more, mage: true });
   const thrown = fight([rule(THROW)], more);
-  assert.deepEqual(dealt(sparked, 1), [6]);
+  assert.deepEqual(dealt(sparked, 1), [12]);
   assert.deepEqual(dealt(thrown, 1), [20]);
   for (const result of [sparked, thrown]) {
     assert.deepEqual(reactions(result, 1), [null]);
@@ -713,7 +713,7 @@ test("„Kruchy lód” adds to „Iskra” on a creature that loses turns for a
     skills,
     natureEnergy: 60,
   });
-  assert.deepEqual(dealt(blown, 4), [0, 9, 9, 6]);
+  assert.deepEqual(dealt(blown, 4), [0, 15, 15, 12]);
 });
 
 test("„Kontra” opens at the first level, and „Podcięcie” has one rank for 3 points", () => {

@@ -622,7 +622,7 @@ export const ACTIONS = {
     addsToBackpack: "none",
     natureEnergy: 10,
     revealedBy: { kind: "attackedByAny" },
-    combat: { damage: 6 },
+    combat: { damage: 12 },
     icon: "spark",
     plate: "spells",
     description: "Czar walki, który rani stworzenie iskrą.",

@@ -462,17 +462,16 @@ export const BRANCHES = {
     skill: "kicking",
     tier: 4,
     name: "Podcięcie",
-    description: "Stworzenie przewrócone kopnięciem traci więcej tur",
+    description:
+      "Kopnięte stworzenie, które szykowało obronę, leży przez następną rundę",
     costs: [3],
-    effect: { kind: "lostTurns", actions: ["kick"], amount: 1 },
-    preview: { base: 1, step: 1, unit: TURN_UNIT },
+    effect: { kind: "throwsOver", actions: ["kick"], amount: 1 },
   },
   counter: {
     skill: "dodging",
     tier: 1,
     name: "Kontra",
-    description:
-      "Odskok przed mocnym ciosem, bez tarczy w ręce, rani stworzenie",
+    description: "Każdy udany odskok bez tarczy w ręce rani stworzenie",
     costs: [2, 2],
     effect: { kind: "dodgeDamage", amount: 2 },
     preview: { base: 0, step: 2, unit: DAMAGE_UNIT },
@@ -620,7 +619,7 @@ export const BRANCHES = {
     description: "Większe obrażenia Iskrą",
     costs: [1, 1, 1],
     effect: { kind: "damage", actions: ["spark"], amount: 2 },
-    preview: { base: 6, step: 2, unit: DAMAGE_UNIT },
+    preview: { base: 12, step: 2, unit: DAMAGE_UNIT },
   },
   cheaperSpark: {
     skill: "sparkSpell",
@@ -635,9 +634,9 @@ export const BRANCHES = {
     skill: "sparkSpell",
     tier: 5,
     name: "Rozbłysk",
-    description: "Iskra trafia także w stworzenie w osłonie",
+    description: "Iskra zabiera stworzeniu siły na obronę, jak kopnięcie",
     costs: [3],
-    effect: { kind: "throughGuard", actions: ["spark"] },
+    effect: { kind: "drainsDefence", actions: ["spark"] },
   },
   cheaperGust: {
     skill: "gustSpell",

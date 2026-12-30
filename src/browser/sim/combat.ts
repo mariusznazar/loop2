@@ -520,9 +520,26 @@ function defenceAgainst(
 }
 
 /**
+ * The fight after „Podcięcie”: an action that `met` a defence, one the creature did not dodge, takes the
+ * turns its bought ranks give (D-498). Lost turns count from the next one, so the announced blow stays.
+ */
+function thrownOver(
+  fight: Fight,
+  action: CombatCharacterAction["action"],
+  met: boolean,
+  skills: CharacterSkills,
+): Fight {
+  const turns = met ? skillBonus(skills, "throwsOver", action.kind) : 0;
+  if (turns === 0) return fight;
+  const stun = { kind: "stun", turns, recast: "refused" } as const;
+  return leftOn(fight, stun, action.kind, skills);
+}
+
+/**
  * What the creature that `defence` defends does at once after an action, `missed` where it dodged it, and
  * what that leaves (D-1262). It pays for a dodge that failed too, and a beaten one gives no counterattack.
- * A counterattack answers a blow with a weapon alone; a kick then only takes the stamina of the defence.
+ * A counterattack answers a blow with a weapon alone; a kick then only takes the stamina of the defence,
+ * and so does an action that `drains` it, which the creature does not defend against.
  */
 function reacted(
   { creatureId }: Round,
@@ -530,9 +547,14 @@ function reacted(
   action: CombatCharacterAction["action"],
   defence: CreatureDefence | undefined,
   missed: boolean,
+  drains: boolean,
 ): { fight: Fight; reaction: CombatReaction | null; broken: ItemId[] } {
-  if (defence === undefined) return { fight, reaction: null, broken: [] };
+  const drained = drains && fight.creatureHealth > 0;
+  if (defence === undefined && !drained)
+    return { fight, reaction: null, broken: [] };
   const tired = defencePaid(fight, creatureId);
+  if (defence === undefined)
+    return { fight: tired, reaction: { kind: "drained" }, broken: [] };
   if (defence.kind === "dodge")
     return {
       fight: tired,
@@ -562,8 +584,8 @@ type CharacterPart = {
  * The character's turn against a creature that announced `move`, null where it loses the turn, and that
  * can defend where `defends`: no action where it finds no feasible rule (D-146); otherwise the action of
  * the first feasible rule, picked from the map run as the turns before left it and paid for whatever
- * comes of it, then the lasting effects its data give it to leave on the creature (D-140), and the
- * creature's reaction.
+ * comes of it, then the lasting effects its data and its bought branches leave on the creature (D-140,
+ * D-498), and the creature's reaction.
  */
 function characterTurn(
   round: Round,
@@ -586,10 +608,14 @@ function characterTurn(
     : paid(fight, fightCost(action, run.hasNatureEnergy, skills));
   const did = acted(run, start, action, missed);
   const leaves = (ACTIONS[action.kind] as ActionDef).combat?.leaves;
-  const after = leaves
+  const left = leaves
     ? leftOn(did.fight, leaves, action.kind, skills)
     : did.fight;
-  const answer = reacted(round, after, action, defence, missed);
+  const met = defence !== undefined && !missed;
+  const after = thrownOver(left, action, met, skills);
+  const drains =
+    defends && skillBonus(skills, "drainsDefence", action.kind) > 0;
+  const answer = reacted(round, after, action, defence, missed, drains);
   return {
     fight: answer.fight,
     action: {

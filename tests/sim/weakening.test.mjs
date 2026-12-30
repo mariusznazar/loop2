@@ -1,236 +1,123 @@
-// The weakening after a hit (D-144, D-498): „Uderz” with a bought „Parowanie” and „Kopnij” with a bought
-// „Podcięcie” set the pending reduction of the creature's next damaging strike, by 2 for each rank. The
-// encounter holds one pending reduction together with whether „Odskocz” set it: an action that sets one
-// later replaces the waiting one with its source unless the new one is weaker, a weaker one changing
-// nothing, and only a reduction of „Odskocz” gives practice of „Unik przed ciosem” when the blow takes
-// it (D-193). With no rank of its branch, „Uderz” and „Kopnij”
-// set nothing and leave the waiting one. Every expected damage is written out by hand: the wolf strikes
-// 7 and starts with 24 health, a stick deals 6 and a kick 3, and a character starts with 100 health.
+// „Podcięcie” (D-498): a creature that was preparing a defence at the announcement and was hit by
+// „Kopnij” still deals the blow of the round and loses the next round whole. Every expected number is
+// written out by hand: the wolf has 24 health, bites for 4, leaps for 10 and dodges for all of its 30
+// stamina; the fox bites for 3 and 8 and has no defence; the bear has 66, strikes for 7, 7 and 24 and
+// strikes back for all of its 100 stamina, of which 50 come back a round; „Kopnij” deals 3, a club
+// here 5 and „Iskra” 12.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BRANCHES } from "../../dist/browser/sim/data/skills.js";
-import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { BRANCHES } from "../../dist/browser/sim/data/skills.js";
+import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import { programFromRules } from "./program-fixture.mjs";
 
-const ids = { mapId: "forest", characterId: 1 };
 const ALWAYS = { kind: "always" };
-// Holds only once the character has hit the wolf: the wolf starts at 24 health.
-const WOLF_HURT = { kind: "opponentHealthBelow", value: 24 };
-// Holds once a spell has taken nature energy from the 100 a map run starts with.
-const ENERGY_SPENT = { kind: "natureEnergyBelow", value: 100 };
-const GALE = { kind: "gale" };
-const STICK_STRIKE = { kind: "strike", item: "stick" };
-const KICK = { kind: "kick" };
-const DODGE = { kind: "dodge" };
-
-/** The skills of one branch tree with the given ranks bought, with practice enough for every tier. */
-const skillsWith = (skill, ranks) => ({ [skill]: { practice: 1000, ranks } });
+const rule = (kind, condition = ALWAYS) => ({ condition, action: { kind } });
+const KICK = rule("kick");
+const SWEEP = { kicking: { practice: 1000, ranks: { legSweep: 1 } } };
 
 /**
- * A map run of forest at its start, with a stick in the backpack for „Uderz”, that fights a wolf with the
- * rules given in order, each `{ condition, action }`, and the skills given.
+ * A fight by `rules`, a mage where `mage`, with a club of 5 damage in the main hand. Seed 2 draws a
+ * failed dodge of the creature in each of the first three rounds, seed 26 a successful one in the
+ * first round and a failed one in the second.
  */
-function fighting(rules, skills = {}) {
+function fight(
+  rules,
+  { creature = "wolf", skills = SWEEP, seed = 2, mage = false } = {},
+) {
   const program = programFromRules(...rules);
-  const { run } = newMapRun(MAPS.forest, 1, program, ids, { skills });
-  const backpack = { stick: 1, berry: 0, moss: 0, fiber: 0 };
-  return {
-    run: { ...run, character: { ...run.character, backpack } },
+  const { run } = newMapRun(
+    MAPS.forest,
+    seed,
     program,
+    { mapId: "forest", characterId: 1 },
+    { skills, hasNatureEnergy: mage },
+  );
+  const made = pieceOfKind("club");
+  const club = { ...made, numbers: { ...made.numbers, damage: 5 } };
+  const character = {
+    ...run.character,
+    gear: { ...run.character.gear, mainHand: "club" },
+    gearPieces: { ...run.character.gearPieces, mainHand: club },
   };
+  return resolveCombat(
+    { ...run, character, natureEnergy: 100 },
+    creature,
+    program,
+  );
 }
 
-/** The damage of the wolf's strikes in its first turns, a turn with no strike of it as `null`. */
-function wolfBlows(result, turns) {
-  return result.exchanges
-    .slice(0, turns)
-    .map((exchange) =>
-      exchange.creatureAction.kind === "strike"
-        ? exchange.creatureAction.damage
-        : null,
-    );
+const first = (result, rounds, read) =>
+  result.exchanges.slice(0, rounds).map(read);
+const moves = (result, rounds) =>
+  first(result, rounds, ({ creatureAction }) =>
+    creatureAction.kind === "strike"
+      ? creatureAction.damage
+      : creatureAction.kind,
+  );
+
+test("with „Podcięcie” a wolf kicked while preparing a dodge still bites and loses the next round whole", () => {
+  // decision: D-498 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Podcięcie” has one rank for 3 points, with which a creature that was preparing a defence at the announcement and was hit by „Kopnij” still deals the blow it announced and loses the next round, with no attack and no defence, while without it „Kopnij” throws nothing over"
+  const result = fight([KICK]);
+  assert.deepEqual(moves(result, 4), [4, "lost", 10, "lost"]);
+  assert.deepEqual(
+    first(result, 4, (round) => round.announced),
+    [0, null, 1, null],
+  );
+  assert.deepEqual(
+    first(result, 4, (round) => round.defends),
+    [true, false, true, false],
+  );
+  assert.equal(result.exchanges[1].characterAction.reaction, null);
+  assert.equal(result.exchanges[1].characterAction.damage, 3);
+});
+
+test("a wolf that dodged the kick is not thrown over", () => {
+  const result = fight([KICK], { seed: 26 });
+  assert.deepEqual(moves(result, 3), [4, 10, "lost"]);
+});
+
+test("without „Podcięcie” „Kopnij” throws nothing over", () => {
+  assert.deepEqual(moves(fight([KICK], { skills: {} }), 3), [4, 10, 4]);
+});
+
+test("a creature with no defence, or one that cannot afford it, is not thrown over", () => {
+  assert.deepEqual(moves(fight([KICK], { creature: "fox" }), 3), [3, 8, 3]);
+  // The strike takes the bear's counterattack and with it the stamina for the defence of the second
+  // round; in the third the bear can defend again.
+  const bear = fight(
+    [rule("kick", { kind: "opponentHealthBelow", value: 66 }), strike()],
+    { creature: "bear" },
+  );
+  assert.deepEqual(moves(bear, 4), [7, 7, 24, "lost"]);
+});
+
+function strike() {
+  return { condition: ALWAYS, action: { kind: "strike", item: "club" } };
 }
 
-test("„Uderz” with one rank of „Parowanie” takes 2 off the wolf's next blow, each turn", () => {
-  // decision: D-144 "„Uderz” with a bought „Parowanie” and „Kopnij” with a bought „Podcięcie” also set the pending reduction for the creature's next damaging strike"
-  // decision: D-498 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Parowanie” −2 damage of the creature's blow that a strike with „Uderz” weakens, prices 2, 3; „Podcięcie” −2 damage of the creature's blow that „Kopnij” weakens, prices 2, 2"
-  // Catches a weakening that never reaches the wolf's blow, or one that stays at 0 (7 is the blow with none).
-  const { run, program } = fighting(
-    [{ condition: ALWAYS, action: STICK_STRIKE }],
-    skillsWith("oneHandedCombat", { parry: 1 }),
-  );
-  const result = resolveCombat(run, "wolf", program);
-  assert.deepEqual(wolfBlows(result, 3), [7, 5, 5]);
-});
-
-test("two ranks of „Parowanie” take 4 off the wolf's next blow", () => {
-  // decision: D-498 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Parowanie” −2 damage of the creature's blow that a strike with „Uderz” weakens, prices 2, 3; „Podcięcie” −2 damage of the creature's blow that „Kopnij” weakens, prices 2, 2"
-  // Catches a weakening of one rank whatever the number of ranks bought: 7 - 4 = 3.
-  const { run, program } = fighting(
-    [{ condition: ALWAYS, action: STICK_STRIKE }],
-    skillsWith("oneHandedCombat", { parry: 2 }),
-  );
-  const result = resolveCombat(run, "wolf", program);
-  assert.deepEqual(wolfBlows(result, 3), [7, 3, 3]);
-});
-
-test("„Uderz” with no rank of „Parowanie” sets no weakening, so the wolf strikes 7 each turn", () => {
-  // decision: D-144 "„Uderz” with a bought „Parowanie” and „Kopnij” with a bought „Podcięcie” also set the pending reduction for the creature's next damaging strike, and with no rank of their branch they set nothing and leave a waiting one."
-  // Catches a strike that sets a reduction without a bought rank of its branch.
-  const { run, program } = fighting([
-    { condition: ALWAYS, action: STICK_STRIKE },
-  ]);
-  const result = resolveCombat(run, "wolf", program);
-  assert.deepEqual(wolfBlows(result, 3), [7, 7, 7]);
-});
-
-test("„Kopnij” with one rank of „Podcięcie” takes 2 off the wolf's next blow, each turn", () => {
-  // decision: D-144 "„Uderz” with a bought „Parowanie” and „Kopnij” with a bought „Podcięcie” also set the pending reduction for the creature's next damaging strike"
-  // decision: D-498 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Parowanie” −2 damage of the creature's blow that a strike with „Uderz” weakens, prices 2, 3; „Podcięcie” −2 damage of the creature's blow that „Kopnij” weakens, prices 2, 2"
-  // Catches a kick whose branch is not read, which leaves the wolf's blow at 7.
-  const { run, program } = fighting(
-    [{ condition: ALWAYS, action: KICK }],
-    skillsWith("kicking", { legSweep: 1 }),
-  );
-  const result = resolveCombat(run, "wolf", program);
-  assert.deepEqual(wolfBlows(result, 3), [7, 5, 5]);
-});
-
-test("„Kopnij” with no rank of „Podcięcie” sets no weakening", () => {
-  // decision: D-144 "„Uderz” with a bought „Parowanie” and „Kopnij” with a bought „Podcięcie” also set the pending reduction for the creature's next damaging strike, and with no rank of their branch they set nothing and leave a waiting one."
-  // Catches a kick that weakens the blow with no bought rank of its branch.
-  const { run, program } = fighting([{ condition: ALWAYS, action: KICK }]);
-  const result = resolveCombat(run, "wolf", program);
-  assert.deepEqual(wolfBlows(result, 3), [7, 7, 7]);
-});
-
-// „Zawierucha” takes the wolf's next two actions, so a reduction „Odskocz” set still waits when the blow
-// of the next turn comes: the wolf strikes in the first turn and the character casts „Zawierucha”; in the
-// second the character dodges, and its „Kontra” takes the wolf from 24 to 22, which the rule of the blow
-// reads; in the third the blow comes with the dodge's reduction of 5 waiting; in the fourth the wolf
-// strikes 7 - 5 = 2 and the dodge gives its practice.
-for (const [name, blow] of [
-  ["„Uderz” with no rank of „Parowanie”", STICK_STRIKE],
-  ["„Kopnij” with no rank of „Podcięcie”", KICK],
-]) {
-  test(`${name} after „Odskocz” leaves the dodge's reduction waiting`, () => {
-    // decision: D-144 "„Uderz” with a bought „Parowanie” and „Kopnij” with a bought „Podcięcie” also set the pending reduction for the creature's next damaging strike, and with no rank of their branch they set nothing and leave a waiting one."
-    // Catches a blow with no rank of its branch that clears the waiting reduction or its source: the
-    // wolf's blow of the fourth turn would be 7, or give no practice of the dodge.
-    const { run, program } = fighting(
-      [
-        { condition: WOLF_HURT, action: blow },
-        { condition: ENERGY_SPENT, action: DODGE },
-        { condition: ALWAYS, action: GALE },
-      ],
-      {
-        ...skillsWith("dodging", { counter: 1 }),
-        ...skillsWith("gustSpell", { galeOpening: 1 }),
+test("„Kruchy lód” adds to „Iskra” on a creature that „Podcięcie” threw over", () => {
+  // decision: D-581 "„Podsycenie” and „Kruchy lód” cost 3 each and give no number: with „Podsycenie”, each „Iskra” that hits a burning creature and does not beat it adds one turn to the burning, with no limit, and with „Kruchy lód”, an „Iskra” that hits a creature that loses turns, for any reason, deals it 3 more damage"
+  const result = fight(
+    [rule("spark", { kind: "opponentHealthBelow", value: 24 }), KICK],
+    {
+      mage: true,
+      skills: {
+        ...SWEEP,
+        frostSpell: { practice: 90, ranks: { brittleIce: 1 } },
       },
-    );
-    const result = resolveCombat(run, "wolf", program);
-    assert.deepEqual(
-      result.exchanges
-        .slice(0, 3)
-        .map((exchange) => exchange.characterAction.action),
-      [GALE, DODGE, blow],
-      "the blow comes after the dodge, its reduction still waiting",
-    );
-    assert.deepEqual(wolfBlows(result, 4), [7, null, null, 2]);
-    assert.equal(result.practice.dodging, 1);
-  });
-}
-
-// The same course with a bought rank: the weakening of 2 comes while the dodge's 5 still waits.
-for (const [name, blow, skill, ranks] of [
-  ["„Uderz” with „Parowanie”", STICK_STRIKE, "oneHandedCombat", { parry: 1 }],
-  ["„Kopnij” with „Podcięcie”", KICK, "kicking", { legSweep: 1 }],
-]) {
-  test(`${name} after „Odskocz” keeps the dodge's stronger reduction and its practice`, () => {
-    // decision: D-144 "The encounter holds one pending reduction, which an action that sets one later replaces together with its source unless the new one is weaker, a weaker one changing nothing, and one set by „Uderz” or „Kopnij” gives no practice of „Unik przed ciosem”"
-    // Catches a weaker reduction that replaces the waiting one (the wolf's blow of the fourth turn
-    // would be 5 with no practice), adds to it (0), or takes its source (no practice).
-    const { run, program } = fighting(
-      [
-        { condition: WOLF_HURT, action: blow },
-        { condition: ENERGY_SPENT, action: DODGE },
-        { condition: ALWAYS, action: GALE },
-      ],
-      {
-        ...skillsWith("dodging", { counter: 1 }),
-        ...skillsWith("gustSpell", { galeOpening: 1 }),
-        ...skillsWith(skill, ranks),
-      },
-    );
-    const result = resolveCombat(run, "wolf", program);
-    assert.deepEqual(
-      result.exchanges
-        .slice(0, 3)
-        .map((exchange) => exchange.characterAction.action),
-      [GALE, DODGE, blow],
-      "the blow comes after the dodge, its reduction still waiting",
-    );
-    assert.deepEqual(wolfBlows(result, 4), [7, null, null, 2]);
-    assert.equal(result.practice.dodging, 1);
-  });
-}
-
-test("„Odskocz” after „Uderz” with „Parowanie” gives practice of the dodge at the next blow", () => {
-  // decision: D-144 "The encounter holds one pending reduction, which an action that sets one later replaces together with its source unless the new one is weaker, a weaker one changing nothing, and one set by „Uderz” or „Kopnij” gives no practice of „Unik przed ciosem”"
-  // decision: D-193 "Eating has its effect when the food is eaten, even at full satiety; a dodge has its effect when it removes some damage from an enemy strike, counted in the turn of that strike"
-  // The first turn: the stick hits the wolf (24 to 18) and sets 2; the second: the wolf's blow is 5 with no
-  // practice; the dodge then sets 5, and from the third turn on the program dodges every blow of 2 that the
-  // wolf strikes, which is 40 turns less the 2 before the dodge starts: 38 practices. Catches a dodge whose
-  // reduction gives no practice, or a weakening that gives it at the second blow.
-  const { run, program } = fighting(
-    [
-      { condition: WOLF_HURT, action: DODGE },
-      { condition: ALWAYS, action: STICK_STRIKE },
-    ],
-    skillsWith("oneHandedCombat", { parry: 1 }),
-  );
-  const result = resolveCombat(run, "wolf", program);
-  assert.deepEqual(wolfBlows(result, 3), [7, 5, 2]);
-  assert.equal(result.practice.dodging, 38);
-});
-
-test("the weakening of „Parowanie” gives no dodge practice whatever the blows after it", () => {
-  // decision: D-144 "The encounter holds one pending reduction, which an action that sets one later replaces together with its source unless the new one is weaker, a weaker one changing nothing, and one set by „Uderz” or „Kopnij” gives no practice of „Unik przed ciosem”"
-  // decision: D-193 "Eating has its effect when the food is eaten, even at full satiety; a dodge has its effect when it removes some damage from an enemy strike, counted in the turn of that strike"
-  // Catches a strike's weakening that counts as a dodge in the turn of the wolf's blow.
-  const { run, program } = fighting(
-    [{ condition: ALWAYS, action: STICK_STRIKE }],
-    skillsWith("oneHandedCombat", { parry: 1 }),
-  );
-  const result = resolveCombat(run, "wolf", program);
-  assert.equal(result.practice.dodging ?? 0, 0);
-});
-
-test("the branches of the weakening carry their effect, unit forms and prices in the data", () => {
-  // decision: D-498 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Parowanie” −2 damage of the creature's blow that a strike with „Uderz” weakens, prices 2, 3; „Podcięcie” −2 damage of the creature's blow that „Kopnij” weakens, prices 2, 2"
-  // Catches a weakening that names the wrong action, a preview whose unit does not decline, or a price
-  // that differs from the decision.
-  assert.deepEqual(BRANCHES.parry.effect, {
-    kind: "weakening",
-    actions: ["strike"],
-    amount: 2,
-  });
-  assert.deepEqual(BRANCHES.legSweep.effect, {
-    kind: "weakening",
-    actions: ["kick"],
-    amount: 2,
-  });
-  assert.deepEqual(BRANCHES.parry.costs, [2, 3]);
-  assert.deepEqual(BRANCHES.legSweep.costs, [2, 2]);
-  assert.deepEqual(BRANCHES.parry.preview, {
-    base: 0,
-    step: 2,
-    unit: {
-      one: "obrażenie mniej",
-      few: "obrażenia mniej",
-      many: "obrażeń mniej",
     },
-  });
+  );
+  assert.deepEqual(
+    first(result, 2, (round) => round.characterAction.damage),
+    [3, 15],
+  );
+});
+
+test("„Podcięcie” has one rank for 3 points and raises no number", () => {
+  // decision: D-770 "Every tree of a character skill has at least one branch that is no number"
+  assert.deepEqual(BRANCHES.legSweep.costs, [3]);
+  assert.equal(BRANCHES.legSweep.preview, undefined);
 });

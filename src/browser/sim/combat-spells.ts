@@ -107,7 +107,7 @@ export function castInCombat(
 }
 
 /**
- * The fight with `effect`, one the data give an action of `kind`, left on the creature, its numbers
+ * The fight with `effect`, one that an action of `kind` brings, left on the creature, its numbers
  * raised by the bought ranks of `skills` (D-498, D-581), its turns set and never added to those still
  * to come (D-140).
  */

@@ -12,10 +12,15 @@ export type BranchEffect =
   | { kind: "grownDuration"; actions: readonly ActionId[]; amount: number }
   | { kind: "damage"; actions: readonly ActionId[]; amount: number }
   /**
-   * Adds `amount` turns for each rank to those the actions named make the creature lose, „Podcięcie” to
-   * a toppling and „Dłuższy szron” to „Szron” (D-498, D-581).
+   * Adds `amount` turns for each rank to those the actions named make the creature lose, „Dłuższy szron”
+   * to „Szron” (D-581).
    */
   | { kind: "lostTurns"; actions: readonly ActionId[]; amount: number }
+  /**
+   * An action named that hits a creature preparing a defence against it, one it did not dodge, takes
+   * `amount` of its next turns for each rank, „Podcięcie” (D-498).
+   */
+  | { kind: "throwsOver"; actions: readonly ActionId[]; amount: number }
   /**
    * Lowers the nature energy the actions named cost, by `amount` for each rank, never below 0 (D-497).
    */
@@ -109,8 +114,11 @@ export type BranchEffect =
    */
   | { kind: "warmMeal"; percent: number; minutes: number }
   | { kind: "cleanFlame" | "scout" }
-  /** The actions named hit a creature in its guard too, „Rozbłysk” (D-1241). */
-  | { kind: "throughGuard"; actions: readonly ActionId[] }
+  /**
+   * The actions named take the stamina of one defence from a creature that can afford it and provoke
+   * nothing else, „Rozbłysk” (D-379, D-1262).
+   */
+  | { kind: "drainsDefence"; actions: readonly ActionId[] }
   /** Lights the campfire of „Skrzesaj — ognisko” with no sticks, as „Czysty płomień” does for „Zapal” (D-562). */
   | { kind: "cleanFlint" }
   /**
