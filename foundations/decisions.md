@@ -15623,7 +15623,7 @@ The sky of the scene shows stars on every map whose time of day is night and who
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-271 · derives from D-620
-- **Verification:** No invariant and no test checks that the stars drawn on the canvas do not change while the scene goes on.
+- **Verification:** No invariant and no test checks that the stage puts the stars on the canvas, sharp and behind the landscape, nor that they do not change there while the scene goes on.
 - **Origin:** none
 
 *Rationale:* An empty, greenish sky does not tell the player that it is night, and the picture the night of the map Zbocze — hala was chosen from shows stars. The colour of the sky stays because blue is the colour of freezing in the scene (D-322). The chosen picture is still, and a twinkle can be added later at a low cost. That the stars stand still is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.

@@ -15,7 +15,7 @@ import type { Scene } from "three";
 import { SCENE } from "../sim/data/scene.js";
 import { HORIZON_LINE } from "./scene-depth.js";
 import type { SceneLook } from "./scene-look.js";
-import { boxesMesh, shareOf } from "./stage-weather.js";
+import { boxesMesh, shareOf } from "./stage-boxes.js";
 
 /** How many stars the sky has from the upper edge of the frame to the horizon; the landscape hides some. */
 const STARS = 70;
