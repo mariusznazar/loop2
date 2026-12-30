@@ -46,6 +46,7 @@ import {
 } from "./scene-fight-plan.js";
 import {
   biteLands,
+  blowEnds,
   blowLands,
   characterDoing,
   characterNext,
@@ -214,13 +215,6 @@ function characterMovement(
 ): FightCharacter {
   const { movement, held } = figureMovement(figure, doing, "place", data);
   return { movement, held, ms };
-}
-
-/** How far into a movement its blow ends: after the image it stands on under reduced motion. */
-function blowEnds(movement: DescribedMovement): number {
-  const [first, ...rest] = movement.images;
-  const images = [first, ...rest.slice(0, movement.still)] as const;
-  return movementLength({ ...movement, images });
 }
 
 /** The layer of the thing in the hand in an image, and the way ahead of the figure; none where it shows none. */
@@ -522,7 +516,8 @@ function answerTime(
 
 /**
  * What the creature does `ms` into a step and how far it is in it. Before the hit it stands, or goes on
- * losing the turn, and its answer then takes what the step has left.
+ * losing the turn, and its answer then takes what the step has left. Under reduced motion the creature's
+ * turn shows its bite, also where it flinches after it.
  */
 function creatureIn(
   now: TurnStep,
@@ -537,9 +532,9 @@ function creatureIn(
   if (ms !== null && clock === null)
     return { doing: losingMs === null ? null : "lostTurn", ms: losingMs };
   const next = creatureNext(now, creature);
-  if (next === null || (clock !== null && clock < next.atMs))
+  if (next === null || clock === null || clock < next.atMs)
     return { doing, ms: clock };
-  return { doing: next.does, ms: clock === null ? null : clock - next.atMs };
+  return { doing: next.does, ms: clock - next.atMs };
 }
 
 /**

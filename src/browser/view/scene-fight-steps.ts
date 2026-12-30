@@ -11,7 +11,10 @@ import {
 } from "../sim/data/creature-movements.js";
 import type { CreatureId } from "../sim/data/creatures.js";
 import { SPELL_PICTURES } from "../sim/data/fight-effects.js";
-import type { DescribedMovement } from "../sim/data/movements.js";
+import type {
+  DescribedMovement,
+  TimedMovement,
+} from "../sim/data/movements.js";
 import type { FightTurn, StepHit } from "./scene-fight-plan.js";
 import {
   chooseMovement,
@@ -75,22 +78,35 @@ function reachesAt({
     .reduce((sum, { beats = 1 }) => sum + beats * beatMs, 0);
 }
 
+/** The movement of the bite of a step, by which the creature strikes. */
+const biteOf = (step: TurnStep, creature: CreatureId): CreatureMovement =>
+  CREATURE_MOVEMENTS[creature][creatureDoing(step, null) ?? "bite"];
+
 /** How far into the bite of a step it lands. */
 export function biteLands(step: TurnStep, creature: CreatureId): number {
-  const doing = creatureDoing(step, null) ?? "bite";
-  return reachesAt(CREATURE_MOVEMENTS[creature][doing]);
+  return reachesAt(biteOf(step, creature));
+}
+
+/** How far into a movement its blow ends: after the image it stands on under reduced motion. */
+export function blowEnds(movement: TimedMovement<{ beats?: number }>): number {
+  const [first, ...rest] = movement.images;
+  const images = [first, ...rest.slice(0, movement.still)] as const;
+  return movementLength({ ...movement, images });
 }
 
 /** A movement that takes the place of the one a side began, `atMs` after that began. */
 type Next<Does> = { does: Does; atMs: number } | null;
 
-/** The creature flinches from the character's blow at its dodge once its bite is past. */
+/**
+ * The creature flinches from the character's blow at its dodge once the image of its bite has passed:
+ * begun as the bite lands, the flinch would take its place and the player would not see it.
+ */
 export function creatureNext(
   step: TurnStep,
   creature: CreatureId,
 ): Next<CreatureDoing> {
   if (step.side !== "creature" || !step.hurt) return null;
-  return { does: "hurt", atMs: biteLands(step, creature) };
+  return { does: "hurt", atMs: blowEnds(biteOf(step, creature)) };
 }
 
 /** The character takes a bite when it lands: that of the creature's turn, or of its counterattack. */

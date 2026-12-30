@@ -666,27 +666,33 @@ test("at a dodge the character jumps as the bite comes, and a failed one is hit 
   }
 });
 
-// Catches „Kontra” that hurts no creature, or hurts it before its own bite.
-test("a wolf that the counterblow at a dodge wounds flinches once its bite is past", () => {
+// Catches „Kontra” that hurts no creature, or a flinch that takes the place of the bite that missed
+// before the player has seen it, also under reduced motion.
+test("a wolf that the counterblow at a dodge wounds flinches once the image of its bite has passed", () => {
+  // decision: D-831 "Under the system's setting for reduced motion (D-317) a turn shows one still picture for each of its actions"
   const step = {
     ...creature("strike", false, "readiness"),
     dodge: "avoided",
     hurt: true,
   };
   const plan = planOf(fightTurns([turnOf(step).look], "wolf"));
-  const [{ begins }] = plan.turns[0].steps;
-  assert.equal(
-    frameAt(plan, begins + 99).creature.picture.href,
-    "/sprites/wolf-bite.png",
+  // The turn stays one second long; the bite of 300 ms and the flinch of 400 stand at its end.
+  const [turn] = plan.turns;
+  const [{ begins, ends }] = turn.steps;
+  assert.deepEqual([turn.ends - turn.begins, begins, ends], [1000, 600, 1300]);
+  // The strike image of the wolf stands from 100 to 300 ms of the step.
+  const strike = ["wolf-bite.png", 2, 4, 0];
+  assert.deepEqual(
+    [100, 299].map((ms) => beast(frameAt(plan, begins + ms))),
+    [strike, strike],
   );
-  assert.deepEqual(beast(frameAt(plan, begins + 100)).slice(0, 2), [
+  assert.deepEqual(beast(frameAt(plan, begins + 300)), [
     "wolf-poses.png",
     6,
+    -3,
+    0,
   ]);
-  assert.deepEqual(beast(stillAt(plan, begins)).slice(0, 2), [
-    "wolf-poses.png",
-    6,
-  ]);
+  assert.deepEqual(beast(stillAt(plan, begins)), strike);
 });
 
 // Catches a step of 0 ms, of a turn with no action, whose end is 0/0 and reaches the change of the pace.
