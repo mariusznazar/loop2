@@ -141,8 +141,6 @@ export type Action =
   /** „Rzuć — {broń}”: in a combat turn throws the weapon of the main hand, which is lost (D-774). */
   | { kind: "throwWeapon"; item: ItemId }
   | { kind: "kick" }
-  /** „Kopnij w łapę”: in a combat turn weakens every later blow of the creature, with no damage (D-771). */
-  | { kind: "kickPaw" }
   | { kind: "dodge" }
   /** „Ucisk — {rzecz}”: in a combat turn uses up a piece of the item from a pocket and heals (D-144). */
   | { kind: "pressure"; item: ItemId }
@@ -334,7 +332,6 @@ export type CombatVerbKind =
   | "strike"
   | "throwWeapon"
   | "kick"
-  | "kickPaw"
   | "dodge"
   | "pressure"
   | "spark"

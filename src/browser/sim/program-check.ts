@@ -564,8 +564,6 @@ export function checkAction(
       return { kind };
     case "kick":
       return { kind: "kick" };
-    case "kickPaw":
-      return { kind: "kickPaw" };
     case "dodge":
       return { kind: "dodge" };
     // The spells that name nothing: „Otul”, „Wielka odnowa” and those of combat.

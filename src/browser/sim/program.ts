@@ -544,7 +544,6 @@ function worldRefusal(run: RunView, action: Action): string | null {
     case "strike":
     case "throwWeapon":
     case "kick":
-    case "kickPaw":
     case "dodge":
     case "pressure":
     case "spark":

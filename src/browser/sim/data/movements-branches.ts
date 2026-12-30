@@ -1,6 +1,6 @@
 /**
  * The movements of the actions that the branches with no number open (D-772), and the plays that give
- * one for each action (D-720): first the three outside a fight, then the two of a fight. A movement of a
+ * one for each action (D-720): first the three outside a fight, then that of a fight. A movement of a
  * fight plays once and ends on the place it began at, so that the next turn starts from there.
  */
 import {
@@ -11,24 +11,10 @@ import {
   STANDING,
 } from "./movement-legs.js";
 import { withTargetInHand } from "./movements-fight.js";
-import type {
-  DescribedMovement,
-  MovementImage,
-  PartPose,
-  Plays,
-} from "./movements.js";
-import {
-  AHEAD,
-  AT_SIDE,
-  DOWN_AHEAD,
-  DOWN_BEHIND,
-  HANGS,
-  SWORD_AT_SIDE,
-  UP_AHEAD,
-} from "./ready-hands.js";
+import type { DescribedMovement, PartPose, Plays } from "./movements.js";
+import { AHEAD, DOWN_AHEAD, DOWN_BEHIND, HANGS } from "./ready-hands.js";
 
 type Arm = PartPose<"nearArm"> & PartPose<"farArm">;
-type Legs = Pick<MovementImage["parts"], "nearLeg" | "farLeg">;
 
 /** Where an arm points on a figure facing right. */
 const DOWN: Arm = { drawing: "straight" };
@@ -38,14 +24,6 @@ const HIGH: Arm = { drawing: "slanted", turns: 1 };
 const BEHIND_HIGH: Arm = { drawing: "slanted", turns: 2 };
 const BEHIND_LEVEL: Arm = { drawing: "straight", turns: 3 };
 const BEHIND_LOW: Arm = { drawing: "slanted", turns: 3 };
-/** The hand before the waist. */
-const WAIST: Arm = { drawing: "bent" };
-
-/** The near leg swept out low at the paw of a creature, over a bent far one. */
-const LEG_LOW_OUT: Legs = {
-  nearLeg: { drawing: "ahead" },
-  farLeg: { drawing: "bent" },
-};
 
 /** The near arm, and the thing in its hand, behind the head, so that they leave the face free. */
 const FACE_FREE = [
@@ -53,16 +31,6 @@ const FACE_FREE = [
   "farLeg",
   "nearLeg",
   "torso",
-  "nearArm",
-  "head",
-] as const;
-
-/** The kicking leg before the coat, which would hide half of it. */
-const LEG_FREE = [
-  "farArm",
-  "farLeg",
-  "torso",
-  "nearLeg",
   "nearArm",
   "head",
 ] as const;
@@ -267,79 +235,11 @@ const THROWS: DescribedMovement = {
   holds: { near: null },
 };
 
-/** „Kopnij w łapę”: drops low in and sweeps a leg out along the ground. */
-const KICKS_PAW: DescribedMovement = {
-  kind: "described",
-  images: [
-    {
-      parts: {
-        torso: { drawing: "stooped" },
-        head: { drawing: "level" },
-        nearArm: WAIST,
-        farArm: LOW,
-        ...CROUCHED,
-      },
-      beats: 2,
-      shift: { forward: 6, up: 0 },
-      order: FACE_FREE,
-      weapon: UP_AHEAD,
-    },
-    {
-      parts: {
-        torso: { drawing: "upright" },
-        head: { drawing: "bowed" },
-        nearArm: BEHIND_LOW,
-        farArm: BEHIND_LEVEL,
-        ...LEG_LOW_OUT,
-      },
-      beats: 4,
-      shift: { forward: 13, up: 0 },
-      order: LEG_FREE,
-      weapon: DOWN_BEHIND,
-      own: {
-        sword: { ...DOWN_BEHIND, shift: { forward: 0, up: 1 } },
-        pickaxe: { ...DOWN_BEHIND, shift: { forward: 0, up: 2 } },
-      },
-    },
-    {
-      parts: {
-        torso: { drawing: "leaning" },
-        head: { drawing: "level" },
-        nearArm: DOWN,
-        farArm: LOW,
-        ...CROUCHED,
-      },
-      shift: { forward: 5, up: 0 },
-      order: FACE_FREE,
-      weapon: AHEAD,
-      own: { pickaxe: UP_AHEAD },
-    },
-    {
-      parts: {
-        torso: { drawing: "upright" },
-        head: { drawing: "level" },
-        nearArm: DOWN,
-        farArm: DOWN,
-        ...STANDING,
-      },
-      order: FACE_FREE,
-      weapon: AT_SIDE,
-      own: SWORD_AT_SIDE,
-    },
-  ],
-  beatMs: 50,
-  repeats: false,
-  still: 1,
-  weaponHand: "free",
-  holds: {},
-};
-
 export const BRANCH_MOVEMENTS = {
   pryHearth: PRIES_HEARTH,
   ringBell: RINGS_BELL,
   raiseLight: RAISES_LIGHT,
   throwWeapon: THROWS,
-  kickPaw: KICKS_PAW,
 } satisfies Readonly<Record<string, DescribedMovement>>;
 
 /** The movement of each action that a branch with no number opens. */
@@ -351,5 +251,4 @@ export const BRANCH_PLAYS = {
     movements: "throwWeapon",
     targets: withTargetInHand("weapon", "piece-by-piece"),
   },
-  kickPaw: { movements: "kickPaw" },
 } as const satisfies Plays<keyof typeof BRANCH_MOVEMENTS>;

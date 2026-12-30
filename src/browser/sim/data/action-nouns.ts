@@ -38,7 +38,6 @@ export const ACTION_NOUNS: Record<Action["kind"], string | null> = {
   strike: null,
   throwWeapon: null,
   kick: null,
-  kickPaw: null,
   dodge: null,
   pressure: "Ucisk",
   equip: null,

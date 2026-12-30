@@ -26,7 +26,7 @@ export type FormerCatalogue =
 export const FORMER_NAMES: Readonly<
   Record<FormerCatalogue, Readonly<Record<string, FormerEntry>>>
 > = {
-  actions: {},
+  actions: { kickPaw: { became: "kick" } },
   conditions: { itemAtLeast: { became: "itemBelow", opposite: true } },
   connectives: {},
   gearPlaces: {},

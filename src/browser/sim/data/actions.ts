@@ -582,23 +582,6 @@ export const ACTIONS = {
     plate: "combat",
     description: "W walce kopie stworzenie, bez żadnej broni.",
   },
-  // „Kopnij w łapę”, which the branch „Kop w łapę” opens, deals no damage and leaves the creature
-  // striking weaker by a third of its blow to the end of the fight (D-771).
-  kickPaw: {
-    label: "Kopnij w łapę",
-    group: "combat",
-    status: "Kopie w łapę",
-    minutes: null,
-    addsToBackpack: "none",
-    revealedBy: { kind: "treeDiscovered", skill: "kicking" },
-    combat: {
-      leaves: { kind: "blowCut", divisor: 3, recast: "refused" },
-    },
-    icon: "kick-paw",
-    plate: "combat",
-    description:
-      "W walce kopie stworzenie w łapę, bez obrażeń, tak że do końca walki bije ono słabiej.",
-  },
   dodge: {
     label: "Odskocz",
     group: "combat",
