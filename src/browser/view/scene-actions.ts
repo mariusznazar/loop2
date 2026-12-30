@@ -6,11 +6,13 @@ import { FURNACE } from "../sim/data/furnace.js";
 import { ITEMS } from "../sim/data/items.js";
 import {
   SCENE,
+  SCENE_FED,
   SCENE_FIRE,
   SCENE_FURNACE,
   SCENE_PROPS,
 } from "../sim/data/scene.js";
 import type { ScenePropPlace } from "../sim/data/scene.js";
+import { standsOnFedTile } from "../sim/fed.js";
 import type { GameMapRun } from "../sim/types.js";
 
 /**
@@ -43,14 +45,19 @@ function atFurnace(): MageGoal {
 
 /**
  * Where the mage goes at the current activity; in combat and after an end it stays, and so it does for
- * a kind of action none of the cases names, until the scene gives it a place of its own.
+ * a kind of action none of the cases names, until the scene gives it a place of its own. On the tile
+ * of those fed, where it would wait at the clearing or stay, it goes beside them and faces them
+ * (D-1097).
  */
 export function goalOf(run: GameMapRun): MageGoal {
   const { current } = run;
   if (run.death !== null || run.completion !== null || current === null)
     return STAYS;
   const { activity } = current;
-  if (activity.kind === "wait") return at(SCENE.clearingX);
+  const besideFed = standsOnFedTile(run)
+    ? at(SCENE_FED.mageAt, SCENE_FED.mageFaces)
+    : null;
+  if (activity.kind === "wait") return besideFed ?? at(SCENE.clearingX);
   const { action } = activity;
   switch (action.kind) {
     case "gather":
@@ -76,7 +83,7 @@ export function goalOf(run: GameMapRun): MageGoal {
       // A thing whose recipe asks for no furnace is made where the mage stands.
       return ITEMS[action.item].recipe?.workplace === FURNACE.id
         ? atFurnace()
-        : STAYS;
+        : (besideFed ?? STAYS);
     case "explore":
     case "wander":
     case "walkTo":
@@ -84,6 +91,6 @@ export function goalOf(run: GameMapRun): MageGoal {
     case "walkToFurnace":
       return at(SCENE.rightEdgeX, SCENE.rightEdgeFaces);
     default:
-      return STAYS;
+      return besideFed ?? STAYS;
   }
 }

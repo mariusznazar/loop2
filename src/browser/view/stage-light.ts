@@ -21,6 +21,7 @@ import type {
 } from "three";
 import {
   SCENE,
+  SCENE_FED,
   SCENE_FIRE,
   SCENE_FURNACE,
   SCENE_PROPS,
@@ -53,13 +54,19 @@ const SHADOW = { width: 2048, height: 1024, radius: 2 };
  */
 const FIRE_LIGHT = { up: 32, range: 256, decay: 1.2 };
 
-/** The props, the fire and the furnace where the scene puts them. */
-const PLACED = [SCENE_FIRE, SCENE_FURNACE, ...Object.values(SCENE_PROPS)];
+/** The props, the fire, the furnace and those fed with their log where the scene puts them. */
+const PLACED = [
+  SCENE_FIRE,
+  SCENE_FURNACE,
+  SCENE_FED.log,
+  ...Object.values(SCENE_FED.people),
+  ...Object.values(SCENE_PROPS),
+];
 
-/** The farthest line of the ground on which a prop, the fire or the furnace stands. */
+/** The farthest line of the ground on which one of them stands. */
 const FARTHEST_THING_LINE = Math.min(...PLACED.map(({ place }) => place.y));
 
-/** The nearest whole line of the ground behind every shadow of a prop, of the fire or of the furnace. */
+/** The nearest whole line of the ground behind the shadow of every one of them. */
 const LINE_BEHIND_SHADOWS = lineBehindShadows();
 
 export type StageLight = {

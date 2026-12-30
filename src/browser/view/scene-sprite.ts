@@ -35,6 +35,8 @@ export function spriteOf(picture: ScenePicture): SceneSprite {
   };
 }
 
-export function placedOf(spot: SceneSpot): ScenePlacedSprite {
+export function placedOf(
+  spot: Pick<SceneSpot, "picture" | "place">,
+): ScenePlacedSprite {
   return { ...spriteOf(spot.picture), x: spot.place.x, y: spot.place.y };
 }
