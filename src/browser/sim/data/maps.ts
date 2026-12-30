@@ -300,11 +300,11 @@ export const ROWS = {
       { id: "moss", density: 0.4, stock: 6, renewMinutes: 60 },
       { id: "fiber", density: 0.4, stock: 6, renewMinutes: 60 },
     ],
-    attackers: [{ id: "wolf", chancePerMinute: 0.01, cooldownMinutes: 180 }],
+    attackers: [{ id: "fox", chancePerMinute: 0.01, cooldownMinutes: 180 }],
     solving: { streak: 540, defeatedAttacks: 2 },
     solvingText:
-      "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz dwie pokonane napaści wilka",
-    goalText: "Dziewięć godzin bez zmiany programu i dwa pokonane wilki.",
+      "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz dwie pokonane napaści lisa",
+    goalText: "Dziewięć godzin bez zmiany programu i dwa pokonane lisy.",
     completionText: "Las — głębiej rozwiązany",
     opensAfter: "forest",
     // No wall asks for the cook's work yet; one that does is to stand after this map (D-542).
@@ -345,11 +345,11 @@ export const ROWS = {
     time: "morning",
     weather: "fog",
     ambientTemperature: -7,
-    attackers: [{ id: "wolf", chancePerMinute: 0.01, cooldownMinutes: 150 }],
+    attackers: [{ id: "fox", chancePerMinute: 0.01, cooldownMinutes: 150 }],
     solving: { streak: 600, defeatedAttacks: 3 },
     solvingText:
-      "600 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz trzy pokonane napaści wilka",
-    goalText: "Dziesięć godzin bez zmiany programu i trzy pokonane wilki.",
+      "600 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz trzy pokonane napaści lisa",
+    goalText: "Dziesięć godzin bez zmiany programu i trzy pokonane lisy.",
     completionText: "Las — głębiej II rozwiązany",
   },
   forestDeep3: {
@@ -358,11 +358,11 @@ export const ROWS = {
     time: "sunset",
     weather: "lightSnow",
     ambientTemperature: -8,
-    attackers: [{ id: "wolf", chancePerMinute: 0.012, cooldownMinutes: 120 }],
+    attackers: [{ id: "fox", chancePerMinute: 0.012, cooldownMinutes: 120 }],
     solving: { streak: 660, defeatedAttacks: 4 },
     solvingText:
-      "660 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz cztery pokonane napaści wilka",
-    goalText: "Jedenaście godzin bez zmiany programu i cztery pokonane wilki.",
+      "660 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz cztery pokonane napaści lisa",
+    goalText: "Jedenaście godzin bez zmiany programu i cztery pokonane lisy.",
     completionText: "Las — głębiej III rozwiązany",
   },
   forestDeep4: {
@@ -371,11 +371,11 @@ export const ROWS = {
     time: "dusk",
     weather: "heavySnow",
     ambientTemperature: -9,
-    attackers: [{ id: "wolf", chancePerMinute: 0.014, cooldownMinutes: 100 }],
+    attackers: [{ id: "fox", chancePerMinute: 0.014, cooldownMinutes: 100 }],
     solving: { streak: 720, defeatedAttacks: 5 },
     solvingText:
-      "720 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz pięć pokonanych napaści wilka",
-    goalText: "Dwanaście godzin bez zmiany programu i pięć pokonanych wilków.",
+      "720 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz pięć pokonanych napaści lisa",
+    goalText: "Dwanaście godzin bez zmiany programu i pięć pokonanych lisów.",
     completionText: "Las — głębiej IV rozwiązany",
   },
   // The wall of the idea „idź dalej” (question 1.3): the fields of this map do not renew, so a player who
@@ -710,11 +710,11 @@ export const ROWS = {
       { id: "mushroom", density: 0.4, stock: 6, renewMinutes: 60 },
       { id: "herb", density: 0.4, stock: 6, renewMinutes: 60 },
     ],
-    attackers: [{ id: "fox", chancePerMinute: 0.015, cooldownMinutes: 90 }],
+    attackers: [{ id: "wolf", chancePerMinute: 0.024, cooldownMinutes: 60 }],
     solving: { streak: 540, defeatedAttacks: 2 },
     solvingText:
-      "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz dwie pokonane napaści lisa",
-    goalText: "Dziewięć godzin bez zmiany programu i dwa pokonane lisy.",
+      "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz dwie pokonane napaści wilka",
+    goalText: "Dziewięć godzin bez zmiany programu i dwa pokonane wilki.",
     completionText: "Las — jar rozwiązany",
     opensAfter: "forestPack",
     withoutOreThings: true,
@@ -816,18 +816,18 @@ export const ROWS = {
       "Dziesięć godzin bez zmiany programu, pięć pokonanych wilków i osiem opatrunków w plecaku.",
     completionText: "Martwa strefa III rozwiązana",
   },
-  // The rungs of Las — jar grow harder by the foxes, which come oftener and sooner, and by the streak.
+  // The rungs of Las — jar grow harder by the wolves, which come oftener and sooner, and by the streak.
   forestRavine2: {
     opensAfter: "forestRavine",
     layout: "ravine2",
     time: "afternoon",
     weather: "lightSnow",
-    attackers: [{ id: "fox", chancePerMinute: 0.02, cooldownMinutes: 70 }],
+    attackers: [{ id: "wolf", chancePerMinute: 0.028, cooldownMinutes: 50 }],
     solving: { streak: 570, defeatedAttacks: 3 },
     solvingText:
-      "570 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz trzy pokonane napaści lisa",
+      "570 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz trzy pokonane napaści wilka",
     goalText:
-      "Dziewięć i pół godziny bez zmiany programu i trzy pokonane lisy.",
+      "Dziewięć i pół godziny bez zmiany programu i trzy pokonane wilki.",
     completionText: "Las — jar II rozwiązany",
   },
   forestRavine3: {
@@ -836,11 +836,11 @@ export const ROWS = {
     time: "dusk",
     weather: "fog",
     ambientTemperature: -8,
-    attackers: [{ id: "fox", chancePerMinute: 0.021, cooldownMinutes: 66 }],
+    attackers: [{ id: "wolf", chancePerMinute: 0.032, cooldownMinutes: 45 }],
     solving: { streak: 600, defeatedAttacks: 4 },
     solvingText:
-      "600 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz cztery pokonane napaści lisa",
-    goalText: "Dziesięć godzin bez zmiany programu i cztery pokonane lisy.",
+      "600 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz cztery pokonane napaści wilka",
+    goalText: "Dziesięć godzin bez zmiany programu i cztery pokonane wilki.",
     completionText: "Las — jar III rozwiązany",
   },
   // The rungs of Las — wataha grow harder by the wolves, which come oftener and sooner, by the streak and
