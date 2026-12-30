@@ -831,6 +831,7 @@ const JUDGED_USES = {
   "balance/craftwork.mjs": [
     "export function withinReachOfWork(item, mapId, maps = MAPS) {",
     "export function existsOnMap(item, mapId, archetype, maps = MAPS) {",
+    "export function staysUncooked(item, mapId, maps = MAPS) {",
     "export function givenTo(mapId, archetype, maps = MAPS) {",
   ],
   "balance/stock.mjs": ["!Object.keys(MAPS).some((each) => lays(each, item));"],

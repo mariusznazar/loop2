@@ -62,7 +62,9 @@ names a map of another archetype, with a sentence that names the map.
   the cook, which Las — głębiej opens), the four order maps of the craftsman, each
   opened by Zbocze and each followed by its rung: `forestGlade` and `forestGlade2` (Las — polana and
   II), `slopeScree` and `slopeScree2` (Zbocze — rumowisko and II), `slopePass` and `slopePass2`
-  (Zbocze — przełęcz and II), `forestWolfTrail` and `forestWolfTrail2` (Las — wilczy trop and II); the
+  (Zbocze — przełęcz and II), `forestWolfTrail` and `forestWolfTrail2` (Las — wilczy trop and II);
+  `forestSaplings` (Las — młodnik), an order map of the craftsman too, which Las — polana opens, which
+  stands right after Las — polana II and has no rung, the wall that asks for a dish; the
   two maps with ore of the craftsman, `slopeGully` (Zbocze — żleb, which Zbocze opens) and its rung
   `slopeGully2` (Zbocze — żleb II);
   the three maps with a furnace of the craftsman, `slopeFurnace` (Zbocze — stary piec, which
@@ -156,7 +158,7 @@ Every map goes through this check before a package is defined.
    npm run --silent balance -- check-map --overlay .runs/<name>.json
    ```
 
-   It prints one row for each map the overlay adds and each reference program (65 programs; about 1
+   It prints one row for each map the overlay adds and each reference program (67 programs; about 1
    minute 20 seconds for one map on 19 threads was taken with the older set of 42). Narrow it with
    `--maps <id>` and `--programs <id,id>`, or write the table with `--out <path>` outside the tracked
    files.
@@ -286,7 +288,11 @@ the sword, sticks and berries, keeps the furnace burning and makes the sword at 
 program with the iron pickaxe: he camps by the ore, sharpens the pickaxe and makes two swords at the
 furnace, one after the other. The one written for „Zbocze — kuźnia pod granią” is `slopeForgeArms`: he
 brings twelve pieces of ore and the rope of the sword, lives at the furnace, takes the hides of the
-wolves that attack him there and makes a sword and a breastplate.
+wolves that attack him there and makes a sword and a breastplate. Those written for „Las — młodnik” are
+one idea with and without a dish, both with a flint and no clothes: `forestSaplingsRopes` brings
+fourteen sticks and lives on the berries of the map, and `forestSaplingsSoups` brings ten sticks and
+four berry soups and seeks no berries while one is left. A comparison of that map with and without its
+thing names `forestSaplingsSoups` as `--thing-program`.
 
 The cook has two programs. `forestDeepSoup`, written for „Las — głębiej”, lights with the lantern, keeps
 one berry soup cooked and fights both wolf attacks. `forestCrossroadsSoups`, written for „Las —
@@ -345,6 +351,15 @@ the item: it puts `flame` into a weapon and `warmth` into a piece of clothing, a
   furnace, is made from the stock, for either archetype, only on the maps that stand after the first
   map with that place, today „Zbocze — stary piec” (D-1001). `balance/craftwork.mjs` reads from the
   data which items these are and which map is the meeting map.
+- **Dishes.** A dish on the list „Zabierz”, such as the berry soup, is made for the stock too (D-1292):
+  the stock aims at what its portions are cooked of by the game's data, three berries for a soup, and
+  after the stock runs the instrument makes one portion for each portion of ingredients, with no branch
+  of the cook, no chance and no campfire. A stock short of an ingredient gives that portion not. It does
+  so only on the maps that stand after the cook's meeting map, „Las — głębiej”, in the order of the
+  maps' data: on that map and before it a dish leaves the list of a program of the mage and of the
+  craftsman, and stays, uncooked, on that of the cook. The list of what does not go into a map (D-187)
+  binds the entry alone, so the berries of a soup are brought out and used also for a map that lets no
+  berry in.
 - **Things of ore.** A map whose data carry `withoutOreThings` (`forestPack`, `forestLair`,
   `forestRavine`, `deadZone` and their rungs) does not count them (D-438, D-982), whatever archetype
   measures it: every material taken by extraction alone and every thing made from one, directly or
@@ -364,8 +379,8 @@ the item: it puts `flame` into a weapon and `warmth` into a piece of clothing, a
   of the craftsman are measured without enchanted things: their programs name no `enchanted`.
 - **Stock runs.** The runs that bring out a stock, those of a supplier among them, wear the gear
   `--gear` gives, not the gear the program of their map names, and buy the branches it names. One
-  exception: a run of the candidate in a fed attempt (below) goes with the craftsman's things its
-  program names, made from the chest and enchanted where it names an enchantment and the chest holds a
+  exception: a run of the candidate in a fed attempt (below) goes with the craftsman's things and the
+  dishes its program names, made from the chest and enchanted where it names an enchantment and the chest holds a
   fang; a mage's candidate only where its map stands after the meeting map, and a thing made at a place
   of work, for either archetype, only where its map stands after the first map with that place (D-1001).
 
@@ -384,8 +399,9 @@ of than the list asks, or whose best program makes and brings out such an item t
 density above 0 (the bandage of Las — wyręb II), and whose own best program took its stock from a map (its supplier), gets one
 more attempt. In it the supplier's best program fills the chest before each run of the candidate, up
 to what the candidate's own stock held of each item its best program takes, a craftsman's thing of its
-list or its gear counted as its ingredients. The candidate's best program then runs, with the
-craftsman's things it names made from the chest, and at the end the supplier fills the chest with the
+list or its gear and a dish of its list counted as their ingredients. The candidate's best program then
+runs, with the craftsman's things and the dishes it names made from the chest, and at the end the
+supplier fills the chest with the
 rest of the list's items, and with the candidate's own items that the supplier's map lays, since its
 runs eat of them, up to the count the list asks. Every run of a fed attempt, the candidate's and the
 supplier's, brings out only what the chest lacks, once the run's program took its things, of the list,
@@ -451,7 +467,7 @@ second table the command always prints one line with its result, the maps checke
 failed, named, and no branch or skill:
 
 ```
-Every rule of the best program usable by the character built for its map: 43 maps checked, none failed.
+Every rule of the best program usable by the character built for its map: 44 maps checked, none failed.
 ```
 
 A failure names the maps, as `1 failed: Las — matecznik`. Every map named there is a failure, as a
@@ -952,7 +968,7 @@ included, and the run of the workflow from its start to its end 60 min 19 s: mea
 of the workflow. The quick measurement was not measured there.
 
 The times below were taken on an older set of the game, 29 maps and at most 47 reference programs; the
-game now has 43 maps and 65 programs, so expect more. `progression` over every map of that set, on
+game now has 44 maps and 67 programs, so expect more. `progression` over every map of that set, on
 seeds 1-500 and `--jobs 8`, measured once each on the commit `0af24ea2` on 2026-12-24, one after another, on this
 computer: 20 logical processors (6 performance cores of two threads each and 8 efficiency cores) and
 32 GB of memory, 10 to 19 GB of it free at the lowest, beside other agent sessions whose load was not

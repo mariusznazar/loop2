@@ -307,7 +307,7 @@ export const ROWS = {
     goalText: "Dziewięć godzin bez zmiany programu i dwa pokonane lisy.",
     completionText: "Las — głębiej rozwiązany",
     opensAfter: "forest",
-    // No wall asks for the cook's work yet; one that does is to stand after this map (D-542).
+    // The wall of the dishes, Las — młodnik, stands after this map (D-542).
     figure: { archetype: "cook", at: "entrance" },
   },
   forestPack: {
@@ -654,7 +654,8 @@ export const ROWS = {
   },
   // The maps of the cook; Las — głębiej, where she is met, opens the first of them (D-466).
   ...COOK_ROWS,
-  // The maps that ask for work done on them; Zbocze, where the craftsman is met, opens each (D-542).
+  // The maps that ask for work done on them; Zbocze, where the craftsman is met, opens each (D-542) but
+  // Las — młodnik, which Las — polana opens.
   ...ORDER_ROWS,
   // The maps that ask for ore extracted on them.
   ...ORE_ROWS,

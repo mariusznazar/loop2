@@ -315,6 +315,7 @@ const REGISTER = {
     "forestCrossroads",
     "forestGlade",
     "forestGlade2",
+    "forestSaplings",
     "slopeScree",
     "slopeScree2",
     "slopePass",

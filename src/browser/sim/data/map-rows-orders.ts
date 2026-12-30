@@ -49,6 +49,36 @@ export const ORDER_ROWS = {
       "Cztery godziny bez jednej zmiany programu i dziewięć sznurów zrobionych na miejscu.",
     completionText: "Las — polana II rozwiązany",
   },
+  // The wall of the dishes: no fuel grows back, so the time a character spends on berries is lost to the
+  // fire and the ropes, and a meal cooked before the way gives that time back. Of food the list lets in the
+  // dishes alone (D-1290), since a dried berry fills almost as a soup does and would take its place.
+  forestSaplings: {
+    name: "Las — młodnik",
+    region: "Las",
+    kind: "forest",
+    layout: "forest5",
+    time: "dusk",
+    weather: "lightSnow",
+    width: 5,
+    height: 5,
+    entrance: null,
+    ambientTemperature: -8,
+    stepMinutes: 5,
+    resources: [
+      { id: "stick", density: 0.5, stock: 9 },
+      { id: "berry", density: 0.4, stock: 6, renewMinutes: 50 },
+      { id: "fiber", density: 0.3, stock: 6, renewMinutes: 60 },
+    ],
+    solving: { streak: 240, madeHere: { items: [{ item: "rope", count: 6 }] } },
+    solvingText:
+      "240 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz 6 sznurów zrobionych na tej mapie, które postać ma w chwili rozwiązania",
+    goalText:
+      "Cztery godziny bez jednej zmiany programu i sześć sznurów, zanim skończy się opał, który tu nie odrasta.",
+    completionText: "Las — młodnik rozwiązany",
+    opensAfter: "forestGlade",
+    keepsOut: ["fiber", "berry", "driedBerry", "mushroom"],
+    measuredBy: "craftsman",
+  },
   slopeScree: {
     name: "Zbocze — rumowisko",
     region: "Zbocze",

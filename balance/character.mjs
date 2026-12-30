@@ -5,7 +5,8 @@
 // a craftsman holds no practice of a skill it lacks and is given the stone for its flint where D-438
 // gives it, and a cook its first lantern (D-1098). The craftsman's things the program names are made
 // from that stock first, on the maps where they stand for that archetype, which for the craftsman are
-// all of them save for a thing made at a place of work (`balance/craftwork.mjs`, D-982, D-1001), and
+// all of them save for a thing made at a place of work (`balance/craftwork.mjs`, D-982, D-1001), the
+// dishes it names are cooked from that stock on the maps after the one where the cook is met (D-1292), and
 // a worn one the program names an enchantment for is enchanted with a fang of the stock (D-794). What
 // a program names is read by
 // `balance/program-needs.mjs`. The ranks are bought with the game's `buyBranch` and the gear is put on
@@ -30,8 +31,10 @@ import {
   existsOnMap,
   givenTo,
   isCraftsmanThing,
+  isDish,
   makeFromStock,
   rawListOf,
+  staysUncooked,
   withinReachOfWork,
 } from "./craftwork.mjs";
 import { buildSkills, makeState } from "./engine.mjs";
@@ -177,11 +180,12 @@ function lessGiven(list, given) {
 }
 
 /**
- * The list the stock of `namedList` is gathered for: each craftsman's thing replaced by its raw
- * ingredients (D-477), and for each item of `enchanted` that stands on the map, the fang its
- * enchantment uses up, beside any fang a recipe asks (D-794). What the character is given for the map
- * (`givenTo`) the stock is not asked for: a thing the list names leaves it before it is opened into its
- * ingredients, and what is left of the gift leaves the ingredients.
+ * The list the stock of `namedList` is gathered for: each craftsman's thing and each dish replaced by
+ * its raw ingredients, a dish that stays uncooked for the map standing as it is (D-477, D-1292), and
+ * for each item of `enchanted` that stands on the map, the fang its enchantment uses up, beside any
+ * fang a recipe asks (D-794). What the character is given for the map (`givenTo`) the stock is not
+ * asked for: a thing the list names leaves it before it is opened into its ingredients, and what is
+ * left of the gift leaves the ingredients.
  */
 export function rawNamedList(
   take,
@@ -199,7 +203,10 @@ export function rawNamedList(
     namedList(take, gear, mapId, archetype),
     givenTo(mapId, archetype),
   );
-  return lessGiven(rawListOf([...asked.list, ...fangs]), asked.rest).list;
+  const uncooked = asked.list.filter((each) => staysUncooked(each.item, mapId));
+  const made = asked.list.filter((each) => !uncooked.includes(each));
+  const raw = [...rawListOf([...made, ...fangs]), ...uncooked];
+  return lessGiven(raw, asked.rest).list;
 }
 
 /** Of the items of `gear`, the craftsman's things. */
@@ -208,8 +215,8 @@ export function thingsAmong(gear) {
 }
 
 /**
- * The stock with the craftsman's things of `list` made from it, each entry up to its count less the
- * pieces `held` says the character already has (D-477).
+ * The stock with the craftsman's things and the dishes of `list` made from it, each entry up to its
+ * count less the pieces `held` says the character already has (D-477).
  */
 function withMade(stock, list, held) {
   const missing = list.map(({ item, count }) => ({
@@ -238,20 +245,24 @@ function enchantAll(state, enchanted) {
 }
 
 /**
- * The craftsman's things that stand on the map `mapId` for a character of `archetype` (D-438), of
- * those a candidate on that map names: the things of its `gear` and of the take list of its `program`.
+ * The things the instrument makes for the map `mapId` and a character of `archetype` (D-438), of those
+ * a candidate on that map names in its `gear` and in the take list of its `program`: the craftsman's
+ * things that stand there and the dishes cooked from the stock.
  */
 export function standingThings({ mapId, program, gear = [], archetype }) {
   return namedList(program.tripPlan.take, gear, mapId, archetype)
     .map(({ item }) => item)
-    .filter(isCraftsmanThing);
+    .filter(
+      (item) =>
+        isCraftsmanThing(item) || (isDish(item) && !staysUncooked(item, mapId)),
+    );
 }
 
 /**
- * The state in which the character of a candidate of a fed attempt goes with its `standing` things,
- * the craftsman's things its program names that stand on its map, as `standingThings` gives them,
- * none where it is not given (D-477): the ones it lacks, worn or in the chest, are made from the
- * chest, those of the `gear` it does not wear yet are put on, and each worn one it names an
+ * The state in which the character of a candidate of a fed attempt goes with its `standing` things, the
+ * craftsman's things and the dishes its program names that are made for its map, as `standingThings`
+ * gives them, none where it is not given (D-477): the ones it lacks, worn or in the chest, are made
+ * from the chest, those of the `gear` it does not wear yet are put on, and each worn one it names an
  * enchantment for takes it (`enchantAll`). With no standing thing, the state as given.
  */
 export function withThings(
@@ -301,7 +312,8 @@ export function withGiven(stock, given) {
 
 /**
  * What a map run of a character of `archetype` on the map `mapId` starts with. What it is given for
- * the map (`givenTo`) is put into the chest of `stock` first. Then the craftsman's things of `list`,
+ * the map (`givenTo`) is put into the chest of `stock` first. Then the craftsman's things of `list`
+ * and its dishes, save for one that stays uncooked for the map,
  * the list a program names for the map its stock was brought out for, are made from that stock and the
  * items of `worn`, the gear it names there, are put on from it over `gear`, the gear the caller gives
  * ({ slot: item }): the `gear` of the character with its `gearPieces`, and the `chest` counts with their
@@ -334,7 +346,11 @@ export function wornFromStock(
     withoutOre ? stockWithoutOre(stock) : stock,
     givenTo(mapId, archetype),
   );
-  const made = withMade(supplied, list, (item) => supplied.chest[item] ?? 0);
+  const made = withMade(
+    supplied,
+    list.filter(({ item }) => !staysUncooked(item, mapId)),
+    (item) => supplied.chest[item] ?? 0,
+  );
   if (worn.length === 0)
     return { gear, chest: made.chest, chestPieces: made.chestPieces };
   const dressed = putOnAll(

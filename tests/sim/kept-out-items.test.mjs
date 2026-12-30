@@ -4,6 +4,7 @@
 // Every expected number is written out here and counted by hand from D-179 and D-187.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { composeRung, MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
   createCharacter,
@@ -225,6 +226,12 @@ const DATA_LISTS = [
     letIn: ["stick", "rope", "flint"],
     worn: "sword",
   },
+  {
+    id: "forestSaplings",
+    listed: ["fiber", "berry", "driedBerry", "mushroom"],
+    letIn: ["berrySoup", "mossBrew", "mushroomsWithBerries", "stick", "flint"],
+    worn: null,
+  },
   // Las — rozstaje lists only what can be eaten (D-1092), so no piece in the hand is listed: no worn one.
   {
     id: "forestCrossroads",
@@ -274,3 +281,24 @@ for (const { id, listed, letIn, worn: held } of DATA_LISTS) {
       assert.equal(run.character.gear.mainHand, held);
     });
 }
+
+// Catches a food added to the data later, such as meat, that nobody put on the list.
+test("Las — młodnik keeps out every food of the data that is no dish, and lets every dish in", () => {
+  // decision: D-1290 "Of all food, only dishes go from the chest into a map run on a map that asks for a dish (D-1023), and the list of items such a map keeps out (D-187) names every other food of the game's data."
+  const foods = Object.keys(ITEMS).filter((id) => ITEMS[id].food);
+  const dishes = foods.filter((id) => ITEMS[id].dish);
+  assert.ok(dishes.length > 0, "precondition: the data hold a dish");
+  const keptOut = MAPS.forestSaplings.keepsOut.filter((id) => ITEMS[id].food);
+  assert.deepEqual(
+    keptOut.toSorted(),
+    foods.filter((id) => !dishes.includes(id)).toSorted(),
+  );
+});
+
+// Catches a sentence of the map that gives the answer away.
+test("no text of Las — młodnik names a dish, cooking or the cook", () => {
+  // decision: D-1291 "The texts of a map that asks for a dish (D-1023) name the trouble the player meets on it and not the dish as its solution."
+  const { name, goalText, solvingText, completionText } = MAPS.forestSaplings;
+  for (const text of [name, goalText, solvingText, completionText])
+    assert.doesNotMatch(text, /potraw|zup|wywar|grzyb|gotow|kuchar|danie/i);
+});

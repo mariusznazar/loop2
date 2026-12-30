@@ -462,6 +462,7 @@ test("the names of the present data label the groups and their motions", () => {
     "Las — rozstaje",
     "Las — polana",
     "Las — polana II",
+    "Las — młodnik",
   ]);
   assert.deepEqual(backgrounds("slope"), [
     "Zbocze",
@@ -680,8 +681,8 @@ test("a landscape variant with a tree missing is a gap that names it", () => {
     variant("landscapes", "forest", "a", trees, 30, 60),
   ]);
   const [row] = groupOf(list, "landscapes", "forest").rows;
-  // After the cells of the four maps of the forest.
-  assert.deepEqual(row.cells[4], { label: "a", missing: ["treeSnow.png"] });
+  // After the cells of the five maps of the forest.
+  assert.deepEqual(row.cells[5], { label: "a", missing: ["treeSnow.png"] });
 });
 
 test("a landscape variant plants its trees at the places of the present one, on its snow", () => {
@@ -698,8 +699,8 @@ test("a landscape variant plants its trees at the places of the present one, on 
   ]);
   const group = groupOf(list, "landscapes", "forest");
   assert.deepEqual(group.crop, { x: 0, y: 0, width: 336, height: 152 });
-  // The variant stands after the cells of the four maps of the forest.
-  const [present, , , , mine] = group.rows[0].cells;
+  // The variant stands after the cells of the five maps of the forest.
+  const [present, , , , , mine] = group.rows[0].cells;
   assert.equal(
     mine.drawing.landscape.kind.ground,
     present.drawing.landscape.kind.ground,
