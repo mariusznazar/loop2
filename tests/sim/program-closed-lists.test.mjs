@@ -127,6 +127,7 @@ const CONDITION_KINDS = [
   "satietyBelow",
   "fedSatietyBelow",
   "natureEnergyBelow",
+  "staminaBelow",
   "itemBelow",
   "backpackRoomBelow",
   "campfireLeftBelow",
@@ -213,6 +214,7 @@ const VALID = programWithRules([
   rule({ kind: "temperatureBelow", value: 36.5 }, { kind: "wander" }),
   rule({ kind: "satietyBelow", value: 50 }, { kind: "wander" }),
   rule({ kind: "natureEnergyBelow", value: 30 }, { kind: "wander" }),
+  rule({ kind: "staminaBelow", value: 50 }, { kind: "wander" }),
   rule({ kind: "itemBelow", item: "berry", value: 8 }, { kind: "wander" }),
   rule(
     { kind: "itemBelow", item: "berry", value: 3, opposite: true },
@@ -440,13 +442,14 @@ function groupPrograms() {
     { kind: "healthBelow", value: 50 },
     { kind: "opponentHealthBelow", value: 10 },
     { kind: "natureEnergyBelow", value: 30 },
+    { kind: "staminaBelow", value: 50 },
     { kind: "backpackRoomBelow", value: 1 },
     { kind: "furnaceLeftBelow", value: 20 },
     { kind: "awayFromFurnace" },
   ];
   const valid = {
     tripPlan: { take: [], bring: [] },
-    nextGroupId: 15,
+    nextGroupId: 16,
     nextRuleId: 1,
     groups: conditions.map((condition, index) => ({
       id: index + 1,

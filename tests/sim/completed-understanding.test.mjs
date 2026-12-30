@@ -172,6 +172,7 @@ const SET_OF_COMBAT = {
     "healthBelow",
     "opponentHealthBelow",
     "opponentPrepares",
+    "staminaBelow",
     "emptyPlace",
     "attackPossibleWithin",
   ],

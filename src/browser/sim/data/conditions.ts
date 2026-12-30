@@ -226,6 +226,22 @@ export const CONDITIONS = {
     max: 100,
     step: 1,
   },
+  // It shares the place of „Energia natury”, and the tie keeps the order of the data: right after it
+  // (D-290).
+  staminaBelow: {
+    label: "Wytrzymałość",
+    directions: BELOW,
+    group: "body",
+    target: "none",
+    description: "Porównuje w walce wytrzymałość postaci z liczbą.",
+    place: 4,
+    revealedBy: { kind: "attackedByAny" },
+    unit: "pkt",
+    defaultValue: 50,
+    min: 0,
+    max: 100,
+    step: 1,
+  },
   itemBelow: {
     label: "Zapas",
     directions: BELOW,

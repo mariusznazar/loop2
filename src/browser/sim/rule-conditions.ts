@@ -55,6 +55,7 @@ const LOWEST_READ: Record<BelowKind, number | null> = {
   satietyBelow: 0,
   fedSatietyBelow: 0,
   natureEnergyBelow: 0,
+  staminaBelow: 0,
   dishBelow: 0,
   itemBelow: 0,
   backpackRoomBelow: 0,

@@ -45,6 +45,8 @@ export type Condition =
   /** „Sytość wędrowców”: compares the lowest satiety of those fed on the map (D-1095). */
   | ({ kind: "fedSatietyBelow"; value: number } & Reversible)
   | ({ kind: "natureEnergyBelow"; value: number } & Reversible)
+  /** „Wytrzymałość”: compares the character's stamina in a turn of a fight (D-151). */
+  | ({ kind: "staminaBelow"; value: number } & Reversible)
   /** „Zapas”: compares the number of pieces of the item in the backpack (D-376). */
   | ({ kind: "itemBelow"; item: ItemId; value: number } & Reversible)
   /** „Wolne miejsca w plecaku”: compares how many more pieces the backpack takes (D-376). */

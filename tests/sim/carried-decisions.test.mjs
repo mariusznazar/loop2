@@ -329,9 +329,10 @@ for (const [label, conditions] of Object.entries(KNOWN_BEFORE))
     saved.game.understanding.conditions = [...conditions];
     const { state, report } = carried(saved);
     assert.deepEqual(report.lost, []);
-    // The carrying adds „Przeciwnik szykuje”, which an attack of the creature held proves (D-548).
+    // The carrying adds „Przeciwnik szykuje” and „Wytrzymałość”, which an attack of the creature held
+    // proves (D-548).
     assert.deepEqual(
       [...state.understanding.conditions].sort(),
-      [...OTHERS, "itemBelow", "opponentPrepares"].sort(),
+      [...OTHERS, "itemBelow", "opponentPrepares", "staminaBelow"].sort(),
     );
   });

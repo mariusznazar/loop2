@@ -216,6 +216,11 @@ function kindHolds(
     case "natureEnergyBelow":
       // A character without nature energy has no energy below any number or from it up (D-175).
       return run.hasNatureEnergy ? run.natureEnergy < condition.value : null;
+    case "staminaBelow":
+      // Only a turn of a fight of a character with stamina gives one (D-151, D-1260).
+      return context?.stamina === undefined
+        ? null
+        : context.stamina < condition.value;
     case "healthBelow":
       return (context?.health ?? run.body.health) < condition.value;
     case "opponentHealthBelow":
