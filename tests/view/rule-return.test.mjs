@@ -302,7 +302,7 @@ for (const mode of SCREENS) {
   // Breaks: a line at the wrong place of the list, one that marks a neighbour, and none at the ends of
   // the list, in an emptied group or at a folded one.
   test(`a deletion leaves one line where the rule or the group stood, and frames no neighbour (${mode})`, async () => {
-    // decision: D-1221 "Where a rule or a rule group was deleted, a line of the same colour, thickness and time stands in its place, thicker than the line between two rows, at the start and the end of the list too, above „Pusta grupa — przepuszcza dalej.” in a group left empty and under the header of a folded group, and the rows beside it have no frame."
+    // decision: D-1221 "Where the player deleted the rule or the rule group in its editing, a line of the same colour, thickness and time stands in its place, thicker than the line between two rows, at the start and the end of the list too, above „Pusta grupa — przepuszcza dalej.” in a group left empty and under the header of a folded group, and the rows beside it have no frame."
     await withPage(async (page) => {
       const held = await shown(page, mode);
       const removed = async (id) => {
@@ -472,7 +472,7 @@ for (const mode of SCREENS)
 // Breaks: a mark that stands on, comes back as its group unfolds later, or passes to another program
 // with rules of the same numbers.
 test("a mark goes after a second and stays in its own program", async () => {
-  // decision: D-1221 "As an editing closes, the rule or the rule group created or changed in it has for about a second a frame in `accent` inside its edge"
+  // decision: D-1221 "As the player closes an editing, the rule or the rule group created or changed in it has for about a second a frame in `accent` inside its edge"
   await withPage(async (page) => {
     const held = await shown(page, "programs");
     await press(rowOf(held.root, 2));
@@ -490,6 +490,13 @@ test("a mark goes after a second and stays in its own program", async () => {
     await fold(held, 1);
     await fold(held, 1);
     assert.deepEqual(framed(held.root), []);
+    await press(rowOf(held.root, 2));
+    await tap(held, "Usuń regułę");
+    assert.deepEqual(lineBetween(held.root), ["1", "3"]);
+    await inAct(
+      () => new Promise((resolve) => globalThis.setTimeout(resolve, 1100)),
+    );
+    assert.equal(lineBetween(held.root), null, "the line goes as the frame");
   });
 });
 
@@ -524,6 +531,7 @@ test("an editing left open on a hidden screen gives its list back without moving
         assert.ok(held.root.querySelector(".rule-list"), `${where}: the list`);
         assert.equal(held.scroll.top === 500, hidden, `${where}: the page`);
         assert.equal(held.focused() === elsewhere, hidden, `${where}: focus`);
+        assert.equal(lineBetween(held.root) === null, hidden, `${where}: line`);
       });
 });
 
@@ -557,8 +565,8 @@ test("what stands in a folded function is marked at the row of its use, and in a
 // Breaks: a mark in another colour or thickness, one that takes room in the list, and one that fades
 // under the setting for reduced motion.
 test("the frame and the line stand in accent, 2 px thick, over the list, and fade only where motion is allowed", async () => {
-  // decision: D-1221 "As an editing closes, the rule or the rule group created or changed in it has for about a second a frame in `accent` inside its edge, two pixels thick, which fades, moves nothing in the list"
-  // decision: D-1221 "Where a rule or a rule group was deleted, a line of the same colour, thickness and time stands in its place, thicker than the line between two rows"
+  // decision: D-1221 "As the player closes an editing, the rule or the rule group created or changed in it has for about a second a frame in `accent` inside its edge, two pixels thick, which fades, moves nothing in the list"
+  // decision: D-1221 "Where the player deleted the rule or the rule group in its editing, a line of the same colour, thickness and time stands in its place, thicker than the line between two rows"
   // decision: D-1221 "Under the system's setting for reduced motion the frame and the line stand as long and go at once, with no fading."
   // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading, around or at the left of the thing whose details stand open beside its list or over it, such as a tile of Wiedza or of the chest or a row of a list, and around each block that lies over the screen beneath it on `panel`, a step and a window of the tutorial (D-482), the details of an item and a sheet that slides in from the bottom among them, and, for a moment, inside the edge of what the player has just changed in a program and in the place of what the player has just deleted from it (D-1221)."
   await withPage(({ document }) => {
@@ -602,5 +610,16 @@ test("the frame and the line stand in accent, 2 px thick, over the list, and fad
       assert.equal(declared(mark, "animation"), null);
       assert.match(declared(mark, "animation", MOTION), /change-mark/);
     }
+    const fading = [...document.styleSheets[0].cssRules].filter(
+      ({ name }) => name === "change-mark",
+    );
+    assert.equal(fading.length, 1);
+    assert.deepEqual(
+      [...fading[0].cssRules].map(({ keyText, style }) => [
+        keyText,
+        style.getPropertyValue("opacity"),
+      ]),
+      [["100%", "0%"]],
+    );
   });
 });

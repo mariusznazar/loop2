@@ -17181,9 +17181,9 @@ Once the player closes an editing, the list stands in the window where the playe
 
 ### D-1221 — How does the list of rules show what the editing has just changed?
 
-As an editing closes, the rule or the rule group created or changed in it has for about a second a frame in `accent` inside its edge, two pixels thick, which fades, moves nothing in the list and leaves the background and the bar of the state in sight. The frame stands in the row of a rule and in the header of a rule group, and for a rule in a folded group in the header of that group. A rule added, a copy and a group made a function have it with no other change too, the original of a copy only where it was changed, and after „Rozwiń na reguły” every rule that took the place of the one unfolded.
+As the player closes an editing, the rule or the rule group created or changed in it has for about a second a frame in `accent` inside its edge, two pixels thick, which fades, moves nothing in the list and leaves the background and the bar of the state in sight. The frame stands in the row of a rule and in the header of a rule group, and for a rule in a folded group in the header of that group. A rule added, a copy and a group made a function have it with no other change too, the original of a copy only where it was changed, and after „Rozwiń na reguły” every rule that took the place of the one unfolded.
 
-Where a rule or a rule group was deleted, a line of the same colour, thickness and time stands in its place, thicker than the line between two rows, at the start and the end of the list too, above „Pusta grupa — przepuszcza dalej.” in a group left empty and under the header of a folded group, and the rows beside it have no frame.
+Where the player deleted the rule or the rule group in its editing, a line of the same colour, thickness and time stands in its place, thicker than the line between two rows, at the start and the end of the list too, above „Pusta grupa — przepuszcza dalej.” in a group left empty and under the header of a folded group, and the rows beside it have no frame.
 
 An editing that closes with the rule or the group as it was as it opened marks nothing, one with a change made and undone among them. Under the system's setting for reduced motion the frame and the line stand as long and go at once, with no fading.
 
