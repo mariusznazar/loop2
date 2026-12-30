@@ -592,11 +592,12 @@ function zeroedProgress<Run extends GameMapRun>(run: Run): Run {
 /**
  * The state with the map run's copy replaced by `copy`, already checked: the counts are
  * reconciled with it and, where it differs from the copy before it — the rule groups, each whole
- * and in order with its identity, name, condition and rules, the rules of the functions they use with the
- * values of each use written in, and the identity counters of the program — the streak and the beaten attacks of a map run not ended become 0, paused or
- * not, nothing made there counts any more and the count of the fed becomes 0 (`zeroedProgress`, D-131),
- * and a streak that stood above zero is reported as one event of its loss, at the map run's minute. A
- * trip-plan-only change leaves that progress and the counts.
+ * and in order with its identity, name, condition and rules, the rules of the functions they use with
+ * the values of each use written in, and the identity counters of the program — the streak and the
+ * beaten attacks of a map run not ended become 0, paused or not, nothing made there counts any more
+ * and the count of the fed becomes 0 (`zeroedProgress`, D-131), and a streak that stood above zero is
+ * reported as one event of its loss, at the map run's minute. A trip-plan-only change leaves that
+ * progress and the counts.
  */
 export function withCopyReplaced(
   state: GameState,

@@ -15,6 +15,7 @@ import type {
 import type { ItemId } from "../sim/data/items.js";
 import { isGonePart } from "../sim/gone-parts.js";
 import {
+  markIn,
   variablesAt,
   type ValuePlace,
   withPlainAt,
@@ -81,15 +82,6 @@ function placeOf(
     : null;
 }
 
-function markOf(
-  part: Condition | Action,
-  { of }: ValuePlace,
-): VariableId | undefined {
-  if (of === "number")
-    return "numberVariable" in part ? part.numberVariable : undefined;
-  return "thingVariable" in part ? part.thingVariable : undefined;
-}
-
 /** The content of the function with the rules as the program shows them, under their numbers there. */
 function contentOf({ within, program, groupId }: EditedPlace) {
   return {
@@ -111,7 +103,7 @@ export function withPlainPicked(
   value: string | number,
 ): Program | null {
   const found = placeOf(edited, field);
-  if (found === null || markOf(found.part, found.place) === undefined)
+  if (found === null || markIn(found.part, found.place.of) === undefined)
     return null;
   const { rules } = withPlainAt(
     contentOf(edited),
@@ -137,7 +129,7 @@ export function variablePicks(
     cells: (field) => {
       const found = placeOf(edited, field);
       if (found === null) return [];
-      const mark = markOf(found.part, found.place);
+      const mark = markIn(found.part, found.place.of);
       return variablesAt(contentOf(edited), found.place).map(
         ({ variable: { id, name }, fits }) => {
           const beside = words === null ? null : words(id)!.text;
@@ -157,7 +149,7 @@ export function variablePicks(
     },
     pick: (field, id) => {
       const found = placeOf(edited, field);
-      if (found === null || markOf(found.part, found.place) === id) return;
+      if (found === null || markIn(found.part, found.place.of) === id) return;
       const { rules } = withVariableAt(contentOf(edited), found.place, id);
       onCommit(replaceRules(edited.program, edited.groupId, rules), field);
     },

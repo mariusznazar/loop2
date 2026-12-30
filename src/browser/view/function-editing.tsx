@@ -6,7 +6,7 @@
  * stand at them; in the places of the variables the rows show the values of the use. A function opened
  * on its own on Programy is shown so too, with no use and the names of its variables. A program made
  * so by an edit is turned back into the rules of the function, which go to the copy of the map run or to
- * player's list, as the program shown says; no edit of it reaches the program. Under the rules stands
+ * the player's list, as the program shown says; no edit of it reaches the program. Under the rules stands
  * „+ zmienna”, which opens the choice of the variables in their place (D-1204). Beside the unfolded
  * rules of a function of the list stands which programs use it, and in which of those uses a rule will
  * not work (D-1148). Nothing runs when the module is imported.

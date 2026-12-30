@@ -87,7 +87,11 @@ export function valueIn(
   return "item" in part ? part.item : undefined;
 }
 
-function markIn(part: Part, of: ValuePlace["of"]): VariableId | undefined {
+/** The variable whose mark a part holds for its thing or its number; undefined where that stands plainly. */
+export function markIn(
+  part: Part,
+  of: ValuePlace["of"],
+): VariableId | undefined {
   if (of === "number")
     return "numberVariable" in part ? part.numberVariable : undefined;
   return "thingVariable" in part ? part.thingVariable : undefined;

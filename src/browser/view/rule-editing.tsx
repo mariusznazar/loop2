@@ -1,6 +1,6 @@
 /**
  * What makes the rule panel the editing of a rule or of a rule group (D-288, D-296, D-302, D-306,
- * D-482): the bar at its top with „← Program” or „← Funkcja” and the breadcrumb, the sentence of the
+ * D-482): the bar at its top with „← Program”, „← Funkcja” or „← Grupa” and the breadcrumb, the sentence of the
  * rule, the section under its small heading, the bottom with the sentence of the copy, the deletion, the
  * copying, „Zrób z tego funkcję” or „Rozwiń na reguły” (D-1142, D-1143) and „Gotowe”, and the
  * confirmation of a field typed into before the editing closes. The editing stands in the area of the
@@ -244,9 +244,9 @@ export function closeConfirmingTyped(
 }
 
 /**
- * The top of the editing: „← Program”, „← Funkcja” over a function opened on its own (D-1148), or „← Grupa”
- * over the choice of the variables of a new function (D-1142; `variable-choice.tsx`),
- * which asks the editing to close, and the breadcrumb, which is text and no control. The stylesheet
+ * The top of the editing: „← Program”, „← Funkcja” over a function opened on its own (D-1148), or
+ * „← Grupa” over the choice of the variables of a new function (D-1142; `variable-choice.tsx`), which
+ * asks the editing to close, and the breadcrumb, which is text and no control. The stylesheet
  * holds the bar at the top of the column as the column scrolls. The switch „Objaśnienia” (D-486) stands
  * in the header of the program, not here (`program-head.tsx`).
  */

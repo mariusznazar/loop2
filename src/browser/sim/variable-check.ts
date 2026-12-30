@@ -3,8 +3,12 @@
 // itself hands in its readers and its refusal, so that this file does not import it back.
 import { programTakesCondition } from "./camp-programs.js";
 import { CONDITIONS } from "./data/conditions.js";
-import { hasExactKeys, isPlainObject } from "./document-checks.js";
-import { listWithoutHoles, ownData } from "./document-checks.js";
+import {
+  hasExactKeys,
+  isPlainObject,
+  listWithoutHoles,
+  ownData,
+} from "./document-checks.js";
 import { MOST_VARIABLES, standsAtResource } from "./function-variables.js";
 import { isGonePart } from "./gone-parts.js";
 import { conditionNumber } from "./program.js";

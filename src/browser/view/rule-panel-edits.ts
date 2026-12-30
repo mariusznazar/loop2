@@ -30,7 +30,6 @@ import type {
   VariableId,
   VariableValue,
 } from "../sim/types.js";
-import type { Discovered } from "../sim/function-uses.js";
 import { useActionSuggestion } from "./action-suggestion.js";
 import {
   type ConditionPath,
@@ -82,7 +81,10 @@ export type OpenField = {
   ) => void;
 };
 
-/** The rule or group a pick addresses: its group, its place in the group (null for the group's own condition), and its action. */
+/**
+ * The rule or group a pick addresses: its group, its place in the group (null for the group's own
+ * condition), and its action.
+ */
 export type PickTarget = {
   groupId: GroupId;
   index: number | null;
@@ -179,28 +181,6 @@ export function changedProgram(
   }
 }
 
-/** The program after the pick of the function `id` in the rule at `index`; null where it does already. */
-export function pickedFunctionProgram(
-  program: Program,
-  groupId: GroupId,
-  index: number,
-  used: ProgramFunction,
-  discovered: Discovered,
-): Program | null {
-  return withFunctionUse(program, groupId, index, used, discovered);
-}
-
-/** The program after the number `value` is committed to the condition at `row`; null where it changes nothing. */
-export function committedNumberProgram(
-  program: Program,
-  groupId: GroupId,
-  index: number | null,
-  value: number,
-  row: ConditionPath,
-): Program | null {
-  return withConditionValue(program, groupId, index, value, row);
-}
-
 /**
  * The key handler of the editing's section: Escape closes it, and a menu „⋯” that stands open in it closes
  * itself on that Escape instead, so the editing stays (D-501).
@@ -253,9 +233,10 @@ export function editingReadings(
 }
 
 /**
- * The action the player picked in the editing `openKey` stands open on, null for none: an editing opened on a rule that
- * holds the action has picked none, and another rule, another group or a closed editing starts with none. It is told to the
- * tracker of the hints while it holds, and taken back when the editing goes (D-482). Gives the call that records a pick.
+ * The action the player picked in the editing `openKey` stands open on, null for none: an editing opened
+ * on a rule that holds the action has picked none, and another rule, another group or a closed editing
+ * starts with none. It is told to the tracker of the hints while it holds, and taken back when the
+ * editing goes (D-482). Gives the call that records a pick.
  */
 function usePickedAction(
   openKey: string,
@@ -292,9 +273,10 @@ export function pickTargetOf(
 
 /**
  * The picks of the editing, as the panel draws them: a pick of a field, of a function, of a value of a
- * variable and of a committed number, the name typed into the group's name field, and the edits the pick fields get. `target` is null
- * while the panel draws nothing, and then every pick is a no-op. The hooks it calls stand here where the
- * panel's own hooks stood, so the panel's order of hooks is unchanged.
+ * variable and of a committed number, the name typed into the group's name field, and the edits the
+ * pick fields get. `target` is null while the panel draws nothing, and then every pick is a no-op. The
+ * hooks it calls stand here where the panel's own hooks stood, so the panel's order of hooks is
+ * unchanged.
  */
 export function usePickEdits({
   state,
@@ -389,13 +371,10 @@ export function usePickEdits({
     if (target === null || target.index === null || used === undefined) return;
     pickedAction(null);
     suggestion.end(opened.openKey);
-    const next = pickedFunctionProgram(
-      program,
-      target.groupId,
-      target.index,
-      used,
-      { items: state.understanding.items, run },
-    );
+    const next = withFunctionUse(program, target.groupId, target.index, used, {
+      items: state.understanding.items,
+      run,
+    });
     if (next !== null) onCommit(next);
   }
 
@@ -409,7 +388,7 @@ export function usePickEdits({
     if (target === null) return;
     const next =
       (edited === null ? null : withPlainPicked(edited, "number", value)) ??
-      committedNumberProgram(
+      withConditionValue(
         program,
         target.groupId,
         target.index,

@@ -1,8 +1,8 @@
 /**
  * The row of a rule with a function in the list of rules (D-1147): folded, one row with the name of the
  * function, the values of that use, the number of its rules, what its rules show in that use and, in a
- * map run, the rule that acts now and the next one; unfolded, the rules of the function under it, which `function-editing.tsx`
- * draws and changes. Nothing runs when the module is imported.
+ * map run, the rule that acts now and the next one; unfolded, the rules of the function under it, which
+ * `function-editing.tsx` draws and changes. Nothing runs when the module is imported.
  */
 import { filledRule, unfitRules } from "../sim/function-variables.js";
 import {
