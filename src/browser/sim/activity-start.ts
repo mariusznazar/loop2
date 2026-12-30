@@ -6,7 +6,12 @@ import { chooseActivity } from "./program.js";
 import { nextRandom } from "./random.js";
 import { actionMinutes, actionTarget, dataMinutes } from "./skills.js";
 import { skillsOn } from "./understanding.js";
-import { campfireTarget, furnaceTarget, walkTarget } from "./walk-targets.js";
+import {
+  campfireTarget,
+  fedTarget,
+  furnaceTarget,
+  walkTarget,
+} from "./walk-targets.js";
 import type {
   Activity,
   CurrentActivity,
@@ -51,6 +56,8 @@ function stepOf(run: Omit<MapRun, "current">, action: MoveAction): Step {
       return stepOnto(run, campfireTarget(run)!.next);
     case "walkToFurnace":
       return stepOnto(run, furnaceTarget(run)!.next);
+    case "walkToWanderers":
+      return stepOnto(run, fedTarget(run)!.next);
   }
 }
 

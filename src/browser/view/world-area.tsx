@@ -3,7 +3,8 @@
  * D-215, D-216, D-272, D-314, D-316, D-320 to D-322, D-334, D-335, D-337, D-349): from the top the
  * frame „Teraz / Potem”, one card with no title that holds the scene and the rows „Teraz” and „Potem”
  * (D-334), and the body row on the page with no card round it, each value in a
- * cell of its own with the minutes its need lasts under temperature and satiety (D-337); and the goods of
+ * cell of its own with the minutes its need lasts under temperature and satiety (D-337), and right under it,
+ * on a map with those fed, their row (`FedRow`, D-311); and the goods of
  * the world (`WorldGoods`), one element of two cards (D-311, D-455); the world itself is no card, so no card
  * stands in another (styleguide, Section headings, group headings and cards): the first card with the backpack and the gear as the
  * badges of their items, each under its heading, and under them the lines of a solved map, of the
@@ -31,6 +32,7 @@ import { backpackBadges } from "./backpack-badges.js";
 import { BodyRowCells } from "./body-row-cells.js";
 import { practiceText } from "./character-skills.js";
 import { ReactItemBadge, type ItemBadge } from "./controls/react-item-badge.js";
+import { FedRow } from "./fed-row.js";
 import { gearBadges } from "./gear-lines.js";
 import { MapCard, type MapCardHandle } from "./map-card.js";
 import { NowRows } from "./now-rows.js";
@@ -110,6 +112,7 @@ export function WorldArea({
         standing={standingOf(state, run)}
         mark="runBodyRow"
       />
+      <FedRow run={run} />
     </div>
   );
 }

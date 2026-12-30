@@ -58,6 +58,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/equipping.ts` | copy | — |
 | `src/browser/sim/extraction.ts` | copy | — |
 | `src/browser/sim/fault-marks.ts` | copy | — |
+| `src/browser/sim/fed.ts` | copy | — |
 | `src/browser/sim/first-rule.ts` | copy | — |
 | `src/browser/sim/first-tools.ts` | copy | — |
 | `src/browser/sim/former-names-lookup.ts` | copy | — |

@@ -13,6 +13,8 @@ import {
   CREATURE_POSES,
 } from "../sim/data/creature-movements.js";
 import { CREATURES } from "../sim/data/creatures.js";
+import { FED_GROUP, FED_PEOPLE } from "../sim/data/fed-people.js";
+import type { FedPersonDef } from "../sim/data/fed-people.js";
 import { EFFECT_SIGNS, SPELL_PICTURES } from "../sim/data/fight-effects.js";
 import { ARCHETYPE_FIGURES } from "../sim/data/figures.js";
 import type { Figure } from "../sim/data/figures.js";
@@ -28,6 +30,7 @@ import {
   SCENE,
   SCENE_CREATURES,
   SCENE_DUST,
+  SCENE_FED,
   SCENE_FIGHT,
   SCENE_FIRE,
   SCENE_FURNACE,
@@ -110,6 +113,11 @@ export type DrawingsData = Omit<MovementRowsData, "names"> &
     props: Readonly<Record<string, Pick<SceneSpot, "picture" | "place">>>;
     fire: Pick<SceneSpot, "picture" | "place"> & { low: SceneLowFlame };
     furnace: Pick<SceneSpot, "picture" | "place">;
+    fed: {
+      log: Pick<SceneSpot, "picture" | "place">;
+      people: Readonly<Record<string, Pick<SceneSpot, "picture" | "place">>>;
+      frames: { fed: number; hungry: number };
+    };
     dust: ScenePicture;
     kinds: Readonly<Partial<Record<string, SceneKind>>>;
     layouts: Readonly<Partial<Record<string, SceneLayout>>>;
@@ -132,6 +140,10 @@ export type DrawingsData = Omit<MovementRowsData, "names"> &
       doings: Named;
       campfire: { name: string; extinguished: { name: string } };
       furnace: { name: string };
+      fed: { name: string };
+      fedPeople: Readonly<
+        Record<string, Pick<FedPersonDef, "name" | "gender" | "hungry">>
+      >;
     };
   };
 
@@ -142,6 +154,7 @@ export const GAME_DRAWINGS: DrawingsData = {
   props: SCENE_PROPS,
   fire: SCENE_FIRE,
   furnace: SCENE_FURNACE,
+  fed: SCENE_FED,
   dust: SCENE_DUST,
   kinds: SCENE_KINDS,
   layouts: SCENE_LAYOUTS,
@@ -162,6 +175,8 @@ export const GAME_DRAWINGS: DrawingsData = {
     doings: DOING_KINDS,
     campfire: CAMPFIRE,
     furnace: FURNACE,
+    fed: FED_GROUP,
+    fedPeople: FED_PEOPLE,
   },
 };
 
@@ -249,6 +264,9 @@ const MOTION_LABELS: Readonly<Record<string, string>> = {
 const FLAME_LABELS = { full: "pełny płomień", low: "mały płomień" };
 /** The frames of the furnace's picture, in the order the file holds them. */
 const FURNACE_LABELS = ["zimny", "płonie"];
+const LOG_LABEL = "pień";
+/** The word for one of those fed who is not hungry; the data hold only the word of hunger. */
+const FED_WORDS = { masculine: "najedzony", feminine: "najedzona" };
 
 /** The column of the middle of the waiting mage's frame, where a figure and the dust stand. */
 const MIDDLE = SCENE.clearingX + SCENE.mageMiddle;
@@ -564,31 +582,64 @@ function fireGroup(
   ]);
 }
 
-/** The furnace: its cold frame and its burning one, each standing still where the scene draws it. */
-function furnaceGroup({ furnace, names }: DrawingsData): DrawingGroup {
-  const picture = spriteOf(furnace.picture);
-  const { x, y } = furnace.place;
-  const rows = FURNACE_LABELS.map((label, frame): DrawingRow => {
-    const sprite = {
-      picture,
-      frame,
-      x,
-      y,
-      faces: "right" as const,
-      mirrored: false,
-      // The second frame is the burning one, which casts its light here as in the game (D-600).
-      ...(frame === 1 && { ownLight: true as const }),
-    };
-    const cell = clipCell(PRESENT_LABEL, {
-      images: [{ sprites: [sprite] }],
-      beatMs: 1,
-      repeats: false,
-      still: 0,
-    });
-    return { kind: "things", key: String(frame), label, cells: [cell] };
+/** A row of one frame of a picture, standing still where the scene draws it. */
+function frameRow(
+  key: string,
+  label: string,
+  { picture, place }: Pick<SceneSpot, "picture" | "place">,
+  frame: number,
+  look: { ownLight?: true } = {},
+): DrawingRow {
+  const sprite = {
+    picture: spriteOf(picture),
+    frame,
+    x: place.x,
+    y: place.y,
+    faces: "right" as const,
+    mirrored: false,
+    ...look,
+  };
+  const cell = clipCell(PRESENT_LABEL, {
+    images: [{ sprites: [sprite] }],
+    beatMs: 1,
+    repeats: false,
+    still: 0,
   });
-  const middle = x + picture.width / 2;
+  return { kind: "things", key, label, cells: [cell] };
+}
+
+/** The furnace: its cold frame and its burning one. */
+function furnaceGroup({ furnace, names }: DrawingsData): DrawingGroup {
+  const rows = FURNACE_LABELS.map((label, frame) =>
+    // The second frame is the burning one, which casts its light here as in the game (D-600).
+    frameRow(
+      String(frame),
+      label,
+      furnace,
+      frame,
+      frame === 1 ? { ownLight: true } : {},
+    ),
+  );
+  const middle = furnace.place.x + furnace.picture.width / 2;
   return thingGroup("furnace", names.furnace.name, middle, rows);
+}
+
+/** Those fed: their log, then each of them fed and hungry. */
+function fedGroup({ fed, names }: DrawingsData): DrawingGroup {
+  const { log, people, frames } = fed;
+  const rows = [
+    frameRow("log", LOG_LABEL, log, 0),
+    ...Object.entries(people).flatMap(([id, spot]) => {
+      const { name, gender, hungry } = names.fedPeople[id];
+      const word = FED_WORDS[gender as keyof typeof FED_WORDS];
+      return [
+        frameRow(`${id}-fed`, `${name}, ${word}`, spot, frames.fed),
+        frameRow(`${id}-hungry`, `${name}, ${hungry}`, spot, frames.hungry),
+      ];
+    }),
+  ];
+  const middle = log.place.x + log.picture.width / 2;
+  return thingGroup("fed", names.fed.name, middle, rows);
 }
 
 function dustGroup(
@@ -774,6 +825,7 @@ export function drawingsList(
     ),
     fireGroup(data, variants),
     furnaceGroup(data),
+    fedGroup(data),
     dustGroup(data, variants),
     ...fightGroups(data, variants),
     ...Object.entries(data.kinds).flatMap(([identifier, kind]) =>

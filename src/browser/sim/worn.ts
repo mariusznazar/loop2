@@ -5,6 +5,7 @@
 // stands here with the minutes it lasts. Each function reads what it is given and changes nothing
 // passed to it.
 import { gearSlots, newGear, newGearPieces } from "./character.js";
+import { dishSlowing } from "./cooking.js";
 import { BALANCE } from "./data/balance.js";
 import type { GearSlot } from "./data/gear.js";
 import { type DishNeed, ITEMS, type ItemId } from "./data/items.js";
@@ -70,8 +71,8 @@ export function wornInsulation(worn: Worn): number {
  * (D-1023): the brew slows the cooling, the soup the fall of satiety.
  */
 export function dishSlows(dish: WorkingDish | null, need: DishNeed): number {
-  const slows = dish === null ? undefined : ITEMS[dish.item].dish?.slows;
-  return slows?.need === need ? slows.percent : 0;
+  const slowing = dish === null ? null : dishSlowing(dish.item);
+  return slowing?.need === need ? slowing.percent : 0;
 }
 
 /**

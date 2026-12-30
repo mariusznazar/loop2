@@ -1,0 +1,159 @@
+// Those fed on a map (D-1090): the satiety each of them holds, how it falls in a game minute, the
+// count of the minutes after which none of them is hungry, where the character stands to them, and
+// whom a portion of „Nakarm” goes to and what it does (D-1091).
+// Cold does not act on them and they lose no health, so a hungry one only ends the count (D-136).
+import { eatenBody, satietyAfterMinute, satietyFallOf } from "./body.js";
+import { shortOfOne } from "./character.js";
+import { dishEaten } from "./cooking.js";
+import { BALANCE } from "./data/balance.js";
+import { FED_GROUP, type FedPersonId } from "./data/fed-people.js";
+import { ITEMS, type ItemId } from "./data/items.js";
+import type { MapDef } from "./data/map-defs.js";
+import { MAPS } from "./data/maps.js";
+import { offsetToAxial, sameHex } from "./hex.js";
+import type { FedState, Hex, MapRun } from "./types.js";
+import { dishMinute } from "./worn.js";
+
+/** One of those fed fell below the threshold of hunger in this game minute. */
+export type FedHungryEvent = {
+  kind: "fedHungry";
+  minute: number;
+  person: FedPersonId;
+};
+
+/** A portion given with „Nakarm” went to one of those fed: who got it and what it was (D-479, D-1091). */
+export type FedPortionEvent = {
+  kind: "fedPortion";
+  minute: number;
+  person: FedPersonId;
+  item: ItemId;
+};
+
+/** Whether one of those fed is hungry (D-1090). */
+export const isHungry = ({ satiety }: FedState): boolean =>
+  satiety < BALANCE.body.starvingBelow;
+
+/** Those fed at the start of a map run on `map`, each full and with no dish; null without them. */
+export function startingFed(map: MapDef): MapRun["fed"] {
+  if (!map.fed) return null;
+  return map.fed.people.map(() => ({
+    satiety: BALANCE.body.startSatiety,
+    dish: null,
+  }));
+}
+
+/**
+ * Those fed after the step of a game minute in which the character's satiety falls (D-71): each loses
+ * what a character with the same working dish loses, and a minute of that dish passes. The values
+ * passed are not changed.
+ */
+export function fallenFed(fed: MapRun["fed"]): MapRun["fed"] {
+  return (
+    fed &&
+    fed.map(({ satiety, dish }) => ({
+      satiety: satietyAfterMinute(satiety, satietyFallOf(dish)),
+      dish: dishMinute(dish),
+    }))
+  );
+}
+
+/**
+ * What a game minute leaves of those fed and their count, `fed` being them as the minute ends and
+ * `before` the map run at its start: the count one higher where none of them is hungry and 0
+ * otherwise, and an event for each of them who was not hungry before and is now.
+ */
+export function countedFed(
+  before: Pick<MapRun, "fed" | "fedStreak">,
+  fed: MapRun["fed"],
+  map: MapDef,
+  minute: number,
+): { left: Pick<MapRun, "fed" | "fedStreak">; events: FedHungryEvent[] } {
+  if (!fed) return { left: { fed, fedStreak: 0 }, events: [] };
+  const events = fed.flatMap((person, index): FedHungryEvent[] =>
+    isHungry(person) && !isHungry(before.fed![index])
+      ? [{ kind: "fedHungry", minute, person: map.fed!.people[index] }]
+      : [],
+  );
+  const fedStreak = fed.some(isHungry) ? 0 : before.fedStreak + 1;
+  return { left: { fed, fedStreak }, events };
+}
+
+/** The tile those fed stand on; null on a map without them. */
+export function fedTile(run: Pick<MapRun, "fed" | "mapId">): Hex | null {
+  if (!run.fed) return null;
+  const { col, row } = MAPS[run.mapId].fed!.at;
+  return offsetToAxial(col, row);
+}
+
+/** Whether the character of the run stands on the tile of those fed; false on a map without them. */
+export function standsOnFedTile(
+  run: Pick<MapRun, "fed" | "mapId" | "character">,
+): boolean {
+  const tile = fedTile(run);
+  return tile !== null && sameHex(tile, run.character.at);
+}
+
+/** Why „Idź — wędrowcy” cannot start, in the words of the player; null where it can. */
+export function walkToFedRefusal(
+  run: Pick<MapRun, "fed" | "mapId" | "character">,
+): string | null {
+  if (!run.fed) return FED_GROUP.absent;
+  return standsOnFedTile(run) ? FED_GROUP.atThem : null;
+}
+
+/** The lowest satiety among those fed; undefined on a map without them. */
+export function lowestFedSatiety({
+  fed,
+}: Pick<MapRun, "fed">): number | undefined {
+  return fed ? Math.min(...fed.map(({ satiety }) => satiety)) : undefined;
+}
+
+/** Why „Nakarm — {jedzenie}” cannot start, in the words of the player; null where it can. */
+export function feedRefusal(
+  run: Pick<MapRun, "fed" | "mapId" | "character">,
+  item: ItemId,
+): string | null {
+  // Nobody there to be fed stands before the lack of the portion (D-380).
+  if (!standsOnFedTile(run)) return FED_GROUP.absent;
+  return shortOfOne(run.character.backpack, item);
+}
+
+/** The place in `fed` of the one of the lowest satiety, the first of them in the order of the data. */
+function hungriestIndex(fed: FedState[]): number {
+  const lowest = lowestFedSatiety({ fed });
+  return fed.findIndex((person) => person.satiety === lowest);
+}
+
+/**
+ * Those fed after a portion of the food `item` goes to the one of the lowest satiety, at equal satiety
+ * the first in the order of the data. A dish takes the place of the one that works on them. No branch
+ * of the character adds to the portion (D-1091). The values passed are not changed.
+ */
+export function fedPortion(fed: FedState[], item: ItemId): FedState[] {
+  const { satiety } = ITEMS[item].food!;
+  const hungriest = hungriestIndex(fed);
+  return fed.map((person, index) =>
+    index === hungriest
+      ? { ...eatenBody(person, satiety), dish: dishEaten(person.dish, item) }
+      : person,
+  );
+}
+
+/**
+ * The event of a portion `item` given on `map` in `minute`, read from `fed` as the portion finds it: the
+ * one of the lowest satiety gets it, as `fedPortion` gives it. Null where nobody is fed on the map.
+ */
+export function fedPortionEvent(
+  fed: MapRun["fed"],
+  map: MapDef,
+  item: ItemId,
+  minute: number,
+): FedPortionEvent | null {
+  if (!fed) return null;
+  return {
+    kind: "fedPortion",
+    minute,
+    person: map.fed!.people[hungriestIndex(fed)],
+    item,
+  };
+}

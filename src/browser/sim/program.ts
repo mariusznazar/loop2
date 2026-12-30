@@ -5,6 +5,7 @@ import {
   holds,
   itemName,
   lacking,
+  lackingFirst,
   shortOfOne,
   unknownPlace,
 } from "./character.js";
@@ -77,6 +78,7 @@ import {
   reforgeRefusal,
 } from "./furnace.js";
 import { extractionRefusal } from "./extraction.js";
+import { feedRefusal, lowestFedSatiety, walkToFedRefusal } from "./fed.js";
 import type {
   Action,
   Activity,
@@ -100,6 +102,7 @@ export type RunView = Pick<
   | "character"
   | "campfires"
   | "furnace"
+  | "fed"
   | "body"
   | "natureEnergy"
   | "hasNatureEnergy"
@@ -204,6 +207,10 @@ function kindHolds(
       return run.body.temperature < condition.value;
     case "satietyBelow":
       return run.body.satiety < condition.value;
+    case "fedSatietyBelow": {
+      const lowest = lowestFedSatiety(run);
+      return lowest === undefined ? null : lowest < condition.value;
+    }
     case "natureEnergyBelow":
       // A character without nature energy has no energy below any number or from it up (D-175).
       return run.hasNatureEnergy ? run.natureEnergy < condition.value : null;
@@ -423,6 +430,8 @@ function worldRefusal(run: RunView, action: Action): string | null {
       if (target === null) return "nie ma ogniska";
       return target.minutes > 0 ? null : "już przy ognisku";
     }
+    case "walkToWanderers":
+      return walkToFedRefusal(run);
     case "walkToFurnace": {
       const target = furnaceTarget(run);
       if (target === null) return "nie ma tu pieca";
@@ -504,15 +513,13 @@ function worldRefusal(run: RunView, action: Action): string | null {
     case "cookDish":
     case "cookPot":
       return cookingRefusal(run, action);
-    case "craft": {
-      const piece = ITEMS[action.item].recipe!.uses.find(
-        (use) => !holds(backpack, use),
-      );
+    case "feed":
+      return feedRefusal(run, action.item);
+    case "craft":
       return (
         workplaceRefusal(run, action.item) ??
-        (piece === undefined ? null : lacking(backpack, piece))
+        lackingFirst(backpack, ITEMS[action.item].recipe!.uses)
       );
-    }
     case "tend":
       if (run.body.health >= BALANCE.body.startHealth) return "zdrowie pełne";
       return shortOfOne(backpack, action.item);

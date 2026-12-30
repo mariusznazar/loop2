@@ -17,6 +17,7 @@ const temperatureAtLeast = (value) => ({
   opposite: true,
 });
 export const satietyBelow = (value) => ({ kind: "satietyBelow", value });
+export const fedSatietyBelow = (value) => ({ kind: "fedSatietyBelow", value });
 export const energyBelow = (value) => ({ kind: "natureEnergyBelow", value });
 export const healthBelow = (value) => ({ kind: "healthBelow", value });
 export const opponentBelow = (value) => ({
@@ -57,12 +58,16 @@ export const patrol = (resource) => ({ kind: "patrol", resource });
 export const craftFire = { kind: "craftCampfire" };
 export const lightFire = { kind: "lightCampfire" };
 export const flintFire = { kind: "flintCampfire" };
+export const lanternFire = { kind: "lanternCampfire" };
 // The three verbs with a target keep the item each acted on before: „Zapal” the stick, „Zasil” the
 // stick and „Zjedz” the berry (D-443).
 export const lightItem = { kind: "lightItem", item: "stick" };
 export const feedFire = { kind: "feedCampfire", item: "stick" };
 export const eat = { kind: "eat", item: "berry" };
 export const eatItem = (item) => ({ kind: "eat", item });
+export const cook = (dish) => ({ kind: "cookDish", item: dish });
+export const feed = (item) => ({ kind: "feed", item });
+export const walkToWanderers = { kind: "walkToWanderers" };
 export const strike = { kind: "strike", item: "stick" };
 export const strikeWith = (item) => ({ kind: "strike", item });
 export const equip = (item) => ({ kind: "equip", item });
@@ -304,7 +309,8 @@ function roamingGroups({ fight }) {
  * the character stands away from a campfire: it walks back to a campfire if one stands somewhere,
  * else explores the tile, walks on where a resource is missing, and builds where both lie. The
  * thresholds are open: the stock of sticks and berries it gathers up to, and the temperature
- * below which it lights.
+ * below which it lights. So are the rules of eating, the action that lights and what is done by the
+ * campfire before the stock is gathered, which another archetype does its own way.
  */
 function settlingGroups({
   fight,
@@ -312,9 +318,12 @@ function settlingGroups({
   sticks = 8,
   coldAt = 36.4,
   bandages = false,
+  eating = [[satietyBelow(75), eat]],
+  light = lightFire,
+  byFire = [],
 }) {
   return [
-    { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
+    { name: "Jedzenie", rules: eating },
     ...(fight ? [bandages ? FIGHT_WITH_BANDAGES : FIGHT] : []),
     ...(bandages ? [DRESSING] : []),
     {
@@ -337,10 +346,11 @@ function settlingGroups({
       name: "Zimno",
       when: temperatureBelow(coldAt),
       rules: [
-        [always, lightFire],
+        [always, light],
         [itemBelow("stick", 2), gather("stick")],
       ],
     },
+    ...byFire,
     {
       name: "Zapasy",
       rules: [
@@ -2277,6 +2287,127 @@ export const deadZoneSevenBandages = bandageGoalCamp(7);
 /** `bandageGoalCamp` that holds up to ten bandages. */
 export const deadZoneTenBandages = bandageGoalCamp(10);
 
+/**
+ * For „Las — głębiej” with a cook: the settling program with the group "Walka", which lights with the
+ * lantern and keeps one soup cooked by its fire. The soup is eaten earlier than a berry, since it fills
+ * for twice as long, and every raw berry eaten sooner is one fewer for the pot.
+ */
+export const forestDeepSoup = program({
+  take: [
+    ["lantern", 1],
+    ["stick", 10],
+    ["berry", 4],
+  ],
+  bring: ALL_OUT,
+  groups: settlingGroups({
+    fight: true,
+    berries: 6,
+    eating: [
+      [satietyBelow(65), eatItem("berrySoup")],
+      [satietyBelow(50), eat],
+    ],
+    light: lanternFire,
+    byFire: [
+      {
+        name: "Zupa",
+        when: itemBelow("berrySoup", 1),
+        rules: [[always, cook("berrySoup")]],
+      },
+    ],
+  }),
+});
+
+/** What the cook of „Las — rozstaje” brings the wanderers at once, and what one of them being hungry says. */
+const SOUPS = 7;
+const fedHungry = fedSatietyBelow(30);
+/** The wanderers are fed already and one of them will need a portion before long. */
+const fedSoonHungry = all(
+  { ...fedHungry, opposite: true },
+  fedSatietyBelow(45),
+);
+
+/**
+ * For „Las — rozstaje”, which keeps every food out: the cook cannot gather for three mouths as fast as
+ * they eat, so he lets the wanderers go hungry first. He lives by a campfire where berries and sticks lie
+ * and stores soups, each of which takes one place for three berries. With seven he goes to them and gives
+ * each two, after which they last the most of the 240 minutes, and he comes back with a soup whenever one
+ * of them falls below 45 satiety. The first soup of a round needs the whole store, so that a cook who has
+ * a few does not feed one wanderer and leave the other hungry. He lights only when cold, since a fire lit
+ * for the pot alone uses up the lanterns, of which he takes two: with one he mostly runs out of light first.
+ */
+export const forestCrossroadsSoups = program({
+  take: [
+    ["lantern", 2],
+    ["stick", 10],
+  ],
+  groups: [
+    {
+      name: "Wędrowcy",
+      rules: [
+        [
+          any(
+            all(fedHungry, itemAtLeast("berrySoup", SOUPS - 1)),
+            fedSoonHungry,
+          ),
+          feed("berrySoup"),
+        ],
+        [all(fedHungry, itemAtLeast("berrySoup", SOUPS)), walkToWanderers],
+        [all(fedSoonHungry, itemAtLeast("berrySoup", 2)), walkToWanderers],
+      ],
+    },
+    {
+      name: "Jedzenie",
+      rules: [
+        [satietyBelow(45), eatItem("berrySoup")],
+        [satietyBelow(45), eat],
+      ],
+    },
+    {
+      name: "Zimno",
+      when: temperatureBelow(36),
+      rules: [
+        [always, lanternFire],
+        [itemBelow("stick", 2), gather("stick")],
+        [temperatureBelow(35.8), walkToFire],
+      ],
+    },
+    {
+      name: "Miejsce na ognisko",
+      when: all(awayFromFire, fireLeftBelow(1), itemAtLeast("stick", 8)),
+      rules: [
+        [always, walkToFire],
+        [always, explore],
+        [hereBelow("berry", 1), wander],
+        [hereBelow("stick", 1), wander],
+        [always, craftFire],
+      ],
+    },
+    {
+      name: "Zupa",
+      when: itemBelow("berrySoup", SOUPS),
+      rules: [[always, cook("berrySoup")]],
+    },
+    {
+      name: "Zapasy",
+      rules: [
+        [itemBelow("stick", 2), gather("stick")],
+        [itemBelow("berry", 5), gather("berry")],
+        [itemBelow("stick", 4), gather("stick")],
+      ],
+    },
+    {
+      name: "Droga",
+      rules: [
+        [always, explore],
+        [itemBelow("stick", 2), walkTo("stick")],
+        [itemBelow("berry", 3), walkTo("berry")],
+        [any(itemBelow("stick", 2), itemBelow("berry", 3)), wander],
+        [always, walkToFire],
+      ],
+    },
+  ],
+});
+
 /** Every reference program by its identifier. */
 export const REFERENCE_PROGRAMS = {
   forestOldAcceptance,
@@ -2342,6 +2473,8 @@ export const REFERENCE_PROGRAMS = {
   slopeForgeArms,
   deadZoneSevenBandages,
   deadZoneTenBandages,
+  forestDeepSoup,
+  forestCrossroadsSoups,
 };
 
 /**
@@ -2415,6 +2548,8 @@ export const REFERENCE_PROGRAM_MAPS = {
   slopeForgeArms: "slopeForge",
   deadZoneSevenBandages: "deadZone",
   deadZoneTenBandages: "deadZone",
+  forestDeepSoup: "forestDeep",
+  forestCrossroadsSoups: "forestCrossroads",
 };
 
 /**
@@ -2485,6 +2620,8 @@ export const REFERENCE_PROGRAM_ARCHETYPES = {
   slopeForgeArms: "craftsman",
   deadZoneSevenBandages: "elementalMage",
   deadZoneTenBandages: "elementalMage",
+  forestDeepSoup: "cook",
+  forestCrossroadsSoups: "cook",
 };
 
 /** What both programs of „Zbocze — długi stok” need, with the pickaxe each holds. */
@@ -2602,5 +2739,9 @@ export const REFERENCE_PROGRAM_NEEDS = {
   deadZoneTenBandages: {
     branches: ["strongerStrike", "quickMeal"],
     gear: ["club", "hideShield", "bandage", "bandage", "bandage"],
+  },
+  forestCrossroadsSoups: {
+    branches: ["keenEye", "quickCooking"],
+    gear: ["fiberCap", "fiberLeggings"],
   },
 };

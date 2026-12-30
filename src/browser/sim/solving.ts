@@ -5,13 +5,18 @@ import { countMadeHere } from "./made-here.js";
 
 /** The solving requirements of a map, in the order the condition is written (D-133). */
 export type SolvingRequirementKind =
-  "streak" | "defeatedAttacks" | "backpackItem" | "madeHere" | "extractedHere";
+  | "streak"
+  | "fedStreak"
+  | "defeatedAttacks"
+  | "backpackItem"
+  | "madeHere"
+  | "extractedHere";
 
 /** What a requirement says of the map run: its count, the number the map requires, and whether it is met. */
 type RequirementCount = {
   /**
-   * The map run's count: its current streak, its beaten attacks, the pieces in its backpack or the pieces made
-   * or extracted on it.
+   * The map run's count: its current streak, the minutes those fed have stayed fed, its beaten attacks, the
+   * pieces in its backpack or the pieces made or extracted on it.
    */
   count: number;
   /** The number the map's solving condition requires. */
@@ -32,7 +37,7 @@ export type MadeHerePart = {
  * here, one for the whole order map, holds its parts and its kit.
  */
 export type SolvingRequirement =
-  | ({ kind: "streak" | "defeatedAttacks" } & RequirementCount)
+  | ({ kind: "streak" | "fedStreak" | "defeatedAttacks" } & RequirementCount)
   | ({
       kind: "backpackItem" | "extractedHere";
       item: ItemId;
@@ -71,18 +76,18 @@ function madeHereRequirement(
 }
 
 /**
- * Each requirement present in the map's solving condition, streak first, beaten attacks second, the pieces of
- * an item in the backpack third, the pieces made here after them and the pieces extracted here last, with the
- * map run's count of it. The pieces in the backpack are those as it stands, a piece in the gear counting for
- * none (D-136, D-455); those made here count in the gear too. A requirement the map's data leaves out is not
- * given. It reads the map run as it stands, also after its end. Inputs stay unchanged.
+ * Each requirement present in the map's solving condition, streak first, the count of those fed right after
+ * it, then beaten attacks, the pieces of an item in the backpack, the pieces made here and the pieces
+ * extracted here last, with the map run's count of it. The pieces in the backpack are those as it
+ * stands, a piece in the gear counting for none (D-136, D-455); those made here count in the gear too.
+ * A requirement the map's data leaves out is not given. It reads the map run as it stands, also after its end. Inputs stay unchanged.
  */
 export function solvingRequirements(
   run: MapRun,
   map: MapDef,
 ): SolvingRequirement[] {
-  const { streak, defeatedAttacks, backpackItem, madeHere, extractedHere } =
-    map.solving;
+  const { streak, fedStreak, defeatedAttacks } = map.solving;
+  const { backpackItem, madeHere, extractedHere } = map.solving;
   const requirements: SolvingRequirement[] = [];
   if (streak !== undefined)
     requirements.push({
@@ -90,6 +95,13 @@ export function solvingRequirements(
       count: run.streak,
       required: streak,
       met: run.streak >= streak,
+    });
+  if (fedStreak !== undefined)
+    requirements.push({
+      kind: "fedStreak",
+      count: run.fedStreak,
+      required: fedStreak,
+      met: run.fedStreak >= fedStreak,
     });
   if (defeatedAttacks !== undefined)
     requirements.push({

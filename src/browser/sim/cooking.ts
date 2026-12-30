@@ -6,10 +6,10 @@
  * that name what a start or a landing changes, which the run applies.
  */
 import type { ActionsWith } from "./action-kinds.js";
-import { backpackRoom, holds, lacking } from "./character.js";
+import { backpackRoom, lackingFirst, takenFrom } from "./character.js";
 import { campfireHere } from "./branch-actions.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
-import { ITEMS, type ItemId } from "./data/items.js";
+import { type DishNeed, ITEMS, type ItemId } from "./data/items.js";
 import { nextRandom } from "./random.js";
 import { skillBonus } from "./skills.js";
 import { skillsOn } from "./understanding.js";
@@ -31,16 +31,58 @@ export function cooksDish(action: Action): action is CookingAction {
 }
 
 /**
- * The pieces a cooking of `dish` takes: the dish's row names the pieces of one portion, and the portions
- * of the action multiply them, so the pot takes three times the price of the bare cooking (D-1026).
+ * The pieces a cooking of `dish` takes, in the order of its row: the row names the pieces of one portion,
+ * and the portions of the action multiply each of them, so the pot takes three times the price of the bare
+ * cooking (D-1026).
  */
 export function cookingPieces(
   kind: CookingAction["kind"],
   dish: ItemId,
-): { item: ItemId; count: number } {
-  const row = ITEMS[dish].dish!;
+): { item: ItemId; count: number }[] {
   const { portions } = ACTIONS[kind].cooks;
-  return { item: row.of.item, count: row.of.count * portions };
+  return ITEMS[dish].dish!.of.map(({ item, count }) => ({
+    item,
+    count: count * portions,
+  }));
+}
+
+/**
+ * The game minutes a dish works once eaten, from its row; null where the item is no dish (D-1023).
+ * Readers ask here and not of the row, so a dish that slows nothing is read in one place.
+ */
+export function dishMinutes(item: ItemId): number | null {
+  const dish = ITEMS[item].dish;
+  return dish?.slows?.minutes ?? dish?.hastens?.minutes ?? null;
+}
+
+/**
+ * The need a dish slows and the percent it slows it by, from its row; null where the item is no dish
+ * or slows no need (D-1023). A working dish is read through this function, as `dishMinutes` is.
+ */
+export function dishSlowing(
+  item: ItemId,
+): { need: DishNeed; percent: number } | null {
+  const slows = ITEMS[item].dish?.slows;
+  return slows === undefined
+    ? null
+    : { need: slows.need, percent: slows.percent };
+}
+
+/**
+ * The working dish after `item` is eaten: a dish sets its whole minutes anew, whatever dish worked
+ * before, and ordinary food leaves the dish as it was (D-1023).
+ */
+export function dishEaten(dish: MapRun["dish"], item: ItemId): MapRun["dish"] {
+  const minutes = dishMinutes(item);
+  return minutes === null ? dish : { item, minutesLeft: minutes };
+}
+
+/**
+ * The percent by which a dish hastens the return of nature energy, 0 where the item is no dish or
+ * hastens none (D-377).
+ */
+export function dishHaste(item: ItemId): number {
+  return ITEMS[item].dish?.hastens?.percent ?? 0;
 }
 
 /** The bought ranks of the cook that the map lets act, as a cooking reads them. */
@@ -78,10 +120,10 @@ export function cookingRefusal(
   const burning = (fire?.minutesLeft ?? 0) > 0;
   if (!burning && !servesOnEmbers(fire, cookingSkills(run)))
     return "tu nie płonie ognisko";
-  const need = cookingPieces(action.kind, action.item);
-  return holds(run.character.backpack, need)
-    ? null
-    : lacking(run.character.backpack, need);
+  return lackingFirst(
+    run.character.backpack,
+    cookingPieces(action.kind, action.item),
+  );
 }
 
 /** The fire whose embers a cooking has just started on: they serve no other (D-1024). */
@@ -122,8 +164,11 @@ export function cookingLanded<T extends CookingLanding>(
   roomFor: (taken: CookingLanding["character"]) => number = backpackRoom,
 ): T | null {
   const { character } = state;
-  const need = cookingPieces(action.kind, action.item);
-  if (!holds(character.backpack, need)) return null;
+  const backpack = takenFrom(
+    character.backpack,
+    cookingPieces(action.kind, action.item),
+  );
+  if (backpack === null) return null;
   const { portions } = ACTIONS[action.kind].cooks;
   const chance = skillBonus(skills, "extraPortion");
   let made = portions;
@@ -133,13 +178,7 @@ export function cookingLanded<T extends CookingLanding>(
     cookingRandom = draw.state;
     if (draw.value < chance) made += 1;
   }
-  const taken = {
-    ...character,
-    backpack: {
-      ...character.backpack,
-      [need.item]: character.backpack[need.item] - need.count,
-    },
-  };
+  const taken = { ...character, backpack };
   const kept = Math.min(made, roomFor(taken));
   return {
     ...state,

@@ -4,8 +4,8 @@
  * screen of a map run when the map run ends in a death or a completion. It is a column in a
  * `section` with `role="dialog"` named by its title, a dense place: at the top „Koniec przejścia”
  * as a group heading over the title, and „✕”; in the middle the scrolling part, which answers in
- * order what happened (the longest streak as the bar of the header's requirement, then the
- * discovery), what it cost or gave, and why
+ * order what happened (the longest streak as the bar of the header's requirement, under it on a map that
+ * asks for feeding the longest stretch of those fed, then the discovery), what it cost or gave, and why
  * (the last minutes after a death only, the paragraph of the last encounter, the rules that never fired, the time, the
  * trip and the terrain), each section only where it has content; at the bottom the buttons, which
  * do not scroll with it (in the phone layout three or more „Otwarte: …” scroll in a box of their
@@ -40,7 +40,9 @@ import {
   endCostLine,
   endRenewalLine,
   endTitle,
+  longestFedLine,
   longestStreakLine,
+  type StreakLine,
   timeShares,
   tripRows,
   unfiredRules,
@@ -76,6 +78,27 @@ function EndWindowDiscovery({ discovery }: { discovery: DiscoveryLine }) {
   return (
     <div className="end-window-discovery">
       <p className="end-window-discovery-text">{discovery.text}</p>
+    </div>
+  );
+}
+
+/** A longest count of the map run against what its map asks, as the bar of a requirement of the header. */
+function EndWindowLongest({ line }: { line: StreakLine }) {
+  return (
+    <div
+      className={
+        line.role === "positive"
+          ? "run-header-requirement positive"
+          : "run-header-requirement"
+      }
+    >
+      <p className="run-header-requirement-text">{line.text}</p>
+      <span className="run-header-requirement-bar">
+        <span
+          className="run-header-requirement-fill"
+          style={{ "--share": line.share } as CSSProperties}
+        />
+      </span>
     </div>
   );
 }
@@ -184,6 +207,7 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
   if (run === null || title === null) return null;
   const map = MAPS[run.mapId];
   const streak = longestStreakLine(run, map);
+  const fed = longestFedLine(run, map);
   const discovery = discoveryLine(state);
   const cost = endCostLine(state);
   const renewal = endRenewalLine(state);
@@ -227,23 +251,8 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
       </div>
       {/* Focusable, so that the keyboard scrolls it with no control inside to hold the focus. */}
       <div className="end-window-body" tabIndex={0}>
-        {streak === null ? null : (
-          <div
-            className={
-              streak.role === "positive"
-                ? "run-header-requirement positive"
-                : "run-header-requirement"
-            }
-          >
-            <p className="run-header-requirement-text">{streak.text}</p>
-            <span className="run-header-requirement-bar">
-              <span
-                className="run-header-requirement-fill"
-                style={{ "--share": streak.share } as CSSProperties}
-              />
-            </span>
-          </div>
-        )}
+        {streak === null ? null : <EndWindowLongest line={streak} />}
+        {fed === null ? null : <EndWindowLongest line={fed} />}
         {discovery === null ? null : (
           <EndWindowDiscovery discovery={discovery} />
         )}

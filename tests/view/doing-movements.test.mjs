@@ -67,10 +67,17 @@ test("„Wyrzuć” and „Załóż” show whole within the second they take at
   );
 });
 
-test("„Wędruj”, „Idź” and both walks to a fire go in one movement on the way and on in place at the edge", () => {
+test("„Wędruj”, „Idź” and the walks to a fire and to those fed go in one movement on the way and on in place at the edge", () => {
   // decision: D-720 "At an action done at the campfire the character faces the campfire, and at „Eksploruj”, „Wędruj”, „Idź” and „Idź — ognisko” it faces right once it stands at the right edge, where at the last three it walks on in place for as long as the action lasts"
   // decision: D-720 "„Idź — piec” is shown as „Idź — ognisko” is."
-  for (const kind of ["wander", "walkTo", "walkToCampfire", "walkToFurnace"])
+  // decision: D-720 "„Idź — wędrowcy” is shown as „Idź — ognisko” is."
+  for (const kind of [
+    "wander",
+    "walkTo",
+    "walkToCampfire",
+    "walkToFurnace",
+    "walkToWanderers",
+  ])
     assert.equal(
       chosen(kind, null, "way").movement,
       chosen(kind).movement,
@@ -80,7 +87,12 @@ test("„Wędruj”, „Idź” and both walks to a fire go in one movement on t
 
 test("„Idź” and „Idź — ognisko” go in the ordinary step with no prop in the hands", () => {
   // decision: D-720 "At „Idź” and „Idź — ognisko” the character goes in its ordinary step, with no prop in its hands"
-  for (const kind of ["walkTo", "walkToCampfire", "walkToFurnace"])
+  for (const kind of [
+    "walkTo",
+    "walkToCampfire",
+    "walkToFurnace",
+    "walkToWanderers",
+  ])
     for (const phase of ["way", "place"]) {
       const { movement, held } = chosen(kind, null, phase);
       assert.equal(movement, MOVEMENTS.run, `${kind}, ${phase}`);
@@ -98,6 +110,16 @@ test("„Opatrz” holds a poultice where the item is one, and a bandage otherwi
     actions.filter((kind) => PLAYS[kind]?.targets !== undefined),
     ["tend", "sharpen"],
   );
+});
+
+// Catches a portion handed over in a movement that holds nothing, or a prop that changes with the food.
+test("„Nakarm” hands the portion over in the movement of „Zasil”, the same whatever the food", () => {
+  // decision: D-720 "At „Nakarm” the character stands at those fed, faces them and hands the portion over, in a movement it may share."
+  for (const food of ["berry", "mushroomsWithBerries"]) {
+    const { movement, held } = chosen("feed", food);
+    assert.equal(movement, chosen("feedCampfire").movement, food);
+    assert.deepEqual(held, { near: "berryBite" }, food);
+  }
 });
 
 // Catches the pickaxe sharpened as a hatchet, or a whetstone taken from the other hand.

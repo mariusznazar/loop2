@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createCharacter, send } from "../../dist/browser/sim/game.js";
+import { withConditionKind } from "../../dist/browser/view/condition-edits.js";
 import {
   actionPickGroups,
   actionTargetStep,
@@ -14,6 +15,7 @@ import {
   newKnowingGame,
   withEdgeSolved,
 } from "../sim/understanding-fixture.mjs";
+import { programFromRules } from "../sim/program-fixture.mjs";
 
 /** The state of a knowing game with a map run of Las going on for its first character. */
 function inForest() {
@@ -71,6 +73,7 @@ test("the conditions stand in four named groups, in the order of the data", () =
   assert.deepEqual(valuesOf(groups, "body"), [
     "temperatureBelow",
     "satietyBelow",
+    "fedSatietyBelow",
     "healthBelow",
     "natureEnergyBelow",
     "emptyPlace",
@@ -128,6 +131,7 @@ test("the actions stand in seven named groups, in the order of the data", () => 
     "walkTo",
     "walkToCampfire",
     "walkToFurnace",
+    "walkToWanderers",
   ]);
   assert.deepEqual(valuesOf(groups, "gather"), [
     "gather",
@@ -150,7 +154,13 @@ test("the actions stand in seven named groups, in the order of the data", () => 
     "dismantleCampfire",
   ]);
   // decision: D-290 "„Ugotuj” and „Ugotuj w garnku” stand in this order right after „Zjedz” in Żywność, and the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało."
-  assert.deepEqual(valuesOf(groups, "food"), ["eat", "cookDish", "cookPot"]);
+  // decision: D-290 "„Idź — wędrowcy” stands right after „Idź — piec” in Ruch, „Nakarm” right after „Ugotuj w garnku” in Żywność, and the condition „Sytość wędrowców” right after „Sytość” in Ciało."
+  assert.deepEqual(valuesOf(groups, "food"), [
+    "eat",
+    "cookDish",
+    "cookPot",
+    "feed",
+  ]);
   assert.deepEqual(valuesOf(groups, "combat"), [
     "strike",
     "throwWeapon",
@@ -248,6 +258,22 @@ test("in a map run a target taken from the backpack is noted with the pieces hel
   assert.equal(targetOf(tend, "bandage").note, "2 w plecaku");
   assert.equal(
     targetOf(tend, "poultice").note,
+    "brak w plecaku — reguła poczeka",
+  );
+});
+
+test("in a map run a target of „Nakarm — {jedzenie}” taken from the backpack is noted with the pieces held", () => {
+  // decision: D-306 "„Nakarm” counts as „Zjedz” does."
+  // decision: D-1091 "„Nakarm — {jedzenie}” gives one portion of a thing that can be eaten, a dish included, from the backpack"
+  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód”, „Odłup”, „Rozłup” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Dołóż do pieca”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack"
+  const fed = actionTargetStep(withBackpack(inForest(), { berry: 2 }), {
+    kind: "feed",
+    item: "berry",
+  });
+  assert.equal(fed.takesTarget, true);
+  assert.equal(targetOf(fed, "berry").note, "2 w plecaku");
+  assert.equal(
+    targetOf(fed, "mushroom").note,
     "brak w plecaku — reguła poczeka",
   );
 });
@@ -498,4 +524,23 @@ test("a target of a striking action or a crafting action carries no note in a ma
   assert.equal(targetOf(craft, "rope").note, null);
   // Written from the data: „Wytwórz” takes the minutes of the recipe of its target, 10 for the rope.
   assert.equal(targetOf(craft, "rope").time, "10 min");
+});
+
+test("a condition freshly picked as „Sytość wędrowców” holds 50", () => {
+  // decision: D-1095 "„Sytość wędrowców” reads the lowest satiety among those fed on the map (D-1090) and takes the range, the step and the first number of „Sytość”, from 0 to 100 % in steps of 1 with 50 at first"
+  const program = withConditionKind(
+    programFromRules({
+      condition: { kind: "always" },
+      action: { kind: "explore" },
+    }),
+    1,
+    0,
+    "fedSatietyBelow",
+    [],
+    [],
+  );
+  assert.deepEqual(program.groups[0].rules[0].condition, {
+    kind: "fedSatietyBelow",
+    value: 50,
+  });
 });

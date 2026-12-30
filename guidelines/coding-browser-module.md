@@ -50,6 +50,8 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/end-question.tsx` | copy | — |
 | `src/browser/view/end-window-lines.ts` | copy | — |
 | `src/browser/view/end-window.tsx` | copy | — |
+| `src/browser/view/fed-lines.ts` | copy | — |
+| `src/browser/view/fed-row.tsx` | copy | — |
 | `src/browser/view/game-saver.ts` | copy | — |
 | `src/browser/view/game-view.ts` | do not copy | — |
 | `src/browser/view/header-rows.tsx` | copy | — |

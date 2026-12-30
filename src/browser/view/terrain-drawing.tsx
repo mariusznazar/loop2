@@ -1,16 +1,16 @@
 /**
  * The drawing of the game map in React (D-19, D-70, D-41, D-125): the tiles of the map run with the
- * icons of the resources they hold, the campfire's icon, the furnace's icon, the outlines of the character and of the
- * step's target, and the line around the marked tile. It is a picture, not a control: no click
- * handling, hovering with a mouse and tapping with a finger its only interactions, and it writes no
- * number of stock on itself (invariant `terrain-drawing-numbers`) — the numbers stand in the line
- * under it and in the table. The marked tile's key is not the drawing's: the screen holds it and
- * gives it with its setters, so one marked tile links each drawing of the map, its line and the table
- * standing in another area. A pointer of the kind touch hovers nothing: it comes over a tile when
- * the finger comes down and leaves when it is lifted, which would undo a mark at the lift, so the
- * finger marks by its lift, the tap, and the mark stays until the screen takes it off. It imports the
- * pure `terrainPicture` and `tileKey` and builds no element after the pattern of a DOM module
- * (D-265). Nothing runs when the module is imported.
+ * icons of the resources they hold, the campfire's icon, the furnace's icon, the icon of those fed, the
+ * outlines of the character and of the step's target, and the line around the marked tile. It is a
+ * picture, not a control: no click handling, hovering with a mouse and tapping with a finger its only
+ * interactions, and it writes no number of stock on itself (invariant `terrain-drawing-numbers`) —
+ * the numbers stand in the line under it and in the table. The marked tile's key is not the
+ * drawing's: the screen holds it and gives it with its setters, so one marked tile links each drawing
+ * of the map, its line and the table standing in another area. A pointer of the kind touch hovers
+ * nothing: it comes over a tile when the finger comes down and leaves when it is lifted, which would
+ * undo a mark at the lift, so the finger marks by its lift, the tap, and the mark stays until the
+ * screen takes it off. It imports the pure `terrainPicture` and `tileKey` and builds no element after
+ * the pattern of a DOM module (D-265). Nothing runs when the module is imported.
  */
 import type { GameState } from "../sim/types.js";
 import { terrainPicture, type PictureIconPlace } from "./terrain-picture.js";
@@ -63,7 +63,7 @@ function Icon({
  * The drawing: a tile for each tile of the map run, revealed ones with their icons (dimmed at a
  * stock of 0), the campfire's icon (never dimmed, burning or extinguished) and the icon of the
  * archetype whose figure stands there (D-543), and on the furnace's tile, revealed or not, the
- * furnace's icon (D-19), then the outlines on top of every tile, and last the line around the marked tile, so no neighbour or outline covers it;
+ * furnace's icon (D-19), and on the tile of those fed, revealed or not, their icon (D-19, D-1090), then the outlines on top of every tile, and last the line around the marked tile, so no neighbour or outline covers it;
  * a marked tile not revealed gets no line.
  */
 export function TerrainDrawing({
@@ -118,6 +118,9 @@ export function TerrainDrawing({
             )}
             {tile.furnace === null ? null : (
               <Icon place={tile.furnace} className="icon" />
+            )}
+            {tile.fed === null ? null : (
+              <Icon place={tile.fed} className="icon" />
             )}
           </g>
         );

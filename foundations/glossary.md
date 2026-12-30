@@ -432,3 +432,10 @@ An order map is a game map whose solving condition asks for pieces of an item ma
 An enchantment is the power that a mage has put into one piece of an item and that stays with it, „zaklęcie” in the words of the game, as distinct from a spell, „czar”, which is what a mage casts.
 
 - **Not:** none
+
+## those fed
+
+Those fed are the people whom the data of a game map name for the character to feed on it, whether
+or not any food has reached them yet and whether they are hungry or not.
+
+- **Not:** none

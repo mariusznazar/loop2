@@ -1136,6 +1136,7 @@ test("the number field of the pick stands with the unit of its condition beside 
   for (const [condition, unit] of [
     [{ kind: "campfireLeftBelow", value: 20 }, "min"],
     [{ kind: "satietyBelow", value: 50 }, "%"],
+    [{ kind: "fedSatietyBelow", value: 50 }, "%"],
     [{ kind: "temperatureBelow", value: 36.5 }, "°C"],
   ]) {
     await withPage(async (page) => {

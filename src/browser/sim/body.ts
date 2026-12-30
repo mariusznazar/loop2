@@ -1,3 +1,4 @@
+import { dishHaste } from "./cooking.js";
 import { BALANCE } from "./data/balance.js";
 import type { MapDef } from "./data/map-defs.js";
 import { clothingWarmthLeft } from "./enchanting.js";
@@ -49,13 +50,19 @@ export function startingNatureEnergy(): number {
 
 /**
  * The nature energy after the body's step of a game minute outside combat: it rises by the data's
- * regain where `satiety`, the satiety after that minute's fall, is at the well-fed threshold or
- * above, not above the cap; otherwise it stands.
+ * regain, hastened by the percent of a working `dish` (D-377), where `satiety`, the satiety after that
+ * minute's fall, is at the well-fed threshold or above, not above the cap; otherwise it stands.
  */
-export function regainedNatureEnergy(energy: number, satiety: number): number {
+export function regainedNatureEnergy(
+  energy: number,
+  satiety: number,
+  dish: WorkingDish | null = null,
+): number {
   const rules = BALANCE.natureEnergy;
   if (satiety < rules.wellFedFrom) return energy;
-  return Math.min(rules.max, decimal(energy + rules.regain));
+  const haste = dish === null ? 0 : dishHaste(dish.item);
+  const regain = (rules.regain * (100 + haste)) / 100;
+  return Math.min(rules.max, decimal(energy + regain));
 }
 
 /**
@@ -87,8 +94,14 @@ export function satietyFallOf(dish: WorkingDish | null): number {
   return decimal((satietyLossPerMinute * (100 - percent)) / 100);
 }
 
-/** The body after eating a piece that gives `satiety`: satiety rises, not above the starting one. */
-export function eatenBody(body: Body, satiety: number): Body {
+/**
+ * The body, or one of those fed (D-1091), after eating a piece that gives `satiety`: satiety rises, not
+ * above the starting one.
+ */
+export function eatenBody<T extends Pick<Body, "satiety">>(
+  body: T,
+  satiety: number,
+): T {
   return {
     ...body,
     satiety: Math.min(

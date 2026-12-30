@@ -129,6 +129,27 @@ test("a threshold of a condition names the count in the form of its number: „c
   );
 });
 
+// Catches a dish counted by its name instead of its portion word in the accusative, and the portion word
+// taken in the nominative where the sentence asks for the accusative after „na”.
+test("a threshold of a dish counts its portions in the accusative: „czeka na 1 porcję”, „2 porcje”, „5 porcji”", () => {
+  // decision: D-305 "At a program rule that surely will not start in the manual map run"
+  const one = thresholdByCondition(1, "rule", "mushroomsWithBerries");
+  assert.equal(
+    ruleFaultWords(one.fault, one.context),
+    "Ta reguła nigdy nie ruszy. Czeka na 1 porcję grzybów z jagodami, a Ala przestaje je zbierać, gdy ma 4.",
+  );
+  const two = thresholdByCondition(2, "rule", "mushroomsWithBerries");
+  assert.equal(
+    ruleFaultWords(two.fault, two.context),
+    "Ta reguła nigdy nie ruszy. Czeka na 2 porcje grzybów z jagodami, a Ala przestaje je zbierać, gdy ma 4.",
+  );
+  const five = thresholdByCondition(5, "group", "mushroomsWithBerries");
+  assert.equal(
+    ruleFaultWords(five.fault, five.context),
+    "Ta reguła nigdy nie ruszy. Jej grupa czeka na 5 porcji grzybów z jagodami, a Ala przestaje je zbierać, gdy ma 4.",
+  );
+});
+
 test("a threshold of a condition that the group holds names the group: „Jej grupa czeka na 6 patyków”", () => {
   // decision: D-305 "At a program rule that surely will not start in the manual map run"
   const { fault, context } = thresholdByCondition(6, "group");

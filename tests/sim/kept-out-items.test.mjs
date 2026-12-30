@@ -225,6 +225,20 @@ const DATA_LISTS = [
     letIn: ["stick", "rope", "flint"],
     worn: "sword",
   },
+  // Las — rozstaje lists only what can be eaten (D-1092), so no piece in the hand is listed: no worn one.
+  {
+    id: "forestCrossroads",
+    listed: [
+      "berry",
+      "driedBerry",
+      "mushroom",
+      "berrySoup",
+      "mossBrew",
+      "mushroomsWithBerries",
+    ],
+    letIn: ["stick", "moss", "lantern"],
+    worn: null,
+  },
 ];
 
 for (const { id, listed, letIn, worn: held } of DATA_LISTS) {
@@ -238,24 +252,25 @@ for (const { id, listed, letIn, worn: held } of DATA_LISTS) {
     for (const item of letIn) assert.equal(names(item), false, item);
   });
 
-  test(`a ${held} in the hand goes into ${MAPS[id].name}, which its list keeps out of the chest`, () => {
-    // invariant: trip-transfer
-    // decision: D-187 "A map's data can also list items that do not go from the chest into a map run on it, each map with a list of its own or none, and the list keeps out no piece the gear holds."
-    const state = game([
-      "forestEdge",
-      "forest",
-      "forestDeep",
-      "slope",
-      "slopeGully",
-    ]);
-    const [ala] = state.team.characters;
-    const gear = { ...ala.gear, mainHand: held };
-    const gearPieces = { ...ala.gearPieces, mainHand: pieceOfKind(held) };
-    const worn = {
-      ...state,
-      team: { ...state.team, characters: [{ ...ala, gear, gearPieces }] },
-    };
-    const { run } = send(worn, { mapId: id, characterId: 1 }, T0).state;
-    assert.equal(run.character.gear.mainHand, held);
-  });
+  if (held)
+    test(`a ${held} in the hand goes into ${MAPS[id].name}, which its list keeps out of the chest`, () => {
+      // invariant: trip-transfer
+      // decision: D-187 "A map's data can also list items that do not go from the chest into a map run on it, each map with a list of its own or none, and the list keeps out no piece the gear holds."
+      const state = game([
+        "forestEdge",
+        "forest",
+        "forestDeep",
+        "slope",
+        "slopeGully",
+      ]);
+      const [ala] = state.team.characters;
+      const gear = { ...ala.gear, mainHand: held };
+      const gearPieces = { ...ala.gearPieces, mainHand: pieceOfKind(held) };
+      const worn = {
+        ...state,
+        team: { ...state.team, characters: [{ ...ala, gear, gearPieces }] },
+      };
+      const { run } = send(worn, { mapId: id, characterId: 1 }, T0).state;
+      assert.equal(run.character.gear.mainHand, held);
+    });
 }

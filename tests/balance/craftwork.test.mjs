@@ -18,18 +18,25 @@ import {
   rawNamedList,
   skillsFor,
   standingThings,
-  stockList,
   wornFromStock,
 } from "../../balance/character.mjs";
 import { charactersOf } from "../../balance/counted-programs.mjs";
 import { runOnce } from "../../balance/engine.mjs";
+import { stockAttempts } from "../../balance/stock.mjs";
 import { needsOf } from "../../balance/program-needs.mjs";
 import { programRow, renderProgression } from "../../balance/progression.mjs";
 import {
   REFERENCE_PROGRAMS,
-  REFERENCE_PROGRAM_ARCHETYPES,
   REFERENCE_PROGRAM_NEEDS,
+  always,
+  craftFire,
+  eatItem,
+  explore,
+  fireLeftBelow,
+  gather,
   program,
+  satietyBelow,
+  walkTo,
   slopeGullyOre,
 } from "../sim/reference-programs.mjs";
 
@@ -41,6 +48,7 @@ import {
 const MAGE = "elementalMage";
 const CRAFTSMAN = "craftsman";
 const COOK = "cook";
+const fireBurns = { ...fireLeftBelow(1), opposite: true };
 const CRAFTSMAN_THINGS = [
   "stoneHatchet",
   "rope",
@@ -102,37 +110,160 @@ test("the lantern is the work of the mage alone", () => {
   assert.equal(isWorkOfAnother("lantern", COOK), true);
 });
 
-// Catches a lantern named by a program of the craftsman: the instrument has no map that meets the mage,
-// so it could not say where that thing of another archetype stands.
-test("no reference program of the craftsman asks the stock for a lantern", () => {
-  const ofCraftsman = Object.keys(REFERENCE_PROGRAMS).filter(
-    (id) => REFERENCE_PROGRAM_ARCHETYPES[id] === CRAFTSMAN,
-  );
-  assert.ok(ofCraftsman.length > 0, "precondition");
-  for (const id of ofCraftsman) {
-    const { take } = REFERENCE_PROGRAMS[id].tripPlan;
-    const asked = stockList(take, needsOf(id).gear).map(({ item }) => item);
-    assert.equal(asked.includes("lantern"), false, id);
-  }
-});
-
-// Catches the cook measured because the data place it on a map or hold it among the archetypes.
-test("the maps of the game are measured with the mage and the craftsman, the cook's meeting map too", () => {
+// Catches the cook left out of the measurement of its map, or measured on a map whose data and whose
+// opened maps do not ask for it.
+test("the cook is measured on Las — rozstaje and on the map that opens it, and on no other", () => {
   const ladder = Object.keys(MAPS);
-  assert.ok(
-    ladder.some((id) => MAPS[id].figure?.archetype === COOK),
-    "precondition: a map meets the cook",
-  );
   const characters = charactersOf({
     ladder,
     programIds: Object.keys(REFERENCE_PROGRAMS),
   });
-  const measured = new Set(
-    characters.needed(ladder).map(({ archetype }) => archetype),
+  const measured = characters.needed(ladder);
+  assert.deepEqual(
+    [...new Set(measured.map(({ archetype }) => archetype))].sort(),
+    [COOK, CRAFTSMAN, MAGE],
   );
-  assert.deepEqual([...measured].sort(), [CRAFTSMAN, MAGE]);
-  for (const mapId of ladder)
-    assert.equal(characters.beside(mapId).includes(COOK), false, mapId);
+  assert.deepEqual(
+    measured
+      .filter(({ archetype }) => archetype === COOK)
+      .map(({ mapId }) => mapId),
+    ["forestDeep", "forestCrossroads"],
+  );
+});
+
+// Catches the craftsman or the mage fed by the map of the cook: its stock, or the practice of the cook.
+// decision: D-982 "A map measured with the cook alone is neither a candidate map nor a supplier for a map measured with another archetype, that of the craftsman included."
+test("the mage and the craftsman take the same from the maps before with and without the map of the cook", () => {
+  const ladder = Object.keys(MAPS);
+  const without = ladder.filter((id) => id !== "forestCrossroads");
+  const programIds = Object.keys(REFERENCE_PROGRAMS);
+  const standing = charactersOf({ ladder, programIds });
+  const gone = charactersOf({ ladder: without, programIds });
+  for (const mapId of without)
+    for (const archetype of [MAGE, CRAFTSMAN])
+      assert.deepEqual(
+        standing.takenBefore(mapId, archetype),
+        gone.takenBefore(mapId, archetype),
+        `${mapId} for ${archetype}`,
+      );
+});
+
+test("the cook takes the practice of Las — głębiej from its own measurement there", () => {
+  const { sources, practices } = charactersOf({
+    ladder: Object.keys(MAPS),
+    programIds: Object.keys(REFERENCE_PROGRAMS),
+  }).takenBefore("forestCrossroads", COOK);
+  assert.deepEqual(practices[COOK], [{ mapId: "forestDeep", archetype: COOK }]);
+  assert.deepEqual(
+    sources.filter(({ mapId }) => mapId === "forestDeep"),
+    [{ mapId: "forestDeep", archetype: COOK }],
+  );
+});
+
+// Catches the instrument refusing the lantern because no map of the data meets the mage.
+test("the lantern stands for the cook on the maps it is measured on, the mage meeting no map", () => {
+  for (const mapId of ["forestDeep", "forestCrossroads"])
+    assert.equal(existsOnMap("lantern", mapId, COOK), true, mapId);
+});
+
+// Catches a cook given a stone it can light nothing with, a cook with no lantern, and a craftsman or a
+// mage whose gift changed.
+test("the cook is given one lantern and no stone, the craftsman its stone as before, the mage nothing", () => {
+  // decision: D-1098 "The one stone for a flint that D-438 gives goes only to a character whose archetype lights with a flint, so a cook enters with none."
+  // decision: D-1098 "The instrument gives it one for each map, the tool that the meeting of the cook leaves in the chest (D-541), and makes each further lantern its program names from what the maps before the measured one gave (D-477), though the mage alone makes it in the game."
+  assert.deepEqual(givenTo("forestDeep", COOK), [
+    { item: "lantern", count: 1 },
+  ]);
+  assert.deepEqual(givenTo("forestDeep", CRAFTSMAN), [
+    { item: "stone", count: 1 },
+  ]);
+  assert.deepEqual(givenTo("forestDeep", MAGE), []);
+});
+
+// Catches the given lantern still asked of the stock, as itself or as its raw ingredients, and a
+// further lantern given for nothing.
+test("a cook's list asks the stock for no first lantern, and for the ingredients of a second one", () => {
+  // decision: D-1098 "The instrument gives it one for each map, the tool that the meeting of the cook leaves in the chest (D-541), and makes each further lantern its program names from what the maps before the measured one gave (D-477), though the mage alone makes it in the game."
+  const list = (count) => [{ item: "lantern", count }];
+  assert.deepEqual(rawNamedList(list(1), [], "forestDeep", {}, COOK), []);
+  assert.deepEqual(rawNamedList(list(2), [], "forestDeep", {}, COOK), [
+    { item: "stick", count: 6 },
+    { item: "fiber", count: 2 },
+  ]);
+});
+
+// Catches a lantern counted with no piece behind it, and a second one made of ingredients that lack.
+test("a cook's stock starts with a lantern as a piece and no stone, and with a second lantern made of its ingredients", () => {
+  // decision: D-1098 "The instrument gives it one for each map, the tool that the meeting of the cook leaves in the chest (D-541), and makes each further lantern its program names from what the maps before the measured one gave (D-477), though the mage alone makes it in the game."
+  const take = [{ item: "lantern", count: 2 }];
+  const one = startOn("forestDeep", COOK, take, [], {});
+  assert.equal(one.chest.lantern, 1);
+  assert.equal(one.chest.stone ?? 0, 0);
+  assert.deepEqual(
+    one.chestPieces.map(({ kind }) => kind),
+    ["lantern"],
+  );
+  const two = startOn("forestDeep", COOK, take, [], { stick: 6, fiber: 2 });
+  assert.equal(two.chest.lantern, 2);
+  assert.equal(two.chest.stick, 0);
+  assert.equal(two.chest.fiber, 0);
+  assert.equal(two.chestPieces.length, 2);
+});
+
+// Catches runs that go without the given lantern, so the cook lights no fire, and a given lantern that
+// stays in the stock though no run brought it out. The cook gathers berries only by a fire it lit, and
+// brings them out only from a run that solves its map; the sticks of the fire and the food are given.
+test("the runs of a stock by the cook light their fire with the given lantern and leave none in the stock", () => {
+  // decision: D-1098 "A cook that the balance instrument measures lights its fires with a lantern (D-1016)."
+  const supplies = [
+    { item: "stick", count: 8 },
+    { item: "driedBerry", count: 20 },
+  ];
+  const byLantern = program({
+    take: [
+      ["lantern", 1],
+      ["stick", 8],
+      ["driedBerry", 20],
+    ],
+    bring: [["berry", 5]],
+    groups: [
+      {
+        name: "Program",
+        rules: [
+          [satietyBelow(60), eatItem("driedBerry")],
+          [fireBurns, gather("berry")],
+          [fireBurns, walkTo("berry")],
+          [fireLeftBelow(1), { kind: "lanternCampfire" }],
+          [fireLeftBelow(1), craftFire],
+          [always, explore],
+        ],
+      },
+    ],
+  });
+  // A forest too warm to freeze in, so that only the lighting decides.
+  const forestEdge = MAPS.forestEdge;
+  MAPS.forestEdge = { ...forestEdge, ambientTemperature: 20 };
+  let stock;
+  try {
+    [stock] = stockAttempts({
+      takes: [[{ item: "berry", count: 1 }]],
+      candidate: {
+        mapId: "forestEdge",
+        program: byLantern,
+        branches: [],
+        archetype: COOK,
+        given: [...givenTo("forestEdge", COOK), ...supplies],
+      },
+      practice: {},
+      gear: {},
+      maxRuns: 1,
+    });
+  } finally {
+    MAPS.forestEdge = forestEdge;
+  }
+  assert.equal(stock.complete, true);
+  assert.equal(stock.chest.lantern ?? 0, 0);
+  assert.deepEqual(stock.chestPieces, []);
 });
 
 // decision: D-982 "In a measurement with the mage, on the map where the craftsman is met and on those before it, a thing that the craftsman alone makes leaves the gear and the list of a program"

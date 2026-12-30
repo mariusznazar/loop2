@@ -246,6 +246,11 @@ function furnaceThings(drawing: SceneDrawing): SceneThing[] {
   return [thingOf(furnace, look)];
 }
 
+/** Those fed, where the character stands on their tile: still pictures, the log first. */
+function fedThings(drawing: SceneDrawing): SceneThing[] {
+  return drawing.fed.map(({ frame, ...sprite }) => thingOf(sprite, { frame }));
+}
+
 /** The cloud of dust of a miss, played once through its time; nothing where no miss shows. */
 function dustThings(memory: SceneMemory, instant: SceneInstant): SceneThing[] {
   const { shown, start } = memory.effects;
@@ -687,6 +692,7 @@ export function sceneAt(
     things: [
       ...propThings(memory.props, instant),
       ...furnaceThings(drawing),
+      ...fedThings(drawing),
       ...fireThings(drawing, instant),
       ...fight,
       ...creatureEndThings(memory, lying, instant),

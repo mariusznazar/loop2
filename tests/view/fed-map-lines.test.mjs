@@ -1,0 +1,115 @@
+// What the page of a map and the row of the catalogue say of those fed on a map and of the recipe it
+// gives (D-133, D-1094). Each case puts them in the data of a map of its choice.
+// Every text is written out here.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { REGIONS } from "../../dist/browser/sim/data/map-defs.js";
+import { catalogLinesOf } from "../../dist/browser/view/catalog-lines.js";
+import {
+  fedCountLine,
+  goalBars,
+  rewardLine,
+  terrainRows,
+} from "../../dist/browser/view/map-lines.js";
+import { MapPage } from "../../dist/browser/view/map-page.js";
+
+const FED = { at: { col: 1, row: 1 }, people: ["oldMan", "girl"] };
+const SOLVING = { streak: 240, fedStreak: 240, defeatedAttacks: 2 };
+const FEEDING = { ...MAPS.forest, solving: SOLVING, fed: FED };
+const TEACHING = { ...MAPS.forest, teaches: "mushroomsWithBerries" };
+
+test("„Cel” has the bar of those fed right after the streak, with its numbers in the form of the streak's", () => {
+  // decision: D-133 "Where the condition asks that those fed on the map stay fed (D-136), a bar „Najedzeni wędrowcy” stands right after the streak, its numbers in the form of those of the streak."
+  assert.deepEqual(
+    goalBars(FEEDING).map(({ name, numbers }) => [name, numbers]),
+    [
+      ["Passa", "0 / 4 h"],
+      ["Najedzeni wędrowcy", "0 / 4 h"],
+      ["Pokonane napaści", "0 / 2"],
+    ],
+  );
+});
+
+test("the row of a map that asks for those fed names the requirement beside the streak, in minutes", () => {
+  // decision: D-133 "The row of such a map in the lists of the screen Mapy names the requirement beside the streak, as „240 min najedzeni wędrowcy”."
+  const facts = catalogLinesOf({ ...MAPS, forest: FEEDING }, REGIONS, {
+    solvedMaps: ["forestEdge"],
+    query: "",
+    view: "postep",
+    recordOf: () => null,
+  })
+    .regions[0].rows.find((row) => row.id === "forest")
+    .facts.map((fact) => fact.text);
+  assert.deepEqual(facts.slice(0, 3), [
+    "4 h",
+    "240 min najedzeni wędrowcy",
+    "2 do pokonania",
+  ]);
+});
+
+test("the page says how many there are to feed, and nothing of it on a map without them", () => {
+  // decision: D-1094 "The page of a map with those fed (D-1090) says how many there are to feed, as „Do nakarmienia: 2 wędrowców”"
+  assert.equal(fedCountLine(FEEDING), "Do nakarmienia: 2 wędrowców");
+  assert.equal(
+    fedCountLine({ ...FEEDING, fed: { at: FED.at, people: ["girl"] } }),
+    "Do nakarmienia: 1 wędrowiec",
+  );
+  assert.equal(fedCountLine(MAPS.forest), null);
+});
+
+test("„Teren” names those fed as it names a furnace", () => {
+  // decision: D-1094 "The page of a map with those fed (D-1090) says how many there are to feed, as „Do nakarmienia: 2 wędrowców”, and its section „Teren” (D-327) names them as it names a furnace (D-1000), as „wędrowcy — widać od wejścia”."
+  const named = (map) =>
+    terrainRows(map).filter((row) => row.label === "wędrowcy");
+  assert.deepEqual(named(FEEDING), [
+    { label: "wędrowcy", value: "widać od wejścia", note: null },
+  ]);
+  assert.deepEqual(named(MAPS.forest), []);
+});
+
+test("the page of a map that gives a recipe names it, and adds „poznany” once the Understanding holds the dish", () => {
+  // decision: D-1094 "The page of a map that gives a recipe (D-1006) names the reward, as „Nagroda: przepis na grzyby z jagodami”, and adds „poznany” once the Understanding holds the dish. On the page of any other map none of this stands."
+  assert.equal(
+    rewardLine(TEACHING, ["berry"]),
+    "Nagroda: przepis na grzyby z jagodami",
+  );
+  assert.equal(
+    rewardLine(TEACHING, ["berry", "mushroomsWithBerries"]),
+    "Nagroda: przepis na grzyby z jagodami · poznany",
+  );
+  assert.equal(rewardLine(MAPS.forest, ["mushroomsWithBerries"]), null);
+});
+
+test("the drawn page holds the count of those fed and the reward, solved or not", () => {
+  // decision: D-1006 "The page of the map names the recipe it gives before the map is solved."
+  const before = MAPS.forest;
+  MAPS.forest = { ...FEEDING, teaches: "mushroomsWithBerries" };
+  try {
+    for (const [solved, knownItems, reward] of [
+      [false, [], "Nagroda: przepis na grzyby z jagodami<"],
+      [
+        true,
+        ["mushroomsWithBerries"],
+        "Nagroda: przepis na grzyby z jagodami · poznany<",
+      ],
+    ]) {
+      const markup = renderToStaticMarkup(
+        createElement(MapPage, {
+          mapId: "forest",
+          solved,
+          knownItems,
+          somebody: false,
+          record: null,
+          side: null,
+        }),
+      );
+      assert.ok(markup.includes("Do nakarmienia: 2 wędrowców<"));
+      assert.ok(markup.includes(reward));
+    }
+  } finally {
+    MAPS.forest = before;
+  }
+});

@@ -484,9 +484,9 @@ export function zeroCounts(program: Program): GameState["ruleCounts"] {
  * reconciled with it and, where it differs from the copy before it — the rule groups, each whole
  * and in order with its identity, name, condition and rules, and the identity counters — the
  * streak and the beaten attacks of a map run not ended become 0, paused or not, nothing made there
- * counts any more (`nothingCounted`, D-131), and a streak that stood above zero is reported as one
- * event of its loss, at the map run's minute. A trip-plan-only change leaves that progress and the
- * counts. The copy's program number and base stay.
+ * counts any more and the count of the fed becomes 0 (`nothingCounted`, D-131), and a streak that
+ * stood above zero is reported as one event of its loss, at the map run's minute. A trip-plan-only
+ * change leaves that progress and the counts. The copy's program number and base stay.
  */
 export function withCopyProgram(
   state: GameState,
@@ -643,10 +643,10 @@ export function saveCopyAsNewProgram(
 
 /**
  * Discards the changes of the map run's copy: the copy becomes its base, as an edit of the copy
- * does — the counts are reconciled and, where the copy changes in a map run not ended, the streak
- * and the beaten attacks become 0 and nothing made there counts any more, a streak above zero being
- * reported as its loss. Allowed also in a map run ended in death or a completion. Throws
- * without a map run, without unsaved changes and with the copy's program gone.
+ * does — the counts are reconciled and, where the copy changes in a map run not ended, the streak,
+ * the beaten attacks and the count of the fed become 0 and nothing made there counts any more, a
+ * streak above zero being reported as its loss. Allowed also in a map run ended in death or a
+ * completion. Throws without a map run, without unsaved changes and with the copy's program gone.
  */
 export function discardCopyChanges(state: GameState): GameResult {
   const run = requireMapRun(state, "discardCopyChanges");
@@ -659,9 +659,9 @@ export function discardCopyChanges(state: GameState): GameResult {
 
 /**
  * Switches the character of the map run to the program numbered `programId`: the map run gets a
- * fresh copy record of that program, the streak and the beaten attacks become 0, nothing made
- * there counts any more (D-131), every count of the new copy's rules starts from zero and the
- * character's map program becomes it. The seed, the minute, the map, the body, the backpack
+ * fresh copy record of that program, the streak, the beaten attacks and the count of the fed become
+ * 0, nothing made there counts any more (D-131), every count of the new copy's rules starts from
+ * zero and the character's map program becomes it. The seed, the minute, the map, the body, the backpack
  * with its pieces, the action in progress and the pause, a pause at a discovery included, stay. The
  * entries of the faults of rules go, and a contradiction of the new copy begins one. A streak above zero is reported as its loss, at the map
  * run's minute. Throws without a map run, with a map run ended in death or

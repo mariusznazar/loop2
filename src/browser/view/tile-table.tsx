@@ -1,7 +1,7 @@
 /**
  * The table of revealed tiles in React (D-19, D-70, D-125, D-311, D-385): a column per resource of
- * the map, a row per revealed tile with its stock, and a last cell with the state of the furnace, the
- * campfire and the burning items standing on the tile. It stands in the area with the tabs
+ * the map, a row per revealed tile with its stock, and a last cell with the name of those fed when they
+ * stand on the tile, then the state of the furnace, the campfire and the burning items standing on it. It stands in the area with the tabs
  * of the screen of a map run, away from the drawing, and shares the hovered tile with it: a hovered
  * row reports its tile's key through `onHover` and the row of the hovered tile is marked. The
  * hovered tile's key is the screen's, not the table's. It imports the pure `tileList` and builds no
@@ -70,12 +70,14 @@ export function TileTable({ state, hovered, onHover }: TileTableProps) {
                 <td key={list.columns[index].resource}>{value}</td>
               ))}
               <td className="tile-fire">
-                {row.fire.map((text, index) => (
-                  <Fragment key={index}>
-                    {index === 0 ? null : SEPARATOR}
-                    <span className="tile-fire-text">{text}</span>
-                  </Fragment>
-                ))}
+                {[...(row.fed === null ? [] : [row.fed]), ...row.fire].map(
+                  (text, index) => (
+                    <Fragment key={index}>
+                      {index === 0 ? null : SEPARATOR}
+                      <span className="tile-fire-text">{text}</span>
+                    </Fragment>
+                  ),
+                )}
               </td>
             </tr>
           );

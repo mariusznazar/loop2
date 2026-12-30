@@ -17,6 +17,7 @@ import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { CAMPFIRE } from "../../dist/browser/sim/data/campfire.js";
 import { FURNACE } from "../../dist/browser/sim/data/furnace.js";
+import { FED_GROUP } from "../../dist/browser/sim/data/fed-people.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
 import { SCENE_KINDS } from "../../dist/browser/sim/data/scene-landscape.js";
 import { CreditsSection } from "../../dist/browser/view/credits-section.js";
@@ -230,6 +231,7 @@ const MEANINGS = [
   ["campfire", CAMPFIRE.icon],
   ["extinguished campfire", CAMPFIRE.extinguished.icon],
   ["furnace", FURNACE.icon],
+  ["those fed on a map", FED_GROUP.icon],
   ...Object.entries(ACTIONS).map(([id, action]) => [
     `action ${id}`,
     action.icon,
@@ -423,6 +425,7 @@ const PLATE_OF = {
     "walkTo",
     "walkToCampfire",
     "walkToFurnace",
+    "walkToWanderers",
     "gather",
     "patrol",
     "chip",
@@ -439,6 +442,7 @@ const PLATE_OF = {
     "feedCampfire",
     "lightFurnace",
     "feedFurnace",
+    "feed",
     "rekindleFurnace",
     "dismantleCampfire",
     "eat",
@@ -684,6 +688,9 @@ const PACK_OF_SPRITE = {
   "forest-sapling-snow.png": "Pixel Crawler",
   "forest-scene.png": "Pixel Crawler",
   "forest-tree-snow.png": "Pixel Crawler",
+  "fed-girl.png": OWN_DRAWING,
+  "fed-log.png": OWN_DRAWING,
+  "fed-old-man.png": OWN_DRAWING,
   "fox-bite.png": OWN_DRAWING,
   "fox-death.png": OWN_DRAWING,
   "fox-idle.png": OWN_DRAWING,

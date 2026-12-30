@@ -10,6 +10,7 @@ import type { SolvingDef } from "../sim/data/map-defs.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import type { ResourceId } from "../sim/data/resources.js";
 import {
+  SCENE_FED,
   SCENE_FIRE,
   SCENE_FROST,
   SCENE_FURNACE,
@@ -22,6 +23,7 @@ import type {
   SceneMageMotions,
   ScenePicture,
 } from "../sim/data/scene.js";
+import { isHungry, standsOnFedTile } from "../sim/fed.js";
 import { furnaceHere } from "../sim/furnace.js";
 import { stockHere } from "../sim/program.js";
 import type { Action, GameMapRun, GameState } from "../sim/types.js";
@@ -84,6 +86,11 @@ export type SceneDrawing = {
    * one and the burning one; null elsewhere and on a map without one (D-316).
    */
   furnace: (ScenePlacedSprite & { burning: boolean }) | null;
+  /**
+   * Those fed on the map while the character stands on their tile, the log first, each with the frame
+   * its own satiety gives it; empty elsewhere and on a map without them (D-1097).
+   */
+  fed: (ScenePlacedSprite & { frame: number })[];
   /**
    * The creature that attacks: standing beside the mage through the minutes of the combat, and where
    * the combat ended with the mage's death or the map run was solved in it; null where none stands
@@ -247,6 +254,20 @@ function furnaceOf(
   return { ...placedOf(SCENE_FURNACE), burning: furnace.minutesLeft > 0 };
 }
 
+/** The log and those fed on the character's tile, fed or hungry by the satiety each holds (D-1097). */
+function fedOf(run: GameMapRun): (ScenePlacedSprite & { frame: number })[] {
+  if (run.fed === null || !standsOnFedTile(run)) return [];
+  const { people } = MAPS[run.mapId].fed!;
+  const { log, frames } = SCENE_FED;
+  return [
+    { ...placedOf(log), frame: 0 },
+    ...run.fed.map((person, index) => ({
+      ...placedOf(SCENE_FED.people[people[index]]),
+      frame: isHungry(person) ? frames.hungry : frames.fed,
+    })),
+  ];
+}
+
 /**
  * The warmth of the streak (D-620). A map whose condition asks for no streak has none. It is given with
  * four decimals, which is finer than a step of tone the eye tells apart.
@@ -340,6 +361,7 @@ export function sceneDrawing(state: GameState): SceneDrawing | null {
     props,
     fire: fireOf(run),
     furnace: furnaceOf(run),
+    fed: fedOf(run),
     creature: creature === null ? null : drawnCreature(creature),
     met: metOf(state, run, standing),
     badge: badgeOf(state, run),

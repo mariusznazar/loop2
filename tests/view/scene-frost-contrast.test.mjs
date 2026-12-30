@@ -36,7 +36,8 @@ const contrast = (a, b) => ratio(luminance(a), luminance(b));
 // The condition of D-271 for the frost: it stands out from the ground it lies on by 3:1. The colours are
 // fixed literals, measured on 2026-12-24, those of the eight order maps on 2026-12-25, those of the two
 // maps of Zbocze — żleb on 2026-12-27 and those of the three maps with a furnace, Zbocze — stary piec,
-// długi stok and kuźnia pod granią, with the furnace cold and burning, on 2026-12-28, in screenshots of
+// długi stok and kuźnia pod granią, with the furnace cold and burning, on 2026-12-28, and those of
+// Las — rozstaje on 2026-12-30, in screenshots of
 // the built game at density 1, the clock held, at both sizes of the scene,
 // with the drawing of the frost taken out of the page so that the ground under it is seen. For each map
 // that can have frost and each state stands the
@@ -63,6 +64,7 @@ const WORST_GROUND = {
   forestDeep4: ["#ad8493", "#b98087", "#bc843c", "#8889cd"],
   forestClearcut: ["#8a8f9e", "#a18a88", "#b3883c", "#748ece"],
   forestClearcut2: ["#918e94", "#b08671", "#b5873a", "#788ec8"],
+  forestCrossroads: ["#968e87", "#af8671", "#b68736", "#7b8ec3"],
   wasteland: ["#8e8e9c", "#a48986", "#c1822d", "#7e8dc6"],
   wastelandDen: ["#a9887c", "#c97c56", "#c1822c", "#858cbf"],
   wastelandDen2: ["#c08152", "#ba835f", "#b88630", "#7e8fb9"],
