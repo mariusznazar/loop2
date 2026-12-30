@@ -33,7 +33,7 @@ export type JourneyTile = {
 /** A constant for each use of a world's seed, so that no use moves the draws of another. */
 const TILE_DRAWS = 0x54494c45;
 const STRAY_DRAWS = 0x53545259;
-const SIDE_DRAW = 0x53494445;
+const TURN_DRAW = 0x5455524e;
 
 /** The height of a row of tiles, the steps between two tiles of a row being 1. */
 const ROW_HEIGHT = Math.sqrt(3) / 2;
@@ -76,8 +76,32 @@ function stray(seed: number, x: number, y: number): [number, number] {
 }
 
 /**
+ * The unit vector by which the lattice of the patches of a world is turned around the camp, every
+ * angle as likely as another. It takes arithmetic and a square root alone, since engines may round
+ * the sine and the cosine differently, and one seed is one world in every browser.
+ */
+function turnOf(seed: number): [cos: number, sin: number] {
+  let state = derive(seed, TURN_DRAW);
+  // A point drawn in the square until it falls in the ring between a tenth and the whole of the unit
+  // circle, whose direction is then even.
+  for (;;) {
+    const first = nextRandom(state);
+    const second = nextRandom(first.state);
+    state = second.state;
+    const u = first.value * 2 - 1;
+    const v = second.value * 2 - 1;
+    const square = u * u + v * v;
+    if (square >= 0.01 && square <= 1) {
+      const length = Math.sqrt(square);
+      return [u / length, v / length];
+    }
+  }
+}
+
+/**
  * The patch that holds a tile. The patches are the hexagons of a lattice `patchWidth` tiles wide, the
- * camp in the middle of one, and the tile is looked up at a point moved by the stray of the world's
+ * camp in the middle of one and the lattice turned around it by an angle of the world's seed, so that
+ * patches lie elsewhere in every world. The tile is looked up at a point moved by the stray of the
  * seed, which is what makes their borders irregular.
  */
 export function journeyPatch(seed: number, at: Hex): Patch {
@@ -87,8 +111,12 @@ export function journeyPatch(seed: number, at: Hex): Patch {
     (hexDistance(at, CAMP) - JOURNEY.startRadius) / JOURNEY.startRadius;
   const reach = JOURNEY.patchStray * Math.min(Math.max(fade, 0), 1);
   const [dx, dy] = stray(seed, x, y);
-  const r = (y + reach * dy) / ROW_HEIGHT;
-  const q = x + reach * dx - r / 2;
+  const [cos, sin] = turnOf(seed);
+  const strayedX = x + reach * dx;
+  const strayedY = y + reach * dy;
+  // Turning keeps every distance, so the stray alone bounds how far apart two tiles are looked up.
+  const r = (sin * strayedX + cos * strayedY) / ROW_HEIGHT;
+  const q = cos * strayedX - sin * strayedY - r / 2;
   // The nearest centre of the lattice, by rounding the three coordinates of a hex (cube rounding).
   const exact = [q / JOURNEY.patchWidth, r / JOURNEY.patchWidth] as const;
   const third = -exact[0] - exact[1];
@@ -106,14 +134,13 @@ export function journeyPatch(seed: number, at: Hex): Patch {
 
 /**
  * The land of a patch. `a - b` leaves another remainder by 3 for each of the six patches beside one,
- * so no two that touch share a land (D-1163); the seed says which of the two other lands takes which
- * remainder.
+ * so no two that touch share a land (D-1163). Which of the two other lands lies on a side follows from
+ * the turn of the lattice.
  */
-function landOfPatch(seed: number, { a, b }: Patch): LandId {
+function landOfPatch({ a, b }: Patch): LandId {
   const remainder = (((a - b) % 3) + 3) % 3;
   if (remainder === 0) return JOURNEY.startingLand;
-  const swapped = nextRandom(derive(seed, SIDE_DRAW)).value < 0.5;
-  return JOURNEY.otherLands[(remainder === 1) === swapped ? 1 : 0];
+  return JOURNEY.otherLands[remainder - 1];
 }
 
 /**
@@ -122,7 +149,7 @@ function landOfPatch(seed: number, { a, b }: Patch): LandId {
  * (D-1165).
  */
 export function drawnTile(seed: number, at: Hex): DrawnTile {
-  const land = landOfPatch(seed, journeyPatch(seed, at));
+  const land = landOfPatch(journeyPatch(seed, at));
   const distance = hexDistance(at, CAMP);
   const hardness = Math.min(distance / JOURNEY.fullHardnessDistance, 1);
   let state = derive(derive(derive(seed, TILE_DRAWS), at.q), at.r);

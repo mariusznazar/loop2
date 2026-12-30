@@ -143,7 +143,7 @@ export const JOURNEY = {
   /** Distance from the camp at which and beyond which a tile draws the harder half of the bounds. */
   fullHardnessDistance: 40,
   startingLand: "forest",
-  /** The two lands of the patches beside the starting one; the seed says which lies where. */
+  /** The two lands of the patches beside the starting one; the seed's turn of the patches says which lies where. */
   otherLands: ["wasteland", "deadZone"],
 } as const satisfies {
   stepMinutes: number;

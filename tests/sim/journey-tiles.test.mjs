@@ -209,6 +209,36 @@ test("a patch is about 8 tiles wide", () => {
   );
 });
 
+test("in one direction from the camp different worlds have other lands and borders", () => {
+  // 14 steps along the first axis: the camp's own land stands 8√3, about 14, tiles from the camp, in
+  // other directions than this one when the patches are not turned.
+  const at = { q: 14, r: 0 };
+  const lands = SEEDS.map((seed) => journeyTile(seed, at).land);
+  assert.deepEqual([...new Set(lands)].sort(), [
+    "deadZone",
+    "forest",
+    "wasteland",
+  ]);
+  // The directions from the camp in which a border crosses the ring 8 steps out, where the camp's
+  // neighbouring patches stand: with the patches not turned they are near the same six in every world.
+  const around = ring(8);
+  const onBorder = new Set();
+  for (const seed of SEEDS)
+    for (const at of around) {
+      const patch = patchName(journeyPatch(seed, at));
+      for (const next of beside(at))
+        if (
+          distance(next, CAMP) === 8 &&
+          patchName(journeyPatch(seed, next)) !== patch
+        )
+          onBorder.add(patchName({ a: at.q, b: at.r }));
+    }
+  assert.ok(
+    onBorder.size > 40,
+    `borders at ${onBorder.size} of ${around.length} places`,
+  );
+});
+
 test("the shape of the patches and the side of the other lands depend on the seed", () => {
   const places = disc(16);
   const shapes = new Set(
