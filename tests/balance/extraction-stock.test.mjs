@@ -461,6 +461,7 @@ test("the ore of the game's maps is asked of the craftsman's measurements alone,
   const asked = [];
   await extractionSourcesOf({
     mapId: ladder.at(-1),
+    archetype: CRAFTSMAN,
     takes: [[{ item: "ore", count: 1 }]],
     programIds,
     characters: charactersOf({ ladder, programIds }),
@@ -475,6 +476,82 @@ test("the ore of the game's maps is asked of the craftsman's measurements alone,
     "precondition: a program of the cook is among those measured",
   );
   assert.deepEqual(asked, [CRAFTSMAN]);
+});
+
+// Catches ore of a map measured with the cook alone brought to a craftsman or to the mage, straight from
+// that map or through it as the supplier of another map of the cook.
+// decision: D-982 "A map measured with the cook alone is neither a candidate map nor a supplier for a map measured with another archetype, that of the craftsman included."
+test("a map measured with the cook alone gives its ore and its supplies to a measurement with the cook alone", async () => {
+  const cooks = (name) => ({
+    ...WARM_MAP,
+    name,
+    resources: laying("ore"),
+    solving: { streak: 60 },
+    measuredBy: "cook",
+  });
+  const maps = { extPantry: cooks("Pantry"), extStall: cooks("Stall") };
+  const written = {
+    extForager: ["extPantry", "cook"],
+    // A program of the craftsman on Stall, which is so not measured with the cook alone.
+    extHawker: ["extStall", CRAFTSMAN],
+  };
+  const programs = {
+    extForager: PROGRAMS.extTwin,
+    extHawker: PROGRAMS.extTwin,
+  };
+  const fromPantry = { mapId: "extPantry", archetype: "cook" };
+  const candidates = [
+    { mapId: "extPantry", archetype: "cook", feed: null },
+    { mapId: "extStall", archetype: "cook", feed: fromPantry },
+  ];
+  await withMadeUp(
+    async () => {
+      for (const [id, [mapId, archetype]] of Object.entries(written)) {
+        REFERENCE_PROGRAM_MAPS[id] = mapId;
+        REFERENCE_PROGRAM_ARCHETYPES[id] = archetype;
+      }
+      try {
+        const ladder = [...LADDER, "extPantry", "extStall", "extForge"];
+        const programIds = [
+          ...Object.keys(PROGRAMS),
+          "extForager",
+          "extHawker",
+        ];
+        const offered = async (archetype) => {
+          const found = await extractionSourcesOf({
+            mapId: "extForge",
+            archetype,
+            takes: [[{ item: "ore", count: 1 }]],
+            programIds,
+            characters: charactersOf({ ladder, programIds }),
+            takenBefore: async () => ({
+              before: candidates.map(({ mapId }) => ({
+                mapId,
+                stockComplete: false,
+                manualRuns: 0,
+              })),
+            }),
+            candidatesOf: () => candidates,
+          });
+          return found.map(({ mapId, feed }) => [mapId, feed?.mapId ?? null]);
+        };
+        for (const archetype of [MAGE, CRAFTSMAN])
+          assert.deepEqual(await offered(archetype), [["extStall", null]]);
+        assert.deepEqual(await offered("cook"), [
+          ["extPantry", null],
+          ["extStall", "extPantry"],
+        ]);
+      } finally {
+        for (const id of Object.keys(written)) {
+          delete REFERENCE_PROGRAMS[id];
+          delete REFERENCE_PROGRAM_MAPS[id];
+          delete REFERENCE_PROGRAM_ARCHETYPES[id];
+        }
+      }
+    },
+    maps,
+    programs,
+  );
 });
 
 // Catches a split that moves the runs of the rest, and maps of the craftsman measured for no ore.

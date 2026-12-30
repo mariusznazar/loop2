@@ -78,10 +78,12 @@ function suppliesOf({ mapId, feed }, before) {
 
 /**
  * The candidates of the extracted part of the lists `takes`, those whose ore is brought out apart, for a
- * measurement of `mapId` (D-956), for each archetype but the mage: the maps before it measured with that archetype that lay a material
- * of the lists and can be solved, each fed by the supplier of its own measurement where that one is
- * measured with the same archetype alone, and else by none, and each with its `supplies`, as `suppliesOf`
- * gives them. The maps before are measured for it only where one of them lays such a material, so that a
+ * measurement of `mapId` with `archetype` (D-956), for each archetype but the mage: the maps before it
+ * measured with that archetype that lay a material of the lists and can be solved, each fed by the
+ * supplier of its own measurement where that one is measured with the same archetype alone, and else by
+ * none, and each with its `supplies`, as `suppliesOf` gives them. A map that gives nothing to a
+ * measurement with `archetype` (`characters.gives`) is neither such a candidate nor its supplier
+ * (D-982). The maps before are measured for it only where one of them lays such a material, so that a
  * measurement that needs no ore counts nothing more; and an archetype for which some map has no program
  * that counts among `programIds` gives none, as where the caller names a part of the programs.
  * `characters` is what `charactersOf` gives; `takenBefore` gives a promise of what a measurement takes
@@ -89,6 +91,7 @@ function suppliesOf({ mapId, feed }, before) {
  */
 export async function extractionSourcesOf({
   mapId,
+  archetype: measuredWith,
   takes,
   programIds,
   characters,
@@ -102,13 +105,15 @@ export async function extractionSourcesOf({
   const byMage = characters
     .takenBefore(mapId, CREATED_ARCHETYPE)
     .sources.map((each) => each.mapId);
+  const gives = (each) => characters.gives(each.mapId, measuredWith);
   const found = others.map(async (archetype) => {
     const { sources, practices } = characters.takenBefore(mapId, archetype);
     const isOwn = (measurement) => measurement.archetype === archetype;
     const needed = [sources, ...Object.values(practices)].flat();
     if (
       !sources.some(
-        (each) => isOwn(each) && laysAnyOf(each.mapId, materials),
+        (each) =>
+          isOwn(each) && gives(each) && laysAnyOf(each.mapId, materials),
       ) ||
       needed.some(
         (each) =>
@@ -117,10 +122,16 @@ export async function extractionSourcesOf({
     )
       return [];
     const mayFeed = (feed) =>
-      feed !== null && isOwn(feed) && !byMage.includes(feed.mapId);
+      feed !== null &&
+      isOwn(feed) &&
+      gives(feed) &&
+      !byMage.includes(feed.mapId);
     const taken = await takenBefore(mapId, archetype);
     return candidatesOf(taken)
-      .filter((each) => isOwn(each) && laysAnyOf(each.mapId, materials))
+      .filter(
+        (each) =>
+          isOwn(each) && gives(each) && laysAnyOf(each.mapId, materials),
+      )
       .map((each) => ({
         ...each,
         feed: mayFeed(each.feed) ? each.feed : null,
