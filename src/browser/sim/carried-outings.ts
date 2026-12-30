@@ -6,8 +6,8 @@
 // practice. It throws for no value of a document.
 import { addedUpTo } from "./carried-numbers.js";
 import { gearSlots } from "./character.js";
-import type { CarriedPrograms } from "./carried-programs.js";
-import { carriedPrograms } from "./carried-programs.js";
+import type { CarriedFunctions, CarriedPrograms } from "./carried-programs.js";
+import { carriedFunctions, carriedPrograms } from "./carried-programs.js";
 import {
   carriedTeam,
   type CarriedTeam,
@@ -26,6 +26,7 @@ import type {
   Gear,
   GearPieces,
   Program,
+  ProgramFunction,
   ProgramId,
   Wear,
 } from "./types.js";
@@ -76,7 +77,8 @@ export type CarriedLoop = {
 /**
  * The copy of the manual run's program. `program` is undefined where the copy cannot be read, and
  * `base` where the base cannot; `programId` is the number of the program on the list, null where it
- * is no longer there, and `name` is the name the copy's program has or had.
+ * is no longer there, and `name` is the name the copy's program has or had. The functions are those of
+ * the copy and of its base that can be read, absent where it has none.
  */
 export type CarriedCopy = {
   program: Program | undefined;
@@ -84,6 +86,8 @@ export type CarriedCopy = {
   programId: ProgramId | null;
   deletedName: string | null;
   name: string;
+  functions?: ProgramFunction[];
+  baseFunctions?: ProgramFunction[];
 };
 
 /** What the reader gives of the outings; `lost` names what cannot be kept. */
@@ -247,20 +251,26 @@ function summedPractice(
   return sum;
 }
 
-/** One program read as the program reader reads a list element, or undefined where it is lost. */
-function programOf(value: unknown, source?: FormerSource): Program | undefined {
+/** One program that may use `functions`, read as an element of the list is; undefined where it is lost. */
+function programOf(
+  value: unknown,
+  functions: CarriedFunctions,
+  source?: FormerSource,
+): Program | undefined {
   const read = carriedPrograms(
     [{ name: "copy", program: value }],
     undefined,
     source,
+    functions,
   );
   return read.lost.length === 0 ? read.programs[0]?.program : undefined;
 }
 
 /**
- * The copy of the manual run: its program and its base read as the program reader reads them, its
- * program number kept where the list holds that map program, and its name. The name is that of the
- * program on the list, else the name the program had when it was deleted, else a new program's name.
+ * The copy of the manual run: its program and its base read as the program reader reads them, each with
+ * the functions the copy holds for it, its program number kept where the list holds that map program,
+ * and its name. The name is that of the program on the list, else the name the program had when it was
+ * deleted, else a new program's name.
  */
 function copyOf(
   value: unknown,
@@ -275,9 +285,23 @@ function copyOf(
   const deletedName = orNothing(() =>
     givenName(ownField(value, "deletedName")),
   );
+  // Two functions of a copy may share a name, where the player gave it on the list to another one.
+  const functionsOf = (key: "functions" | "baseFunctions") =>
+    carriedFunctions(
+      ownField(value, key),
+      undefined,
+      source,
+      (_taken, name) => name,
+    );
+  const functions = functionsOf("functions");
+  const baseFunctions = functionsOf("baseFunctions");
   return {
-    program: programOf(ownField(value, "program"), source),
-    base: programOf(ownField(value, "base"), source),
+    program: programOf(ownField(value, "program"), functions, source),
+    base: programOf(ownField(value, "base"), baseFunctions, source),
+    ...(functions.list.functions && { functions: functions.list.functions }),
+    ...(baseFunctions.list.functions && {
+      baseFunctions: baseFunctions.list.functions,
+    }),
     programId: onList?.id ?? null,
     deletedName: deletedName ?? null,
     name:

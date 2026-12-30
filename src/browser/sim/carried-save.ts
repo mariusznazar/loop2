@@ -11,6 +11,7 @@ import {
   type CarriedLoop,
 } from "./carried-outings.js";
 import {
+  carriedFunctions,
   carriedPrograms,
   namesPassedOver,
   namesWithGone,
@@ -44,9 +45,10 @@ import {
   textKeys,
 } from "./document-checks.js";
 import { formerIdentifier, type FormerSource } from "./former-names-lookup.js";
+import type { FunctionList } from "./function-copy.js";
 import { newGame, withSaveTime } from "./game.js";
 import { keepCopy, type KeptCopy } from "./kept-copy.js";
-import { mapProgramById } from "./programs.js";
+import { freeName, mapProgramById } from "./programs.js";
 import { programById } from "./program-lookup.js";
 import {
   count,
@@ -79,7 +81,13 @@ const MAGE_PASSES_OVER_FROM = 27;
 
 /** A part of the document that could not be read, by the name the player reads for it. */
 const PART_NAMES: Record<
-  UnreadPart | "programs" | "understanding" | "maps" | "run" | "loops",
+  | UnreadPart
+  | "programs"
+  | "functions"
+  | "understanding"
+  | "maps"
+  | "run"
+  | "loops",
   string
 > = {
   team: "Drużyna",
@@ -88,6 +96,7 @@ const PART_NAMES: Record<
   understanding: "Wiedza",
   maps: "Mapy",
   programs: "Programy",
+  functions: "Funkcje",
   run: "Wyprawa",
   loops: "Pętle",
 };
@@ -164,20 +173,34 @@ function lostGoneSkills(
   });
 }
 
-/** The programs with the unsaved changes of the copy kept; an unreadable base counts as a difference. */
+/**
+ * The programs and the functions of `list` with the unsaved changes of the copy kept; an unreadable base
+ * counts as a difference.
+ */
 function withCopyKept(
   { programs, nextProgramId }: CarriedPrograms,
+  list: FunctionList,
   copy: CarriedCopy | null,
 ): KeptCopy {
-  if (!copy?.program) return { programs, nextProgramId, name: null };
-  const { program, base, programId, deletedName, name } = copy;
-  return keepCopy(
-    programs,
-    nextProgramId,
-    base
-      ? { program, base, programId, deletedName }
-      : { program, base: program, programId: null, deletedName: name },
-  );
+  if (!copy?.program) return { ...list, programs, nextProgramId, name: null };
+  const { program, base, name, ...held } = copy;
+  return {
+    ...list,
+    ...keepCopy(
+      programs,
+      nextProgramId,
+      base
+        ? { ...held, program, base }
+        : {
+            ...held,
+            program,
+            base: program,
+            programId: null,
+            deletedName: name,
+          },
+      list,
+    ),
+  };
 }
 
 /** The catalogue of the former names each list of the Understanding is of. */
@@ -493,10 +516,17 @@ function carriedGame(
 ): Extract<Carrying, { kind: "carried" }> {
   const base = newGame(nowMs);
   const field = (key: keyof GameState) => ownField(game, key);
+  const functions = carriedFunctions(
+    field("functions"),
+    field("nextFunctionId"),
+    source,
+    freeName,
+  );
   const programs = carriedPrograms(
     field("programs"),
     field("nextProgramId"),
     source,
+    functions,
   );
   const team = carriedTeam(
     teamBesideOutings(field("team"), field("run"), field("loops"), source),
@@ -506,7 +536,7 @@ function carriedGame(
   );
   const outings = readOutings(game, team, programs, nowMs, source);
   const closing = closed(base, team, outings, game, nowMs);
-  const kept = withCopyKept(programs, outings.copy);
+  const kept = withCopyKept(programs, functions.list, outings.copy);
   const trees = closing.team.characters.map((character): KeptTrees =>
     keptTrees(character, { ...TODAY_TREES, former: source }),
   );
@@ -524,6 +554,10 @@ function carriedGame(
     ...base,
     programs: kept.programs,
     nextProgramId: kept.nextProgramId,
+    ...(kept.functions && {
+      functions: kept.functions,
+      nextFunctionId: kept.nextFunctionId,
+    }),
     // A version before the assignments held the pick not yet sent with, which stood before the program
     // the character used last.
     mapPrograms: {
@@ -567,6 +601,7 @@ function carriedGame(
   if (!found.read) unread.add("understanding");
   if (!maps.read) unread.add("maps");
   if (!programs.listRead) unread.add("programs");
+  if (functions.unread) unread.add("functions");
   const named = (kind: CarryingLoss["kind"], names: readonly string[]) =>
     names.map((name) => ({ kind, name }));
   return {
@@ -598,7 +633,7 @@ function carriedGame(
             .map((part) => PART_NAMES[part]),
         ),
       ]),
-      programsWithGone: namesWithGone(kept.programs),
+      programsWithGone: namesWithGone(kept.programs, kept.functions),
       programsPassedOver:
         version < MAGE_PASSES_OVER_FROM ? namesPassedOver(kept.programs) : [],
       passedOverWords: passedOverWords(),
