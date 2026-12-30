@@ -85,12 +85,12 @@ const skills = {
     name: "Walka bronią jednoręczną",
     // „Uderz” and „Rzuć” with every target.
     grownBy: [{ action: "strike" }, { action: "throwWeapon" }],
-    thresholds: [15, 40, 100, 300, 550, 870, 1270, 1760],
+    thresholds: [15, 40, 100, 300, 550, 870],
   },
   kicking: {
     name: "Kopanie",
-    grownBy: [{ action: "kick" }, { action: "kickPaw" }],
-    thresholds: [10, 30, 60, 105, 170, 260],
+    grownBy: [{ action: "kick" }],
+    thresholds: [10, 30, 60, 105],
   },
   dodging: {
     name: "Unik przed ciosem",
@@ -435,15 +435,6 @@ export const BRANCHES = {
     preview: { base: 0, step: 2, unit: DAMAGE_MORE_UNIT },
   },
   weaponThrow: BRANCHES_WITHOUT_NUMBER.weaponThrow,
-  parry: {
-    skill: "oneHandedCombat",
-    tier: 5,
-    name: "Parowanie",
-    description: "Cios bronią osłabia następny cios stworzenia",
-    costs: [2, 3],
-    effect: { kind: "weakening", actions: ["strike"], amount: 2 },
-    preview: { base: 0, step: 2, unit: DAMAGE_LESS_UNIT },
-  },
   heavierKick: {
     skill: "kicking",
     tier: 1,
@@ -461,16 +452,6 @@ export const BRANCHES = {
     costs: [2, 2],
     effect: { kind: "weakening", actions: ["kick"], amount: 2 },
     preview: { base: 0, step: 2, unit: DAMAGE_LESS_UNIT },
-  },
-  pawKick: BRANCHES_WITHOUT_NUMBER.pawKick,
-  agileDodge: {
-    skill: "dodging",
-    tier: 1,
-    name: "Zwinny odskok",
-    description: "Większa redukcja obrażeń kolejnego ciosu",
-    costs: [2],
-    effect: { kind: "reduction", amount: 1 },
-    preview: { base: 5, step: 1, unit: DAMAGE_UNIT },
   },
   counter: {
     skill: "dodging",

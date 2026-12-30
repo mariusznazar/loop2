@@ -32,7 +32,12 @@ export const FORMER_NAMES: Readonly<
   gearPlaces: {},
   items: {},
   skills: { toolmaking: { removed: "Wytwarzanie prostych narzędzi" } },
-  branches: { nimbleHands: { removed: "Sprawne ręce" } },
+  branches: {
+    nimbleHands: { removed: "Sprawne ręce" },
+    parry: { removed: "Parowanie" },
+    pawKick: { removed: "Kop w łapę" },
+    agileDodge: { removed: "Zwinny odskok" },
+  },
   maps: {},
   creatures: {},
   archetypes: {},

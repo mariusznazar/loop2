@@ -15,7 +15,8 @@
 // - the lookup in src/browser/sim/former-names-lookup.ts: today's identifier, a removal, a chain of
 //   `became` rows, an identifier with no row, a chain that ends in an unknown identifier, a circle,
 //   own keys only, the catalogues kept apart, and the direction a row names, alone and in a chain;
-// - the former stock from a number up answers as „Zapas” in the second direction.
+// - the former stock from a number up answers as „Zapas” in the second direction;
+// - the removed branches answer with the names the player read.
 //
 // Does NOT cover: the full document of version 24, which is compared with the data in Slice 20.
 import assert from "node:assert/strict";
@@ -462,6 +463,16 @@ test("the removed tree of simple tools and its branch answer with the names the 
     kind: "gone",
     name: "Sprawne ręce",
   });
+});
+
+test("the three removed branches answer with the names the player read", () => {
+  for (const [id, name] of [
+    ["parry", "Parowanie"],
+    ["pawKick", "Kop w łapę"],
+    ["agileDodge", "Zwinny odskok"],
+  ]) {
+    assert.deepEqual(formerIdentifier("branches", id), { kind: "gone", name });
+  }
 });
 
 test("the stock from a number up answers as „Zapas” in the direction „co najmniej”", () => {
