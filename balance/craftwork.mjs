@@ -1,14 +1,18 @@
 // The craftsman's things of the balance instrument (D-477): which things are the work of an archetype
 // other than a given one, on which maps they stand for the measured character (D-438, D-982,
 // D-1001), what a list needs raw for them, their making from a stock, the enchanting of a worn one as a mage at the
-// first level does it (D-794), and the stone a craftsman is given for its flint (D-438). Each thing is
+// first level does it (D-794), and what a character is given: the stone of a craftsman's flint (D-438)
+// and the first lantern of a cook (D-1098). Each thing is
 // read from the data: it is the work of another archetype where no skill of the given archetype grows
 // its making and a skill of another one does, and a craftsman's thing where some archetype cannot make
 // it, which the instrument makes itself whoever is measured. Nothing here writes a file, reads the
 // clock or draws a number, and the values given are not changed.
 
 import { ACTIONS } from "../dist/browser/sim/data/actions.js";
-import { ARCHETYPES } from "../dist/browser/sim/data/archetypes.js";
+import {
+  ARCHETYPES,
+  CREATED_ARCHETYPE,
+} from "../dist/browser/sim/data/archetypes.js";
 import { ITEMS } from "../dist/browser/sim/data/items.js";
 import { MAPS } from "../dist/browser/sim/data/maps.js";
 import { BRANCHES } from "../dist/browser/sim/data/skills.js";
@@ -60,36 +64,58 @@ export function withinReachOfWork(item, mapId, maps = MAPS) {
 }
 
 /**
+ * The first map of `maps`, in the order of its rows, on which the player has met the archetype `maker`:
+ * the one whose own row places its figure, or -1 for the archetype a new account starts with, met before
+ * any map.
+ */
+function meetingIndex(maker, maps) {
+  if (maker === CREATED_ARCHETYPE) return -1;
+  const meeting = Object.keys(maps).findIndex(
+    (id) => maps[id].figure?.archetype === maker,
+  );
+  if (meeting === -1)
+    throw new Error(
+      `craftwork: no map of the data meets the archetype ${maker}`,
+    );
+  return meeting;
+}
+
+/**
  * Whether `item` stands on the map `mapId` for a character of `archetype` (D-438). A thing of ore stands
  * on no map whose data say that such things do not count there, whoever measures it (D-982). A thing of another
  * archetype stands only on a map that follows the meeting map in the order of the rows of `maps`, the
  * map whose own row places the figure of the archetype that makes the thing; a thing made at a place of
  * work stands only where `withinReachOfWork` says so, whoever measures it (D-1001); any other thing
- * stands on every map.
+ * stands on every map. The archetype a new account starts with is always met, so its things follow no
+ * meeting map.
  */
 export function existsOnMap(item, mapId, archetype, maps = MAPS) {
   if (leavesOutOre(maps[mapId]) && isOfOre(item)) return false;
   if (!withinReachOfWork(item, mapId, maps)) return false;
   if (!isWorkOfAnother(item, archetype)) return true;
-  const maker = makerOf(item, archetype);
-  const order = Object.keys(maps);
-  const meeting = order.find((id) => maps[id].figure?.archetype === maker);
-  if (meeting === undefined)
-    throw new Error(
-      `craftwork: no map of the data meets the archetype ${maker}`,
-    );
-  return order.indexOf(mapId) > order.indexOf(meeting);
+  const meeting = meetingIndex(makerOf(item, archetype), maps);
+  return Object.keys(maps).indexOf(mapId) > meeting;
+}
+
+/** Whether a character of `archetype` lights a fire with a flint, as its skills grow that action (D-560). */
+function lightsWithFlint(archetype) {
+  return skillsGrowing("flintCampfire").some((skill) =>
+    ARCHETYPES[archetype].predispositions.includes(skill),
+  );
 }
 
 /**
- * What a character of `archetype` is given for the map `mapId`, the only thing given to a character
- * (D-438): one stone for its flint, where the archetype has no nature energy and no map before `mapId`
- * in the order of the rows of `maps` lays stone at a density above 0. Else nothing. Only the craftsman
- * lights with a flint (D-560); the cook has no nature energy either, and the instrument does not
- * measure with it.
+ * What a character of `archetype` is given for the map `mapId`, the only things given to a character.
+ * One that lights with a flint is given one stone for it where no map before `mapId` in the order of the
+ * rows of `maps` lays stone at a density above 0 (D-438). Any other is given the first tool its
+ * archetype leaves in the chest as the player meets it, which for the cook is a lantern, as the game
+ * does (D-541, D-1098). Else nothing.
  */
 export function givenTo(mapId, archetype, maps = MAPS) {
-  if (ARCHETYPES[archetype].hasNatureEnergy) return [];
+  if (!lightsWithFlint(archetype)) {
+    const { firstTool } = ARCHETYPES[archetype];
+    return firstTool === undefined ? [] : [{ item: firstTool, count: 1 }];
+  }
   const order = Object.keys(maps);
   const laid = order
     .slice(0, order.indexOf(mapId))

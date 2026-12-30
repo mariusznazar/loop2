@@ -1,13 +1,15 @@
 // The trace of one map run of the balance instrument: each started action with the body's numbers,
-// and the deaths, completions, attacks, and campfires and the furnace going out, in lines a human
+// and on a map with those fed their satiety and their count, and the deaths, completions, attacks,
+// campfires and the furnace going out, the portions given and those fed going hungry, in lines a human
 // reads. It starts the map run through the engine's own `startOf` and steps it with the game's own
 // `stepMinute`, so the trace ends in the outcome the engine gives for the same seed (invariant
 // instrument-game-agreement).
 // Names come from the data where it holds them: the labels of actions, the names of resources and
-// items, of creatures.
+// items, of creatures and of those fed.
 
 import { ACTIONS } from "../dist/browser/sim/data/actions.js";
 import { CREATURES } from "../dist/browser/sim/data/creatures.js";
+import { FED_PEOPLE } from "../dist/browser/sim/data/fed-people.js";
 import { ITEMS } from "../dist/browser/sim/data/items.js";
 import { RESOURCES } from "../dist/browser/sim/data/resources.js";
 import { stepMinute } from "../dist/browser/sim/run.js";
@@ -22,7 +24,7 @@ import {
   startOf,
 } from "./engine.mjs";
 
-/** The line of one game minute: its number, the body, the energy, the streak, fire, furnace, pack, place and text. */
+/** The line of one game minute: its number, the body, the energy, the streak, those fed, fire, furnace, pack, place and text. */
 function lineOf(run, text) {
   const { body } = run;
   const fire = run.campfires.map((campfire) => campfire.minutesLeft).join("/");
@@ -38,6 +40,12 @@ function lineOf(run, text) {
     `H=${body.health.toFixed(1)}`,
     `E=${run.natureEnergy.toFixed(0)}`,
     `streak=${run.streak}`,
+    ...(run.fed
+      ? [
+          `fed=${run.fed.map(({ satiety }) => satiety.toFixed(0)).join("/")}`,
+          `fedStreak=${run.fedStreak}`,
+        ]
+      : []),
     `fire=[${fire}]`,
     ...(run.furnace ? [`furnace=${run.furnace.minutesLeft}`] : []),
     `pack=[${pack}]`,
@@ -77,6 +85,10 @@ function textOf(event) {
       return "fire out";
     case "furnaceExtinguished":
       return "furnace out";
+    case "fedPortion":
+      return `FED ${FED_PEOPLE[event.person].name} ${ITEMS[event.item].name}`;
+    case "fedHungry":
+      return `HUNGRY ${FED_PEOPLE[event.person].name}`;
     default:
       return null;
   }

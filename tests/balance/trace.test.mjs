@@ -14,6 +14,7 @@ import {
   forestLoopWithStock,
   gather,
   healthBelow,
+  itemAtLeast,
   itemBelow,
   program,
   walkTo,
@@ -164,5 +165,49 @@ test("the trace names the going out of the furnace of the map once", () => {
     assert.notEqual(measured.firstFire, null);
   } finally {
     delete MAPS.forestGlade.furnace;
+  }
+});
+
+// Catches a trace of a map with those fed that shows neither their satiety nor their count of minutes,
+// or passes over a portion given to them or one of them going hungry.
+test("the trace of a map with those fed shows their satiety, their count and the events of the feeding", () => {
+  const feeding = program({
+    groups: [
+      {
+        name: "Program",
+        rules: [
+          [itemAtLeast("berry", 1), { kind: "walkToWanderers" }],
+          [itemAtLeast("berry", 1), { kind: "feed", item: "berry" }],
+          [itemBelow("berry", 1), gather("berry")],
+          [itemBelow("berry", 1), walkTo("berry")],
+          [always, explore],
+        ],
+      },
+    ],
+  });
+  // Warm and with a long run, so the wanderers have time to go hungry and the cook does not freeze.
+  const crossroads = MAPS.forestCrossroads;
+  MAPS.forestCrossroads = { ...crossroads, ambientTemperature: 20 };
+  try {
+    const run = {
+      mapId: "forestCrossroads",
+      program: feeding,
+      seed: 1,
+      capMinutes: 600,
+    };
+    const traced = trace(run);
+    assert.equal(traced.outcome, runOnce(run).outcome);
+    assert.equal(traced.minute, runOnce(run).minute);
+    const text = traced.lines.join("\n");
+    assert.ok(traced.lines[0].includes(" fed=100/100 fedStreak=0 "), text);
+    assert.ok(
+      traced.lines.some((line) => / fedStreak=[1-9]/.test(line)),
+      text,
+    );
+    assert.ok(text.includes(`:: start ${ACTIONS.walkToWanderers.label}`), text);
+    assert.match(text, /:: FED (Starzec|Dziewczynka) (\S| )+$/m);
+    assert.match(text, /:: HUNGRY (Starzec|Dziewczynka)$/m);
+  } finally {
+    MAPS.forestCrossroads = crossroads;
   }
 });

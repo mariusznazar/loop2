@@ -3,7 +3,7 @@
 // passive branches it names, and the gear it names, put on from the stock brought out for it (D-438,
 // D-477). The functions take the archetype of the measured character, the mage where none is given:
 // a craftsman holds no practice of a skill it lacks and is given the stone for its flint where D-438
-// gives it. The craftsman's things the program names are made from that stock first, on the maps where
+// gives it, and a cook its first lantern (D-1098). The craftsman's things the program names are made from that stock first, on the maps where
 // they stand for that archetype, which for the craftsman are all of them save for a thing made at a
 // place of work (`balance/craftwork.mjs`, D-982, D-1001), and a worn one the program names an enchantment for is enchanted with a fang of the stock
 // (D-794). What a program names is read by
@@ -21,6 +21,8 @@ import { GEAR_SLOTS } from "../dist/browser/sim/data/gear.js";
 import { ENCHANTING_PIECE } from "../dist/browser/sim/data/enchanting.js";
 import { BRANCHES } from "../dist/browser/sim/data/skills.js";
 import { putOnPiece } from "../dist/browser/sim/gear.js";
+import { keptPieceByPiece } from "../dist/browser/sim/piece-keeping.js";
+import { pieceOfKind } from "../dist/browser/sim/pieces.js";
 import { buyBranch } from "../dist/browser/sim/branch-ranks.js";
 import {
   enchantWith,
@@ -156,10 +158,29 @@ export function outOfReachThings(take, gear, mapId) {
 }
 
 /**
+ * `list` without the pieces of `given`, entry by entry, and as `rest` what of `given` the list did not
+ * ask for. The values given are not changed.
+ */
+function lessGiven(list, given) {
+  const rest = new Map(given.map(({ item, count }) => [item, count]));
+  const left = list.map((entry) => {
+    const taken = Math.min(entry.count, rest.get(entry.item) ?? 0);
+    if (taken === 0) return entry;
+    rest.set(entry.item, rest.get(entry.item) - taken);
+    return { ...entry, count: entry.count - taken };
+  });
+  return {
+    list: left.filter((entry) => entry.count > 0),
+    rest: [...rest].map(([item, count]) => ({ item, count })),
+  };
+}
+
+/**
  * The list the stock of `namedList` is gathered for: each craftsman's thing replaced by its raw
  * ingredients (D-477), and for each item of `enchanted` that stands on the map, the fang its
  * enchantment uses up, beside any fang a recipe asks (D-794). What the character is given for the map
- * (`givenTo`) the stock is not asked for.
+ * (`givenTo`) the stock is not asked for: a thing the list names leaves it before it is opened into its
+ * ingredients, and what is left of the gift leaves the ingredients.
  */
 export function rawNamedList(
   take,
@@ -173,19 +194,11 @@ export function rawNamedList(
     item,
     count,
   }));
-  const raw = rawListOf([...namedList(take, gear, mapId, archetype), ...fangs]);
-  const given = givenTo(mapId, archetype);
-  return given.reduce(
-    (list, gift) =>
-      list
-        .map((entry) =>
-          entry.item === gift.item
-            ? { ...entry, count: entry.count - gift.count }
-            : entry,
-        )
-        .filter((entry) => entry.count > 0),
-    raw,
+  const asked = lessGiven(
+    namedList(take, gear, mapId, archetype),
+    givenTo(mapId, archetype),
   );
+  return lessGiven(rawListOf([...asked.list, ...fangs]), asked.rest).list;
 }
 
 /** Of the items of `gear`, the craftsman's things. */
@@ -269,11 +282,20 @@ export function withThings(
   return enchantAll(dressed, enchanted);
 }
 
-/** The stock with each entry of `given` added to its chest. The stock given is not changed. */
-function withGiven(stock, given) {
+/**
+ * The stock with each entry of `given` added to its chest, a kind kept piece by piece also as that many
+ * pieces with no wear, the last of the chest. The stock given is not changed.
+ */
+export function withGiven(stock, given) {
   const chest = { ...stock.chest };
-  for (const { item, count } of given) chest[item] = (chest[item] ?? 0) + count;
-  return { ...stock, chest };
+  const chestPieces = [...stock.chestPieces];
+  for (const { item, count } of given) {
+    chest[item] = (chest[item] ?? 0) + count;
+    if (!keptPieceByPiece(item)) continue;
+    for (let added = 0; added < count; added += 1)
+      chestPieces.push(pieceOfKind(item));
+  }
+  return { chest, chestPieces };
 }
 
 /**

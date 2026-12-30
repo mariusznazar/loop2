@@ -16,6 +16,9 @@ import {
 } from "../tests/sim/reference-programs.mjs";
 import { archetypeOf } from "./engine.mjs";
 
+// The archetype whose maps, where it alone measures them, give nothing to another one (D-982).
+const COOK = "cook";
+
 /** The archetype the reference program `programId` is written for, the mage where the file names none. */
 export function archetypeOfProgram(programId) {
   return REFERENCE_PROGRAM_ARCHETYPES[programId] ?? CREATED_ARCHETYPE;
@@ -67,7 +70,8 @@ export function mapsBefore(ladder, mapId) {
  * - `takenBefore(mapId, archetype)`: what the measurement of a map with `archetype` takes from the
  *   maps before it: `sources`, the measurements its candidates and suppliers come from, in the order of
  *   the maps, each map with `archetype` where that one measures it and else with the archetype of its
- *   data, a map the mage does not measure being none for the mage (D-982); and `practices`, by
+ *   data, a map the mage does not measure being none for the mage, and a map measured with the cook
+ *   alone none for any other (D-982); and `practices`, by
  *   archetype, for that one and each of the sources, the measurements whose first solvings give a
  *   character of it its practice, those with that archetype alone (D-438);
  * - `needed(mapIds)`: the measurements the maps of `mapIds` need, each with the archetype of its data,
@@ -94,7 +98,8 @@ export function charactersOf({ ladder, programIds }) {
         .map((id) => ({ mapId: id, archetype: each }));
     const sources = earlier.flatMap((id) => {
       if (measuring(id).includes(archetype)) return [{ mapId: id, archetype }];
-      return archetype === CREATED_ARCHETYPE
+      const ofCookAlone = measuring(id).every((each) => each === COOK);
+      return archetype === CREATED_ARCHETYPE || ofCookAlone
         ? []
         : [{ mapId: id, archetype: archetypeOf(id) }];
     });
