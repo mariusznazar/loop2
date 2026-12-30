@@ -217,6 +217,7 @@ test("a rank bought in the pause of a map run waits for the next one, and „Res
 
 test("at a character waiting for the whole set a rank bought or taken back changes the set at once", () => {
   // decision: D-200 "At a character whose earning loop waits for the things of its list „Zabierz” (D-179), a rank bought acts at once, as at any character at the camp."
+  // decision: D-492 "At a character whose earning loop waits for the things of its list „Zabierz” (D-179), it stops acting at once, as at any character at the camp."
   const take = [{ item: "berry", count: 40 }];
   const state = startLoop(
     game({ take, chest: { berry: 2 } }),

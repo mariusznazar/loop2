@@ -8830,9 +8830,7 @@ The player takes back the last bought rank of a branch with a control at that br
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-200 · derives from D-493 · derives from D-179
-- **Verification:** No invariant and no test checks a rank taken back at a character whose earning loop waits. An agent compares a change with that part:
-  - complies: a branch of a recipe taken back at a waiting character, which then starts no next making of it at the camp
-  - violates: a rank taken back at a waiting character still acting in the map run it sets off on
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The points of a skill buy less than its whole tree, so a character specialises, and a pick that cannot be undone would make a wrong choice final. Taking back one rank works as the purchase does, in the other direction, and corrects one choice without rebuilding the tree. Taking back costs nothing, so the player tries layouts of branches freely; where play shows that a choice of a branch weighs nothing, a price comes in later. A character whose earning loop waits is in no map run, so nothing keeps the rank.
