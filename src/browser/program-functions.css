@@ -1,0 +1,8 @@
+/*
+ * The functions of programs, a shared part of the screens that show a program. The plate under the icon
+ * of a use of a function (D-291, D-40), which `GameIcon` draws as it draws the plate of an action
+ * (styles.css `.game-icon.plate`).
+ */
+.plate-function {
+  --plate-fill: var(--plate-function);
+}

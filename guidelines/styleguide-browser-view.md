@@ -54,6 +54,7 @@ Przed zmianą dowolnego pliku części `browser-view`; jej pliki wymienia
 | `plate-crafting` | other | To czynność wytwarzania. | — | D-40 · D-291 |
 | `plate-spells` | other | To czar. | — | D-40 · D-291 |
 | `plate-unavailable` | other | Tej czynności teraz nie da się zrobić. | — | D-40 · D-291 |
+| `plate-function` | other | To użycie funkcji. | — | D-40 · D-291 |
 
 Tabela nie trzyma wartości: wartości ról stoją w pliku tokenów, który wskazuje
 Where in code.
@@ -155,10 +156,10 @@ i ich nie zmienia (D-446, D-272, D-43).
 - **Good:** Komórka „Zbierz” z ikoną przez `GameIcon` na polu `plate-move`, a wyłączona z szarym rysunkiem na szarym polu.
 - **Bad:** Ikona niedostępnej czynności przygaszona przezroczystością; pole pod ikoną rzeczy; ikona czynności narysowana maską w kolorze tekstu.
 
-Ikonę rzeczy, stworzenia, archetypu, budowli i czynności rysuje jedno miejsce w kodzie, `GameIcon`
-z `src/browser/view/controls/react-game-icon.tsx`, a pod ikoną czynności także pole jej rodzaju, które
-daje `actionLook` z `src/browser/view/icon-look.ts`. Szarość w wyłączonym przycisku daje arkusz, nie
-ekran.
+Ikonę rzeczy, stworzenia, archetypu, budowli, czynności i funkcji rysuje jedno miejsce w kodzie,
+`GameIcon` z `src/browser/view/controls/react-game-icon.tsx`, a pod ikoną czynności także pole jej
+rodzaju, pod ikoną funkcji pole `plate-function`; dają je `actionLook` i `functionLook`
+z `src/browser/view/icon-look.ts`. Szarość w wyłączonym przycisku daje arkusz, nie ekran.
 
 Ikona ma 32 px, a tam, gdzie stoi w jednym wierszu tekstu albo ma mniej niż 24 px miejsca, 16 px.
 Innej wielkości nie dostaje, bo tylko przy wielokrotności 16 px kwadraty rysunku są równe. Dwa

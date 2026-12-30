@@ -169,7 +169,7 @@
   --sheet-handle-height: 4px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 144 (`.phone .itempop.sheet::before`, `height:4px`): the height of the handle of the sheet */
   --sheet-handle-radius: 2px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 144 (`.phone .itempop.sheet::before`, `border-radius:2px`): the corners of the handle of the sheet */
 
-  /* The icons and the plates of the actions (D-27, D-291, D-40) */
+  /* The icons and the plates of the actions and of a function (D-27, D-291, D-40) */
   --icon-size-small: 16px; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: the side of an icon in a line of text, one pixel for each square of its drawing */
   --icon-size-large: 32px; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: the side of every other icon, two pixels for each square of its drawing */
   --plate-extent-small: 2px; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: how far the plate goes beyond a drawing of 16 px on each side */
@@ -181,6 +181,7 @@
   --plate-combat: #4c1d20; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: the plate of the actions of fighting and healing */
   --plate-crafting: #22354c; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: the plate of the actions of making */
   --plate-spells: #613e8a; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: the plate of the spells */
+  --plate-function: #1f5f66; /* Source: Mariusz's choice, 2026-12-30, question M3 of the task funkcje-w-programach: the plate of a use of a function, the sea colour under its three rules and their golden brace */
   --plate-unavailable: #2a2520; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: the plate of an action that cannot be picked now */
 
   /* The content of an item's details: its icon in a square, and the parts under the name (D-503) */
