@@ -1,5 +1,6 @@
 // Gone parts (D-547): what a program holds where an element the game no longer has stood. This
 // unit says whether a value is one and reads them out of a rule, a trip list and a program.
+import { isFunctionUse } from "./program-functions.js";
 import type {
   Action,
   GoneEntry,
@@ -7,6 +8,7 @@ import type {
   JoinedCondition,
   Program,
   ProgramRule,
+  RuleGroup,
   TripEntry,
 } from "./types.js";
 
@@ -21,13 +23,14 @@ export function isGonePart(value: unknown): value is GonePart {
 }
 
 /**
- * Whether the action of a rule is one the game has, so that it can be judged and carried out. It
+ * Whether the action of a rule is one the game has, so that it can be judged and carried out; a use of
+ * a function is none, since the rules of the function are judged in its place (`expandedProgram`). It
  * says nothing of the rule's condition, which `goneRuleReason` reads too.
  */
 export function holdsActionOfToday(
   rule: ProgramRule,
 ): rule is ProgramRule & { action: Action } {
-  return !isGonePart(rule.action);
+  return !isGonePart(rule.action) && !isFunctionUse(rule.action);
 }
 
 /** The names of the gone parts of a condition of one or of several, in reading order. */
@@ -58,6 +61,14 @@ export function goneRuleReason(rule: ProgramRule): string | null {
     ...goneInAction(rule.action),
   ];
   return name === undefined ? null : goneWords(name);
+}
+
+/** Whether a rule group holds such an element, in its own condition or in one of its rules (D-547). */
+export function groupHoldsGone(group: RuleGroup): boolean {
+  return (
+    goneInCondition(group.condition).length > 0 ||
+    group.rules.some((rule) => goneRuleReason(rule) !== null)
+  );
 }
 
 /** The positions of a trip list that are taken or brought: all but the gone ones, in their order. */

@@ -13,9 +13,11 @@ import {
   setPaused,
 } from "../../dist/browser/sim/game.js";
 import { understandingCounts } from "../../dist/browser/sim/knowledge-seen.js";
+import { makeFunction } from "../../dist/browser/sim/function-acts.js";
 import { drawPiece } from "../../dist/browser/sim/pieces.js";
 import { keptPieceByPiece } from "../../dist/browser/sim/piece-keeping.js";
 import {
+  copyProgram,
   createProgram,
   pickCampProgram,
   withProgramContent,
@@ -32,6 +34,7 @@ import { newKnowingGame } from "../sim/understanding-fixture.mjs";
 
 export const CHARACTER_ID = 1;
 export const PROGRAM_ID = 1;
+export const FUNCTION_ID = 1;
 export const FIRST_MAP = "forestEdge";
 
 /** One piece of every item of the data, and the piece itself of each kind kept piece by piece. */
@@ -110,6 +113,18 @@ function withCampProgram(state) {
 }
 
 /**
+ * `state` with a function, made of the group with the most rules in a copy of the program, so that the
+ * program the other measures open keeps its plain rules.
+ */
+function withFunction(state) {
+  const { nextProgramId } = state;
+  const copied = copyProgram(state, PROGRAM_ID).state;
+  const { groups } = copied.programs.at(-1).program;
+  const [largest] = groups.toSorted((a, b) => b.rules.length - a.rules.length);
+  return makeFunction(copied, nextProgramId, largest.id).state;
+}
+
+/**
  * The team at home: the character with every branch and a camp program, the chest with every item,
  * every map solved.
  */
@@ -136,10 +151,14 @@ export function knownTeam() {
   return withCampProgram(everyAction(state));
 }
 
-/** `knownTeam` with a map run of the first map going on, stopped, and every item in its backpack. */
+/**
+ * `knownTeam` with a function that a second map program uses and a map run of the first map going on,
+ * stopped, with every item in its backpack. The function stays out of `knownTeam`, since the list
+ * „Funkcje” draws its items as the list of programs does, which the tests of that team count.
+ */
 export function knownGame() {
   const sent = send(
-    knownTeam(),
+    withFunction(knownTeam()),
     { mapId: FIRST_MAP, characterId: CHARACTER_ID },
     0,
   ).state;

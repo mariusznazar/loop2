@@ -91,11 +91,12 @@ test("every kind of loss is named under „Przepadło”, a part by the name of 
     { kind: "map", name: "Las", count: 1 },
     { kind: "discovery", name: "Kamień", count: 1 },
     { kind: "program", name: "Las nocą", count: 1 },
+    { kind: "function", name: "Ognisko nocą", count: 1 },
     { kind: "part", name: "Wiedza", count: 1 },
   ];
   assert.deepEqual(carriedNotice(reportWith({ lost })), [
     NEW_VERSION,
-    "Przepadło: postać Mag Jan, gałąź Ogień (Mag Jan), mapa Las, odkrycie Kamień, program Las nocą, część Wiedza, której nie dało się odczytać.",
+    "Przepadło: postać Mag Jan, gałąź Ogień (Mag Jan), mapa Las, odkrycie Kamień, program Las nocą, funkcja Ognisko nocą, część Wiedza, której nie dało się odczytać.",
   ]);
 });
 

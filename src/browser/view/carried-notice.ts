@@ -45,6 +45,8 @@ function lostName(loss: CarryingLoss): string {
       return `odkrycie ${loss.name}`;
     case "program":
       return `program ${loss.name}`;
+    case "function":
+      return `funkcja ${loss.name}`;
     case "part":
       return `część ${loss.name}, której nie dało się odczytać`;
   }

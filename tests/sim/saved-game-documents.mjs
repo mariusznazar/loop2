@@ -167,6 +167,10 @@ export const DOCUMENTS = {
     (game) => {
       ended(game);
       game.run.copy.deletedName = "Stara nazwa";
+      // A rule uses the function made in the map run, which is empty, so it has no count of its own.
+      game.run.copy.program.groups[0].rules[7].action = { use: 7 };
+      delete game.ruleCounts["-536870913"];
+      delete game.ruleCounts["-536870915"];
       game.run.death = { minute: 212, cause: "cold" };
       game.run.deathSettlement = { kind: "resurrectionUsed", usesSpent: 3 };
     },
@@ -178,6 +182,7 @@ export const DOCUMENTS = {
     copyOfListedProgram(game);
     game.programs[1].program = structuredClone(game.run.copy.base);
     game.run.copy.program = structuredClone(game.run.copy.base);
+    game.run.copy.functions = structuredClone(game.run.copy.baseFunctions);
     // The base has no rule 6, so no count of one.
     delete game.ruleCounts[6];
   }),

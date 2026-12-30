@@ -1,11 +1,13 @@
 /**
  * The head of the program panel (D-166, D-173, D-169): on the screen of a map run the list „Program:”
  * with the switch of the character, the list's actions, among them the button „▶ Jak {imię} wybiera” of
- * the animation of the pick (D-518), the question „Zapisać, odrzucić, wrócić?” while it stands, the copy's section with its save buttons and the name field, over the editor; on the screen Programy the sentence about a waiting map run
- * and the name of the saved program shown. The components hold no state and ask for every change
- * through their props. Nothing runs when the module is imported.
+ * the animation of the pick (D-518), the question „Zapisać, odrzucić, wrócić?” while it stands, the
+ * copy's section with its save buttons and the name field, over the editor; on the screen Programy the
+ * sentence about a waiting map run and the name of the saved program shown, or the head of a function
+ * opened there. The name field is shared with the list of programs. The components hold no state and ask
+ * for every change through their props. Nothing runs when the module is imported.
  */
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import { HINTS, NAME_PLACE, type HintElement } from "../sim/data/hints.js";
 import { MAPS } from "../sim/data/maps.js";
 import {
@@ -15,7 +17,12 @@ import {
   programsOfKind,
 } from "../sim/programs.js";
 import { programById } from "../sim/program-lookup.js";
-import type { GameState, ProgramId, ProgramNameRefusal } from "../sim/types.js";
+import type {
+  GameState,
+  ProgramFunction,
+  ProgramId,
+  ProgramNameRefusal,
+} from "../sim/types.js";
 import { copyProgramName } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
 import {
@@ -26,6 +33,7 @@ import { ReactSwitch } from "./controls/react-switch.js";
 import { ReactTextField } from "./controls/react-text-field.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
 import { copyLacksSentence, EndQuestion } from "./end-question.js";
+import { FunctionSaveLines } from "./function-save-lines.js";
 import type { Naming } from "./program-naming.js";
 import {
   COPY_VALUE,
@@ -61,6 +69,55 @@ function DescriptionsSwitch({
       on={described}
       onClick={() => descriptions.set(!described)}
     />
+  );
+}
+
+/**
+ * The name field with „Zapisz”, under what opens it: a program's on both screens and a function's.
+ * Enter in the field does what „Zapisz” does; on the button the browser's own click stands (D-169).
+ */
+export function NameField({
+  label,
+  error,
+  value,
+  input,
+  small = false,
+  onChange,
+  onSave,
+}: {
+  label: string;
+  error: string | null;
+  value: string;
+  input: RefObject<HTMLInputElement | null>;
+  /** „Zapisz” in the small size of the head of the program panel. */
+  small?: boolean;
+  onChange: (value: string) => void;
+  onSave: () => void;
+}) {
+  return (
+    <div
+      className="program-name"
+      onKeyDown={(event) => {
+        if (event.key !== "Enter" || event.target !== input.current) return;
+        event.preventDefault();
+        onSave();
+      }}
+    >
+      <ReactTextField
+        label={label}
+        hint={label}
+        error={error}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        inputRef={input}
+      />
+      <ReactButton
+        text="Zapisz"
+        kind="main"
+        {...(small ? { variant: "small" as const } : {})}
+        onClick={onSave}
+      />
+    </div>
   );
 }
 
@@ -300,35 +357,24 @@ export function RunHead({
                 {copyLacksSentence(owner.name, unsaved)}
               </p>
             ) : null}
+            <FunctionSaveLines
+              state={state}
+              noteClass="copy-line copy-note"
+              warningClass="copy-line"
+            />
           </div>
         </div>
       ) : null}
       {naming === null ? null : (
-        <div
-          className="program-name"
-          onKeyDown={(event) => {
-            // Enter in the field does what „Zapisz” does; on the button the browser's own click stands.
-            if (event.key !== "Enter" || event.target !== nameInput.current)
-              return;
-            event.preventDefault();
-            onSaveName();
-          }}
-        >
-          <ReactTextField
-            label="Nazwa programu"
-            hint="Nazwa programu"
-            error={refusal === null ? null : NAME_MESSAGES[refusal]}
-            value={naming.value}
-            onChange={(event) => onNameChange(event.target.value)}
-            inputRef={nameInput}
-          />
-          <ReactButton
-            text="Zapisz"
-            kind="main"
-            variant="small"
-            onClick={onSaveName}
-          />
-        </div>
+        <NameField
+          label="Nazwa programu"
+          error={refusal === null ? null : NAME_MESSAGES[refusal]}
+          value={naming.value}
+          input={nameInput}
+          small
+          onChange={onNameChange}
+          onSave={onSaveName}
+        />
       )}
     </>
   );
@@ -360,6 +406,74 @@ export function ProgramsHead({
       {note === null ? null : <p className="program-run-note">{note}</p>}
       <h2 className="program-title">{saved.name}</h2>
       <DescriptionsSwitch descriptions={descriptions} />
+    </>
+  );
+}
+
+/** The message under the name field of a function for each name the name rule refuses (D-169). */
+export const FUNCTION_NAME_MESSAGES: Record<ProgramNameRefusal, string> = {
+  empty: "Wpisz nazwę funkcji.",
+  taken: "Funkcja o tej nazwie już istnieje.",
+};
+
+/**
+ * The head of a function opened on Programy (D-1148): the sentence about a waiting map run above a map
+ * function, as above a map program (D-166), its name with „obóz” for a camp function (D-1146), „Zmień
+ * nazwę” and „Usuń”, the switch „Objaśnienia”, why „Usuń” stands off (D-1144), the name field where it
+ * is open and who uses the function. It holds no state.
+ */
+export function FunctionHead({
+  state,
+  held,
+  refusal,
+  users,
+  naming,
+  renameButton,
+  onRename,
+  onRemove,
+  descriptions,
+}: {
+  state: GameState;
+  held: ProgramFunction;
+  /** Why „Usuń” stands off; null where it stands active. */
+  refusal: string | null;
+  /** The sentence of the programs that use the function; null where none does. */
+  users: string | null;
+  /** The name field, or null while it is closed. */
+  naming: ReactNode;
+  renameButton: RefObject<HTMLButtonElement | null>;
+  onRename: () => void;
+  onRemove: () => void;
+  descriptions: DescriptionsSetting | undefined;
+}) {
+  const camp = held.kind === "camp";
+  const run = state.run;
+  return (
+    <>
+      {camp || run === null ? null : (
+        <p className="program-run-note">{runNoteText(run)}</p>
+      )}
+      <h2 className="program-title">{held.name}</h2>
+      {camp ? <p className="function-kind">obóz</p> : null}
+      <div className="program-actions">
+        <ReactButton
+          text="Zmień nazwę"
+          variant="small"
+          buttonRef={renameButton}
+          onClick={onRename}
+        />
+        <ReactButton
+          text="Usuń"
+          kind="destructive"
+          variant="small"
+          disabled={refusal !== null}
+          onClick={onRemove}
+        />
+        <DescriptionsSwitch descriptions={descriptions} />
+      </div>
+      {refusal === null ? null : <p className="function-refusal">{refusal}</p>}
+      {naming}
+      {users === null ? null : <p className="rule-function-users">{users}</p>}
     </>
   );
 }

@@ -15,6 +15,9 @@ import * as maps from "../../dist/browser/sim/data/map-defs.js";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
+import { PROGRAM_FUNCTIONS } from "../../dist/browser/sim/data/program-functions.js";
+import { functionLook } from "../../dist/browser/view/icon-look.js";
+import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { CAMPFIRE } from "../../dist/browser/sim/data/campfire.js";
 import { FURNACE } from "../../dist/browser/sim/data/furnace.js";
 import { FED_GROUP } from "../../dist/browser/sim/data/fed-people.js";
@@ -231,6 +234,7 @@ const MEANINGS = [
   ["campfire", CAMPFIRE.icon],
   ["extinguished campfire", CAMPFIRE.extinguished.icon],
   ["furnace", FURNACE.icon],
+  ["function", PROGRAM_FUNCTIONS.icon],
   ["those fed on a map", FED_GROUP.icon],
   ...Object.entries(ACTIONS).map(([id, action]) => [
     `action ${id}`,
@@ -510,6 +514,31 @@ test("each plate the data name has its colour in the tokens and its class in the
       plate,
     );
   }
+});
+
+// Breaks: a function drawn with another icon or on the plate of a kind of action, a plate with no rule
+// in a stylesheet the game links, and a plate whose colour a plate of an action already has.
+test("the icon of a function stands on a plate of its own, whose colour no plate of an action has", () => {
+  // decision: D-291 "Every use of a function has one icon, the same for all functions, wherever the icon of an action stands, on the plate `plate-function` (D-40), which no kind of action has."
+  assert.deepEqual(functionLook(), { icon: "function", plate: "function" });
+  assert.match(
+    gameStylesheetText(),
+    /\.plate-function \{\s*--plate-fill: var\(--plate-function\);\s*\}/,
+  );
+  const tokens = readFileSync(
+    fileURLToPath(new URL("../../src/browser/tokens.css", import.meta.url)),
+    "utf8",
+  );
+  const plates = Object.fromEntries(
+    [...tokens.matchAll(/--plate-([a-z]+): (#[0-9a-f]{6});/g)].map(
+      ([, plate, colour]) => [plate, colour],
+    ),
+  );
+  const { function: own, ...others } = plates;
+  assert.ok(own, "the token --plate-function");
+  for (const plate of Object.keys(PLATE_OF))
+    assert.ok(others[plate], `the token --plate-${plate}`);
+  assert.ok(!Object.values(others).includes(own), own);
 });
 
 /** The grey of a colour: the lightness l = 48 + 0.4 × (0.3 R + 0.59 G + 0.11 B), and (l + 5, l, l − 6). */

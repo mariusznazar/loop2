@@ -99,7 +99,8 @@ brakowało (D-246),
 `waiting` w pętli, czyli czekanie na komplet, obecny dokładnie wtedy, gdy `run`
 tej pętli jest `null` (D-241),
 `enchantment` na egzemplarzu, `madeHere` na egzemplarzu przebiegu mapy,
-`creatureEffects` w turze walki i `power` w działaniu postaci w walce,
+`creatureEffects` w turze walki, `power` w działaniu postaci w walce, `functions`
+razem z `nextFunctionId` w grze i `functions` razem z `baseFunctions` w kopii przebiegu,
 niżej), tylko własne klucze, liczby
 o zakresie swojego typu, identyfikatory z danych, odwołania, za którymi idzie
 symulacja, brak luk w listach i liczba egzemplarzy równa egzemplarzom w
@@ -266,7 +267,7 @@ każdą wartość sprawdzają i zwracają nową: `fields` wymaga dokładnie poda
 własnych kluczy, `list` listy bez luk, `oneOf` klucza listy zamkniętej danych,
 a `finite`, `integer` i `count` liczby o swoim zakresie. Program czyta sprawdzenie programów
 z `program-check.ts` przez `checkStoredProgram`: jak edytor, lecz liczbę i miejsce
-warunku tylko po typie i identyfikatorze; jego odmowę, `ProgramCheckError`, `program` zamienia na odmowę
+warunku tylko po typie i identyfikatorze; jego odmowę, `ProgramCheckError`, `admitted` zamienia na odmowę
 tego pliku, a komunikat tej odmowy nie zamienia obiektu na tekst, bo obiekt
 z dokumentu może tego odmówić. Każda odmowa przerywa czytanie wyjątkiem
 `Refused`, własnym tego pliku, który łapie jedna funkcja eksportowana,
@@ -287,6 +288,37 @@ bezpieczna od 1. `deposited` jest `null` dokładnie wtedy, gdy przebieg nie ma
 ukończenia, a przy ukończeniu jego pozycje idą w kolejności `bringPlan`, każda
 najwyżej w zaplanowanej liczności (D-179, D-189). Skrzynię czyta `chest`: sztuki według
 przedmiotu, klucz z liczbą 0 dozwolony, w dowolnej liczbie.
+
+### Funkcje i numery ich reguł
+
+Funkcje gracza (D-1140) stoją w grze jako lista `functions` obok licznika
+`nextFunctionId`: oba klucze są albo obu nie ma, a lista bywa pusta, gdy zniknęła
+ostatnia funkcja. Kopia przebiegu mapy ma tak samo parę `functions` i
+`baseFunctions`, bo wersja funkcji w przejściu może się różnić od tej z listy
+(D-164); wszystkie są rodzaju „na mapę”, a gra z taką kopią ma też `functions`.
+Każdą listę czyta `functionList`: numery od 1, każdy raz i poniżej `nextFunctionId`,
+nazwa jak nazwa programu, rodzaj `map` albo `camp`, a reguły przez
+`checkStoredFunctionContent` z `program-check.ts`, czyli tak jak reguły programu tego
+rodzaju, bez użycia innej funkcji i z numerem reguły mniejszym od
+`COMPOSED_NUMBER_BOUND` z `src/browser/sim/program-functions.ts`. Nazwy są różne,
+bez względu na wielkość liter, tylko na liście gracza: w kopii dwie funkcje mogą
+nosić tę samą, gdy gracz nadał ją na liście innej funkcji. Użycie funkcji
+(`{ use }`) stoi w regule tylko wtedy, gdy funkcja o tym numerze i rodzaju programu
+jest na liście, z której ten program bierze: programy gracza z listy gry, kopia
+i jej baza ze swoich.
+
+Reguła funkcji ma w każdym użyciu własny numer, ujemny, złożony przez `innerRuleId`
+z numeru reguły, która używa funkcji, i numeru reguły w funkcji. `ruleNumber` i
+`ruleKey` przyjmują numer zwykły albo złożony z dwóch numerów od 1 i mniejszych od
+`COMPOSED_NUMBER_BOUND`. W licznikach reguł stoją dokładnie numery z
+`expandedProgram`, więc złożony tylko tam, gdzie program ma to użycie, a funkcja tę
+regułę, a znak przy regule tylko przy regule z licznikiem. Czynność w toku, tura walki
+i starty reguł w walce numeru z kopią nie porównują, tak samo jak zwykłego: gracz może
+usunąć regułę w trakcie czynności, która trwa dalej, a gra taki stan zapisuje (D-386).
+Złożony numer jest tam obcy tylko w pętli zarobkowej, której program ma reguły funkcji
+wpisane zwykłymi numerami, i w grze bez `functions`. Program pętli czyta
+`checkStoredLoopProgram`: warunek połączony z warunkiem użycia (D-1143) może w nim stać o jedno
+zagnieżdżenie głębiej niż w programie gracza.
 
 ### Umiejętności postaci i wprawa
 

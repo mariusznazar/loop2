@@ -1,4 +1,5 @@
 import { BALANCE } from "./data/balance.js";
+import { expandedProgram } from "./program-functions.js";
 import type {
   CharacterId,
   Chest,
@@ -6,6 +7,7 @@ import type {
   Judging,
   Program,
   ProgramId,
+  SavedProgram,
   SeedResult,
   TripEntry,
 } from "./types.js";
@@ -90,6 +92,15 @@ export function contentFingerprint(program: Program): string {
   return `${hexWord(second)}${hexWord(first)}`;
 }
 
+/**
+ * The fingerprint a judging of `saved` is kept with: of the program with the rules of its functions in
+ * their places, so that a change of those rules makes it another one and a change of a function's name
+ * does not (D-440).
+ */
+function judgedFingerprint(state: GameState, saved: SavedProgram): string {
+  return contentFingerprint(expandedProgram(saved.program, state.functions));
+}
+
 /** Whether the value is a text of the form `contentFingerprint` gives. */
 export function isContentFingerprint(value: unknown): value is string {
   return typeof value === "string" && /^[0-9a-f]{16}$/.test(value);
@@ -123,7 +134,7 @@ export function recordOfJudging(
     results: judging.results.map((result) => result.kind),
     equipment: judging.equipment.map(({ item, count }) => ({ item, count })),
     contentRevision: saved.contentRevision,
-    contentFingerprint: contentFingerprint(saved.program),
+    contentFingerprint: judgedFingerprint(state, saved),
     generation: character.generation,
   };
 }
@@ -167,7 +178,7 @@ export function markOfRecord(
     character.generation !== record.generation ||
     saved.contentRevision !== record.contentRevision ||
     record.results.length !== BALANCE.judgingSeeds.length ||
-    contentFingerprint(saved.program) !== record.contentFingerprint
+    judgedFingerprint(state, saved) !== record.contentFingerprint
   )
     return null;
   return markOfHeld(

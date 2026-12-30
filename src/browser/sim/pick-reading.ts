@@ -1,3 +1,4 @@
+import { expandedProgram } from "./program-functions.js";
 import { ruleSigns } from "./run-readouts.js";
 import type { GameState, GroupId, RuleId } from "./types.js";
 
@@ -15,7 +16,8 @@ export type PickRow =
  * with what the pick found (D-518): a group is read, then, where its condition holds, its rules one by
  * one, and a group whose condition does not hold is skipped with its rules unread. The reading ends at
  * the rule that wins, and where none wins, after the last row the pick read. Every found comes from
- * the judging `ruleSigns` gives, the one function that picks the rule (`rule-state-from-pick`). Null
+ * the judging `ruleSigns` gives, the one function that picks the rule (`rule-state-from-pick`). The
+ * rows of a use of a function are those of its rules, under their composed numbers (D-1141). Null
  * without a map run. Inputs are not changed.
  */
 export function readPick(state: GameState): PickRow[] | null {
@@ -24,7 +26,8 @@ export function readPick(state: GameState): PickRow[] | null {
   if (!run || !signs) return null;
   const { groups, rules, winner } = signs.judgement;
   const rows: PickRow[] = [];
-  for (const group of run.copy.program.groups) {
+  const { program, functions } = run.copy;
+  for (const group of expandedProgram(program, functions).groups) {
     if (groups[group.id] === "unmet") {
       rows.push({ kind: "group", id: group.id, found: "skipped" });
       continue;

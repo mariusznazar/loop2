@@ -7,10 +7,17 @@ import { ACTIONS } from "../sim/data/actions.js";
 import { BALANCE } from "../sim/data/balance.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { type MapDef } from "../sim/data/map-defs.js";
+import { innerRuleId, isFunctionUse } from "../sim/program-functions.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import { solvingRequirements } from "../sim/solving.js";
 import { MINUTE_KINDS } from "../sim/run-record.js";
-import type { GameMapRun, GameState, MinuteKind } from "../sim/types.js";
+import type {
+  GameMapRun,
+  GameState,
+  MinuteKind,
+  ProgramRule,
+  RuleId,
+} from "../sim/types.js";
 import { runnerWords } from "./archetype-words.js";
 import { countedName } from "./counted-name.js";
 import { discoveryBandText } from "./discovery-band-text.js";
@@ -199,22 +206,35 @@ export function discoveryLine(state: GameState): DiscoveryLine | null {
 
 /**
  * The rules of the copy's program whose count is absent or 0, in the order of the program, each with
- * its number and the sentence of its row (D-93).
+ * its number and the sentence of its row (D-93). A use of a function gives the function's rules that
+ * never fired in it, each under its number there, such as „3.1.2” (D-292); a use of an empty function
+ * stands itself, under the function's name.
  */
 export function unfiredRules(state: GameState): UnfiredRule[] {
   const run = state.run;
   if (!run) return [];
   const counts = state.ruleCounts;
   const rules: UnfiredRule[] = [];
+  const add = (id: RuleId, number: string, rule: ProgramRule, name = "") => {
+    if ((counts?.[id] ?? 0) !== 0) return;
+    const { condition, action } = ruleSentence(rule);
+    rules.push({ number, text: `${condition} → ${action || name}` });
+  };
   run.copy.program.groups.forEach((group, groupIndex) => {
     group.rules.forEach((rule, ruleIndex) => {
-      if ((counts?.[rule.id] ?? 0) === 0) {
-        const { condition, action } = ruleSentence(rule);
-        rules.push({
-          number: ruleNumber(groupIndex, ruleIndex),
-          text: `${condition} → ${action}`,
-        });
-      }
+      const number = ruleNumber(groupIndex, ruleIndex);
+      const used = isFunctionUse(rule.action) ? rule.action.use : null;
+      const held = run.copy.functions?.find((each) => each.id === used);
+      if (held === undefined || held.rules.length === 0)
+        add(rule.id, number, rule, held?.name);
+      else
+        held.rules.forEach((own, at) =>
+          add(
+            innerRuleId({ user: rule.id, inner: own.id }),
+            `${number}.${at + 1}`,
+            own,
+          ),
+        );
     });
   });
   return rules;

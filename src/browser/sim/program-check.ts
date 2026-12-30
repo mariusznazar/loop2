@@ -15,18 +15,22 @@ import {
 import { goneInCondition, goneParts, type GonePlaces } from "./gone-parts.js";
 import { fittedPlaces } from "./gear-places.js";
 import { conditionNumber, onStep } from "./program.js";
+import { COMPOSED_NUMBER_BOUND } from "./program-functions.js";
 import { GEAR_PLACES, type GearPlace } from "./data/gear.js";
 import type {
   Action,
   Condition,
   ConditionList,
+  FunctionUse,
   GoneEntry,
   GonePart,
   JoinedCondition,
   MapRun,
   Program,
+  ProgramFunction,
   ProgramKind,
   ProgramRule,
+  RuleAction,
   TripEntry,
   TripPlan,
 } from "./types.js";
@@ -181,6 +185,8 @@ type ConditionReading = {
   resources: (kind: unknown) => ReadonlySet<string>;
   number: (kind: Condition["kind"], value: unknown) => number;
   place: (value: unknown) => GearPlace;
+  /** The most lists of a condition that may stand one within another. */
+  depth: number;
 };
 
 /**
@@ -203,6 +209,7 @@ function storedReading(allowed: ReadonlySet<string>): ConditionReading {
         `program: place ${shown(value)} is not a place of the gear`,
       );
     },
+    depth: CONDITION_DEPTH_BOUND,
   };
 }
 
@@ -226,7 +233,7 @@ function heldConditions(program: Program | null): Set<string> {
 /** The resources that the conditions and the actions of `program` name, by the kind that names them. */
 function heldResources(program: Program | null): Map<unknown, Set<string>> {
   const held = new Map<unknown, Set<string>>();
-  const visit = (part: JoinedCondition | Action | GonePart): void => {
+  const visit = (part: JoinedCondition | RuleAction): void => {
     if ("parts" in part) part.parts.forEach(visit);
     else if ("resource" in part)
       held.set(
@@ -276,6 +283,7 @@ function editorReading(
         : checkNumber(kind, value, programKind),
     place: (value) =>
       kept("emptyPlace", value) ? stored.place(value) : checkPlace(value),
+    depth: CONDITION_DEPTH_BOUND,
   };
 }
 
@@ -403,9 +411,9 @@ function checkConditionList(
   reading: ConditionReading,
   depth: number,
 ): ConditionList {
-  if (depth > CONDITION_DEPTH_BOUND)
+  if (depth > reading.depth)
     throw new ProgramCheckError(
-      `program: lists of conditions stand more than ${CONDITION_DEPTH_BOUND} deep`,
+      `program: lists of conditions stand more than ${reading.depth} deep`,
     );
   const { connective, parts } = value;
   if (typeof connective !== "string" || !Object.hasOwn(CONNECTIVES, connective))
@@ -564,6 +572,42 @@ export function checkAction(
   }
 }
 
+/** The functions a program may use: those of its kind, among which a use has to name one. */
+type UsableFunctions = {
+  functions: readonly ProgramFunction[];
+  programKind: ProgramKind;
+};
+
+/** Whether a value is meant as a use of a function (D-1140): it has a field `use` of its own. */
+function meantAsUse(value: unknown): value is Record<"use", unknown> {
+  return isObject(value) && Object.hasOwn(value, "use");
+}
+
+/**
+ * A use of a function by the rule numbered `ruleId`, built from the function's number alone. The number
+ * of the rule and those of the function's rules have to be small enough to compose (`innerRuleId`).
+ */
+function checkFunctionUse(
+  value: Record<"use", unknown>,
+  ruleId: number,
+  { functions, programKind }: UsableFunctions,
+): FunctionUse {
+  const used = functions.find(({ id }) => id === value.use);
+  if (used === undefined || used.kind !== programKind)
+    throw new ProgramCheckError(
+      `program: ${shown(value.use)} is not a function the program may use`,
+    );
+  if (
+    [ruleId, ...used.rules.map(({ id }) => id)].some(
+      (id) => id >= COMPOSED_NUMBER_BOUND,
+    )
+  )
+    throw new ProgramCheckError(
+      "program: the numbers of a use of a function are too large to compose",
+    );
+  return { use: used.id };
+}
+
 /** A positive safe integer, so a stored identity remains exact. */
 function checkIdentity(value: unknown): number {
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 1)
@@ -672,17 +716,20 @@ function refuseOutsideKind(program: Program, programKind: ProgramKind): void {
  * A copy of the program built from the closed list; throws on anything outside it, and in a program
  * of the kind `programKind` on what that kind does not take. `previous`, the
  * program an edit replaces, lets the conditions the edit left as they were stand as stored, and
- * gives the resources the map of the run lacks and the gone parts the edit may keep.
+ * gives the resources the map of the run lacks and the gone parts the edit may keep. A rule may use
+ * those of `functions` that are of the program's kind.
  */
 export function checkProgram(
   value: unknown,
   run: MapRun | null,
   previous: Program | null = null,
   programKind: ProgramKind = "map",
+  functions: readonly ProgramFunction[] = [],
 ): Program {
   const checked = checkProgramBy(
     value,
     editorReading(allowedResources(run), previous, programKind),
+    { functions, programKind },
   );
   refuseOutsideKind(checked, programKind);
   refuseAddedGoneParts(checked, previous);
@@ -697,14 +744,114 @@ export function checkProgram(
 export function checkStoredProgram(
   value: unknown,
   programKind: ProgramKind = "map",
+  functions: readonly ProgramFunction[] = [],
 ): Program {
-  const checked = checkProgramBy(value, storedReading(allowedResources(null)));
+  const checked = checkProgramBy(value, storedReading(allowedResources(null)), {
+    functions,
+    programKind,
+  });
   refuseOutsideKind(checked, programKind);
   return checked;
 }
 
+/**
+ * The program of an earning loop of a saved game state, read as `checkStoredProgram` reads a map program
+ * that uses no function. The rules of functions stand in it as plain ones (D-1141), and a condition
+ * joined with that of its use may stand one list deeper than the player writes (D-1143).
+ */
+export function checkStoredLoopProgram(value: unknown): Program {
+  return checkProgramBy(
+    value,
+    {
+      ...storedReading(allowedResources(null)),
+      depth: CONDITION_DEPTH_BOUND + 1,
+    },
+    { functions: [], programKind: "map" },
+  );
+}
+
+/** What an edit of a function changes in it: its rules and the counter of their numbers. */
+export type FunctionContent = Pick<ProgramFunction, "rules" | "nextRuleId">;
+
+/**
+ * The rules of a function as those of a program with one group, by which the program check reads them.
+ * What stands in `value` is not checked here, but by the check the program is given to.
+ */
+function asProgram(value: unknown) {
+  if (!isObject(value) || !Array.isArray(value.rules))
+    throw new ProgramCheckError("program: a function has no list of rules");
+  return {
+    tripPlan: { take: [], bring: [] },
+    groups: [
+      { id: 1, name: "", condition: { kind: "always" }, rules: value.rules },
+    ],
+    nextGroupId: 2,
+    nextRuleId: value.nextRuleId,
+  };
+}
+
+/**
+ * The content of a function read as a program. A rule whose number is too large to compose is refused
+ * also where nothing uses the function, since every program that came to use it would be refused with it.
+ */
+function contentOf({
+  groups: [{ rules }],
+  nextRuleId,
+}: Program): FunctionContent {
+  if (rules.some(({ id }) => id >= COMPOSED_NUMBER_BOUND))
+    throw new ProgramCheckError(
+      "program: the number of a rule of a function is too large to compose",
+    );
+  return { rules, nextRuleId };
+}
+
+/**
+ * A copy of the content of a function of `programKind`, read as `checkProgram` reads the rules of a
+ * program of that kind, `previous` being the function before the edit. A use of a function is refused
+ * in it (D-1140).
+ */
+export function checkFunctionContent(
+  value: unknown,
+  run: MapRun | null,
+  previous: FunctionContent | null,
+  programKind: ProgramKind,
+): FunctionContent {
+  const before = previous && (asProgram(previous) as Program);
+  return contentOf(checkProgram(asProgram(value), run, before, programKind));
+}
+
+/** The content of a function of a saved game state, read as `checkStoredProgram` reads a program. */
+export function checkStoredFunctionContent(
+  value: unknown,
+  programKind: ProgramKind,
+): FunctionContent {
+  return contentOf(checkStoredProgram(asProgram(value), programKind));
+}
+
+/**
+ * What stands as the action of the rule numbered `ruleId`: a gone part, a use of one of the `usable`
+ * functions, or an action of the closed list.
+ */
+function checkRuleAction(
+  value: unknown,
+  ruleId: number,
+  reading: ConditionReading,
+  usable: UsableFunctions,
+): RuleAction {
+  if (meantAsGone(value)) return checkGonePart(value);
+  if (meantAsUse(value)) return checkFunctionUse(value, ruleId, usable);
+  return checkAction(
+    value,
+    reading.resources(isObject(value) ? value.kind : undefined),
+  );
+}
+
 /** A copy of the program built from the closed list, read by `reading`. */
-function checkProgramBy(value: unknown, reading: ConditionReading): Program {
+function checkProgramBy(
+  value: unknown,
+  reading: ConditionReading,
+  usable: UsableFunctions,
+): Program {
   if (!isObject(value) || !Array.isArray(value.groups))
     throw new ProgramCheckError("program: no list of groups");
   const nextGroupId = checkIdentity(value.nextGroupId);
@@ -728,17 +875,11 @@ function checkProgramBy(value: unknown, reading: ConditionReading): Program {
         throw new ProgramCheckError(
           "program: a rule is not a pair of a condition and an action",
         );
+      const ruleId = uniqueIdentity(rule.id, nextRuleId, ruleIds);
       return {
-        id: uniqueIdentity(rule.id, nextRuleId, ruleIds),
+        id: ruleId,
         condition: checkTopCondition(rule.condition, reading),
-        action: meantAsGone(rule.action)
-          ? checkGonePart(rule.action)
-          : checkAction(
-              rule.action,
-              reading.resources(
-                isObject(rule.action) ? rule.action.kind : undefined,
-              ),
-            ),
+        action: checkRuleAction(rule.action, ruleId, reading, usable),
       };
     });
     return { id, name: group.name, condition, rules };

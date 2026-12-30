@@ -54,6 +54,7 @@ Przed zmianą dowolnego pliku części `browser-view`; jej pliki wymienia
 | `plate-crafting` | other | To czynność wytwarzania. | — | D-40 · D-291 |
 | `plate-spells` | other | To czar. | — | D-40 · D-291 |
 | `plate-unavailable` | other | Tej czynności teraz nie da się zrobić. | — | D-40 · D-291 |
+| `plate-function` | other | To użycie funkcji. | — | D-40 · D-291 |
 
 Tabela nie trzyma wartości: wartości ról stoją w pliku tokenów, który wskazuje
 Where in code.
@@ -155,10 +156,10 @@ i ich nie zmienia (D-446, D-272, D-43).
 - **Good:** Komórka „Zbierz” z ikoną przez `GameIcon` na polu `plate-move`, a wyłączona z szarym rysunkiem na szarym polu.
 - **Bad:** Ikona niedostępnej czynności przygaszona przezroczystością; pole pod ikoną rzeczy; ikona czynności narysowana maską w kolorze tekstu.
 
-Ikonę rzeczy, stworzenia, archetypu, budowli i czynności rysuje jedno miejsce w kodzie, `GameIcon`
-z `src/browser/view/controls/react-game-icon.tsx`, a pod ikoną czynności także pole jej rodzaju, które
-daje `actionLook` z `src/browser/view/icon-look.ts`. Szarość w wyłączonym przycisku daje arkusz, nie
-ekran.
+Ikonę rzeczy, stworzenia, archetypu, budowli, czynności i funkcji rysuje jedno miejsce w kodzie,
+`GameIcon` z `src/browser/view/controls/react-game-icon.tsx`, a pod ikoną czynności także pole jej
+rodzaju, pod ikoną funkcji pole `plate-function`; dają je `actionLook` i `functionLook`
+z `src/browser/view/icon-look.ts`. Szarość w wyłączonym przycisku daje arkusz, nie ekran.
 
 Ikona ma 32 px, a tam, gdzie stoi w jednym wierszu tekstu albo ma mniej niż 24 px miejsca, 16 px.
 Innej wielkości nie dostaje, bo tylko przy wielokrotności 16 px kwadraty rysunku są równe. Dwa
@@ -665,8 +666,9 @@ zwalnia z minimum wejście precyzyjne, mysz i gładzik, więc minimum dotyczy uk
   arkusza (reguła No value in place of a design token). Rośnie pole dotyku, nie tekst: tekst stoi
   w środku celu, a linia bieżącej pozycji paska zostaje przy tekście.
 - Zwijak, narysowany na 40 px, trzyma cel 48 × 48 px wierszem, w którym stoi, bo cały
-  wiersz zwija jak on, a w nagłówku grupy reguł, gdzie kliknięcie w inne miejsce nie
-  zwija, własnym polem 48 × 48 px wokół kwadratu (D-396, D-500).
+  wiersz zwija jak on, a w nagłówku grupy reguł i w wierszu reguły z funkcją, gdzie
+  kliknięcie w inne miejsce nie zwija, własnym polem 48 × 48 px wokół kwadratu
+  (D-396, D-500, D-1147).
 - Kontrolka, której reguła stoi w arkuszu ekranu albo części, trzyma minimum tak samo jak wspólna:
   ekran dokłada je w swoim bloku `@media (width < 1280px)`. Wspólne kontrolki i kontrolki,
   których reguły stoją w `src/browser/styles.css`, trzyma jeden blok tego pliku.
@@ -1025,7 +1027,8 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Strona wszystkich stanów nie ma próbki edycji: jej kontrolki stoją tam w swoich stanach, a zmyślony nawias pokazuje kontrolki na swoim tle, w spoczynku i pod kursorem. Powód: treść edycji to stan gry (D-45).
 - Znak „!” przy regule, która na pewno nie ruszy w ręcznej wyprawie (D-305), to wspólny przycisk w wariancie `square`, mały, z tekstem „!” w roli `warning`. Powód: znak mówi o czymś, co się nie wykona, a nie o tym, co teraz wygrywa; `accent` zapraszałby tu do działania, którego nie ma.
 - Zwinięta grupa, której reguła ma znak, pokazuje ten sam znak w nagłówku (D-295). Powód: gracz widzi, że w zwiniętej grupie coś wymaga uwagi, zanim ją rozwinie.
-- W układzie telefonu pole dotyku znaku ma 48 × 48 px, czyli co najmniej `--touch-target-min` (D-396), a jego wielkość nie zmienia tekstu wiersza. Powód: znak jest jedynym przyciskiem wiersza reguły, a w telefonie gracz nie ma najechania kursorem, którym by go znalazł.
+- W układzie telefonu pole dotyku znaku ma 48 × 48 px, czyli co najmniej `--touch-target-min` (D-396), a jego wielkość nie zmienia tekstu wiersza. Powód: znak jest jedynym przyciskiem wiersza zwykłej reguły (wiersz reguły z funkcją ma obok niego przycisk rozwinięcia, D-1147), a w telefonie gracz nie ma najechania kursorem, którym by go znalazł.
+- Wiersz reguły z funkcją rozwija się zwijakiem (D-500), tym samym co w nagłówku grupy reguł, a kliknięcie reszty wiersza otwiera edycję reguły (D-288, D-1147). Powód: gracz zna ten trójkąt z grupy reguł, a wiersz sam służy już edycji.
 - Wyjaśnienie znaku stoi pod swoim wierszem, wewnątrz ramki listy reguł, wcięte jak tekst wiersza: zdania w `text` na `panel`, a pod nimi mały zwykły przycisk „Pokaż obie reguły”. Nic z wyjaśnienia nie leży nad innymi wierszami. Powód: wyjaśnienie mówi, dlaczego ta reguła stoi, obok niej, a nie w oknie nad ekranem, które zasłania resztę programu (D-305, D-288).
 - „Pokaż obie reguły” wyróżnia oba wiersze obrysem wewnątrz ich krawędzi (D-811), więc belka stanu wiersza zostaje widoczna. Powód: tło i belka wiersza mówią o stanie reguły (D-308).
 - Strona wszystkich stanów nie ma próbki znaku ani wyjaśnienia: ich treść to stan gry, którego żadna funkcja symulacji nie zwróciła jako próbki (D-45). Powód: próbka zmyślonej reguły pokazałaby powód, którego gra by nie podała (D-04, D-45).
@@ -1250,12 +1253,12 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### The screen Programy
 
-- **Decision:** D-166 · D-165 · D-167 · D-991 · D-169 · D-179 · D-180 · D-295 · D-298 · D-288 · D-93 · D-544 · D-402 · D-514 · D-507 · D-280 · D-281 · D-282 · D-421 · D-39 · D-40 · D-44 · D-274 · D-275 · D-396 · D-499 · D-500
+- **Decision:** D-166 · D-165 · D-167 · D-991 · D-169 · D-179 · D-180 · D-295 · D-298 · D-288 · D-93 · D-544 · D-402 · D-514 · D-507 · D-280 · D-281 · D-282 · D-421 · D-39 · D-40 · D-44 · D-274 · D-275 · D-396 · D-499 · D-500 · D-1148
 - **Invariant:** none
 - **Good:** Edytor po prawej listy programów, w telefonie pod nią.
 - **Bad:** Kopia przejścia w edytorze na ekranie Programy.
 
-Plik: `src/browser/view/program-list.tsx` z `src/browser/programs-screen.css` — lista; panel `src/browser/view/program-panel.tsx`; edytor `src/browser/view/rule-list.tsx`, edycja reguły `src/browser/view/rule-editing.tsx` i `src/browser/view/rule-panel.tsx`.
+Plik: `src/browser/view/program-list.tsx` z `src/browser/programs-screen.css` — lista, pod nią lista „Funkcje” z `src/browser/view/function-list.tsx`; panel `src/browser/view/program-panel.tsx`; edytor `src/browser/view/rule-list.tsx`, edycja reguły `src/browser/view/rule-editing.tsx` i `src/browser/view/rule-panel.tsx`.
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 

@@ -27,6 +27,7 @@ import {
   pricedInEnergy,
 } from "./action-price.js";
 import { joinedConditionHolds, type RunView } from "./program.js";
+import { expandedProgram } from "./program-functions.js";
 import { campProgramOf } from "./programs.js";
 import {
   actionMinutes,
@@ -75,8 +76,9 @@ export type CampPickReads = {
 };
 
 /**
- * The camp program assigned to the character, cut to its repertoire as a map program is, save that
- * „Zasil” stays whatever its archetype (D-560); null with none assigned.
+ * The camp program assigned to the character, with the rules of the functions it uses as they are saved
+ * now, cut to its repertoire as a map program is, save that „Zasil” stays whatever its archetype
+ * (D-560); null with none assigned.
  */
 export function campProgramFor(
   state: GameState,
@@ -96,7 +98,10 @@ export function campProgramFor(
     [],
     own.skillsWithoutEnergy,
   );
-  const cut = programInRepertoire(saved.program, feeding);
+  const cut = programInRepertoire(
+    expandedProgram(saved.program, state.functions),
+    feeding,
+  );
   return {
     ...cut,
     groups: cut.groups.map((group) => ({
@@ -423,7 +428,7 @@ export function campPick(
   for (const group of program.groups) {
     if (!joinedConditionHolds(view, group.condition)) continue;
     for (const { condition, action } of group.rules) {
-      if (isGonePart(action) || !joinedConditionHolds(view, condition))
+      if (!("kind" in action) || !joinedConditionHolds(view, condition))
         continue;
       const refusal = refusalOf(store, character, camp, hungry, action);
       if (refusal === null) return starting(store, character, action);

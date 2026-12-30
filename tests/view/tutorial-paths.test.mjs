@@ -111,7 +111,7 @@ function tableOf(store, skillsTab) {
   const maps = createMapsEntry({ store, judgingCache: null });
   return [
     plainEntry(["headquarters"], "always"),
-    plainEntry(["programs", "program"], "always"),
+    plainEntry(["programs", "program", "function"], "always"),
     plainEntry(["run"], "always"),
     {
       ...character,

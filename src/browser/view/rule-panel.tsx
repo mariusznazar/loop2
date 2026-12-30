@@ -2,14 +2,14 @@
  * The rule panel of the program editor in React, the editing of a rule or of a rule group (D-288,
  * D-289, D-290, D-293, D-296, D-299, D-1018, D-300, D-302, D-306). The program panel draws it in place of the
  * list of rules (`program-panel.tsx`); the parts that frame it
- * — its bar with „← Program” and the breadcrumb, the sentence of the rule, the headings of its
- * sections and its bottom — are those of `rule-editing.tsx`. The panel
- * changes one program rule, or one rule group: for a rule its condition and its action, for a group its
- * name and its condition. The condition is a list of rows (`condition-field.tsx`), one of them the open
- * row — the first in the order the sentence reads, into brackets, when the editing opens, and the one
- * tapped or added by „+ warunek” or „+ nawias” after that; the field, which makes the edits of the list,
- * tells the editing where the open row stands after „W nawias”, a move or a deletion, and where the
- * copy of a map run is edited it is given the marks beside the conditions (D-300).
+ * — its bar with „← Program” or „← Funkcja” and the breadcrumb, the sentence of the rule, the headings
+ * of its sections and its bottom — are those of `rule-editing.tsx`. The panel changes one program rule,
+ * or one rule group: for a rule its condition and its action, for a group its name and its condition.
+ * The condition is a list of rows (`condition-field.tsx`), one of them the open row — the first in the
+ * order the sentence reads, into brackets, when the editing opens, and the one tapped or added by „+
+ * warunek” or „+ nawias” after that; the field, which makes the edits of the list, tells the editing
+ * where the open row stands after „W nawias”, a move or a deletion, and where the copy of a map run is
+ * edited it is given the marks beside the conditions (D-300).
  *
  * The editing opens with no pick open (D-306), and one pick stands open at a time, under the row the
  * player clicked: the pick of the open row's condition, or the pick of the action in two steps. A click
@@ -23,11 +23,11 @@
  * the description of its data. Each pick hands the page a whole new program through `onCommit`, never
  * the game state. In a grid the arrow keys move among the cells, a greyed one included so that its
  * reason can be read, Enter picks and does nothing on a greyed cell, and only one cell of the grid is
- * in the order of Tab, so Tab leaves the grid. „← Program”, „Gotowe” and Escape, the last read in the
+ * in the order of Tab, so Tab leaves the grid. The button back of the bar, „Gotowe” and Escape, the last read in the
  * editing and left to an open menu „⋯” while one stands, ask the page to close it through `onClose`, after
  * the field that holds the focus has confirmed what was typed into it; opening another rule is the
- * page's, by `open`. The focus goes to „← Program” when the editing opens. Nothing runs when the module
- * is imported.
+ * page's, by `open`. The focus goes to the button back of the bar when the editing opens. Nothing runs when
+ * the module is imported.
  */
 import {
   type ComponentProps,
@@ -44,10 +44,12 @@ import type { ActionId } from "../sim/data/actions.js";
 import type { GearPlace } from "../sim/data/gear.js";
 import { MAPS } from "../sim/data/maps.js";
 import { isGonePart } from "../sim/gone-parts.js";
+import { isFunctionUse, ownMark } from "../sim/program-functions.js";
 import { ruleSigns } from "../sim/run-readouts.js";
 import type {
   Action,
   Condition,
+  FunctionId,
   GameState,
   GonePart,
   GroupId,
@@ -55,6 +57,7 @@ import type {
   Program,
   ProgramRule,
   ProgramKind,
+  RuleAction,
 } from "../sim/types.js";
 import type { ItemId } from "../sim/data/items.js";
 import type { ResourceId } from "../sim/data/resources.js";
@@ -71,6 +74,8 @@ import { useActionSuggestion } from "./action-suggestion.js";
 import { ConditionField, openRowOf, rowAt } from "./condition-field.js";
 import { ReactTextField } from "./controls/react-text-field.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
+import type { FunctionView } from "./function-editing.js";
+import { editedFunctions, withFunctionUse } from "./function-picks.js";
 import { namesItem } from "./item-target-pick.js";
 import {
   offeredItems,
@@ -83,6 +88,7 @@ import {
   type RuleField,
 } from "./program-editor.js";
 import { useProgramKind } from "./program-kind.js";
+import type { PanelActions } from "./program-panel-parts.js";
 import {
   ActionPickView,
   ActionRow,
@@ -135,13 +141,15 @@ export type RulePanelHandlers = {
    * hint of a move, which the chronicle reads, comes only from a drag of the list.
    */
   onCommit: (program: Program, move?: MoveHint) => void;
-  /** Called when the player asks to close the panel, by „Gotowe”, „← Program” or Escape. */
+  /** Called when the player asks to close the panel, by „Gotowe”, the button back of the bar or Escape. */
   onClose: () => void;
   /**
    * Called after the commit of a copy of the open rule or group with the copy, so that the page opens the
    * editing of a rule and shows a group on the list (D-987).
    */
   onCopied: (copy: RulePanelOpen) => void;
+  /** „Zrób z tego funkcję” and „Rozwiń na reguły” of the program shown (D-1142, D-1143). */
+  functionActs: Pick<PanelActions, "makeFunction" | "unfoldUse">;
 };
 
 /**
@@ -153,7 +161,7 @@ type RuleTarget = {
   index: number | null;
   row: ConditionPath;
   condition: Condition | GonePart | null;
-  action: Action | GonePart | null;
+  action: RuleAction | null;
 };
 
 /** The program after `value` is picked in `field` of `target`; null where it changes nothing. */
@@ -222,7 +230,10 @@ function changedProgram(
     case "actionTarget":
       if (index === null) return null;
       // An item verb takes an item of its own targets, any other verb a resource.
-      return action !== null && !isGonePart(action) && namesItem(action)
+      return action !== null &&
+        !isGonePart(action) &&
+        !isFunctionUse(action) &&
+        namesItem(action)
         ? withActionItem(program, groupId, index, value as ItemId)
         : withActionResource(program, groupId, index, value as ResourceId);
     case "number":
@@ -273,7 +284,7 @@ function GroupNameField({
   );
 }
 
-/** Where the focus goes once it stands drawn: a place of `focusTarget`, or „← Program” of the bar. */
+/** Where the focus goes once it stands drawn: a place of `focusTarget`, or the button back of the bar. */
 type Wanted = PanelFocus | "back";
 
 /** The element `wanted` names in the editing `root`; null while it stands not. */
@@ -399,7 +410,7 @@ function useOpenField(
 /**
  * Where the focus goes once it stands drawn: the pick or the row just opened or folded, which the
  * panel sets in the Ref given back. The focus goes into the panel when it opens, onto the pick it
- * opens on or else „← Program”, and to the pick or the row a click or „Gotowe z …” brings, once that
+ * opens on or else the button back of the bar, and to the pick or the row a click or „Gotowe z …” brings, once that
  * stands: the page may draw the program an edit made a moment later.
  */
 function usePendingFocus(
@@ -432,6 +443,12 @@ function usePendingFocus(
 type RulePanelViewProps = RulePanelHandlers &
   RulePanelProps & {
     /**
+     * Where the editing stands inside a function, `program` being the function (`function-editing.tsx`):
+     * the number of the rule that uses it and the condition of that rule. Its pick of an action holds no
+     * group of functions (D-1140). Left out in the editing of a program.
+     */
+    within?: Pick<FunctionView, "number" | "using">;
+    /**
      * The setting of the switch „Objaśnienia” in the header of the program, one for both program panels
      * (D-486), which the cells of the editing read; left out, its cells show no description.
      */
@@ -462,7 +479,8 @@ function usePickedAction(
     hints?.report({ pickedAction: action });
   }, [hints, action]);
   useEffect(() => () => hints?.report({ pickedAction: null }), [hints]);
-  return (value: ActionId): void => setPicked({ key: openKey, action: value });
+  return (value: ActionId | null): void =>
+    setPicked(value === null ? null : { key: openKey, action: value });
 }
 
 /**
@@ -490,10 +508,47 @@ function openedPart(program: Program, open: RulePanelOpen | null) {
   };
 }
 
+/**
+ * Which pick stands open and where the focus goes with it: `openRow` and `openAction` answer a click on
+ * the row of a condition or of the action, `fold` answers „Gotowe z …”.
+ */
+function pickToggles(
+  { row, active, show }: ReturnType<typeof useOpenField>,
+  pendingFocus: RefObject<Wanted | null>,
+) {
+  return {
+    /** A click on the row at `path`: it opens its pick of a condition, the focus going there, or folds it where it stands open. */
+    openRow: (path: ConditionPath): void => {
+      if (active === "condition" && path.join() === row.join()) {
+        show(null, path);
+        return;
+      }
+      show("condition", path);
+      pendingFocus.current = "condition";
+    },
+    /** A click on the row of the action: it opens its pick, the focus going there, or folds it where it stands open. */
+    openAction: (): void => {
+      if (active === "action") {
+        show(null);
+        return;
+      }
+      show("action");
+      pendingFocus.current = "action";
+    },
+    /** „Gotowe z …”: folds the pick open and gives the focus to the row it stood under. */
+    fold: (pick: OpenPick): void => {
+      show(null);
+      pendingFocus.current =
+        pick === "condition" ? "conditionRow" : "actionRow";
+    },
+  };
+}
+
 /** The section „Co robi” of a rule: the row of its action and, under it, the pick given as `children`. */
 function ActionSection({
   state,
   action,
+  functionName,
   open,
   described,
   onToggle,
@@ -506,6 +561,7 @@ function ActionSection({
           <ActionRow
             state={state}
             action={action}
+            functionName={functionName}
             open={open}
             described={described}
             onToggle={onToggle}
@@ -526,6 +582,8 @@ export function RulePanelView({
   onCommit,
   onClose,
   onCopied,
+  functionActs,
+  within,
   descriptions,
   hints,
 }: RulePanelViewProps) {
@@ -555,41 +613,23 @@ export function RulePanelView({
   // The marks beside the conditions stand in the editing of the copy of a map run alone (D-300), as
   // the function that picks the rule gives them; a rule or group it passed over has none.
   const judged = copy ? ruleSigns(state)?.judgement.marks : undefined;
-  const marks =
+  const held =
     judged === undefined
       ? undefined
       : rule === undefined
         ? judged.groups[groupId]
         : judged.rules[rule.id];
+  // A rule of a function is judged under the condition of the use joined with its own.
+  const marks =
+    within === undefined || rule === undefined || held === undefined
+      ? held
+      : ownMark(within.using, rule.condition, held);
   // What the map of the run asks for, whose count the note of its copy names (D-302).
   const solving =
     state.run === null ? undefined : MAPS[state.run.mapId].solving;
+  const functions = editedFunctions(state, copy, programKind, action, within);
 
-  /** A click on the row at `path`: it opens its pick of a condition, the focus going there, or folds it where it stands open. */
-  function openRow(path: ConditionPath): void {
-    if (active === "condition" && path.join() === row.join()) {
-      show(null, path);
-      return;
-    }
-    show("condition", path);
-    pendingFocus.current = "condition";
-  }
-
-  /** A click on the row of the action: it opens its pick, the focus going there, or folds it where it stands open. */
-  function openAction(): void {
-    if (active === "action") {
-      show(null);
-      return;
-    }
-    show("action");
-    pendingFocus.current = "action";
-  }
-
-  /** „Gotowe z …”: folds the pick open and gives the focus to the row it stood under. */
-  function fold(pick: OpenPick): void {
-    show(null);
-    pendingFocus.current = pick === "condition" ? "conditionRow" : "actionRow";
-  }
+  const { openRow, openAction, fold } = pickToggles(opened, pendingFocus);
 
   /** A pick in `field`: the change goes to the page, and no other field opens. */
   function choose(field: RuleField, value: string): void {
@@ -609,6 +649,15 @@ export function RulePanelView({
       program,
       changed,
     );
+    if (next !== null) onCommit(next);
+  }
+
+  /** A pick of a function: no action is picked, and no condition writes over it (D-988). */
+  function chooseFunction(id: FunctionId): void {
+    if (index === null) return;
+    pickedAction(null);
+    suggestion.end(opened.openKey);
+    const next = withFunctionUse(program, groupId, index, id);
     if (next !== null) onCommit(next);
   }
 
@@ -675,12 +724,13 @@ export function RulePanelView({
     >
       <RuleEditingBar
         crumbId={crumbId}
-        crumb={editingCrumb(groupIndex, group.name, index)}
+        crumb={editingCrumb(groupIndex, group.name, index, within?.number)}
+        back={within?.number === "" ? "Funkcja" : "Program"}
         onBack={close}
       />
       {rule === undefined ? null : (
         <p className="rule-panel-sentence">
-          {ruleAsSentence(rule, programKind)}
+          {ruleAsSentence(rule, programKind, functions.name)}
         </p>
       )}
       {index === null ? (
@@ -706,6 +756,7 @@ export function RulePanelView({
         <ActionSection
           state={state}
           action={action}
+          functionName={functions.name}
           open={active === "action"}
           described={described}
           onToggle={openAction}
@@ -717,6 +768,8 @@ export function RulePanelView({
               state={state}
               action={action}
               onDone={() => fold("action")}
+              functions={functions.offered}
+              onChooseFunction={chooseFunction}
             />
           ) : null}
         </ActionSection>
@@ -730,6 +783,8 @@ export function RulePanelView({
         onCommit={onCommit}
         onCopied={onCopied}
         onDone={close}
+        functions={functions.held}
+        functionActs={functionActs}
       />
     </section>
   );

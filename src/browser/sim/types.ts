@@ -188,6 +188,16 @@ export type GonePart = { gone: string };
 /** A position of a trip list whose item is gone: the former name with the count it asked for. */
 export type GoneEntry = GonePart & { count: number };
 
+/** Tells the player's functions apart, as a `ProgramId` tells the programs apart. */
+export type FunctionId = number;
+/**
+ * What a rule holds in place of an action where it uses a function (D-1140). It is an object of its
+ * own, so that values the use hands to the function can join it and `use` keeps its meaning.
+ */
+export type FunctionUse = { use: FunctionId };
+/** What can stand as the action of a rule. */
+export type RuleAction = Action | GonePart | FunctionUse;
+
 /** Stable within a program, including after a rule moves to another group. */
 export type RuleId = number;
 export type GroupId = number;
@@ -195,7 +205,7 @@ export type GroupId = number;
 export type ProgramRule = {
   id: RuleId;
   condition: JoinedCondition;
-  action: Action | GonePart;
+  action: RuleAction;
 };
 
 export type RuleGroup = {
@@ -249,6 +259,20 @@ export type SavedProgram = {
   contentRevision: number;
 };
 
+/**
+ * A function of the player (D-1140): a named, ordered list of plain program rules, with no condition of
+ * its own, no rule group and no use of another function. It may be empty.
+ */
+export type ProgramFunction = {
+  id: FunctionId;
+  name: string;
+  /** The kind of the programs that may use it. */
+  kind: ProgramKind;
+  rules: ProgramRule[];
+  /** The identity allocated to the next rule of the function, never derived from a position. */
+  nextRuleId: RuleId;
+};
+
 /** Why a typed program name is refused: nothing left after trimming, or another program's name. */
 export type ProgramNameRefusal = "empty" | "taken";
 
@@ -267,6 +291,9 @@ export type ProgramCopy = {
   /** The name the copy's program had when it was deleted; null while `programId` names it. */
   deletedName: string | null;
   base: Program;
+  /** The functions the copy carries out and those of its base; both absent with no function. */
+  functions?: ProgramFunction[];
+  baseFunctions?: ProgramFunction[];
 };
 
 /**
@@ -921,6 +948,12 @@ export type GameState = {
   programs: SavedProgram[];
   /** The number the next created program takes. */
   nextProgramId: ProgramId;
+  /**
+   * The player's functions and the number the next created one takes. Both are absent until the player
+   * has a first function, so a game without functions keeps one shape.
+   */
+  functions?: ProgramFunction[];
+  nextFunctionId?: FunctionId;
   /** Per character, the map program assigned to it (D-170); none before the first pick or send. */
   mapPrograms: Partial<Record<CharacterId, ProgramId>>;
   /** Per character, the camp program assigned to it; none before the first pick. */

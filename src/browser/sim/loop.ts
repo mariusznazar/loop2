@@ -15,6 +15,7 @@ import { programOf, type GameResult } from "./game.js";
 import { teamAfterDeath } from "./resurrection.js";
 import { runOfLoop } from "./loop-state.js";
 import { mapRunEnded } from "./run-end.js";
+import { plainProgram } from "./program-functions.js";
 import { mapProgramById, rowProgram } from "./programs.js";
 import { mixSeed, nextSeed } from "./random.js";
 import { requireSafeMoment } from "./safe-moment.js";
@@ -156,7 +157,8 @@ function runOrWait(
  * itself (D-490): the first
  * map run, seeded from the last seed and `realMs` as a send is, which becomes the last seed. The
  * earning loop carries the content of the program numbered `ids.programId`, or of the character's row where
- * none is given, and nothing else of it. That program becomes the character's map program and
+ * none is given, and nothing else of it, with the rules of its functions written into it
+ * (`plainProgram`), so that no change of a function reaches the loop. That program becomes the character's map program and
  * the one with which a character last entered a map, the character's entry
  * of `stoppedLoops` goes, and so do the slots the player changed (D-460). The first map run starts
  * with the character's gear. Where the chest lacks a part of the whole set the program waits for, the
@@ -189,7 +191,8 @@ export function startLoop(
       : mapProgramById(state.programs, programId);
   if (!chosen) return refused;
   const seed = mixSeed(state.lastSeed, realMs);
-  const { stage, team } = runOrWait(state, chosen.program, character, {
+  const program = plainProgram(chosen.program, state.functions);
+  const { stage, team } = runOrWait(state, program, character, {
     mapId,
     seed,
     sinceMs: realMs,
@@ -214,7 +217,7 @@ export function startLoop(
       characterId,
       {
         ...stage,
-        program: chosen.program,
+        program,
         runNumber: 1,
         completed: 0,
         inARow: 0,

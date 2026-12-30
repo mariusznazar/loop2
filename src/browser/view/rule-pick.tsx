@@ -4,21 +4,25 @@
  * groups, the cells of the group shown, the switch of the direction, the number and the target where
  * the condition has them and „Gotowe z warunkiem”; the row of the action and the pick of the action in
  * two steps, the action and then its target where it takes one, with „Gotowe z czynnością”. The data of the picks come from
- * `rule-picks.ts`; `rule-panel.tsx` holds which pick stands open and draws the editing with these.
+ * `rule-picks.ts`, those of the group „Funkcje” from `function-picks.ts`; `rule-panel.tsx` holds which pick stands open and draws the editing with these.
  * Nothing runs when the module is imported.
  */
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { conditionNumber } from "../sim/program.js";
 import { programActionDef, programConditionDef } from "../sim/camp-programs.js";
 import { isGonePart, goneWords } from "../sim/gone-parts.js";
+import { isFunctionUse } from "../sim/program-functions.js";
 import { isOpposite } from "../sim/rule-conditions.js";
 import { actionTarget } from "../sim/skills.js";
 import type {
   Action,
   Condition,
+  FunctionId,
   GameState,
   GonePart,
+  ProgramFunction,
   ProgramKind,
+  RuleAction,
 } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
 import { ReactJoinedSwitch } from "./controls/react-joined-switch.js";
@@ -42,7 +46,8 @@ import { actionSentence, namesResource } from "./rule-sentence.js";
 import { ThingPick } from "./thing-pick.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import { GameIcon } from "./controls/react-game-icon.js";
-import { actionLook } from "./icon-look.js";
+import { actionLook, functionLook } from "./icon-look.js";
+import { FUNCTION_GROUP, functionPickGroup } from "./function-picks.js";
 
 /** The words of each field above its value or its pick; the fields and their order are D-306's. */
 export const FIELD_LABELS: Record<RuleField, string> = {
@@ -278,10 +283,15 @@ export function ConditionPickView({
 /**
  * What the row of the action reads: the verb with its target and, in brackets, its price (D-363),
  * such as „Zbierz — Patyk” and „Wytwórz — Opatrunek (2 mchy)”; a verb with no target reads as its cell
- * of the pick does.
+ * of the pick does, and a use of a function reads `functionName`.
  */
-function actionRowText(state: GameState, action: Action | GonePart): string {
+function actionRowText(
+  state: GameState,
+  action: RuleAction,
+  functionName: string | null,
+): string {
   if (isGonePart(action)) return goneWords(action.gone);
+  if (isFunctionUse(action)) return functionName ?? "";
   if (!namesResource(action)) return actionFieldValue(state, action);
   const price = actionPriceText(state, action.kind, action.resource);
   const sentence = actionSentence(action);
@@ -297,27 +307,37 @@ function actionRowText(state: GameState, action: Action | GonePart): string {
 export function ActionRow({
   state,
   action,
+  functionName,
   open,
   described,
   onToggle,
 }: {
   state: GameState;
-  action: Action | GonePart;
+  action: RuleAction;
+  /** The name of the function a use stands for; null for any other action. */
+  functionName: string | null;
   open: boolean;
   described: boolean;
   onToggle: () => void;
 }) {
   const programKind = useProgramKind();
-  const value = actionRowText(state, action);
-  // A gone action has no icon, time or description to draw: it has no kind (D-547).
-  const gone = isGonePart(action);
-  const time = gone
+  const value = actionRowText(state, action, functionName);
+  // A gone action and a use of a function have no time or description to draw: neither has a kind
+  // (D-547, D-293). A use has the icon of the functions, a gone action none.
+  const kindless = isGonePart(action) || isFunctionUse(action);
+  const time = kindless
     ? null
     : actionTime(state, action.kind, actionTarget(action));
   return (
     <div className="rule-panel-action">
       <div className="rule-panel-action-row condition-row-place">
-        {gone ? null : <GameIcon {...actionLook(action.kind)} />}
+        {isGonePart(action) ? null : (
+          <GameIcon
+            {...(isFunctionUse(action)
+              ? functionLook()
+              : actionLook(action.kind))}
+          />
+        )}
         <ReactButton
           text={`${value} ${open ? "zwiń ▴" : "zmień ▾"}`}
           label={`${FIELD_LABELS.action}: ${value}`}
@@ -327,7 +347,7 @@ export function ActionRow({
         />
         {time === null ? null : <span className="rule-panel-time">{time}</span>}
       </div>
-      {described && !gone ? (
+      {described && !kindless ? (
         <p className="rule-panel-action-description">
           {programActionDef(programKind, action.kind).description}
         </p>
@@ -340,7 +360,8 @@ export function ActionRow({
  * The pick of the action `action`, which unfolds under its row in two steps (D-306): „1 Czynność”,
  * the names of the groups over the cells of the group shown, and, where the action takes a
  * target, „2” under the question its data give with the targets; with none, the sentence that says
- * so. „Gotowe z czynnością” ends it. The open pick is a zone a step of the tutorial keeps clear, so the step on the
+ * so. The group „Funkcje”, last, holds `functions` and stands not where there is none (D-290); a pick
+ * of one of them goes to `onChooseFunction`. „Gotowe z czynnością” ends it. The open pick is a zone a step of the tutorial keeps clear, so the step on the
  * campfire, which stands at the row of the action at a pick (D-482), leaves the cells the player is picking from in sight.
  */
 export function ActionPickView({
@@ -351,10 +372,25 @@ export function ActionPickView({
   onGroup,
   onChoose,
   onDone,
-}: PickEdits & { state: GameState; action: Action | GonePart }) {
+  functions,
+  onChooseFunction,
+}: PickEdits & {
+  state: GameState;
+  action: RuleAction;
+  functions: readonly ProgramFunction[];
+  onChooseFunction: (id: FunctionId) => void;
+}) {
   const programKind = useProgramKind();
-  const groups = actionPickGroups(state, action, programKind);
-  const shown = group ?? groups.find((each) => each.shown)?.id ?? "";
+  const own = functionPickGroup(functions, action);
+  const groups = [
+    ...actionPickGroups(state, action, programKind),
+    ...(own === null ? [] : [own]),
+  ];
+  const shown =
+    group ??
+    (own?.shown === true ? own : groups.find((each) => each.shown))?.id ??
+    "";
+  const inFunctions = shown === FUNCTION_GROUP;
   const step = actionTargetStep(state, action, programKind);
   return (
     <div className="rule-panel-action-open" {...{ [TUTORIAL_MARKS.clear]: "" }}>
@@ -371,11 +407,19 @@ export function ActionPickView({
         key={shown}
         label={FIELD_LABELS.action}
         cells={groups.find((each) => each.id === shown)?.cells ?? []}
-        look={(value) => actionLook(value as Action["kind"])}
-        describe={
-          described ? cellDescriptions("action", null, programKind) : null
+        look={(value) =>
+          inFunctions ? functionLook() : actionLook(value as Action["kind"])
         }
-        onChoose={(value) => onChoose("action", value)}
+        describe={
+          described && !inFunctions
+            ? cellDescriptions("action", null, programKind)
+            : null
+        }
+        onChoose={(value) =>
+          inFunctions
+            ? onChooseFunction(Number(value))
+            : onChoose("action", value)
+        }
       />
       {step.takesTarget ? (
         <>
@@ -383,7 +427,7 @@ export function ActionPickView({
             <span className="rule-panel-step-number">2</span> {step.question}
           </p>
           <ThingPick
-            key={isGonePart(action) ? "" : action.kind}
+            key={isGonePart(action) || isFunctionUse(action) ? "" : action.kind}
             label={FIELD_LABELS.actionTarget}
             cells={step.cells}
             describe={

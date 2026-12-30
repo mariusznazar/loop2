@@ -28,6 +28,7 @@ import {
   takesItem,
 } from "../sim/action-targets.js";
 import { isGonePart } from "../sim/gone-parts.js";
+import { isFunctionUse } from "../sim/program-functions.js";
 import { fittedPlaces } from "../sim/gear-places.js";
 import {
   branchActionAvailable,
@@ -56,6 +57,7 @@ import type {
   GameState,
   GonePart,
   ProgramKind,
+  RuleAction,
 } from "../sim/types.js";
 
 import { targetName } from "../sim/element-words.js";
@@ -232,7 +234,7 @@ function closedConditionReason(state: GameState, kind: ConditionKind): string {
  */
 function actionCells(
   state: GameState,
-  held: Action | GonePart,
+  held: RuleAction,
   programKind: ProgramKind,
 ): PickCell<ActionKind>[] {
   const offered = editorRepertoire(state).actions;
@@ -243,8 +245,8 @@ function actionCells(
       : understoodRepertoire(state.understanding)
   ).actions;
   const resources = knownResources(state);
-  // A gone part holds no kind, so no cell is chosen (D-547).
-  const heldKind = isGonePart(held) ? null : held.kind;
+  // A gone part and a use of a function hold no kind, so no cell is chosen (D-547).
+  const heldKind = isGonePart(held) || isFunctionUse(held) ? null : held.kind;
   return (Object.keys(ACTIONS) as ActionKind[])
     .filter(
       (kind) =>
@@ -446,10 +448,10 @@ export function conditionTargetPick(
  */
 function actionTargetPick(
   state: GameState,
-  held: Action | GonePart,
+  held: RuleAction,
   programKind: ProgramKind,
 ): PickCell<ItemId>[] | null {
-  if (isGonePart(held)) return null;
+  if (isGonePart(held) || isFunctionUse(held)) return null;
   if (namesResource(held)) return resourcePick(state, held.kind, held.resource);
   if (!namesItem(held)) return null;
   return itemTargetPick(state, held).filter((cell) =>
@@ -504,13 +506,13 @@ export function programTakesActionGroup(
 /**
  * The named groups of the actions, in the order of the data (D-290), each with its cells in the
  * order of the actions; a cell carries its time beside it, and the group of the held action is the one
- * shown, the first group where the held value is a gone part (D-547). A group with no cell in sight
+ * shown, the first group where the held value is a gone part (D-547) or a use of a function. A group with no cell in sight
  * stays in the list, so the names always stand in a row; a group that holds nothing a program of
  * `programKind` takes is left out. Pure.
  */
 export function actionPickGroups(
   state: GameState,
-  held: Action | GonePart,
+  held: RuleAction,
   programKind: ProgramKind = "map",
 ): RulePickGroup<ActionKind, ActionGroupId>[] {
   const cells = actionCells(state, held, programKind).filter((cell) =>
@@ -519,9 +521,10 @@ export function actionPickGroups(
   const ids = (Object.keys(ACTION_GROUPS) as ActionGroupId[]).filter((id) =>
     programTakesActionGroup(programKind, id),
   );
-  const shownId = isGonePart(held)
-    ? ids[0]
-    : (ACTIONS[held.kind] as ActionDef).group;
+  const shownId =
+    isGonePart(held) || isFunctionUse(held)
+      ? ids[0]
+      : (ACTIONS[held.kind] as ActionDef).group;
   return ids.map((id) => ({
     id,
     label: ACTION_GROUPS[id].label,
@@ -543,11 +546,11 @@ export function actionPickGroups(
  */
 export function actionTargetStep(
   state: GameState,
-  held: Action | GonePart,
+  held: RuleAction,
   programKind: ProgramKind = "map",
 ): TargetStep {
-  // A gone action has no target to pick: it stands in its place with no second step (D-547).
-  if (isGonePart(held))
+  // A gone action and a use of a function have no target to pick, so no second step (D-547).
+  if (isGonePart(held) || isFunctionUse(held))
     return { takesTarget: false, sentence: NO_TARGET_SENTENCE };
   const def: ActionDef = ACTIONS[held.kind];
   const targets = actionTargetPick(state, held, programKind);

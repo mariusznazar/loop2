@@ -26,6 +26,7 @@ import { useId, type ReactNode, type RefObject } from "react";
 import { backpackCap } from "../sim/character.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { markOfRecord } from "../sim/judging-record.js";
+import { expandedProgram } from "../sim/program-functions.js";
 import type { JudgingIds, JudgingRecord } from "../sim/judging-record.js";
 import { rowProgram } from "../sim/programs.js";
 import type {
@@ -276,7 +277,7 @@ function PickedLines({
         rules={unusableRules(
           state.understanding,
           character,
-          program.program,
+          expandedProgram(program.program, state.functions),
           mapId,
         )}
       />

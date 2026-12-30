@@ -1,6 +1,11 @@
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { canSendMap } from "../sim/game.js";
-import type { CharacterId, GameState, ProgramId } from "../sim/types.js";
+import type {
+  CharacterId,
+  FunctionId,
+  GameState,
+  ProgramId,
+} from "../sim/types.js";
 
 /** A screen the address names, or the screen an address leads to (D-281). */
 export type Screen =
@@ -8,6 +13,7 @@ export type Screen =
   | { readonly kind: "character"; readonly characterId: CharacterId }
   | { readonly kind: "programs" }
   | { readonly kind: "program"; readonly programId: ProgramId }
+  | { readonly kind: "function"; readonly functionId: FunctionId }
   | { readonly kind: "run"; readonly characterId: CharacterId }
   | { readonly kind: "maps" }
   | { readonly kind: "map"; readonly mapId: MapId }
@@ -24,6 +30,7 @@ const KIND_NAMED = {
   character: true,
   programs: true,
   program: true,
+  function: true,
   run: true,
   maps: true,
   map: true,
@@ -41,6 +48,7 @@ export type ReturnEntry = { readonly text: string; readonly address: string };
 const CHARACTER = /^#\/postac\/([1-9][0-9]*)$/;
 const CHARACTER_RUN = /^#\/postac\/([1-9][0-9]*)\/przejscie$/;
 const PROGRAM = /^#\/programy\/([1-9][0-9]*)$/;
+const FUNCTION = /^#\/programy\/funkcja\/([1-9][0-9]*)$/;
 const MAP = /^#\/mapy\/(.+)$/;
 
 /** The number a decimal digit string names, or null where it names no safe whole number. */
@@ -86,6 +94,11 @@ export function readScreenAddress(hash: string): Screen | null {
     const programId = number(program[1]);
     return programId === null ? null : { kind: "program", programId };
   }
+  const held = FUNCTION.exec(hash);
+  if (held) {
+    const functionId = number(held[1]);
+    return functionId === null ? null : { kind: "function", functionId };
+  }
   return null;
 }
 
@@ -98,7 +111,8 @@ function hasCharacter(state: GameState, characterId: CharacterId): boolean {
 /**
  * The existing screen nearest the named one (D-281): a map run screen with no map run of its
  * character gives that character's screen; a character screen or a map run screen of a number no
- * character carries gives Siedziba; a program screen of a number no program carries gives Programy;
+ * character carries gives Siedziba; a program screen of a number no program carries and a function screen of a number no
+ * function of the list carries give Programy;
  * a map screen of a map off the list of open maps gives Siedziba, the list being the maps whose
  * opening map the game has solved (D-149); the list of accounts gives itself to an account with the
  * owner role and Siedziba to any other (D-281, D-410); no named screen gives Siedziba. Pure.
@@ -134,6 +148,10 @@ export function resolveScreen(
       return state.programs.some((program) => program.id === named.programId)
         ? named
         : { kind: "programs" };
+    case "function":
+      return state.functions?.some((held) => held.id === named.functionId)
+        ? named
+        : { kind: "programs" };
   }
 }
 
@@ -148,6 +166,8 @@ export function screenAddress(screen: Screen): string {
       return "#/programy";
     case "program":
       return `#/programy/${screen.programId}`;
+    case "function":
+      return `#/programy/funkcja/${screen.functionId}`;
     case "run":
       return `#/postac/${screen.characterId}/przejscie`;
     case "maps":
@@ -163,7 +183,7 @@ export function screenAddress(screen: Screen): string {
 
 /**
  * The item of the menu bar that marks a screen (D-277, D-280): Siedziba on Siedziba and on the
- * character's screen, Programy on the programs screen and on a program's, Mapy on the maps screen
+ * character's screen, Programy on the programs screen, on a program's and on a function's, Mapy on the maps screen
  * and on a map's, Wiedza on the screen Wiedza, and none on a map run's screen or on the list of
  * accounts (D-411). Pure.
  */
@@ -174,6 +194,7 @@ export function markedMenuItem(screen: Screen): MenuItem | null {
       return "headquarters";
     case "programs":
     case "program":
+    case "function":
       return "programs";
     case "maps":
     case "map":
