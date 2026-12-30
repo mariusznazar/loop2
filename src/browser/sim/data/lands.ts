@@ -1,0 +1,157 @@
+import type { LandscapeKind } from "./landscape-words.js";
+import type { MapDef, RegionName } from "./map-defs.js";
+import type { ResourceId } from "./resources.js";
+import type { SkillId } from "./skills.js";
+
+/** A bound of a number of a land: its easier end, then its harder end; equal where the number is one. */
+export type Bound = readonly [easy: number, hard: number];
+
+export type LandResourceDef = {
+  id: ResourceId;
+  /** Chance that a tile holds the resource. */
+  chance: Bound;
+  /** Stock of a tile that holds the resource. */
+  stock: Bound;
+  /** Game minutes to renew one piece on a tile. */
+  renewMinutes: Bound;
+};
+
+export type LandDef = {
+  /** The maps of the land: those of this kind of place, or those of this region (`landOfMap`). */
+  maps: { kind: LandscapeKind } | { region: RegionName };
+  /** Degrees Celsius. */
+  temperature: Bound;
+  /** Order is part of the draw: reordering changes every world of every seed. */
+  resources: readonly LandResourceDef[];
+  /** The character skills the land suppresses, as a map's data list them (D-120). */
+  suppresses: readonly SkillId[];
+};
+
+/**
+ * The lands of a journey. The bounds are the spread of the numbers of the game maps of each land, so
+ * a map and a journey of one land agree (D-1161).
+ */
+export const LANDS = {
+  forest: {
+    maps: { region: "Las" },
+    temperature: [0, -9],
+    resources: [
+      { id: "stick", chance: [1, 0.5], stock: [12, 8], renewMinutes: [30, 40] },
+      { id: "berry", chance: [1, 0.4], stock: [8, 6], renewMinutes: [40, 50] },
+      { id: "moss", chance: [0.4, 0.3], stock: [6, 6], renewMinutes: [60, 60] },
+      {
+        id: "fiber",
+        chance: [0.4, 0.3],
+        stock: [6, 6],
+        renewMinutes: [60, 60],
+      },
+      {
+        id: "mushroom",
+        chance: [0.4, 0.4],
+        stock: [6, 6],
+        renewMinutes: [60, 60],
+      },
+      { id: "herb", chance: [0.4, 0.4], stock: [6, 6], renewMinutes: [60, 60] },
+    ],
+    suppresses: [],
+  },
+  wasteland: {
+    maps: { region: "Pustkowie" },
+    temperature: [-13, -22],
+    resources: [
+      {
+        id: "berry",
+        chance: [0.3, 0.3],
+        stock: [6, 6],
+        renewMinutes: [60, 60],
+      },
+    ],
+    suppresses: [],
+  },
+  deadZone: {
+    maps: { kind: "deadZone" },
+    temperature: [37, 37],
+    resources: [
+      {
+        id: "stick",
+        chance: [0.7, 0.7],
+        stock: [12, 12],
+        renewMinutes: [30, 30],
+      },
+      {
+        id: "berry",
+        chance: [0.5, 0.5],
+        stock: [8, 8],
+        renewMinutes: [40, 40],
+      },
+      { id: "moss", chance: [0.4, 0.4], stock: [6, 6], renewMinutes: [60, 60] },
+      {
+        id: "fiber",
+        chance: [0.4, 0.4],
+        stock: [6, 6],
+        renewMinutes: [60, 60],
+      },
+    ],
+    suppresses: [
+      "flameSpell",
+      "wrapSpell",
+      "sparkSpell",
+      "gustSpell",
+      "senseSpell",
+      "renewSpell",
+      "emberSpell",
+      "frostSpell",
+      "enchanting",
+    ],
+  },
+} as const satisfies Record<string, LandDef>;
+
+export type LandId = keyof typeof LANDS;
+
+/** The land a game map belongs to, if any; a land of the map's kind of place goes before one of its region. */
+export function landOfMap(
+  map: Pick<MapDef, "kind" | "region">,
+): LandId | undefined {
+  const lands = Object.entries(LANDS) as [LandId, LandDef][];
+  const found =
+    lands.find(([, { maps }]) => "kind" in maps && maps.kind === map.kind) ??
+    lands.find(
+      ([, { maps }]) => "region" in maps && maps.region === map.region,
+    );
+  return found?.[0];
+}
+
+/** The numbers of the world of a journey. */
+export const JOURNEY = {
+  /** Game minutes to enter a tile, in every land. */
+  stepMinutes: 5,
+  /** Tiles across a patch of a land, between the centres of two patches that touch. */
+  patchWidth: 8,
+  /**
+   * The farthest, in tiles, that the border of a patch strays from a regular hexagon. Patches of one
+   * land lie a side of the hexagon apart, `patchWidth / √3`, so it stays below half of that less one
+   * tile, 1.8 at a width of 8: from there on two of them can touch (D-1163).
+   */
+  patchStray: 1.6,
+  /** Tiles between the places where the stray of the borders is drawn; between them it runs evenly. */
+  strayScale: 4,
+  /**
+   * Steps from the camp within which the land of the start always lies: below half the width of a patch,
+   * so that the camp's patch holds them all. The borders stray from there on, fully from twice as far.
+   */
+  startRadius: 3,
+  /** Distance from the camp at which and beyond which a tile draws the harder half of the bounds. */
+  fullHardnessDistance: 40,
+  startingLand: "forest",
+  /** The two lands of the patches beside the starting one; the seed's turn of the patches says which lies where. */
+  otherLands: ["wasteland", "deadZone"],
+} as const satisfies {
+  stepMinutes: number;
+  patchWidth: number;
+  patchStray: number;
+  strayScale: number;
+  startRadius: number;
+  fullHardnessDistance: number;
+  startingLand: LandId;
+  otherLands: readonly [LandId, LandId];
+};
