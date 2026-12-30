@@ -666,8 +666,9 @@ zwalnia z minimum wejście precyzyjne, mysz i gładzik, więc minimum dotyczy uk
   arkusza (reguła No value in place of a design token). Rośnie pole dotyku, nie tekst: tekst stoi
   w środku celu, a linia bieżącej pozycji paska zostaje przy tekście.
 - Zwijak, narysowany na 40 px, trzyma cel 48 × 48 px wierszem, w którym stoi, bo cały
-  wiersz zwija jak on, a w nagłówku grupy reguł, gdzie kliknięcie w inne miejsce nie
-  zwija, własnym polem 48 × 48 px wokół kwadratu (D-396, D-500).
+  wiersz zwija jak on, a w nagłówku grupy reguł i w wierszu reguły z funkcją, gdzie
+  kliknięcie w inne miejsce nie zwija, własnym polem 48 × 48 px wokół kwadratu
+  (D-396, D-500, D-1147).
 - Kontrolka, której reguła stoi w arkuszu ekranu albo części, trzyma minimum tak samo jak wspólna:
   ekran dokłada je w swoim bloku `@media (width < 1280px)`. Wspólne kontrolki i kontrolki,
   których reguły stoją w `src/browser/styles.css`, trzyma jeden blok tego pliku.

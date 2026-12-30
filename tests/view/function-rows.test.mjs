@@ -342,6 +342,25 @@ test("the mark of a rule of a function stands on the folded row too and unfolds 
     );
   }));
 
+test("the collapser alone unfolds a row with a function, and a click elsewhere on the row opens its rule", async () =>
+  withPage(async (page) => {
+    // decision: D-1147 "Only the collapser folds and unfolds that row, and a click elsewhere on it opens the editing of the rule (D-288), an exception to D-500, by which the whole row of a collapser folds and unfolds."
+    const opened = [];
+    const unfoldings = [];
+    const element = await listed(page, {
+      onOpen: (target) => opened.push(target),
+      onUnfoldedChange: (next) => unfoldings.push(next),
+    });
+    const row = rowOf(element, 1);
+    for (const selector of [".rule-action", ".rule-number", ".rule-list-fold"])
+      await inAct(() => press(row.querySelector(selector)));
+    assert.equal(opened.length, 3);
+    assert.deepEqual(unfoldings, []);
+    await unfold(row);
+    assert.equal(opened.length, 3, "the collapser opens no editing");
+    assert.deepEqual(unfoldings, [[1]]);
+  }));
+
 test("the pick marks a folded function with what it found in its rules", () => {
   const play = {
     round: 1,

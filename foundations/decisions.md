@@ -10644,7 +10644,7 @@ A function is of the kind „na mapę” or „obóz”, that of the program fro
 
 During a manual map run and on its screen after its end, until „Restart” or „Zakończ”, a rule of the copy with a function is one folded row, under which stand the rule of the function that acts now and the one that is next, each only where that rule belongs to this use. The player unfolds the row into all rules of the function, numbered as D-292 gives, with the signs and the mark of D-305 of a plain rule, judged with the condition of the rule that uses the function, and it stays unfolded until the player folds it, a change of the action folding nothing. The bar of the row is green when a rule of the function can start and amber when the condition holds and none can, and the mark of D-305 of a rule of the function stands on the folded row too.
 
-The row of a rule with a function holds what unfolds and folds it, an exception to D-288, by which the mark of D-305 is a row's only button.
+The row of a rule with a function holds what unfolds and folds it, an exception to D-288, by which the mark of D-305 is a row's only button. Only the collapser folds and unfolds that row, and a click elsewhere on it opens the editing of the rule (D-288), an exception to D-500, by which the whole row of a collapser folds and unfolds.
 
 Where the condition of the rule that uses the function holds and no rule of the function has a condition that holds, as in an empty function, the folded row shows as that of a plain rule whose condition does not hold, with no reason.
 
@@ -10652,7 +10652,7 @@ The lines under the folded row number a rule by its place in the function alone,
 
 - **Scope:** simulation, browser-view
 - **Based on:** none
-- **Relations:** derives from D-308 · derives from D-305 · narrows D-288 · narrows D-292 · narrows D-334 · narrows D-335
+- **Relations:** derives from D-308 · derives from D-305 · narrows D-288 · narrows D-292 · narrows D-334 · narrows D-335 · narrows D-500
 - **Verification:** No invariant and no test checks the folded row on the screen of a map run after its
   end. An agent compares a change with that part:
   - complies: a rule with a function folded after the map run ended, until „Restart” or „Zakończ”
@@ -10660,7 +10660,7 @@ The lines under the folded row number a rule by its place in the function alone,
 - **Origin:** none
 
 *Rationale:* folded, the program stays short, and unfolded, the player sees which rule of the function acts and why another does not.
-*Rejected:* the acting function unfolding by itself — the list jumps at every change of the action; for the row with nothing to hold, the numbers in its lines and its plaques, what was weighed is unknown.
+*Rejected:* the acting function unfolding by itself — the list jumps at every change of the action; for the row with nothing to hold, the numbers in its lines, its plaques and the click beside its collapser, what was weighed is unknown.
 
 ### D-1148 — Where does the player see and change the functions?
 
