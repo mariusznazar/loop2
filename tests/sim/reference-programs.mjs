@@ -2330,11 +2330,13 @@ export const slopeForgeArms = program({
  * For Martwa strefa, which asks for bandages in the backpack and lets no bandage, poultice, moss or herb in
  * from the chest: a mage who strikes with a club, makes bandages from the moss of the map and holds up to
  * `full` of them. He dresses before he gathers stock: below 70 health while he holds the full number, so
- * that the bandage leaves him one fewer, and below 35 health always. In a fight, below 50 health, he
- * presses a bandage however few he holds, one of a pocket first and then one of the backpack, also one put
- * by for the goal. His pockets hold three bandages and he carries a hide shield, as his needs below name.
+ * that the bandage leaves him one fewer, and below 35 health always. Where `presses`, in a fight, below
+ * 50 health, he presses a bandage however few he holds, one of a pocket first and then one of the
+ * backpack, also one put by for the goal; „Ucisk” opens with a branch that the character built for the
+ * first map of the dead zone cannot buy yet (D-488). His pockets hold three bandages and he carries a
+ * hide shield, as his needs below name.
  */
-const bandageGoalCamp = (full) =>
+const bandageGoalCamp = (full, { presses }) =>
   program({
     take: [
       ["berry", 7],
@@ -2347,7 +2349,7 @@ const bandageGoalCamp = (full) =>
         name: "Walka",
         rules: [
           [always, dodge],
-          [healthBelow(50), pressure("bandage")],
+          ...(presses ? [[healthBelow(50), pressure("bandage")]] : []),
           [always, strikeWith("club")],
           ...FIRELESS_STRIKES,
         ],
@@ -2398,10 +2400,10 @@ const bandageGoalCamp = (full) =>
   });
 
 /** `bandageGoalCamp` that holds up to seven bandages. */
-export const deadZoneSevenBandages = bandageGoalCamp(7);
+export const deadZoneSevenBandages = bandageGoalCamp(7, { presses: false });
 
 /** `bandageGoalCamp` that holds up to ten bandages. */
-export const deadZoneTenBandages = bandageGoalCamp(10);
+export const deadZoneTenBandages = bandageGoalCamp(10, { presses: true });
 
 /**
  * For „Las — głębiej” with a cook: the settling program with the group "Walka", which lights with the

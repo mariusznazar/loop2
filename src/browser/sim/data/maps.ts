@@ -300,7 +300,7 @@ export const ROWS = {
       { id: "moss", density: 0.4, stock: 6, renewMinutes: 60 },
       { id: "fiber", density: 0.4, stock: 6, renewMinutes: 60 },
     ],
-    attackers: [{ id: "fox", chancePerMinute: 0.01, cooldownMinutes: 180 }],
+    attackers: [{ id: "fox", chancePerMinute: 0.048, cooldownMinutes: 33 }],
     solving: { streak: 540, defeatedAttacks: 2 },
     solvingText:
       "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz dwie pokonane napaści lisa",
@@ -345,7 +345,7 @@ export const ROWS = {
     time: "morning",
     weather: "fog",
     ambientTemperature: -7,
-    attackers: [{ id: "fox", chancePerMinute: 0.01, cooldownMinutes: 150 }],
+    attackers: [{ id: "fox", chancePerMinute: 0.049, cooldownMinutes: 32 }],
     solving: { streak: 600, defeatedAttacks: 3 },
     solvingText:
       "600 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz trzy pokonane napaści lisa",
@@ -358,7 +358,7 @@ export const ROWS = {
     time: "sunset",
     weather: "lightSnow",
     ambientTemperature: -8,
-    attackers: [{ id: "fox", chancePerMinute: 0.012, cooldownMinutes: 120 }],
+    attackers: [{ id: "fox", chancePerMinute: 0.05, cooldownMinutes: 30 }],
     solving: { streak: 660, defeatedAttacks: 4 },
     solvingText:
       "660 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz cztery pokonane napaści lisa",
@@ -371,7 +371,7 @@ export const ROWS = {
     time: "dusk",
     weather: "heavySnow",
     ambientTemperature: -9,
-    attackers: [{ id: "fox", chancePerMinute: 0.014, cooldownMinutes: 100 }],
+    attackers: [{ id: "fox", chancePerMinute: 0.052, cooldownMinutes: 30 }],
     solving: { streak: 720, defeatedAttacks: 5 },
     solvingText:
       "720 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz pięć pokonanych napaści lisa",
@@ -711,7 +711,7 @@ export const ROWS = {
       { id: "mushroom", density: 0.4, stock: 6, renewMinutes: 60 },
       { id: "herb", density: 0.4, stock: 6, renewMinutes: 60 },
     ],
-    attackers: [{ id: "wolf", chancePerMinute: 0.024, cooldownMinutes: 60 }],
+    attackers: [{ id: "wolf", chancePerMinute: 0.034, cooldownMinutes: 45 }],
     solving: { streak: 540, defeatedAttacks: 2 },
     solvingText:
       "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz dwie pokonane napaści wilka",
@@ -823,7 +823,7 @@ export const ROWS = {
     layout: "ravine2",
     time: "afternoon",
     weather: "lightSnow",
-    attackers: [{ id: "wolf", chancePerMinute: 0.028, cooldownMinutes: 50 }],
+    attackers: [{ id: "wolf", chancePerMinute: 0.044, cooldownMinutes: 36 }],
     solving: { streak: 570, defeatedAttacks: 3 },
     solvingText:
       "570 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz trzy pokonane napaści wilka",
@@ -837,7 +837,7 @@ export const ROWS = {
     time: "dusk",
     weather: "fog",
     ambientTemperature: -8,
-    attackers: [{ id: "wolf", chancePerMinute: 0.032, cooldownMinutes: 45 }],
+    attackers: [{ id: "wolf", chancePerMinute: 0.052, cooldownMinutes: 32 }],
     solving: { streak: 600, defeatedAttacks: 4 },
     solvingText:
       "600 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz cztery pokonane napaści wilka",
