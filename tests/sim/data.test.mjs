@@ -101,7 +101,7 @@ test("Las — głębiej has the map data, attacker, solving requirements and ope
   // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below 20 °C, and the ambient temperature stands in the game map's data"
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-133 "The page of each open map shows the sentence of its solving condition from the map's data in its section „Cel”"
-  // decision: D-142 "An attack uses the per-game-minute chance and cooldown in its map's data, with the cooldown counted from the start of the map run and from the end of each encounter; for Las — głębiej the chance is 0.048 and the cooldown protects the full 33 minutes after either point, so the first eligible minute is 34 or E+34 after an encounter ending in E"
+  // decision: D-142 "An attack uses the per-game-minute chance and cooldown in its map's data, with the cooldown counted from the start of the map run and from the end of each encounter; for Las — głębiej the chance is 0.028 and the cooldown protects the full 54 minutes after either point, so the first eligible minute is 55 or E+55 after an encounter ending in E"
   assert.deepEqual(MAPS.forestDeep, {
     name: "Las — głębiej",
     region: "Las",
@@ -118,7 +118,7 @@ test("Las — głębiej has the map data, attacker, solving requirements and ope
       { id: "stick", density: 0.6, stock: 12, renewMinutes: 30 },
       ...MAPS.forest.resources.slice(1),
     ],
-    attackers: [{ id: "fox", chancePerMinute: 0.048, cooldownMinutes: 33 }],
+    attackers: [{ id: "fox", chancePerMinute: 0.028, cooldownMinutes: 54 }],
     solving: { streak: 540, defeatedAttacks: 2 },
     solvingText:
       "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz dwie pokonane napaści lisa",
@@ -1206,21 +1206,21 @@ test("the bear has its icon, 66 health, two paw blows and a crush, and counterat
   });
 });
 
-test("the fox has its icon, 24 health, a bite and a strong bite, and no defence", () => {
-  // decision: D-1240 "The fox has 24 health and its moves are a bite of 3, an ordinary blow, and a strong bite of 8, a strong blow; it has no defence."
+test("the fox has its icon, 30 health, a bite and a strong bite, and no defence", () => {
+  // decision: D-1240 "The fox has 30 health and its moves are a bite of 4, an ordinary blow, and a strong bite of 10, a strong blow; it has no defence."
   assert.deepEqual(withoutPinnedWords(CREATURES.fox), {
     name: "lis",
     nameWith: "lisem",
     icon: "fox",
     revealedBy: { kind: "attacked", creature: "fox" },
-    health: 24,
-    strikeDamage: 8,
+    health: 30,
+    strikeDamage: 10,
     rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
     moves: [
       {
         id: "bite",
         kind: "blow",
-        damage: 3,
+        damage: 4,
         frame: 0,
         announced: "szykuje się do ukąszenia",
         carriedOut: "kąsa",
@@ -1228,7 +1228,7 @@ test("the fox has its icon, 24 health, a bite and a strong bite, and no defence"
       {
         id: "strongBite",
         kind: "strongBlow",
-        damage: 8,
+        damage: 10,
         frame: 0,
         announced: "szykuje się do mocnego ukąszenia",
         carriedOut: "mocno kąsa",

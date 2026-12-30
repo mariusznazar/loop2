@@ -9,6 +9,8 @@ import { encounterTurns } from "../../dist/browser/sim/run-readouts.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { attackedRun, shieldedWithCap } from "./attack-fixture.mjs";
 import { programFromRules } from "./program-fixture.mjs";
+// The fox of this file, 24 health and bites of 3 and 8, is the one the fixture lays.
+import "./small-fox-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
 const KICK = programFromRules({ condition: ALWAYS, action: { kind: "kick" } });

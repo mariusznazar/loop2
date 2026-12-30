@@ -18,6 +18,8 @@ import { watched } from "../../balance/map-watch.mjs";
 import { fedAttempts, stockAttempts } from "../../balance/stock.mjs";
 import { countChunk } from "../../balance/threads.mjs";
 import { forestBest, forestClearcutMaker } from "../sim/reference-programs.mjs";
+// The stock cases go into Las — głębiej, whose rare attacks let the runs bring the lists out.
+import "../sim/rare-attack-fixture.mjs";
 
 // The lines of the balance instrument and their records on disk (D-981): what is counted, what is
 // taken and what is saved. The chunks and the keys are the instrument's own; the counting is only

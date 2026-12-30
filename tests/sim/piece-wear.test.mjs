@@ -19,6 +19,8 @@ import { actionRefusal } from "../../dist/browser/sim/program.js";
 import { streamState } from "../../dist/browser/sim/random.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { programFromRules } from "./program-fixture.mjs";
+// The fox of this file, 24 health and bites of 3 and 8, is the one the fixture lays.
+import "./small-fox-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
 const STRIKE_CLUB = { kind: "strike", item: "club" };

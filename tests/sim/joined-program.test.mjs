@@ -24,6 +24,8 @@ import {
   newKnowingGame,
   withEdgeSolved,
 } from "./understanding-fixture.mjs";
+// The fox of this file, 24 health and bites of 3 and 8, is the one the fixture lays.
+import "./small-fox-fixture.mjs";
 
 const T0 = 1_760_000_000_000;
 const SENT = { mapId: "forest", characterId: 1 };

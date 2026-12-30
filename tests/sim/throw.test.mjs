@@ -24,6 +24,8 @@ import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { suppressedActionOn } from "../../dist/browser/sim/understanding.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame } from "./understanding-fixture.mjs";
+// The fox of this file, 24 health and bites of 3 and 8, is the one the fixture lays.
+import "./small-fox-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
 const throwing = (item) => ({ kind: "throwWeapon", item });

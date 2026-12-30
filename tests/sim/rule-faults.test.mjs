@@ -13,6 +13,8 @@ import {
 import { reachOf } from "../../dist/browser/sim/understanding.js";
 import { all, any } from "./reference-programs.mjs";
 import { newKnowingGame } from "./understanding-fixture.mjs";
+// The fox of this file, 24 health and bites of 3 and 8, is the one the fixture lays.
+import "./small-fox-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
 const stockBelow = (value, item = "stick") => ({

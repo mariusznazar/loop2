@@ -5,7 +5,7 @@
 // from D-145 (the character holds the count of blows, one for each kind of weapon counted in pieces,
 // each strike loses one blow, and a piece breaks at the limit of blows its data give), D-457 (an empty hand takes its piece
 // from the backpack at the strike), D-144 (the damage of the stick
-// and the club in their rows; the fox has 24 health and no defence), D-473 („Mocne wiązanie” acts at the making of a piece, not on a count)
+// and the club in their rows; the fox of the fixture has 24 health and no defence), D-473 („Mocne wiązanie” acts at the making of a piece, not on a count)
 // and D-213 and D-206 (the strict load) in foundations/decisions.md. The limits of blows are read from
 // the items' data, never written here.
 import assert from "node:assert/strict";
@@ -27,6 +27,8 @@ import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { blowLimit } from "../../dist/browser/sim/wear.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
+// The fox of this file, 24 health and bites of 3 and 8, is the one the fixture lays.
+import "./small-fox-fixture.mjs";
 
 const REAL_MS = 1760000000000;
 const SAVE_MS = REAL_MS + 60000;

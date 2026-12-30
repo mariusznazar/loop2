@@ -11,6 +11,8 @@ import { resolveCombat } from "../../dist/browser/sim/combat.js";
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import { programFromRules } from "./program-fixture.mjs";
+// The fox of this file, 24 health and bites of 3 and 8, is the one the fixture lays.
+import "./small-fox-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
 const rule = (action, condition = ALWAYS) => ({ condition, action });

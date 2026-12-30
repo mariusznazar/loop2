@@ -81,7 +81,7 @@ const BEAR_WITH_SET = {
 const MAPS_BY_CREATURE = {
   bear: { mapId: "wastelandDen", solved: ["wasteland"], cooldown: 50 },
   wolf: { mapId: "forestPack", solved: ["forestDeep"], cooldown: 90 },
-  fox: { mapId: "forestDeep", solved: ["forest"], cooldown: 33 },
+  fox: { mapId: "forestDeep", solved: ["forest"], cooldown: 54 },
 };
 
 /** A manual map run one game minute before the first attack of `creature`. */

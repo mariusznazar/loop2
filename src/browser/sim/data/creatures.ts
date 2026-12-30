@@ -175,14 +175,14 @@ export const CREATURES = {
     icon: "fox",
     description: "Chytry drapieżnik, który napada postać.",
     revealedBy: { kind: "attacked", creature: "fox" },
-    health: 24,
-    strikeDamage: 8,
+    health: 30,
+    strikeDamage: 10,
     rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
     moves: [
       {
         id: "bite",
         kind: "blow",
-        damage: 3,
+        damage: 4,
         frame: 0,
         announced: "szykuje się do ukąszenia",
         carriedOut: "kąsa",
@@ -190,7 +190,7 @@ export const CREATURES = {
       {
         id: "strongBite",
         kind: "strongBlow",
-        damage: 8,
+        damage: 10,
         frame: 0,
         announced: "szykuje się do mocnego ukąszenia",
         carriedOut: "mocno kąsa",

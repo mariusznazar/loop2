@@ -1,6 +1,6 @@
 // The fox (D-1240): its numbers, its moves, the attack that reveals it,
 // and the fight against it; the words of „Teraz” for it stand in tests/view/now-lines.test.mjs. The
-// expectations are the fox's numbers, 24 health and bites of 3 and 8, and arithmetic written out beside
+// expectations are the fox's numbers, 30 health and bites of 4 and 10, and arithmetic written out beside
 // each case.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -54,9 +54,9 @@ const attacked = (creature) => [{ kind: "attacked", minute: 181, creature }];
 
 // Catches a wrong number, move or rule in the fox's entry, a missing „z” form, or the icon or its
 // title missing, and the fox revealed by anything but its own attack.
-test("the fox has its icon, 24 health, bites for 3 and 8 and keeps one rule, a strike, as the bear does", () => {
+test("the fox has its icon, 30 health, bites for 4 and 10 and keeps one rule, a strike, as the bear does", () => {
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
-  // decision: D-1240 "The fox has 24 health and its moves are a bite of 3, an ordinary blow, and a strong bite of 8, a strong blow; it has no defence."
+  // decision: D-1240 "The fox has 30 health and its moves are a bite of 4, an ordinary blow, and a strong bite of 10, a strong blow; it has no defence."
   // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name"
   const bite = { frame: 0 };
   assert.deepEqual(withoutDescription(CREATURES.fox), {
@@ -65,15 +65,15 @@ test("the fox has its icon, 24 health, bites for 3 and 8 and keeps one rule, a s
     nameWith: "lisem",
     icon: "fox",
     revealedBy: { kind: "attacked", creature: "fox" },
-    health: 24,
-    strikeDamage: 8,
+    health: 30,
+    strikeDamage: 10,
     rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
     moves: [
       {
         ...bite,
         id: "bite",
         kind: "blow",
-        damage: 3,
+        damage: 4,
         announced: "szykuje się do ukąszenia",
         carriedOut: "kąsa",
       },
@@ -81,7 +81,7 @@ test("the fox has its icon, 24 health, bites for 3 and 8 and keeps one rule, a s
         ...bite,
         id: "strongBite",
         kind: "strongBlow",
-        damage: 8,
+        damage: 10,
         announced: "szykuje się do mocnego ukąszenia",
         carriedOut: "mocno kąsa",
       },
@@ -141,33 +141,33 @@ test("the first attack of the fox reveals the fox with the set of combat, alone 
   );
 });
 
-// Catches a fox that dodges or bites for another number, or has another health: eight kicks of 3 take
-// its 24, and it bites in the first seven rounds, four times for 3 and three times for 8, 36 in all,
-// which leaves 64 of 100.
-test("eight kicks defeat the fox after seven bites, leaving 64 health", () => {
+// Catches a fox that dodges or bites for another number, or has another health: ten kicks of 3 take
+// its 30, and it bites in the first nine rounds, five times for 4 and four times for 10, 60 in all,
+// which leaves 40 of 100.
+test("ten kicks defeat the fox after nine bites, leaving 40 health", () => {
   // decision: D-1240 "A creature repeats one fixed sequence of moves kept in the game's data, from its first move in every fight"
   // decision: D-140 "A creature that the character's action beats carries out no move."
   const { run, program } = runOf("kick");
   const result = resolveCombat(run, "fox", program);
   assert.equal(result.outcome, "creatureDefeated");
   assert.equal(result.creatureHealth, 0);
-  assert.equal(result.exchanges.length, 8);
+  assert.equal(result.exchanges.length, 10);
   assert.deepEqual(
     result.exchanges.map((exchange) => exchange.creatureAction?.damage ?? null),
-    [3, 8, 3, 8, 3, 8, 3, null],
+    [4, 10, 4, 10, 4, 10, 4, 10, 4, null],
   );
-  assert.equal(result.characterHealth, 64);
+  assert.equal(result.characterHealth, 40);
 });
 
 // Catches a fox that bites for less or more: with no rule to act on, the character gives up every
-// action, and nine pairs of bites of 3 and 8 leave 1 of 100, so the nineteenth bite kills.
-test("a character that does nothing is killed by the nineteenth bite of the fox", () => {
+// action, and seven pairs of bites of 4 and 10 leave 2 of 100, so the fifteenth bite kills.
+test("a character that does nothing is killed by the fifteenth bite of the fox", () => {
   // decision: D-146 "A character that finds no feasible rule whose action it can carry out in combat gives up its action of that turn; every resolved encounter starts the cooldown again, and combat wounds leave the streak as it stands"
   const program = programFromRules();
   const run = newMapRun(MAPS[mapId], 1, program, { mapId, characterId: 1 }).run;
   const result = resolveCombat(run, "fox", program);
   assert.equal(result.outcome, "characterDied");
   assert.equal(result.characterHealth, 0);
-  assert.equal(result.creatureHealth, 24);
-  assert.equal(result.exchanges.length, 19);
+  assert.equal(result.creatureHealth, 30);
+  assert.equal(result.exchanges.length, 15);
 });

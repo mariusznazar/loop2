@@ -300,7 +300,7 @@ export const ROWS = {
       { id: "moss", density: 0.4, stock: 6, renewMinutes: 60 },
       { id: "fiber", density: 0.4, stock: 6, renewMinutes: 60 },
     ],
-    attackers: [{ id: "fox", chancePerMinute: 0.048, cooldownMinutes: 33 }],
+    attackers: [{ id: "fox", chancePerMinute: 0.028, cooldownMinutes: 54 }],
     solving: { streak: 540, defeatedAttacks: 2 },
     solvingText:
       "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz dwie pokonane napaści lisa",
@@ -345,7 +345,7 @@ export const ROWS = {
     time: "morning",
     weather: "fog",
     ambientTemperature: -7,
-    attackers: [{ id: "fox", chancePerMinute: 0.049, cooldownMinutes: 32 }],
+    attackers: [{ id: "fox", chancePerMinute: 0.03, cooldownMinutes: 50 }],
     solving: { streak: 600, defeatedAttacks: 3 },
     solvingText:
       "600 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz trzy pokonane napaści lisa",
@@ -358,7 +358,7 @@ export const ROWS = {
     time: "sunset",
     weather: "lightSnow",
     ambientTemperature: -8,
-    attackers: [{ id: "fox", chancePerMinute: 0.05, cooldownMinutes: 30 }],
+    attackers: [{ id: "fox", chancePerMinute: 0.032, cooldownMinutes: 47 }],
     solving: { streak: 660, defeatedAttacks: 4 },
     solvingText:
       "660 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz cztery pokonane napaści lisa",
@@ -371,7 +371,7 @@ export const ROWS = {
     time: "dusk",
     weather: "heavySnow",
     ambientTemperature: -9,
-    attackers: [{ id: "fox", chancePerMinute: 0.052, cooldownMinutes: 30 }],
+    attackers: [{ id: "fox", chancePerMinute: 0.033, cooldownMinutes: 46 }],
     solving: { streak: 720, defeatedAttacks: 5 },
     solvingText:
       "720 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz pięć pokonanych napaści lisa",
@@ -380,8 +380,9 @@ export const ROWS = {
   },
   // The wall of the idea „idź dalej” (question 1.3): the fields of this map do not renew, so a player who
   // stays on one field runs out of its stock and must go on to the next. Its wolves come back after 40
-  // game minutes of calm, against 100 on Las — głębiej IV, which opens this map, and come oftener; with its
-  // longer streak and more attacks to beat, that makes it harder than Las — głębiej IV (D-448).
+  // game minutes of calm, against 46 for the foxes of Las — głębiej IV, which opens this map and whose
+  // animal is the easier one; with its longer streak and more attacks to beat, it is to be harder than
+  // Las — głębiej IV (D-448).
   forestClearcut: {
     name: "Las — wyręb",
     region: "Las",

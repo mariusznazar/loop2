@@ -79,12 +79,12 @@ test("Las — głębiej gives patyk 15 of 25 tiles, from density 0.6 on 5 × 5 =
   });
 });
 
-test("the fox's mean gap between attacks is its cooldown 33 plus 1 / 0.048 = 20.83, so 54 game minutes", () => {
+test("the fox's mean gap between attacks is its cooldown 54 plus 1 / 0.028 = 35.71, so 90 game minutes", () => {
   // decision: D-333 "The minutes without fire are the game minutes that a body"
-  // decision: D-142 "An attack uses the per-game-minute chance and cooldown in its map's data, with the cooldown counted from the start of the map run and from the end of each encounter; for Las — głębiej the chance is 0.048 and the cooldown protects the full 33 minutes after either point, so the first eligible minute is 34 or E+34 after an encounter ending in E"
-  // D-142: the first eligible minute is 34, and a chance of 0.048 a minute gives 20.83 minutes on
-  // average after it: 33 + 20.83 = 53.83, rounded to 54.
-  assert.equal(meanAttackGap(fox), 54);
+  // decision: D-142 "An attack uses the per-game-minute chance and cooldown in its map's data, with the cooldown counted from the start of the map run and from the end of each encounter; for Las — głębiej the chance is 0.028 and the cooldown protects the full 54 minutes after either point, so the first eligible minute is 55 or E+55 after an encounter ending in E"
+  // D-142: the first eligible minute is 55, and a chance of 0.028 a minute gives 35.71 minutes on
+  // average after it: 54 + 35.71 = 89.71, rounded to 90.
+  assert.equal(meanAttackGap(fox), 90);
 });
 
 test("the mean gap is rounded to whole minutes: 1 / 0.3 = 3.33… adds 3 to a cooldown of 0", () => {

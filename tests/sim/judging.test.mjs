@@ -33,6 +33,8 @@ import { programFromRules } from "./program-fixture.mjs";
 import { REFERENCE_PROGRAMS } from "./reference-programs.mjs";
 import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
 import { frozen } from "./frozen.mjs";
+// The fox of this file, 24 health and bites of 3 and 8, is the one the fixture lays.
+import "./small-fox-fixture.mjs";
 
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const EMPTY = programFromRules();
@@ -543,7 +545,7 @@ test("the act of a judging leaves the very state it got where an earning loop or
     assert.throws(() => judgeAndRecord(state, ids), ownRefusal, what);
 });
 
-/** The fox of Las — głębiej has 24 health (D-1240). */
+/** The health of the fox the fixture lays. */
 const FOX_HEALTH = 24;
 /** The game with the maps of Las — głębiej open, as the judgings below ask for them. */
 const openDeep = (program) => ({
@@ -559,7 +561,6 @@ const dealtIn = (result) =>
 
 test("a judging gives the most health a fight took from the map's creature in each seed: a fight the character won gives the creature's whole health", () => {
   // decision: D-440 "On a map whose data name a creature for the record, the game remembers in the browser that made it the record of the most health of that creature that any judging took in one fight, a fight the character won giving the creature's whole health, a fight in which the character died counting as any other and a seed with no fight giving 0, and the largest of the twelve seeds of a judging counting."
-  // decision: D-1240 "The fox has 24 health and its moves are a bite of 3, an ordinary blow, and a strong bite of 8, a strong blow; it has no defence."
   const state = openDeep(REFERENCE_PROGRAMS.forestDeepDecent);
   const ids = asked("forestDeep");
   const judging = judgeOnSeeds(state, ids);
@@ -615,7 +616,6 @@ test("a fight in which the character died counts by the health the creature lost
 
 test("a judging gives the largest of the twelve seeds' fights: a seed that wins one fight and dies in a later one gives the whole health of the first", () => {
   // decision: D-440 "On a map whose data name a creature for the record, the game remembers in the browser that made it the record of the most health of that creature that any judging took in one fight, a fight the character won giving the creature's whole health, a fight in which the character died counting as any other and a seed with no fight giving 0, and the largest of the twelve seeds of a judging counting."
-  // decision: D-1240 "The fox has 24 health and its moves are a bite of 3, an ordinary blow, and a strong bite of 8, a strong blow; it has no defence."
   const state = openDeep(REFERENCE_PROGRAMS.forestDeepDecent);
   const ids = asked("forestDeep");
   const judging = judgeOnSeeds(state, ids);

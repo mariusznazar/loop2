@@ -35,6 +35,8 @@ import { buyBranch } from "../../dist/browser/sim/branch-ranks.js";
 import { editorRepertoire } from "../../dist/browser/sim/understanding.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { fullUnderstanding, withEdgeSolved } from "./understanding-fixture.mjs";
+// The fox of this file, 24 health and bites of 3 and 8, is the one the fixture lays.
+import "./small-fox-fixture.mjs";
 
 const ids = { mapId: "forest", characterId: 1 };
 const empty = programFromRules();

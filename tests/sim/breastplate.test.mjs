@@ -21,6 +21,8 @@ import {
 } from "../../dist/browser/sim/run.js";
 import { wornInsulation } from "../../dist/browser/sim/worn.js";
 import { programFromRules } from "./program-fixture.mjs";
+// The fox of this file, 24 health and bites of 3 and 8, is the one the fixture lays.
+import "./small-fox-fixture.mjs";
 
 /** Las with an air of 0 °C, whatever air its data gives. */
 const forest = { ...MAPS.forest, ambientTemperature: 0 };
