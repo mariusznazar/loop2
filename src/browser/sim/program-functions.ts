@@ -66,6 +66,23 @@ function joinedWithUse(
   return { connective: "all", parts: [...partsOf(using), ...partsOf(own)] };
 }
 
+/**
+ * The mark beside the own condition of a rule of a function, read from `joined`, the mark the judging
+ * gave its condition joined with that of the use (`joinedWithUse`), whose last parts are its own.
+ */
+export function ownMark(
+  using: JoinedCondition,
+  own: JoinedCondition,
+  joined: JoinedMark,
+): JoinedMark {
+  if (isAlways(using)) return joined;
+  if (isAlways(own)) return true;
+  const { parts } = joined as Extract<JoinedMark, object>;
+  return "parts" in own && own.connective === "all"
+    ? { parts: parts.slice(-own.parts.length) }
+    : parts[parts.length - 1];
+}
+
 /** The functions `program` uses, by their numbers. */
 function usedIds(program: Program): Set<FunctionId> {
   return new Set(

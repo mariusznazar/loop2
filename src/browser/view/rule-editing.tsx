@@ -16,7 +16,7 @@ import {
 } from "react";
 import type { HintId } from "../sim/data/hints.js";
 import type { SolvingDef } from "../sim/data/map-defs.js";
-import { isGonePart } from "../sim/gone-parts.js";
+import { groupHoldsGone, isGonePart } from "../sim/gone-parts.js";
 import type {
   GroupId,
   JoinedCondition,
@@ -30,7 +30,6 @@ import type { DescriptionsSetting } from "./descriptions-setting.js";
 import {
   copyGroup,
   copyRule,
-  groupHoldsGone,
   groupNumber,
   removeGroup,
   removeRule,
@@ -72,13 +71,18 @@ function copyNote(solving: SolvingDef | undefined): string {
 /**
  * The breadcrumb of the editing: „Grupa {n} „{nazwa}”” for a group and „Grupa {n} „{nazwa}” › Reguła
  * {n.m}” for a rule, the place of a rule `ruleIndex` and null for the group's own editing. The name is
- * the one the program holds; a name of spaces alone, or none, leaves the part with the name out. Pure.
+ * the one the program holds; a name of spaces alone, or none, leaves the part with the name out. In the
+ * editing of a rule of a function, `useNumber` is the number of the rule that uses it: the breadcrumb
+ * then names the function, `groupName`, and the composed number of the rule (D-292). Pure.
  */
 export function editingCrumb(
   groupIndex: number,
   groupName: string,
   ruleIndex: number | null,
+  useNumber?: string,
 ): string {
+  if (useNumber !== undefined && ruleIndex !== null)
+    return `Funkcja „${groupName}” › Reguła ${useNumber}.${ruleIndex + 1}`;
   const group =
     groupName.trim() === ""
       ? `Grupa ${groupNumber(groupIndex)}`
@@ -265,7 +269,8 @@ export function focusAfterDeletion(
     id === undefined
       ? null
       : list.querySelector<HTMLElement>(
-          `[data-group="${id}"] .rule-list-header`,
+          // The rules of a function have no header: their „+ reguła” takes the focus.
+          `[data-group="${id}"] .rule-list-header, [data-rules-of="${id}"] .rule-list-actions button`,
         );
   if (rule) {
     const rules = next.groups.find((each) => each.id === groupId)?.rules ?? [];

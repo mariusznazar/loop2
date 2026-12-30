@@ -27,6 +27,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import type { HintElement } from "../sim/data/hints.js";
 import { standingMarks } from "../sim/fault-marks.js";
+import type { FunctionContent } from "../sim/program-check.js";
 import { innerRuleOf } from "../sim/program-functions.js";
 import { ruleSigns } from "../sim/run-readouts.js";
 import type { GameEvent } from "../sim/run.js";
@@ -39,6 +40,7 @@ import {
 } from "../sim/programs.js";
 import { programById } from "../sim/program-lookup.js";
 import type {
+  FunctionId,
   GameState,
   GroupId,
   Program,
@@ -48,6 +50,7 @@ import type {
 } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
+import { editorOf, functionViewAt } from "./function-editing.js";
 import { offeredItems } from "./program-editor.js";
 import { useOpenRule } from "./open-rule.js";
 import { ProgramsHead, RunHead } from "./program-head.js";
@@ -82,6 +85,14 @@ export type ProgramPanelControls = {
   editCopy(program: Program, move?: MoveHint): void;
   /** An edit of the saved program numbered `programId`. */
   editProgram(programId: ProgramId, program: Program): void;
+  /** An edit of the rules of a function in the map run alone, with the hint of a move as `editCopy` has. */
+  editFunctionInCopy(
+    functionId: FunctionId,
+    content: FunctionContent,
+    move?: MoveHint,
+  ): void;
+  /** An edit of the rules of a function of the player's list, which reaches every program that uses it. */
+  editFunction(functionId: FunctionId, content: FunctionContent): void;
   /** „Nowy program”: a program with the suggested name at the end of the list. */
   createProgram(): void;
   /** „Zapisz” of „Zmień nazwę”, called only with a name the name rule takes. */
@@ -372,13 +383,16 @@ export function ProgramPanelView({
   // program are read as with no map run going on (D-992).
   const editorState =
     programKind === "camp" && run !== null ? { ...state, run: null } : state;
+  const copyShown = shown.kind === "copy" && run !== null;
+  const functions = copyShown ? run.copy.functions : state.functions;
+  const viewAt = (ruleId: RuleId | null) =>
+    functionViewAt(content.program, functions, ruleId);
   const { followed, openRule, closeRule } = useOpenRule({
     key,
-    program: content.program,
+    programOf: (ruleId) => viewAt(ruleId)?.program ?? content.program,
     question,
     editing,
   });
-  const copyShown = shown.kind === "copy" && run !== null;
   const unsaved = copyShown && copyHasUnsavedChanges(state);
   const {
     naming,
@@ -438,12 +452,15 @@ export function ProgramPanelView({
     followed !== null ? (
       <RulePanelView
         state={editorState}
-        program={content.program}
+        {...editorOf(
+          viewAt(followed.ruleId),
+          content.program,
+          actions,
+          showCopied,
+        )}
         open={followed}
         copy={copyShown}
-        onCommit={actions.edit}
         onClose={() => closeRule()}
-        onCopied={showCopied}
         descriptions={descriptions}
         hints={hints}
       />
@@ -528,8 +545,9 @@ export function ProgramPanelView({
             program={content.program}
             counts={content.counts}
             folded={folded}
-            functions={copyShown ? run.copy.functions : state.functions}
+            functions={functions}
             unfolded={unfolded}
+            listedPrograms={copyShown ? null : state.programs}
             signs={copyShown ? ruleSigns(state) : null}
             legend={copyShown && described}
             pick={copyShown ? pick : null}
@@ -540,6 +558,7 @@ export function ProgramPanelView({
             onOpen={openRule}
             onFoldedChange={(groups) => folding.set(key, groups)}
             onUnfoldedChange={(uses) => folding.set(usesKey(key), uses)}
+            onEditFunction={actions.editFunction}
           />
         )}
       </div>
@@ -618,6 +637,11 @@ export function createProgramPanel(
     edit(program, move) {
       if (shown.kind === "copy") controls.editCopy(program, move);
       else controls.editProgram(shown.programId, program);
+    },
+    editFunction(functionId, content, move) {
+      if (shown.kind === "copy")
+        controls.editFunctionInCopy(functionId, content, move);
+      else controls.editFunction(functionId, content);
     },
     createProgram() {
       if (state === null) return;

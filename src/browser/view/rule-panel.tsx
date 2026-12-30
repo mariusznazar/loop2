@@ -44,7 +44,7 @@ import type { ActionId } from "../sim/data/actions.js";
 import type { GearPlace } from "../sim/data/gear.js";
 import { MAPS } from "../sim/data/maps.js";
 import { isGonePart } from "../sim/gone-parts.js";
-import { isFunctionUse } from "../sim/program-functions.js";
+import { isFunctionUse, ownMark } from "../sim/program-functions.js";
 import { ruleSigns } from "../sim/run-readouts.js";
 import type {
   Action,
@@ -73,6 +73,7 @@ import { useActionSuggestion } from "./action-suggestion.js";
 import { ConditionField, openRowOf, rowAt } from "./condition-field.js";
 import { ReactTextField } from "./controls/react-text-field.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
+import type { FunctionView } from "./function-editing.js";
 import { namesItem } from "./item-target-pick.js";
 import {
   offeredItems,
@@ -437,6 +438,12 @@ function usePendingFocus(
 type RulePanelViewProps = RulePanelHandlers &
   RulePanelProps & {
     /**
+     * Where the editing stands inside a function, `program` being the function (`function-editing.tsx`):
+     * the number of the rule that uses it and the condition of that rule. Its pick of an action holds no
+     * group of functions (D-1140). Left out in the editing of a program.
+     */
+    within?: Pick<FunctionView, "number" | "using">;
+    /**
      * The setting of the switch „Objaśnienia” in the header of the program, one for both program panels
      * (D-486), which the cells of the editing read; left out, its cells show no description.
      */
@@ -567,6 +574,7 @@ export function RulePanelView({
   onCommit,
   onClose,
   onCopied,
+  within,
   descriptions,
   hints,
 }: RulePanelViewProps) {
@@ -596,12 +604,17 @@ export function RulePanelView({
   // The marks beside the conditions stand in the editing of the copy of a map run alone (D-300), as
   // the function that picks the rule gives them; a rule or group it passed over has none.
   const judged = copy ? ruleSigns(state)?.judgement.marks : undefined;
-  const marks =
+  const held =
     judged === undefined
       ? undefined
       : rule === undefined
         ? judged.groups[groupId]
         : judged.rules[rule.id];
+  // A rule of a function is judged under the condition of the use joined with its own.
+  const marks =
+    within === undefined || rule === undefined || held === undefined
+      ? held
+      : ownMark(within.using, rule.condition, held);
   // What the map of the run asks for, whose count the note of its copy names (D-302).
   const solving =
     state.run === null ? undefined : MAPS[state.run.mapId].solving;
@@ -692,7 +705,7 @@ export function RulePanelView({
     >
       <RuleEditingBar
         crumbId={crumbId}
-        crumb={editingCrumb(groupIndex, group.name, index)}
+        crumb={editingCrumb(groupIndex, group.name, index, within?.number)}
         onBack={close}
       />
       {rule === undefined ? null : (

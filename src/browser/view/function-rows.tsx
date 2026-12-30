@@ -1,13 +1,11 @@
 /**
  * The row of a rule with a function in the list of rules (D-1147): folded, one row with the name of the
  * function, the number of its rules, what its rules show in that use and, in a map run, the rule that
- * acts now and the next one; unfolded, the rules of the function under it, each drawn as a plain rule
- * (`rule-row.tsx`) under its composed number. The rules of a function are only read here. Nothing runs
- * when the module is imported.
+ * acts now and the next one; unfolded, the rules of the function under it, which `function-editing.tsx`
+ * draws and changes. Nothing runs when the module is imported.
  */
 import { goneRuleReason } from "../sim/gone-parts.js";
 import {
-  innerRuleId,
   innerRuleOf,
   isFunctionUse,
   useCount,
@@ -21,6 +19,7 @@ import type {
   RuleId,
 } from "../sim/types.js";
 import { GameIcon } from "./controls/react-game-icon.js";
+import { FunctionRules } from "./function-editing.js";
 import { functionLook } from "./icon-look.js";
 import { useProgramKind } from "./program-kind.js";
 import { FaultMark } from "./rule-fault.js";
@@ -29,7 +28,6 @@ import {
   plaqueWordsOf,
   ruleCountText,
   RuleFrame,
-  RuleRow,
   standingOf,
   type ListParts,
   type UseRowProps,
@@ -139,22 +137,8 @@ export function UseRow({ parts, groupId, rule, number }: UseRowProps) {
           )
         }
       />
-      {expanded && rules.length > 0 ? (
-        <li className="rule-inner">
-          <ol className="rule-inner-list">
-            {rules.map((own, index) => (
-              <RuleRow
-                key={own.id}
-                parts={parts}
-                groupId={groupId}
-                rule={own}
-                id={innerRuleId({ user, inner: own.id })}
-                number={`${number}.${index + 1}`}
-                inner
-              />
-            ))}
-          </ol>
-        </li>
+      {expanded && held !== undefined ? (
+        <FunctionRules parts={parts} user={user} />
       ) : null}
     </>
   );

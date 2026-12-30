@@ -8,6 +8,7 @@ import type {
   JoinedCondition,
   Program,
   ProgramRule,
+  RuleGroup,
   TripEntry,
 } from "./types.js";
 
@@ -60,6 +61,14 @@ export function goneRuleReason(rule: ProgramRule): string | null {
     ...goneInAction(rule.action),
   ];
   return name === undefined ? null : goneWords(name);
+}
+
+/** Whether a rule group holds such an element, in its own condition or in one of its rules (D-547). */
+export function groupHoldsGone(group: RuleGroup): boolean {
+  return (
+    goneInCondition(group.condition).length > 0 ||
+    group.rules.some((rule) => goneRuleReason(rule) !== null)
+  );
 }
 
 /** The positions of a trip list that are taken or brought: all but the gone ones, in their order. */

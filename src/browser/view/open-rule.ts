@@ -27,8 +27,11 @@ type Standing = { key: string; target: RulePanelOpen; program: Program };
 type OpenRuleSource = {
   /** The list's position of what the panel shows. */
   key: string;
-  /** The program shown, as it stands now. */
-  program: Program;
+  /**
+   * The program that holds the rule numbered `ruleId`, as it stands now: the program shown, or for a
+   * rule of a function the function as a program (`function-editing.tsx`); null for a group's editing.
+   */
+  programOf: (ruleId: number | null) => Program;
   /** The question „Zapisać, odrzucić, wrócić?” the screen holds, or null. */
   question: RunScreenSnapshot["question"];
   /** The area of the editing, in which the row or header takes the focus. */
@@ -90,7 +93,7 @@ function holdingTarget(
  */
 export function useOpenRule({
   key,
-  program,
+  programOf,
   question,
   editing,
 }: OpenRuleSource): OpenRuleState {
@@ -117,6 +120,7 @@ export function useOpenRule({
     setOpen(null);
   }
   // The open rule goes with its rule to the group that holds it now; a rule gone closes its panel.
+  const program = programOf(open?.target.ruleId ?? null);
   const followed = open === null ? null : holdingTarget(program, open.target);
   if (open !== null && followed === null) setOpen(null);
 
@@ -156,7 +160,7 @@ export function useOpenRule({
     } else if (
       before !== null &&
       before.key === key &&
-      holdingTarget(program, before.target) === null
+      holdingTarget(programOf(before.target.ruleId), before.target) === null
     ) {
       const list = area.querySelector(".rule-list");
       const { groupId, ruleId } = before.target;
@@ -169,7 +173,7 @@ export function useOpenRule({
       if (list !== null)
         target = focusAfterDeletion(
           list,
-          program,
+          programOf(ruleId),
           groupId,
           ruleAt,
           groupAt,

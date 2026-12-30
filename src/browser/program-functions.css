@@ -25,26 +25,31 @@
 
 /*
  * The rules of an unfolded function stand set in under the row of their use, each parted from the row
- * above like the rows of a group. They are only read: they neither open nor drag, so the pointer takes
- * no hand over them and they take no background under it, save that of the rule that wins or runs.
+ * above like the rows of a group, in a list of their own, which holds the line „tu wyląduje” of their
+ * drag over its rows. On Programy the sentence of the programs that use the function stands over them.
  */
 .rule-inner {
   list-style: none;
 }
 
 .rule-inner-list {
-  list-style: none;
-  margin: 0 0 0 var(--space-l);
-  padding: 0;
+  position: relative;
+  margin-left: var(--space-l);
 }
 
-.rule-inner-list > .rule-list-row {
+.rule-inner-list > .rule-list-rules {
+  margin-left: 0;
+}
+
+.rule-inner-list > .rule-list-rules > .rule-list-row {
   border-top: var(--frame-width) solid var(--divider);
-  cursor: default;
 }
 
-.rule-inner-list > .rule-list-row:hover:not(.winning):not(.running) {
-  background: transparent;
+.rule-function-users {
+  margin: 0 0 var(--space-2xs) var(--space-l);
+  font-size: var(--font-size-label);
+  color: var(--text-secondary);
+  overflow-wrap: break-word;
 }
 
 /*
@@ -59,7 +64,8 @@
     align-content: center;
   }
 
-  .rule-inner-list {
+  .rule-inner-list,
+  .rule-function-users {
     margin-left: var(--space-s);
   }
 }

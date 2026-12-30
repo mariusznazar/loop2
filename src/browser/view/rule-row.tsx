@@ -6,7 +6,8 @@
  * (D-305), the row of a use of a function also holds its collapser (D-1147), a header holds none but its
  * collapser, and none stands as open, since the editing takes the place of the list (D-288, D-308).
  * The row of a use is drawn by `function-rows.tsx` on the frame of a row here; the list hands it in, so
- * that this file does not read that one.
+ * that this file does not read that one. The rows of an unfolded function are plain rows of a list of
+ * their own (`function-editing.tsx`).
  */
 import { Fragment, useRef } from "react";
 import type {
@@ -14,7 +15,6 @@ import type {
   CSSProperties,
   KeyboardEvent,
   MouseEvent,
-  PointerEvent,
   ReactNode,
 } from "react";
 import { HINTS, type HintElement } from "../sim/data/hints.js";
@@ -26,6 +26,7 @@ import type { PickRow } from "../sim/pick-reading.js";
 import type { RuleFault } from "../sim/rule-faults.js";
 import { actionTarget } from "../sim/skills.js";
 import type {
+  FunctionId,
   GameState,
   GroupId,
   JoinedCondition,
@@ -34,7 +35,10 @@ import type {
   ProgramRule,
   RuleGroup,
   RuleId,
+  SavedProgram,
 } from "../sim/types.js";
+import type { FunctionContent } from "../sim/program-check.js";
+import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
 import {
   actionTime,
@@ -317,6 +321,17 @@ export type ListParts = {
   expanded: Program;
   /** The functions the program's uses name. */
   functions: readonly ProgramFunction[] | undefined;
+  /**
+   * The programs of the list, which a change of a function reaches at once; null on the copy of a map
+   * run, where it stays in the copy (D-164).
+   */
+  listedPrograms: readonly SavedProgram[] | null;
+  /** A change of the rules of a function made in its unfolded rows, with the hint of a move. */
+  editFunction: (
+    functionId: FunctionId,
+    content: FunctionContent,
+    move?: MoveHint,
+  ) => void;
   /** The rules of a use whose function stands unfolded (D-1147). */
   unfolded: readonly RuleId[];
   /** Unfolds the function of the use at rule `id`, or folds it. */
@@ -453,13 +468,26 @@ type FrameProps = {
   mark: ReactNode;
   time: string | null;
   count: number | null;
-  /** Opens the editing; left out for a row that is only read, which neither opens nor drags. */
-  open?: () => void;
+  /** Opens the editing. */
+  open: () => void;
   /** The control that unfolds and folds the function of the row. */
   collapser?: { expanded: boolean; onToggle: () => void };
   /** What stands under the line of the action, inside the sentence. */
   below?: ReactNode;
 };
+
+/**
+ * The line „tu wyląduje” where the drag in hand would land, `top` px under the top of its list. It
+ * stands over the rows rather than among them, so that it moves no row from under the pointer and the
+ * places of the list stay where the drag measured them.
+ */
+export function DropLine({ top }: { top: number }) {
+  return (
+    <div className="drop-line" aria-hidden="true" style={{ top }}>
+      <span className="drop-line-label">tu wyląduje</span>
+    </div>
+  );
+}
 
 /**
  * The frame of a row of a rule: its number in a column of its own, its sentence — the condition as one
@@ -489,23 +517,6 @@ export function RuleFrame({
   const programKind = useProgramKind();
   const scanned = pick?.marks.get(`rule:${id}`);
   const lifted = drag.dragged?.kind === "rule" && drag.dragged.id === id;
-  const opening =
-    open === undefined
-      ? {}
-      : {
-          tabIndex: 0,
-          ref: track(`rule:${id}:open`),
-          onClick: (event: MouseEvent<HTMLElement>) => {
-            if (clickedBare(event)) open();
-          },
-          onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
-            if (!asksToOpen(event)) return;
-            event.preventDefault();
-            open();
-          },
-          onPointerDown: (event: PointerEvent<HTMLElement>) =>
-            drag.press(event, { kind: "rule", id }),
-        };
   return (
     <li
       className={`rule-list-row${standing}${
@@ -515,12 +526,22 @@ export function RuleFrame({
       }${parts.apart.includes(id) ? " rule-apart" : ""}`}
       data-rule={id}
       {...(parts.amber === id ? { [TUTORIAL_MARKS.element]: AMBER_MARK } : {})}
-      {...opening}
+      tabIndex={0}
+      ref={track(`rule:${id}:open`)}
+      onClick={(event) => {
+        if (clickedBare(event)) open();
+      }}
+      onKeyDown={(event) => {
+        if (!asksToOpen(event)) return;
+        event.preventDefault();
+        open();
+      }}
+      onPointerDown={(event) => drag.press(event, { kind: "rule", id })}
     >
       {pick === null || scanned === undefined ? null : (
         <PickLight key={pick.round} mark={scanned} />
       )}
-      {collapser === undefined || open === undefined ? null : (
+      {collapser === undefined ? null : (
         <span className="rule-list-fold">
           <Gap onOpen={open} />
           <ReactButton
@@ -533,8 +554,8 @@ export function RuleFrame({
           />
         </span>
       )}
-      <RowText onOpen={open ?? (() => undefined)}>
-        {open === undefined ? null : <Grip />}
+      <RowText onOpen={open}>
+        <Grip />
         <span className="rule-number">{number}</span>
         <span className="rule-sentence">
           <span className="rule-condition">
@@ -613,21 +634,12 @@ export type RuleRowProps = {
   /** The number the marks, the signs and the counts hold the rule under. */
   id: RuleId;
   number: string;
-  /** A rule of a function, which is only read: it neither opens the editing nor drags. */
-  inner?: boolean;
 };
 
-export type UseRowProps = Omit<RuleRowProps, "id" | "inner">;
+export type UseRowProps = Omit<RuleRowProps, "id">;
 
 /** The row of a plain rule, or of a rule of an unfolded function, with the signs and the mark. */
-export function RuleRow({
-  parts,
-  groupId,
-  rule,
-  id,
-  number,
-  inner = false,
-}: RuleRowProps) {
+export function RuleRow({ parts, groupId, rule, id, number }: RuleRowProps) {
   const { state, counts, signs, onOpen } = parts;
   const fault: RuleFault | undefined = parts.faults[id];
   const explained = fault !== undefined && parts.openFault === id;
@@ -677,7 +689,7 @@ export function RuleRow({
         }
         time={time}
         count={counts === null ? null : (counts[id] ?? 0)}
-        open={inner ? undefined : () => onOpen({ groupId, ruleId: id })}
+        open={() => onOpen({ groupId, ruleId: id })}
       />
       {explained && words !== null ? (
         <FaultExplanation

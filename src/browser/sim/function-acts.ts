@@ -9,7 +9,11 @@ import {
   usedFunctions,
 } from "./function-copy.js";
 import type { GameResult } from "./game.js";
-import { goneInCondition, goneRuleReason } from "./gone-parts.js";
+import {
+  goneInCondition,
+  goneRuleReason,
+  groupHoldsGone,
+} from "./gone-parts.js";
 import {
   checkFunctionContent,
   CONDITION_DEPTH_BOUND,
@@ -90,10 +94,7 @@ export function makeRefusal(group: RuleGroup): MakeRefusal | null {
   if (group.rules.length === 0) return "empty";
   if (group.rules.some(({ action }) => isFunctionUse(action)))
     return "usesFunction";
-  const gone =
-    goneInCondition(group.condition).length > 0 ||
-    group.rules.some((rule) => goneRuleReason(rule) !== null);
-  return gone ? "goneElement" : null;
+  return groupHoldsGone(group) ? "goneElement" : null;
 }
 
 /**

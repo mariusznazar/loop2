@@ -8,8 +8,8 @@ import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
 import { type MapDef } from "../sim/data/map-defs.js";
 import {
-  goneInCondition,
   goneRuleReason,
+  groupHoldsGone,
   isGonePart,
 } from "../sim/gone-parts.js";
 import { programMayHold } from "../sim/camp-programs.js";
@@ -75,14 +75,6 @@ export function renameGroup(
 /** Whether a rule holds an element the game no longer has, which no edit may double (D-547). */
 export function ruleHoldsGone(rule: ProgramRule): boolean {
   return goneRuleReason(rule) !== null;
-}
-
-/** Whether a rule group holds such an element, in its own condition or in one of its rules (D-547). */
-export function groupHoldsGone(group: RuleGroup): boolean {
-  return (
-    goneInCondition(group.condition).length > 0 ||
-    group.rules.some(ruleHoldsGone)
-  );
 }
 
 /**

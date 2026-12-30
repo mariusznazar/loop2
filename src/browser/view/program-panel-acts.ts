@@ -5,6 +5,7 @@
  * with the page's setting of the switch „Objaśnienia” of the editing of a rule (D-486). An act on the copy says what it was,
  * for the chronicle. Nothing here runs when the module is imported.
  */
+import { editFunction, editFunctionInCopy } from "../sim/function-acts.js";
 import { setProgram } from "../sim/game.js";
 import {
   createProgram,
@@ -46,6 +47,17 @@ export function createProgramPanelActs(
     },
     editProgram(programId, program) {
       store.act((take) => take(editProgram(store.get(), programId, program)));
+    },
+    editFunctionInCopy(functionId, content, move) {
+      store.act((take) =>
+        take(editFunctionInCopy(store.get(), functionId, content), {
+          kind: "edit",
+          move: move ?? null,
+        }),
+      );
+    },
+    editFunction(functionId, content) {
+      store.act((take) => take(editFunction(store.get(), functionId, content)));
     },
     createProgram() {
       store.act((take) => take(createProgram(store.get())));

@@ -17,7 +17,8 @@
  *
  * A rule with a function is drawn folded by `function-rows.tsx` (D-1147), which the list hands to the
  * rows of a group. Which uses stand unfolded comes in the props and goes out through
- * `onUnfoldedChange`, like the folding of groups.
+ * `onUnfoldedChange`, like the folding of groups. A change of a rule of a function made in its unfolded
+ * rows goes out through `onEditFunction` (D-1148).
  *
  * Where the page gives it the signs of the copy of a map run (`signs`, from `ruleSigns` of the
  * simulation; D-308, D-309, D-310) a row stands on the background `rule-winning` when it wins now
@@ -49,6 +50,7 @@ import type {
   ProgramFunction,
   RuleGroup,
   RuleId,
+  SavedProgram,
 } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
@@ -61,6 +63,7 @@ import { useProgramKind } from "./program-kind.js";
 import { useRuleDrag } from "./rule-drag.js";
 import { addedRuleAction } from "./rule-picks.js";
 import {
+  DropLine,
   faultedRule,
   pickMarks,
   useAmberMark,
@@ -89,6 +92,11 @@ export type RuleListProps = {
   functions?: readonly ProgramFunction[];
   /** The uses whose function stands unfolded (D-1147); the list keeps no memory of this. */
   unfolded?: readonly RuleId[];
+  /**
+   * The programs of the list, where a change of a function reaches them at once, so that the unfolded
+   * function says which use it; null or left out on the copy of a map run.
+   */
+  listedPrograms?: readonly SavedProgram[] | null;
   /**
    * What the rows and headers show of the condition of each rule and group: only for the copy of a
    * map run, otherwise null or left out.
@@ -159,6 +167,8 @@ export type RuleListHandlers = {
   onFoldedChange: (folded: GroupId[]) => void;
   /** Called with the whole list of unfolded uses after a function unfolds or folds. */
   onUnfoldedChange?: (unfolded: RuleId[]) => void;
+  /** Called with the new rules of a function after each change of them in its unfolded rows. */
+  onEditFunction?: ListParts["editFunction"];
 };
 
 /**
@@ -250,19 +260,6 @@ function Legend() {
           {state.words}
         </span>
       ))}
-    </div>
-  );
-}
-
-/**
- * The line „tu wyląduje” where the drag in hand would land, `top` px under the top of the list. It
- * stands over the rows rather than among them, so that it moves no row from under the pointer and the
- * places of the list stay where the drag measured them.
- */
-function DropLine({ top }: { top: number }) {
-  return (
-    <div className="drop-line" aria-hidden="true" style={{ top }}>
-      <span className="drop-line-label">tu wyląduje</span>
     </div>
   );
 }
@@ -413,6 +410,7 @@ export function RuleListView({
   folded,
   functions,
   unfolded = NO_USES,
+  listedPrograms = null,
   signs = null,
   legend = false,
   pick = null,
@@ -423,6 +421,7 @@ export function RuleListView({
   onOpen,
   onFoldedChange,
   onUnfoldedChange,
+  onEditFunction = () => undefined,
 }: RuleListViewProps) {
   const root = useRef<HTMLDivElement>(null);
   const controls = useRef(new Map<string, HTMLElement>());
@@ -513,6 +512,8 @@ export function RuleListView({
     expanded,
     functions,
     unfolded,
+    listedPrograms,
+    editFunction: onEditFunction,
     UseRow,
     faults,
     name,
