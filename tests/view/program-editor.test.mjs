@@ -854,6 +854,7 @@ test("every program the editor builds passes setProgram, before sending and duri
     "hereBelow",
     "temperatureBelow",
     "satietyBelow",
+    "fedSatietyBelow",
     "natureEnergyBelow",
     "itemBelow",
     "backpackRoomBelow",
@@ -873,6 +874,7 @@ test("every program the editor builds passes setProgram, before sending and duri
     "walkTo",
     "walkToCampfire",
     "walkToFurnace",
+    "walkToWanderers",
     "gather",
     "patrol",
     "chip",
@@ -881,6 +883,7 @@ test("every program the editor builds passes setProgram, before sending and duri
     ...CAMPFIRE_AND_BACKPACK,
     "cookDish",
     "cookPot",
+    "feed",
     "strike",
     "throwWeapon",
     "kick",
@@ -1178,7 +1181,17 @@ test("the actions of the pick stand in seven named groups, in the order of D-290
       section.cells.map((cell) => cell.label),
     ]),
     [
-      ["Ruch", ["Eksploruj", "Wędruj", "Idź", "Idź — ognisko", "Idź — piec"]],
+      [
+        "Ruch",
+        [
+          "Eksploruj",
+          "Wędruj",
+          "Idź",
+          "Idź — ognisko",
+          "Idź — piec",
+          "Idź — wędrowcy",
+        ],
+      ],
       ["Zbieranie", ["Zbierz", "Obchód", "Odłup", "Rozłup", "Wyrzuć"]],
       [
         "Ogień",
@@ -1196,7 +1209,7 @@ test("the actions of the pick stand in seven named groups, in the order of D-290
           "Rozbierz — ognisko",
         ],
       ],
-      ["Żywność", ["Zjedz", "Ugotuj", "Ugotuj w garnku"]],
+      ["Żywność", ["Zjedz", "Ugotuj", "Ugotuj w garnku", "Nakarm"]],
       [
         "Walka",
         [
@@ -1266,6 +1279,7 @@ test("the conditions of the pick stand in four named groups, in the order of D-2
         [
           "Temperatura",
           "Sytość",
+          "Sytość wędrowców",
           "Zdrowie",
           "Energia natury",
           "Miejsce wyposażenia",
@@ -1478,6 +1492,7 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Grzyb", false, null],
         ["Zupa jagodowa", false, null],
         ["Gorący wywar z mchu", false, null],
+        ["Grzyby z jagodami", false, null],
         ["Szczapa", false, null],
         ["Pochodnia", false, null],
         ["Zioło", false, null],
@@ -2115,6 +2130,7 @@ test("the pick of the target of „Zjedz”, „Zasil” and „Zapal” names e
       ["Grzyb (1 grzyb)", false],
       ["Zupa jagodowa (1 zupa jagodowa)", false],
       ["Gorący wywar z mchu (1 gorący wywar z mchu)", false],
+      ["Grzyby z jagodami (1 porcja grzybów z jagodami)", false],
     ],
   );
   assert.deepEqual(
@@ -2148,6 +2164,7 @@ test("the pick of the target of „Zjedz”, „Zasil” and „Zapal” names e
       ["Grzyb (1 grzyb)", false],
       ["Zupa jagodowa (1 zupa jagodowa)", false],
       ["Gorący wywar z mchu (1 gorący wywar z mchu)", false],
+      ["Grzyby z jagodami (1 porcja grzybów z jagodami)", false],
     ],
   );
 });

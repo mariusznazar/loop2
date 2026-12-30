@@ -71,6 +71,7 @@ test("the conditions stand in four named groups, in the order of the data", () =
   assert.deepEqual(valuesOf(groups, "body"), [
     "temperatureBelow",
     "satietyBelow",
+    "fedSatietyBelow",
     "healthBelow",
     "natureEnergyBelow",
     "emptyPlace",
@@ -128,6 +129,7 @@ test("the actions stand in seven named groups, in the order of the data", () => 
     "walkTo",
     "walkToCampfire",
     "walkToFurnace",
+    "walkToWanderers",
   ]);
   assert.deepEqual(valuesOf(groups, "gather"), [
     "gather",
@@ -150,7 +152,13 @@ test("the actions stand in seven named groups, in the order of the data", () => 
     "dismantleCampfire",
   ]);
   // decision: D-290 "„Ugotuj” and „Ugotuj w garnku” stand in this order right after „Zjedz” in Żywność, and the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało."
-  assert.deepEqual(valuesOf(groups, "food"), ["eat", "cookDish", "cookPot"]);
+  // decision: D-290 "„Idź — wędrowcy” stands right after „Idź — piec” in Ruch, „Nakarm” right after „Ugotuj w garnku” in Żywność, and the condition „Sytość wędrowców” right after „Sytość” in Ciało."
+  assert.deepEqual(valuesOf(groups, "food"), [
+    "eat",
+    "cookDish",
+    "cookPot",
+    "feed",
+  ]);
   assert.deepEqual(valuesOf(groups, "combat"), [
     "strike",
     "throwWeapon",
@@ -248,6 +256,21 @@ test("in a map run a target taken from the backpack is noted with the pieces hel
   assert.equal(targetOf(tend, "bandage").note, "2 w plecaku");
   assert.equal(
     targetOf(tend, "poultice").note,
+    "brak w plecaku — reguła poczeka",
+  );
+});
+
+test("in a map run a target of „Nakarm — {jedzenie}” taken from the backpack is noted with the pieces held", () => {
+  // decision: D-1091 "„Nakarm — {jedzenie}” gives one portion of a thing that can be eaten, a dish included, from the backpack"
+  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód”, „Odłup”, „Rozłup” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Dołóż do pieca”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack"
+  const fed = actionTargetStep(withBackpack(inForest(), { berry: 2 }), {
+    kind: "feed",
+    item: "berry",
+  });
+  assert.equal(fed.takesTarget, true);
+  assert.equal(targetOf(fed, "berry").note, "2 w plecaku");
+  assert.equal(
+    targetOf(fed, "mushroom").note,
     "brak w plecaku — reguła poczeka",
   );
 });

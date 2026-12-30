@@ -98,7 +98,7 @@ test("„Zapas” writes the gathering of a thing of the ground and otherwise op
         "hideCarrier",
       ],
       combat: ["wolfHide", "wolfFang", "bearFur"],
-      food: ["berrySoup", "mossBrew"],
+      food: ["berrySoup", "mossBrew", "mushroomsWithBerries"],
     },
   );
   assert.deepEqual(
@@ -109,7 +109,14 @@ test("„Zapas” writes the gathering of a thing of the ground and otherwise op
       value: 8,
     })),
     {
-      food: ["berry", "driedBerry", "mushroom", "berrySoup", "mossBrew"],
+      food: [
+        "berry",
+        "driedBerry",
+        "mushroom",
+        "berrySoup",
+        "mossBrew",
+        "mushroomsWithBerries",
+      ],
       fire: ["stick", "firewood", "torch"],
       combat: [
         "club",
@@ -151,12 +158,28 @@ test("„Działanie potrawy” below N opens „Żywność” and at least N sug
     suggestedBy(knowing(), { kind: "dishBelow", opposite: true, value: 1 }),
     null,
   );
-  for (const item of ["berrySoup", "mossBrew"])
+  for (const item of ["berrySoup", "mossBrew", "mushroomsWithBerries"])
     assert.deepEqual(
       suggestedBy(knowing(), { kind: "itemBelow", item, value: 8 }),
       { open: "food" },
       item,
     );
+});
+
+test("„Sytość wędrowców” below N opens „Żywność” and at least N suggests nothing", () => {
+  // decision: D-988 "„Sytość wędrowców” below a number opens the group „Żywność” of the pick of an action, and „co najmniej” a number suggests nothing."
+  assert.deepEqual(
+    suggestedBy(knowing(), { kind: "fedSatietyBelow", value: 50 }),
+    { open: "food" },
+  );
+  assert.equal(
+    suggestedBy(knowing(), {
+      kind: "fedSatietyBelow",
+      opposite: true,
+      value: 50,
+    }),
+    null,
+  );
 });
 
 // Breaks: an action written on a thing the map of the run does not hold, and no group in its place.
@@ -313,6 +336,7 @@ test("the pick of the action opens on the group the condition suggests, and a co
     await at.press("+ reguła");
     for (const [group, name, direction, opened] of [
       ["Ciało", "Sytość", "poniżej", "Żywność"],
+      ["Ciało", "Sytość wędrowców", "poniżej", "Żywność"],
       ["Ciało", "Temperatura", "poniżej", "Ogień"],
       ["Ciało", "Zdrowie", "poniżej", "Walka"],
       ["Ciało", "Energia natury", "co najmniej", "Czary"],
