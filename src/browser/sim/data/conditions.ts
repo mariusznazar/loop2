@@ -348,7 +348,7 @@ export const CONDITIONS = {
     group: "other",
     target: "move",
     description:
-      "Sprawdza w walce, jaki rodzaj ruchu stworzenie zapowiedziało w tej turze.",
+      "Sprawdza w walce, jaki cios stworzenie zapowiedziało w tej turze albo czy może się bronić; „obronę” obejmuje unik i kontratak.",
     place: 1,
     revealedBy: { kind: "attackedByAny" },
   },

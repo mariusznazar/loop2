@@ -18,6 +18,7 @@ import {
   type ConditionGroupId,
   type ConditionTarget,
 } from "../sim/data/conditions.js";
+import { MOVE_KINDS, type MoveKind } from "../sim/data/creatures.js";
 import { GEAR_PLACES, type GearPlace } from "../sim/data/gear.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
@@ -420,16 +421,28 @@ function placePick(held: GearPlace): PickCell<GearPlace>[] {
     }));
 }
 
+/** The moves „Przeciwnik szykuje” may name, in the order of the data (D-1242). */
+function movePick(held: MoveKind): PickCell<MoveKind>[] {
+  return (Object.keys(MOVE_KINDS) as MoveKind[]).map((move) => ({
+    value: move,
+    label: MOVE_KINDS[move].label,
+    chosen: move === held,
+    greyed: false,
+    reason: null,
+  }));
+}
+
 /**
  * The pick of the condition's target: the resources for „Tu leży”, the items of the
- * backpack for „Zapas”, the places of the gear for „Miejsce wyposażenia”; null for a condition that
- * names none. Pure.
+ * backpack for „Zapas”, the places of the gear for „Miejsce wyposażenia”, the moves for
+ * „Przeciwnik szykuje”; null for a condition that names none. Pure.
  */
 export function conditionTargetPick(
   state: GameState,
   held: Condition | GonePart,
-): PickCell<ItemId | GearPlace>[] | null {
+): PickCell<ItemId | GearPlace | MoveKind>[] | null {
   if (isGonePart(held)) return null;
+  if ("move" in held) return movePick(held.move);
   if ("resource" in held) return resourcePick(state, null, held.resource);
   if ("place" in held) return placePick(held.place);
   if (!("item" in held)) return null;

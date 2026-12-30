@@ -4,6 +4,7 @@
  */
 import { ACTIONS } from "../sim/data/actions.js";
 import { CONNECTIVES } from "../sim/data/conditions.js";
+import { MOVE_KINDS } from "../sim/data/creatures.js";
 import { GEAR_PLACES } from "../sim/data/gear.js";
 import { ITEMS } from "../sim/data/items.js";
 import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
@@ -110,7 +111,7 @@ function targetPiece(condition: Condition): ConditionPieces["target"] {
 }
 
 /**
- * A condition of the closed list in words: its name, the word of its direction, its number with the
+ * A condition of the closed list in words: its name, the word of its direction or the move it names, its number with the
  * unit of its data and its target — „Zapas poniżej 8 szt. · Patyk”. The unit stands after the number;
  * a number with a fraction, such as „36,5”, has the decimal comma the body row writes. A camp program
  * has its own names: „Zapas w skrzynce poniżej 8 szt. · Patyk”. Where `show` puts something in the
@@ -124,7 +125,11 @@ function closedConditionPieces(
   const def = programConditionDef(programKind, condition.kind);
   const head = {
     label: def.label,
-    direction: directionPiece(def, isOpposite(condition)),
+    // A move follows the label after a colon, as the word of a direction with that joint does.
+    direction:
+      "move" in condition
+        ? { word: MOVE_KINDS[condition.move].label, joint: ":" as const }
+        : directionPiece(def, isOpposite(condition)),
   };
   const numbered = {
     ...head,

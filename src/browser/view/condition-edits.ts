@@ -9,6 +9,7 @@
  * reads.
  */
 import { CONDITIONS, type ConnectiveId } from "../sim/data/conditions.js";
+import type { MoveKind } from "../sim/data/creatures.js";
 import type { GearPlace } from "../sim/data/gear.js";
 import { isGonePart } from "../sim/gone-parts.js";
 import { newCondition } from "../sim/new-condition.js";
@@ -265,6 +266,19 @@ export function withConditionPlace(
     ...previous,
     place,
   }));
+}
+
+/** The kind of the move the row at `path` asks for; a null index selects the group. Null result when unchanged or absent. */
+export function withConditionMove(
+  program: Program,
+  groupId: GroupId,
+  index: number | null,
+  move: MoveKind,
+  path: ConditionPath = [],
+): Program | null {
+  const previous = rowAt(program, groupId, index, path);
+  if (!previous || !("move" in previous) || previous.move === move) return null;
+  return withPart(program, groupId, index, path, () => ({ ...previous, move }));
 }
 
 /** The item of the row at `path`; a null index selects the group. Null result when unchanged or absent. */

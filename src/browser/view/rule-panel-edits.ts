@@ -7,6 +7,7 @@
  */
 import { type KeyboardEvent, type RefObject, useEffect, useState } from "react";
 import type { ActionId } from "../sim/data/actions.js";
+import type { MoveKind } from "../sim/data/creatures.js";
 import type { GearPlace } from "../sim/data/gear.js";
 import type { ItemId } from "../sim/data/items.js";
 import { isWalkTo } from "../sim/walk-things.js";
@@ -37,6 +38,7 @@ import {
   withConditionDirection,
   withConditionItem,
   withConditionKind,
+  withConditionMove,
   withConditionPlace,
   withConditionResource,
   withConditionValue,
@@ -148,6 +150,14 @@ export function changedProgram(
           groupId,
           index,
           value as GearPlace,
+          row,
+        );
+      if (kind === "opponentPrepares")
+        return withConditionMove(
+          program,
+          groupId,
+          index,
+          value as MoveKind,
           row,
         );
       return kind === "hereBelow"
