@@ -11,6 +11,7 @@ import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { conditionNumber } from "../sim/program.js";
 import { programActionDef, programConditionDef } from "../sim/camp-programs.js";
 import { isGonePart, goneWords } from "../sim/gone-parts.js";
+import { isFunctionUse } from "../sim/program-functions.js";
 import { isOpposite } from "../sim/rule-conditions.js";
 import { actionTarget } from "../sim/skills.js";
 import type {
@@ -19,6 +20,7 @@ import type {
   GameState,
   GonePart,
   ProgramKind,
+  RuleAction,
 } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
 import { ReactJoinedSwitch } from "./controls/react-joined-switch.js";
@@ -280,8 +282,9 @@ export function ConditionPickView({
  * such as „Zbierz — Patyk” and „Wytwórz — Opatrunek (2 mchy)”; a verb with no target reads as its cell
  * of the pick does.
  */
-function actionRowText(state: GameState, action: Action | GonePart): string {
+function actionRowText(state: GameState, action: RuleAction): string {
   if (isGonePart(action)) return goneWords(action.gone);
+  if (isFunctionUse(action)) return actionSentence(action);
   if (!namesResource(action)) return actionFieldValue(state, action);
   const price = actionPriceText(state, action.kind, action.resource);
   const sentence = actionSentence(action);
@@ -302,22 +305,23 @@ export function ActionRow({
   onToggle,
 }: {
   state: GameState;
-  action: Action | GonePart;
+  action: RuleAction;
   open: boolean;
   described: boolean;
   onToggle: () => void;
 }) {
   const programKind = useProgramKind();
   const value = actionRowText(state, action);
-  // A gone action has no icon, time or description to draw: it has no kind (D-547).
-  const gone = isGonePart(action);
-  const time = gone
+  // A gone action and a use of a function have no icon, time or description to draw: neither has a
+  // kind (D-547).
+  const kindless = isGonePart(action) || isFunctionUse(action);
+  const time = kindless
     ? null
     : actionTime(state, action.kind, actionTarget(action));
   return (
     <div className="rule-panel-action">
       <div className="rule-panel-action-row condition-row-place">
-        {gone ? null : <GameIcon {...actionLook(action.kind)} />}
+        {kindless ? null : <GameIcon {...actionLook(action.kind)} />}
         <ReactButton
           text={`${value} ${open ? "zwiń ▴" : "zmień ▾"}`}
           label={`${FIELD_LABELS.action}: ${value}`}
@@ -327,7 +331,7 @@ export function ActionRow({
         />
         {time === null ? null : <span className="rule-panel-time">{time}</span>}
       </div>
-      {described && !gone ? (
+      {described && !kindless ? (
         <p className="rule-panel-action-description">
           {programActionDef(programKind, action.kind).description}
         </p>
@@ -351,7 +355,7 @@ export function ActionPickView({
   onGroup,
   onChoose,
   onDone,
-}: PickEdits & { state: GameState; action: Action | GonePart }) {
+}: PickEdits & { state: GameState; action: RuleAction }) {
   const programKind = useProgramKind();
   const groups = actionPickGroups(state, action, programKind);
   const shown = group ?? groups.find((each) => each.shown)?.id ?? "";
@@ -383,7 +387,7 @@ export function ActionPickView({
             <span className="rule-panel-step-number">2</span> {step.question}
           </p>
           <ThingPick
-            key={isGonePart(action) ? "" : action.kind}
+            key={isGonePart(action) || isFunctionUse(action) ? "" : action.kind}
             label={FIELD_LABELS.actionTarget}
             cells={step.cells}
             describe={

@@ -15,6 +15,7 @@ import type {
 } from "react";
 import { HINTS, type HintElement } from "../sim/data/hints.js";
 import { goneRuleReason, isGonePart } from "../sim/gone-parts.js";
+import { isFunctionUse } from "../sim/program-functions.js";
 import type { RuleSigns } from "../sim/run-readouts.js";
 import type { PickRow } from "../sim/pick-reading.js";
 import type { RuleFault } from "../sim/rule-faults.js";
@@ -421,10 +422,11 @@ function RuleRow({ parts, group, groupIndex, index }: RowProps) {
     parts.plaques.next === each.id ? "potem" : null,
   ].filter((word) => word !== null);
   // The time of an action whose target gives it is that of the target, and no price stands in the row;
-  // a gone action has no time (D-547).
-  const time = isGonePart(each.action)
-    ? null
-    : actionTime(state, each.action.kind, actionTarget(each.action));
+  // a gone action has no time (D-547), and a use of a function none of its own.
+  const time =
+    isGonePart(each.action) || isFunctionUse(each.action)
+      ? null
+      : actionTime(state, each.action.kind, actionTarget(each.action));
   const openRule = () => onOpen({ groupId: group.id, ruleId: each.id });
   const lifted = drag.dragged?.kind === "rule" && drag.dragged.id === each.id;
   const judged = signs?.judgement.rules[each.id];
@@ -479,16 +481,19 @@ function RuleRow({ parts, group, groupIndex, index }: RowProps) {
             <span className="rule-line">
               <span className="rule-arrow">→</span>
               <span className="rule-line-text rule-line-flow">
-                {isGonePart(each.action) ? (
-                  <span className="rule-action rule-gone">
-                    {actionSentence(each.action)}
-                  </span>
-                ) : (
-                  <span className="rule-action">
+                <span
+                  className={
+                    isGonePart(each.action)
+                      ? "rule-action rule-gone"
+                      : "rule-action"
+                  }
+                >
+                  {isGonePart(each.action) ||
+                  isFunctionUse(each.action) ? null : (
                     <GameIcon {...actionLook(each.action.kind)} />
-                    {actionSentence(each.action)}
-                  </span>
-                )}
+                  )}
+                  {actionSentence(each.action)}
+                </span>
                 {reason == null ? null : (
                   <span className="rule-reason">{reason}</span>
                 )}

@@ -44,6 +44,7 @@ import type { ActionId } from "../sim/data/actions.js";
 import type { GearPlace } from "../sim/data/gear.js";
 import { MAPS } from "../sim/data/maps.js";
 import { isGonePart } from "../sim/gone-parts.js";
+import { isFunctionUse } from "../sim/program-functions.js";
 import { ruleSigns } from "../sim/run-readouts.js";
 import type {
   Action,
@@ -55,6 +56,7 @@ import type {
   Program,
   ProgramRule,
   ProgramKind,
+  RuleAction,
 } from "../sim/types.js";
 import type { ItemId } from "../sim/data/items.js";
 import type { ResourceId } from "../sim/data/resources.js";
@@ -153,7 +155,7 @@ type RuleTarget = {
   index: number | null;
   row: ConditionPath;
   condition: Condition | GonePart | null;
-  action: Action | GonePart | null;
+  action: RuleAction | null;
 };
 
 /** The program after `value` is picked in `field` of `target`; null where it changes nothing. */
@@ -222,7 +224,10 @@ function changedProgram(
     case "actionTarget":
       if (index === null) return null;
       // An item verb takes an item of its own targets, any other verb a resource.
-      return action !== null && !isGonePart(action) && namesItem(action)
+      return action !== null &&
+        !isGonePart(action) &&
+        !isFunctionUse(action) &&
+        namesItem(action)
         ? withActionItem(program, groupId, index, value as ItemId)
         : withActionResource(program, groupId, index, value as ResourceId);
     case "number":
@@ -490,6 +495,42 @@ function openedPart(program: Program, open: RulePanelOpen | null) {
   };
 }
 
+/**
+ * Which pick stands open and where the focus goes with it: `openRow` and `openAction` answer a click on
+ * the row of a condition or of the action, `fold` answers „Gotowe z …”.
+ */
+function pickToggles(
+  { row, active, show }: ReturnType<typeof useOpenField>,
+  pendingFocus: RefObject<Wanted | null>,
+) {
+  return {
+    /** A click on the row at `path`: it opens its pick of a condition, the focus going there, or folds it where it stands open. */
+    openRow: (path: ConditionPath): void => {
+      if (active === "condition" && path.join() === row.join()) {
+        show(null, path);
+        return;
+      }
+      show("condition", path);
+      pendingFocus.current = "condition";
+    },
+    /** A click on the row of the action: it opens its pick, the focus going there, or folds it where it stands open. */
+    openAction: (): void => {
+      if (active === "action") {
+        show(null);
+        return;
+      }
+      show("action");
+      pendingFocus.current = "action";
+    },
+    /** „Gotowe z …”: folds the pick open and gives the focus to the row it stood under. */
+    fold: (pick: OpenPick): void => {
+      show(null);
+      pendingFocus.current =
+        pick === "condition" ? "conditionRow" : "actionRow";
+    },
+  };
+}
+
 /** The section „Co robi” of a rule: the row of its action and, under it, the pick given as `children`. */
 function ActionSection({
   state,
@@ -565,31 +606,7 @@ export function RulePanelView({
   const solving =
     state.run === null ? undefined : MAPS[state.run.mapId].solving;
 
-  /** A click on the row at `path`: it opens its pick of a condition, the focus going there, or folds it where it stands open. */
-  function openRow(path: ConditionPath): void {
-    if (active === "condition" && path.join() === row.join()) {
-      show(null, path);
-      return;
-    }
-    show("condition", path);
-    pendingFocus.current = "condition";
-  }
-
-  /** A click on the row of the action: it opens its pick, the focus going there, or folds it where it stands open. */
-  function openAction(): void {
-    if (active === "action") {
-      show(null);
-      return;
-    }
-    show("action");
-    pendingFocus.current = "action";
-  }
-
-  /** „Gotowe z …”: folds the pick open and gives the focus to the row it stood under. */
-  function fold(pick: OpenPick): void {
-    show(null);
-    pendingFocus.current = pick === "condition" ? "conditionRow" : "actionRow";
-  }
+  const { openRow, openAction, fold } = pickToggles(opened, pendingFocus);
 
   /** A pick in `field`: the change goes to the page, and no other field opens. */
   function choose(field: RuleField, value: string): void {

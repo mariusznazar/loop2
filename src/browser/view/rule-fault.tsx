@@ -7,6 +7,7 @@
  */
 import type { KeyboardEvent, MouseEvent, PointerEvent } from "react";
 import { isGonePart } from "../sim/gone-parts.js";
+import { isFunctionUse } from "../sim/program-functions.js";
 import type { RuleFault } from "../sim/rule-faults.js";
 import type { GameState, Program, RuleId } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
@@ -41,7 +42,12 @@ function findRule(program: Program, id: RuleId) {
 /** The row of the rule that covers rule `id`, as the explanation quotes it; null where the program holds none. */
 function coveringRow(program: Program, id: RuleId): CoveringRow | null {
   const found = findRule(program, id);
-  if (found === null || isGonePart(found.rule.action)) return null;
+  if (
+    found === null ||
+    isGonePart(found.rule.action) ||
+    isFunctionUse(found.rule.action)
+  )
+    return null;
   return {
     condition: found.rule.condition,
     groupCondition: found.group.condition,
@@ -60,7 +66,13 @@ export function faultWords(
   name: string,
 ): string | null {
   const found = findRule(program, id);
-  if (found === null || isGonePart(found.rule.action)) return null;
+  // A gone action and a use of a function have no fault of their own to word.
+  if (
+    found === null ||
+    isGonePart(found.rule.action) ||
+    isFunctionUse(found.rule.action)
+  )
+    return null;
   const covering =
     fault.kind === "covered"
       ? (coveringRow(program, fault.by) ?? undefined)

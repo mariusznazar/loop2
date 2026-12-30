@@ -12,14 +12,15 @@ import type {
   Action,
   Condition,
   GameState,
-  GonePart,
   JoinedCondition,
   ProgramKind,
   ProgramRule,
+  RuleAction,
   RuleGroup,
 } from "../sim/types.js";
 
 import { goneWords, isGonePart } from "../sim/gone-parts.js";
+import { isFunctionUse } from "../sim/program-functions.js";
 import {
   actionName,
   conditionName,
@@ -146,8 +147,10 @@ export function conditionSentence(
 }
 
 /** An action as a part of a row's sentence: its name and its target — „Zbierz — Patyk”, „Opatrz — Opatrunek”. */
-export function actionSentence(action: Action | GonePart): string {
+export function actionSentence(action: RuleAction): string {
   if (isGonePart(action)) return goneWords(action.gone);
+  // A use holds only the number of its function, so it has no words of its own to give.
+  if (isFunctionUse(action)) return "";
   const label = ACTIONS[action.kind].label;
   if (namesResource(action))
     return actionName({
@@ -160,7 +163,7 @@ export function actionSentence(action: Action | GonePart): string {
 }
 
 /** An action as a part of a row's sentence in pieces: its words, or a gone part's words in their place. */
-export function actionParts(action: Action | GonePart): SentencePiece[] {
+export function actionParts(action: RuleAction): SentencePiece[] {
   return [{ text: actionSentence(action), gone: isGonePart(action) }];
 }
 
