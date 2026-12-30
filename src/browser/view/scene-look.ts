@@ -269,6 +269,11 @@ export function readSceneLook(
   return {
     ...joinedLight(readTime(read, time), readWeather(read, weather)),
     moving: readMoving(read, weather),
+    /** The colour of the stars; null at every hour but a clear night (D-1300). */
+    stars:
+      time === "night" && weather === "clear"
+        ? colour("--scene-night-star")
+        : null,
     firelight: {
       colour: colour("--scene-firelight"),
       strength: number("--scene-firelight-strength"),

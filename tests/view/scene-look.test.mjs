@@ -69,6 +69,7 @@ test("with no hour given, each colour and strength of the look comes from its ow
     fogStrength: 0.02,
     haze: 0,
     moving: null,
+    stars: null,
     shadowStrength: 0.9,
     glowStrength: 0.26,
     blurStrength: 2.2,
@@ -85,6 +86,23 @@ test("the token file holds every value of the look of every map in a form the sc
   const styles = stylesOf(realTokens());
   for (const map of Object.values(MAPS))
     assert.doesNotThrow(() => readSceneLook(styles, map), map.name);
+});
+
+// Catches stars on one map by its name, stars left in a night of dust or of a blizzard, and a map with none
+// under a clear night.
+test("the look has stars, in the colour of their token, on every map with a clear night and on no other map", () => {
+  // decision: D-1300 "The sky of the scene shows stars on every map whose time of day is night and whose weather is clear, and on no other map, and its colour stays the one of a night without stars."
+  const tokens = realTokens()
+    .set("--scene-night-star", "#00000d")
+    .set("--scene-night-sky", "#00000e");
+  const isClearNight = ({ time, weather }) =>
+    time === "night" && weather === "clear";
+  assert.ok(Object.values(MAPS).some(isClearNight));
+  for (const map of Object.values(MAPS)) {
+    const { stars, sky } = readSceneLook(stylesOf(tokens), map);
+    assert.equal(stars, isClearNight(map) ? 0x00000d : null, map.name);
+    if (isClearNight(map)) assert.equal(sky, 0x00000e, map.name);
+  }
 });
 
 // Strengths and shares made up so that a join is reckoned by hand: the sky a grey, the light from above and
@@ -309,7 +327,9 @@ test("a token taken from the token file fails the reading with an error that nam
 const HOURS = [
   ...Object.entries(MADE_UP_TIMES).map(([time, [start]]) => [
     { time, weather: "clear" },
-    TIME_NAMES.map((name) => `${start}-${name}`),
+    [...TIME_NAMES, ...(time === "night" ? ["star"] : [])].map(
+      (name) => `${start}-${name}`,
+    ),
   ]),
   ...[
     ["overcast", "--scene-overcast", []],

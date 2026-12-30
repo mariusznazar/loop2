@@ -5649,7 +5649,7 @@ differing by their pictures and Pustkowie standing on dry ground.
 The landscapes of the scene, that of the forest (D-314) aside, are the game's own drawings, drawn in the spirit of the pictures of the pack Pixel Crawler and traced from no picture of a pack, and kept in `assets/sprites/` as the other sprites are. The landscape of the forest is composed of trees and a tile of snow that the predecessor game, loop, cut from Pixel Crawler, until the human chooses the own drawings that take their place (D-415).
 
 The view may draw without a picture file only what has no drawing of its own — light, weather, the
-sky in one flat colour, specks and the frost — while a character, a creature or a thing comes from a
+sky in one flat colour with its stars (D-1300), specks and the frost — while a character, a creature or a thing comes from a
 file. The
 colour of an effect stands out from the ground it stands on, the outline or the fill of the frost by
 at least 3:1 against the ground it lies on.
@@ -5671,7 +5671,7 @@ at least 3:1 against the ground it lies on.
     band's characters the files of their archetypes and its fire that of the fire, as the scene
     takes them; the mage, the craftsman, the wolf, the bear and the fox drawn from sprite files of
     the game's own drawings, traced from no picture of a pack; the sticks, the berry bush, the moss, the campfire and the cloud of dust the drawings the human chose, the dust a light beige body in a
-    dark brown rim; the smaller flame of the campfire a sprite file made from the frames of the full one with pixels of its flame alone taken away; the light of the scene with its shadows, the sky, the specks of light
+    dark brown rim; the smaller flame of the campfire a sprite file made from the frames of the full one with pixels of its flame alone taken away; the light of the scene with its shadows, the sky with its stars, the specks of light
     after a completion and the frost on the edges of the frame drawn by the code of the view with no
     picture file; the mushrooms of the scene drawn from nothing for the game, in the outline and the
     few colours the pack's things have; the specks standing out from the ground they rise over, snow
@@ -5706,11 +5706,11 @@ the player's page. The terms of Pixel Crawler ask for no credit of a game with n
 allow its arts to be altered, so a picture made from them may be dimmed and
 composed. A cloud of dust with a light beige body in a dark brown rim stands out from the ground: the rim on snow, the body on dark ground and at a
 brown prop, such as the sticks, where a cloud of browns alone is lost.
-Light, weather made of grains, bands and a trembling of the picture, a sky of one flat colour, a speck
-of one square and the frost need
+Light, weather made of grains, bands and a trembling of the picture, a sky of one flat colour, a star
+of one pixel, a speck of one square and the frost need
 no drawing, so the code of the view draws them, and the one pixel style stays; a shape with a
 drawing, as a mage or a prop, would stand beside the pixels as a smooth shape. The sky shows no
-cloud and no shade, so a file of it would hold one colour and nothing more. A colour that does not
+cloud and no shade, so a file of it would hold one colour and, on a clear night, single pixels, and nothing more. A colour that does not
 stand out from the ground it stands on is not seen, so the outline or the fill of the frost is
 measured against the ground it lies on, that of each landscape with what stands at the edge of the
 frame, and at the top of the frame the sky, at 3:1, the threshold the badge's bar keeps (D-320).
@@ -5755,7 +5755,7 @@ once it is made; any shape CSS draws in the scene in a colour of a token — smo
 beside pixels break the one pixel style; CSS drawing only the layers and the plaque, with the specks
 taken from the packs — the missing specks would have to be made from the pixels of another sheet; to
 wait with the scene until the packs of effects and the tools for pixel scenes are explored — the
-work on the scene would wait; for the sky and the weather among what is drawn with no file: unknown;
+work on the scene would wait; for the sky, its stars and the weather among what is drawn with no file: unknown;
 for the game's own drawings: the pictures of the packs kept, with own drawings for what is missing —
 a lasting mix; everything drawn anew with no way back — the risk that the drawn models are not liked
 is met only at the end; for the sentences on the pictures of the packs that stay: unknown; for the campfire of Siedziba and of the tutorial: the one of the pack kept there — the band stays whole of one pack, but the campfire of the camp is not the one the player tends; for the campfire behind the login card: unknown.
@@ -15615,6 +15615,19 @@ The scene shows those fed on a map (D-1090) only while the character stands on t
 
 *Rationale:* The scene shows the tile the character stands on, as it does with a furnace, a campfire and the props, and the drawing of the map shows where those fed are from elsewhere (D-19). A picture for each lets the player see who is hungry without reading a number.
 *Rejected:* unknown
+
+### D-1300 — On which maps does the sky of the scene show stars, and do they move?
+
+The sky of the scene shows stars on every map whose time of day is night and whose weather is clear, and on no other map, and its colour stays the one of a night without stars. The stars stand still and do not twinkle.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-271 · derives from D-620
+- **Verification:** No invariant and no test checks that the stage puts the stars on the canvas, sharp and behind the landscape, nor that they do not change there while the scene goes on.
+- **Origin:** none
+
+*Rationale:* An empty, greenish sky does not tell the player that it is night, and the picture the night of the map Zbocze — hala was chosen from shows stars. The colour of the sky stays because blue is the colour of freezing in the scene (D-322). The chosen picture is still, and a twinkle can be added later at a low cost. That the stars stand still is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
+*Rejected:* a navy sky — blue is today the colour of freezing; stars that twinkle slowly, and stand under the setting for reduced motion — a tempo to choose and to check, a state of its own without motion, and small motions at the top of the scene that draw the eye away from the character.
 
 ## Balance measurement
 

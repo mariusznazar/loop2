@@ -16,6 +16,7 @@ import { createFinish } from "./stage-finish.js";
 import { addLandscape } from "./stage-landscape.js";
 import { addLight, drawShadows } from "./stage-light.js";
 import { createOverlay } from "./stage-overlay.js";
+import { addStars } from "./stage-stars.js";
 import { addThings } from "./stage-things.js";
 import { addWeather } from "./stage-weather.js";
 
@@ -111,6 +112,7 @@ export const openStage: StageOpener = (parts) => {
   const scene = new Scene();
   const weather = addWeather(scene, parts.look);
   const { bend } = weather;
+  const releaseStars = addStars(scene, parts.look);
   const releaseLandscape = addLandscape(scene, { ...parts, bend });
   const things = addThings(scene, parts);
   const light = addLight(scene, parts);
@@ -163,6 +165,7 @@ export const openStage: StageOpener = (parts) => {
     release() {
       canvas.removeEventListener("webglcontextlost", onLost);
       canvas.removeEventListener("webglcontextrestored", regained);
+      releaseStars();
       releaseLandscape();
       things.release();
       weather.release();

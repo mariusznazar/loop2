@@ -6,8 +6,6 @@
  * and how they move is geometry and stands here.
  */
 import {
-  BufferAttribute,
-  BufferGeometry,
   DataTexture,
   Group,
   LinearFilter,
@@ -23,10 +21,8 @@ import { USUAL_VIEW, type ViewRect } from "./scene-closer-view.js";
 import { HORIZON_LINE } from "./scene-depth.js";
 import type { SceneLook } from "./scene-look.js";
 import type { SceneShown } from "./scene-timeline.js";
+import { boxesMesh, shareOf, type Box } from "./stage-boxes.js";
 import { lightFromGround, replacedIn } from "./stage-light.js";
-
-/** A box in the frame, in the scene's pixels. */
-type Box = { x: number; y: number; width: number; height: number };
 
 /** The two ends between which the number of a grain picks its speed, in pixels of the scene a second. */
 type Speeds = { far: number; near: number };
@@ -99,17 +95,6 @@ const TURN = Math.PI * 2;
 /** The part of `value` left over whole lengths of `length`, never negative. */
 function around(value: number, length: number): number {
   return ((value % length) + length) % length;
-}
-
-/**
- * A share from 0 up to 1 that belongs to a number: the same at every call, and spread as if by chance.
- * `trait` tells the traits of one grain apart.
- */
-function shareOf(number: number, trait: number): number {
-  let mixed = Math.imul(number + 1, 0x9e3779b1) ^ Math.imul(trait, 0x85ebca6b);
-  mixed = Math.imul(mixed ^ (mixed >>> 15), 0x2c1b3c6d);
-  mixed = Math.imul(mixed ^ (mixed >>> 12), 0x297a2d39);
-  return ((mixed ^ (mixed >>> 15)) >>> 0) / 2 ** 32;
 }
 
 /** How many seconds of steady wind carry as far as the wind with its gusts has by the time. */
@@ -288,41 +273,6 @@ function softTexture(): DataTexture {
   texture.minFilter = LinearFilter;
   texture.needsUpdate = true;
   return texture;
-}
-
-/** Boxes of the frame as one mesh in the plane of the characters, where a pixel of the scene is one unit. */
-function boxesMesh(material: MeshLambertMaterial, count: number) {
-  const places = new BufferAttribute(new Float32Array(count * 12), 3);
-  const normals = new Float32Array(count * 12).map((_, at) =>
-    at % 3 === 1 ? 1 : 0,
-  );
-  const geometry = new BufferGeometry();
-  geometry.setAttribute("position", places);
-  geometry.setAttribute("normal", new BufferAttribute(normals, 3));
-  geometry.setIndex(
-    Array.from({ length: count }, (_, box) =>
-      [0, 1, 2, 0, 2, 3].map((corner) => box * 4 + corner),
-    ).flat(),
-  );
-  const mesh = new Mesh(geometry, material);
-  // Its corners move at every instant, so what the library reckoned of its size once does not hold.
-  mesh.frustumCulled = false;
-
-  /** Sets the boxes, their edges on whole pixels of the canvas, of which one of the scene takes `pixel`. */
-  function set(boxes: readonly Box[], pixel: number): void {
-    const whole = (at: number) => Math.round(at * pixel) / pixel;
-    boxes.forEach(({ x, y, width, height }, box) => {
-      const left = whole(x) - SCENE.width / 2;
-      const right = whole(x + width) - SCENE.width / 2;
-      const top = SCENE.groundLine - whole(y);
-      const bottom = SCENE.groundLine - whole(y + height);
-      const corners = [left, bottom, 0, right, bottom, 0];
-      places.set([...corners, right, top, 0, left, top, 0], box * 12);
-    });
-    places.needsUpdate = true;
-  }
-
-  return { mesh, set };
 }
 
 export type StageWeather = {
