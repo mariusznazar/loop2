@@ -102,11 +102,22 @@ export function goneRuleReason(rule: ProgramRule): string | null {
   return first === undefined ? null : passedOverPart(first).reason;
 }
 
-/** Whether a rule group holds such an element, in its own condition or in one of its rules (D-547). */
+/** Whether an action is a use of a function with a gone thing among its values. */
+function usesGoneValue(action: ProgramRule["action"]): boolean {
+  return "use" in action && Object.values(action.values ?? {}).some(isGonePart);
+}
+
+/**
+ * Whether a rule group holds such an element, in its own condition, in one of its rules or in a value of a
+ * use of a function (D-547).
+ */
 export function groupHoldsGone(group: RuleGroup): boolean {
   return (
     goneInCondition(group.condition).length > 0 ||
-    group.rules.some((rule) => goneNames(partsOfRule(rule)).length > 0)
+    group.rules.some(
+      (rule) =>
+        goneNames(partsOfRule(rule)).length > 0 || usesGoneValue(rule.action),
+    )
   );
 }
 

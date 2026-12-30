@@ -1,0 +1,378 @@
+// The edits of the variables of a function (D-1200), on its content or on that of a rule group a function is
+// to be made of (`groupContent`): the choice of what becomes a variable (D-1207), its name, its deletion
+// (D-1204) and the exchange of a plain thing or number of a rule for a variable (D-1203). A mark leaves the
+// thing or the number under it as it stood, so taking the mark off gives the plain rule back. Each edit
+// gives a new content, which the acts of `function-acts.ts` check and store.
+import type { ItemId } from "./data/items.js";
+import {
+  MOST_VARIABLES,
+  thingsFitting,
+  variablePlaces,
+} from "./function-variables.js";
+import { isGonePart } from "./gone-parts.js";
+import type { FunctionContent } from "./program-check.js";
+import { freeName, programName } from "./programs.js";
+import type {
+  Action,
+  Condition,
+  FunctionVariable,
+  JoinedCondition,
+  ProgramFunction,
+  ProgramNameCheck,
+  ProgramRule,
+  RuleGroup,
+  RuleId,
+  VariableId,
+} from "./types.js";
+
+/** The action of a rule, or one condition of it by its index in each list on the way down. */
+type PartPlace = { ruleId: RuleId; at: "action" | readonly number[] };
+
+/** The place of a thing or of a number in the rules. */
+export type ValuePlace = PartPlace & { of: "thing" | "number" };
+
+type Part = Condition | Action;
+
+/** `rules` with each condition and each action, but no gone part and no use, replaced as `change` gives. */
+function mappedParts(
+  rules: readonly ProgramRule[],
+  change: <One extends Part>(part: One, place: PartPlace) => One,
+): ProgramRule[] {
+  return rules.map((rule) => {
+    const inCondition = (
+      condition: JoinedCondition,
+      at: readonly number[],
+    ): JoinedCondition => {
+      if (isGonePart(condition)) return condition;
+      if ("kind" in condition)
+        return change(condition, { ruleId: rule.id, at });
+      return {
+        ...condition,
+        parts: condition.parts.map((part, index) =>
+          inCondition(part, [...at, index]),
+        ),
+      };
+    };
+    const { action } = rule;
+    return {
+      ...rule,
+      condition: inCondition(rule.condition, []),
+      action:
+        "kind" in action
+          ? change(action, { ruleId: rule.id, at: "action" })
+          : action,
+    };
+  });
+}
+
+/** The parts of `rules` with their places, from the top in reading order. */
+function partsOf(
+  rules: readonly ProgramRule[],
+): { part: Part; place: PartPlace }[] {
+  const parts: { part: Part; place: PartPlace }[] = [];
+  mappedParts(rules, (part, place) => {
+    parts.push({ part, place });
+    return part;
+  });
+  return parts;
+}
+
+/** The thing or the number a part names, a marked one included; undefined where it names none. */
+function valueIn(
+  part: Part,
+  of: ValuePlace["of"],
+): ItemId | number | undefined {
+  if (of === "number") return "value" in part ? part.value : undefined;
+  if ("resource" in part) return part.resource;
+  return "item" in part ? part.item : undefined;
+}
+
+function markIn(part: Part, of: ValuePlace["of"]): VariableId | undefined {
+  if (of === "number")
+    return "numberVariable" in part ? part.numberVariable : undefined;
+  return "thingVariable" in part ? part.thingVariable : undefined;
+}
+
+function markKey(of: ValuePlace["of"]) {
+  return of === "thing" ? "thingVariable" : "numberVariable";
+}
+
+function marked<One extends Part>(
+  part: One,
+  of: ValuePlace["of"],
+  id: VariableId,
+): One {
+  return { ...part, [markKey(of)]: id };
+}
+
+function unmarked<One extends Part>(part: One, of: ValuePlace["of"]): One {
+  return Object.fromEntries(
+    Object.entries(part).filter(([key]) => key !== markKey(of)),
+  ) as One;
+}
+
+function samePlace(one: PartPlace, other: PartPlace): boolean {
+  return one.ruleId === other.ruleId && String(one.at) === String(other.at);
+}
+
+/** The part at `place`; throws where nothing there names what the place is of. */
+function partAt(rules: readonly ProgramRule[], place: ValuePlace): Part {
+  const found = partsOf(rules).find((each) => samePlace(each.place, place));
+  if (!found || valueIn(found.part, place.of) === undefined)
+    throw new Error(`variables: rule ${place.ruleId} has no ${place.of} there`);
+  return found.part;
+}
+
+function variablesOf({
+  variables,
+}: Pick<FunctionContent, "variables">): FunctionVariable[] {
+  return variables ?? [];
+}
+
+function requireVariable(
+  content: FunctionContent,
+  id: VariableId,
+): FunctionVariable {
+  const variable = variablesOf(content).find((each) => each.id === id);
+  if (!variable) throw new Error(`variables: no variable ${id}`);
+  return variable;
+}
+
+/**
+ * The rules of a rule group as the content of the function made of it (D-1142), numbered from 1, so that
+ * they compose with any using rule.
+ */
+export function groupContent({ rules }: RuleGroup): FunctionContent {
+  return {
+    rules: rules.map((rule, index) => ({ ...rule, id: index + 1 })),
+    nextRuleId: rules.length + 1,
+  };
+}
+
+/**
+ * The places the player may choose, from the top (D-1207): each thing and each number that stands
+ * plainly, also one equal to the value of a variable. What a variable already stands for is none.
+ */
+export function placesToChoose({
+  rules,
+}: Pick<FunctionContent, "rules">): ValuePlace[] {
+  return partsOf(rules).flatMap(({ part, place }) =>
+    (["thing", "number"] as const).flatMap((of) =>
+      valueIn(part, of) !== undefined && markIn(part, of) === undefined
+        ? [{ ...place, of }]
+        : [],
+    ),
+  );
+}
+
+/** Why no variable can be chosen (D-1204): there are ten, or the rules hold nothing to choose. */
+export type ChoiceRefusal = "tooMany" | "nothing";
+
+export function choiceRefusal(content: FunctionContent): ChoiceRefusal | null {
+  if (variablesOf(content).length >= MOST_VARIABLES) return "tooMany";
+  return placesToChoose(content).length === 0 ? "nothing" : null;
+}
+
+/** Whether two conditions are about the same thing: one variable, or one thing standing plainly in both. */
+function aboutSameThing(one: Part, other: Part): boolean {
+  const [first, second] = [one, other].map((part) => markIn(part, "thing"));
+  return (
+    first === second &&
+    (first !== undefined || valueIn(one, "thing") === valueIn(other, "thing"))
+  );
+}
+
+/** The name the game suggests for the next variable (D-1200). */
+function suggestedName(
+  content: FunctionContent,
+  kind: FunctionVariable["kind"],
+): string {
+  const taken = new Set(
+    variablesOf(content).map(({ name }) => name.toLowerCase()),
+  );
+  return freeName(taken, kind === "thing" ? "rzecz" : "liczba");
+}
+
+/**
+ * The content with a new variable, the last of its list, chosen at `place` under the name the game
+ * suggests. A thing becomes it everywhere it stands plainly, and a number wherever it stands plainly in a
+ * condition of the same kind, about the same thing and with the same value (D-1207).
+ */
+export function withVariableChosen(
+  content: FunctionContent,
+  place: ValuePlace,
+): FunctionContent {
+  const refusal = choiceRefusal(content);
+  if (refusal !== null)
+    throw new Error(`variables: the choice is refused as ${refusal}`);
+  const { of } = place;
+  const chosen = partAt(content.rules, place);
+  if (markIn(chosen, of) !== undefined)
+    throw new Error("variables: a variable stands there already");
+  const initial = valueIn(chosen, of);
+  const id = content.nextVariableId ?? 1;
+  const name = suggestedName(content, of);
+  const variable = (
+    of === "thing"
+      ? { id, name, kind: of, initial }
+      : { id, name, kind: of, condition: chosen.kind, initial }
+  ) as FunctionVariable;
+  const becomes = (part: Part) =>
+    markIn(part, of) === undefined &&
+    valueIn(part, of) === initial &&
+    (of === "thing" ||
+      (part.kind === chosen.kind && aboutSameThing(part, chosen)));
+  return {
+    ...content,
+    rules: mappedParts(content.rules, (part) =>
+      becomes(part) ? marked(part, of, id) : part,
+    ),
+    variables: [...variablesOf(content), variable],
+    nextVariableId: id + 1,
+  };
+}
+
+/**
+ * The content with the choice of the variable `id` taken back, `before` being the content the choosing
+ * began on, whose own variables stay. With no choice left the content is that of `before` again.
+ */
+export function withChoiceTakenBack(
+  content: FunctionContent,
+  id: VariableId,
+  before: FunctionContent,
+): FunctionContent {
+  const { kind } = requireVariable(content, id);
+  if (variablesOf(before).some((each) => each.id === id))
+    throw new Error(`variables: ${id} is no choice, but was there before it`);
+  const left = variablesOf(content).filter((each) => each.id !== id);
+  if (left.length === variablesOf(before).length) return before;
+  return {
+    ...content,
+    rules: mappedParts(content.rules, (part) =>
+      markIn(part, kind) === id ? unmarked(part, kind) : part,
+    ),
+    variables: left,
+  };
+}
+
+/**
+ * The name typed for the variable `id`, trimmed, or why it may not stand: nothing is left, or another
+ * variable of the function bears it, letter case ignored (D-1200).
+ */
+export function variableName(
+  content: Pick<FunctionContent, "variables">,
+  id: VariableId,
+  text: string,
+): ProgramNameCheck {
+  return programName(variablesOf(content), text, id);
+}
+
+export function withVariableRenamed(
+  content: FunctionContent,
+  id: VariableId,
+  text: string,
+): FunctionContent {
+  requireVariable(content, id);
+  const checked = variableName(content, id, text);
+  if (!checked.ok)
+    throw new Error(`variables: the name is refused as ${checked.reason}`);
+  return {
+    ...content,
+    variables: variablesOf(content).map((each) =>
+      each.id === id ? { ...each, name: checked.name } : each,
+    ),
+  };
+}
+
+/** Why a variable is not deleted (D-1204): a rule of the function holds it. */
+export function variableDeleteRefusal(
+  { rules }: Pick<FunctionContent, "rules">,
+  id: VariableId,
+): "used" | null {
+  return variablePlaces(rules, id).length > 0 ? "used" : null;
+}
+
+/** The content without the variable `id`, whose number is given to no other. */
+export function withoutVariable(
+  content: FunctionContent,
+  id: VariableId,
+): FunctionContent {
+  requireVariable(content, id);
+  const refusal = variableDeleteRefusal(content, id);
+  if (refusal !== null)
+    throw new Error(`variables: the deletion is refused as ${refusal}`);
+  return {
+    ...content,
+    variables: variablesOf(content).filter((each) => each.id !== id),
+  };
+}
+
+/** `rules` with the thing or the number at `place` alone replaced as `change` gives. */
+function changedAt(
+  rules: readonly ProgramRule[],
+  place: ValuePlace,
+  change: <One extends Part>(part: One) => One,
+): ProgramRule[] {
+  return mappedParts(rules, (part, at) =>
+    samePlace(at, place) ? change(part) : part,
+  );
+}
+
+/** A variable of the kind a place takes, and whether it may stand there. */
+export type OfferedVariable = { variable: FunctionVariable; fits: boolean };
+
+/**
+ * The variables for the place `place` of a function (D-1203): the things, or the numbers of the very kind
+ * of that condition (D-1205). One that no thing would then fit in all its places may not stand there.
+ */
+export function variablesAt(
+  held: FunctionContent & Pick<ProgramFunction, "kind">,
+  place: ValuePlace,
+): OfferedVariable[] {
+  const { of } = place;
+  const part = partAt(held.rules, place);
+  return variablesOf(held).flatMap((variable): OfferedVariable[] => {
+    if (variable.kind !== of) return [];
+    if (variable.kind === "number")
+      return variable.condition === part.kind ? [{ variable, fits: true }] : [];
+    const rules = changedAt(held.rules, place, (each) =>
+      marked(each, of, variable.id),
+    );
+    const fits =
+      thingsFitting({ kind: held.kind, rules }, variable.id).length > 0;
+    return [{ variable, fits }];
+  });
+}
+
+/** The content with the variable `id` in place of what stands at `place`. */
+export function withVariableAt(
+  held: FunctionContent & Pick<ProgramFunction, "kind">,
+  place: ValuePlace,
+  id: VariableId,
+): FunctionContent {
+  if (
+    !variablesAt(held, place).some(
+      (each) => each.variable.id === id && each.fits,
+    )
+  )
+    throw new Error(`variables: ${id} may not stand there`);
+  return {
+    ...held,
+    rules: changedAt(held.rules, place, (part) => marked(part, place.of, id)),
+  };
+}
+
+/** The content with a plain thing or number at `place`, in place of a variable or of another one. */
+export function withPlainAt(
+  content: FunctionContent,
+  place: ValuePlace,
+  value: ItemId | number,
+): FunctionContent {
+  partAt(content.rules, place);
+  const plain = <One extends Part>(part: One): One => {
+    const named = "resource" in part ? "resource" : "item";
+    const key = place.of === "number" ? "value" : named;
+    return { ...unmarked(part, place.of), [key]: value };
+  };
+  return { ...content, rules: changedAt(content.rules, place, plain) };
+}

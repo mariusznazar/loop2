@@ -87,6 +87,8 @@ const UNFOLD_NOTES: Record<UnfoldRefusal, string> = {
   goneCondition:
     "Warunek reguły ma element, który nie działa w tej wersji gry.",
   goneFunction: "Funkcja ma element, który nie działa w tej wersji gry.",
+  goneValue: "Rzecz w zmiennej nie działa w tej wersji gry.",
+  unfitValue: "Rzecz w zmiennej nie pasuje do reguły funkcji.",
   tooDeep: "Połączony warunek byłby zbyt złożony.",
 };
 

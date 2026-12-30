@@ -44,6 +44,7 @@ import { unusableRules } from "../../dist/browser/sim/unusable-rules.js";
 import { waitedThings } from "../../dist/browser/sim/waited-things.js";
 import { ALWAYS, campEntry } from "./camp-fixture.mjs";
 import { frozen } from "./frozen.mjs";
+import { assertSameCourse, course, twinNumbers } from "./program-course.mjs";
 import { programWithRules } from "./program-fixture.mjs";
 import {
   completeUnderstanding,
@@ -81,60 +82,6 @@ function gameWith(program, functions, game = newKnowingGame()) {
     programs: [{ ...first, program }],
     ...(functions && { functions, nextFunctionId: 100 }),
   };
-}
-
-/**
- * The course of `minutes` game minutes of a map run of `program`, minute by minute: the map run and the
- * counts, without the copy, and the events. `named` gives the number that stands for that of a rule.
- */
-function course(game, { mapId, seedMs, minutes, named = (id) => id }) {
-  const plain = ({ state, events }) => {
-    const run = { ...state.run };
-    delete run.copy;
-    return JSON.parse(
-      JSON.stringify({
-        run,
-        counts: Object.entries(state.ruleCounts)
-          .map(([id, count]) => [named(Number(id)), count])
-          .sort(([one], [other]) => one - other),
-        understanding: state.understanding,
-        marks: Object.entries(state.ruleFaults.rules)
-          .map(([id, mark]) => [named(Number(id)), mark])
-          .sort(([one], [other]) => one - other),
-        events,
-      }),
-      (key, value) =>
-        key === "ruleId"
-          ? named(value)
-          : key === "ruleStarts"
-            ? Object.fromEntries(
-                Object.entries(value).map(([id, count]) => [
-                  named(Number(id)),
-                  count,
-                ]),
-              )
-            : value,
-    );
-  };
-  let result = send(game, { mapId, characterId: 1 }, seedMs);
-  const minuteByMinute = [plain(result)];
-  for (let minute = 0; minute < minutes; minute += 1) {
-    result = advanceMinutes(result.state, 1);
-    minuteByMinute.push(plain(result));
-  }
-  return minuteByMinute;
-}
-
-/** `named` of `course` for composed numbers: `twins` gives the twin of rule `inner` used by `user`. */
-const twinNumbers = (twins) => (id) => {
-  const composed = innerRuleOf(id);
-  if (composed === null) return twins[id];
-  return twins[`${composed.user}/${composed.inner}`];
-};
-
-function assertSameCourse(withFunctions, twin, message) {
-  for (const [minute, expected] of twin.entries())
-    assert.deepEqual(withFunctions[minute], expected, `${message}, ${minute}`);
 }
 
 // Two uses of one function, one of them under a condition „którykolwiek”, and a function of fighting.

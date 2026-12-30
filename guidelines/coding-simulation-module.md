@@ -64,6 +64,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/former-names-lookup.ts` | copy | — |
 | `src/browser/sim/function-acts.ts` | copy | — |
 | `src/browser/sim/function-copy.ts` | copy | — |
+| `src/browser/sim/function-uses.ts` | copy | — |
 | `src/browser/sim/function-variables.ts` | copy | — |
 | `src/browser/sim/furnace.ts` | copy | — |
 | `src/browser/sim/game.ts` | exemplar | D-35 |
@@ -119,6 +120,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/understanding.ts` | copy | — |
 | `src/browser/sim/unusable-rules.ts` | copy | — |
 | `src/browser/sim/variable-check.ts` | copy | — |
+| `src/browser/sim/variable-edits.ts` | copy | — |
 | `src/browser/sim/waited-things.ts` | copy | — |
 | `src/browser/sim/waiting-loop.ts` | copy | — |
 | `src/browser/sim/walk-targets.ts` | copy | — |
