@@ -310,25 +310,32 @@ test("the mark of a rule of a function stands on the folded row too and unfolds 
   withPage(async (page) => {
     // decision: D-1147 "The bar of the row is green when a rule of the function can start and amber when the condition holds and none can, and the mark of D-305 of a rule of the function stands on the folded row too."
     // decision: D-1147 "A click on the mark of D-305 on the folded row opens no editing and unfolds the row, with the explanation of the first rule from the top that has the mark; otherwise only the collapser folds and unfolds that row, and a click elsewhere on it opens the editing of the rule (D-288), an exception to D-500, by which the whole row of a collapser folds and unfolds."
+    const opened = [];
     const element = await listed(page, {
+      onOpen: (target) => opened.push(target),
       faults: {
+        [inner(1, 2)]: { kind: "covered", by: inner(1, 1) },
         [inner(1, 3)]: { kind: "covered", by: inner(1, 2) },
       },
     });
     const mark = rowOf(element, 1).querySelector(".rule-fault-mark button");
     assert.ok(mark, "the folded row has the mark");
     await inAct(() => press(mark));
+    assert.deepEqual(opened, [], "the mark opens no editing");
     assert.equal(
       rowOf(element, 1).querySelector(".rule-fault-mark"),
       null,
       "the unfolded function marks its own rule",
     );
-    const row = rowOf(element, inner(1, 3));
-    assert.equal(
-      row
-        .querySelector(".rule-fault-mark button")
-        .getAttribute("aria-expanded"),
-      "true",
+    const row = rowOf(element, inner(1, 2));
+    assert.deepEqual(
+      [2, 3].map((own) =>
+        rowOf(element, inner(1, own))
+          .querySelector(".rule-fault-mark button")
+          .getAttribute("aria-expanded"),
+      ),
+      ["true", "false"],
+      "the first marked rule from the top is explained",
     );
     assert.ok(
       row.nextElementSibling.textContent.startsWith(
