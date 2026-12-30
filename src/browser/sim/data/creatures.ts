@@ -1,11 +1,4 @@
-import type { Condition, TripEntry } from "../types.js";
-
-export type CreatureAction = { kind: "strike" } | { kind: "dodge" };
-
-export type CreatureRule = {
-  condition: Condition;
-  action: CreatureAction;
-};
+import type { TripEntry } from "../types.js";
 
 /**
  * What a creature announces, in the order of the pick of „Przeciwnik szykuje” (D-1242): the two kinds of
@@ -65,12 +58,12 @@ export type CreatureDef = {
   health: number;
   /** The damage of the strongest move of its sequence. */
   strikeDamage: number;
-  /** What the chronicle still prints of the creature; no fight reads it. */
-  rules: readonly CreatureRule[];
   /** The sequence the creature repeats from its first move in every fight (D-1240). */
   moves: readonly CreatureMove[];
   /** Absent for a creature that does not defend. */
   defence?: CreatureDefence;
+  /** What the chronicle says of the defence before the fight, after the creature's name (D-147). */
+  defenceWords: string;
   /** The loot a beaten attack leaves, in pieces, in the order of the row (D-480). */
   loot: readonly TripEntry[];
 };
@@ -86,13 +79,6 @@ export const CREATURES = {
     revealedBy: { kind: "attacked", creature: "wolf" },
     health: 24,
     strikeDamage: 10,
-    rules: [
-      {
-        condition: { kind: "healthBelow", value: 8 },
-        action: { kind: "dodge" },
-      },
-      { condition: { kind: "always" }, action: { kind: "strike" } },
-    ],
     moves: [
       {
         id: "bite",
@@ -117,6 +103,7 @@ export const CREATURES = {
       against: ["strike", "kick"],
       stamina: { max: 30, cost: 30, regain: 30 },
     },
+    defenceWords: "unika ciosu bronią i kopnięcia",
     loot: [
       { item: "wolfHide", count: 1 },
       { item: "wolfFang", count: 1 },
@@ -133,7 +120,6 @@ export const CREATURES = {
     // attacker of Pustkowie — legowisko.
     health: 66,
     strikeDamage: 24,
-    rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
     moves: [
       {
         id: "paw",
@@ -166,6 +152,7 @@ export const CREATURES = {
       against: ["strike", "kick"],
       stamina: { max: 100, cost: 100, regain: 50 },
     },
+    defenceWords: "na cios bronią odpowiada ciosem",
     loot: [{ item: "bearFur", count: 1 }],
   },
   fox: {
@@ -177,7 +164,6 @@ export const CREATURES = {
     revealedBy: { kind: "attacked", creature: "fox" },
     health: 30,
     strikeDamage: 10,
-    rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
     moves: [
       {
         id: "bite",
@@ -196,6 +182,7 @@ export const CREATURES = {
         carriedOut: "mocno kąsa",
       },
     ],
+    defenceWords: "się nie broni",
     loot: [],
   },
 } as const satisfies Record<string, CreatureDef>;
