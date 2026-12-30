@@ -1,9 +1,0 @@
-## Limits of this computer (set by the user, they hold for you)
-
-- Before every test run and every build, check that at least 5 GB of memory is free.
-- Tests run in 2 processes. Wait for a result by a loop on a condition, never by a fixed sleep.
-- `tests/quality`, `npm ci` and larger batches of tests always run in the background through the shared queue: `python <the shared queue script of this computer> -- <command>`.
-- Never run the whole directories `tests/sim` or `tests/view` locally, only named files. All tests run on GitHub, which the orchestrator orders.
-- Break code on purpose (a mutation probe) only together with the test that is to catch it.
-- Never run the full gate locally.
-- One browser at a time, headless, and only with at least 6 GB of memory free.
