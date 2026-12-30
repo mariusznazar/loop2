@@ -20,12 +20,24 @@ import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { BRANCHES } from "../../dist/browser/sim/data/skills.js";
 import { advanceMinutes } from "../../dist/browser/sim/game.js";
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
+import {
+  expandedProgram,
+  innerRuleId,
+} from "../../dist/browser/sim/program-functions.js";
 import { judgeProgram } from "../../dist/browser/sim/program.js";
 import { dodgeDraw } from "../../dist/browser/sim/random.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import { ruleSigns } from "../../dist/browser/sim/run-readouts.js";
 import { attackedRun } from "./attack-fixture.mjs";
-import { functionOf, rule as numbered } from "./function-fixture.mjs";
+import {
+  functionOf,
+  number,
+  numberVariable,
+  rule as numbered,
+  thing,
+  thingVariable,
+  withVariables,
+} from "./function-fixture.mjs";
 import { programFromRules } from "./program-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
@@ -74,7 +86,7 @@ function seedWhere(dodges) {
 
 /**
  * A fight by `rules`, the character wearing `pieces` by their slots, with sticks in its backpack; a
- * mage where `mage`, otherwise a character of stamina.
+ * mage where `mage`, otherwise a character of stamina. The rules may use `functions`.
  */
 function fight(
   rules,
@@ -88,9 +100,10 @@ function fight(
     wrap = null,
     seed = 1,
     resolve = resolveCombat,
+    functions = [],
   } = {},
 ) {
-  const program = programFromRules(...rules);
+  const program = expandedProgram(programFromRules(...rules), functions);
   const { run } = newMapRun(
     MAPS.forest,
     seed,
@@ -761,6 +774,74 @@ test("the signs of the rules at an attack know the announcement of the first rou
   assert.deepEqual(judgement.winner.action, does("kick"));
   assert.notEqual(judgement.winner.id, 1);
   assert.equal(judgement.rules[1].bar, "unmet");
+});
+
+test("a function acts in the character's turn and defends in the creature's, by the values of its use", () => {
+  // decision: D-1263 "A program is one list of rules: in the character's turn the first feasible rule with an action other than „Odskocz” acts, and in the creature's turn the first feasible rule with „Odskocz”, its condition read on the state after the character's turn."
+  // Under the marks stand 100 stamina, which no strike leaves, and a stick, which the club bars.
+  const enough = { kind: "staminaBelow", value: 100, opposite: true };
+  const answers = withVariables(
+    functionOf(1, "Odpowiedź", [
+      numbered(
+        1,
+        { connective: "all", parts: [prepares("blow"), number(1, enough)] },
+        does("dodge"),
+      ),
+      numbered(2, ALWAYS, thing(2, strike("stick"))),
+    ]),
+    numberVariable(1, "staminaBelow", 100),
+    thingVariable(2, "stick"),
+  );
+  // The first strike takes 40 of the 100 stamina, so the fox's first turn finds 60.
+  const firstRound = (stamina, weapon) => {
+    const use = { use: 1, values: { 1: stamina, 2: weapon } };
+    const [{ characterAction, creatureAction }] = fight(
+      [rule(use), rule(does("kick"))],
+      { pieces: { mainHand: club(1) }, functions: [answers] },
+    ).exchanges;
+    return [
+      characterAction.action,
+      characterAction.ruleId,
+      creatureAction.defence?.ruleId ?? null,
+    ];
+  };
+  const own = (inner) => innerRuleId({ user: 1, inner });
+  assert.deepEqual(firstRound(60, "club"), [CLUB, own(2), own(1)]);
+  assert.deepEqual(firstRound(61, "club"), [CLUB, own(2), null]);
+  // A kick takes no stamina.
+  assert.deepEqual(firstRound(61, "stick"), [does("kick"), 2, own(1)]);
+});
+
+test("the sign of a rule of a function that defends reads the value of its use after the first turn", () => {
+  // decision: D-1263 "A program is one list of rules: in the character's turn the first feasible rule with an action other than „Odskocz” acts, and in the creature's turn the first feasible rule with „Odskocz”, its condition read on the state after the character's turn."
+  const answers = withVariables(
+    functionOf(1, "Odpowiedź", [
+      numbered(
+        1,
+        number(1, { kind: "opponentHealthBelow", value: 1 }),
+        does("dodge"),
+      ),
+      numbered(2, ALWAYS, does("kick")),
+    ]),
+    numberVariable(1, "opponentHealthBelow", 1),
+  );
+  const state = attackedRun(programFromRules());
+  assert.equal(state.run.activeCombat.creatureId, "fox", "precondition");
+  const signs = (health) => {
+    const program = programFromRules(rule({ use: 1, values: { 1: health } }));
+    const copy = { ...state.run.copy, program, functions: [answers] };
+    const { judgement, defence } = ruleSigns({
+      ...state,
+      functions: [answers],
+      nextFunctionId: 2,
+      run: { ...state.run, copy },
+    });
+    const own = innerRuleId({ user: 1, inner: 1 });
+    return [judgement.rules[own].bar, defence?.id === own];
+  };
+  // The fox has 24 health and no defence, and the kick of the character's turn takes 3 of it.
+  assert.deepEqual(signs(22), ["go", true]);
+  assert.deepEqual(signs(21), ["unmet", false]);
 });
 
 test("the counts of a map run hold the starts of a rule that defends as of one that acts", () => {

@@ -18,13 +18,19 @@ import type {
   ReactNode,
 } from "react";
 import { HINTS, type HintElement } from "../sim/data/hints.js";
-import { goneRuleReason, isGonePart } from "../sim/gone-parts.js";
+import { filledRule } from "../sim/function-variables.js";
+import {
+  goneInCondition,
+  goneRuleReason,
+  holdsMisfit,
+  isGonePart,
+  passedOverPart,
+} from "../sim/gone-parts.js";
 import { innerRuleOf, isFunctionUse } from "../sim/program-functions.js";
 import type { ConditionBar } from "../sim/program.js";
 import type { RuleSigns } from "../sim/run-readouts.js";
 import type { PickRow } from "../sim/pick-reading.js";
 import type { RuleFault } from "../sim/rule-faults.js";
-import { actionTarget } from "../sim/skills.js";
 import type {
   FunctionId,
   GameState,
@@ -41,14 +47,15 @@ import type { FunctionContent } from "../sim/program-check.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
 import {
-  actionTime,
   groupNumber,
+  ruleActionTime,
   ruleNumber,
   type RuleField,
 } from "./program-editor.js";
 import { useProgramKind } from "./program-kind.js";
 import type { RuleDrag } from "./rule-drag.js";
 import {
+  actionParts,
   actionSentence,
   conditionParts,
   countText,
@@ -66,6 +73,7 @@ import { amberRules } from "./tutorial-moments.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import { GameIcon } from "./controls/react-game-icon.js";
 import { actionLook } from "./icon-look.js";
+import { useShownVariables, useVariableWords } from "./variable-words.js";
 
 /** The name of the amber bar of a rule for the tutorial: the element the step „Pomarańczowy pasek” lights up (D-482, D-527). */
 const AMBER_MARK: HintElement = "amberBar";
@@ -163,20 +171,32 @@ function Gap({ onOpen }: { onOpen: () => void }) {
   return <span className="rule-list-gap" aria-hidden="true" onClick={onOpen} />;
 }
 
+/** The class of a piece of a sentence; none for plain text. */
+function pieceClass({ gone, variable }: SentencePiece): string {
+  return [
+    gone ? "rule-gone" : "",
+    variable === undefined ? "" : `rule-variable-${variable}`,
+  ]
+    .join(" ")
+    .trim();
+}
+
 /**
- * A sentence in pieces (`conditionParts`): plain text, and the words of an element the game no longer
- * has in the warning role, where it stands (D-547, styleguide rule "Program editor and the editing of a rule").
+ * A sentence in pieces (`conditionParts`): plain text, the words of an element the game no longer
+ * has in the warning role, where it stands (D-547, styleguide rule "Program editor and the editing of a rule"),
+ * and the value or the name that stands in the place of a variable of a function (D-1147, D-1208).
  */
 export function SentenceParts({ pieces }: { pieces: SentencePiece[] }) {
-  return pieces.map((piece, index) =>
-    piece.gone ? (
-      <span className="rule-gone" key={index}>
+  return pieces.map((piece, index) => {
+    const name = pieceClass(piece);
+    return name === "" ? (
+      piece.text
+    ) : (
+      <span className={name} key={index}>
         {piece.text}
       </span>
-    ) : (
-      piece.text
-    ),
-  );
+    );
+  });
 }
 
 /** The rules the rows „Teraz” and „Potem” name, whose rows carry the plaques; null where none. */
@@ -515,6 +535,7 @@ export function RuleFrame({
 }: FrameProps) {
   const { drag, track, pick } = parts;
   const programKind = useProgramKind();
+  const show = useVariableWords();
   const scanned = pick?.marks.get(`rule:${id}`);
   const lifted = drag.dragged?.kind === "rule" && drag.dragged.id === id;
   return (
@@ -559,7 +580,9 @@ export function RuleFrame({
         <span className="rule-number">{number}</span>
         <span className="rule-sentence">
           <span className="rule-condition">
-            <SentenceParts pieces={conditionParts(condition, programKind)} />
+            <SentenceParts
+              pieces={conditionParts(condition, programKind, show)}
+            />
           </span>
           <span className="rule-line">
             <span className="rule-arrow">→</span>
@@ -610,7 +633,8 @@ export function standingOf(
 
 /**
  * The rule whose fault the row of `rule` shows: the rule itself, or, for a use of a function, the first
- * of the function's rules from the top that has one (D-1147); none where no mark stands.
+ * of the function's rules from the top that has one (D-1147); none where no mark stands. A rule that the
+ * thing of the use does not fit shows its reason in place of its mark (D-310).
  */
 export function faultedRule(
   expanded: Program,
@@ -622,7 +646,10 @@ export function faultedRule(
   return expanded.groups
     .flatMap((group) => group.rules)
     .find(
-      ({ id }) => innerRuleOf(id)?.user === rule.id && faults[id] !== undefined,
+      (each) =>
+        innerRuleOf(each.id)?.user === rule.id &&
+        faults[each.id] !== undefined &&
+        !holdsMisfit(each),
     )?.id;
 }
 
@@ -641,26 +668,36 @@ export type UseRowProps = Omit<RuleRowProps, "id">;
 /** The row of a plain rule, or of a rule of an unfolded function, with the signs and the mark. */
 export function RuleRow({ parts, groupId, rule, id, number }: RuleRowProps) {
   const { state, counts, signs, onOpen } = parts;
-  const fault: RuleFault | undefined = parts.faults[id];
+  const shown = useShownVariables();
+  const show = useVariableWords();
+  // In a use the row reads its rule with the values written in (D-1147); its words keep them apart.
+  const filled =
+    shown === null || shown.use === null
+      ? rule
+      : filledRule(rule, shown.held, shown.use);
+  const fault: RuleFault | undefined = holdsMisfit(filled)
+    ? undefined
+    : parts.faults[id];
   const explained = fault !== undefined && parts.openFault === id;
   const words =
     fault === undefined
       ? null
       : faultWords(parts.expanded, id, fault, parts.name);
-  // The time of an action whose target gives it is that of the target, and no price stands in the row;
-  // a gone action has no time (D-547), and a use of a function none of its own.
-  const time =
-    isGonePart(rule.action) || isFunctionUse(rule.action)
-      ? null
-      : actionTime(state, rule.action.kind, actionTarget(rule.action));
+  // No price stands in the row, and a use of a function has no time of its own.
+  const time = ruleActionTime(state, filled.action);
   const judged = signs?.judgement.rules[id];
   // The words of a gone part already stand in the line, so the reason they give is not repeated (D-547).
   // The rule whose action goes on names no reason, so it does not say at once that it runs and cannot
   // start; the reason stands again once the action has ended (D-308). The judging keeps the reason.
-  const reason =
-    goneRuleReason(rule) === null && signs?.running !== id
-      ? judged?.reason
-      : null;
+  // A thing of the use that does not fit leaves no words in the line, so its reason stands always (D-310).
+  const passed = goneRuleReason(filled);
+  const gone =
+    goneInCondition(filled.condition).length > 0 ||
+    (isGonePart(filled.action) &&
+      passedOverPart(filled.action).cause === "gone");
+  let reason: string | null | undefined =
+    signs?.running === id ? null : judged?.reason;
+  if (passed !== null) reason = gone ? null : passed;
   return (
     <Fragment>
       <RuleFrame
@@ -674,10 +711,19 @@ export function RuleRow({ parts, groupId, rule, id, number }: RuleRowProps) {
               isGonePart(rule.action) ? "rule-action rule-gone" : "rule-action"
             }
           >
-            {isGonePart(rule.action) || isFunctionUse(rule.action) ? null : (
-              <GameIcon {...actionLook(rule.action.kind)} />
+            {isGonePart(rule.action) ? (
+              // The outer element already has the warning role, so the words stand in it bare.
+              actionSentence(rule.action)
+            ) : (
+              <>
+                {isFunctionUse(rule.action) ? null : (
+                  <GameIcon {...actionLook(rule.action.kind)} />
+                )}
+                <span className="rule-action-words">
+                  <SentenceParts pieces={actionParts(rule.action, show)} />
+                </span>
+              </>
             )}
-            {actionSentence(rule.action)}
           </span>
         }
         reason={reason}

@@ -134,7 +134,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 44;
+export const SAVED_GAME_VERSION = 45;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -640,10 +640,23 @@ const PROGRAM_KINDS = { map: true, camp: true } as const satisfies Record<
   true
 >;
 
+/** The keys of every function. */
+const FUNCTION_ENTRY_KEYS = [
+  "id",
+  "name",
+  "kind",
+  "rules",
+  "nextRuleId",
+] as const;
+
+/** The keys of a function that has had a variable; the two stand together, or neither does. */
+const VARIABLE_KEYS = ["variables", "nextVariableId"] as const;
+
 /**
- * Functions, their numbers each once and below `nextFunctionId`, their rules read by the program check
- * as those of a program of their kind that uses no function (D-1140). Whether two share a name is not
- * compared here, since a copy may hold a name the list has given to another function meanwhile.
+ * Functions, their numbers each once and below `nextFunctionId`, their variables and rules read by the
+ * program check, the rules as those of a program of their kind that uses no function (D-1140). Whether
+ * two share a name is not compared here, since a copy may hold a name the list has given to another
+ * function meanwhile; nor whether the list and a copy agree on the variables of a function.
  */
 function functionList(
   value: unknown,
@@ -651,12 +664,24 @@ function functionList(
 ): ProgramFunction[] {
   const ids = new Set<FunctionId>();
   return list(value).map((item): ProgramFunction => {
-    const read = fields(item, ["id", "name", "kind", "rules", "nextRuleId"]);
+    const object = plainObject(item);
+    const hadVariable = Object.hasOwn(object, "variables");
+    const read = fields(
+      object,
+      hadVariable
+        ? [...FUNCTION_ENTRY_KEYS, ...VARIABLE_KEYS]
+        : FUNCTION_ENTRY_KEYS,
+    );
     const id = identity(read.id);
     if (id >= nextFunctionId || ids.has(id)) refuse();
     ids.add(id);
     const kind = oneOf(read.kind, PROGRAM_KINDS);
-    const content = { rules: read.rules, nextRuleId: read.nextRuleId };
+    const { rules, nextRuleId, variables, nextVariableId } = read;
+    const content = {
+      rules,
+      nextRuleId,
+      ...(hadVariable && { variables, nextVariableId }),
+    };
     return {
       id,
       name: givenName(read.name),

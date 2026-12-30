@@ -17,7 +17,10 @@ import {
   editFunctionInCopy,
   makeFunctionInCopy,
 } from "../../dist/browser/sim/function-acts.js";
-import { deleteProgram } from "../../dist/browser/sim/programs.js";
+import {
+  deleteProgram,
+  saveCopyIntoProgram,
+} from "../../dist/browser/sim/programs.js";
 import { EndQuestion } from "../../dist/browser/view/end-question.js";
 import { functionSaveLines } from "../../dist/browser/view/function-save-lines.js";
 import { createProgramPanel } from "../../dist/browser/view/program-panel.js";
@@ -32,6 +35,9 @@ import {
   programOf,
   rule,
   saved,
+  thing,
+  thingVariable,
+  withVariables,
 } from "../sim/function-fixture.mjs";
 import {
   newKnowingGame,
@@ -222,4 +228,67 @@ test("the card and the bar count and name the rules of a function the character 
       ]);
     }),
   );
+});
+
+test("a save says where a rule of the changed function will not work in another program", () => {
+  // decision: D-1202 "A change of a function that brings this about goes through, and the sentence that names the uses of the function points to each such use (D-1148)."
+  // decision: D-1148 "In a map run the sentence beside „Zapisz w programie” that names the other programs a save changes says the same of them."
+  const eaten = withVariables(
+    functionOf(5, "Zjedz", [rule(1, ALWAYS, EXPLORE)]),
+    thingVariable(1, "stick"),
+  );
+  const uses = { use: 5, values: { 1: "stick" } };
+  const start = send(
+    gameWith(
+      [
+        saved(1, "A", programOf([rule(1, ALWAYS, uses)])),
+        saved(2, "B", programOf([rule(1, ALWAYS, uses)])),
+      ],
+      [eaten],
+    ),
+    { mapId: "forest", characterId: 1 },
+    1760000000000,
+  ).state;
+  const state = changedInRun(start, {
+    rules: [rule(1, ALWAYS, thing(1, { kind: "eat", item: "berry" }))],
+    nextRuleId: 2,
+  });
+  assert.deepEqual(texts(state), [
+    "Zapis w programie zmieni też program B.",
+    "Nie zadziała: reguła 1 w programie B (reguła 1.1) — patyk tu nie pasuje.",
+  ]);
+  assert.deepEqual(warnings(state), [false, true]);
+});
+
+// Catches a sentence that narrows the values by the map of the run, which the save does not.
+test("a save foretells the values it writes, also where the map lacks the thing", () => {
+  // decision: D-1204 "At a change of its function a use keeps the value of a variable of the same number, kind, kind of condition and initial value, and in every other variable it begins as a new use does (D-1201), except that a save from a map run passes by no thing for the map."
+  const plain = saved(2, "B", programOf([rule(1, ALWAYS, use(5))]));
+  const start = send(
+    gameWith(
+      [saved(1, "A", programOf([rule(1, ALWAYS, use(5))])), plain],
+      [GATHER],
+    ),
+    { mapId: "forest", characterId: 1 },
+    1760000000000,
+  ).state;
+  // Of the things that can be both gathered and eaten the player knows the mushroom, which the forest lacks.
+  const known = {
+    ...start,
+    understanding: { ...start.understanding, items: ["stick", "mushroom"] },
+  };
+  const state = editFunctionInCopy(known, 5, {
+    rules: [
+      rule(1, ALWAYS, thing(1, { kind: "gather", resource: "berry" })),
+      rule(2, ALWAYS, thing(1, { kind: "eat", item: "berry" })),
+    ],
+    nextRuleId: 3,
+    variables: [thingVariable(1, "stick")],
+    nextVariableId: 2,
+  }).state;
+  assert.deepEqual(texts(state), ["Zapis w programie zmieni też program B."]);
+  const kept = saveCopyIntoProgram(state).state;
+  assert.deepEqual(kept.programs[1].program.groups[0].rules[0].action.values, {
+    1: "mushroom",
+  });
 });

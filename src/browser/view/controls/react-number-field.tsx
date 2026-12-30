@@ -31,6 +31,11 @@ export type ReactNumberFieldProps = {
   number: ConditionNumber;
   /** The number the field shows while it has no focus. */
   value: number;
+  /**
+   * The field stands empty without the focus and takes the focus empty, since `value` is not what stands
+   * there to the player; `rule` still gets `value` as the number held.
+   */
+  blank?: boolean;
   /** The message under the field in the error state; null or left out, there is none. */
   error?: string | null;
   /** Locks the field. */
@@ -56,6 +61,7 @@ export function ReactNumberField({
   label,
   number,
   value,
+  blank,
   error,
   disabled,
   rule,
@@ -73,6 +79,7 @@ export function ReactNumberField({
   // whatever the rule would read of the text shown.
   const typed = useRef(false);
   const failed = error !== undefined && error !== null;
+  const shownValue = blank ? "" : String(value);
 
   // Commits what the rule reads of `text`, or rejects the text and keeps it in the field. Returns
   // the number the field then shows, or null where the text was rejected.
@@ -90,7 +97,7 @@ export function ReactNumberField({
   function handleFocus(): void {
     // A rejected text stays in the field across a focus; otherwise the draft is null here, so the
     // field shows the number it holds.
-    setDraft((current) => current ?? String(value));
+    setDraft((current) => current ?? shownValue);
   }
 
   function handleChange(event: ChangeEvent<HTMLInputElement>): void {
@@ -128,7 +135,7 @@ export function ReactNumberField({
         aria-invalid={failed ? "true" : undefined}
         aria-describedby={failed ? messageId : undefined}
         disabled={disabled}
-        value={draft ?? String(value)}
+        value={draft ?? shownValue}
         onFocus={handleFocus}
         onChange={handleChange}
         onKeyDown={handleKeyDown}

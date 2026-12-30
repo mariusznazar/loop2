@@ -1,6 +1,6 @@
 /**
  * What makes the rule panel the editing of a rule or of a rule group (D-288, D-296, D-302, D-306,
- * D-482): the bar at its top with „← Program” or „← Funkcja” and the breadcrumb, the sentence of the
+ * D-482): the bar at its top with „← Program”, „← Funkcja” or „← Grupa” and the breadcrumb, the sentence of the
  * rule, the section under its small heading, the bottom with the sentence of the copy, the deletion, the
  * copying, „Zrób z tego funkcję” or „Rozwiń na reguły” (D-1142, D-1143) and „Gotowe”, and the
  * confirmation of a field typed into before the editing closes. The editing stands in the area of the
@@ -51,9 +51,11 @@ import {
   actionParts,
   conditionParts,
   type SentencePiece,
+  type ShowVariable,
 } from "./rule-sentence.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import type { TutorialTracker } from "./tutorial-tracker.js";
+import { valuePieces } from "./variable-words.js";
 
 /** The sentence the editing of a group holds under the group's condition (D-23). */
 export const GROUP_CONDITION_SENTENCE =
@@ -75,6 +77,9 @@ const FED_COPY_NOTE = "Zmiana zeruje passę i czas najedzonych wędrowców.";
 const GONE_NOTE =
   "Żeby skopiować, najpierw wymień albo usuń element, który nie działa w tej wersji.";
 
+/** The words of the button that makes a function of a group, by which the panel finds it (D-1142). */
+export const MAKE_FUNCTION_TEXT = "Zrób z tego funkcję";
+
 /** Why „Zrób z tego funkcję” stands off (D-1142). */
 const MAKE_NOTES: Record<MakeRefusal, string> = {
   empty: "Grupa nie ma reguł.",
@@ -87,6 +92,8 @@ const UNFOLD_NOTES: Record<UnfoldRefusal, string> = {
   goneCondition:
     "Warunek reguły ma element, który nie działa w tej wersji gry.",
   goneFunction: "Funkcja ma element, który nie działa w tej wersji gry.",
+  goneValue: "Rzecz w zmiennej nie działa w tej wersji gry.",
+  unfitValue: "Rzecz w zmiennej nie pasuje do reguły funkcji.",
   tooDeep: "Połączony warunek byłby zbyt złożony.",
 };
 
@@ -135,30 +142,35 @@ function inSentence(pieces: SentencePiece[]): SentencePiece[] {
 /**
  * The rule as one sentence, „Gdy {warunek}, postać robi: {czynność}.” (D-288): its condition in the
  * form of the row of the rule, a condition of several with the word of its connective and a bracket in
- * round brackets, and its action with its target, or for a use of a function its name
- * `functionName` as the player wrote it; an element the game no longer has stands in its place in the
- * warning role (D-547). Pure apart from the element it returns.
+ * round brackets, and its action with its target, or for a use of a function the name of `used`, as the
+ * player wrote it, with all the values of the use; an element the game no longer has stands in its place in the
+ * warning role (D-547). In a rule of a function `show` puts the names of its variables in their places.
+ * Pure apart from the element it returns.
  */
 export function ruleAsSentence(
   rule: ProgramRule,
   programKind: ProgramKind = "map",
-  functionName: string | null = null,
+  used: ProgramFunction | null = null,
+  show: ShowVariable | null = null,
 ): ReactNode {
+  const { action } = rule;
+  const does =
+    used === null || !isFunctionUse(action)
+      ? inSentence(actionParts(action, show))
+      : [
+          { text: used.name, gone: false },
+          ...valuePieces(used, action, programKind, false, true),
+        ];
   return (
     <>
       {"Gdy "}
       <SentenceParts
-        pieces={inSentence(conditionParts(rule.condition, programKind))}
+        pieces={inSentence(conditionParts(rule.condition, programKind, show))}
       />
       {", postać robi: "}
-      <SentenceParts
-        pieces={
-          functionName === null
-            ? inSentence(actionParts(rule.action))
-            : [{ text: functionName, gone: false }]
-        }
-      />
-      {"."}
+      <SentenceParts pieces={does} />
+      {/* A value may end on the full stop of its unit, „2 szt.”. */}
+      {does.at(-1)?.text.endsWith(".") ? "" : "."}
     </>
   );
 }
@@ -232,8 +244,9 @@ export function closeConfirmingTyped(
 }
 
 /**
- * The top of the editing: „← Program”, or „← Funkcja” over a function opened on its own (D-1148),
- * which asks the editing to close, and the breadcrumb, which is text and no control. The stylesheet
+ * The top of the editing: „← Program”, „← Funkcja” over a function opened on its own (D-1148), or
+ * „← Grupa” over the choice of the variables of a new function (D-1142; `variable-choice.tsx`), which
+ * asks the editing to close, and the breadcrumb, which is text and no control. The stylesheet
  * holds the bar at the top of the column as the column scrolls. The switch „Objaśnienia” (D-486) stands
  * in the header of the program, not here (`program-head.tsx`).
  */
@@ -245,7 +258,7 @@ export function RuleEditingBar({
 }: {
   crumbId: string;
   crumb: string;
-  back?: "Program" | "Funkcja";
+  back?: "Program" | "Funkcja" | "Grupa";
   onBack: () => void;
 }) {
   return (
@@ -294,8 +307,10 @@ type BottomProps = {
   onDone: () => void;
   /** The functions the uses of the program name. */
   functions: readonly ProgramFunction[] | undefined;
-  /** „Zrób z tego funkcję” and „Rozwiń na reguły” of the program shown. */
-  functionActs: Pick<PanelActions, "makeFunction" | "unfoldUse">;
+  /** „Zrób z tego funkcję”, at the editing of a group. */
+  onMakeFunction: () => void;
+  /** „Rozwiń na reguły” of the program shown. */
+  functionActs: Pick<PanelActions, "unfoldUse">;
 };
 
 /**
@@ -342,7 +357,7 @@ export function focusAfterDeletion(
  * the map asks for one (D-302), the destructive „Usuń regułę” or „Usuń z regułami”, which deletes the rule
  * or the group at once (D-303, D-507), the editing closing with it, beside it „Kopiuj regułę” or „Kopiuj z
  * regułami” (D-987), disabled with a sentence where the rule or the group holds an element the game no
- * longer has (D-547), at a group „Zrób z tego funkcję”, after which the group stands on the list, and at a
+ * longer has (D-547), at a group „Zrób z tego funkcję”, which asks the panel to make one, and at a
  * rule with a function „Rozwiń na reguły”, each disabled with a sentence that says why (D-1142, D-1143),
  * and the main button „Gotowe” (D-274).
  */
@@ -356,6 +371,7 @@ export function RuleEditingBottom({
   onCopied,
   onDone,
   functions,
+  onMakeFunction,
   functionActs,
 }: BottomProps) {
   const groupAt = program.groups.findIndex((each) => each.id === groupId);
@@ -371,11 +387,6 @@ export function RuleEditingBottom({
   const unmade = isRule ? null : makeRefusal(group);
   const uses = isRule && isFunctionUse(group.rules[ruleAt].action);
   const kept = uses ? unfoldRefusal(program, ruleId, functions) : null;
-
-  function make(): void {
-    functionActs.makeFunction(groupId);
-    onCopied({ groupId, ruleId: null });
-  }
 
   function remove(): void {
     const next = isRule
@@ -422,10 +433,10 @@ export function RuleEditingBottom({
       />
       {isRule ? null : (
         <ReactButton
-          text="Zrób z tego funkcję"
+          text={MAKE_FUNCTION_TEXT}
           variant="small"
           disabled={unmade !== null}
-          onClick={make}
+          onClick={onMakeFunction}
         />
       )}
       {uses ? (

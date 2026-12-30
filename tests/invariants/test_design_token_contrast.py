@@ -16,7 +16,9 @@ track, each of `chill-zone`, `safe-zone` and `danger`, the zones of the scale of
 `warming-frame` has at least 3:1 against `panel`, `scale-marker` has at least 3:1 against each
 of `chill-zone`, `safe-zone` and `danger`, and `discovery`, the frame of the plaque of a discovery,
 has at least 3:1 against each of `plate-move`, `plate-fire`, `plate-combat`, `plate-crafting` and
-`plate-spells`, the plates that fill the plaque, each ratio computed from the values of those roles as
+`plate-spells`, the plates that fill the plaque, `text-strong`, the name of a variable of a function,
+has at least 4.5:1 against `variable-field`, `variable-place`, the underline of a place that can
+become a variable, has at least 3:1 against each of `page`, `panel` and `highlight`, each ratio computed from the values of those roles as
 WCAG 2.2 defines the contrast ratio.
 
 The file is read from the working tree as text; nothing is built, rendered or computed by the
@@ -48,7 +50,8 @@ all pass, with `text-disabled` at 2.817:1 on every background, above its floor a
 knob of a switch at 4.099:1 on it, and
 the marker of the scale in white at 3.949:1 on each zone in mid grey, and made-up token text failing
 each kind of pair, the knob's at 1.888:1 on its track, the track's at 1.846:1 on `panel` and at 1.925:1 on `page` and on `highlight`, a fill of the body row at 1.846:1 on its
-track, a zone and the warming frame at 1.846:1 on `panel`, the frame of a discovery at 1:1 on a plate, the marker at 1:1 on a zone and the frame
+track, the name of a variable at 3.949:1 on its field, the underline of a place at 2.817:1 on each
+of its backgrounds, a zone and the warming frame at 1.846:1 on `panel`, the frame of a discovery at 1:1 on a plate, the marker at 1:1 on a zone and the frame
 of the window at 1.846:1 on `panel` and on `rule-winning` among them, missing a role, a role of the
 body row among them, declaring one only inside a comment, declaring one twice and giving one a value
 that is no `#rrggbb`.
@@ -102,6 +105,12 @@ TEMPERATURE_ZONES = ("chill-zone", "safe-zone", "danger")
 # The plates of the kinds of action, each of which fills the plaque of a discovery (D-322, D-40).
 ACTION_PLATES = ("plate-move", "plate-fire", "plate-combat", "plate-crafting", "plate-spells")
 
+# The name of a variable on its field, and the underline of a place that can become a variable
+# on the backgrounds it stands on (D-42, D-1208).
+VARIABLE_FIELD = "variable-field"
+VARIABLE_PLACE = "variable-place"
+VARIABLE_PLACE_BACKGROUNDS = ("page", "panel", "highlight")
+
 # The circle of a map the search does not find: each of these roles mixed with the panel at the
 # share the file gives, which stands against the panel at 4.5:1 or more (D-42, D-325, D-331, D-1014).
 DIMMED_SHARE = "dimmed-circle-share"
@@ -139,6 +148,11 @@ PAIRS = tuple(
     + [("scale-marker", zone, NON_TEXT_THRESHOLD) for zone in TEMPERATURE_ZONES]
     # The frame of the plaque of a discovery on the plate that fills the plaque.
     + [("discovery", plate, NON_TEXT_THRESHOLD) for plate in ACTION_PLATES]
+    + [("text-strong", VARIABLE_FIELD, TEXT_THRESHOLD)]
+    + [
+        (VARIABLE_PLACE, background, NON_TEXT_THRESHOLD)
+        for background in VARIABLE_PLACE_BACKGROUNDS
+    ]
 )
 ROLES = tuple(dict.fromkeys(role for pair in PAIRS for role in pair[:2]))
 
@@ -290,6 +304,8 @@ PASSING = {
     # 3.949:1 on each zone in mid grey, `danger` among them.
     "scale-marker": "#ffffff",
     **dict.fromkeys(ACTION_PLATES, "#000000"),
+    VARIABLE_FIELD: "#000000",
+    VARIABLE_PLACE: "#808080",
     # At a share of 1 the circle is the role itself: #808080 is 5.317:1 on black.
     DIMMED_SHARE: "1",
 }
@@ -433,6 +449,18 @@ FLAGGED = {
         changed({"plate-spells": "#808080"}),
         "--discovery #808080 on --plate-spells #808080",
     ),
+    "the name of a variable at 3.949:1 on its field": (
+        changed({VARIABLE_FIELD: "#ffffff"}),
+        f"--text-strong #808080 on --{VARIABLE_FIELD} #ffffff",
+    ),
+    # #555555 is 2.817:1 on black: below 3:1, above the floor of the track.
+    **{
+        f"the underline of a place at 2.817:1 on {background}": (
+            changed({VARIABLE_PLACE: "#555555"}),
+            f"--{VARIABLE_PLACE} #555555 on --{background} #000000",
+        )
+        for background in VARIABLE_PLACE_BACKGROUNDS
+    },
     "a role of the body row missing": (
         without("scale-marker"),
         "--scale-marker is declared 0 times",

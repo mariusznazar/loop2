@@ -66,16 +66,18 @@ export function createProgramPanelActs(
     editFunction(functionId, content) {
       store.act((take) => take(editFunction(store.get(), functionId, content)));
     },
-    makeFunctionInCopy(groupId) {
+    makeFunctionInCopy(groupId, chosen) {
       store.act((take) =>
-        take(makeFunctionInCopy(store.get(), groupId), {
+        take(makeFunctionInCopy(store.get(), groupId, chosen), {
           kind: "edit",
           move: null,
         }),
       );
     },
-    makeFunction(programId, groupId) {
-      store.act((take) => take(makeFunction(store.get(), programId, groupId)));
+    makeFunction(programId, groupId, chosen) {
+      store.act((take) =>
+        take(makeFunction(store.get(), programId, groupId, chosen)),
+      );
     },
     unfoldUseInCopy(ruleId) {
       store.act((take) =>

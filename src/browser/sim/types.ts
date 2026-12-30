@@ -33,11 +33,29 @@ export type Hex = { q: number; r: number };
  */
 type Reversible = { opposite?: true };
 
+/** Tells the variables of a function apart; given once in it, never again after a deletion (D-1200). */
+export type VariableId = number;
+
+/**
+ * `Part` with the marks of the variables that may stand in it, in a rule of a function alone. The thing
+ * or the number beside a mark is only what the rule falls back to when the mark is taken off; a place of
+ * the gear takes none (D-1200).
+ */
+type Markable<Part> = Part extends unknown
+  ? Part &
+      (Part extends { item: unknown } | { resource: unknown }
+        ? { thingVariable?: VariableId }
+        : unknown) &
+      (Part extends { value: number }
+        ? { numberVariable?: VariableId }
+        : unknown)
+  : never;
+
 /**
  * A condition of the closed list, of a program rule, a rule group or a creature's rule; `value` is
  * the number it compares with, on its kind's step.
  */
-export type Condition =
+export type Condition = Markable<
   | { kind: "always" }
   | ({ kind: "hereBelow"; resource: ResourceId; value: number } & Reversible)
   | ({ kind: "temperatureBelow"; value: number } & Reversible)
@@ -66,7 +84,8 @@ export type Condition =
   /** „Działanie potrawy”: compares the minutes left to the working dish, 0 where none works (D-376, D-1023). */
   | ({ kind: "dishBelow"; value: number } & Reversible)
   /** „Czas do możliwej napaści”: „poniżej” holds while fewer minutes are left to the first possible attack (D-376). */
-  | ({ kind: "attackPossibleWithin"; value: number } & Reversible);
+  | ({ kind: "attackPossibleWithin"; value: number } & Reversible)
+>;
 
 /**
  * A list of conditions with one connective (D-491): „wszystkie” or „którykolwiek”. A list among its
@@ -100,7 +119,7 @@ export type ConditionContext = {
   stamina?: number;
 };
 
-export type Action =
+export type Action = Markable<
   | { kind: "explore" }
   | { kind: "wander" }
   | { kind: "walkTo"; resource: ResourceId }
@@ -191,23 +210,36 @@ export type Action =
   | {
       kind: "enchantFlame" | "enchantEmber" | "enchantFrost" | "enchantWarmth";
       item: ItemId;
-    };
+    }
+>;
 
 /**
  * What stands in a program where an element the game no longer has stood (D-547): its former name,
  * as the player reads it, and nothing else that could be run.
  */
 export type GonePart = { gone: string };
+/**
+ * What stands in a filled rule of a function where the thing of a use does not fit (D-1202): the name of
+ * that thing. Every judge passes over it as over a gone part, but the game still has the thing, so it is
+ * never counted as gone, and no stored program holds one.
+ */
+export type MisfitPart = GonePart & { misfit: true };
 /** A position of a trip list whose item is gone: the former name with the count it asked for. */
 export type GoneEntry = GonePart & { count: number };
 
 /** Tells the player's functions apart, as a `ProgramId` tells the programs apart. */
 export type FunctionId = number;
+/** What a use puts in the place of a variable: a thing, one the game no longer has, or a number. */
+export type VariableValue = ItemId | GonePart | number;
 /**
- * What a rule holds in place of an action where it uses a function (D-1140). It is an object of its
- * own, so that values the use hands to the function can join it and `use` keeps its meaning.
+ * What a rule holds in place of an action where it uses a function (D-1140), with the value of each
+ * variable of the function in this use alone (D-1141). `values` is absent where the function never had
+ * a variable, so that such a use keeps one shape.
  */
-export type FunctionUse = { use: FunctionId };
+export type FunctionUse = {
+  use: FunctionId;
+  values?: Record<VariableId, VariableValue>;
+};
 /** What can stand as the action of a rule. */
 export type RuleAction = Action | GonePart | FunctionUse;
 
@@ -273,8 +305,22 @@ export type SavedProgram = {
 };
 
 /**
- * A function of the player (D-1140): a named, ordered list of plain program rules, with no condition of
- * its own, no rule group and no use of another function. It may be empty.
+ * A variable of a function (D-1200): a thing, or a number of the one kind of condition `condition`
+ * (D-1205). `initial` is the value a new use begins with (D-1201).
+ */
+export type FunctionVariable = { id: VariableId; name: string } & (
+  | { kind: "thing"; initial: ItemId | GonePart }
+  | {
+      kind: "number";
+      condition: Extract<Condition, { value: number }>["kind"];
+      initial: number;
+    }
+);
+
+/**
+ * A function of the player (D-1140): a named, ordered list of program rules, with no condition of its
+ * own, no rule group and no use of another function. It may be empty. Its rules alone may hold marks of
+ * its variables, each standing for the value of the use that is carried out.
  */
 export type ProgramFunction = {
   id: FunctionId;
@@ -284,6 +330,12 @@ export type ProgramFunction = {
   rules: ProgramRule[];
   /** The identity allocated to the next rule of the function, never derived from a position. */
   nextRuleId: RuleId;
+  /**
+   * The variables in their order and the number the next one takes. Both are absent until the function
+   * has a first variable, so a function that never had one keeps one shape.
+   */
+  variables?: FunctionVariable[];
+  nextVariableId?: VariableId;
 };
 
 /** Why a typed program name is refused: nothing left after trimming, or another program's name. */

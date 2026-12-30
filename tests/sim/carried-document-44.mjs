@@ -1,7 +1,7 @@
 // The full document of version 44 of the saved game state, copied whole and unchanged from `DOCUMENT`
 // of `tests/sim/saved-game-fixture.mjs` at commit `3d32afc5d`, where version 44 was the current one,
-// before the fight with announced moves. It is read as a carried version (D-206, D-213). It keeps the
-// shape of its version whatever the current one becomes.
+// before the fight with announced moves and before the variables of functions of version 45. It is read
+// as a carried version (D-206, D-213). It keeps the shape of its version whatever the current one becomes.
 
 export const DOCUMENT_OF_44 = {
   version: 44,

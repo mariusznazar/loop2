@@ -21,8 +21,11 @@ export type PickCellTile = {
 };
 
 type PickCellCommon = {
-  /** The cell's name, such as „Kopnij”; on a tile, the name over its line. */
-  text: string;
+  /**
+   * The cell's name, such as „Kopnij”, in elements of the screen's own where it marks some of it; on a
+   * tile, the name over its line.
+   */
+  text: ReactNode;
   /** The cell is the one chosen in its group. */
   chosen?: boolean;
   /** The cell may not be picked now; on a tile, the tile takes no pick. */

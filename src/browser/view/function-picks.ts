@@ -1,22 +1,33 @@
 /**
  * What the editing of a rule reads of the player's functions (D-290, D-1146): the functions the
- * program shown names, the group „Funkcje” of the pick of an action with the functions it offers, and
- * the program after one of them is picked. Built from the game state, with nothing drawn; nothing runs
- * when the module is imported.
+ * program shown names, the group „Funkcje” of the pick of an action with the functions it offers, the
+ * things the pick of a variable offers (D-1206), and the program after a function or a value is picked.
+ * Built from the game state, with nothing drawn; nothing runs when the module is imported.
  */
+import { ITEMS, type ItemId } from "../sim/data/items.js";
+import { MAPS } from "../sim/data/maps.js";
+import { targetName } from "../sim/element-words.js";
 import { usableInCopy } from "../sim/function-copy.js";
+import { newUse, type Discovered } from "../sim/function-uses.js";
+import { standsAtResource, thingsFitting } from "../sim/function-variables.js";
 import { isFunctionUse } from "../sim/program-functions.js";
 import type {
-  FunctionId,
   GameState,
   GroupId,
+  MapRun,
   Program,
   ProgramFunction,
   ProgramKind,
   RuleAction,
+  VariableId,
+  VariableValue,
 } from "../sim/types.js";
 import { replaceRule } from "./condition-edits.js";
-import type { RulePickGroup } from "./rule-picks.js";
+import {
+  PICK_REASONS,
+  type RulePickCell,
+  type RulePickGroup,
+} from "./rule-picks.js";
 
 /** The identifier of the group „Funkcje” of the pick of an action. */
 export const FUNCTION_GROUP = "functions";
@@ -24,8 +35,8 @@ export const FUNCTION_GROUP = "functions";
 export type EditedFunctions = {
   /** The functions the uses of the program shown name: those of the copy, or those of the list. */
   held: readonly ProgramFunction[] | undefined;
-  /** The name of the function the rule of the editing uses; null where its action is no use. */
-  name: string | null;
+  /** The function the rule of the editing uses; null where its action is no use. */
+  used: ProgramFunction | null;
   /** The functions the pick of an action offers, in the order they were made. */
   offered: ProgramFunction[];
 };
@@ -48,10 +59,10 @@ export function editedFunctions(
     run === null
       ? (state.functions ?? [])
       : usableInCopy(run.copy, state.functions);
-  const used = action !== null && isFunctionUse(action) ? action.use : null;
+  const usedId = action !== null && isFunctionUse(action) ? action.use : null;
   return {
     held,
-    name: held?.find((each) => each.id === used)?.name ?? null,
+    used: held?.find((each) => each.id === usedId) ?? null,
     offered: within
       ? []
       : usable
@@ -87,23 +98,86 @@ export function functionPickGroup(
   };
 }
 
-/** The program with the rule at `index` using the function `id`; null where it does already. */
+/**
+ * The program with the rule at `index` using the function `used`, with the values a new use begins with
+ * (D-1201); null where it uses it already, so that the values the player set stay.
+ */
 export function withFunctionUse(
   program: Program,
   groupId: GroupId,
   index: number,
-  id: FunctionId,
+  used: ProgramFunction,
+  discovered: Discovered,
 ): Program | null {
   const rule = program.groups.find((group) => group.id === groupId)?.rules[
     index
   ];
   if (
     rule === undefined ||
-    (isFunctionUse(rule.action) && rule.action.use === id)
+    (isFunctionUse(rule.action) && rule.action.use === used.id)
   )
     return null;
   return replaceRule(program, groupId, index, {
     ...rule,
-    action: { use: id },
+    action: newUse(used, discovered),
   });
+}
+
+/** The program with `value` in the variable `id` of the use at `index`; null where it changes nothing. */
+export function withUseValue(
+  program: Program,
+  groupId: GroupId,
+  index: number,
+  id: VariableId,
+  value: VariableValue,
+): Program | null {
+  const rule = program.groups.find((group) => group.id === groupId)?.rules[
+    index
+  ];
+  if (
+    rule === undefined ||
+    !isFunctionUse(rule.action) ||
+    rule.action.values?.[id] === value
+  )
+    return null;
+  return replaceRule(program, groupId, index, {
+    ...rule,
+    action: {
+      ...rule.action,
+      values: { ...rule.action.values, [id]: value },
+    },
+  });
+}
+
+/**
+ * The pick of the thing in the variable `id` of a use of `used` that holds `value` (D-1206): the things of
+ * `discovered` that fit every place of the variable, and the held value also where it does not. In a map
+ * run, `run`, a thing that has to lie on the map and does not stands greyed, and nothing else greys one
+ * (D-289): what this character cannot do is picked, and its rule passed over.
+ */
+export function variableThingCells(
+  used: Pick<ProgramFunction, "kind" | "rules">,
+  id: VariableId,
+  value: VariableValue,
+  discovered: readonly string[],
+  run: MapRun | null,
+): RulePickCell<string>[] {
+  const fitting = thingsFitting(used, id).filter((thing) =>
+    discovered.includes(thing),
+  );
+  const onMap = (thing: ItemId): boolean =>
+    run === null ||
+    !standsAtResource(used.rules, id, thing) ||
+    MAPS[run.mapId].resources.some((resource) => resource.id === thing);
+  return (Object.keys(ITEMS) as ItemId[])
+    .filter((thing) => thing === value || fitting.includes(thing))
+    .map((thing) => ({
+      value: thing,
+      label: targetName(ITEMS[thing].name),
+      chosen: thing === value,
+      greyed: !onMap(thing),
+      reason: onMap(thing) ? null : PICK_REASONS.notOnMap,
+      time: null,
+      note: null,
+    }));
 }

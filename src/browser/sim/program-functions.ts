@@ -1,7 +1,9 @@
 // The functions of the programs (D-1140) as the rules of the game read them. A program that uses
-// functions is judged and carried out as the program with the rules of each function in the place of
-// the rule that uses it (D-1141), so that no other file has to know what a use is. A screen that shows
-// a use as one row reads it whole here.
+// functions is judged and carried out as the program with the rules of each function, filled with the
+// values of the use, in the place of the rule that uses it (D-1141), so that no other file has to know
+// what a use or a variable is. A screen that shows a use as one row reads it whole here.
+import { filledRule } from "./function-variables.js";
+import { holdsMisfit } from "./gone-parts.js";
 import type { JoinedMark, ProgramJudgement, RuleJudgement } from "./program.js";
 import type {
   FunctionId,
@@ -106,10 +108,10 @@ type Expansion = {
 const expansions = new WeakMap<Program, Expansion>();
 
 /**
- * `program` with the rules of each function in the place of the rule that uses it, each under the
- * condition of that rule joined with its own and with a number of its own (`innerRuleId`). A program
- * that uses no function comes back as the very object it is. A use of a function that is not among
- * `functions` stands for no rule, as an empty function does.
+ * `program` with the rules of each function in the place of the rule that uses it, each filled with the
+ * values of that use (`filledRule`), under the condition of that rule joined with its own and with a
+ * number of its own (`innerRuleId`). A program that uses no function comes back as the very object it
+ * is. A use of a function that is not among `functions` stands for no rule, as an empty function does.
  */
 export function expandedProgram(
   program: Program,
@@ -120,13 +122,18 @@ export function expandedProgram(
   if (usedIds(program).size === 0) return program;
   const byId = new Map(functions?.map((each) => [each.id, each]));
   const rulesOf = (rule: ProgramRule): ProgramRule[] => {
-    if (!isFunctionUse(rule.action)) return [rule];
-    const rules = byId.get(rule.action.use)?.rules ?? [];
-    return rules.map((own) => ({
-      id: innerRuleId({ user: rule.id, inner: own.id }),
-      condition: joinedWithUse(rule.condition, own.condition),
-      action: own.action,
-    }));
+    const { action } = rule;
+    if (!isFunctionUse(action)) return [rule];
+    const used = byId.get(action.use);
+    if (used === undefined) return [];
+    return used.rules.map((own) => {
+      const filled = filledRule(own, used, action);
+      return {
+        id: innerRuleId({ user: rule.id, inner: own.id }),
+        condition: joinedWithUse(rule.condition, filled.condition),
+        action: filled.action,
+      };
+    });
   };
   const expanded = {
     ...program,
@@ -170,7 +177,9 @@ function markHolds(condition: JoinedCondition, mark: JoinedMark): boolean {
  * What the whole use of a function by rule `user` shows (D-1147), read from `judgement`, the judging of
  * every rule of `expanded`: `go` where a rule of the function can; else `blocked` with the reason of the
  * first from the top whose condition, joined with that of the use, holds; else `unmet`, where the
- * condition of the use does not hold, no rule of the function has a holding one or there is none.
+ * condition of the use does not hold, no rule of the function has a holding one or there is none. A
+ * thing that does not fit a rule blocks that rule alone, so its reason may be missing here; the row
+ * shows it always (D-310) and takes it from `unfitRules`.
  */
 export function useJudgement(
   user: RuleId,
@@ -204,8 +213,9 @@ export function useCount(
 
 /**
  * `expandedProgram` as a program of its own, such as an earning loop stores: each rule of a function
- * under a new number of the program's, so that no use and no composed number is left in it. A program
- * that uses no function comes back as the very object it is.
+ * under a new number of the program's, so that no use and no composed number is left in it. A rule that
+ * the thing of its use does not fit is left out: it never acts, and no stored program holds a misfit
+ * part. A program that uses no function comes back as the very object it is.
  */
 export function plainProgram(
   program: Program,
@@ -218,7 +228,7 @@ export function plainProgram(
     innerRuleOf(rule.id) === null ? rule : { ...rule, id: nextRuleId++ };
   const groups = expanded.groups.map((group) => ({
     ...group,
-    rules: group.rules.map(numbered),
+    rules: group.rules.filter((rule) => !holdsMisfit(rule)).map(numbered),
   }));
   return { ...expanded, groups, nextRuleId };
 }

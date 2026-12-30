@@ -23,6 +23,7 @@ import type {
   Condition,
   ConditionList,
   FunctionUse,
+  FunctionVariable,
   GoneEntry,
   GonePart,
   JoinedCondition,
@@ -36,12 +37,29 @@ import type {
   TripPlan,
 } from "./types.js";
 import type { ResourceId } from "./data/resources.js";
+import {
+  checkUseValues,
+  checkVariables,
+  goneValues,
+  heldNumbers,
+  initialValues,
+  refuseAddedNames,
+  refuseAddedValues,
+  usedValues,
+  withMarks,
+  type Refuse,
+  type ValueReading,
+} from "./variable-check.js";
 
 /**
  * The program check's refusal of a value outside the closed lists, told apart from a fault of the
  * code: the load of a saved game state turns this one error into its own refusal.
  */
 export class ProgramCheckError extends Error {}
+
+const refuse: Refuse = (message) => {
+  throw new ProgramCheckError(message);
+};
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -197,6 +215,11 @@ type ConditionReading = {
   place: (value: unknown) => GearPlace;
   /** The most lists of a condition that may stand one within another. */
   depth: number;
+  /**
+   * The variables of the function whose rules are read, by their numbers; null in a program, which
+   * holds no mark of a variable.
+   */
+  variables: ReadonlyMap<unknown, FunctionVariable> | null;
 };
 
 /**
@@ -220,6 +243,7 @@ function storedReading(allowed: ReadonlySet<string>): ConditionReading {
       );
     },
     depth: CONDITION_DEPTH_BOUND,
+    variables: null,
   };
 }
 
@@ -267,15 +291,17 @@ function heldResources(program: Program | null): Map<unknown, Set<string>> {
  * too (D-990): a program written for another map names what the map of the run lacks, and the edit keeps
  * it, also where it copies the rule (D-987). A number or a place that `previous` already holds in a
  * condition of the same kind is one the edit left as it was, read as stored; any other is one the
- * player wrote, read against today's data (D-376).
+ * player wrote, read against today's data (D-376). `besides` gives the numbers that the variables of
+ * functions held before the edit, each after the kind of its condition.
  */
 function editorReading(
   allowed: ReadonlySet<string>,
   previous: Program | null,
   programKind: ProgramKind = "map",
+  besides: readonly string[] = [],
 ): ConditionReading {
   const stored = storedReading(allowed);
-  const held = heldConditions(previous);
+  const held = new Set([...heldConditions(previous), ...besides]);
   const resources = heldResources(previous);
   // Only a number or a text can stand in a condition the edit left as it was; an object from a
   // document may refuse to become text, so it is never looked up.
@@ -294,6 +320,7 @@ function editorReading(
     place: (value) =>
       kept("emptyPlace", value) ? stored.place(value) : checkPlace(value),
     depth: CONDITION_DEPTH_BOUND,
+    variables: null,
   };
 }
 
@@ -363,7 +390,8 @@ function checkCondition(value: unknown, reading: ConditionReading): Condition {
   if (!isObject(value))
     throw new ProgramCheckError("program: a rule has no condition");
   const condition = checkKind(value, reading);
-  if (!Object.hasOwn(value, "opposite")) return condition;
+  if (!Object.hasOwn(value, "opposite"))
+    return withMarks(value, condition, reading.variables, refuse);
   if (!("directions" in CONDITIONS[condition.kind]))
     throw new ProgramCheckError(
       `program: condition kind ${condition.kind} has one direction`,
@@ -372,7 +400,8 @@ function checkCondition(value: unknown, reading: ConditionReading): Condition {
     throw new ProgramCheckError(
       `program: ${shown(value.opposite)} is not a direction of a condition`,
     );
-  return { ...condition, opposite: true } as Condition;
+  const reversed = { ...condition, opposite: true } as Condition;
+  return withMarks(value, reversed, reading.variables, refuse);
 }
 
 /**
@@ -595,13 +624,27 @@ function meantAsUse(value: unknown): value is Record<"use", unknown> {
   return isObject(value) && Object.hasOwn(value, "use");
 }
 
+/** The readers of a variable and of a value of one, its numbers read as those of `reading`. */
+function valueReading({ number }: ConditionReading): ValueReading {
+  return {
+    thing: (value) =>
+      meantAsGone(value) ? checkGonePart(value) : checkItem(value),
+    number,
+    identity: checkIdentity,
+    unique: uniqueIdentity,
+    refuse,
+  };
+}
+
 /**
- * A use of a function by the rule numbered `ruleId`, built from the function's number alone. The number
- * of the rule and those of the function's rules have to be small enough to compose (`innerRuleId`).
+ * A use of a function by the rule numbered `ruleId`, built from the function's number and the values of
+ * its variables. The number of the rule and those of the function's rules have to be small enough to
+ * compose (`innerRuleId`).
  */
 function checkFunctionUse(
   value: Record<"use", unknown>,
   ruleId: number,
+  reading: ConditionReading,
   { functions, programKind }: UsableFunctions,
 ): FunctionUse {
   const used = functions.find(({ id }) => id === value.use);
@@ -617,7 +660,8 @@ function checkFunctionUse(
     throw new ProgramCheckError(
       "program: the numbers of a use of a function are too large to compose",
     );
-  return { use: used.id };
+  const values = checkUseValues(value, used, valueReading(reading));
+  return { use: used.id, ...(values && { values }) };
 }
 
 /** A positive safe integer, so a stored identity remains exact. */
@@ -700,17 +744,8 @@ function refuseAddedGoneParts(
 ): void {
   const before = previous ? goneParts(previous) : null;
   const after = goneParts(program);
-  for (const place of Object.keys(after) as (keyof GonePlaces)[]) {
-    const unused = [...(before?.[place] ?? [])];
-    for (const name of after[place]) {
-      const at = unused.indexOf(name);
-      if (at < 0)
-        throw new ProgramCheckError(
-          `program: a gone part is added in the place of ${place}`,
-        );
-      unused.splice(at, 1);
-    }
-  }
+  for (const place of Object.keys(after) as (keyof GonePlaces)[])
+    refuseAddedNames(after[place], before?.[place] ?? [], place, refuse);
 }
 
 /**
@@ -738,13 +773,26 @@ export function checkProgram(
   programKind: ProgramKind = "map",
   functions: readonly ProgramFunction[] = [],
 ): Program {
+  const before = usedValues(previous, functions);
   const checked = checkProgramBy(
     value,
-    editorReading(allowedResources(run), previous, programKind),
+    editorReading(
+      allowedResources(run),
+      previous,
+      programKind,
+      heldNumbers(before),
+    ),
     { functions, programKind },
   );
   refuseOutsideKind(checked, programKind);
   refuseAddedGoneParts(checked, previous);
+  refuseAddedValues(
+    usedValues(checked, functions),
+    before,
+    previous,
+    run && { resources: allowedResources(run) },
+    refuse,
+  );
   return checked;
 }
 
@@ -782,8 +830,11 @@ export function checkStoredLoopProgram(value: unknown): Program {
   );
 }
 
-/** What an edit of a function changes in it: its rules and the counter of their numbers. */
-export type FunctionContent = Pick<ProgramFunction, "rules" | "nextRuleId">;
+/** What an edit of a function changes in it: its rules, its variables and the counters of both. */
+export type FunctionContent = Pick<
+  ProgramFunction,
+  "rules" | "nextRuleId" | "variables" | "nextVariableId"
+>;
 
 /**
  * The rules of a function as those of a program with one group, by which the program check reads them.
@@ -818,9 +869,34 @@ function contentOf({
 }
 
 /**
+ * The content of a function of `programKind` read by `reading`: its variables, then its rules, in which
+ * alone a mark of a variable may stand. A use of a function is refused in them (D-1140).
+ */
+function contentBy(
+  value: unknown,
+  reading: ConditionReading,
+  programKind: ProgramKind,
+): FunctionContent {
+  const program = asProgram(value);
+  // `asProgram` has refused a value that is no object.
+  const held = checkVariables(
+    value as Record<string, unknown>,
+    programKind,
+    valueReading(reading),
+  );
+  const variables = new Map(held.variables?.map((each) => [each.id, each]));
+  const checked = checkProgramBy(
+    program,
+    { ...reading, variables },
+    { functions: [], programKind },
+  );
+  refuseOutsideKind(checked, programKind);
+  return { ...contentOf(checked), ...held };
+}
+
+/**
  * A copy of the content of a function of `programKind`, read as `checkProgram` reads the rules of a
- * program of that kind, `previous` being the function before the edit. A use of a function is refused
- * in it (D-1140).
+ * program of that kind, `previous` being the function before the edit.
  */
 export function checkFunctionContent(
   value: unknown,
@@ -829,7 +905,22 @@ export function checkFunctionContent(
   programKind: ProgramKind,
 ): FunctionContent {
   const before = previous && (asProgram(previous) as Program);
-  return contentOf(checkProgram(asProgram(value), run, before, programKind));
+  const initials = initialValues(previous);
+  const reading = editorReading(
+    allowedResources(run),
+    before,
+    programKind,
+    heldNumbers(initials),
+  );
+  const content = contentBy(value, reading, programKind);
+  refuseAddedGoneParts(asProgram(content) as Program, before);
+  refuseAddedNames(
+    goneValues(initialValues(content)),
+    goneValues(initials),
+    "an initial value",
+    refuse,
+  );
+  return content;
 }
 
 /** The content of a function of a saved game state, read as `checkStoredProgram` reads a program. */
@@ -837,7 +928,8 @@ export function checkStoredFunctionContent(
   value: unknown,
   programKind: ProgramKind,
 ): FunctionContent {
-  return contentOf(checkStoredProgram(asProgram(value), programKind));
+  const reading = storedReading(allowedResources(null));
+  return contentBy(value, reading, programKind);
 }
 
 /**
@@ -851,10 +943,18 @@ function checkRuleAction(
   usable: UsableFunctions,
 ): RuleAction {
   if (meantAsGone(value)) return checkGonePart(value);
-  if (meantAsUse(value)) return checkFunctionUse(value, ruleId, usable);
-  return checkAction(
+  if (meantAsUse(value))
+    return checkFunctionUse(value, ruleId, reading, usable);
+  const action = checkAction(
     value,
     reading.resources(isObject(value) ? value.kind : undefined),
+  );
+  // `checkAction` has refused a value that is no object.
+  return withMarks(
+    value as Record<string, unknown>,
+    action,
+    reading.variables,
+    refuse,
   );
 }
 

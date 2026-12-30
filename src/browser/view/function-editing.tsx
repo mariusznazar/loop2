@@ -3,13 +3,21 @@
  * the parts that draw and edit a program as a program of one group under „Zawsze”, whose name is the
  * function's and whose rules are its rules under the numbers they bear in that use, so the rows, the
  * editing, its picks and the drag are those of a program, and the signs, marks and counts of the use
- * stand at them. A function opened on its own on Programy is shown so too, with no use. A program made
+ * stand at them; in the places of the variables the rows show the values of the use. A function opened
+ * on its own on Programy is shown so too, with no use and the names of its variables. A program made
  * so by an edit is turned back into the rules of the function, which go to the copy of the map run or to
- * the player's list, as the program shown says; no edit of it reaches the program. Beside the unfolded
- * rules of a function of the list stands which programs use it. Nothing runs when the module is
- * imported.
+ * the player's list, as the program shown says; no edit of it reaches the program. Under the rules stands
+ * „+ zmienna”, which opens the choice of the variables in their place (D-1204). Beside the unfolded
+ * rules of a function of the list stands which programs use it, and in which of those uses a rule will
+ * not work (D-1148). Nothing runs when the module is imported.
  */
-import { useLayoutEffect, useRef } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { functionUsers } from "../sim/function-acts.js";
 import type { FunctionContent } from "../sim/program-check.js";
 import {
@@ -19,14 +27,18 @@ import {
 } from "../sim/program-functions.js";
 import type {
   FunctionId,
+  FunctionUse,
   JoinedCondition,
   Program,
   ProgramFunction,
   RuleId,
   SavedProgram,
 } from "../sim/types.js";
+import { choiceRefusal, type ChoiceRefusal } from "../sim/variable-edits.js";
+import { unfitUses } from "../sim/function-uses.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
+import { unfitText } from "./function-save-lines.js";
 import { addRule, ruleNumber } from "./program-editor.js";
 import { useProgramKind } from "./program-kind.js";
 import type { PanelActions } from "./program-panel-parts.js";
@@ -34,6 +46,8 @@ import { useRuleDrag } from "./rule-drag.js";
 import type { RulePanelOpen } from "./rule-panel.js";
 import { addedRuleAction } from "./rule-picks.js";
 import { DropLine, RuleRow, type ListParts } from "./rule-row.js";
+import { VariableChoice } from "./variable-choice.js";
+import { ShownVariablesContext } from "./variable-words.js";
 
 /** A function as one use of it shows it. */
 export type FunctionView = {
@@ -46,6 +60,9 @@ export type FunctionView = {
   using: JoinedCondition;
   /** The function as a program of one group, whose identity no group of a program shares. */
   program: Program;
+  held: ProgramFunction;
+  /** The use whose values the rows show; null for the function on its own. */
+  use: FunctionUse | null;
 };
 
 /** `held` as a program of one group, its rules numbered as the use at the rule `user` numbers them. */
@@ -75,6 +92,8 @@ export function ownFunctionView(held: ProgramFunction): FunctionView {
     number: "",
     using: { kind: "always" },
     program: asProgram(held, NO_USER),
+    held,
+    use: null,
   };
 }
 
@@ -97,6 +116,8 @@ function functionView(
       number: ruleNumber(groupIndex, ruleIndex),
       using: condition,
       program: asProgram(held, user),
+      held,
+      use: action,
     };
   }
   return null;
@@ -112,15 +133,26 @@ export function functionViewAt(
   return inner === null ? null : functionView(program, functions, inner.user);
 }
 
-/**
- * The rules of the function a view shows, under their numbers in the function. A rule an edit added
- * already bears such a number.
- */
-function contentOf({
-  groups: [{ rules }],
-  nextRuleId,
-}: Program): FunctionContent {
+/** The content of the function `held` as it stands, which a change of its variables starts from. */
+export function heldContent(held: ProgramFunction): FunctionContent {
+  const { rules, nextRuleId, variables, nextVariableId } = held;
   return {
+    rules,
+    nextRuleId,
+    ...(variables !== undefined && { variables, nextVariableId }),
+  };
+}
+
+/**
+ * The content of the function `view` shows with the rules of its program, under their numbers in the
+ * function; a rule an edit added already bears such a number. The variables are those the function has.
+ */
+function contentOf(
+  { held }: FunctionView,
+  { groups: [{ rules }], nextRuleId }: Program,
+): FunctionContent {
+  return {
+    ...heldContent(held),
     rules: rules.map((each) => ({
       ...each,
       id: innerRuleOf(each.id)?.inner ?? each.id,
@@ -145,7 +177,7 @@ export function editorOf(
     program: view.program,
     within: view,
     onCommit: (next: Program) =>
-      actions.editFunction(view.functionId, contentOf(next)),
+      actions.editFunction(view.functionId, contentOf(view, next)),
     onCopied: (made: RulePanelOpen) =>
       onCopied(
         made.ruleId === null
@@ -187,8 +219,37 @@ export function usersSentence(
 }
 
 /**
- * The rules of the function `view` shows, as a list of their own with its drag, its „+ reguła” and
- * the focus after a drop. The focus after the editing of one of them closes is that of the program panel.
+ * What the sentence beside a function says of its uses on the list: who uses it, and in which of the
+ * uses a rule of it will not work (D-1148, D-1202).
+ */
+export function usersWords(
+  programs: readonly SavedProgram[],
+  held: ProgramFunction,
+): ReactNode {
+  const unfit = unfitText(unfitUses(programs, held));
+  return (
+    <>
+      {usersSentence(programs, held.id)}
+      {unfit === null ? null : (
+        <>
+          {" "}
+          <span className="rule-unfit">{unfit}</span>
+        </>
+      )}
+    </>
+  );
+}
+
+/** Why „+ zmienna” stands off (D-1204). */
+const CHOICE_REFUSALS: Record<ChoiceRefusal, string> = {
+  tooMany: "Nie dodasz: funkcja ma już dziesięć zmiennych.",
+  nothing: "Nie dodasz: w regułach nie ma rzeczy ani liczby do wybrania.",
+};
+
+/**
+ * The rules of the function `view` shows with what stands under them, or in their place the choice of
+ * its new variables while it is open. A change of the function made elsewhere while it is open closes
+ * it, so it never writes over that change.
  */
 export function FunctionList({
   parts,
@@ -198,6 +259,73 @@ export function FunctionList({
   view: FunctionView;
 }) {
   const root = useRef<HTMLDivElement>(null);
+  // The function as it was when the choice opened; null while it is closed.
+  const [choosingFor, setChoosingFor] = useState<ProgramFunction | null>(null);
+  const choosing = choosingFor === view.held;
+  // Set as the choice closes. `from` is the function a change is still to replace: the change can be
+  // drawn after the choice has closed, and „+ zmienna” may stand off only then.
+  const refocus = useRef<{ from: ProgramFunction | null } | null>(null);
+  useLayoutEffect(() => {
+    if (choosing || refocus.current === null) return;
+    if (view.held === refocus.current.from) return;
+    refocus.current = null;
+    // „+ zmienna”, or „+ reguła” where „+ zmienna” now stands off.
+    const buttons = root.current?.querySelectorAll<HTMLElement>(
+      ".rule-list-actions > button:not(:disabled)",
+    );
+    buttons?.[buttons.length - 1]?.focus();
+  });
+
+  function close(from: ProgramFunction | null = null): void {
+    refocus.current = { from };
+    setChoosingFor(null);
+  }
+
+  return (
+    <div ref={root}>
+      {choosing ? (
+        <VariableChoice
+          before={heldContent(view.held)}
+          back="Funkcja"
+          title={`Funkcja „${view.held.name}”`}
+          make="Dodaj zmienne"
+          onGiveUp={() => close()}
+          onMake={(content) => {
+            const added =
+              (content.variables?.length ?? 0) >
+              (view.held.variables?.length ?? 0);
+            close(added ? view.held : null);
+            if (added) parts.editFunction(view.functionId, content);
+          }}
+        />
+      ) : (
+        <FunctionRuleList
+          parts={parts}
+          view={view}
+          onAddVariable={() => setChoosingFor(view.held)}
+        />
+      )}
+    </div>
+  );
+}
+
+/**
+ * The rules of the function `view` shows, as a list of their own with its drag, its „+ reguła”, its
+ * „+ zmienna” and the focus after a drop. The focus after the editing of one of them closes is that of
+ * the program panel.
+ */
+function FunctionRuleList({
+  parts,
+  view,
+  onAddVariable,
+}: {
+  parts: ListParts;
+  view: FunctionView;
+  onAddVariable: () => void;
+}) {
+  const root = useRef<HTMLDivElement>(null);
+  const refusalId = useId();
+  const refusal = choiceRefusal(heldContent(view.held));
   // The rule a drop moved, which takes the focus once it is drawn in its new place.
   const dropped = useRef<RuleId | null>(null);
   const programKind = useProgramKind();
@@ -207,7 +335,7 @@ export function FunctionList({
     root,
     commit: (next, _, move?: MoveHint) => {
       dropped.current = move?.kind === "rule" ? move.ruleId : null;
-      parts.editFunction(view.functionId, contentOf(next), move);
+      parts.editFunction(view.functionId, contentOf(view, next), move);
     },
   });
   useLayoutEffect(() => {
@@ -222,7 +350,7 @@ export function FunctionList({
     if (firstAction === null) return;
     const next = addRule(view.program, group.id, firstAction);
     if (next === null) return;
-    parts.editFunction(view.functionId, contentOf(next));
+    parts.editFunction(view.functionId, contentOf(view, next));
     parts.onOpen({
       groupId: group.id,
       ruleId: innerRuleId({ user: view.user, inner: view.program.nextRuleId }),
@@ -240,22 +368,24 @@ export function FunctionList({
       onClickCapture={drag.swallowClick}
       onContextMenu={drag.holdMenu}
     >
-      <ol className="rule-list-rules">
-        {group.rules.map((own, index) => (
-          <RuleRow
-            key={own.id}
-            parts={inList}
-            groupId={group.id}
-            rule={own}
-            id={own.id}
-            number={
-              view.number === ""
-                ? String(index + 1)
-                : `${view.number}.${index + 1}`
-            }
-          />
-        ))}
-      </ol>
+      <ShownVariablesContext value={{ held: view.held, use: view.use }}>
+        <ol className="rule-list-rules">
+          {group.rules.map((own, index) => (
+            <RuleRow
+              key={own.id}
+              parts={inList}
+              groupId={group.id}
+              rule={own}
+              id={own.id}
+              number={
+                view.number === ""
+                  ? String(index + 1)
+                  : `${view.number}.${index + 1}`
+              }
+            />
+          ))}
+        </ol>
+      </ShownVariablesContext>
       {/* Drawn empty: the drag puts the lifted copy of a row in it (`rule-drag.ts`). */}
       <div className="rule-drag-layer" ref={drag.layer} />
       {drag.line === null ? null : <DropLine top={drag.line.top} />}
@@ -267,7 +397,20 @@ export function FunctionList({
           disabled={firstAction === null}
           onClick={add}
         />
+        <ReactButton
+          text="+ zmienna"
+          kind="action"
+          variant="small"
+          disabled={refusal !== null}
+          describedBy={refusal === null ? undefined : refusalId}
+          onClick={onAddVariable}
+        />
       </div>
+      {refusal === null ? null : (
+        <p className="function-refusal" id={refusalId}>
+          {CHOICE_REFUSALS[refusal]}
+        </p>
+      )}
     </div>
   );
 }
@@ -286,7 +429,7 @@ export function FunctionRules({
     <li className="rule-inner">
       {parts.listedPrograms === null ? null : (
         <p className="rule-function-users">
-          {usersSentence(parts.listedPrograms, view.functionId)}
+          {usersWords(parts.listedPrograms, view.held)}
         </p>
       )}
       <FunctionList parts={parts} view={view} />
