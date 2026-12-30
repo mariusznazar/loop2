@@ -57,6 +57,7 @@ import { useProgramKind } from "./program-kind.js";
 import type { RuleDrag } from "./rule-drag.js";
 import {
   actionParts,
+  actionSentence,
   conditionParts,
   countText,
   groupSummary,
@@ -722,12 +723,19 @@ export function RuleRow({ parts, groupId, rule, id, number }: RuleRowProps) {
               isGonePart(rule.action) ? "rule-action rule-gone" : "rule-action"
             }
           >
-            {isGonePart(rule.action) || isFunctionUse(rule.action) ? null : (
-              <GameIcon {...actionLook(rule.action.kind)} />
+            {isGonePart(rule.action) ? (
+              // The outer element already has the warning role, so the words stand in it bare.
+              actionSentence(rule.action)
+            ) : (
+              <>
+                {isFunctionUse(rule.action) ? null : (
+                  <GameIcon {...actionLook(rule.action.kind)} />
+                )}
+                <span className="rule-action-words">
+                  <SentenceParts pieces={actionParts(rule.action, show)} />
+                </span>
+              </>
             )}
-            <span className="rule-action-words">
-              <SentenceParts pieces={actionParts(rule.action, show)} />
-            </span>
           </span>
         }
         reason={reason}
