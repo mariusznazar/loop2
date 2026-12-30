@@ -8,6 +8,7 @@ import { canSendMap, programOf, type GameResult } from "./game.js";
 import { recordOfJudging, type JudgingRecord } from "./judging-record.js";
 import { movedToBackpack, pieceOfKind, type Piece } from "./pieces.js";
 import { keptPieceByPiece } from "./piece-keeping.js";
+import { expandedProgram } from "./program-functions.js";
 import { mapProgramById } from "./programs.js";
 import { newMapRun, stepMinute } from "./run.js";
 import { mapRunEnded } from "./run-end.js";
@@ -80,7 +81,7 @@ function judgingEntry(
  * `ids.mapId` (D-439): a map run of that map from each of the data's twelve seeds, in their order, each
  * passed game minute by game minute to its end or to the data's cap, the minute of the cap itself
  * counting, as the balance instrument stops a run. Each map run is an earning loop's: the program
- * reduced to the character's repertoire on the map as the Understanding stands (D-249, D-120), the character's skills and
+ * with the rules of its functions in their places (D-1141), reduced to the character's repertoire on the map as the Understanding stands (D-249, D-120), the character's skills and
  * traits as they stand, and the take list cut by the chest, the height of the character's backpack
  * (D-64) and the map's entry cap, without the items the map's list keeps out (D-187), the same for
  * all twelve, the pieces of the kinds kept piece by
@@ -131,7 +132,7 @@ export function judgeOnSeeds(
   for (const { item, count } of equipment) backpack[item] = count;
   const program = programOf(
     state,
-    chosen.program,
+    expandedProgram(chosen.program, state.functions),
     character.id,
     character.skills,
     mapId,

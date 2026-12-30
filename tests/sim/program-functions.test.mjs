@@ -85,6 +85,9 @@ function course(game, { mapId, seedMs, minutes, named = (id) => id }) {
           .map(([id, count]) => [named(Number(id)), count])
           .sort(([one], [other]) => one - other),
         understanding: state.understanding,
+        marks: Object.entries(state.ruleFaults.rules)
+          .map(([id, mark]) => [named(Number(id)), mark])
+          .sort(([one], [other]) => one - other),
         events,
       }),
       (key, value) =>

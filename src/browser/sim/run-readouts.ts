@@ -6,6 +6,7 @@ import { attackContext, type TurnGear } from "./combat.js";
 import { advanceMinutes } from "./game.js";
 import { nowLine, type NextLine, type NowAndNext } from "./now-next.js";
 import { judgeProgram, type ProgramJudgement } from "./program.js";
+import { expandedProgram } from "./program-functions.js";
 import { mapRunEnded } from "./run-end.js";
 import { reachOf } from "./understanding.js";
 import { BALANCE } from "./data/balance.js";
@@ -13,7 +14,8 @@ import type { CombatResult, GameMapRun, GameState, RuleId } from "./types.js";
 
 /**
  * What the copy of the map run shows beside its rules: the judgement of every rule and rule group
- * and the rule whose action is being carried out.
+ * and the rule whose action is being carried out. The rules of a function stand in the place of its
+ * use, under the composed numbers of `expandedProgram`.
  */
 export type RuleSigns = {
   judgement: ProgramJudgement;
@@ -33,7 +35,8 @@ export type RuleSigns = {
 export function ruleSigns(state: GameState): RuleSigns | null {
   const run = state.run;
   if (!run) return null;
-  const judgement = judgeProgram(run, run.copy.program, {
+  const { program, functions } = run.copy;
+  const judgement = judgeProgram(run, expandedProgram(program, functions), {
     reach: reachOf(state),
     combat: attackContext(run),
   });

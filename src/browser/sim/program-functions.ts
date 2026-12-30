@@ -1,6 +1,8 @@
 // The functions of the programs (D-1140) as the rules of the game read them. A program that uses
 // functions is judged and carried out as the program with the rules of each function in the place of
-// the rule that uses it (D-1141), so that no other file has to know what a use is.
+// the rule that uses it (D-1141), so that no other file has to know what a use is. A screen that shows
+// a use as one row reads it whole here.
+import type { JoinedMark, ProgramJudgement, RuleJudgement } from "./program.js";
 import type {
   FunctionId,
   FunctionUse,
@@ -131,4 +133,75 @@ export function functionsOfCopy(
   const used = usedIds(program);
   const taken = (functions ?? []).filter(({ id }) => used.has(id));
   return taken.length === 0 ? {} : { functions: taken, baseFunctions: taken };
+}
+
+/** Whether a condition holds, read from the mark the judging gave it (D-300). */
+function markHolds(condition: JoinedCondition, mark: JoinedMark): boolean {
+  if (typeof mark === "boolean") return mark;
+  // A mark of parts stands beside a list alone.
+  const { connective, parts } = condition as Extract<
+    JoinedCondition,
+    { parts: unknown }
+  >;
+  const holds = (part: JoinedMark, at: number) => markHolds(parts[at], part);
+  return connective === "all"
+    ? mark.parts.every(holds)
+    : mark.parts.some(holds);
+}
+
+/**
+ * What the whole use of a function by rule `user` shows (D-1147), read from `judgement`, the judging of
+ * every rule of `expanded`: `go` where a rule of the function can; else `blocked` with the reason of the
+ * first from the top whose condition, joined with that of the use, holds; else `unmet`, where the
+ * condition of the use does not hold, no rule of the function has a holding one or there is none.
+ */
+export function useJudgement(
+  user: RuleId,
+  expanded: Program,
+  judgement: ProgramJudgement,
+): RuleJudgement {
+  const rules = expanded.groups
+    .flatMap((group) => group.rules)
+    .filter(({ id }) => innerRuleOf(id)?.user === user);
+  if (rules.some(({ id }) => judgement.rules[id].bar === "go"))
+    return { bar: "go", reason: null };
+  const stuck = rules.find(
+    ({ id, condition }) =>
+      judgement.rules[id].bar === "blocked" &&
+      markHolds(condition, judgement.marks.rules[id]),
+  );
+  return stuck ? judgement.rules[stuck.id] : { bar: "unmet", reason: null };
+}
+
+/** The starts counted for the whole use of a function by rule `user`: the sum over its rules. */
+export function useCount(
+  counts: Readonly<Record<RuleId, number>>,
+  user: RuleId,
+): number {
+  return Object.entries(counts).reduce(
+    (sum, [id, count]) =>
+      innerRuleOf(Number(id))?.user === user ? sum + count : sum,
+    0,
+  );
+}
+
+/**
+ * `expandedProgram` as a program of its own, such as an earning loop stores: each rule of a function
+ * under a new number of the program's, so that no use and no composed number is left in it. A program
+ * that uses no function comes back as the very object it is.
+ */
+export function plainProgram(
+  program: Program,
+  functions: readonly ProgramFunction[] | undefined,
+): Program {
+  const expanded = expandedProgram(program, functions);
+  if (expanded === program) return program;
+  let { nextRuleId } = program;
+  const numbered = (rule: ProgramRule): ProgramRule =>
+    innerRuleOf(rule.id) === null ? rule : { ...rule, id: nextRuleId++ };
+  const groups = expanded.groups.map((group) => ({
+    ...group,
+    rules: group.rules.map(numbered),
+  }));
+  return { ...expanded, groups, nextRuleId };
 }
