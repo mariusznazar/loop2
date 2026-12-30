@@ -45,6 +45,9 @@ const contrast = (a, b) => ratio(luminance(a), luminance(b));
 // the fill is lowest: of the ground, the sky and whatever stands there, trunks, walls and props, with the
 // shadow, the fog, the falling snow or the dust, without a campfire and with one in full flame. At 37 °C the
 // body does not cool, so Martwa strefa has no frost.
+// Zbocze — hala was measured in another way: with the clock running, over 8 screenshots of each state with
+// and without a campfire, at both sizes, the body set to 38 °C, at which the game draws no frost, and the
+// badge over the character hidden.
 // What this test guards: the frost's tokens against those colours, measured once. It does not follow the
 // light: a change of the light, of the weather, of the warmth, of the gold, of the cold layer or of the ground
 // of a map passes unseen, and its author measures the colours again.
