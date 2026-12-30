@@ -203,11 +203,11 @@ export const EFFECT_SIGNS: Readonly<
 };
 
 /**
- * Above the head and ahead of the nose: the one place that clears the stars of a lost turn and the fire
- * of the back on the smallest creature as on the largest, since signs on a creature do not cover each
- * other (D-833).
+ * Over the head, above the stars of a lost turn: the sign says whose move it is, and signs on a
+ * creature do not cover each other (D-833). The stars span the whole head, so there is no room beside
+ * them over it.
  */
-const OVER_THE_HEAD: SignPlace = { along: -0.2, up: 1.25 };
+const OVER_THE_HEAD: SignPlace = { along: 0.2, up: 1.55 };
 
 /**
  * The sign of each kind of an announced move, the same drawing as the icon the kind names (D-1243). It

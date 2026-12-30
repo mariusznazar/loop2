@@ -237,7 +237,7 @@ const covered = ({ picture, anchor, images }, box) => {
   return found;
 };
 
-// Breaks: a sign of a move put on the stars or on another sign of the creature, or one of no height.
+// Breaks: a sign of a move put beside the head or low on it, on the stars or on another sign.
 test("the sign of a move stands over the head of every creature and covers neither the stars nor another sign", () => {
   // decision: D-833 "Each kind of announced move has a sign of its own too (D-1243), and the signs on the creature do not cover each other."
   const boxes = Object.entries(CREATURE_BOXES);
@@ -246,8 +246,14 @@ test("the sign of a move stands over the head of every creature and covers neith
     for (const [kind, move] of Object.entries(MOVE_SIGNS)) {
       const own = covered(move, box);
       assert.ok(own.size > 0, kind);
-      const height = box.bottom - box.top;
-      assert.ok(move.images[0].place.up * height >= height, kind);
+      // The creature is drawn facing left, so its head is over the front half of its box.
+      const middle = (box.left + box.right) / 2;
+      const top = box.top - box.bottom;
+      const astray = [...own].filter((place) => {
+        const [column, line] = place.split(",").map(Number);
+        return column < box.left || column >= middle || line >= top;
+      });
+      assert.deepEqual(astray, [], `${creature}: ${kind} not over the head`);
       for (const [effect, sign] of Object.entries(EFFECT_SIGNS)) {
         const other = covered(sign, box);
         assert.deepEqual(
