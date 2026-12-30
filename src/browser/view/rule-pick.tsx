@@ -15,6 +15,7 @@ import { programActionDef, programConditionDef } from "../sim/camp-programs.js";
 import { isGonePart, passedOverPart } from "../sim/gone-parts.js";
 import { isFunctionUse } from "../sim/program-functions.js";
 import { isOpposite } from "../sim/rule-conditions.js";
+import { isWalkTo, walkThings } from "../sim/walk-things.js";
 import type {
   Action,
   Condition,
@@ -43,7 +44,13 @@ import {
   conditionPickGroups,
   conditionTargetPick,
 } from "./rule-picks.js";
-import { actionParts, actionSentence, namesResource } from "./rule-sentence.js";
+import {
+  actionParts,
+  actionSentence,
+  namesResource,
+  walkThingPieces,
+} from "./rule-sentence.js";
+import { type MarkedField, WalkFields } from "./walk-fields.js";
 import { ThingPick } from "./thing-pick.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import { GameIcon } from "./controls/react-game-icon.js";
@@ -171,10 +178,13 @@ function VariableCells({
   field,
   cells,
   variables,
+  nth,
 }: {
   field: RuleField;
   cells: VariableCell[];
   variables: VariablePicks | undefined;
+  /** Which thing of „Idź” the pick changes. */
+  nth?: number;
 }) {
   if (cells.length === 0 || variables === undefined) return null;
   return (
@@ -186,7 +196,7 @@ function VariableCells({
           <VariableFace cell={cells.find((c) => c.value === id)!} />
         )}
         describe={null}
-        onChoose={(id) => variables.pick(field, Number(id))}
+        onChoose={(id) => variables.pick(field, Number(id), nth)}
       />
     </div>
   );
@@ -270,7 +280,8 @@ type PickEdits = {
   /** The group of the pick shown, by its identifier; null for the group of the value the rule holds. */
   group: string | null;
   onGroup: (id: string) => void;
-  onChoose: (field: RuleField, value: string) => void;
+  /** A pick in a field; `nth` tells the things of „Idź” apart, the number of them standing for one more. */
+  onChoose: (field: RuleField, value: string, nth?: number) => void;
   /** „Gotowe z …”: folds the pick. */
   onDone: () => void;
   /** The variables of the function, in the editing of a rule of a function alone. */
@@ -454,8 +465,9 @@ export function ActionRow({
  * The pick of the action `action`, which unfolds under its row in two steps (D-306): „1 Czynność”,
  * the names of the groups over the cells of the group shown, and, where the action takes a
  * target, „2” under the question its data give with the targets; with none, the sentence that says
- * so. The group „Funkcje”, last, holds `functions` and stands not where there is none (D-290); a pick
- * of one of them goes to `onChooseFunction`. „Gotowe z czynnością” ends it. The open pick is a zone a step of the tutorial keeps clear, so the step on the
+ * so. Over the targets of „Idź” stand the fields of its things (`walk-fields.tsx`). The group „Funkcje”,
+ * last, holds `functions` and stands not where there is none (D-290); a pick of one of them goes to
+ * `onChooseFunction`. „Gotowe z czynnością” ends it. The open pick is a zone a step of the tutorial keeps clear, so the step on the
  * campfire, which stands at the row of the action at a pick (D-482), leaves the cells the player is picking from in sight.
  */
 export function ActionPickView({
@@ -466,12 +478,15 @@ export function ActionPickView({
   onGroup,
   onChoose,
   onDone,
+  onRemoveThing,
   functions,
   onChooseFunction,
   variables,
 }: PickEdits & {
   state: GameState;
   action: RuleAction;
+  /** „✕” at a thing of „Idź”. */
+  onRemoveThing: (nth: number) => void;
   functions: readonly ProgramFunction[];
   onChooseFunction: (id: FunctionId) => void;
 }) {
@@ -487,7 +502,45 @@ export function ActionPickView({
     "";
   const inFunctions = shown === FUNCTION_GROUP;
   const step = actionTargetStep(state, action, programKind);
-  const things = variables?.cells("actionTarget") ?? [];
+  const show = useVariableWords();
+  const kind = isGonePart(action) || isFunctionUse(action) ? "" : action.kind;
+  const offered = (nth: number) => {
+    const held = actionTargetStep(state, action, programKind, nth);
+    const things = variables?.cells("actionTarget", nth) ?? [];
+    return {
+      things,
+      cells: held.takesTarget ? unmarkedOf(held.cells, things) : [],
+    };
+  };
+  /** The things for the thing `nth`; another `turn` draws the pick anew, on the kind of the thing held. */
+  const targets = ({ nth, turn }: MarkedField) => {
+    const { things, cells } = offered(nth);
+    return (
+      <>
+        <VariableCells
+          field="actionTarget"
+          cells={things}
+          variables={variables}
+          nth={nth}
+        />
+        <ThingPick
+          key={`${kind}:${turn}`}
+          label={FIELD_LABELS.actionTarget}
+          cells={cells}
+          describe={
+            described
+              ? cellDescriptions("actionTarget", null, programKind)
+              : null
+          }
+          onChoose={(value) => onChoose("actionTarget", value, nth)}
+        />
+      </>
+    );
+  };
+  const mayStand = (nth: number) =>
+    Object.values(offered(nth)).some((cells) =>
+      cells.some((cell) => !cell.greyed),
+    );
   return (
     <div className="rule-panel-action-open" {...{ [TUTORIAL_MARKS.clear]: "" }}>
       <p className="rule-panel-step">
@@ -522,22 +575,17 @@ export function ActionPickView({
           <p className="rule-panel-step">
             <span className="rule-panel-step-number">2</span> {step.question}
           </p>
-          <VariableCells
-            field="actionTarget"
-            cells={things}
-            variables={variables}
-          />
-          <ThingPick
-            key={isGonePart(action) || isFunctionUse(action) ? "" : action.kind}
-            label={FIELD_LABELS.actionTarget}
-            cells={unmarkedOf(step.cells, things)}
-            describe={
-              described
-                ? cellDescriptions("actionTarget", null, programKind)
-                : null
-            }
-            onChoose={(value) => onChoose("actionTarget", value)}
-          />
+          {"kind" in action && isWalkTo(action) ? (
+            <WalkFields
+              things={walkThingPieces(action, show)}
+              mayAdd={mayStand(walkThings(action).length)}
+              onRemove={onRemoveThing}
+            >
+              {targets}
+            </WalkFields>
+          ) : (
+            targets({ nth: 0, turn: 0 })
+          )}
         </>
       ) : (
         <p className="rule-panel-no-target">{step.sentence}</p>

@@ -18,6 +18,7 @@ import {
   markIn,
   variablesAt,
   type ValuePlace,
+  withNextThing,
   withPlainAt,
   withVariableAt,
 } from "../sim/variable-edits.js";
@@ -25,7 +26,7 @@ import { type ConditionPath, replaceRules } from "./condition-edits.js";
 import { rowAt } from "./condition-field.js";
 import { heldContent, type FunctionView } from "./function-editing.js";
 import type { RuleField } from "./program-editor.js";
-import type { RulePickCell } from "./rule-picks.js";
+import { PICK_REASONS, type RulePickCell } from "./rule-picks.js";
 import { showVariable } from "./variable-words.js";
 
 /** Why a variable stands greyed (D-1203). */
@@ -50,15 +51,19 @@ export type VariableCell = RulePickCell<string> & {
 
 /** The variables of the picks of one editing. */
 export type VariablePicks = {
-  /** The cells of the variables that may stand at `field`; none where nothing there can be one. */
-  cells: (field: RuleField) => VariableCell[];
-  pick: (field: RuleField, id: VariableId) => void;
+  /**
+   * The cells of the variables that may stand at `field`; none where nothing there can be one. `nth` tells
+   * the things of „Idź” apart, the number of them standing for one more.
+   */
+  cells: (field: RuleField, nth?: number) => VariableCell[];
+  pick: (field: RuleField, id: VariableId, nth?: number) => void;
 };
 
 /** The place `field` changes, with the part that holds it; null where it holds no thing or number there. */
 function placeOf(
   { program, groupId, index, row }: EditedPlace,
   field: RuleField,
+  nth: number,
 ): { place: ValuePlace; part: Condition | Action } | null {
   const rule =
     index === null
@@ -68,7 +73,7 @@ function placeOf(
   const { id: ruleId, action } = rule;
   if (field === "actionTarget")
     return "kind" in action && ("resource" in action || "item" in action)
-      ? { place: { ruleId, at: "action", of: "thing" }, part: action }
+      ? { place: { ruleId, at: "action", of: "thing", nth }, part: action }
       : null;
   if (field !== "conditionTarget" && field !== "number") return null;
   const part = rowAt(rule.condition, row);
@@ -82,11 +87,18 @@ function placeOf(
     : null;
 }
 
-/** The content of the function with the rules as the program shows them, under their numbers there. */
-function contentOf({ within, program, groupId }: EditedPlace) {
+/**
+ * The content of the function with the rules as the program shows them, under their numbers there, and with
+ * the empty field of „Idź” where `place` is of it.
+ */
+function contentOf(
+  { within, program, groupId }: EditedPlace,
+  place: ValuePlace,
+) {
+  const { rules } = program.groups.find((group) => group.id === groupId)!;
   return {
     ...heldContent(within.held),
-    rules: program.groups.find((group) => group.id === groupId)!.rules,
+    rules: withNextThing(rules, place),
     nextRuleId: program.nextRuleId,
     kind: within.held.kind,
   };
@@ -101,12 +113,13 @@ export function withPlainPicked(
   edited: EditedPlace,
   field: RuleField,
   value: string | number,
+  nth = 0,
 ): Program | null {
-  const found = placeOf(edited, field);
-  if (found === null || markIn(found.part, found.place.of) === undefined)
+  const found = placeOf(edited, field, nth);
+  if (found === null || markIn(found.part, found.place.of, nth) === undefined)
     return null;
   const { rules } = withPlainAt(
-    contentOf(edited),
+    contentOf(edited, found.place),
     found.place,
     value as ItemId | number,
   );
@@ -126,12 +139,13 @@ export function variablePicks(
   const { held, use } = edited.within;
   const words = use === null ? null : showVariable({ held, use }, programKind);
   return {
-    cells: (field) => {
-      const found = placeOf(edited, field);
+    cells: (field, nth = 0) => {
+      const found = placeOf(edited, field, nth);
       if (found === null) return [];
-      const mark = markIn(found.part, found.place.of);
-      return variablesAt(contentOf(edited), found.place).map(
-        ({ variable: { id, name }, fits }) => {
+      const mark = markIn(found.part, found.place.of, nth);
+      return variablesAt(contentOf(edited, found.place), found.place).map(
+        ({ variable: { id, name }, fits, standsBeside }) => {
+          const unfit = standsBeside ? PICK_REASONS.onList : NO_THING_FITS;
           const beside = words === null ? null : words(id)!.text;
           return {
             value: String(id),
@@ -140,17 +154,22 @@ export function variablePicks(
             label: beside === null ? name : `${name} — ${beside}`,
             chosen: id === mark,
             greyed: !fits,
-            reason: fits ? null : NO_THING_FITS,
+            reason: fits ? null : unfit,
             time: null,
             note: null,
           };
         },
       );
     },
-    pick: (field, id) => {
-      const found = placeOf(edited, field);
-      if (found === null || markIn(found.part, found.place.of) === id) return;
-      const { rules } = withVariableAt(contentOf(edited), found.place, id);
+    pick: (field, id, nth = 0) => {
+      const found = placeOf(edited, field, nth);
+      if (found === null || markIn(found.part, found.place.of, nth) === id)
+        return;
+      const { rules } = withVariableAt(
+        contentOf(edited, found.place),
+        found.place,
+        id,
+      );
       onCommit(replaceRules(edited.program, edited.groupId, rules), field);
     },
   };

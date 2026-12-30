@@ -19,6 +19,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/carried-save.ts` | reader | D-206 |
 | `src/browser/sim/carried-team.ts` | reader | D-206 |
 | `src/browser/sim/carried-programs.ts` | reader | D-206 |
+| `src/browser/sim/carried-elements.ts` | reader | D-206 |
 | `src/browser/sim/carried-outings.ts` | reader | D-546 |
 | `src/browser/sim/carried-closing.ts` | reader | D-546 |
 | `src/browser/sim/carried-trees.ts` | reader | D-545 |
@@ -102,7 +103,8 @@ tej pętli jest `null` (D-241),
 `creatureEffects` w turze walki, `power` w działaniu postaci w walce, `functions`
 razem z `nextFunctionId` w grze, `functions` razem z `baseFunctions` w kopii przebiegu,
 `variables` razem z `nextVariableId` w funkcji, `values` w użyciu funkcji i znaki
-`thingVariable` i `numberVariable` w regułach funkcji, niżej), tylko własne klucze, liczby
+`thingVariable` i `numberVariable` w regułach funkcji, niżej, `besides` w „Idź”, czyli
+dalsze rzeczy tej czynności, D-1230), tylko własne klucze, liczby
 o zakresie swojego typu, identyfikatory z danych, odwołania, za którymi idzie
 symulacja, brak luk w listach i liczba egzemplarzy równa egzemplarzom w
 miejscach, w których stoją. Do budowy dokumentu należy też zgodność pól tego

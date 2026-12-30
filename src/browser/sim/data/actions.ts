@@ -64,7 +64,7 @@ export type ActionDef = {
   description: string;
   /** The group of the program editor's pick the action stands in; a new action names one. */
   group: ActionGroupId;
-  /** Status text; for walkTo the resource name follows it. */
+  /** Status text; for walkTo the names of its resources follow it. */
   status: string;
   /** Fixed duration in game minutes; null = taken from the target tile; see `ActionMinutes`. */
   minutes: ActionMinutes;
@@ -245,7 +245,7 @@ export const ACTIONS = {
     icon: "walk-to",
     plate: "move",
     description:
-      "Idzie do najbliższego znanego kafelka, na którym leży wybrany zasób.",
+      "Idzie do najbliższego znanego kafelka, na którym leżą wszystkie wybrane rzeczy.",
   },
   walkToCampfire: {
     label: "Idź — ognisko",

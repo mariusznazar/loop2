@@ -9,6 +9,7 @@ import { type KeyboardEvent, type RefObject, useEffect, useState } from "react";
 import type { ActionId } from "../sim/data/actions.js";
 import type { GearPlace } from "../sim/data/gear.js";
 import type { ItemId } from "../sim/data/items.js";
+import { isWalkTo } from "../sim/walk-things.js";
 import { MAPS } from "../sim/data/maps.js";
 import type { ResourceId } from "../sim/data/resources.js";
 import { isGonePart } from "../sim/gone-parts.js";
@@ -57,6 +58,7 @@ import {
   withActionItem,
   withActionKind,
   withActionResource,
+  withWalkThing,
 } from "./program-editor.js";
 import type { TutorialTracker } from "./tutorial-tracker.js";
 
@@ -102,6 +104,8 @@ type RuleTarget = {
   row: ConditionPath;
   condition: Condition | GonePart | null;
   action: RuleAction | null;
+  /** Which thing of „Idź” the pick of a target changes, the number of its things for one more; none for the first. */
+  nth?: number;
 };
 
 /** The program after `value` is picked in `field` of `target`; null where it changes nothing. */
@@ -113,7 +117,7 @@ export function changedProgram(
   value: string,
   programKind: ProgramKind,
 ): Program | null {
-  const { groupId, index, row, condition, action } = target;
+  const { groupId, index, row, condition, action, nth = 0 } = target;
   switch (field) {
     case "condition":
       return withConditionKind(
@@ -169,6 +173,8 @@ export function changedProgram(
           );
     case "actionTarget":
       if (index === null) return null;
+      if (action !== null && "kind" in action && isWalkTo(action))
+        return withWalkThing(program, groupId, index, nth, value as ResourceId);
       // An item verb takes an item of its own targets, any other verb a resource.
       return action !== null &&
         !isGonePart(action) &&
@@ -322,12 +328,12 @@ export function usePickEdits({
         });
 
   /** A pick in `field`: the change goes to the page, and no other field opens. */
-  function choose(field: RuleField, value: string): void {
+  function choose(field: RuleField, value: string, nth = 0): void {
     if (target === null) return;
     if (field === "action") pickedAction(value as ActionId);
     // A plain thing takes a variable's place, the thing under its mark included (D-1203).
     const plain =
-      edited === null ? null : withPlainPicked(edited, field, value);
+      edited === null ? null : withPlainPicked(edited, field, value, nth);
     const changed =
       plain ??
       changedProgram(
@@ -339,6 +345,7 @@ export function usePickEdits({
           row: opened.row,
           condition: opened.single,
           action: target.action,
+          nth,
         },
         field,
         value,
@@ -375,6 +382,15 @@ export function usePickEdits({
       items: state.understanding.items,
       run,
     });
+    if (next !== null) onCommit(next);
+  }
+
+  /** „✕” at the thing `nth` of „Idź”: a pick of the player's, so no condition writes over it (D-988). */
+  function removeThing(nth: number): void {
+    if (target === null || target.index === null) return;
+    suggestion.end(opened.openKey);
+    const { groupId, index } = target;
+    const next = withWalkThing(program, groupId, index, nth, null);
     if (next !== null) onCommit(next);
   }
 
@@ -417,6 +433,7 @@ export function usePickEdits({
       group: opened.group,
       onGroup: (id: string) => opened.show(opened.active, opened.row, id),
       onChoose: choose,
+      onRemoveThing: removeThing,
       variables,
     },
   };

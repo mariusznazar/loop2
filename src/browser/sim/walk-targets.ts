@@ -23,14 +23,16 @@ export function nearestCampfireMinutes(run: WalkView): number {
   return campfire?.minutesLeft ?? 0;
 }
 
-/** The tile a walk to a resource heads for: the nearest revealed tile holding some of it. */
+/** The tile „Idź” heads for: the nearest revealed tile holding some of each of `resources` (D-1230). */
 export function walkTarget(
   run: WalkView,
-  resource: ResourceId,
+  resources: readonly ResourceId[],
 ): { tile: Tile; minutes: number; next: Hex } | null {
   return nearestByWalking(
     run,
-    (tile) => tile.revealed && (tile.stock[resource] ?? 0) > 0,
+    (tile) =>
+      tile.revealed &&
+      resources.every((resource) => (tile.stock[resource] ?? 0) > 0),
   );
 }
 

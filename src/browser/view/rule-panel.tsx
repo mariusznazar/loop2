@@ -662,6 +662,7 @@ function RuleEditing({
         >
           {active === "action" ? (
             <ActionPickView
+              key={opened.openKey}
               {...edits}
               group={opened.group ?? pick.groupOf(opened.openKey)}
               state={state}

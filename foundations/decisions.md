@@ -9907,14 +9907,12 @@ the world can be carried out where a thing of its kind is known and the characte
 one, and nowhere else: there it has nothing to go to. A tile holds at most one campfire, which warms
 only that tile.
 
+The thing of the world „Idź” with several things points at is a tile on which all of them lie (D-1230).
+
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-23
-- **Verification:** invariants: walk-target · walk-feasibility · program-world-reference. tests:
-  „Idź — ognisko” taking one move toward the nearer of two campfires, passed over where no campfire
-  stands or on a campfire's tile, and staying on the campfire it reached; „Wytwórz — ognisko” not
-  carried out on a tile that has a campfire; a campfire and a burning stick on another tile not
-  warming the character.
+- **Verification:** invariants: walk-target · walk-feasibility · program-world-reference.
 - **Origin:** none
 
 *Rationale:* the layout of a game map differs on every seed, and campfires arise in a different
@@ -9925,7 +9923,8 @@ the program rule and picks a later one, as it does for any action of the charact
 carried out. A second campfire on one tile warms nothing above the ceiling of warmth and spoils the
 reading of the conditions about the fire. There may be several campfires, one to a tile, each warming
 only where it stands; "nearest" is the one reference that means the same on every map run. Accepted
-with it: a program cannot be written to go to that farther one.
+with it: a program cannot be written to go to that farther one. „Idź” with several things still points at one
+thing of the world, the nearest tile that holds them all, so the rule above holds for it unchanged.
 *Rejected:* numbering tiles in program rules — a program is written before the map run, and the
 layout is drawn at its start; numbering the campfires in program rules — a program is written before
 the map run, and the campfires arise during it.
@@ -10269,6 +10268,34 @@ A function of the kind „obóz” (D-1146) holds only these actions and conditi
 *Rationale:* The portion goes to the one of the lowest satiety (D-1091), so the condition reads the number that the next portion answers, and where there is nobody to ask about both directions are false, as in D-376. That it reads the lowest one is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
 *Rejected:* for the reading: the player names whom the rule concerns — every rule doubles for two people; for the range, the step, the first number and a map with nobody to feed, what was weighed is unknown.
 
+### D-1230 — Where does „Idź” with several things lead?
+
+„Idź” takes one to three things and leads to the nearest known tile, by game minutes of walking, on which at least one piece of each of them lies. The order of the things changes nothing of where it leads.
+
+The saved game state holds all the things of „Idź”, and an „Idź” from an older one enters with its one thing.
+
+- **Scope:** simulation, browser-view, balance-tools
+- **Based on:** none
+- **Relations:** derives from D-26 · derives from D-206
+- **Verification:** invariants: walk-target · walk-feasibility.
+- **Origin:** none
+
+*Rationale:* what a player makes of several things is made where they lie together, and rules with one thing each lead to the nearest tile of one of them and stop there. Three things are as many as a function that looks for a place takes in its variables, so it can go back to the place it found. Accepted with it: tiles that hold three chosen things are few, so such a rule is often passed over. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
+*Rejected:* two things — a function with three variables that finds a place cannot go back to the place it found; no limit — long rows, and there are almost no places that hold four chosen things.
+
+### D-1231 — Which actions of a program rule take several things?
+
+„Idź” alone takes several things (D-1230). „Wyczuj” and every other action with a target take one.
+
+- **Scope:** simulation, browser-view
+- **Based on:** none
+- **Relations:** derives from D-1230
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* „Idź” leads to a place the character already knows, so several things only make the choice of the place finer. Accepted with it: a place with several things that is not known yet is still looked for by „Eksploruj” and „Wędruj”. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
+*Rejected:* several things at „Wyczuj” too — the spell grows stronger, and its cost in nature energy has to be settled anew.
+
 ## Programs: ownership, names and the copy
 
 Who owns a program, how programs are named, listed and picked, and what becomes of the copy a map run uses.
@@ -10595,13 +10622,15 @@ The action of a program rule may be a use of a function, and where the condition
 
 Whatever the game reads from the program rules of a program, it reads from the rules of the functions the program uses too, such as a judging, the sentences of the card that sends a character on the rules it will not carry out and the things an earning loop waits for.
 
+In a function each thing of „Idź” may be a variable, beside plain things and other variables, and one „Idź” holds a variable once. A thing that after the values are written in stands twice in one „Idź”, one of them plain or both from variables, counts once and stands once in its row.
+
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-23 · derives from D-1140
 - **Verification:** invariants: program-functions-as-rules.
 - **Origin:** none
 
-*Rationale:* a function is a way of writing a program and no thing of the game, so a program means the same with it and without it. With values the same function serves other things and numbers, and still means what the rules written out would mean.
+*Rationale:* a function is a way of writing a program and no thing of the game, so a program means the same with it and without it. With values the same function serves other things and numbers, and still means what the rules written out would mean. A thing that stands twice in one „Idź” asks for nothing more than the thing once, so the rule goes on working where two values happen to be the same. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
 *Rejected:* unknown
 
 ### D-1142 — What does „Zrób z tego funkcję” do?
@@ -12684,6 +12713,8 @@ A condition that a branch opens gives its rule the same reasons as such an actio
 
 A folded row of a rule with a function none of whose rules can start names the reason of the first of its rules from the top whose condition holds (D-1147). While one of its rules is being carried out, the folded row names no reason (D-308). The reason „{rzecz} tu nie pasuje” of a rule that the thing of the use does not fit (D-1202), such as „patyk tu nie pasuje”, is the exception: it stands at that rule in place of its mark of D-305 and always on the folded row, also while another rule of the function can start or is being carried out, the first such rule from the top giving it.
 
+The reason of „Idź” with several things names them all: „nie znasz miejsca, gdzie leżą patyk i jagoda” and „patyk i jagoda leżą już tutaj”.
+
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-120 · derives from D-308 · derives from D-289
@@ -12701,7 +12732,7 @@ by the reason „brakuje”. Fixing the form and the order of the reasons now ke
 actions from writing their reasons in another form or order. Accepted with it: every new action needs a
 reason of its own later. The reason of an action of a skill the map suppresses and the order of the
 reasons of a rule outside the repertoire are those of loop as well, so a discovered action of a
-suppressed skill reads as suppressed, never as undiscovered. An action the archetype does not teach is discovered too, so the rule says who does it, and since no branch of the character opens it, that reason stands before the one of the branch. An element that does not work in this version is the one cause no play removes, so its reason stands before the others and tells the player to change the rule. The reason names the archetype before the player has met it, as the greyed cell of the pick does (D-289), so the two never differ. A thing that does not fit is a mistake to mend, whatever else the function does, so its reason stays in sight; accepted with it: an amber sentence stands beside a green bar too. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
+suppressed skill reads as suppressed, never as undiscovered. An action the archetype does not teach is discovered too, so the rule says who does it, and since no branch of the character opens it, that reason stands before the one of the branch. An element that does not work in this version is the one cause no play removes, so its reason stands before the others and tells the player to change the rule. The reason names the archetype before the player has met it, as the greyed cell of the pick does (D-289), so the two never differ. A thing that does not fit is a mistake to mend, whatever else the function does, so its reason stays in sight; accepted with it: an amber sentence stands beside a green bar too. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. The reason of „Idź” with several things names each of them, since no place with all of them is known even where a place with one of them is; accepted with it: the reason is longer. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
 *Rejected:* the reasons written by the author of the work itself and judged only when the work is
 merged; a table with corrections of chosen rows; for the reason „wygaszone na tej mapie” and the order
 of the reasons of a rule outside the repertoire, unknown; for an action the archetype does not teach: the reason „jeszcze nieodkryte: {name}”, as before — untrue to a player who has discovered the action; for the reason of an element that does not work in this version: the same reason with no name — the author of a change writes nothing, but the player does not know what stood there; for an archetype the Understanding does not hold yet: a reason that does not name it — a rule and the pick of the same action would say two things; for the condition of a branch, the ways weighed stand in D-772; the amber bar alone, with no reason — the player has to unfold to learn it; for „{rzecz} tu nie pasuje” on the folded row, only when nothing in the function can start — the mistake shows only after an unfolding or in the sentence „Używają jej: …”.
@@ -12847,6 +12878,25 @@ The price of „Rozpal latarenką — ognisko” names after its sticks the use 
 
 *Rationale:* a price says without what an action does not start, and what it takes, as at „Skrzesaj” with the use of the flint.
 *Rejected:* unknown
+
+### D-1232 — How does the player pick the things of „Idź”?
+
+The things of „Idź” (D-1230) are picked in fields over the list of its second step (D-306): a click on the list changes the marked field, and „+ jeszcze jedna rzecz” adds the next. The marked field is framed in `accent`, twice as thick as the frame of the others, as the place the next click on the list acts on. A thing added to „Idź” or taken away by „✕” is a pick of the player's, after which the condition suggests nothing more (D-988).
+
+The empty field „+ jeszcze jedna rzecz” adds changes no rule until a thing is picked in it, and it goes once the player turns to something else. With one thing no field has „✕”.
+
+A thing that stands in another field of the same „Idź” stands greyed on the list with „już na liście”, a reason that yields to „robi to {archetyp}” alone (D-289).
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-306 · derives from D-988 · narrows D-289 · narrows D-499
+- **Verification:** No invariant and no test checks the look of the fields, or that „już na liście” yields to „robi to {archetyp}”, since every archetype teaches „Idź” with every thing today, so no state of the game shows both. An agent compares a change with that part:
+  - complies: the marked field framed in `accent` and the others in `control-border`, the row of the fields breaking at a page area 360 px wide; with an archetype that does not teach „Idź” with „Ruda”, the „Ruda” of another field greyed with „robi to {archetyp}”
+  - violates: the marked field told from the others by nothing on the screen; the same „Ruda” greyed with „już na liście”
+- **Origin:** none
+
+*Rationale:* the fields show every chosen thing at once, whatever part of the list stands in sight, and a thing is changed by one click. Accepted with it: a row more at every „Idź”, and a second thing takes two clicks. The reason „już na liście” tells why a thing that lies on the map cannot be clicked, and it is truer at that field than the reasons of the map; only what no act of the player opens stands before it. The list under the fields changes the marked one alone, so the player has to see at once which it is; the mockup the author of the game chose frames it in `accent`. Accepted with it: a frame in `accent` at a field, beside the frames of `selected` at the cells of the list.
+*Rejected:* the things ticked on the list itself, a second click taking the pick back — to change one thing for another takes two clicks in place of one, and on a long list in groups the chosen things do not all stand in sight; for the order of the reason „już na liście” among the others and for the empty field, what was weighed is unknown.
 
 ## Screen Mapy and Siedziba
 

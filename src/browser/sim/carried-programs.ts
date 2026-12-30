@@ -4,20 +4,24 @@
 // variable costs that value alone and a bad variable itself alone (D-1209). It reads own data properties
 // alone and throws for no value of a document.
 import { itemTargets, resourceTargets } from "./action-targets.js";
+import { programMayHold, programTakesCondition } from "./camp-programs.js";
 import {
-  programConditionDef,
-  programMayHold,
-  programTakesCondition,
-} from "./camp-programs.js";
+  actionWords,
+  conditionWords,
+  element,
+  listOf,
+  type ProgramElement,
+  textOf,
+  translated,
+  Unkept,
+  unkept,
+} from "./carried-elements.js";
 import { addedUpTo, carriedNumbers } from "./carried-numbers.js";
-import { ACTIONS } from "./data/actions.js";
 import {
   ARCHETYPES,
   CREATED_ARCHETYPE,
   type ArchetypeId,
 } from "./data/archetypes.js";
-import type { ConditionDef } from "./data/conditions.js";
-import { GEAR_PLACES, type GearPlace } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { RESOURCES, type ResourceId } from "./data/resources.js";
 import {
@@ -26,17 +30,7 @@ import {
   ownData,
   ownField,
 } from "./document-checks.js";
-import {
-  actionName,
-  conditionName,
-  directionPiece,
-  targetName,
-} from "./element-words.js";
-import {
-  formerIdentifier,
-  type FormerAnswer,
-  type FormerSource,
-} from "./former-names-lookup.js";
+import { formerIdentifier, type FormerSource } from "./former-names-lookup.js";
 import {
   UNNAMED_FUNCTION,
   type FreeName,
@@ -78,6 +72,13 @@ import type {
   SavedProgram,
   VariableValue,
 } from "./types.js";
+import {
+  isWalkTo,
+  MOST_WALK_THINGS,
+  type WalkAction,
+  walkThings,
+  walkTo,
+} from "./walk-things.js";
 
 /** The mage is the archetype a character is created with; the others are the archetypes it is not. */
 const mageSkills: readonly SkillId[] =
@@ -140,13 +141,6 @@ export type CarriedPrograms = {
   listRead: boolean;
 };
 
-/** What stops the reading of one program; the reader then names it as lost. */
-class Unkept extends Error {}
-
-function unkept(): never {
-  throw new Unkept("carried program: not kept");
-}
-
 /** What `read` gives, or nothing where the reader or a check of a program stops it. */
 function unlessLost<T>(read: () => T): T | undefined {
   try {
@@ -156,162 +150,6 @@ function unlessLost<T>(read: () => T): T | undefined {
       return undefined;
     throw error;
   }
-}
-
-function listOf(value: unknown): unknown[] {
-  return listWithoutHoles(value) ?? unkept();
-}
-
-function textOf(value: unknown): string {
-  return typeof value === "string" ? value : unkept();
-}
-
-/** The fields of an element that name its target, each with the catalogue its identifier is of. */
-const TARGET_CATALOGUES = {
-  resource: "items",
-  item: "items",
-  place: "gearPlaces",
-} as const;
-
-type TargetField = keyof typeof TARGET_CATALOGUES;
-
-type Target = { id: string; answer: FormerAnswer };
-
-/** An element of a program as the document writes it, its identifiers looked up (D-549). */
-type ProgramElement = {
-  kind: string;
-  answer: FormerAnswer;
-  value: unknown;
-  /**
-   * A condition's key of its second direction: as the document holds it, turned where the former
-   * name of its kind names a direction.
-   */
-  opposite: unknown;
-  /** The direction the name of a condition the game cannot keep is said in. */
-  namedOpposite: boolean;
-  targets: Partial<Record<TargetField, Target>>;
-};
-
-function element(
-  value: unknown,
-  catalogue: "actions" | "conditions",
-  source: FormerSource | undefined,
-): ProgramElement {
-  const kind = textOf(ownField(value, "kind"));
-  const targets: ProgramElement["targets"] = {};
-  for (const field of Object.keys(TARGET_CATALOGUES) as TargetField[]) {
-    const id = ownField(value, field);
-    if (typeof id !== "string") continue;
-    const answer = formerIdentifier(TARGET_CATALOGUES[field], id, source);
-    targets[field] = { id, answer };
-  }
-  const answer = formerIdentifier(catalogue, kind, source);
-  const held = ownField(value, "opposite");
-  // Only a condition has a direction; a successor of another element that names one turns nothing.
-  const turned =
-    catalogue === "conditions" && answer.kind === "today" && answer.opposite;
-  return {
-    kind,
-    answer,
-    value: ownField(value, "value"),
-    opposite: turned ? turnedDirection(held) : held,
-    // A value that is no direction leaves the direction the kind itself names.
-    namedOpposite: turned ? held !== true : held === true,
-    targets,
-  };
-}
-
-/** The key of the other direction; a value that is no direction stays for the check to refuse. */
-function turnedDirection(held: unknown): unknown {
-  if (held === undefined) return true;
-  return held === true ? undefined : held;
-}
-
-/** An element under today's identifiers; one the data lack stays, for the check to refuse. */
-function translated(read: ProgramElement): object {
-  const { kind, answer, value, opposite, targets } = read;
-  const now = (held: FormerAnswer, id: string) =>
-    held.kind === "today" ? held.id : id;
-  const named = Object.entries(targets).map(([field, target]) => [
-    field,
-    now(target.answer, target.id),
-  ]);
-  return {
-    ...(Object.fromEntries(named) as Partial<Record<TargetField, string>>),
-    kind: now(answer, kind),
-    value,
-    // Left out where the document has none: the check refuses the key on a kind of one direction.
-    ...(opposite === undefined ? {} : { opposite }),
-  };
-}
-
-/** A target as the player reads it in a rule; one with no row keeps its identifier as it stands. */
-function targetWords(
-  field: TargetField,
-  target: Target | undefined,
-): string | undefined {
-  if (!target) return undefined;
-  const { id, answer } = target;
-  if (answer.kind === "gone")
-    return answer.name === id ? id : targetName(answer.name);
-  return targetName(
-    field === "place"
-      ? GEAR_PLACES[answer.id as GearPlace].name
-      : ITEMS[answer.id as ItemId].name,
-  );
-}
-
-function actionWords({ answer, targets }: ProgramElement): string {
-  const label =
-    answer.kind === "today"
-      ? ACTIONS[answer.id as Action["kind"]].label
-      : answer.name;
-  const takesItem =
-    answer.kind === "today"
-      ? itemTargets(answer.id as Action["kind"]).length > 0
-      : targets.item !== undefined;
-  const field = takesItem ? "item" : "resource";
-  return actionName({ label, target: targetWords(field, targets[field]) });
-}
-
-/** The field that names the target of a condition: by today's kind, or whichever a gone one holds. */
-function conditionField(
-  def: ConditionDef | undefined,
-  targets: ProgramElement["targets"],
-): TargetField | undefined {
-  if (!def)
-    return (Object.keys(TARGET_CATALOGUES) as TargetField[]).find(
-      (field) => targets[field],
-    );
-  if (def.target === "none") return undefined;
-  return def.target === "gear" ? "place" : def.target;
-}
-
-/** A condition's name; a number the kind takes and the document holds unreadably is left out. */
-function conditionWords(
-  { answer, value, namedOpposite, targets }: ProgramElement,
-  programKind: ProgramKind,
-): string {
-  const def: ConditionDef | undefined =
-    answer.kind === "today"
-      ? programConditionDef(programKind, answer.id as Condition["kind"])
-      : undefined;
-  const takesNumber = !def || def.defaultValue !== undefined;
-  const field = conditionField(def, targets);
-  const name = field && targetWords(field, targets[field]);
-  return conditionName({
-    label: def?.label ?? (answer as { name: string }).name,
-    direction: def && directionPiece(def, namedOpposite),
-    value:
-      takesNumber && typeof value === "number" && Number.isFinite(value)
-        ? value
-        : undefined,
-    unit: def?.unit,
-    target:
-      name === undefined
-        ? undefined
-        : { name, joint: field === "place" ? "—" : "·" },
-  });
 }
 
 /** The variables of a function by the numbers the document gives them; one with no number stands in none. */
@@ -548,20 +386,51 @@ function carriedAction(
     return { gone: ownField(value, "gone") };
   if (isPlainObject(value) && ownData(value, "use"))
     return carriedUse(value, ruleId, reading);
-  const read = element(value, "actions", source);
-  const now = translated(read);
   const taken = (part: object) => {
     const action = unlessLost(() => checkAction(part, allowedResources(null)));
     return action && programMayHold(kind, action) ? action : undefined;
   };
-  // Asked only under a mark, which an element of a kind of today alone bears.
-  const fitting = () =>
-    thingTaken((now as { kind: Action["kind"] }).kind, kind);
-  return (
-    markedPart(now, marksOf(value, read, reading), fitting, taken) ?? {
-      gone: actionWords(read),
-    }
-  );
+  const carried = (one: unknown): Action | undefined => {
+    const read = element(one, "actions", source);
+    const now = translated(read);
+    // Asked only under a mark, which an element of a kind of today alone bears.
+    const fitting = () =>
+      thingTaken((now as { kind: Action["kind"] }).kind, kind);
+    return markedPart(now, marksOf(one, read, reading), fitting, taken);
+  };
+  const first = carried(value);
+  const whole =
+    first && isWalkTo(first)
+      ? withBesides(first, value, (thing) => carried(thing))
+      : first;
+  return whole ?? { gone: actionWords(element(value, "actions", source)) };
+}
+
+/**
+ * „Idź” with the things that `value` holds after the first, each read by `carried` as that of an „Idź” with
+ * one thing (D-1230); nothing where one of them is no thing of today or there are too many. Two that are one
+ * thing after a lost variable or by a former name stand once.
+ */
+function withBesides(
+  first: WalkAction,
+  value: unknown,
+  carried: (one: unknown) => Action | undefined,
+): WalkAction | undefined {
+  const besides = ownField(value, "besides");
+  if (besides === undefined) return first;
+  const list = listWithoutHoles(besides);
+  if (!list || list.length >= MOST_WALK_THINGS) return undefined;
+  const things = walkThings(first);
+  for (const each of list) {
+    const one = carried({
+      kind: ownField(value, "kind"),
+      resource: ownField(each, "resource"),
+      thingVariable: ownField(each, "thingVariable"),
+    });
+    if (!one || !isWalkTo(one)) return undefined;
+    things.push(...walkThings(one));
+  }
+  return walkTo(things);
 }
 
 /** A program that holds `condition` and `rules` alone, for the check of one stored part. */

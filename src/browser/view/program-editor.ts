@@ -33,6 +33,7 @@ import type {
   ProgramKind,
 } from "../sim/types.js";
 import type { ResourceId } from "../sim/data/resources.js";
+import { isWalkTo, walkThings, walkTo } from "../sim/walk-things.js";
 
 import {
   itemTargetTime,
@@ -408,6 +409,33 @@ export function withActionResource(
     ...rule,
     action: { ...rule.action, resource },
   });
+}
+
+/**
+ * The „Idź” of the rule with `resource` as its thing `nth`, counted from zero, or as one more where `nth` is
+ * the number of its things, and without the thing `nth` for a null; null when unchanged, when the action is
+ * no „Idź” and when no thing would be left (D-1232).
+ */
+export function withWalkThing(
+  program: Program,
+  groupId: GroupId,
+  index: number,
+  nth: number,
+  resource: ResourceId | null,
+): Program | null {
+  const rule = program.groups.find((group) => group.id === groupId)?.rules[
+    index
+  ];
+  if (!rule || !("kind" in rule.action) || !isWalkTo(rule.action)) return null;
+  const things = walkThings(rule.action);
+  const changed = [
+    ...things.slice(0, nth),
+    ...(resource === null ? [] : [{ resource }]),
+    ...things.slice(nth + 1),
+  ];
+  return changed.length === 0
+    ? null
+    : withAction(program, groupId, index, walkTo(changed));
 }
 
 /**

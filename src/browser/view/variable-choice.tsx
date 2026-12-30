@@ -55,8 +55,8 @@ export const VARIABLE_NAME_MESSAGES = {
 } as const;
 
 /** The key of a place, the same before and after a click, so that its button stays and keeps the focus. */
-function placeKey({ ruleId, at, of }: ValuePlace): string {
-  return `${ruleId}:${String(at)}:${of}`;
+function placeKey({ ruleId, at, of, nth = 0 }: ValuePlace): string {
+  return `${ruleId}:${String(at)}:${of}:${nth}`;
 }
 
 /** What the rules hold at `place`, under a variable too: „Jagoda”, or „3” and apart from it the unit after it, „ szt.”. */
@@ -68,7 +68,7 @@ function plainWords(
   const part = partAt(rules, place);
   if (place.of === "number" && "value" in part)
     return numberWords(part.value, part.kind, programKind);
-  const thing = valueIn(part, "thing") as ItemId | undefined;
+  const thing = valueIn(part, "thing", place.nth) as ItemId | undefined;
   return {
     value: thing === undefined ? "" : targetName(ITEMS[thing].name),
     unit: "",

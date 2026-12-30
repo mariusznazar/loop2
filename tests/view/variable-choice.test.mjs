@@ -87,6 +87,23 @@ test("a click on a number makes a variable of the numbers of its kind, thing and
     ]);
   }));
 
+// Breaks: a place for the first thing of „Idź” alone, and one that shows the first thing at each place.
+test("each thing of „Idź” is a place of its own to choose", async () =>
+  withPage(async (page) => {
+    const { root } = await opened(page, [
+      rule(1, ALWAYS, {
+        kind: "walkTo",
+        resource: "stick",
+        besides: [{ resource: "berry" }],
+      }),
+    ]);
+    assert.deepEqual(rows(root), ["Zawsze → Idź — Patyk i Jagoda"]);
+    await press(place(root, "Jagoda"));
+    assert.deepEqual(rows(root), ["Zawsze → Idź — Patyk i rzecz"]);
+    await press(place(root, "Patyk"));
+    assert.deepEqual(rows(root), ["Zawsze → Idź — rzecz (2) i rzecz"]);
+  }));
+
 const fields = (root) => [...root.querySelectorAll(".variable-choice-field")];
 const heading = (root) =>
   root.querySelector(".rule-panel-section-heading").textContent;

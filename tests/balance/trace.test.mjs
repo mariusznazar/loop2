@@ -120,6 +120,30 @@ test("a trace names the item of an action that starts with an item as its target
   );
 });
 
+test("a trace names each thing of „Idź” with several", () => {
+  const both = {
+    kind: "walkTo",
+    resource: "stick",
+    besides: [{ resource: "berry" }],
+  };
+  const walking = program({
+    groups: [
+      {
+        name: "Program",
+        rules: [
+          [always, both],
+          [always, explore],
+          [always, { kind: "wander" }],
+        ],
+      },
+    ],
+  });
+  const lines = [1, 2, 3, 4, 5].flatMap(
+    (seed) => trace({ mapId: "forest", program: walking, seed }).lines,
+  );
+  assert.ok(lines.some((line) => line.endsWith(":: start Idź patyk i jagoda")));
+});
+
 test("the trace names the going out of the furnace of the map once", () => {
   // The case puts a furnace on a map the craftsman measures, who alone can light it. Two sticks
   // allow one lighting, so the furnace goes out once.

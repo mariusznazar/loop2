@@ -38,6 +38,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/camp-programs.ts` | copy | — |
 | `src/browser/sim/camp-state.ts` | copy | — |
 | `src/browser/sim/carried-closing.ts` | copy | — |
+| `src/browser/sim/carried-elements.ts` | copy | — |
 | `src/browser/sim/carried-numbers.ts` | copy | — |
 | `src/browser/sim/carried-outings.ts` | copy | — |
 | `src/browser/sim/carried-programs.ts` | copy | — |
@@ -124,6 +125,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/waited-things.ts` | copy | — |
 | `src/browser/sim/waiting-loop.ts` | copy | — |
 | `src/browser/sim/walk-targets.ts` | copy | — |
+| `src/browser/sim/walk-things.ts` | copy | — |
 | `src/browser/sim/wear.ts` | copy | — |
 | `src/browser/sim/world.ts` | copy | — |
 | `src/browser/sim/worn.ts` | copy | — |

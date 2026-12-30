@@ -4,6 +4,7 @@
 // them the documents in which a field shows that those three leave empty. A value set here that no
 // game would need stands off what the reader puts in for a missing one, so that taking it out shows.
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { innerRuleId } from "../../dist/browser/sim/program-functions.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import { DOCUMENT, HEADQUARTERS } from "./saved-game-fixture.mjs";
 
@@ -39,6 +40,31 @@ function variablesOff(game) {
     }
 }
 
+/** „Idź” with a variable after its first thing. */
+const MARKED_WALK = {
+  kind: "walkTo",
+  resource: "stick",
+  besides: [{ resource: "berry", thingVariable: 1 }],
+};
+
+/** The function 2 with a rule more in each place that holds it, `MARKED_WALK`. */
+function walkWithVariable(game) {
+  const { copy } = game.run;
+  for (const held of [game.functions, copy.functions, copy.baseFunctions])
+    held
+      .find(({ id }) => id === 2)
+      .rules.splice(1, 0, {
+        id: 2,
+        condition: { kind: "always" },
+        action: structuredClone(MARKED_WALK),
+      });
+  for (const { id, action } of copy.program.groups.flatMap(
+    ({ rules }) => rules,
+  ))
+    if (action.use === 2)
+      game.ruleCounts[innerRuleId({ user: id, inner: 2 })] = 0;
+}
+
 /** The run ended in its game minute: no game minute passes after it, and it is paused no more. */
 function ended(game) {
   game.paused = false;
@@ -62,6 +88,7 @@ function completed(game) {
 function goingOn(game) {
   copyOfListedProgram(game);
   variablesOff(game);
+  walkWithVariable(game);
   game.nextProgramId = 9;
   game.nextCharacterId = 9;
   game.knowledgeSeen.items = 3;
@@ -199,12 +226,13 @@ export const DOCUMENTS = {
     completed(game);
     game.run.completionSettlement = { kind: "resurrectionReady" };
     variablesOff(game);
-    // One condition by itself, which the functions of the base hold only in a list, and the counts of
+    // One condition by itself, which the functions of the base hold only in a list, „Idź” with a variable,
+    // which they hold in another document only beside a copy that differs, and the counts of
     // its rule in the uses by the rules 7 and 8.
     game.run.copy.baseFunctions[0].rules.push({
       id: 2,
       condition: { kind: "satietyBelow", value: 10, numberVariable: 2 },
-      action: { kind: "explore" },
+      action: structuredClone(MARKED_WALK),
     });
     Object.assign(game.ruleCounts, { "-469762050": 0, "-536870914": 0 });
     // The copy holds what its program and base hold, so that only an unreadable one keeps it.

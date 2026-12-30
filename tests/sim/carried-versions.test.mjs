@@ -1,13 +1,13 @@
-// The carried versions: one full document each of versions 24 to 44 carried into a new game,
+// The carried versions: one full document each of versions 24 to 45 carried into a new game,
 // what stayed of each and what was named as lost, the identifiers of the version 24 document found in
 // today's data, and the numbers at their edge and the former names made up beside it (D-206, D-213,
 // D-549). The documents of versions 24 to 29 stand in `carried-documents.mjs`, and those of
-// versions 30 to 44 in `carried-document-30.mjs`, `carried-document-31.mjs`,
+// versions 30 to 45 in `carried-document-30.mjs`, `carried-document-31.mjs`,
 // `carried-document-32.mjs`, `carried-document-33.mjs`, `carried-document-34.mjs`,
 // `carried-document-35.mjs`, `carried-document-36.mjs`, `carried-document-37.mjs`,
 // `carried-document-38.mjs`, `carried-document-39.mjs`, `carried-document-40.mjs`,
-// `carried-document-41.mjs`, `carried-document-42.mjs`, `carried-document-43.mjs` and
-// `carried-document-44.mjs`.
+// `carried-document-41.mjs`, `carried-document-42.mjs`, `carried-document-43.mjs`,
+// `carried-document-44.mjs` and `carried-document-45.mjs`.
 // invariant: save-version
 // invariant: saved-game-reader
 import assert from "node:assert/strict";
@@ -41,6 +41,7 @@ import { DOCUMENT_OF_41 } from "./carried-document-41.mjs";
 import { DOCUMENT_OF_42 } from "./carried-document-42.mjs";
 import { DOCUMENT_OF_43 } from "./carried-document-43.mjs";
 import { DOCUMENT_OF_44 } from "./carried-document-44.mjs";
+import { DOCUMENT_OF_45 } from "./carried-document-45.mjs";
 import { DOCUMENT_OF_30 } from "./carried-document-30.mjs";
 import { DOCUMENT_OF_31 } from "./carried-document-31.mjs";
 import { DOCUMENT_OF_32 } from "./carried-document-32.mjs";
@@ -1202,6 +1203,35 @@ test("the document of version 44 is carried with its functions and their uses as
   assert.equal(report.outingEnded, true);
   assert.equal(state.run, null);
   assert.deepEqual(state.loops, {});
+});
+
+test("the document of version 45 is carried with each „Idź” as it stood, with one thing, and the strict load refuses it as of another version", () => {
+  // invariant: save-version
+  // invariant: saved-game-reader
+  // decision: D-1230 "The saved game state holds all the things of „Idź”, and an „Idź” from an older one enters with its one thing."
+  assert.deepEqual(loadSavedGame(structuredClone(DOCUMENT_OF_45)), {
+    ok: false,
+    reason: "version",
+  });
+  const { game } = DOCUMENT_OF_45;
+  const { state, report } = carried(DOCUMENT_OF_45);
+  assert.deepEqual(report.lost, []);
+  assert.deepEqual(
+    state.programs.slice(0, -1).map(({ program }) => program),
+    game.programs.map(({ program }) => program),
+  );
+  const [changed] = game.run.copy.functions;
+  assert.deepEqual(state.functions, [
+    ...game.functions,
+    { ...changed, id: 8, name: "Jedzenie (2)" },
+  ]);
+  const walks = state.programs
+    .flatMap(({ program }) => program.groups.flatMap(({ rules }) => rules))
+    .map(({ action }) => action)
+    .filter(({ kind }) => kind === "walkTo");
+  assert.ok(walks.length > 0, "precondition");
+  for (const walk of walks)
+    assert.deepEqual(Object.keys(walk).sort(), ["kind", "resource"]);
 });
 
 test("the variables of the functions, their marks and the values of the uses stay in the game carried from the current version", () => {
