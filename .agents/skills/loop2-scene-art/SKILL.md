@@ -690,7 +690,7 @@ script needs two.
 ## Icons
 
 An icon of a thing, a creature, an archetype, a building, an action or a function is the game's own
-drawing (D-27).
+drawing.
 The task that adds the thing or the action draws its icon, by the rules below; no icon is drawn ahead
 for a thing that is only planned.
 

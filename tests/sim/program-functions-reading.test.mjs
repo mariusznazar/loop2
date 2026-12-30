@@ -203,6 +203,7 @@ test("an earning loop plays a plain program that no change of a function reaches
 });
 
 test("a judging plays the program with the rules of its functions", () => {
+  // decision: D-439 "A judging runs a program with the functions it uses."
   // decision: D-1141 "Whatever the game reads from the program rules of a program, it reads from the rules of the functions the program uses too, such as a judging, the sentences of the card that sends a character on the rules it will not carry out and the things an earning loop waits for."
   const ids = { ...SENT, mapId: "forestDeep", programId: 1 };
   const judged = (program, functions) => {
@@ -241,4 +242,28 @@ test("a program without functions keeps the fingerprint of its own content", () 
   const { record } = judgeAndRecord(state, { ...SENT, programId: 1 });
 
   assert.equal(record.contentFingerprint, contentFingerprint(program));
+});
+
+// Catches a use that takes the reason of a rule whose condition does not hold: a rule outside the
+// repertoire is blocked whatever its condition says.
+test("a use passes over a blocked rule whose condition does not hold, a list of it included", () => {
+  // decision: D-310 "A folded row of a rule with a function none of whose rules can start names the reason of the first of its rules from the top whose condition holds (D-1147)."
+  const cook = { kind: "cookDish", item: "berrySoup" };
+  const both = { connective: "all", parts: [HOLDS, NEVER] };
+  for (const [name, condition] of [
+    ["one condition", NEVER],
+    ["„wszystkie” of a list", both],
+  ]) {
+    const stuck = functionOf(5, [condition, cook], [HOLDS, EAT]);
+    const state = sentWith(USES_MIXED, [stuck]);
+    const { rules } = ruleSigns(state).judgement;
+    const [outside, hungry] = [rules[inside(1, 1)], rules[inside(1, 2)]];
+    // Precondition: both are blocked, each with a reason of its own.
+    assert.equal(outside.bar, "blocked", name);
+    assert.notEqual(outside.reason, hungry.reason, name);
+
+    assert.deepEqual(judgedUse(state, 1), hungry, name);
+    const alone = sentWith(USES_MIXED, [functionOf(5, [condition, cook])]);
+    assert.deepEqual(judgedUse(alone, 1), { bar: "unmet", reason: null }, name);
+  }
 });

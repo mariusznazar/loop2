@@ -557,11 +557,10 @@ export function zeroCounts(program: Program): GameState["ruleCounts"] {
  * The state with the map run's copy replaced by `copy`, already checked: the counts are
  * reconciled with it and, where it differs from the copy before it — the rule groups, each whole
  * and in order with its identity, name, condition and rules, the rules of the functions they use, and
- * the identity counters — the
- * streak and the beaten attacks of a map run not ended become 0, paused or not, nothing made there
- * counts any more and the count of the fed becomes 0 (`nothingCounted`, D-131), and a streak that
- * stood above zero is reported as one event of its loss, at the map run's minute. A trip-plan-only
- * change leaves that progress and the counts.
+ * the identity counters — the streak and the beaten attacks of a map run not ended become 0, paused or
+ * not, nothing made there counts any more and the count of the fed becomes 0 (`nothingCounted`, D-131),
+ * and a streak that stood above zero is reported as one event of its loss, at the map run's minute. A
+ * trip-plan-only change leaves that progress and the counts.
  */
 export function withCopyReplaced(
   state: GameState,

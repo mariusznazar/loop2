@@ -9801,10 +9801,10 @@ The action of a program rule may be a use of a function (D-1140), whose program 
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** narrows D-474
-- **Verification:** invariants: program-rule-pick · action-in-progress · program-closed-lists. No invariant and no test checks a way of the player to carry out a character's action by hand, the stick of the backpack a campfire takes and a gathering with a new and a partly used hatchet in the pockets, or a use of a function as the action of a rule. An agent compares a change with that part:
-  - complies: „Zbierz — Patyk” with a newer hatchet in the first pocket and an older, partly used one in the second taking the hatchet of the first pocket and leaving the uses the other has borne as they were; a program rule whose action is the function „Ogień”, its rules taken in its place
+- **Verification:** invariants: program-rule-pick · action-in-progress · program-closed-lists. No invariant and no test checks a way of the player to carry out a character's action by hand, the stick of the backpack a campfire takes and a gathering with a new and a partly used hatchet in the pockets. An agent compares a change with that part:
+  - complies: „Zbierz — Patyk” with a newer hatchet in the first pocket and an older, partly used one in the second taking the hatchet of the first pocket and leaving the uses the other has borne as they were
   - violates: a button that makes the character eat now; a program
-    rule naming which of two sticks of the backpack to burn; „Zbierz — Patyk” taking the partly used hatchet of a later pocket, or the one that came into the gear first, over that of the first pocket that holds one, or taking a use from a hatchet that waits in a later pocket; the rules of a function taken after all the rules of the program
+    rule naming which of two sticks of the backpack to burn; „Zbierz — Patyk” taking the partly used hatchet of a later pocket, or the one that came into the gear first, over that of the first pocket that holds one, or taking a use from a hatchet that waits in a later pocket
 - **Origin:** none
 
 *Rationale:* the game is the writing of behaviour, so carrying out a character's action by hand
@@ -9908,9 +9908,9 @@ A function (D-1140) holds program rules too, outside every rule group, and the s
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-23
-- **Verification:** No invariant and no test checks that no program rule stands outside a rule group, or where the rules of a function stand. An agent compares a change with that part:
-  - complies: program rules in a function with no rule group
-  - violates: a rule of a program standing outside every group, or a rule group in a function
+- **Verification:** No invariant and no test checks that no program rule stands outside a rule group. An agent compares a change with that part:
+  - complies: every rule of a program standing in one of its rule groups
+  - violates: a rule of a program standing outside every group
 - **Origin:** none
 
 *Rationale:* One place for each program rule gives its condition a clear enclosing condition and
@@ -9944,9 +9944,7 @@ Where the start of an action comes from a program rule of a function, the firing
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-23
-- **Verification:** No invariant and no test checks the firings of a rule of a function. An agent compares a change with that part:
-  - complies: one firing added to the rule of the function in the first of its two uses
-  - violates: the firing added to the same rule in both uses
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The count tells the player how often the program chose a rule, so the duration of
@@ -10564,9 +10562,7 @@ Whatever the game reads from the program rules of a program, it reads from the r
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-23 · derives from D-1140
-- **Verification:** invariants: program-functions-as-rules. No invariant and no test checks that the card that sends a character and the waiting of an earning loop read the rules of functions. An agent compares a change with that part:
-  - complies: the card naming a rule inside a function that the character will not carry out
-  - violates: an earning loop waiting for nothing because the thing it lacks is named only inside a function
+- **Verification:** invariants: program-functions-as-rules.
 - **Origin:** none
 
 *Rationale:* a function is a way of writing a program and no thing of the game, so a program means the same with it and without it.
@@ -10594,9 +10590,7 @@ A function made in a map run stands in that map run alone, its pick of an action
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-1141 · derives from D-491 · narrows D-288
-- **Verification:** No invariant and no test checks the plain rules an unfolding puts in place of the use and their joined conditions. An agent compares a change with that part:
-  - complies: the rule „Sytość poniżej 30 → F”, F holding „Zapas poniżej 8 szt. · Patyk → Zbierz — Patyk”, becoming one rule with both conditions joined by „i”
-  - violates: a „którykolwiek” condition joined with no bracket
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the player can turn a use back into plain rules and change them for that place alone, with the program acting as before.
@@ -10664,14 +10658,12 @@ The row of a rule with a function holds what unfolds and folds it, an exception 
 
 Programy holds under the list of programs the list „Funkcje” of the player's functions, a function picked there opening on the right as a program does, with the list of the programs that use it, and there the player renames and deletes it. The player adds, removes, reorders and corrects its rules there, and the change acts in every program that uses it, as the sentence beside the function says, such as „Używają jej: Podstawowy mag (reguła 3.1), Eksperymenty (reguła 2.4). Zmiana działa w obu.”. A function may be left empty, and a program then passes it over, and no button makes a new function or copies one: a function comes from a rule group (D-1142) or a save as a new program (D-1145).
 
-On Programy as on the screen of a map run the player unfolds a rule with a function in the program and changes, adds, reorders and removes its rules in place as those of the program, a change showing in every use of the function. In a map run the change acts as D-164 gives, and on Programy it acts at once in every program that uses the function, so the sentence „Używają jej: …” stands at the unfolded rule.
+On Programy as on the screen of a map run the player unfolds a rule with a function in the program and changes, adds, reorders and removes its rules in place as those of the program, a change showing in every use of the function. In a map run the change acts as D-164 gives, and on Programy it acts at once in every program that uses the function, so the sentence „Używają jej: …” stands at the unfolded rule. The editing of a rule of a function opened on its own holds „← Funkcja” in the place of „← Program” (D-288).
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-166 · derives from D-288 · derives from D-164
-- **Verification:** No invariant and no test checks the sentence „Używają jej: …”, that a program passes over an empty function, or that no button makes a new function or copies one. An agent compares a change with that part:
-  - complies: „Używają jej: …” standing at the unfolded rule
-  - violates: a button „Nowa funkcja”
+- **Relations:** derives from D-166 · narrows D-288 · narrows D-306 · derives from D-164
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the player writes a program where it is read, and the list is where a function that nothing uses is found and deleted. Accepted with it: a correction on Programy changes every program with the function at once.
@@ -12242,12 +12234,12 @@ Every use of a function has one icon, the same for all functions, wherever the i
 - **Relations:** derives from D-27 · derives from D-288
 - **Verification:** No invariant and no test checks the icon of a rule's row whose action has a
   target, the icon in a cell of the pick being its action's own, that a place
-  which draws the icon of an action hands on its plate too, or that the plate fills the plaque of a discovery, or the icon of a use of a function.
+  which draws the icon of an action hands on its plate too, or that the plate fills the plaque of a discovery.
   An agent compares a change with that part:
   - complies: the icon of „Zbierz” in the row „Zapas poniżej 8 szt. · Patyk → Zbierz — Patyk” and in
-    the cell „Zbierz”, each on the plate `plate-move`; two functions with the same icon on `plate-function`
+    the cell „Zbierz”, each on the plate `plate-move`
   - violates: the icon of a stick in the row of „Zbierz — Patyk”; a cell drawing an icon other than
-    its action's; the icon of an action on a plaque of a discovery with `panel` around its plate; a function drawn with the icon of its first rule
+    its action's; the icon of an action on a plaque of a discovery with `panel` around its plate
 - **Origin:** none
 
 *Rationale:* the sign of the action tells „Idź — patyk” from „Zbierz — patyk”, which a sign of the
@@ -12363,9 +12355,9 @@ A program rule of a function carries the same signs in each use, judged with the
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-23 · derives from D-120 · derives from D-126 · derives from D-127 · derives from D-334
-- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the colours the marks take, the signs after a completion on the screen, or the signs of a rule of a function. An agent compares a change with that part:
-  - complies: the row that wins now on `rule-winning`, the running row on `rule-running` with its bar in `running`; the bar of a rule that can start in `positive`, of one that cannot in `warning` and of one whose condition does not hold in `condition-unmet`; the same signs on the screen after a completion until „Restart”; a rule of a function dark where the condition of the rule that uses it does not hold
-  - violates: the row that wins now on `highlight` or on `rule-running`; the bar of a rule that can start in `warning`; the bar of the running row in `positive` while another rule wins; the bar of a condition that does not hold in the colour of the text beside it; the signs gone after a completion; that rule green
+- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the colours the marks take or the signs after a completion on the screen. An agent compares a change with that part:
+  - complies: the row that wins now on `rule-winning`, the running row on `rule-running` with its bar in `running`; the bar of a rule that can start in `positive`, of one that cannot in `warning` and of one whose condition does not hold in `condition-unmet`; the same signs on the screen after a completion until „Restart”
+  - violates: the row that wins now on `highlight` or on `rule-running`; the bar of a rule that can start in `warning`; the bar of the running row in `positive` while another rule wins; the bar of a condition that does not hold in the colour of the text beside it; the signs gone after a completion
 - **Origin:** none
 
 *Rationale:* the player does not know why rules the player expected to run do not run. Loop showed the
@@ -13474,12 +13466,12 @@ Where the action comes from a rule of a function, the row gives that rule's numb
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-311 · derives from D-291 · derives from D-292 · derives from D-444
-- **Verification:** invariants: design-token-contrast · rule-state-from-pick. No invariant and no test checks „Czeka — pauza”, the words of a death with its archetype, the uses of the role `running`, or „Teraz” for a rule of a function. An agent compares a change with that part:
+- **Verification:** invariants: design-token-contrast · rule-state-from-pick. No invariant and no test checks „Czeka — pauza”, the words of a death with its archetype, or the uses of the role `running`. An agent compares a change with that part:
   - complies: a map run paused at its first game minute, before the character has begun an action,
     with a rule in its program that would win, the row „Teraz” reading „Czeka — pauza” with no rule,
-    no minutes and no bar, and after „Wznów” holding the action of that rule as at every other time; „reguła 3.1.2” for the rule inside the function
+    no minutes and no bar, and after „Wznów” holding the action of that rule as at every other time
   - violates: that row reading „Czeka — żadna reguła nie pasuje” while a rule of the program would
-    win; „Czeka — pauza” standing with the number of a rule, minutes or a progress bar; the name of the function as the action of „Teraz”
+    win; „Czeka — pauza” standing with the number of a rule, minutes or a progress bar
 - **Origin:** none
 
 *Rationale:* the player reads what the character does in the words of the rule that makes it do
@@ -13527,9 +13519,7 @@ Where the rule picked is a rule of a function, the row gives its number and acti
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-311 · derives from D-308 · derives from D-309 · derives from D-291 · derives from D-292 · derives from D-22 · derives from D-20 · derives from D-118 · derives from D-334
-- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the number at the right of the row, that the count leaves the state as it was, what the row names before an attack, a discovery, a death or a completion, that it may name another rule than the background `rule-winning` marks, or „Potem” for a rule of a function. An agent compares a change with that part:
-  - complies: „Potem” naming the rule inside the function
-  - violates: „Potem” naming the function
+- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the number at the right of the row, that the count leaves the state as it was, what the row names before an attack, a discovery, a death or a completion, or that it may name another rule than the background `rule-winning` marks.
 - **Origin:** none
 
 *Rationale:* beside what the character does, the player reads what the program does next, once the
@@ -15704,11 +15694,11 @@ A judging runs a program with the functions it uses.
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-179 · derives from D-409 · derives from D-452 · derives from D-145
-- **Verification:** No invariant and no test checks the gear the twelve runs start with, or the functions in a judging. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks the gear the twelve runs start with. An agent compares a change with that part:
   - complies: a character with a stick in its main hand judged with the stick in the hand in each of
     the twelve runs; a character in a manual map run judged with the gear it entered with, and one
-    in an earning loop with the gear set for its next map run; a judging in which the rules of a function act
-  - violates: a judging that starts the runs with an empty hand though the character holds a stick; a judging that passes over a use of a function
+    in an earning loop with the gear set for its next map run
+  - violates: a judging that starts the runs with an empty hand though the character holds a stick
 - **Origin:** none
 
 *Rationale:* In the product's own measurements, whose record is not open to a reader of the repository, 108 variants of the thresholds of one program gave on a fixed twelve of seeds the same count or a count one seed apart, so a bare count answers almost no change the player makes; and on fresh seeds a program that solves 94% of map runs passed a mark of 95 in 100 in 44% of tries, so a result on fresh seeds grows from trying again. A program that keeps the character alive and keeps losing the streak never ends its run, so the judging stops it at a cap; such a seed is no death, since the program does not die but does not hold the streak, which asks for another correction of the program. The cap is one number in the game's data, as the game's numbers are; it starts where the balance instrument stops a run, so that the judging and the measurement of a map stop the same run at the same minute. Accepted with it: a map with a much longer streak needs the number changed. A program can be judged on every map open to the player, a map not yet solved included, so the player sees what a program dies of on a new map before risking the character; accepted with it: part of the tension of a first try goes, and on a map where the player has not discovered something the program has no rules for it. The character enters a judging with what the earning loop would take from the chest at that moment, since in a game where many maps ask for the right equipment a judging with equipment from nowhere would not last: the result tells what the earning loop really gets at its start, and stock is gained by manual play on solved maps, so gaining it and then judging costs minutes, not hours; accepted with it: the game has no place where a program with „Wchodź z tym, co jest” is tried with stock the player does not have yet, and the result changes with every change of the chest. The character enters a judging with its gear as well, as a map run of its earning loop does, and the judging takes nothing of it, as it takes nothing from the chest; accepted with it: after several map runs the earning loop may start with poorer gear than the judging took, since the loop does not refill it (D-452). The runs start with the counts of blows as they stand, as they start with the gear the character holds, so the judging tells what the earning loop gets with its weapons as worn as they are; accepted with it: a remembered judging stays after map runs that wore the weapons, so the badge „szczelny” may stand for weapons more worn than those it was judged with. A judging discovers nothing, as a map run of an earning loop discovers nothing (D-249); accepted with it: on a map not yet solved a judging may show failures that a manual map run, with its discoveries, could avoid. With „Czekaj na komplet” the earning loop does not start without the whole set, so a judging with all of it tells what the loop gets; a missing piece takes the ordinary numbers of its kind with no wear, the likeliest to come.
@@ -16632,15 +16622,15 @@ One hint of the tutorial (D-482) stands at a time: a hint whose moment comes whi
 
 A program rule whose action is being carried out while another rule wins starts no moment of a program rule that cannot start (D-482): the step of that moment stands only at an amber bar (D-308), and such a rule starts the moment once its action ends and its bar turns amber.
 
-The step of that moment stands at the highest amber bar on the screen and stays at it while that bar is amber; when that bar stops being amber, the step moves to the highest other amber bar on the screen, and the moment lasts while any bar is amber.
+The step of that moment stands at the highest amber bar on the screen and stays at it while that bar is amber; when that bar stops being amber, the step moves to the highest other amber bar on the screen, and the moment lasts while any bar is amber. The sentences above count a use of a function as one rule of the program, so an amber rule inside an unfolded function whose use can start neither starts that moment nor holds its step.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-482 · derives from D-308
-- **Verification:** tests: the moment of a program rule that cannot start begun only at an amber bar, a rule whose action goes on while another wins starting it only once its action ends, and an amber bar below it starting it; the step standing at the highest amber bar on the screen, staying at it while it is amber, moving to the highest other amber bar when it stops, and the moment lasting while any bar is amber.
+- **Relations:** derives from D-482 · derives from D-308 · derives from D-1147
+- **Verification:** none
 - **Origin:** none
 
-*Rationale:* A program rule that cannot start is read as a rule the player sees as unable to start, by its amber bar, and the bar of a rule whose action goes on says nothing of that, by the will of D-308, so the step „Ta reguła nie może teraz ruszyć” does not stand at a row that „Teraz” and its plaque name as the rule being carried out. The step stays at an amber bar while any stands, so that no amber bar on the screen is left with its step lost, and readability weighs more than a frame that jumps. Accepted with it: the frame jumps to another row when its bar stops being amber, so at a fast pace the player may see „Ta reguła” at another row than the one they began to read about.
+*Rationale:* A program rule that cannot start is read as a rule the player sees as unable to start, by its amber bar, and the bar of a rule whose action goes on says nothing of that, by the will of D-308, so the step „Ta reguła nie może teraz ruszyć” does not stand at a row that „Teraz” and its plaque name as the rule being carried out. The step stays at an amber bar while any stands, so that no amber bar on the screen is left with its step lost, and readability weighs more than a frame that jumps. Accepted with it: the frame jumps to another row when its bar stops being amber, so at a fast pace the player may see „Ta reguła” at another row than the one they began to read about. Accepted with it too: an amber rule inside an unfolded function whose use can start gets no hint while that use can start.
 *Rejected:* the step standing also at the row of a rule whose action goes on, where that rule is judged as unable to start, at its bar in `running` with an amber reason beside it — the sentence „Ta reguła nie może teraz ruszyć” would stand at a row that „Teraz” and the plaque „teraz” name as the rule being carried out (D-334); the step standing at the bar of the rule that began the moment, at the highest where several began it in one game minute, and the moment ending when that rule stops being amber, even where another bar is still amber — where that rule is hidden in a folded group, or its step waits behind another step or a window, and it stops being amber in time, the hint is lost until the next occurrence though another amber bar stands on the screen all along.
 
 ### D-528 — When does a hint of the tutorial stand again once the player has brought the hints back?

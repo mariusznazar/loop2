@@ -169,7 +169,7 @@
   --sheet-handle-height: 4px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 144 (`.phone .itempop.sheet::before`, `height:4px`): the height of the handle of the sheet */
   --sheet-handle-radius: 2px; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/siedziba.html line 144 (`.phone .itempop.sheet::before`, `border-radius:2px`): the corners of the handle of the sheet */
 
-  /* The icons and the plates of the actions and of a function (D-27, D-291, D-40) */
+  /* The icons and the plates of the actions and of a function (D-291, D-40) */
   --icon-size-small: 16px; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: the side of an icon in a line of text, one pixel for each square of its drawing */
   --icon-size-large: 32px; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: the side of every other icon, two pixels for each square of its drawing */
   --plate-extent-small: 2px; /* Source: Mariusz's choice, the task spojne-ikony accepted on 2026-12-29, To do 1: how far the plate goes beyond a drawing of 16 px on each side */

@@ -230,6 +230,7 @@ const TWIN_NUMBERS = twinNumbers({
 });
 
 test("a program with functions gives on a map and in a fight the course of its unfolded twin", () => {
+  // decision: D-23 "The action of a program rule may be a use of a function (D-1140), whose program rules then take the place of that rule in the order of choice (D-1141)."
   // invariant: program-functions-as-rules
   const started = new Set();
   const struck = new Set();
@@ -397,6 +398,7 @@ test("a program with no use of a function comes back as the same object", () => 
 });
 
 test("each rule of a function stands in the place of the use under both conditions", () => {
+  // decision: D-1143 "„Rozwiń na reguły”, in the editing of a rule with a function on Programy and on the screen of a map run, puts in place of that one use plain program rules, one for each rule of the function, each with the condition of the old rule joined by „i” with its own, a „którykolwiek” condition going into the joint in a bracket and „Zawsze” left out only where it is a whole condition."
   const [cold, hungry, sticks] = [
     below("temperatureBelow", 36),
     below("satietyBelow", 30),
@@ -463,6 +465,7 @@ test("each rule of a function stands in the place of the use under both conditio
 });
 
 test("an empty function and one that is not there leave the rest of the program", () => {
+  // decision: D-1148 "A function may be left empty, and a program then passes it over"
   const program = programWithRules([
     rule(ALWAYS, { use: 1 }),
     rule(ALWAYS, { use: 2 }),
@@ -656,6 +659,7 @@ test("a rule of a function outside the repertoire, or of a thing the map lacks, 
 });
 
 test("the counts stand apart for each use, and stay beside the program after the end", () => {
+  // decision: D-92 "Where the start of an action comes from a program rule of a function, the firing counts for that rule in the use through which the program took it."
   const program = programWithRules([
     rule(stock("stick", 1), { use: 4 }),
     rule(ALWAYS, { use: 4 }),
@@ -717,6 +721,7 @@ test("the first chill reads the rules of a function and keeps their counts", () 
 });
 
 test("a waiting loop is told of what a function of a camp program makes", () => {
+  // decision: D-1141 "Whatever the game reads from the program rules of a program, it reads from the rules of the functions the program uses too, such as a judging, the sentences of the card that sends a character on the rules it will not carry out and the things an earning loop waits for."
   const making = functionOf(
     6,
     [rule(ALWAYS, { kind: "craft", item: "rope" })],

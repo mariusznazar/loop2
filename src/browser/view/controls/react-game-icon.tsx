@@ -1,5 +1,5 @@
 /**
- * The icon of a thing, a creature, an archetype, a building, an action or a function (D-27, D-291): the
+ * The icon of a thing, a creature, an archetype, a building, an action or a function (D-291): the
  * one place of the view that draws it, and the plate under the icon of an action or of a function. The
  * drawing keeps its own colours (D-43) and stands at 16 px or, `large`, at 32 px. In a button that is disabled the
  * stylesheet greys the drawing and the plate, so no screen says it here. Nothing runs when the

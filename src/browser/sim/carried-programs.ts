@@ -31,7 +31,11 @@ import {
   type FormerAnswer,
   type FormerSource,
 } from "./former-names-lookup.js";
-import type { FreeName, FunctionList } from "./function-copy.js";
+import {
+  UNNAMED_FUNCTION,
+  type FreeName,
+  type FunctionList,
+} from "./function-copy.js";
 import { goneParts, holdsActionOfToday } from "./gone-parts.js";
 import {
   allowedResources,
@@ -57,6 +61,7 @@ import type {
   Condition,
   GonePart,
   Program,
+  FunctionId,
   ProgramFunction,
   ProgramId,
   ProgramKind,
@@ -116,6 +121,8 @@ export type CarriedPrograms = {
   nextProgramId: ProgramId;
   /** The names of the programs that could not be kept. */
   lost: string[];
+  /** The next number the player's list of functions hands out; absent where the game has none. */
+  nextFunctionId: FunctionId | undefined;
   /** The numbers the document gave that a program still holds; every other number is new. */
   documentNumbers: ReadonlySet<ProgramId>;
   /** False where the document holds no list of programs to read. */
@@ -318,9 +325,6 @@ const NO_FUNCTIONS: CarriedFunctions = {
   listRead: true,
 };
 
-/** The name of a function whose own cannot be read. */
-const FUNCTION_NAME = "Funkcja";
-
 /** What the reader of a program's parts reads them by: the program's kind and functions and the former names. */
 type Reading = {
   kind: ProgramKind;
@@ -350,7 +354,7 @@ function carriedUse(
   ruleId: unknown,
   { kind, functions }: Reading,
 ): unknown {
-  const held = functions.byDocumentNumber.get(use) ?? FUNCTION_NAME;
+  const held = functions.byDocumentNumber.get(use) ?? UNNAMED_FUNCTION;
   if (typeof held === "string") return goneFunction(held);
   const now = { use: held.id };
   const rule = { id: ruleId, condition: { kind: "always" }, action: now };
@@ -562,7 +566,7 @@ export function carriedFunctions(
   for (const item of items ?? []) {
     const kind = ownField(item, "kind") === "camp" ? "camp" : "map";
     const name =
-      orNothing(() => givenName(ownField(item, "name"))) ?? FUNCTION_NAME;
+      orNothing(() => givenName(ownField(item, "name"))) ?? UNNAMED_FUNCTION;
     const reading = { kind, source, functions: NO_FUNCTIONS } as const;
     const content = unlessLost(() =>
       checkStoredFunctionContent(
@@ -681,6 +685,7 @@ export function carriedPrograms(
     programs,
     nextProgramId: next,
     lost,
+    nextFunctionId: functions.list.nextFunctionId,
     documentNumbers: stayed,
     listRead: items !== undefined,
   };

@@ -2,14 +2,14 @@
  * The rule panel of the program editor in React, the editing of a rule or of a rule group (D-288,
  * D-289, D-290, D-293, D-296, D-299, D-1018, D-300, D-302, D-306). The program panel draws it in place of the
  * list of rules (`program-panel.tsx`); the parts that frame it
- * — its bar with „← Program” and the breadcrumb, the sentence of the rule, the headings of its
- * sections and its bottom — are those of `rule-editing.tsx`. The panel
- * changes one program rule, or one rule group: for a rule its condition and its action, for a group its
- * name and its condition. The condition is a list of rows (`condition-field.tsx`), one of them the open
- * row — the first in the order the sentence reads, into brackets, when the editing opens, and the one
- * tapped or added by „+ warunek” or „+ nawias” after that; the field, which makes the edits of the list,
- * tells the editing where the open row stands after „W nawias”, a move or a deletion, and where the
- * copy of a map run is edited it is given the marks beside the conditions (D-300).
+ * — its bar with „← Program” or „← Funkcja” and the breadcrumb, the sentence of the rule, the headings
+ * of its sections and its bottom — are those of `rule-editing.tsx`. The panel changes one program rule,
+ * or one rule group: for a rule its condition and its action, for a group its name and its condition.
+ * The condition is a list of rows (`condition-field.tsx`), one of them the open row — the first in the
+ * order the sentence reads, into brackets, when the editing opens, and the one tapped or added by „+
+ * warunek” or „+ nawias” after that; the field, which makes the edits of the list, tells the editing
+ * where the open row stands after „W nawias”, a move or a deletion, and where the copy of a map run is
+ * edited it is given the marks beside the conditions (D-300).
  *
  * The editing opens with no pick open (D-306), and one pick stands open at a time, under the row the
  * player clicked: the pick of the open row's condition, or the pick of the action in two steps. A click
@@ -725,6 +725,7 @@ export function RulePanelView({
       <RuleEditingBar
         crumbId={crumbId}
         crumb={editingCrumb(groupIndex, group.name, index, within?.number)}
+        back={within?.number === "" ? "Funkcja" : "Program"}
         onBack={close}
       />
       {rule === undefined ? null : (

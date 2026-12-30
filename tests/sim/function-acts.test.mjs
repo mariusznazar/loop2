@@ -61,6 +61,7 @@ function withFireGroup(...rules) {
 }
 
 test("„Zrób z tego funkcję” moves the rules of the group into a function the group then uses under its old condition", () => {
+  // decision: D-90 "A function (D-1140) holds program rules too, outside every rule group"
   // decision: D-1142 "The group stays in the program under its name with the condition „Zawsze” and one rule, the group's former condition → the function, and the counts „Wykonano” of the moved rules start from zero."
   const program = withFireGroup(rule(5, HUNGRY, LIGHT), rule(3, ALWAYS, FEED));
   const state = gameWith([saved(1, "Las", program), saved(2, "Inny", program)]);
@@ -117,6 +118,10 @@ test("a group that is empty, uses a function or holds a gone element makes no fu
   const cases = [
     ["empty", withFireGroup()],
     ["usesFunction", withFireGroup(rule(2, ALWAYS, { use: 7 }))],
+    [
+      "usesFunction",
+      withFireGroup(rule(2, ALWAYS, FEED), rule(4, ALWAYS, { use: 7 })),
+    ],
     ["goneElement", withFireGroup(rule(2, ALWAYS, GONE))],
     ["goneElement", withFireGroup(rule(2, all(HUNGRY, GONE), FEED))],
     ["goneElement", underGone],
@@ -136,6 +141,7 @@ test("a group that is empty, uses a function or holds a gone element makes no fu
 });
 
 test("„Rozwiń na reguły” puts plain rules under both conditions in place of the one use", () => {
+  // decision: D-1143 "„Rozwiń na reguły”, in the editing of a rule with a function on Programy and on the screen of a map run, puts in place of that one use plain program rules, one for each rule of the function, each with the condition of the old rule joined by „i” with its own, a „którykolwiek” condition going into the joint in a bracket and „Zawsze” left out only where it is a whole condition."
   // decision: D-1143 "The function and its other uses stay as they are, and the counts of the new rules start from zero."
   const helper = functionOf(7, "F", [
     rule(4, all(FULL, COLD), LIGHT),

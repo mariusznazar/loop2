@@ -1,9 +1,10 @@
 /**
  * The entry of the screen Programy in the registry of screens (D-166, D-280, D-281, D-402):
  * the list of programs, with the list „Funkcje” under it, beside a program panel that shows the saved
- * program or the function the address names, never the copy (D-166), and with no number the program the copy belonged to after „Zakończ” (D-173).
- * Built once and hidden while another screen shows. The entry holds the memory of the screen's reset
- * of the game (`programs-reset.ts`). Nothing here runs when the module is imported.
+ * program or the function the address names, never the copy (D-166), and with no number the program the
+ * copy belonged to after „Zakończ” (D-173). Built once and hidden while another screen shows. The entry
+ * holds the memory of the screen's reset of the game (`programs-reset.ts`). Nothing here runs when the
+ * module is imported.
  */
 import {
   copyHasUnsavedChanges,
@@ -201,7 +202,7 @@ export function createProgramsEntry(
         "programs",
         options.folding,
         null,
-        createFunctionActs(store, leaveGone),
+        createFunctionActs(store, leaveGone, section),
       );
       panel.element.classList.add("screen-area", "card");
       // The list of programs on Programy. A pick is a link to the program's address, which the

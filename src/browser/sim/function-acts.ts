@@ -6,6 +6,7 @@ import {
   copyWithFunctionMade,
   functionById,
   takenNames,
+  UNNAMED_FUNCTION,
   usedFunctions,
 } from "./function-copy.js";
 import type { GameResult } from "./game.js";
@@ -50,9 +51,6 @@ import type {
   RuleId,
   SavedProgram,
 } from "./types.js";
-
-/** The name of a function made of a rule group whose name holds nothing to read. */
-const FUNCTION_NAME = "Funkcja";
 
 function requireRun(state: GameState, operation: string): GameMapRun {
   if (!state.run) throw new Error(`${operation}: there is no map run`);
@@ -134,7 +132,7 @@ function madeOfGroup(
     },
     made: {
       ...own,
-      name: freeName(taken, group.name.trim() || FUNCTION_NAME),
+      name: freeName(taken, group.name.trim() || UNNAMED_FUNCTION),
       rules: group.rules.map((rule, index) => ({ ...rule, id: index + 1 })),
       nextRuleId: group.rules.length + 1,
     },
@@ -284,21 +282,16 @@ export function unfoldUseInCopy(state: GameState, ruleId: RuleId): GameResult {
   return withCopyReplaced(state, run, { ...copy, program });
 }
 
-/**
- * `content` checked as the rules of `edited`. A rule whose number is too large to compose is refused
- * here, since every program that uses the function would be refused with it.
- */
+/** `content` checked as the rules of `edited`. */
 function edition(
   edited: ProgramFunction,
   content: FunctionContent,
   run: MapRun | null,
 ): ProgramFunction {
-  const checked = checkFunctionContent(content, run, edited, edited.kind);
-  if (checked.rules.some(({ id }) => id >= COMPOSED_NUMBER_BOUND))
-    throw new ProgramCheckError(
-      "program: the number of a rule of a function is too large to compose",
-    );
-  return { ...edited, ...checked };
+  return {
+    ...edited,
+    ...checkFunctionContent(content, run, edited, edited.kind),
+  };
 }
 
 /**

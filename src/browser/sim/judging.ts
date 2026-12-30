@@ -81,21 +81,21 @@ function judgingEntry(
  * `ids.mapId` (D-439): a map run of that map from each of the data's twelve seeds, in their order, each
  * passed game minute by game minute to its end or to the data's cap, the minute of the cap itself
  * counting, as the balance instrument stops a run. Each map run is an earning loop's: the program
- * with the rules of its functions in their places (D-1141), reduced to the character's repertoire on the map as the Understanding stands (D-249, D-120), the character's skills and
- * traits as they stand, and the take list cut by the chest, the height of the character's backpack
- * (D-64) and the map's entry cap, without the items the map's list keeps out (D-187), the same for
- * all twelve, the pieces of the kinds kept piece by
- * piece that came first to the chest among them (D-179, D-474), or, for a program with „Czekaj na
- * komplet”, that list whole whatever the chest lacks, as `judgingEntry` gives, and the gear the game keeps
- * at the character, the gear its manual map run entered with or its earning loop's next map run takes
- * (D-439), the same for all twelve, none of it taken, and the character's counts of blows as they stand,
- * from which its weapons wear on in each run and which no run changes (D-145). It is no map run of the
- * character: nothing leaves the chest, nothing is paid, no death is settled, nothing is discovered and no
- * rule is written, and no seed is drawn. The character may be in an earning loop or in the manual map run;
- * neither is touched. Throws an Error on a map the data lacks or the player may not enter yet, a character
- * the team lacks and a number that is no map program's of the list, as `send` does. Each seed's most health
- * taken from the map's creature in one fight is read from the map run's state as the minutes pass (D-440).
- * Inputs stay unchanged.
+ * with the rules of its functions in their places (D-1141), reduced to the character's repertoire on the
+ * map as the Understanding stands (D-249, D-120), the character's skills and traits as they stand, and
+ * the take list cut by the chest, the height of the character's backpack (D-64) and the map's entry cap,
+ * without the items the map's list keeps out (D-187), the same for all twelve, the pieces of the kinds
+ * kept piece by piece that came first to the chest among them (D-179, D-474), or, for a program with
+ * „Czekaj na komplet”, that list whole whatever the chest lacks, as `judgingEntry` gives, and the gear
+ * the game keeps at the character, the gear its manual map run entered with or its earning loop's next
+ * map run takes (D-439), the same for all twelve, none of it taken, and the character's counts of blows
+ * as they stand, from which its weapons wear on in each run and which no run changes (D-145). It is no
+ * map run of the character: nothing leaves the chest, nothing is paid, no death is settled, nothing is
+ * discovered and no rule is written, and no seed is drawn. The character may be in an earning loop or in
+ * the manual map run; neither is touched. Throws an Error on a map the data lacks or the player may not
+ * enter yet, a character the team lacks and a number that is no map program's of the list, as `send`
+ * does. Each seed's most health taken from the map's creature in one fight is read from the map run's
+ * state as the minutes pass (D-440). Inputs stay unchanged.
  */
 export function judgeOnSeeds(
   state: GameState,

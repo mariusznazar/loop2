@@ -399,7 +399,7 @@ A badge of an item is a shared control of the browser view that carries the icon
 
 ## editing of a rule
 
-The editing of a rule, or of a rule group, is the view of the program editor that takes the place of the list of rules in the area of the program while one program rule or rule group is changed, from a click on its row or header until „Gotowe” or „← Program” brings back the list (D-288).
+The editing of a rule, or of a rule group, is the view of the program editor that takes the place of the list of rules in the area of the program while one program rule or rule group is changed, from a click on its row or header until „Gotowe”, „← Program” or, over a function opened on its own, „← Funkcja” brings back the list (D-288, D-1148).
 
 - **Not:** none
 

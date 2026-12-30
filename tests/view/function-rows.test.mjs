@@ -190,6 +190,7 @@ test("a use whose own condition holds a gone part gives no reason a second time"
 
 test("an unfolded function shows its rules numbered under the use, with the signs of a plain rule", async () =>
   withPage(async (page) => {
+    // decision: D-308 "A program rule of a function carries the same signs in each use, judged with the condition of the rule that uses the function (D-1147)."
     const { root } = await wired(
       page,
       sentWith([ROAM], rule(1, ALWAYS, use(5))),

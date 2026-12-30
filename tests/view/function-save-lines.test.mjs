@@ -187,6 +187,7 @@ test("the window „Zacznij od nowa” says that „Programy” takes the functi
 // Catches a card and a bar that read the program as written, where a use of a function is one rule that asks
 // nothing of the character.
 test("the card and the bar count and name the rules of a function the character will not carry out", async () => {
+  // decision: D-1141 "Whatever the game reads from the program rules of a program, it reads from the rules of the functions the program uses too, such as a judging, the sentences of the card that sends a character on the rules it will not carry out and the things an earning loop waits for."
   const kit = functionOf(5, "Zestaw", [
     rule(1, ALWAYS, { kind: "spark" }),
     rule(2, ALWAYS, EXPLORE),

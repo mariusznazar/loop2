@@ -285,14 +285,18 @@ function copyOf(
   const deletedName = orNothing(() =>
     givenName(ownField(value, "deletedName")),
   );
-  // Two functions of a copy may share a name, where the player gave it on the list to another one.
-  const functionsOf = (key: "functions" | "baseFunctions") =>
-    carriedFunctions(
-      ownField(value, key),
-      undefined,
+  // Two functions of a copy may share a name, where the player gave it on the list to another one. A
+  // number of the copy that cannot stay takes one the player's list has not handed out, so that the
+  // kept program takes no other function of the list for it.
+  const functionsOf = (key: "functions" | "baseFunctions") => {
+    const held = ownField(value, key);
+    return carriedFunctions(
+      held,
+      held === undefined ? undefined : programs.nextFunctionId,
       source,
       (_taken, name) => name,
     );
+  };
   const functions = functionsOf("functions");
   const baseFunctions = functionsOf("baseFunctions");
   return {

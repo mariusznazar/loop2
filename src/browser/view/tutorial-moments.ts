@@ -12,13 +12,11 @@
 import { BALANCE } from "../sim/data/balance.js";
 import type { HintMoment } from "../sim/data/hints.js";
 import { mapRunEnded } from "../sim/run-end.js";
-import { ruleSigns, type RuleSigns } from "../sim/run-readouts.js";
-import { goneRuleReason } from "../sim/gone-parts.js";
+import { ruleSigns, judgedRow, type RuleSigns } from "../sim/run-readouts.js";
 import {
   expandedProgram,
   innerRuleOf,
   isFunctionUse,
-  useJudgement,
 } from "../sim/program-functions.js";
 import { copyHasUnsavedChanges } from "../sim/programs.js";
 import { programById } from "../sim/program-lookup.js";
@@ -53,8 +51,7 @@ export function rulesInCopy(state: GameState): number {
 
 /**
  * Whether the bar of the row of `rule`, of the group `groupId`, stands amber. A use of a function is
- * judged by the rules `expanded` holds in its place (D-1147), and by its own condition where that
- * holds a gone part, as its row is.
+ * judged as its row is (`judgedRow`).
  */
 function standsAmber(
   signs: RuleSigns,
@@ -66,9 +63,7 @@ function standsAmber(
   if (!isFunctionUse(rule.action))
     return judgement.rules[rule.id]?.bar === "blocked" && rule.id !== running;
   if (running !== null && innerRuleOf(running)?.user === rule.id) return false;
-  if (goneRuleReason(rule) !== null)
-    return judgement.groups[groupId] !== "unmet";
-  return useJudgement(rule.id, expanded, judgement).bar === "blocked";
+  return judgedRow(rule, groupId, expanded, judgement).bar === "blocked";
 }
 
 /**

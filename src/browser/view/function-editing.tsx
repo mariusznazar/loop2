@@ -3,10 +3,11 @@
  * the parts that draw and edit a program as a program of one group under „Zawsze”, whose name is the
  * function's and whose rules are its rules under the numbers they bear in that use, so the rows, the
  * editing, its picks and the drag are those of a program, and the signs, marks and counts of the use
- * stand at them. A function opened on its own on Programy is shown so too, with no use. A program made so by an edit is turned back into the rules of the function, which go
- * to the copy of the map run or to the player's list, as the program shown says; no edit of it reaches
- * the program. Beside the unfolded rules of a function of the list stands which programs use it. Nothing
- * runs when the module is imported.
+ * stand at them. A function opened on its own on Programy is shown so too, with no use. A program made
+ * so by an edit is turned back into the rules of the function, which go to the copy of the map run or to
+ * the player's list, as the program shown says; no edit of it reaches the program. Beside the unfolded
+ * rules of a function of the list stands which programs use it. Nothing runs when the module is
+ * imported.
  */
 import { useLayoutEffect, useRef } from "react";
 import { functionUsers } from "../sim/function-acts.js";

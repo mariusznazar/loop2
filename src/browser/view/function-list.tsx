@@ -114,6 +114,21 @@ export function FunctionLinks({
   );
 }
 
+/**
+ * After the deletion of the function that stood at `at` of the list: the focus goes to the one that
+ * stands there now, else to the one before it, else to the program shown.
+ */
+function focusBesideDeleted(screen: HTMLElement, at: number): void {
+  const links = screen.querySelectorAll<HTMLElement>(".function-list a");
+  const nearest =
+    links[at] ??
+    links[at - 1] ??
+    screen.querySelector<HTMLElement>(
+      '.program-list-item[aria-current="page"]',
+    );
+  nearest?.focus();
+}
+
 /** Why „Usuń” of a function stands off, in the player's words (D-1144). */
 function refusalSentence(refusal: DeleteRefusal): string {
   if (refusal.kind === "endedRun")
@@ -140,18 +155,25 @@ export type FunctionActs = {
   remove(functionId: FunctionId): void;
 };
 
-/** The acts of a function over the store of the game; `removed` runs after a deletion. */
+/**
+ * The acts of a function over the store of the game; `removed` runs after a deletion, and the focus
+ * then goes into `screen`, beside the place the function had in the list.
+ */
 export function createFunctionActs(
   store: Pick<StateStore, "act" | "get">,
   removed: () => void,
+  screen: HTMLElement,
 ): FunctionActs {
   return {
     rename(functionId, name) {
       store.act((take) => take(renameFunction(store.get(), functionId, name)));
     },
     remove(functionId) {
+      const listed = store.get().functions ?? [];
+      const at = listed.findIndex(({ id }) => id === functionId);
       store.act((take) => take(deleteFunction(store.get(), functionId)));
       removed();
+      focusBesideDeleted(screen, at);
     },
   };
 }

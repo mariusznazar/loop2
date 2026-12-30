@@ -17,6 +17,9 @@ import type {
 /** The player's functions with the number the next one takes, both absent before the first one. */
 export type FunctionList = Pick<GameState, "functions" | "nextFunctionId">;
 
+/** The name of a function whose own, or whose group's, holds nothing to read. */
+export const UNNAMED_FUNCTION = "Funkcja";
+
 /** The name a new thing takes where the names of `taken`, in lower case, are borne already. */
 export type FreeName = (taken: ReadonlySet<string>, name: string) => string;
 

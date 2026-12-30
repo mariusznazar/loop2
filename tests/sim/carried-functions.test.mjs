@@ -460,3 +460,25 @@ test("a list of functions nobody can read is named, and a save of a game that ne
   assert.equal("nextFunctionId" in state, false);
   assert.deepEqual(report.lost, []);
 });
+
+// Catches a number of the copy renumbered to one the list holds, so that the kept program uses that one.
+test("a function of the copy whose number cannot stay takes none that the list handed out", () => {
+  const listed = fn(1, "Zwiad", [rule(1, EXPLORE)]);
+  const own = fn(2 ** 52 + 1, "Jedzenie");
+  const { state, report } = carried(
+    documentOf({
+      programs: [saved(1, "Las", program(rule(1, EXPLORE)))],
+      functions: [listed],
+      nextFunctionId: 2,
+      copy: {
+        program: program(rule(1, { use: own.id }), rule(2, EXPLORE)),
+        base: program(rule(1, { use: own.id })),
+        functions: [own],
+        baseFunctions: [own],
+      },
+    }),
+  );
+  assert.equal(report.keptProgram, "Las (z wyprawy)");
+  assert.deepEqual(state.functions, [listed, { ...own, id: 2 }]);
+  assert.deepEqual(actionsOf(state, "Las (z wyprawy)"), [{ use: 2 }, EXPLORE]);
+});

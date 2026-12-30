@@ -2,7 +2,7 @@
  * The program panel in React (D-36, D-166 to D-174, D-180, D-282, D-288, D-295, D-302). One
  * panel serves the two screens that edit programs, behind the boundary `createProgramPanel` that
  * `createAccountCard` and `createProgramList` give the page: an element of its own, a first render
- * that is synchronous, `update(state, events)`, `showProgram` and `dispose()`,
+ * that is synchronous, `update(state, events)`, `showProgram`, `showFunction` and `dispose()`,
  * called from an event handler or the continuation of an answer, never from render or an effect. On
  * the screen of a map run the panel also draws the question „Zapisać, odrzucić, wrócić?” of
  * „Zakończ” (D-173), just above the heading of the copy, while the state of the screen Przejście
@@ -14,8 +14,9 @@
  * change through `ProgramPanelControls` and never writes the game state. Which program it shows is the
  * boundary's, changed by picking on the list and by the operations of the game. The folding of rule
  * groups and of the functions unfolded in the rows of rules (D-1147) is one memory of the page,
- * `createFolding`, which the page makes once and gives to both panels. On the screen of a map run the panel and its list of rules carry the marks of two steps of the
- * first map run (D-482). Nothing runs when the module is imported.
+ * `createFolding`, which the page makes once and gives to both panels. On the screen of a map run the
+ * panel and its list of rules carry the marks of two steps of the first map run (D-482). Nothing runs
+ * when the module is imported.
  */
 import {
   useEffect,

@@ -4,15 +4,15 @@
  * marked and „obóz” beside the name of a camp program (D-991), and under them „Nowy program”, „Nowy
  * program obozowy” where the page offers it, „Kopiuj”, „Zmień nazwę” and the destructive „Usuń” of the chosen program,
  * then the saved game's controls (`saved-game-controls.tsx`, D-402), with the name field under those
- * where „Zmień nazwę” opened it and, under all of it, the list „Funkcje” of `function-list.tsx` (D-1148). The page holds the reset's state and gives it through `props.reset`.
- * The page holds the list behind one boundary,
- * `createProgramList` (D-36), as the menu bar and the character screen do: an element of its own for
- * the page to place, a first render that is synchronous, `update(props)` and `dispose()`. The page
- * calls them from an event handler or the continuation of an answer, never from render or an effect.
- * The list's acts go to the page through `onCreate`, `onCopy`, `onRename`, `onDelete` and the group
- * `savedGame`, which the list passes on to its saved-game controls. The name field's
- * message is the one the program panel holds, for the same name rule. Nothing runs when the module
- * is imported.
+ * where „Zmień nazwę” opened it and, under all of it, the list „Funkcje” of `function-list.tsx`
+ * (D-1148). The page holds the reset's state and gives it through `props.reset`. The page holds the list
+ * behind one boundary, `createProgramList` (D-36), as the menu bar and the character screen do: an
+ * element of its own for the page to place, a first render that is synchronous, `update(props)` and
+ * `dispose()`. The page calls them from an event handler or the continuation of an answer, never from
+ * render or an effect. The list's acts go to the page through `onCreate`, `onCopy`, `onRename`,
+ * `onDelete` and the group `savedGame`, which the list passes on to its saved-game controls. The name
+ * field's message is the one the program panel holds, for the same name rule. Nothing runs when the
+ * module is imported.
  */
 import { useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";

@@ -4,20 +4,13 @@
  * acts now and the next one; unfolded, the rules of the function under it, which `function-editing.tsx`
  * draws and changes. Nothing runs when the module is imported.
  */
-import { goneRuleReason } from "../sim/gone-parts.js";
 import {
   innerRuleOf,
   isFunctionUse,
   useCount,
-  useJudgement,
 } from "../sim/program-functions.js";
-import type { RuleJudgement } from "../sim/program.js";
-import type {
-  GroupId,
-  ProgramFunction,
-  ProgramRule,
-  RuleId,
-} from "../sim/types.js";
+import { judgedRow } from "../sim/run-readouts.js";
+import type { ProgramFunction, RuleId } from "../sim/types.js";
 import { GameIcon } from "./controls/react-game-icon.js";
 import { FunctionRules } from "./function-editing.js";
 import { functionLook } from "./icon-look.js";
@@ -33,23 +26,6 @@ import {
   type UseRowProps,
 } from "./rule-row.js";
 import { actionSentence, conditionSentence } from "./rule-sentence.js";
-
-/**
- * What the folded row shows of the use in the signs of a map run. A use whose own condition holds a
- * gone part is judged by its rules as not met, so it takes first what a plain rule with a gone part
- * takes: the amber bar, and no reason, since the words stand in the line (D-547).
- */
-function judgedUse(
-  parts: ListParts,
-  groupId: GroupId,
-  rule: ProgramRule,
-): RuleJudgement | undefined {
-  const judgement = parts.signs?.judgement;
-  if (judgement === undefined) return undefined;
-  if (goneRuleReason(rule) !== null && judgement.groups[groupId] !== "unmet")
-    return { bar: "blocked", reason: null };
-  return useJudgement(rule.id, parts.expanded, judgement);
-}
 
 /**
  * „teraz: 2. {condition} → {action}” and „potem: …” under the folded row, each only where the rule the
@@ -91,7 +67,9 @@ export function UseRow({ parts, groupId, rule, number }: UseRowProps) {
   const user = rule.id;
   const expanded = parts.unfolded.includes(user);
   const ofUse = (id: RuleId) => innerRuleOf(id)?.user === user;
-  const judged = judgedUse(parts, groupId, rule);
+  const judgement = parts.signs?.judgement;
+  const judged =
+    judgement && judgedRow(rule, groupId, parts.expanded, judgement);
   // The row of a use whose rule is under way is the running row, so it names no reason (D-308).
   const running = parts.signs?.running ?? null;
   const silent = expanded || (running !== null && ofUse(running));

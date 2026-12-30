@@ -94,6 +94,7 @@ test("a rule of a function opens its editing under the name of the function and 
     await unfold(held.root);
     await press(rowOf(held.root, inner(1, 2)));
     assert.equal(crumb(held.root), "Funkcja „Zdobądź” › Reguła 1.1.2");
+    assert.ok(button(held.root, "← Program"), "the way back is to the program");
   }));
 
 test("a deletion in a map run changes the function of the copy alone, in every use", async () =>

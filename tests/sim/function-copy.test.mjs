@@ -523,3 +523,35 @@ test("a program of the list takes a use of a function of its kind", () => {
     ProgramCheckError,
   );
 });
+
+// Catches a saved function that takes the lower of the two counters and gives a number to a second rule.
+test("„Zapisz w programie” keeps the counter of a function whose list has handed out more rule numbers", () => {
+  let state = editFunctionInCopy(playing(), 4, WALK_CHANGED).state;
+  state = editFunction(state, 4, {
+    rules: [...WALK.rules, rule(3, ALWAYS, WANDER)],
+    nextRuleId: 4,
+  }).state;
+
+  const { state: kept } = saveCopyIntoProgram(playing2(state));
+
+  assert.deepEqual(listedFunction(kept, 4), {
+    ...WALK,
+    ...WALK_CHANGED,
+    nextRuleId: 4,
+  });
+});
+
+// Catches a base that loses the functions it had when another is made, which „Porzuć zmiany” gives back.
+test("a function made in a map run that already uses one leaves that one to „Porzuć zmiany”", () => {
+  const program = programOf(
+    [rule(1, ALWAYS, use(4))],
+    [rule(2, ALWAYS, WANDER)],
+  );
+  const state = playing(1, gameWith([saved(1, "Las", program)], [WALK]));
+
+  const { state: made } = makeFunctionInCopy(state, 2);
+  const { state: back } = discardCopyChanges(made);
+
+  assert.deepEqual(copyOf(back).functions, [WALK]);
+  assert.deepEqual(copyOf(back).program, program);
+});

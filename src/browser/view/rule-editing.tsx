@@ -1,12 +1,13 @@
 /**
  * What makes the rule panel the editing of a rule or of a rule group (D-288, D-296, D-302, D-306,
- * D-482): the bar at its top with „← Program” and the breadcrumb, the sentence of the rule, the
- * section under its small heading, the bottom with the sentence of the copy, the deletion, the copying,
- * „Zrób z tego funkcję” or „Rozwiń na reguły” (D-1142, D-1143) and „Gotowe”, and the confirmation of a field typed into before the editing closes. The editing stands
- * in the area of the program in place of the list of rules (`program-panel.tsx`, `program-panel.css`).
- * The rule panel (`rule-panel.tsx`) draws these parts. The editing in whose condition a bracket stands carries the mark
- * of the window of the first bracket, which the layer of the tutorial reads (D-524). Nothing runs when the module is
- * imported.
+ * D-482): the bar at its top with „← Program” or „← Funkcja” and the breadcrumb, the sentence of the
+ * rule, the section under its small heading, the bottom with the sentence of the copy, the deletion, the
+ * copying, „Zrób z tego funkcję” or „Rozwiń na reguły” (D-1142, D-1143) and „Gotowe”, and the
+ * confirmation of a field typed into before the editing closes. The editing stands in the area of the
+ * program in place of the list of rules (`program-panel.tsx`, `program-panel.css`). The rule panel
+ * (`rule-panel.tsx`) draws these parts. The editing in whose condition a bracket stands carries the mark
+ * of the window of the first bracket, which the layer of the tutorial reads (D-524). Nothing runs when
+ * the module is imported.
  */
 import {
   type ReactNode,
@@ -227,22 +228,25 @@ export function closeConfirmingTyped(
 }
 
 /**
- * The top of the editing: „← Program”, which asks the editing to close, and the breadcrumb, which is
- * text and no control. The stylesheet holds the bar at the top of the column as the column scrolls.
- * The switch „Objaśnienia” (D-486) stands in the header of the program, not here (`program-head.tsx`).
+ * The top of the editing: „← Program”, or „← Funkcja” over a function opened on its own (D-1148),
+ * which asks the editing to close, and the breadcrumb, which is text and no control. The stylesheet
+ * holds the bar at the top of the column as the column scrolls. The switch „Objaśnienia” (D-486) stands
+ * in the header of the program, not here (`program-head.tsx`).
  */
 export function RuleEditingBar({
   crumbId,
   crumb,
+  back = "Program",
   onBack,
 }: {
   crumbId: string;
   crumb: string;
+  back?: "Program" | "Funkcja";
   onBack: () => void;
 }) {
   return (
     <div className="rule-panel-top">
-      <ReactButton text="← Program" variant="small" onClick={onBack} />
+      <ReactButton text={`← ${back}`} variant="small" onClick={onBack} />
       <span className="rule-panel-crumb" id={crumbId}>
         {crumb}
       </span>

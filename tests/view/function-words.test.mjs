@@ -10,6 +10,7 @@ import { send } from "../../dist/browser/sim/game.js";
 import { editFunctionInCopy } from "../../dist/browser/sim/function-acts.js";
 import { innerRuleId } from "../../dist/browser/sim/program-functions.js";
 import { actEntries } from "../../dist/browser/view/chronicle-entries.js";
+import { ruleSigns } from "../../dist/browser/sim/run-readouts.js";
 import { NowRows } from "../../dist/browser/view/now-rows.js";
 import { amberRules } from "../../dist/browser/view/tutorial-moments.js";
 import {
@@ -61,12 +62,15 @@ test("„Teraz” and „Potem” number a rule of a function inside its use and
       ),
     );
     // The second use, the second and then the third rule of the function.
-    for (const [name, number] of [
-      [".now-row", /reguła 1\.2\.2/],
-      [".next-row", /reguła 1\.2\.3/],
+    // decision: D-334 "Where the action comes from a rule of a function, the row gives that rule's number and action, such as „reguła 3.1.2” (D-292)."
+    // decision: D-335 "Where the rule picked is a rule of a function, the row gives its number and action, such as „reguła 3.1.2” (D-292)."
+    for (const [name, number, action] of [
+      [".now-row", /reguła 1\.2\.2/, /Eksploruj/],
+      [".next-row", /reguła 1\.2\.3/, /Wędruj/],
     ]) {
       const row = root.querySelector(name);
       assert.match(row.textContent, number);
+      assert.match(row.textContent, action);
       assert.equal(row.getAttribute("tabindex"), "0", name);
       await inAct(() =>
         row.dispatchEvent(new window.MouseEvent("click", { bubbles: true })),
@@ -87,6 +91,26 @@ test("a use none of whose rules can start counts for the step of a rule that can
   );
   // decision: D-527 "The step of that moment stands at the highest amber bar on the screen and stays at it while that bar is amber; when that bar stops being amber, the step moves to the highest other amber bar on the screen, and the moment lasts while any bar is amber."
   assert.deepEqual(amberRules(state), [1]);
+});
+
+test("a use one of whose rules can start counts not, whatever its other rules say", () => {
+  const mixed = functionOf(8, "Posiłek", [
+    rule(1, ALWAYS, EAT),
+    rule(2, ALWAYS, EXPLORE),
+  ]);
+  const program = programOf([rule(1, ALWAYS, use(8))]);
+  const state = send(
+    gameWith([saved(1, "A", program)], [mixed]),
+    SENT,
+    REAL_MS,
+  ).state;
+  // Precondition: the first rule of the function cannot start.
+  assert.equal(
+    ruleSigns(state).judgement.rules[innerRuleId({ user: 1, inner: 1 })].bar,
+    "blocked",
+  );
+  // decision: D-527 "The sentences above count a use of a function as one rule of the program, so an amber rule inside an unfolded function whose use can start neither starts that moment nor holds its step."
+  assert.deepEqual(amberRules(state), []);
 });
 
 test("a use whose own condition holds a gone part counts, as its row stands amber", () => {

@@ -191,6 +191,7 @@ test("a picked function stands on the right in place of the program editor", asy
       "Zdobądź",
     );
     assert.equal(held.panel.querySelector(".trip-plan"), null);
+    // decision: D-1148 "A function may be left empty, and a program then passes it over, and no button makes a new function or copies one"
     for (const text of ["Nowa funkcja", "Kopiuj", "+ grupa"])
       assert.equal(button(held.panel, text), undefined, text);
 
@@ -219,6 +220,9 @@ test("the rules of the function are edited there, and it may be left empty", asy
       held.panel.querySelector(".rule-panel-crumb").textContent,
       "Funkcja „Zdobądź” › Reguła 2",
     );
+    // decision: D-1148 "The editing of a rule of a function opened on its own holds „← Funkcja” in the place of „← Program” (D-288)."
+    assert.ok(buttons(held.panel).includes("← Funkcja"));
+    assert.ok(!buttons(held.panel).includes("← Program"));
     await press(button(held.panel, "Usuń regułę"));
     assert.deepEqual(
       listedFunction(held.state, 5).rules.map((each) => each.id),
@@ -318,6 +322,22 @@ test("„Usuń” deletes a function nothing uses and opens Programy", async () 
     assert.deepEqual(held.shows, [["#/programy", "replace"]]);
     assert.equal(title(held), "A");
     assert.equal(held.list.querySelector(".function-list"), null);
+  }));
+
+test("after „Usuń” the focus goes to the function beside the deleted one, or else to the program shown", async () =>
+  withPage(async (page) => {
+    const spare = functionOf(6, "Zapas", []);
+    const held = await mounted(
+      page,
+      gameWith([saved(1, "A", programOf([]))], [PACK, spare]),
+      fn(6),
+    );
+    const focused = () => page.document.activeElement.textContent;
+    await press(button(held.panel, "Usuń"));
+    assert.equal(focused(), "Zdobądź");
+    await held.open(fn(5));
+    await press(button(held.panel, "Usuń"));
+    assert.equal(focused(), "A");
   }));
 
 test("a camp function is edited with what a camp program holds", async () =>
