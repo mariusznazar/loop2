@@ -3,6 +3,7 @@
 import { returnedToCamp } from "./camp-state.js";
 import { closedOutings, type Goods } from "./closed-outings.js";
 import { noFaults } from "./fault-marks.js";
+import type { FunctionList } from "./function-copy.js";
 import { newGame } from "./game.js";
 import type { ItemId } from "./data/items.js";
 import { understandingCounts } from "./knowledge-seen.js";
@@ -73,11 +74,15 @@ export function resetByScope(
 
   // The unsaved changes of a closed run's copy stay as a program, unless the programs go too.
   let { programs, nextProgramId } = state;
+  let functions: FunctionList = {};
   let keptName: string | null = null;
   if (outingsEnd && !scope.programs && state.run) {
-    const kept = keepCopy(programs, nextProgramId, state.run.copy);
-    ({ programs, nextProgramId } = kept);
-    keptName = kept.name;
+    ({
+      name: keptName,
+      programs,
+      nextProgramId,
+      ...functions
+    } = keepCopy(programs, nextProgramId, state.run.copy, state));
   }
 
   if (scope.characters)
@@ -108,6 +113,8 @@ export function resetByScope(
       },
     ];
     nextProgramId += 1;
+    // The number of the next function stays, as every counter does; a game with none keeps its shape.
+    if (state.functions) functions = { functions: [] };
   }
 
   let run = state.run;
@@ -154,6 +161,7 @@ export function resetByScope(
     state: {
       ...state,
       team,
+      ...functions,
       programs,
       nextProgramId,
       mapPrograms: scope.characters || scope.programs ? {} : state.mapPrograms,

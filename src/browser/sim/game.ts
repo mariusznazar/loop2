@@ -9,6 +9,11 @@ import {
   startedFaults,
 } from "./fault-marks.js";
 import { withFirstRuleWritten } from "./first-rule.js";
+import {
+  copyWithProgram,
+  unchangedCopy,
+  usableInCopy,
+} from "./function-copy.js";
 import { teamAtRunEnd, teamAtRunStop } from "./gear.js";
 import { workingEntries } from "./gone-parts.js";
 import { understandingCounts } from "./knowledge-seen.js";
@@ -45,15 +50,15 @@ import { checkProgram } from "./program-check.js";
 import {
   emptyProgram,
   FIRST_PROGRAM_NAME,
-  reconcileCounts,
+  reconcileWritten,
   mapProgramById,
   rowProgram,
   teamProgram,
-  withCopyProgram,
-  withProgramContent,
+  withCopyReplaced,
+  withSavedProgram,
   zeroCounts,
 } from "./programs.js";
-import { expandedProgram, functionsOfCopy } from "./program-functions.js";
+import { expandedProgram } from "./program-functions.js";
 import { programById } from "./program-lookup.js";
 import { mixSeed } from "./random.js";
 import { mapRunEnded } from "./run-end.js";
@@ -314,7 +319,8 @@ export function newGame(madeAtMs = 0): GameState {
 /**
  * Within a map run, replaces the copy the map run carries out, checked against the run's map (D-990). The
  * running activity is left as it is, and the copy takes effect when the character next picks a
- * rule. A copy that differs from the one before it resets the streak and the count of beaten
+ * rule. A function of the player's list that the program uses for the first time enters the copy as it
+ * is saved now (D-164). A copy that differs from the one before it resets the streak and the count of beaten
  * attacks of a map run not ended, a streak above zero being returned as one event of its loss.
  * It differs where its rule groups do, each whole and in their order — a group's identity, name,
  * condition and rules, each rule with its identity, condition and action — or its counters of
@@ -327,29 +333,15 @@ export function newGame(madeAtMs = 0): GameState {
 export function setProgram(state: GameState, program: Program): GameResult {
   const run = state.run;
   if (run) {
-    return withCopyProgram(
-      state,
-      run,
-      checkProgram(program, run, run.copy.program, "map", run.copy.functions),
-    );
+    const { copy } = run;
+    const usable = usableInCopy(copy, state.functions);
+    const checked = checkProgram(program, run, copy.program, "map", usable);
+    return withCopyReplaced(state, run, copyWithProgram(copy, checked, usable));
   }
   const edited = teamProgram(state);
   const { functions } = state;
   const checked = checkProgram(program, null, edited.program, "map", functions);
-  return {
-    state: rejudgedFaults({
-      ...state,
-      programs: withProgramContent(state.programs, edited.id, checked),
-      ...(state.countsProgram === edited.id && {
-        ruleCounts: reconcileCounts(
-          state.ruleCounts,
-          expandedProgram(edited.program, functions),
-          expandedProgram(checked, functions),
-        ),
-      }),
-    }),
-    events: [],
-  };
+  return withSavedProgram(state, edited, checked);
 }
 
 /**
@@ -455,13 +447,7 @@ export function send(
     characterId,
     seed,
     { ...sent.traits },
-    {
-      program: chosen.program,
-      programId: chosen.id,
-      deletedName: null,
-      base: chosen.program,
-      ...functionsOfCopy(chosen.program, state.functions),
-    },
+    unchangedCopy(chosen.id, chosen.program, state.functions),
   );
 }
 
@@ -539,11 +525,10 @@ export function end(state: GameState): GameResult {
       ...back,
       team: teamAtRunStop(state),
       ruleCounts: owner
-        ? reconcileCounts(
-            state.ruleCounts,
-            expandedProgram(run.copy.program, run.copy.functions),
-            expandedProgram(owner.program, state.functions),
-          )
+        ? reconcileWritten(state.ruleCounts, run.copy, {
+            program: owner.program,
+            functions: state.functions,
+          })
         : null,
       countsProgram: owner ? owner.id : null,
       ruleFaults: owner
