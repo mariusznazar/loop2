@@ -28,6 +28,7 @@ export const LANDSCAPE_LAYOUTS = [
   "forest2",
   "forest3",
   "forest4",
+  "forest5",
   "deepForest1",
   "deepForest2",
   "deepForest3",

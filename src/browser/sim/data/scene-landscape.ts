@@ -167,6 +167,43 @@ const FOREST_AT_CROSSROADS: readonly SceneThing[] = [
   { picture: SCENE_TREE_PICTURES.pineTall, x: 313, y: 114, mirrored: true },
 ];
 
+/**
+ * Young trees, none of them tall: a dense, low row runs behind the clearing from edge to edge, a few
+ * stand nearer at the two sides, and the clearing between them is empty. The row stands at lines 106 to
+ * 111, since in light snow the fog takes the whole colour of what stands farther than about line 99.
+ */
+const FOREST_OF_SAPLINGS: readonly SceneThing[] = [
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 35, y: 106, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 118, y: 106, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 196, y: 106, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 277, y: 106, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 24, y: 108, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 79, y: 108, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 131, y: 108, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 183, y: 108, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 233, y: 108, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 287, y: 108, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 52, y: 109, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 105, y: 109, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 158, y: 109, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 209, y: 109, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 258, y: 109, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 312, y: 109, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.saplingSnow, x: 90, y: 110, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.treeSnow, x: 143, y: 110, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.saplingSnow, x: 248, y: 110, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.treeSnow, x: 304, y: 110, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.treeSnow, x: 67, y: 111, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.saplingSnow, x: 171, y: 111, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.treeSnow, x: 224, y: 111, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 79, y: 113, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 276, y: 113, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.saplingSnow, x: 266, y: 114, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.saplingSnow, x: 59, y: 115, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 41, y: 116, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 300, y: 116, mirrored: true },
+];
+
 /** A distant strip: its middle and the line of its lower edge. */
 export type SceneStrip = {
   picture: ScenePicture;
@@ -304,6 +341,15 @@ export const SCENE_LAYOUTS: Readonly<Record<LandscapeLayout, SceneLayout>> = {
     walls: [],
     groundEnd: null,
     plaques: { left: { x: 123, y: 55 }, right: { x: 264, y: 55 } },
+  },
+  forest5: {
+    kind: "forest",
+    strips: [],
+    marks: [],
+    things: FOREST_OF_SAPLINGS,
+    walls: [],
+    groundEnd: null,
+    plaques: { left: { x: 40, y: 80 }, right: { x: 298, y: 80 } },
   },
   ...FOREST_EDGE_LAYOUTS,
   ...DEEP_FOREST_LAYOUTS,
