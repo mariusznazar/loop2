@@ -89,6 +89,7 @@ const copyRules = (state) => state.run.copy.functions[0].rules;
 
 test("a rule of a function opens its editing under the name of the function and its own number", async () =>
   withPage(async (page) => {
+    // decision: D-292 "A program rule of a function bears in each use the number of the rule that uses the function and its own number in it, such as „3.1.2”"
     const held = await wired(page, sent(), "run");
     await unfold(held.root);
     await press(rowOf(held.root, inner(1, 2)));
@@ -97,6 +98,7 @@ test("a rule of a function opens its editing under the name of the function and 
 
 test("a deletion in a map run changes the function of the copy alone, in every use", async () =>
   withPage(async (page) => {
+    // decision: D-1148 "On Programy as on the screen of a map run the player unfolds a rule with a function in the program and changes, adds, reorders and removes its rules in place as those of the program, a change showing in every use of the function."
     const start = sent([PACK], [rule(1, ALWAYS, use), rule(2, ALWAYS, use)]);
     const held = await wired(page, start, "run");
     await unfold(held.root, 1);
@@ -135,6 +137,7 @@ test("„+ reguła” and „Kopiuj regułę” inside a function add a rule to 
 
 test("on Programy a change goes to the list and so to every program that uses the function", async () =>
   withPage(async (page) => {
+    // decision: D-1148 "In a map run the change acts as D-164 gives, and on Programy it acts at once in every program that uses the function"
     const held = await wired(page, game(), "programs");
     await unfold(held.root);
     assert.equal(
@@ -173,6 +176,7 @@ test("the deletion of the last rule of a function leaves the focus on its „+ r
 
 test("a program of the list shown beside a map run changes the function of the list, not of the copy", async () =>
   withPage(async (page) => {
+    // decision: D-164 "A map run and an earning loop take with the program the functions it uses, and a change of a function made during a map run goes into the copy and acts in that map run alone until „Zapisz w programie” saves it"
     const held = await wired(page, sent(), "run");
     await inAct(() => held.panel.showProgram(2));
     await unfold(held.root);
