@@ -78,6 +78,16 @@ export function countedFed(
   return { left: { fed, fedStreak }, events };
 }
 
+/**
+ * The run with the count of the game minutes in which those fed stayed fed set to 0, as a change or a
+ * switch of the program sets it (D-131). The run given is not changed.
+ */
+export function withFedStreakZeroed<Run extends Pick<MapRun, "fedStreak">>(
+  run: Run,
+): Run {
+  return { ...run, fedStreak: 0 };
+}
+
 /** The tile those fed stand on; null on a map without them. */
 export function fedTile(run: Pick<MapRun, "fed" | "mapId">): Hex | null {
   if (!run.fed) return null;

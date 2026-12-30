@@ -1,12 +1,12 @@
 // What a waiting earning loop lacks of its whole set, who sees to each thing and whether the camp
 // uses it (D-244). All of it is read from programs, never from what a character does at the moment,
 // which changes all the time. It changes nothing given.
-import { campProgramFor, cooksAt } from "./camp-pick.js";
+import { campProgramFor } from "./camp-pick.js";
 import { addsBy } from "./action-kinds.js";
 import { campMayHold, type CampAction } from "./camp-programs.js";
 import { campCharacterOf } from "./camp-state.js";
 import { backpackCap } from "./character.js";
-import { cookingPieces, cooksDish } from "./cooking.js";
+import { cookingPieces } from "./cooking.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ITEMS, type ItemId } from "./data/items.js";
@@ -49,12 +49,7 @@ function atCamp(state: GameState): AtCamp[] {
         program &&
         program.groups.flatMap(({ rules }) =>
           rules.flatMap(({ action }) =>
-            "kind" in action &&
-            campMayHold(action) &&
-            // The cut to the repertoire keeps a cooking the character still passes over (D-126).
-            (!cooksDish(action) || cooksAt(character, action))
-              ? [action]
-              : [],
+            "kind" in action && campMayHold(action) ? [action] : [],
           ),
         );
       return { character, actions };
