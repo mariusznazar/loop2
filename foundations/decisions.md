@@ -9687,20 +9687,20 @@ The first gathered stone brings the pickaxe, as it brings the hatchet, and the f
 
 ### D-1006 — When does the player learn a recipe of a dish?
 
-The first completion of a map of the cook brings the recipe that the map's data name into the Understanding, while the two dishes known from the start come with the meeting of the cook (D-1017). Work at the camp discovers nothing.
+The first completion of a map of the cook brings the recipe that the map's data name into the Understanding, while the two dishes known from the start come with the meeting of the cook (D-1017). A later completion by hand brings it too where the Understanding lacks it, as after a reset of the discoveries that leaves the map solved (D-402). Work at the camp discovers nothing.
 
 The page of the map names the recipe it gives before the map is solved.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** narrows D-118 · narrows D-121 · derives from D-249 · derives from D-1017
+- **Relations:** narrows D-118 · narrows D-121 · derives from D-249 · derives from D-402 · derives from D-1017
 - **Verification:** No invariant and no test checks that work at the camp discovers nothing. An agent compares a change with that part:
   - complies: the first bandage of the game made at the camp bringing no „Opatrz” into the Understanding
   - violates: a making at the camp that reveals an action and stops game time
 - **Origin:** none
 
-*Rationale:* Recipes are the reward of the cook's maps, so there is a reason to go to the next one, and the page names the recipe so that the player sees what to go there for. Accepted with it: the page gives the dish away earlier. That the page names it is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. A discovery stays something the player is present at, as in an earning loop (D-249).
-*Rejected:* for the recipe on the page of the map: the recipe named only in the end-of-run window — the player does not see what to go there for; for the rest, unknown
+*Rationale:* Recipes are the reward of the cook's maps, so there is a reason to go to the next one, and the page names the recipe so that the player sees what to go there for. Accepted with it: the page gives the dish away earlier. That the page names it is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. A discovery stays something the player is present at, as in an earning loop (D-249). A reset of the discoveries can take the dish and leave the map solved, so a later completion has to be able to give it back.
+*Rejected:* the recipe at the first completion of the map alone — after a reset of the discoveries that keeps the solved maps the dish could never be learnt again; for the recipe on the page of the map: the recipe named only in the end-of-run window — the player does not see what to go there for; for the rest, unknown
 
 ### D-998 — What does a furnace bring into the Understanding?
 

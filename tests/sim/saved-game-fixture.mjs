@@ -61,7 +61,7 @@ export const RUN_RECORD = {
 
 /**
  * What the player saw of the Understanding of `DOCUMENT` (D-531), below the length of each of its lists,
- * which are 19 trees, 23 actions, 11 conditions, 8 items and 1 creature.
+ * which are 20 trees, 25 actions, 11 conditions, 8 items and 1 creature.
  */
 export const SEEN = {
   trees: 5,

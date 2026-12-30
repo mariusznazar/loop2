@@ -144,6 +144,7 @@ test("a second completion adds nothing", (t) => {
 });
 
 test("after the discoveries were reset with the solved maps kept, the next completion gives the recipe again", (t) => {
+  // decision: D-1006 "A later completion by hand brings it too where the Understanding lacks it"
   teaching(t);
   const first = advanceMinutes(sentOneShort(unlearned()), 1).state;
   const reset = resetByScope(
