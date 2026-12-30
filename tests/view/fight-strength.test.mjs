@@ -131,8 +131,31 @@ test("a mage has no stamina, and a creature without a defence none either", () =
     activeCombat: { ...RUN.activeCombat, creatureId: "fox" },
   };
   const { character, creature } = fightStrength(mage, { kind: "notYet" });
-  assert.deepEqual(character, { health: 90, stamina: null });
+  assert.deepEqual(character, {
+    health: 90,
+    stamina: null,
+    natureEnergy: 80,
+  });
   assert.deepEqual(creature, { health: 30, stamina: null });
+});
+
+// Catches the nature energy of a mage standing at its value of before the fight while the turns pay it
+// and the rounds give it back.
+test("the nature energy of a mage follows the turn the scene shows", () => {
+  // decision: D-1264 "The stamina of the creature is in the same unit as the character's, its bar full at its own maximum, and the values of both sides follow the turn the scene shows"
+  const mage = { ...RUN, hasNatureEnergy: true, natureEnergy: 100 };
+  const energy = (turn, share) => {
+    const { character } = fightStrength(mage, turnsOf(ROUND, SECOND), {
+      turn,
+      share,
+    });
+    return [character.stamina, character.natureEnergy];
+  };
+  assert.deepEqual(energy(0, 0), [null, 100]);
+  assert.deepEqual(energy(0, 0.8), [null, 60]);
+  assert.deepEqual(energy(1, 0.8), [null, 50]);
+  assert.deepEqual(energy(2, 0.1), [null, 70]);
+  assert.deepEqual(energy(3, 1), [null, 20]);
 });
 
 test("there is no strength outside a fight, after a death and after a completion", () => {

@@ -33,7 +33,7 @@ import type {
 } from "../sim/types.js";
 import { warmthAt } from "../sim/world.js";
 import { dishWords } from "./camp-lines.js";
-import type { SideStrength } from "./fight-strength.js";
+import type { CharacterStrength } from "./fight-strength.js";
 import {
   coolingTakenAway,
   insulatedCooling,
@@ -74,8 +74,8 @@ export const CELL_NAMES: Record<BodyCellId, string> = {
  */
 function bodyNumbers(
   body: Body,
+  { health, stamina }: CharacterStrength,
   natureEnergy: number,
-  { health, stamina }: SideStrength,
 ): Record<BodyCellId, string> {
   return {
     temperature: `${tenths(body.temperature)} °C`,
@@ -245,20 +245,25 @@ function temperatureFrame(run: MapRun, map: MapDef): TemperatureFrame {
  * temperature the scale from 30 to 41 °C with the marker's place, at the left end below 30, and the
  * zone it stands in. The alarm is temperature below the threshold of chill and satiety below that of
  * hunger, from the data, and health below 35, a number of the look alone; stamina and nature energy
- * have none. In a fight `fight` gives the health the turn shown leaves, and the stamina of a character
- * that fights with it, whose cell stands after health with a bar full at the maximum (D-1264). The
- * cells hold from game minute zero and for the stopped minute after the end, whatever the
+ * have none. In a fight `fight` gives what the turn shown leaves: the health, the nature energy of a
+ * character that fights with it, and the stamina of one that fights with that, whose cell stands after
+ * health with a bar full at the maximum (D-1264). The cells hold from game minute zero and for the stopped minute after the end, whatever the
  * Understanding holds (D-125). Pure.
  */
 export function bodyRowCells(
   run: MapRun,
   map: MapDef,
-  fight: SideStrength | null = null,
+  fight: CharacterStrength | null = null,
 ): BodyRowCell[] {
   const rules = BALANCE.body;
-  const { body, natureEnergy } = run;
-  const side = fight ?? { health: body.health, stamina: null };
-  const number = bodyNumbers(body, natureEnergy, side);
+  const { body } = run;
+  const side = fight ?? {
+    health: body.health,
+    stamina: null,
+    natureEnergy: null,
+  };
+  const natureEnergy = side.natureEnergy ?? run.natureEnergy;
+  const number = bodyNumbers(body, side, natureEnergy);
   const notes = needNotes(run, map);
   const bar = (value: number, cap: number): BodyMeter => ({
     kind: "bar",

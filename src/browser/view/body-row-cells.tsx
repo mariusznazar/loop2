@@ -2,8 +2,8 @@
  * The body row of the screen of a map run (D-337, D-311, D-178, D-509, D-39, D-40, D-44): the values of
  * the body (nature energy only where the character's archetype has it), each in a cell of its own — its name at the left and its number at the right, under them a
  * bar, or for temperature the scale with its marker, and under the bar the note of temperature and of
- * satiety. In the minutes of a fight health is that of the turn shown, and a character that fights with
- * stamina has its cell after health (D-1264). Each cell is the shared button of a cell. The
+ * satiety. In the minutes of a fight health and nature energy are those of the turn shown, and a character
+ * that fights with stamina has its cell after health (D-1264). Each cell is the shared button of a cell. The
  * cells stand in two pairs, so that the phone layout sets the two pairs one under the other
  * (run-screen.css). A click on a cell opens the explanation of its value right under the cells and
  * above the cards of the backpack, and at most one stands open (D-450); that one state is the component's own
@@ -33,7 +33,7 @@ import type { GameEvent } from "../sim/run.js";
 import type { MapRun, Pace } from "../sim/types.js";
 import { skillsOn } from "../sim/skills.js";
 import { blowMarker } from "./body-blow.js";
-import type { SideStrength } from "./fight-strength.js";
+import type { CharacterStrength } from "./fight-strength.js";
 import type { SceneStanding } from "./scene-sprite.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import {
@@ -64,7 +64,7 @@ export type BodyRowCellsProps = {
   /** The name of the element a step of the tutorial lights up on the row, which the area gives; left out, the row carries none (D-482). */
   mark?: HintElement;
   /** What the character has left at the turn the scene shows, in the minutes of a fight (D-1264). */
-  fight?: SideStrength | null;
+  fight?: CharacterStrength | null;
 };
 
 /** The marker of the last blow the row shows: its words and the number of the blow, which a new blow raises. */

@@ -17,9 +17,12 @@ import { turnLooks } from "./scene-turn-looks.js";
 /** Health and stamina of one side; no stamina for a mage and for a creature without a defence. */
 export type SideStrength = { health: number; stamina: number | null };
 
+/** The character also has its nature energy where it fights with it, and null where it does not. */
+export type CharacterStrength = SideStrength & { natureEnergy: number | null };
+
 export type FightStrength = {
   creatureId: CreatureId;
-  character: SideStrength;
+  character: CharacterStrength;
   creature: SideStrength;
 };
 
@@ -30,6 +33,17 @@ type Sides = Pick<FightStrength, "character" | "creature">;
  * the blow has not landed yet, and a bar that fell then would tell the turn before the scene does.
  */
 const LANDED_SHARE = 0.75;
+
+/** The resource of the character, the one of the two it fights with, once a record leaves `left` of it. */
+function resourceLeft(
+  { stamina, natureEnergy }: CharacterStrength,
+  left: number | undefined,
+): Pick<CharacterStrength, "stamina" | "natureEnergy"> {
+  return {
+    stamina: stamina === null ? null : (left ?? stamina),
+    natureEnergy: natureEnergy === null ? null : (left ?? natureEnergy),
+  };
+}
 
 /** The sides once the character's turn of `exchange` has passed; `sides` are those before it. */
 function afterCharacter(
@@ -43,10 +57,7 @@ function afterCharacter(
         reaction?.kind === "counterattack"
           ? reaction.characterHealth
           : (action?.characterHealth ?? character.health),
-      stamina:
-        character.stamina === null
-          ? null
-          : (strengths?.afterCharacter.character ?? character.stamina),
+      ...resourceLeft(character, strengths?.afterCharacter.character),
     },
     creature: {
       health: action?.creatureHealth ?? creature.health,
@@ -65,10 +76,7 @@ function afterCreature(
   return {
     character: {
       health: strike?.characterHealth ?? character.health,
-      stamina:
-        character.stamina === null
-          ? null
-          : (strengths?.afterCreature.character ?? character.stamina),
+      ...resourceLeft(character, strengths?.afterCreature.character),
     },
     creature: {
       health:
@@ -90,7 +98,7 @@ function afterReturn(
   return {
     character: {
       health: character.health,
-      stamina: character.stamina === null ? null : own,
+      ...resourceLeft(character, own),
     },
     creature: { health: creature.health, stamina: other },
   };
@@ -122,6 +130,7 @@ function startingSides(run: MapRun, creatureId: CreatureId): Sides {
     character: {
       health: run.body.health,
       stamina: pool.resource === "stamina" ? pool.start : null,
+      natureEnergy: pool.resource === "natureEnergy" ? pool.start : null,
     },
     creature: {
       health: CREATURES[creatureId].health,

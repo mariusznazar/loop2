@@ -155,12 +155,17 @@ test("in a fight the cell of stamina stands after health, with a bar full at its
     [stamina.name, stamina.number, stamina.meter, stamina.alarm, stamina.note],
     ["Wytrzymałość", "60", { kind: "bar", share: 60 }, false, null],
   );
-  // A mage keeps its four cells: the row has no stamina for it.
+  // A mage keeps its four cells: the row has no stamina for it, and its energy is that of the turn.
   const mage = bodyRowCells(withNatureEnergy(sent(), true).run, MAPS.forest, {
     health: 90,
     stamina: null,
+    natureEnergy: 40,
   });
-  assert.equal(mage.at(-1).id, "natureEnergy");
+  const energy = mage.at(-1);
+  assert.deepEqual(
+    [energy.id, energy.number, energy.meter],
+    ["natureEnergy", "40", { kind: "bar", share: 40 }],
+  );
 });
 
 // Catches an explanation with other numbers than those the fight takes, one that stays after the fight
