@@ -685,7 +685,8 @@ script needs two.
 
 ## Icons
 
-An icon of a thing, a creature, an archetype, a building or an action is the game's own drawing (D-27).
+An icon of a thing, a creature, an archetype, a building, an action or a function is the game's own
+drawing (D-27).
 The task that adds the thing or the action draws its icon, by the rules below; no icon is drawn ahead
 for a thing that is only planned.
 
@@ -698,7 +699,8 @@ How to draw one:
   file as the pattern.
 - An icon of a thing stands on no plate. An icon of an action has a dark edge, `#17110d`, around its
   drawing, because it stands on the coloured plate of its kind (D-291); the row of the action in the
-  game's data names that kind.
+  game's data names that kind. The one icon of every function has the same dark edge and stands on the
+  plate `plate-function`, which is no kind of action (D-291).
 
 What it shows:
 
