@@ -5,11 +5,16 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { CREATURE_BOXES } from "../../dist/browser/sim/data/creature-movements.js";
-import { MOVE_KINDS } from "../../dist/browser/sim/data/creatures.js";
 import {
+  CREATURES,
+  MOVE_KINDS,
+} from "../../dist/browser/sim/data/creatures.js";
+import {
+  DEFENCE_SIGNS,
   EFFECT_SIGNS,
   MOVE_SIGNS,
   SPELL_PICTURES,
+  roundSigns,
 } from "../../dist/browser/sim/data/fight-effects.js";
 import { decodePng } from "./png-pixels.mjs";
 
@@ -26,6 +31,21 @@ const LASTING = [
   ),
 ].sort();
 
+/** The kinds of a blow: every kind of a move but the one that says a creature can defend. */
+const BLOWS = Object.keys(MOVE_KINDS)
+  .filter((kind) => kind !== "guard")
+  .sort();
+
+/** The kinds of defence of the creatures of the data. */
+const DEFENCES = [
+  ...new Set(
+    Object.values(CREATURES).flatMap(({ defence }) => defence?.kind ?? []),
+  ),
+].sort();
+
+/** The signs that stand over the head through a round. */
+const ROUND_SIGNS = { ...MOVE_SIGNS, ...DEFENCE_SIGNS };
+
 /** Every picture the data hold, under the name of what it shows. */
 const PICTURES = [
   ...Object.entries(SPELL_PICTURES).flatMap(([id, { steady, flash }]) => [
@@ -33,7 +53,7 @@ const PICTURES = [
     [`${id} flash`, flash],
   ]),
   ...Object.entries(EFFECT_SIGNS),
-  ...Object.entries(MOVE_SIGNS),
+  ...Object.entries(ROUND_SIGNS),
 ];
 
 /** The pixels of each cell a picture shows, each cell once, as rows of [r, g, b, a]. */
@@ -81,11 +101,12 @@ test("every effect that lasts over turns has its sign", () => {
   assert.deepEqual(Object.keys(EFFECT_SIGNS).sort(), LASTING);
 });
 
-test("every kind of a move has its sign", () => {
-  assert.deepEqual(
-    Object.keys(MOVE_SIGNS).sort(),
-    Object.keys(MOVE_KINDS).sort(),
-  );
+// The shield stays the icon of the condition alone: it says that a creature can defend, not how.
+test("every kind of a blow and every kind of a defence has its sign, and the shield none", () => {
+  // decision: D-1243 "Where the creature has the stamina to defend, the sign of its defence stands beside the sign of the blow, one sign for a dodge and another for a counterattack."
+  assert.ok(DEFENCES.length > 0);
+  assert.deepEqual(Object.keys(MOVE_SIGNS).sort(), BLOWS);
+  assert.deepEqual(Object.keys(DEFENCE_SIGNS).sort(), DEFENCES);
 });
 
 test("no two spells and no two signs share a drawing, nor do the two pictures of one spell", () => {
@@ -110,8 +131,8 @@ test("every picture lies whole in its file, moves, and is no larger than 64 by 6
       assert.ok(Number.isInteger(cell) && cell >= 0 && cell < frames, name);
     assert.ok(images[still] !== undefined, `${name} has no still image`);
     const cells = cellsOf({ picture, images });
-    // The sign of an announced move is the one picture that stands still.
-    assert.equal(cells.length === 1, name in MOVE_SIGNS, name);
+    // The signs of a round are the pictures that stand still.
+    assert.equal(cells.length === 1, name in ROUND_SIGNS, name);
     for (const cell of cells)
       assert.ok(
         cell.flat().some(([, , , alpha]) => alpha > 0),
@@ -132,7 +153,7 @@ test("a picture of a spell plays once, and a sign repeats for as long as its eff
   const repeating = PICTURES.filter(([, { repeats }]) => repeats);
   assert.deepEqual(
     repeating.map(([name]) => name).sort(),
-    [...LASTING, ...Object.keys(MOVE_KINDS)].sort(),
+    [...LASTING, ...BLOWS, ...DEFENCES].sort(),
   );
 });
 
@@ -167,8 +188,12 @@ const cellSquares = (row, cell) => {
   );
 };
 
+/** Whether every channel of a colour "#rrggbb" is in its darker half. */
+const isDark = (colour) =>
+  [1, 3, 5].every((at) => Number.parseInt(colour.slice(at, at + 2), 16) < 128);
+
 // Breaks: a cell that draws another sign than the icon, one with no outline or a light one.
-test("the sign of each kind of a move is one of the last three cells and draws its icon with a dark outline", () => {
+test("the sign of each kind of a blow draws its icon with a dark outline", () => {
   // decision: D-1243 "Each kind of move has a coloured sign of its own, and the same sign stands at the condition"
   const cells = Object.entries(MOVE_SIGNS).map(([kind, row]) => {
     const { cell } = row.images[row.still];
@@ -204,18 +229,45 @@ test("the sign of each kind of a move is one of the last three cells and draws i
     const outline = new Set([...beside].map((place) => drawn.get(place)));
     assert.equal(outline.size, 1, kind);
     const [colour] = outline;
-    const channels = [1, 3, 5].map((at) =>
-      Number.parseInt(colour.slice(at, at + 2), 16),
-    );
-    assert.ok(Math.max(...channels) < 128, `${kind}: ${colour} is not dark`);
+    assert.ok(isDark(colour), `${kind}: ${colour} is not dark`);
+    return cell;
+  });
+  assert.deepEqual(
+    cells.sort((a, b) => a - b),
+    [12, 13],
+  );
+});
+
+/** The four places beside a place "x,y". */
+const besideOf = (place) => {
+  const [x, y] = place.split(",").map(Number);
+  return [`${x - 1},${y}`, `${x + 1},${y}`, `${x},${y - 1}`, `${x},${y + 1}`];
+};
+
+/** The colour of the outline of a sign: that of its pixels beside an empty one. */
+const outlineOf = (drawn) => [
+  ...new Set(
+    [...drawn]
+      .filter(([place]) => besideOf(place).some((near) => !drawn.has(near)))
+      .map(([, colour]) => colour),
+  ),
+];
+
+// Breaks: a defence sign in another cell than the two new ones, with no outline or a light one.
+test("the sign of each kind of a defence is one of the two new cells and has a dark outline", () => {
+  const cells = Object.entries(DEFENCE_SIGNS).map(([kind, row]) => {
+    assert.equal(row.images.length, 1, kind);
+    const { cell } = row.images[row.still];
+    const outline = outlineOf(cellSquares(row, cell));
+    assert.equal(outline.length, 1, kind);
+    assert.ok(isDark(outline[0]), `${kind}: ${outline[0]} is not dark`);
     return [cell, row.picture.frames];
   });
   assert.deepEqual(
     cells.sort(([a], [b]) => a - b),
     [
-      [12, 15],
-      [13, 15],
-      [14, 15],
+      [15, 17],
+      [16, 17],
     ],
   );
 });
@@ -237,29 +289,55 @@ const covered = ({ picture, anchor, images }, box) => {
   return found;
 };
 
-// Breaks: a sign of a move put beside the head or low on it, on the stars or on another sign.
-test("the sign of a move stands over the head of every creature and covers neither the stars nor another sign", () => {
+/** The columns and lines of the pixels a sign covers. */
+const extent = (places) => {
+  const columns = [...places].map((place) => Number(place.split(",")[0]));
+  const lines = [...places].map((place) => Number(place.split(",")[1]));
+  return {
+    left: Math.min(...columns),
+    right: Math.max(...columns),
+    bottom: Math.max(...lines),
+  };
+};
+
+/** Every round: each kind of a blow alone, and beside each kind of a defence. */
+const ROUNDS = BLOWS.flatMap((blow) =>
+  [undefined, ...DEFENCES].map((defence) => [blow, defence]),
+);
+
+// Breaks: signs of a round that touch or stand further apart, a pair or a lone sign off the middle, one
+// put low on the head, far down the back, on the stars or on another sign.
+test("the signs of a round stand centred over the head, 2 pixels apart, above the stars and every other sign", () => {
   // decision: D-833 "Each kind of announced move has a sign of its own too (D-1243), and the signs on the creature do not cover each other."
   const boxes = Object.entries(CREATURE_BOXES);
-  assert.ok(boxes.length > 0);
+  assert.ok(boxes.length > 0 && ROUNDS.length > 0);
   for (const [creature, box] of boxes)
-    for (const [kind, move] of Object.entries(MOVE_SIGNS)) {
-      const own = covered(move, box);
-      assert.ok(own.size > 0, kind);
+    for (const [blow, defence] of ROUNDS) {
+      const name = `${creature}: ${blow} and ${defence}`;
+      const rows = roundSigns(blow, defence);
+      assert.deepEqual(
+        rows.map(({ images }) => images[0].cell),
+        [MOVE_SIGNS[blow], ...(defence ? [DEFENCE_SIGNS[defence]] : [])].map(
+          ({ images }) => images[0].cell,
+        ),
+        name,
+      );
+      const [first, second] = rows.map((row) => extent(covered(row, box)));
+      if (second) assert.equal(second.left - first.right - 1, 2, name);
+      // The middle of what is drawn, against the place of the signs: 0.2 of the length from the nose.
+      const middle = (first.left + (second ?? first).right + 1) / 2;
+      const place = Math.round(box.left + 0.2 * (box.right - box.left));
+      assert.ok(Math.abs(middle - place) <= 0.5, `${name}: ${middle}`);
       // The creature is drawn facing left, so its head is over the front half of its box.
-      const middle = (box.left + box.right) / 2;
-      const top = box.top - box.bottom;
-      const astray = [...own].filter((place) => {
-        const [column, line] = place.split(",").map(Number);
-        return column < box.left || column >= middle || line >= top;
-      });
-      assert.deepEqual(astray, [], `${creature}: ${kind} not over the head`);
+      assert.ok((second ?? first).right < (box.left + box.right) / 2, name);
+      const own = new Set(rows.flatMap((row) => [...covered(row, box)]));
+      assert.ok(extent(own).bottom < box.top - box.bottom, name);
       for (const [effect, sign] of Object.entries(EFFECT_SIGNS)) {
         const other = covered(sign, box);
         assert.deepEqual(
-          [...own].filter((place) => other.has(place)),
+          [...own].filter((pixel) => other.has(pixel)),
           [],
-          `${creature}: ${kind} on ${effect}`,
+          `${name} on ${effect}`,
         );
       }
     }

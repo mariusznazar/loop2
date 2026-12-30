@@ -1,13 +1,13 @@
 /**
  * The pictures of the spells of a fight, the signs of the effects that last over turns or to the end of
- * the fight (D-833) and the signs of the moves a creature announces (D-1243), by the identifiers of the
- * data. A place is told as a share of the way to the creature and of its body, so that one row serves a
+ * the fight (D-833) and the signs of a round, of the announced blow and of the creature's defence
+ * (D-1243), by the identifiers of the data. A place is told as a share of the way to the creature and of its body, so that one row serves a
  * creature of any size and a new one needs no line here (D-18). Every row is drawn with the caster on
  * the left; with the caster on the right it is mirrored.
  */
 import type { WeaponPower } from "../types.js";
 import type { ActionId, LastingEffect } from "./actions.js";
-import type { MoveKind } from "./creatures.js";
+import type { BlowKind, CreatureDefence } from "./creatures.js";
 import type { CellPixel } from "./figures.js";
 import type { TimedMovement } from "./movements.js";
 import type { ScenePicture } from "./scene.js";
@@ -64,7 +64,7 @@ const SIGNS = {
   file: "fight-signs.png",
   width: 28,
   height: 16,
-  frames: 15,
+  frames: 17,
 } as const satisfies ScenePicture;
 
 const MIDDLE: CellPixel = { x: 24, y: 20 };
@@ -210,15 +210,57 @@ export const EFFECT_SIGNS: Readonly<
 const OVER_THE_HEAD: SignPlace = { along: 0.2, up: 1.55 };
 
 /**
- * The sign of each kind of an announced move, the same drawing as the icon the kind names (D-1243). It
- * stands still, so its beat is never seen.
+ * A sign of a round. Its `columns` are those of its cell that the drawing fills with its outline, by
+ * which two signs are set side by side.
  */
-export const MOVE_SIGNS: Readonly<Record<MoveKind, EffectPicture<SignPlace>>> =
-  {
-    blow: sign(OVER_THE_HEAD, 300, 12),
-    strongBlow: sign(OVER_THE_HEAD, 300, 13),
-    guard: sign(OVER_THE_HEAD, 300, 14),
-  };
+export type RoundSign = EffectPicture<SignPlace> & {
+  columns: { from: number; count: number };
+};
+
+/** A sign over the head; it stands still, so its beat is never seen. */
+const overTheHead = (cell: number, from: number, count: number): RoundSign => ({
+  ...sign(OVER_THE_HEAD, 300, cell),
+  columns: { from, count },
+});
+
+/** The sign of each kind of an announced blow, the same drawing as the icon the kind names (D-1243). */
+export const MOVE_SIGNS: Readonly<Record<BlowKind, RoundSign>> = {
+  blow: overTheHead(12, 10, 7),
+  strongBlow: overTheHead(13, 6, 15),
+};
+
+/** The sign of each kind of a creature's defence: a hop for a dodge, a blow thrown back for a counterattack. */
+export const DEFENCE_SIGNS: Readonly<
+  Record<CreatureDefence["kind"], RoundSign>
+> = {
+  dodge: overTheHead(15, 5, 17),
+  counterattack: overTheHead(16, 6, 16),
+};
+
+/** Pixels between the two signs of a round. */
+const GAP = 2;
+
+/** The sign with the first column of its drawing `left` pixels from its place. */
+const beside = (row: RoundSign, left: number): RoundSign => ({
+  ...row,
+  anchor: { x: row.columns.from - left, y: row.anchor.y },
+});
+
+/**
+ * The signs over the head in a round: that of the blow and, where the creature can afford its defence,
+ * that of the defence after it, the two centred together on the place a lone sign has.
+ */
+export const roundSigns = (
+  blow: BlowKind,
+  defence?: CreatureDefence["kind"],
+): readonly RoundSign[] => {
+  const first = MOVE_SIGNS[blow];
+  if (defence === undefined) return [first];
+  const second = DEFENCE_SIGNS[defence];
+  const step = first.columns.count + GAP;
+  const left = -Math.floor((step + second.columns.count) / 2);
+  return [beside(first, left), beside(second, left + step)];
+};
 
 /**
  * The sign each power of a weapon leaves on the creature from its blow on (D-833): that of the spell
