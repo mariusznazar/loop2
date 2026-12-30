@@ -21,6 +21,7 @@ import {
 import { programConditionDef } from "./camp-programs.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
+import type { MoveKind } from "./data/creatures.js";
 import { FURNACE } from "./data/furnace.js";
 import { ACTIONS, type ActionDef, type LastingEffect } from "./data/actions.js";
 import { WIELDING_SLOT } from "./data/gear.js";
@@ -220,6 +221,10 @@ function kindHolds(
       return context?.opponentHealth === undefined
         ? null
         : context.opponentHealth < condition.value;
+    case "opponentPrepares":
+      return context?.announced === undefined
+        ? null
+        : context.announced === condition.move;
     case "itemBelow":
       return run.character.backpack[condition.item] < condition.value;
     case "backpackRoomBelow":
@@ -751,15 +756,19 @@ export function chooseActivity(run: RunView, program: Program): Activity {
     : { kind: "wait" };
 }
 
-/** The first feasible combat rule at the actor's current health, or no action this exchange. */
+/**
+ * The first feasible combat rule at the actor's current health and the kind of the move announced,
+ * where one is, or no action this exchange.
+ */
 export function chooseCombatRule(
   run: RunView,
   program: Program,
   health: number,
   opponentHealth: number,
+  announced?: MoveKind,
 ): ProgramJudgement["winner"] {
   const { winner } = judgeProgram(run, program, {
-    combat: { health, opponentHealth },
+    combat: { health, opponentHealth, announced },
     throughWinner: true,
   });
   return winner;

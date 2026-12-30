@@ -36,8 +36,8 @@ export type ConditionDef = {
   step?: number;
   /**
    * Present only for a condition that names an item of the backpack: the item a new condition starts
-   * with where the character knows it, beside its default number. Where it does not, the program
-   * editor takes the first item the character knows, in the order of the items' data.
+   * with where the character knows it, beside its default number. Where it does not, a new condition
+   * takes the first item the character knows, in the order of the items' data.
    */
   defaultItem?: ItemId;
   /**
@@ -111,9 +111,9 @@ export type ConditionGroupId = keyof typeof CONDITION_GROUPS;
 
 /**
  * What a condition points at: a resource of the map, an item of the backpack, a place of the gear
- * the player picks, or nothing.
+ * the player picks, a kind of a creature's move, or nothing.
  */
-export type ConditionTarget = "resource" | "item" | "gear" | "none";
+export type ConditionTarget = "resource" | "item" | "gear" | "move" | "none";
 
 export type ConnectiveDef = {
   /** The label of its half of the switch of a list of conditions. */
@@ -137,7 +137,7 @@ export type ConnectiveId = keyof typeof CONNECTIVES;
  * The closed list of conditions. „Tu leży” names a resource of the map, „Zapas” an item of the
  * backpack, „Miejsce wyposażenia” a place of the gear; the conditions on the campfire and on the
  * furnace name none — the simulation reads the nearest campfire or the one on the character's tile,
- * and the one furnace of the map.
+ * and the one furnace of the map. „Przeciwnik szykuje” names a kind of a creature's move.
  */
 export const CONDITIONS = {
   always: {
@@ -323,6 +323,18 @@ export const CONDITIONS = {
     min: 0,
     max: 100,
     step: 1,
+  },
+  // It shares the place of „Zdrowie przeciwnika”, and the tie keeps the order of the data: right
+  // after it.
+  opponentPrepares: {
+    label: "Przeciwnik szykuje",
+    suggests: { plain: opens("combat") },
+    group: "other",
+    target: "move",
+    description:
+      "Sprawdza w walce, jaki rodzaj ruchu stworzenie zapowiedziało w tej turze.",
+    place: 1,
+    revealedBy: { kind: "attackedByAny" },
   },
   awayFromCampfire: {
     label: "Ognisko tutaj",

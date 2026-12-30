@@ -12,6 +12,7 @@ import {
   CONNECTIVES,
   type ConnectiveId,
 } from "./data/conditions.js";
+import { MOVE_KINDS, type MoveKind } from "./data/creatures.js";
 import { goneInCondition, goneParts, type GonePlaces } from "./gone-parts.js";
 import { fittedPlaces } from "./gear-places.js";
 import { conditionNumber, onStep } from "./program.js";
@@ -133,6 +134,15 @@ function checkPlace(value: unknown): GearPlace {
     );
   }
   return value as GearPlace;
+}
+
+/** A kind of a creature's move that the condition „Przeciwnik szykuje” names (D-1242). */
+function checkMoveKind(value: unknown): MoveKind {
+  if (typeof value !== "string" || !Object.hasOwn(MOVE_KINDS, value))
+    throw new ProgramCheckError(
+      `program: ${shown(value)} is not a kind of a move`,
+    );
+  return value as MoveKind;
 }
 
 /**
@@ -334,6 +344,8 @@ function checkKind(
       return { kind: "awayFromFurnace" };
     case "emptyPlace":
       return { kind: "emptyPlace", place: reading.place(value.place) };
+    case "opponentPrepares":
+      return { kind: "opponentPrepares", move: checkMoveKind(value.move) };
     default:
       throw new ProgramCheckError(
         `program: condition kind ${shown(kind satisfies never)} is not on the closed list`,

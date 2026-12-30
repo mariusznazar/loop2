@@ -3,7 +3,7 @@ import type { BALANCE } from "./data/balance.js";
 import type { CAMPFIRE } from "./data/campfire.js";
 import type { FURNACE } from "./data/furnace.js";
 import type { ConnectiveId } from "./data/conditions.js";
-import type { CreatureId } from "./data/creatures.js";
+import type { CreatureId, MoveKind } from "./data/creatures.js";
 import type { GearPlace, GearSlot } from "./data/gear.js";
 import type { HintId } from "./data/hints.js";
 import type { CountedWeaponId, ItemId } from "./data/items.js";
@@ -52,6 +52,8 @@ export type Condition =
   | ({ kind: "campfireLeftBelow"; value: number } & Reversible)
   | ({ kind: "healthBelow"; value: number } & Reversible)
   | ({ kind: "opponentHealthBelow"; value: number } & Reversible)
+  /** „Przeciwnik szykuje”: the kind of the move announced in the turn; one direction (D-1242). */
+  | { kind: "opponentPrepares"; move: MoveKind }
   | ({ kind: "awayFromCampfire" } & Reversible)
   /** „Czas palenia pieca”: compares the minutes left of the furnace of the map, on any tile. */
   | ({ kind: "furnaceLeftBelow"; value: number } & Reversible)
@@ -83,6 +85,8 @@ export type JoinedCondition = Condition | ConditionList | GonePart;
 export type ConditionContext = {
   health: number;
   opponentHealth?: number;
+  /** The kind of the move the opponent announced; absent where it announces none. */
+  announced?: MoveKind;
 };
 
 export type Action =

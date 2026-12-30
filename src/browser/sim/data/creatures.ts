@@ -7,6 +7,29 @@ export type CreatureRule = {
   action: CreatureAction;
 };
 
+/**
+ * The kinds of a move a creature announces, in the order of the pick of „Przeciwnik szykuje” (D-1242);
+ * a new condition asks for the first. Each label stands after „szykuje”, hence its case.
+ */
+export const MOVE_KINDS = {
+  blow: { label: "zwykły cios" },
+  strongBlow: { label: "mocny cios" },
+  guard: { label: "osłonę" },
+} as const satisfies Record<string, { label: string }>;
+
+export type MoveKind = keyof typeof MOVE_KINDS;
+
+/** One move of the fixed sequence of a creature (D-1240); only a blow wounds. */
+export type CreatureMove = {
+  /** Names the move; a move that stands twice in a sequence keeps one name. */
+  id: string;
+  /** The frame of the creature's sheet of poses that announces it, counted from 0. */
+  frame: number;
+  /** The words the chronicle puts after the name of the creature: at the announcement and at the move. */
+  announced: string;
+  carriedOut: string;
+} & ({ kind: Exclude<MoveKind, "guard">; damage: number } | { kind: "guard" });
+
 export type CreatureDef = {
   name: string;
   /** The accusative of the name, for a sentence that names the creature as what is struck: „wilka”. */
@@ -22,6 +45,8 @@ export type CreatureDef = {
   health: number;
   strikeDamage: number;
   rules: readonly CreatureRule[];
+  /** The sequence the creature repeats from its first move in every fight (D-1240). */
+  moves: readonly CreatureMove[];
   /** The loot a beaten attack leaves, in pieces, in the order of the row (D-480). */
   loot: readonly TripEntry[];
 };
@@ -44,6 +69,31 @@ export const CREATURES = {
       },
       { condition: { kind: "always" }, action: { kind: "strike" } },
     ],
+    moves: [
+      {
+        id: "bite",
+        kind: "blow",
+        damage: 6,
+        frame: 0,
+        announced: "szykuje się do ugryzienia",
+        carriedOut: "gryzie",
+      },
+      {
+        id: "leap",
+        kind: "strongBlow",
+        damage: 16,
+        frame: 4,
+        announced: "szykuje się do skoku",
+        carriedOut: "skacze",
+      },
+      {
+        id: "circle",
+        kind: "guard",
+        frame: 3,
+        announced: "szykuje się do krążenia",
+        carriedOut: "krąży",
+      },
+    ],
     loot: [
       { item: "wolfHide", count: 1 },
       { item: "wolfFang", count: 1 },
@@ -62,6 +112,32 @@ export const CREATURES = {
     strikeDamage: 12,
     // The bear has one rule, a strike: its only lever against the character is its numbers.
     rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
+    moves: [
+      {
+        id: "paw",
+        kind: "blow",
+        damage: 9,
+        frame: 0,
+        announced: "szykuje się do ciosu łapą",
+        carriedOut: "bije łapą",
+      },
+      {
+        id: "paw",
+        kind: "blow",
+        damage: 9,
+        frame: 0,
+        announced: "szykuje się do ciosu łapą",
+        carriedOut: "bije łapą",
+      },
+      {
+        id: "crush",
+        kind: "strongBlow",
+        damage: 30,
+        frame: 5,
+        announced: "szykuje się do przygniecenia",
+        carriedOut: "przygniata",
+      },
+    ],
     loot: [{ item: "bearFur", count: 1 }],
   },
   fox: {
@@ -75,6 +151,23 @@ export const CREATURES = {
     strikeDamage: 8,
     // The fox has one rule, a strike, as the bear has.
     rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
+    moves: [
+      {
+        id: "bite",
+        kind: "blow",
+        damage: 9,
+        frame: 0,
+        announced: "szykuje się do ukąszenia",
+        carriedOut: "kąsa",
+      },
+      {
+        id: "dodgeAside",
+        kind: "guard",
+        frame: 3,
+        announced: "szykuje się do uskoku",
+        carriedOut: "uskakuje",
+      },
+    ],
     loot: [],
   },
 } as const satisfies Record<string, CreatureDef>;

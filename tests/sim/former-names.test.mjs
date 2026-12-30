@@ -110,6 +110,7 @@ const REGISTER = {
     "furnaceLeftBelow",
     "awayFromFurnace",
     "dishBelow",
+    "opponentPrepares",
   ],
   connectives: ["all", "any"],
   gearPlaces: [

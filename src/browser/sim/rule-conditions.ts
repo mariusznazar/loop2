@@ -138,6 +138,7 @@ function pairRank({ plain, opposite }: Contradiction): number {
 function pointedAt(condition: Condition): string | undefined {
   if ("resource" in condition) return condition.resource;
   if ("item" in condition) return condition.item;
+  if ("move" in condition) return condition.move;
   return "place" in condition ? condition.place : undefined;
 }
 
