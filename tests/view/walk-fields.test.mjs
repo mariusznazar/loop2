@@ -167,6 +167,22 @@ test("the empty field goes with a click on another field and with the pick folde
     assert.deepEqual(at.action(), walk("stick"));
   }));
 
+// Breaks: an empty field remembered past its pick, which stands again once the rule holds as many things
+// as before it, as „Porzuć zmiany” leaves it.
+test("a thing picked in the empty field ends it, also where the rule then goes back to the things it held", async () =>
+  withPage(async (page) => {
+    // decision: D-1232 "The empty field „+ jeszcze jedna rzecz” adds changes no rule until a thing is picked in it, and it goes once the player turns to something else."
+    const at = await editing(page, walk("stick"), "run");
+    const before = at.game.program();
+    await press(at.more());
+    await at.pick("Jagoda");
+    assert.deepEqual(at.read(), ["Patyk", "[Jagoda]"]);
+    await inAct(() => at.game.edit(before));
+    assert.deepEqual(at.action(), walk("stick"));
+    assert.deepEqual(at.read(), ["[Patyk]"]);
+    assert.ok(at.more());
+  }));
+
 // Breaks: a click that changes another field than the marked one, a list that keeps the thing of
 // the field left as the chosen one, and a mark that jumps back to the first field after a pick.
 test("the marked field alone changes, the list shows its thing as the chosen one, and the field stays marked", async () =>

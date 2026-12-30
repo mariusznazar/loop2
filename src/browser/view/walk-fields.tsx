@@ -64,6 +64,8 @@ export function WalkFields({
   const reasonId = useId();
 
   const adding = fields.adding === things.length;
+  // The field ends with its pick, so that it does not stand again where the rule goes back to fewer things.
+  if (fields.adding !== null && !adding) setFields({ ...fields, adding: null });
   const nth = adding ? things.length : Math.min(fields.nth, things.length - 1);
   const several = things.length > 1;
   const goTo = (next: number, empty = false): void =>
