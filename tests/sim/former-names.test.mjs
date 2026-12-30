@@ -302,6 +302,7 @@ const REGISTER = {
     "slopeRidge3",
     "slope2",
     "slope3",
+    "forestCrossroads",
     "forestGlade",
     "forestGlade2",
     "slopeScree",
