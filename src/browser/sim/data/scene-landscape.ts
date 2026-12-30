@@ -140,6 +140,33 @@ const FOREST_IN_GLADE: readonly SceneThing[] = [
   { picture: SCENE_TREE_PICTURES.pineLow2, x: 276, y: 119, mirrored: true },
 ];
 
+/**
+ * The forest at a crossroads: a wide way runs ahead to small pines at the horizon, and a narrower one
+ * leaves it on each side between stands of trees. Behind those fed no tree stands but far ones (D-622).
+ */
+const FOREST_AT_CROSSROADS: readonly SceneThing[] = [
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 206, y: 88, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 186, y: 89, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 225, y: 90, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 94, y: 90, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 284, y: 91, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow2, x: 169, y: 93, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 78, y: 94, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineTall, x: 240, y: 97, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.treeSnow, x: 150, y: 99, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.treeSnow, x: 290, y: 99, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineTall2, x: 141, y: 104, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineTall, x: 52, y: 108, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineTall2, x: 264, y: 110, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineTall, x: 123, y: 111, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.saplingSnow, x: 107, y: 112, mirrored: true },
+  { picture: SCENE_TREE_PICTURES.pineLow, x: 133, y: 113, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.treeSnow, x: 260, y: 113, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.treeSnow, x: 62, y: 116, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineTall2, x: 26, y: 119, mirrored: false },
+  { picture: SCENE_TREE_PICTURES.pineTall, x: 313, y: 114, mirrored: true },
+];
+
 /** A distant strip: its middle and the line of its lower edge. */
 export type SceneStrip = {
   picture: ScenePicture;
@@ -268,6 +295,15 @@ export const SCENE_LAYOUTS: Readonly<Record<LandscapeLayout, SceneLayout>> = {
     walls: [],
     groundEnd: null,
     plaques: { left: { x: 32, y: 50 }, right: { x: 306, y: 50 } },
+  },
+  forest4: {
+    kind: "forest",
+    strips: [],
+    marks: [],
+    things: FOREST_AT_CROSSROADS,
+    walls: [],
+    groundEnd: null,
+    plaques: { left: { x: 123, y: 55 }, right: { x: 264, y: 55 } },
   },
   ...FOREST_EDGE_LAYOUTS,
   ...DEEP_FOREST_LAYOUTS,

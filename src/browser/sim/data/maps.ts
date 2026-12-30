@@ -8,6 +8,7 @@ import type {
   MapRow,
 } from "./map-defs.js";
 import type { ItemId } from "./items.js";
+import { COOK_ROWS } from "./map-rows-cook.js";
 import { FURNACE_ROWS } from "./map-rows-furnace.js";
 import { ORE_ROWS } from "./map-rows-ore.js";
 import { ORDER_ROWS } from "./map-rows-orders.js";
@@ -651,6 +652,8 @@ export const ROWS = {
       "Dziewięć i pół godziny bez jednej zmiany programu, z dziesięcioma kamieniami w plecaku.",
     completionText: "Zbocze III rozwiązane",
   },
+  // The maps of the cook; Las — głębiej, where she is met, opens the first of them (D-466).
+  ...COOK_ROWS,
   // The maps that ask for work done on them; Zbocze, where the craftsman is met, opens each (D-542).
   ...ORDER_ROWS,
   // The maps that ask for ore extracted on them.
