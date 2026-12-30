@@ -100,8 +100,9 @@ brakowało (D-246),
 tej pętli jest `null` (D-241),
 `enchantment` na egzemplarzu, `madeHere` na egzemplarzu przebiegu mapy,
 `creatureEffects` w turze walki, `power` w działaniu postaci w walce, `functions`
-razem z `nextFunctionId` w grze i `functions` razem z `baseFunctions` w kopii przebiegu,
-niżej), tylko własne klucze, liczby
+razem z `nextFunctionId` w grze, `functions` razem z `baseFunctions` w kopii przebiegu,
+`variables` razem z `nextVariableId` w funkcji, `values` w użyciu funkcji i znaki
+`thingVariable` i `numberVariable` w regułach funkcji, niżej), tylko własne klucze, liczby
 o zakresie swojego typu, identyfikatory z danych, odwołania, za którymi idzie
 symulacja, brak luk w listach i liczba egzemplarzy równa egzemplarzom w
 miejscach, w których stoją. Do budowy dokumentu należy też zgodność pól tego
@@ -306,6 +307,18 @@ nosić tę samą, gdy gracz nadał ją na liście innej funkcji. Użycie funkcji
 (`{ use }`) stoi w regule tylko wtedy, gdy funkcja o tym numerze i rodzaju programu
 jest na liście, z której ten program bierze: programy gracza z listy gry, kopia
 i jej baza ze swoich.
+
+Funkcja przechowuje swoje zmienne (D-1200): `variables` obok licznika `nextVariableId`,
+oba klucze albo żaden, a lista bywa pusta, gdy zniknęła ostatnia zmienna. Użycie
+przechowuje wartości: `values` z jedną wartością na każdą zmienną swojej funkcji, pod
+numerem zmiennej; w użyciu funkcji, która nigdy nie miała zmiennej, klucza nie ma.
+Zmienne, znaki zmiennych w regułach funkcji i wartości czyta sprawdzenie programów
+przez `src/browser/sim/variable-check.ts`; `saved-game.ts` przekazuje mu te klucze.
+Lista gracza i kopia mogą trzymać inne zmienne tej samej funkcji, więc wartości programu
+sprawdza się wobec funkcji z listy, a kopii i jej bazy wobec własnych. Rzecz, której gra
+nie ma, stoi jako wartość albo wartość początkowa jak inne pominięte elementy (D-547).
+Program pętli zarobkowej ma reguły już wypełnione wartościami, bez reguł z rzeczą, która
+tam nie pasuje.
 
 Reguła funkcji ma w każdym użyciu własny numer, ujemny, złożony przez `innerRuleId`
 z numeru reguły, która używa funkcji, i numeru reguły w funkcji. `ruleNumber` i
