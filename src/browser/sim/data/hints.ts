@@ -55,7 +55,9 @@ export type HintElement =
   | "amberBar"
   | "programList"
   | "ruleActionPick"
-  | "sharedRule";
+  | "sharedRule"
+  | "sameRulesHeader"
+  | "longGroupHeader";
 
 /**
  * What a button of a hint does: go on to the next step, skip the steps (or the window with them), close the
@@ -84,8 +86,9 @@ export type HintScreen = "headquarters" | "character" | "maps";
  * shows the tab „Umiejętności”, a bracket in the editing of a rule or a rule group, the band of a
  * discovery, the character chilled, the band of a discovery that names the item, the copy changed, a
  * program rule that cannot start, the copy holding two program rules, a common condition that rules
- * of a rule group share (D-810), or an archetype met on a map, whose window stands at the meeting and
- * otherwise at the next entry to Siedziba (D-1019).
+ * of a rule group share (D-810), the same rules in a second place (D-1191), a long rule group (D-1190),
+ * or an archetype met on a map, whose window stands at the meeting and otherwise at the next entry to
+ * Siedziba (D-1019).
  */
 export type HintMoment =
   | { kind: "visit"; screen: HintScreen }
@@ -99,7 +102,9 @@ export type HintMoment =
         | "copyChanged"
         | "ruleCannotStart"
         | "copyTwoRules"
-        | "sharedCondition";
+        | "sharedCondition"
+        | "sameRules"
+        | "longGroup";
     }
   | { kind: "discoveryNames"; item: ItemId | typeof CAMPFIRE.id }
   | { kind: "archetypeMet"; archetype: ArchetypeId };
@@ -204,6 +209,54 @@ export type HintMomentStep = {
   secondPlace?: HintSecondPlace;
 };
 
+/**
+ * The forms of a word that follows a count, in Polish: `one` for 1, `few` for 2 to 4 (not 12 to 14), `many`
+ * for every other count (`countedName`, as the view reads it).
+ */
+export type CountForms = { one: string; few: string; many: string };
+
+/**
+ * The advice that the same rules stand in a second place (D-1191): a step at the header of the group whose
+ * rules they are. Its text holds `{liczba}` and `{reguły}`, the number of the rules (a word where `numberWords`
+ * gives one, else digits) and the form of `ruleWords` that the number takes; and the name of the place:
+ * `{program}` the saved program, `{grupa}` the group's name, `{numer}` the number of a group without one.
+ * `copyProgram` stands where the copy is changed and is saved after the advice (the transit), `program`
+ * where the changes go in at once.
+ */
+export type HintSameRulesAdvice = {
+  kind: "programAdvice";
+  moment: { kind: "sameRules" };
+  element: "sameRulesHeader";
+  heading: string;
+  title: string;
+  texts: {
+    program: string;
+    copyProgram: string;
+    group: string;
+    numberedGroup: string;
+  };
+  numberWords: Readonly<Partial<Record<number, string>>>;
+  ruleWords: CountForms;
+  buttons: HintButtons;
+};
+
+/**
+ * The advice of a long rule group (D-1190): a step at the header of the group. Its text holds `{liczba}` and
+ * `{reguły}`, the number of its rules in digits and the form of `ruleWords` it takes, and `{jest}`, the form
+ * of `verbs` that goes with that number („jest już 8 reguł”, „są już 22 reguły”).
+ */
+export type HintLongGroupAdvice = {
+  kind: "programAdvice";
+  moment: { kind: "longGroup" };
+  element: "longGroupHeader";
+  heading: string;
+  title: string;
+  text: string;
+  ruleWords: CountForms;
+  verbs: CountForms;
+  buttons: HintButtons;
+};
+
 /** The marks the animation of the pick sets on a row of the program, by what the pick found for it. */
 export type HintMarks = {
   groupMet: string;
@@ -228,7 +281,9 @@ export type HintDef =
   | HintBracketWindow
   | HintMomentStep
   | HintAdvice
-  | HintAnimation;
+  | HintAnimation
+  | HintSameRulesAdvice
+  | HintLongGroupAdvice;
 
 const skip: HintButton = { label: "Pomiń", act: "skip" };
 const skipTutorial: HintButton = { label: "Pomiń samouczek", act: "skip" };
@@ -696,6 +751,38 @@ export const HINTS = {
       wins: "✓ wygrywa",
     },
     playButton: "▶ Jak {imię} wybiera",
+  },
+  // The advice of a program's layout (D-1190, D-1191): the words of the task's points 7 to 9, with their places.
+  sameRules: {
+    kind: "programAdvice",
+    moment: { kind: "sameRules" },
+    element: "sameRulesHeader",
+    heading: "Podpowiedź",
+    title: "Te same reguły",
+    texts: {
+      program:
+        "Te {liczba} {reguły} masz już w programie „{program}”. Kliknij nagłówek tej grupy i wybierz „Zrób z tego funkcję”, a potem wstaw ją w tamtym programie zamiast tych reguł. Odtąd poprawisz je w jednym miejscu.",
+      copyProgram:
+        "Te {liczba} {reguły} masz już w programie „{program}”. Kliknij nagłówek tej grupy i wybierz „Zrób z tego funkcję”, zapisz program, a potem wstaw ją w tamtym programie zamiast tych reguł. Odtąd poprawisz je w jednym miejscu.",
+      group:
+        "Te {liczba} {reguły} masz już w grupie „{grupa}”. Kliknij nagłówek tej grupy i wybierz „Zrób z tego funkcję”, a potem wstaw ją w tamtej grupie zamiast tych reguł. Odtąd poprawisz je w jednym miejscu.",
+      numberedGroup:
+        "Te {liczba} {reguły} masz już w grupie {numer}. Kliknij nagłówek tej grupy i wybierz „Zrób z tego funkcję”, a potem wstaw ją w tamtej grupie zamiast tych reguł. Odtąd poprawisz je w jednym miejscu.",
+    },
+    numberWords: { 3: "trzy", 4: "cztery" },
+    ruleWords: { one: "reguła", few: "reguły", many: "reguł" },
+    buttons: { main: understood },
+  },
+  longGroup: {
+    kind: "programAdvice",
+    moment: { kind: "longGroup" },
+    element: "longGroupHeader",
+    heading: "Podpowiedź",
+    title: "Długa grupa",
+    text: "W tej grupie {jest} już {liczba} {reguły}. Możesz ją podzielić: dodaj pod nią nową grupę z tym samym warunkiem i przenieś do niej ostatnie reguły w tej samej kolejności. Postać będzie działać tak samo, a program łatwiej się czyta.",
+    ruleWords: { one: "reguła", few: "reguły", many: "reguł" },
+    verbs: { one: "jest", few: "są", many: "jest" },
+    buttons: { main: understood },
   },
 } as const satisfies Record<string, HintDef>;
 
