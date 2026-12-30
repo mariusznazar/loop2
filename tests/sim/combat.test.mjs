@@ -61,7 +61,6 @@ test("four stick strikes defeat the fox after three bites, leaving 86 health", (
   // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
   // decision: D-146 "The encounter ends immediately when either side reaches zero health: a creature at zero makes a beaten attack, and a character at zero dies of combat in the minute of the turns, before it can answer a lethal strike"
   const { run, program } = encounter(STICK_STRIKE, { stick: 1 });
-  // A character of stamina, so that the strikes are paid with what comes back between the rounds.
   const runBefore = structuredClone(run);
   const programBefore = structuredClone(program);
   const mapBefore = structuredClone(map);
