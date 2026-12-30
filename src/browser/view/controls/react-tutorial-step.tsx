@@ -15,7 +15,9 @@
  * kept clear — one the place of the step asks it to keep clear, one marked in the header, such as the open menu
  * „Konto”, which hangs below the header's rectangle and stays in reach while a step of a later moment stands, or, for
  * such a step, an open bottom sheet —, nor on
- * a sentence of a loss above the screens, which stays light with its „Zamknij” in reach (D-529).
+ * a sentence of a loss above the screens, which stays light with its „Zamknij” in reach (D-529). A step of a later
+ * moment on a phone draws neither its frame nor its element while an open bottom sheet leaves its frame no room; it
+ * waits then until the sheet closes, and reports that it stands only once its frame does (D-536).
  * Both stand in the coordinates of the window, so neither lengthens the page: a frame that did would move the end of the scroll, and with it its
  * element and its own place, again and again. Both take their place anew at every scroll of the page or of a
  * frame inside it, drawn before the browser paints the scroll, at a resize and when the element, the frame or the
@@ -201,16 +203,25 @@ function besidePlace(
  * It stands at least 8 px from the left and the right edge of the window, level with its element where that leaves it
  * room, so it never makes the page scroll to the side.
  */
-export function stepPlace(input: StepPlaceInput): StepPlace {
-  const { keepClear } = input;
+/**
+ * The first place of the frame that holds it whole in the window and on neither its element nor a zone kept clear, of
+ * the places under, above or stuck to the bottom, and beside the element; none where no place holds it.
+ */
+function fittingPlace(input: StepPlaceInput): StepPlace | undefined {
   const { left, tops, rectAt, clear, inWindow, sides } = placing(input);
   const fitting = sides.find((side) => {
     const rect = rectAt(tops[side]);
     return inWindow(rect) && clear(rect);
   });
   if (fitting !== undefined) return { side: fitting, left, top: tops[fitting] };
-  const beside = besidePlace(input, clear, inWindow);
-  if (beside !== undefined) return beside;
+  return besidePlace(input, clear, inWindow);
+}
+
+export function stepPlace(input: StepPlaceInput): StepPlace {
+  const { keepClear } = input;
+  const fit = fittingPlace(input);
+  if (fit !== undefined) return fit;
+  const { left, tops, rectAt, clear } = placing(input);
   const outside = (["under", "above"] as const).find((side) =>
     clear(rectAt(tops[side])),
   );
@@ -397,12 +408,19 @@ export type ReactTutorialStepProps = {
   beside?: StepButton;
   /** The main button, which goes on or closes the step (D-274). */
   main: StepButton;
+  /**
+   * Told each time whether the frame stands: a step of a later moment that waits at an open bottom sheet does not
+   * stand until the sheet closes (D-536), and the layer counts a hint as stood only once it does (D-482).
+   */
+  onFramed?: (framed: boolean) => void;
 };
 
 /** Where the hole of the element and the frame stand in the window, from what the page measures now. */
 type Spot = {
   hole: StepRect;
   frame: StepPlace;
+  /** Whether the step waits at an open bottom sheet, so that neither its frame nor its element is drawn (D-536). */
+  waits: boolean;
 };
 
 /** The rectangle `element` takes in the window now. */
@@ -545,22 +563,45 @@ function measuredSpot(
   later: boolean,
 ): Spot {
   const document = element.ownerDocument;
-  const zones = zonesOf(element, keepClear, later).map(rectOf);
+  const zones = zonesOf(element, keepClear, later);
   const hole = rectOf(element);
+  const input: StepPlaceInput = {
+    element: hole,
+    size: { width: frame.offsetWidth, height: frame.offsetHeight },
+    area: {
+      width: document.documentElement.clientWidth,
+      height: window.innerHeight,
+    },
+    keepClear: zones.map(rectOf),
+    phone: phoneLayout(),
+    later,
+  };
+  const sheets = later ? openSheets(document) : [];
   return {
     hole,
-    frame: stepPlace({
-      element: hole,
-      size: { width: frame.offsetWidth, height: frame.offsetHeight },
-      area: {
-        width: document.documentElement.clientWidth,
-        height: window.innerHeight,
-      },
-      keepClear: zones,
-      phone: phoneLayout(),
-      later,
-    }),
+    frame: stepPlace(input),
+    waits: waitsAtSheet(input, zones, sheets),
   };
+}
+
+/**
+ * Whether a step of a later moment on a phone waits at the open bottom sheets: no place holds its frame with the zones
+ * as they stand, and one does once the sheets are taken away, so that closing them gives it room (D-536). Where the
+ * room is lacking without the sheets too, such as with a bar pinned to the bottom, the frame takes the other places.
+ */
+function waitsAtSheet(
+  input: StepPlaceInput,
+  zones: readonly HTMLElement[],
+  sheets: readonly HTMLElement[],
+): boolean {
+  if (sheets.length === 0 || !input.phone) return false;
+  const withSheets = fittingPlace({ ...input, keepClear: zones.map(rectOf) });
+  const kept = zones.filter((zone) => !sheets.includes(zone));
+  const withoutSheets = fittingPlace({
+    ...input,
+    keepClear: kept.map(rectOf),
+  });
+  return withSheets === undefined && withoutSheets !== undefined;
 }
 
 /** Whether two spots stand at the same place, so that a new measure need draw nothing. */
@@ -575,7 +616,11 @@ function sameSpot(one: Spot, other: Spot): boolean {
   ];
   const a = rects(one);
   const b = rects(other);
-  return one.frame.side === other.frame.side && a.every((n, i) => n === b[i]);
+  return (
+    one.waits === other.waits &&
+    one.frame.side === other.frame.side &&
+    a.every((n, i) => n === b[i])
+  );
 }
 
 /** The text of a step, each part with a role in a word of that role, each other part as plain text. */
@@ -606,10 +651,16 @@ export function ReactTutorialStep({
   skip,
   beside,
   main,
+  onFramed,
 }: ReactTutorialStepProps) {
   const frame = useRef<HTMLElement>(null);
   const titleId = useId();
   const [spot, setSpot] = useState<Spot | null>(null);
+  const framed = spot !== null && !spot.waits;
+  const framedNow = useRef(onFramed);
+  const scrolledFor = useRef<{ element: HTMLElement; later: boolean } | null>(
+    null,
+  );
   useTutorialReach({
     frame,
     modal: !later,
@@ -631,8 +682,13 @@ export function ReactTutorialStep({
   useLayoutEffect(() => {
     measureNow.current = measure;
     keepClearNow.current = keepClear;
+    framedNow.current = onFramed;
     measure();
   });
+
+  useEffect(() => {
+    framedNow.current?.(framed);
+  }, [framed]);
 
   // A scroll of the page or of any frame inside it, which does not bubble and so is heard in the capture
   // phase, a resize, a bottom sheet that comes or goes, and a change of the size of the element, of the frame or of the row of the page's sentences
@@ -660,15 +716,18 @@ export function ReactTutorialStep({
     };
   }, [element]);
 
-  // The element into the window once, when the step stands at it, as far as the frame needs to stand beside it
+  // The element into the window once, when the step first stands at it, as far as the frame needs to stand beside it
   // off every zone kept clear, the element nearest to the middle of the window, or for a step of a later moment
   // only where too little of the element or no room for the frame stands in the window (`laterScroll`), and as
-  // little as it can; a scroll of the player
-  // afterwards is the player's, and the step
-  // places its frame for it without scrolling again.
+  // little as it can; a scroll of the player afterwards is the player's, and the step places its frame for it
+  // without scrolling again. A step that waits at an open sheet scrolls when it comes to stand (D-536).
   useEffect(() => {
     const here = frame.current;
-    if (here === null) return;
+    if (here === null || !framed) return;
+    const last = scrolledFor.current;
+    if (last !== null && last.element === element && last.later === later)
+      return;
+    scrolledFor.current = { element, later };
     const by = measuredStandingScroll(
       element,
       here,
@@ -676,20 +735,19 @@ export function ReactTutorialStep({
       later,
     );
     if (by !== 0) scrollPageForHint(window, by);
-  }, [element, later]);
+  }, [element, later, framed]);
 
-  const stuck = spot?.frame.side === "stuck";
-  const framePlace =
-    spot === null
-      ? { visibility: "hidden" as const }
-      : { left: spot.frame.left, top: spot.frame.top };
+  const stuck = framed && spot?.frame.side === "stuck";
+  const framePlace = framed
+    ? { left: spot.frame.left, top: spot.frame.top }
+    : { visibility: "hidden" as const };
   return createPortal(
     <>
       <div
         className="tutorial-step-hole"
         aria-hidden="true"
         style={
-          spot === null
+          !framed
             ? { visibility: "hidden" }
             : {
                 left: spot.hole.left,

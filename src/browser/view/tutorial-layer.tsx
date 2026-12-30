@@ -31,6 +31,7 @@
 import {
   useEffect,
   useMemo,
+  useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
@@ -660,11 +661,20 @@ function LayerView({ options, marks, moves }: ViewProps) {
     [drawingKey, gameElement],
   );
 
-  // A hint the layer drew has stood on the screen, so it may count as shown (D-482).
+  // A hint the layer drew has stood on the screen, so it may count as shown (D-482); a step that waits at an open
+  // sheet has not stood until its frame stands (D-536), which the step tells the layer.
+  const [framedAt, setFramedAt] = useState<{
+    key: string;
+    on: boolean;
+  } | null>(null);
   const drawnId = drawing?.id;
+  const framed =
+    drawing !== null &&
+    (drawing.kind === WINDOW_KIND ||
+      (framedAt?.key === drawing.key && framedAt.on));
   useEffect(() => {
-    if (drawnId !== undefined) hints.stood(drawnId);
-  }, [hints, drawnId, drawingKey]);
+    if (drawnId !== undefined && framed) hints.stood(drawnId);
+  }, [hints, drawnId, framed, drawingKey]);
 
   // The animation plays by itself each time its step comes to stand, the first time the copy holds two rules
   // and again when the list comes back while it still does (D-518, D-525).
@@ -723,6 +733,7 @@ function LayerView({ options, marks, moves }: ViewProps) {
       {...(skip === undefined ? {} : { skip })}
       {...(beside === undefined ? {} : { beside })}
       main={stepButton(main, drawing.act)}
+      onFramed={(on) => setFramedAt({ key: drawing.key, on })}
     />
   );
 }

@@ -609,3 +609,135 @@ test("the page marks the menu bar and the block of the screens as what a modal h
     await inAct(() => places.failureRow.dispose());
   });
 });
+
+/** Puts the page on a phone of 360 × 640 px, which scrolls nowhere, and gives a frame of the step 344 × 180 px (D-396). */
+function onPhone(document) {
+  const window = document.defaultView;
+  for (const [name, value] of [
+    ["innerWidth", 360],
+    ["innerHeight", 640],
+    ["scrollX", 0],
+    ["scrollY", 0],
+  ])
+    Object.defineProperty(window, name, { value, configurable: true });
+  Object.defineProperty(document.documentElement, "clientWidth", {
+    value: 360,
+    configurable: true,
+  });
+  Object.defineProperty(document.documentElement, "scrollHeight", {
+    value: 3000,
+    configurable: true,
+  });
+  window.scrollTo = () => {};
+  for (const [name, value] of [
+    ["offsetWidth", 344],
+    ["offsetHeight", 180],
+  ])
+    Object.defineProperty(window.HTMLElement.prototype, name, {
+      configurable: true,
+      get() {
+        return this.classList.contains("tutorial-step") ? value : 0;
+      },
+    });
+}
+
+/** Gives `element` the rectangle a browser would measure for it, as the case states it. */
+function measured(element, rect) {
+  Object.defineProperty(element, "getBoundingClientRect", {
+    configurable: true,
+    value: () => ({
+      ...rect,
+      x: rect.left,
+      y: rect.top,
+      width: rect.right - rect.left,
+      height: rect.bottom - rect.top,
+    }),
+  });
+}
+
+/** A bottom sheet of the phone layout, as over-screen.tsx marks it, over `rect` of the page. */
+function sheetAt(document, rect) {
+  return doing(() => {
+    const sheet = document.createElement("section");
+    sheet.className = "over-screen-sheet";
+    measured(sheet, rect);
+    document.body.append(sheet);
+    return sheet;
+  });
+}
+
+/** A lit element of a screen at `rect`, marked as the screen marks it, put into `gameElement`. */
+function litAt(gameElement, name, rect) {
+  return doing(() => {
+    const element = gameElement.ownerDocument.createElement("div");
+    element.setAttribute("data-tutorial", name);
+    measured(element, rect);
+    gameElement.append(element);
+    return element;
+  });
+}
+
+const hiddenOf = (document) => frameOf(document)?.style.visibility === "hidden";
+
+// Catches a step of a later moment drawn over an open bottom sheet that leaves it no room, or counted as shown though
+// the player never saw its frame, and a step that does not stand once the sheet closes where its moment still lasts.
+test("a step of a later moment waits while an open sheet leaves its frame no room, and stands once the sheet closes", async () => {
+  // decision: D-536 "That frame stands above each zone kept clear there, an open sheet with its buttons included; where the sheet leaves it no room, the step waits until the player closes the sheet, and stands then if its moment still lasts."
+  // decision: D-482 "A hint counts as shown once it has stood on the screen"
+  await onLayer(running(), async ({ store, gameElement, document }) => {
+    onPhone(document);
+    const sheet = await sheetAt(document, {
+      left: 0,
+      top: 100,
+      right: 360,
+      bottom: 640,
+    });
+    await change(store, withBand);
+    await litAt(gameElement, "discoveryBand", {
+      left: 8,
+      top: 20,
+      right: 352,
+      bottom: 80,
+    });
+    assert.ok(frameOf(document), "the step comes up while the sheet stands");
+    assert.ok(hiddenOf(document), "it draws neither its frame");
+    assert.equal(
+      document.querySelector(".tutorial-step-hole").style.visibility,
+      "hidden",
+      "nor its lit element",
+    );
+    assert.deepEqual(shownOf(store), [], "it does not count as shown");
+    await doing(() => sheet.remove());
+    assert.equal(hiddenOf(document), false, "it stands once the sheet closes");
+    assert.equal(frameOf(document).style.top, "452px");
+    await change(store, withoutBand);
+    assert.deepEqual(shownOf(store), ["discovery"]);
+  });
+});
+
+// Catches a step whose moment ends while a sheet stands, which stands again once the sheet closes, or counts as shown.
+test("a step of a later moment that ends while an open sheet waits does not stand again once the sheet closes", async () => {
+  // decision: D-536 "where the sheet leaves it no room, the step waits until the player closes the sheet, and stands then if its moment still lasts."
+  await onLayer(running(), async ({ store, gameElement, document }) => {
+    onPhone(document);
+    const sheet = await sheetAt(document, {
+      left: 0,
+      top: 100,
+      right: 360,
+      bottom: 640,
+    });
+    await change(store, withBand);
+    await litAt(gameElement, "discoveryBand", {
+      left: 8,
+      top: 20,
+      right: 352,
+      bottom: 80,
+    });
+    assert.ok(hiddenOf(document), "precondition: it waits at the sheet");
+    await change(store, withoutBand);
+    assert.equal(frameOf(document), null, "its moment is gone");
+    await doing(() => sheet.remove());
+    assert.equal(frameOf(document), null, "it does not come back");
+    assert.deepEqual(shownOf(store), [], "it never stood");
+  });
+});
