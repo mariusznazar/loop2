@@ -83,7 +83,7 @@ export const SEEN = {
  * map run and those fed with their counts stand empty here and are filled in `saved-game-documents.mjs`.
  */
 export const DOCUMENT = {
-  version: 45,
+  version: 47,
   game: {
     programs: [
       {
@@ -136,7 +136,11 @@ export const DOCUMENT = {
                       },
                     ],
                   },
-                  action: { kind: "walkTo", resource: "berry" },
+                  action: {
+                    kind: "walkTo",
+                    resource: "berry",
+                    besides: [{ resource: "stick" }, { resource: "moss" }],
+                  },
                 },
                 {
                   id: 3,
@@ -2356,7 +2360,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 45,
+  version: 47,
   game: {
     programs: [
       {

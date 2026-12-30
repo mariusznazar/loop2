@@ -15,8 +15,10 @@ import { RESOURCES } from "../dist/browser/sim/data/resources.js";
 import {
   conditionName,
   directionPiece,
+  namesInRow,
   targetName,
 } from "../dist/browser/sim/element-words.js";
+import { namedResources } from "../dist/browser/sim/walk-things.js";
 
 /** The definition of a kind in a table of the data, or an error naming what the data lacks. */
 function definitionOf(table, what, kind) {
@@ -77,8 +79,8 @@ function conditionText(condition) {
 }
 
 /**
- * The action as the game words it: the label, and the resource or the item it names where it names
- * one; an item stands with its name capital, as the game shows an item target („Wytwórz —
+ * The action as the game words it: the label, and the resources or the item it names where it names
+ * any; an item stands with its name capital, as the game shows an item target („Wytwórz —
  * Opatrunek”). An item the data lack is an error naming it.
  */
 function actionText(action) {
@@ -87,7 +89,7 @@ function actionText(action) {
     return `${label} — ${targetName(nameOf(ITEMS, "item", action.item))}`;
   return action.resource === undefined
     ? label
-    : `${label} — ${nameOf(RESOURCES, "resource", action.resource)}`;
+    : `${label} — ${namesInRow(namedResources(action).map((id) => nameOf(RESOURCES, "resource", id)))}`;
 }
 
 /** The entries of a trip plan list as `count × name`, or `nothing` for an empty list. */

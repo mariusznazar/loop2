@@ -72,6 +72,13 @@ import type {
   SavedProgram,
   VariableValue,
 } from "./types.js";
+import {
+  isWalkTo,
+  MOST_WALK_THINGS,
+  type WalkAction,
+  walkThings,
+  walkTo,
+} from "./walk-things.js";
 
 /** The mage is the archetype a character is created with; the others are the archetypes it is not. */
 const mageSkills: readonly SkillId[] =
@@ -379,20 +386,51 @@ function carriedAction(
     return { gone: ownField(value, "gone") };
   if (isPlainObject(value) && ownData(value, "use"))
     return carriedUse(value, ruleId, reading);
-  const read = element(value, "actions", source);
-  const now = translated(read);
   const taken = (part: object) => {
     const action = unlessLost(() => checkAction(part, allowedResources(null)));
     return action && programMayHold(kind, action) ? action : undefined;
   };
-  // Asked only under a mark, which an element of a kind of today alone bears.
-  const fitting = () =>
-    thingTaken((now as { kind: Action["kind"] }).kind, kind);
-  return (
-    markedPart(now, marksOf(value, read, reading), fitting, taken) ?? {
-      gone: actionWords(read),
-    }
-  );
+  const carried = (one: unknown): Action | undefined => {
+    const read = element(one, "actions", source);
+    const now = translated(read);
+    // Asked only under a mark, which an element of a kind of today alone bears.
+    const fitting = () =>
+      thingTaken((now as { kind: Action["kind"] }).kind, kind);
+    return markedPart(now, marksOf(one, read, reading), fitting, taken);
+  };
+  const first = carried(value);
+  const whole =
+    first && isWalkTo(first)
+      ? withBesides(first, value, (thing) => carried(thing))
+      : first;
+  return whole ?? { gone: actionWords(element(value, "actions", source)) };
+}
+
+/**
+ * „Idź” with the things that `value` holds after the first, each read by `carried` as that of an „Idź” with
+ * one thing (D-1230); nothing where one of them is no thing of today or there are too many. Two that are one
+ * thing after a lost variable or by a former name stand once.
+ */
+function withBesides(
+  first: WalkAction,
+  value: unknown,
+  carried: (one: unknown) => Action | undefined,
+): WalkAction | undefined {
+  const besides = ownField(value, "besides");
+  if (besides === undefined) return first;
+  const list = listWithoutHoles(besides);
+  if (!list || list.length >= MOST_WALK_THINGS) return undefined;
+  const things = walkThings(first);
+  for (const each of list) {
+    const one = carried({
+      kind: ownField(value, "kind"),
+      resource: ownField(each, "resource"),
+      thingVariable: ownField(each, "thingVariable"),
+    });
+    if (!one || !isWalkTo(one)) return undefined;
+    things.push(...walkThings(one));
+  }
+  return walkTo(things);
 }
 
 /** A program that holds `condition` and `rules` alone, for the check of one stored part. */

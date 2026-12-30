@@ -13,6 +13,7 @@ import {
   actionName,
   conditionName,
   directionPiece,
+  namesInRow,
   targetName,
 } from "./element-words.js";
 import {
@@ -61,6 +62,8 @@ export type ProgramElement = {
   /** The direction the name of a condition the game cannot keep is said in. */
   namedOpposite: boolean;
   targets: Partial<Record<TargetField, Target>>;
+  /** The things of „Idź” after the first, those that can be read (D-1230). */
+  besides: Target[];
 };
 
 export function element(
@@ -76,6 +79,13 @@ export function element(
     const answer = formerIdentifier(TARGET_CATALOGUES[field], id, source);
     targets[field] = { id, answer };
   }
+  const besides = (listWithoutHoles(ownField(value, "besides")) ?? [])
+    .map((thing) => ownField(thing, "resource"))
+    .filter((id) => typeof id === "string")
+    .map((id) => ({
+      id,
+      answer: formerIdentifier(TARGET_CATALOGUES.resource, id, source),
+    }));
   const answer = formerIdentifier(catalogue, kind, source);
   const held = ownField(value, "opposite");
   // Only a condition has a direction; a successor of another element that names one turns nothing.
@@ -89,6 +99,7 @@ export function element(
     // A value that is no direction leaves the direction the kind itself names.
     namedOpposite: turned ? held !== true : held === true,
     targets,
+    besides,
   };
 }
 
@@ -132,7 +143,11 @@ function targetWords(
   );
 }
 
-export function actionWords({ answer, targets }: ProgramElement): string {
+export function actionWords({
+  answer,
+  targets,
+  besides,
+}: ProgramElement): string {
   const label =
     answer.kind === "today"
       ? ACTIONS[answer.id as Action["kind"]].label
@@ -142,7 +157,17 @@ export function actionWords({ answer, targets }: ProgramElement): string {
       ? itemTargets(answer.id as Action["kind"]).length > 0
       : targets.item !== undefined;
   const field = takesItem ? "item" : "resource";
-  return actionName({ label, target: targetWords(field, targets[field]) });
+  const first = targetWords(field, targets[field]);
+  // What stands in `besides` of an action whose kind of today takes no more than one thing is no part of it.
+  const several = answer.kind === "gone" || answer.id === "walkTo";
+  const names = [
+    first,
+    ...(several ? besides : []).map((each) => targetWords("resource", each)),
+  ].filter((name) => name !== undefined);
+  return actionName({
+    label,
+    target: names.length === 0 ? undefined : namesInRow(names),
+  });
 }
 
 /** The field that names the target of a condition: by today's kind, or whichever a gone one holds. */

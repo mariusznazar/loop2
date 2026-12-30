@@ -20,7 +20,14 @@ import type {
   RuleId,
   VariableId,
   VariableValue,
+  WalkThing,
 } from "./types.js";
+import {
+  isWalkTo,
+  walkThings,
+  walkTo,
+  type WalkAction,
+} from "./walk-things.js";
 
 /** The most variables a function has (D-1200). */
 export const MOST_VARIABLES = 10;
@@ -30,11 +37,14 @@ export type VariablePlace = { ruleId: RuleId } & (
   { of: "action"; action: Action } | { of: "condition"; condition: Condition }
 );
 
-/** The marks of the thing and of the number of a part, in this order. */
+/** The marks of a part: of its thing, of its number and of the further things of „Idź”, in this order. */
 function marksOf(part: Condition | Action): (VariableId | undefined)[] {
   return [
     "thingVariable" in part ? part.thingVariable : undefined,
     "numberVariable" in part ? part.numberVariable : undefined,
+    ...("besides" in part
+      ? (part.besides ?? []).map(({ thingVariable }) => thingVariable)
+      : []),
   ];
 }
 
@@ -184,6 +194,25 @@ function filledPart<Part extends Condition | Action>(
 }
 
 /**
+ * „Idź” with the values of `use` in the places of its variables, a thing that then stands twice standing
+ * once (D-1141); in place of the whole of it a gone thing, before every one that does not fit (D-310).
+ */
+function filledWalk(
+  walk: WalkAction,
+  used: Used,
+  use: FunctionUse,
+): Action | GonePart {
+  const filled = walkThings(walk).map((thing): WalkThing | GonePart =>
+    // Each thing is filled as that of an „Idź” with one thing.
+    filledPart({ kind: walk.kind, ...thing }, used, use, isResource),
+  );
+  const passedOver = filled.filter(isGonePart);
+  if (passedOver.length > 0)
+    return passedOver.find((part) => !("misfit" in part)) ?? passedOver[0];
+  return walkTo((filled as WalkThing[]).map(({ resource }) => ({ resource })));
+}
+
+/**
  * The rule `rule` of the function `used` with the values of `use` in the places of its variables: the
  * plain rule, data for data, that the player would write by hand. A place takes a misfit part where its
  * thing does not fit, and a gone part where the game no longer has the thing (D-547).
@@ -202,16 +231,17 @@ export function filledRule(
       conditionTakes(condition, thing),
     );
   };
-  const { action } = rule;
+  const filledAction = (action: ProgramRule["action"]) => {
+    if (!("kind" in action)) return action;
+    if (isWalkTo(action)) return filledWalk(action, used, use);
+    return filledPart(action, used, use, (thing) =>
+      actionTakes(used, action, thing),
+    );
+  };
   return {
     ...rule,
     condition: filled(rule.condition),
-    action:
-      "kind" in action
-        ? filledPart(action, used, use, (thing) =>
-            actionTakes(used, action, thing),
-          )
-        : action,
+    action: filledAction(rule.action),
   };
 }
 

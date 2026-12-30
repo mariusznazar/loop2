@@ -14,10 +14,11 @@ import {
 } from "./data/conditions.js";
 import { CREATURES } from "./data/creatures.js";
 import { ITEMS, type ItemId } from "./data/items.js";
+import { namedResources } from "./walk-things.js";
 import type { MapDef } from "./data/map-defs.js";
 import type { MapId } from "./data/maps.js";
 import type { Revelation } from "./data/revelations.js";
-import { RESOURCES } from "./data/resources.js";
+import { RESOURCES, type ResourceId } from "./data/resources.js";
 import {
   BRANCHES,
   SKILLS,
@@ -351,6 +352,16 @@ function lackedByCondition(
   return CONDITIONS[condition.kind].label;
 }
 
+/** The first resource `action` names that the repertoire does not hold; null for none. */
+function firstLacked(
+  repertoire: Repertoire,
+  action: Action,
+): ResourceId | null {
+  return (
+    namedResources(action).find((id) => !repertoire.items.includes(id)) ?? null
+  );
+}
+
 /**
  * Whether the Understanding holds an action, with the resource or the item it names, whatever the
  * predispositions of the repertoire open: an action of an archetype the character does not teach is
@@ -358,7 +369,7 @@ function lackedByCondition(
  */
 function actionHeld(repertoire: Repertoire, action: Action): boolean {
   if (!repertoire.heldActions.includes(action.kind)) return false;
-  if ("resource" in action) return repertoire.items.includes(action.resource);
+  if ("resource" in action) return firstLacked(repertoire, action) === null;
   const item = targetItem(action);
   return item === undefined || repertoire.items.includes(item);
 }
@@ -372,7 +383,7 @@ export function actionInRepertoire(
   action: Action,
 ): boolean {
   if (!repertoire.actions.includes(action.kind)) return false;
-  if ("resource" in action) return repertoire.items.includes(action.resource);
+  if ("resource" in action) return firstLacked(repertoire, action) === null;
   const item = targetItem(action);
   return (
     item === undefined ||
@@ -565,8 +576,8 @@ function undiscoveredActionPart(
 ): string {
   if (!repertoire.actions.includes(action.kind))
     return ACTIONS[action.kind].label;
-  if ("resource" in action && !repertoire.items.includes(action.resource))
-    return RESOURCES[action.resource].name;
+  const lacked = firstLacked(repertoire, action);
+  if (lacked !== null) return RESOURCES[lacked].name;
   const item = targetItem(action);
   if (item !== undefined && !repertoire.items.includes(item))
     return ITEMS[item].name;

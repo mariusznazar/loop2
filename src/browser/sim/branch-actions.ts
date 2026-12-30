@@ -162,7 +162,7 @@ export function summonRefusal(
 ): string | null {
   const { name } = RESOURCES[resource];
   const source = summonSource(run, resource);
-  if (source === undefined) return unknownPlace(resource);
+  if (source === undefined) return unknownPlace([resource]);
   if (source.steps > reach) return `${name} leży za daleko`;
   return backpackRoom(run.character, run.mapId) > 0 ? null : "plecak pełny";
 }

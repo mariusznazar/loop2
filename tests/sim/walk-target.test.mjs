@@ -1,5 +1,5 @@
-// Invariant walk-target: A program rule that goes to a resource takes the character one move
-// toward one of the revealed tiles holding some of that resource that lie nearest in game minutes
+// Invariant walk-target: A program rule that goes to one or several resources takes the character one
+// move toward one of the revealed tiles holding some of each of them that lie nearest in game minutes
 // of walking.
 //
 // The map run is driven through the public functions of the built game: `createCharacter`,
@@ -9,10 +9,11 @@
 // recorded.
 //
 // Reading of the sentence:
-// - a program rule that goes to a resource, carried out: the map run's `current` activity is a
-//   rule whose action is `{kind: 'walkTo', resource}`, starting at its `startMinute`;
-// - a revealed tile holding some of the resource: a tile with `revealed` true and a stock of that
-//   resource above 0;
+// - a program rule that goes to resources, carried out: the map run's `current` activity is a rule
+//   whose action is `{kind: 'walkTo', resource}`, with the second and the third resource in `besides`
+//   where it has them, starting at its `startMinute`;
+// - a revealed tile holding some of each: a tile with `revealed` true and a stock of every one of the
+//   resources above 0;
 // - game minutes of walking from one tile to another: the least sum, over the tiles entered on the
 //   way from one to its neighbour (axial offsets written out below), of the game minutes of
 //   entering each (`stepMinutes`); any tile of the map run may be passed through;
@@ -58,7 +59,15 @@ const MORE = [
   1760000700000, 1760000800000, 1760000900000, 1760001000000,
 ];
 const REAL_TIMES = [T, T_OTHER, ...MORE];
-const RESOURCES = ["stick", "berry", "moss", "fiber"];
+// What each program goes to: one resource, two or three (D-1230).
+const WALKS = [
+  ["stick"],
+  ["berry"],
+  ["moss"],
+  ["fiber"],
+  ["stick", "berry"],
+  ["berry", "stick", "moss"],
+];
 
 // The six neighbours of a hexagonal tile in axial coordinates (q, r).
 const NEIGHBOUR_OFFSETS = [
@@ -76,9 +85,19 @@ function rule(condition, action) {
   return { condition, action };
 }
 
-function program(resource) {
+/** The action that goes to `resources`, as the check of a program builds it. */
+function goingTo([first, ...rest]) {
+  const besides = rest.map((resource) => ({ resource }));
+  return {
+    kind: "walkTo",
+    resource: first,
+    ...(besides.length > 0 && { besides }),
+  };
+}
+
+function program(resources) {
   return programWithRules([
-    rule(ALWAYS, { kind: "walkTo", resource }),
+    rule(ALWAYS, goingTo(resources)),
     rule(ALWAYS, { kind: "explore" }),
     rule(ALWAYS, { kind: "wander" }),
   ]);
@@ -151,15 +170,17 @@ function walkingMinutes(tiles, start) {
   return best;
 }
 
-function holdsSome(tile, resource) {
-  return tile.revealed && (tile.stock[resource] ?? 0) > 0;
+function holdsSome(tile, resources) {
+  return (
+    tile.revealed &&
+    resources.every((resource) => (tile.stock[resource] ?? 0) > 0)
+  );
 }
 
-function isGoing(activity, resource) {
+function isGoing(activity, resources) {
   return (
     activity.kind === "rule" &&
-    JSON.stringify(activity.action) ===
-      JSON.stringify({ kind: "walkTo", resource })
+    JSON.stringify(activity.action) === JSON.stringify(goingTo(resources))
   );
 }
 
@@ -181,29 +202,29 @@ function twoOrMoreAway(here, target) {
 }
 
 /**
- * [what breaks the sentence, counts of what was checked] for every going to `resource` the runs
+ * [what breaks the sentence, counts of what was checked] for every going to `resources` the runs
  * start.
  */
-function violations(runs, resource) {
+function violations(runs, resources) {
   const found = [];
   const counts = { went: 0, far: 0 };
   for (const run of runs) {
     const { current, minute } = run;
     if (current.startMinute !== minute) continue;
-    if (!isGoing(current.activity, resource)) continue;
+    if (!isGoing(current.activity, resources)) continue;
     const here = key(run.character.at);
     const targets = run.tiles
-      .filter((tile) => holdsSome(tile, resource))
+      .filter((tile) => holdsSome(tile, resources))
       .map((tile) => key(tile.at));
     if (targets.length === 0) {
       found.push(
-        `minute ${minute}: going to ${resource} with no revealed tile holding some to move toward`,
+        `minute ${minute}: going to ${resources} with no revealed tile holding some to move toward`,
       );
       continue;
     }
     if (targets.includes(here)) {
       found.push(
-        `minute ${minute}: going to ${resource} while the character stands on a nearest tile, so no move goes toward one`,
+        `minute ${minute}: going to ${resources} while the character stands on a nearest tile, so no move goes toward one`,
       );
       continue;
     }
@@ -217,7 +238,7 @@ function violations(runs, resource) {
       counts.far += 1;
     }
     if (current.stepTo === null) {
-      found.push(`minute ${minute}: going to ${resource} is no move`);
+      found.push(`minute ${minute}: going to ${resources} is no move`);
       continue;
     }
     const step = key(current.stepTo);
@@ -239,7 +260,7 @@ function violations(runs, resource) {
       )
     ) {
       found.push(
-        `minute ${minute}: the move from ${here} to ${step} is not toward the nearest tiles ${nearestTiles} holding ${resource}`,
+        `minute ${minute}: the move from ${here} to ${step} is not toward the nearest tiles ${nearestTiles} holding ${resources}`,
       );
     }
     const end = current.endMinute;
@@ -254,19 +275,24 @@ function violations(runs, resource) {
 
 test("a going to each resource takes the character one move toward the nearest revealed tiles holding it", () => {
   // invariant: walk-target
-  const totals = { went: 0, far: 0 };
-  for (const resource of RESOURCES) {
+  const totals = { went: 0, far: 0, toSeveral: 0 };
+  for (const resources of WALKS) {
     for (const realMs of REAL_TIMES) {
-      const runs = drive(program(resource), LONG_MINUTES, realMs);
-      const [found, counts] = violations(runs, resource);
-      assert.deepEqual(found, [], `${resource} on the seed of ${realMs}`);
+      const runs = drive(program(resources), LONG_MINUTES, realMs);
+      const [found, counts] = violations(runs, resources);
+      assert.deepEqual(found, [], `${resources} on the seed of ${realMs}`);
       totals.went += counts.went;
       totals.far += counts.far;
+      if (resources.length > 1) totals.toSeveral += counts.went;
     }
   }
   assert.ok(
     totals.went > 100,
     `too few goings to mean much: ${JSON.stringify(totals)}`,
+  );
+  assert.ok(
+    totals.toSeveral > 20,
+    `too few goings to several resources: ${JSON.stringify(totals)}`,
   );
   assert.ok(
     totals.far > 5,
@@ -275,12 +301,12 @@ test("a going to each resource takes the character one move toward the nearest r
 });
 
 /** A going whose target is no tile holding the resource, with another neighbour of the character's tile: [index, that neighbour] or null. */
-function farPick(runs, resource, picks) {
+function farPick(runs, resources, picks) {
   for (const index of picks) {
     const run = runs[index];
     const here = key(run.character.at);
     const step = key(run.current.stepTo);
-    if (holdsSome(tileAt(run, step), resource)) continue; // the target is itself a nearest tile
+    if (holdsSome(tileAt(run, step), resources)) continue; // the target is itself a nearest tile
     const [hq, hr] = coordinates(here);
     for (const [dq, dr] of NEIGHBOUR_OFFSETS) {
       const there = `${hq + dq},${hr + dr}`;
@@ -295,9 +321,9 @@ function farPick(runs, resource, picks) {
 test("the comparison of goings flags a move away, a move toward a farther tile and a move that ends elsewhere", () => {
   // invariant: walk-target
   let chosen = null;
-  for (const resource of RESOURCES) {
+  for (const resources of WALKS) {
     for (const realMs of [T, T_OTHER]) {
-      const runs = drive(program(resource), LONG_MINUTES, realMs);
+      const runs = drive(program(resources), LONG_MINUTES, realMs);
       const picks = [];
       runs.forEach((run, index) => {
         if (
@@ -308,9 +334,9 @@ test("the comparison of goings flags a move away, a move toward a farther tile a
           picks.push(index);
         }
       });
-      const farther = farPick(runs, resource, picks);
+      const farther = farPick(runs, resources, picks);
       if (farther !== null) {
-        chosen = { resource, runs, picks, farther };
+        chosen = { resources, runs, picks, farther };
         break;
       }
     }
@@ -321,15 +347,15 @@ test("the comparison of goings flags a move away, a move toward a farther tile a
     null,
     "no going in the runs heads for a tile two or more away",
   );
-  const { resource, runs, picks, farther } = chosen;
-  assert.deepEqual(violations(runs, resource)[0], []);
+  const { resources, runs, picks, farther } = chosen;
+  assert.deepEqual(violations(runs, resources)[0], []);
 
   // A move away: a neighbour whose walking does not lead to the nearest tiles.
   const index = picks[0];
   const run = runs[index];
   const here = key(run.character.at);
   const targets = run.tiles
-    .filter((tile) => holdsSome(tile, resource))
+    .filter((tile) => holdsSome(tile, resources))
     .map((tile) => key(tile.at));
   const fromHere = walkingMinutes(run.tiles, here);
   const nearest = Math.min(...targets.map((target) => fromHere.get(target)));
@@ -355,7 +381,7 @@ test("the comparison of goings flags a move away, a move toward a farther tile a
   const [aq, ar] = coordinates(away);
   moved[index].current.stepTo = { q: aq, r: ar };
   assert.ok(
-    violations(moved, resource)[0].length > 0,
+    violations(moved, resources)[0].length > 0,
     "a move away goes unseen",
   );
 
@@ -363,9 +389,9 @@ test("the comparison of goings flags a move away, a move toward a farther tile a
   const nearer = structuredClone(runs);
   const planted = tileAt(nearer[farther[0]], farther[1]);
   planted.revealed = true;
-  planted.stock[resource] = 5;
+  for (const resource of resources) planted.stock[resource] = 5;
   assert.ok(
-    violations(nearer, resource)[0].length > 0,
+    violations(nearer, resources)[0].length > 0,
     "a move toward a farther tile goes unseen",
   );
 
@@ -374,7 +400,7 @@ test("the comparison of goings flags a move away, a move toward a farther tile a
   const end = elsewhere[index].current.endMinute;
   elsewhere[end].character.at = { ...elsewhere[index].character.at };
   assert.ok(
-    violations(elsewhere, resource)[0].length > 0,
+    violations(elsewhere, resources)[0].length > 0,
     "a move ending off its target goes unseen",
   );
 });

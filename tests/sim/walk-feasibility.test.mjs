@@ -1,5 +1,5 @@
-// Invariant walk-feasibility: The character can carry out a program rule that goes to a resource
-// where some revealed tile holds some of that resource and the character does not stand on one
+// Invariant walk-feasibility: The character can carry out a program rule that goes to one or several
+// resources where some revealed tile holds some of each of them and the character does not stand on one
 // that does, and nowhere else.
 //
 // The map run is driven through the public functions of the built game: `createCharacter`,
@@ -11,20 +11,20 @@
 // Reading of the sentence:
 // - can carry out: at a free game minute (one at which the map run starts or at which the
 //   character's action or waiting ends; there the map run's `current` activity starts at that
-//   minute), a program rule whose condition holds and whose action is `{kind: 'walkTo', resource}`
-//   is started there. Both directions bind:
-//   - where some revealed tile holds some of the resource and the character does not stand on one
+//   minute), a program rule whose condition holds and whose action is `{kind: 'walkTo', resource}`,
+//   with the second and the third resource in `besides` where it has them, is started there. Both directions bind:
+//   - where some revealed tile holds some of each resource and the character does not stand on one
 //     that does, and the rule is the first whose condition holds, `current.activity` is that rule
 //     (`{kind: 'rule', action}`), checked by its explicit action;
-//   - where no revealed tile holds some of the resource, or the character stands on one that does,
+//   - where no revealed tile holds some of each resource, or the character stands on one that does,
 //     the rule is passed over: the activity started is not that rule but a later one (each program
 //     below ends with "always -> wander", which can always start on the 4 x 4 map Las);
-// - a revealed tile holding some of the resource: a tile with `revealed` true and a stock of that
-//   resource above 0; a tile whose stock of it is 0 does not hold some;
+// - a revealed tile holding some of each: a tile with `revealed` true and a stock of every one of the
+//   resources above 0; a tile whose stock of one of them is 0 does not hold some of each;
 // - a condition holds: `always` always holds; "fewer than 0 sticks here" never holds.
 //
-// Scenarios on the map Las (`forest`) with the archetype `elementalMage`, for each resource R of
-// stick, berry, moss and fiber, on the seeds of the real times T, T_OTHER and MORE:
+// Scenarios on the map Las (`forest`) with the archetype `elementalMage`, for each R of
+// stick, berry, moss, fiber, stick with berry, and berry with stick and moss, on the seeds of the real times T, T_OTHER and MORE:
 // - GOING_FIRST(R): "always -> go to R", "always -> explore", "always -> wander"; and
 //   GOING_SECOND(R): "fewer than 0 sticks here -> explore", "always -> go to R", "always ->
 //   wander", where the going rule is the first whose condition holds though not the first rule.
@@ -34,12 +34,12 @@
 // - a stock of 0, which the programs above, gathering nothing, never reach: in the runs of
 //   GOING_FIRST(R) above, on the first of the seeds T, T_OTHER and MORE that holds each case, the
 //   state of the game minute before a free minute is changed before that minute passes. The free
-//   minute is no whole multiple of R's renewal time on Las (RENEW_MINUTES below), since in such a
+//   minute is no whole multiple of the renewal time of the last resource of R on Las (RENEW_MINUTES below), since in such a
 //   minute the tiles renew their stock before the program picks (D-67, D-71) and a stock written
 //   over to 0 would hold a piece again when the going is picked or passed over:
-//   - ZERO_ALL: the stock of R on every tile that holds R is set to 0, at a minute before a going
+//   - ZERO_ALL: the stock of the last resource of R on every tile that has it is set to 0, at a minute before a going
 //     was started -- so no tile holds some, and the going must be passed over;
-//   - ZERO_HERE: the stock of R on the tile the character stands on at the free minute is set to
+//   - ZERO_HERE: that stock on the tile the character stands on at the free minute is set to
 //     0, at a minute before a going was passed over because the character stood on such a tile
 //     while another revealed tile held some -- so the going must be started.
 //   The changed state is the state the simulation returned, with only those stocks written over;
@@ -70,7 +70,15 @@ const MORE = [
   1760000700000, 1760000800000, 1760000900000, 1760001000000,
 ];
 const REAL_TIMES = [T, T_OTHER, ...MORE];
-const RESOURCES = ["stick", "berry", "moss", "fiber"];
+// What each program goes to: one resource, two or three (D-1230).
+const WALKS = [
+  ["stick"],
+  ["berry"],
+  ["moss"],
+  ["fiber"],
+  ["stick", "berry"],
+  ["berry", "stick", "moss"],
+];
 // Game minutes in which a tile of Las below its stock gains a piece of each resource, as the map's
 // data gives them: renewal falls in every game minute that is a whole multiple of these.
 const RENEW_MINUTES = { stick: 30, berry: 40, moss: 60, fiber: 60 };
@@ -82,18 +90,28 @@ function rule(condition, action) {
   return { condition, action };
 }
 
-function goingFirst(resource) {
+/** The action that goes to `resources`, as the check of a program builds it. */
+function goingTo([first, ...rest]) {
+  const besides = rest.map((resource) => ({ resource }));
+  return {
+    kind: "walkTo",
+    resource: first,
+    ...(besides.length > 0 && { besides }),
+  };
+}
+
+function goingFirst(resources) {
   return programWithRules([
-    rule(ALWAYS, { kind: "walkTo", resource }),
+    rule(ALWAYS, goingTo(resources)),
     rule(ALWAYS, { kind: "explore" }),
     rule(ALWAYS, { kind: "wander" }),
   ]);
 }
 
-function goingSecond(resource) {
+function goingSecond(resources) {
   return programWithRules([
     rule(NEVER, { kind: "explore" }),
-    rule(ALWAYS, { kind: "walkTo", resource }),
+    rule(ALWAYS, goingTo(resources)),
     rule(ALWAYS, { kind: "wander" }),
   ]);
 }
@@ -171,8 +189,11 @@ function key(at) {
   return `${at.q},${at.r}`;
 }
 
-function holdsSome(tile, resource) {
-  return tile.revealed && (tile.stock[resource] ?? 0) > 0;
+function holdsSome(tile, resources) {
+  return (
+    tile.revealed &&
+    resources.every((resource) => (tile.stock[resource] ?? 0) > 0)
+  );
 }
 
 /** Whether `activity` is a program rule whose action is exactly `action`. */
@@ -183,8 +204,8 @@ function isRuleOf(activity, action) {
   );
 }
 
-function isGoing(activity, resource) {
-  return isRuleOf(activity, { kind: "walkTo", resource });
+function isGoing(activity, resources) {
+  return isRuleOf(activity, goingTo(resources));
 }
 
 function tileAt(run, tileKey) {
@@ -194,10 +215,10 @@ function tileAt(run, tileKey) {
 /**
  * [what breaks the sentence, counts of what was checked]. `inForce[minute]` says whether the going
  * program was in force at that minute (always, without it); under any other program no going to
- * `resource` may start. `exploreFallback` says whether its exploration rule has an always
+ * `resources` may start. `exploreFallback` says whether its exploration rule has an always
  * condition rather than the never condition.
  */
-function findings(runs, resource, exploreFallback, inForce = null) {
+function findings(runs, resources, exploreFallback, inForce = null) {
   const found = [];
   const counts = {
     went: 0,
@@ -210,27 +231,30 @@ function findings(runs, resource, exploreFallback, inForce = null) {
     const { current, minute } = run;
     if (current.startMinute !== minute) continue; // no free game minute
     const activity = current.activity;
-    const going = isGoing(activity, resource);
+    const going = isGoing(activity, resources);
     if (inForce !== null && !inForce[minute]) {
       if (going) {
         found.push(
-          `minute ${minute}: going to ${resource} under a program without it`,
+          `minute ${minute}: going to ${resources} under a program without it`,
         );
       }
       continue;
     }
     const here = key(run.character.at);
     const holding = run.tiles
-      .filter((tile) => holdsSome(tile, resource))
+      .filter((tile) => holdsSome(tile, resources))
       .map((tile) => key(tile.at));
     const zeros = run.tiles.filter(
-      (tile) => tile.revealed && tile.stock[resource] === 0,
+      (tile) =>
+        tile.revealed &&
+        resources.every((resource) => resource in tile.stock) &&
+        resources.some((resource) => tile.stock[resource] === 0),
     );
     const standing = holding.includes(here);
     if (holding.length > 0 && !standing) {
       if (!going) {
         found.push(
-          `minute ${minute}: going to ${resource} was possible and first, and not started: ${JSON.stringify(activity)}`,
+          `minute ${minute}: going to ${resources} was possible and first, and not started: ${JSON.stringify(activity)}`,
         );
         continue;
       }
@@ -242,14 +266,16 @@ function findings(runs, resource, exploreFallback, inForce = null) {
       ? "the character stands on such a tile"
       : "no revealed tile holds some";
     if (going) {
-      found.push(`minute ${minute}: going to ${resource} started where ${why}`);
+      found.push(
+        `minute ${minute}: going to ${resources} started where ${why}`,
+      );
       continue;
     }
     const canExplore = exploreFallback && !tileAt(run, here).revealed;
     const fallback = canExplore ? "explore" : "wander";
     if (!isRuleOf(activity, { kind: fallback })) {
       found.push(
-        `minute ${minute}: going to ${resource} not passed over where ${why}: ${JSON.stringify(activity)}`,
+        `minute ${minute}: going to ${resources} not passed over where ${why}: ${JSON.stringify(activity)}`,
       );
       continue;
     }
@@ -272,12 +298,13 @@ function advanceIndex(steps) {
 /**
  * [[case, free minute M], the stocks to write over in the state of minute M - 1] for the first
  * minute of each case under the program with the going rule first, M no whole multiple of the
- * resource's renewal time:
- * - "zero none": a going was started at M; every stock of the resource is set to 0;
+ * renewal time of the last resource:
+ * - "zero none": a going was started at M; every stock of the last resource is set to 0;
  * - "zero here": the going was passed over at M because the character stood on a tile holding some
  *   while another revealed tile held some; that tile's stock is set to 0.
  */
-function zeroCases(runs, resource, inForce) {
+function zeroCases(runs, resources, inForce) {
+  const resource = resources.at(-1);
   const found = [];
   const has = (name) => found.some(([[caseName]]) => caseName === name);
   for (const run of runs.slice(1)) {
@@ -287,9 +314,9 @@ function zeroCases(runs, resource, inForce) {
     const before = runs[minute - 1];
     const here = key(run.character.at);
     const holding = run.tiles
-      .filter((tile) => holdsSome(tile, resource))
+      .filter((tile) => holdsSome(tile, resources))
       .map((tile) => key(tile.at));
-    if (isGoing(run.current.activity, resource)) {
+    if (isGoing(run.current.activity, resources)) {
       if (!has("zero none")) {
         found.push([
           ["zero none", minute],
@@ -314,22 +341,22 @@ function zeroCases(runs, resource, inForce) {
 test("a going to a resource is started where a revealed tile holds some and the character is not on one, and passed over nowhere else than that", () => {
   // invariant: walk-feasibility
   const totals = { went: 0, none: 0, standing: 0 };
-  for (const resource of RESOURCES) {
+  for (const resources of WALKS) {
     for (const [name, make, exploreFallback] of PROGRAMS) {
       for (const realMs of REAL_TIMES) {
         const [steps, inForce] = stepsFor(
-          make(resource),
+          make(resources),
           LONG_MINUTES,
           realMs,
           true,
         );
         const [found, counts] = findings(
           drive(steps),
-          resource,
+          resources,
           exploreFallback,
           inForce,
         );
-        assert.deepEqual(found, [], `${resource}, ${name}, seed ${realMs}`);
+        assert.deepEqual(found, [], `${resources}, ${name}, seed ${realMs}`);
         for (const total of Object.keys(totals)) totals[total] += counts[total];
       }
     }
@@ -350,20 +377,20 @@ test("a going to a resource is started where a revealed tile holds some and the 
 
 test("a stock of 0 on a tile counts as holding none: the going is passed over where every tile is 0 and started where only the tile stood on is 0", () => {
   // invariant: walk-feasibility
-  for (const resource of RESOURCES) {
+  for (const resources of WALKS) {
     const cases = new Map();
     for (const realMs of REAL_TIMES) {
       const [steps, inForce] = stepsFor(
-        goingFirst(resource),
+        goingFirst(resources),
         LONG_MINUTES,
         realMs,
         true,
       );
       const runs = drive(steps);
-      assert.deepEqual(findings(runs, resource, true, inForce)[0], []);
+      assert.deepEqual(findings(runs, resources, true, inForce)[0], []);
       for (const [[name, minute], change] of zeroCases(
         runs,
-        resource,
+        resources,
         inForce,
       )) {
         if (!cases.has(name)) cases.set(name, [steps, minute, change]);
@@ -373,7 +400,7 @@ test("a stock of 0 on a tile counts as holding none: the going is passed over wh
     assert.deepEqual(
       [...cases.keys()].sort(),
       ["zero here", "zero none"],
-      `the runs on ${resource} hold no minute for each ZERO case`,
+      `the runs on ${resources} hold no minute for each ZERO case`,
     );
     for (const [name, [steps, minute, change]] of [...cases].sort()) {
       const changed = drive([
@@ -381,12 +408,12 @@ test("a stock of 0 on a tile counts as holding none: the going is passed over wh
         ["setStock", change],
         ["advanceMinutes", 1],
       ]);
-      const [found, counts] = findings(changed.slice(-1), resource, true);
-      assert.deepEqual(found, [], `${resource}: ${name} at minute ${minute}`);
+      const [found, counts] = findings(changed.slice(-1), resources, true);
+      assert.deepEqual(found, [], `${resources}: ${name} at minute ${minute}`);
       assert.equal(
         counts[name],
         1,
-        `${resource}: ${name} did not come about at minute ${minute}: ${JSON.stringify(counts)}`,
+        `${resources}: ${name} did not come about at minute ${minute}: ${JSON.stringify(counts)}`,
       );
     }
   }
@@ -394,15 +421,15 @@ test("a stock of 0 on a tile counts as holding none: the going is passed over wh
 
 test("the comparison of goings flags a going not started, started where no tile holds some, started while standing, started on zeros, and a wrong fallback", () => {
   // invariant: walk-feasibility
-  const resource = "berry";
+  const resources = ["berry"];
   const [steps, inForce] = stepsFor(
-    goingFirst(resource),
+    goingFirst(resources),
     LONG_MINUTES,
     T,
     false,
   );
   const runs = drive(steps);
-  assert.deepEqual(findings(runs, resource, true, inForce)[0], []);
+  assert.deepEqual(findings(runs, resources, true, inForce)[0], []);
   const free = runs
     .map((run, index) => [run, index])
     .filter(
@@ -410,16 +437,16 @@ test("the comparison of goings flags a going not started, started where no tile 
     )
     .map(([, index]) => index);
   const went = free.find((index) =>
-    isGoing(runs[index].current.activity, resource),
+    isGoing(runs[index].current.activity, resources),
   );
   const passed = free.filter(
-    (index) => !isGoing(runs[index].current.activity, resource),
+    (index) => !isGoing(runs[index].current.activity, resources),
   );
   const none = passed.find(
-    (index) => !runs[index].tiles.some((tile) => holdsSome(tile, resource)),
+    (index) => !runs[index].tiles.some((tile) => holdsSome(tile, resources)),
   );
   const stood = passed.find((index) =>
-    runs[index].tiles.some((tile) => holdsSome(tile, resource)),
+    runs[index].tiles.some((tile) => holdsSome(tile, resources)),
   );
   assert.notEqual(went, undefined, "the control run starts no going");
   assert.notEqual(
@@ -434,7 +461,7 @@ test("the comparison of goings flags a going not started, started where no tile 
   );
   const going = {
     kind: "rule",
-    action: { kind: "walkTo", resource },
+    action: goingTo(resources),
   };
 
   const notStarted = structuredClone(runs);
@@ -443,7 +470,7 @@ test("the comparison of goings flags a going not started, started where no tile 
     action: { kind: "wander" },
   };
   assert.ok(
-    findings(notStarted, resource, true, inForce)[0].length > 0,
+    findings(notStarted, resources, true, inForce)[0].length > 0,
     "a going not started where possible goes unseen",
   );
   const wrongResource = structuredClone(runs);
@@ -452,7 +479,7 @@ test("the comparison of goings flags a going not started, started where no tile 
     action: { kind: "walkTo", resource: "moss" },
   };
   assert.ok(
-    findings(wrongResource, resource, true, inForce)[0].length > 0,
+    findings(wrongResource, resources, true, inForce)[0].length > 0,
     "going to the wrong resource goes unseen",
   );
   for (const [label, index] of [
@@ -462,16 +489,16 @@ test("the comparison of goings flags a going not started, started where no tile 
     const started = structuredClone(runs);
     started[index].current.activity = structuredClone(going);
     assert.ok(
-      findings(started, resource, true, inForce)[0].length > 0,
+      findings(started, resources, true, inForce)[0].length > 0,
       `a going started ${label} goes unseen`,
     );
   }
   const zeroed = structuredClone(runs);
   for (const tile of zeroed[went].tiles) {
-    if (resource in tile.stock) tile.stock[resource] = 0;
+    if ("berry" in tile.stock) tile.stock.berry = 0;
   }
   assert.ok(
-    findings(zeroed, resource, true, inForce)[0].length > 0,
+    findings(zeroed, resources, true, inForce)[0].length > 0,
     "a going started where every such tile holds 0 goes unseen",
   );
   const wrongFallback = structuredClone(runs);
@@ -480,7 +507,7 @@ test("the comparison of goings flags a going not started, started where no tile 
     action: { kind: "explore" },
   };
   assert.ok(
-    findings(wrongFallback, resource, true, inForce)[0].length > 0,
+    findings(wrongFallback, resources, true, inForce)[0].length > 0,
     "exploring a revealed tile instead of the feasible fallback goes unseen",
   );
   // GOING_SECOND's exploration condition never holds, even on an unrevealed tile.
@@ -491,16 +518,16 @@ test("the comparison of goings flags a going not started, started where no tile 
     "precondition: the fallback example is on an unrevealed tile",
   );
   second.current.activity = { kind: "rule", action: { kind: "wander" } };
-  assert.deepEqual(findings([second], resource, false)[0], []);
+  assert.deepEqual(findings([second], resources, false)[0], []);
   second.current.activity = { kind: "rule", action: { kind: "explore" } };
   assert.ok(
-    findings([second], resource, false)[0].length > 0,
+    findings([second], resources, false)[0].length > 0,
     "exploration with a false condition goes unseen",
   );
   const waited = structuredClone(runs);
   waited[none].current.activity = { kind: "wait" };
   assert.ok(
-    findings(waited, resource, true, inForce)[0].length > 0,
+    findings(waited, resources, true, inForce)[0].length > 0,
     "a going not passed over goes unseen",
   );
 });

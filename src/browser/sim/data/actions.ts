@@ -245,7 +245,7 @@ export const ACTIONS = {
     icon: "walk-to",
     plate: "move",
     description:
-      "Idzie do najbliższego znanego kafelka, na którym leży wybrany zasób.",
+      "Idzie do najbliższego znanego kafelka, na którym leżą wszystkie wybrane rzeczy.",
   },
   walkToCampfire: {
     label: "Idź — ognisko",
