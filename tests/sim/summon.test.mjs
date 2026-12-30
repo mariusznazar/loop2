@@ -379,7 +379,7 @@ test("an attack that interrupts it takes neither a berry nor nature energy", () 
 });
 
 test("the branch „Przywołanie” closes tier 4 of „Rzucanie czaru Wyczucie” for 3 points and opens „Przywołaj” of the group Czary, after „Wyczuj”", () => {
-  // decision: D-496 "Each of the seven branches of D-772 stands in the tier of level 4 of its skill"
+  // decision: D-496 "Each of the six branches of D-772 stands in the tier of level 4 of its skill"
   // decision: D-772 "Each branch below is no number, has one rank at the price of 3 points and gives what follows its name"
   const branch = BRANCHES.summoning;
   assert.equal(branch.skill, "senseSpell");

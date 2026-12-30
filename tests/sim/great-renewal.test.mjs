@@ -292,7 +292,7 @@ test("the program takes „Wielka odnowa”, which names nothing", () => {
 });
 
 test("the branch „Wielka odnowa” is tier 4 of „Rzucanie czaru Odnowa” for 3 points, opens it and is closed with its tree on Martwa strefa", () => {
-  // decision: D-496 "Each of the seven branches of D-772 stands in the tier of level 4 of its skill"
+  // decision: D-496 "Each of the six branches of D-772 stands in the tier of level 4 of its skill"
   // decision: D-772 "Each branch below is no number, has one rank at the price of 3 points and gives what follows its name"
   const branch = BRANCHES.greatRenewing;
   assert.equal(branch.skill, "renewSpell");
