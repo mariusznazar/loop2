@@ -12,9 +12,10 @@ import type { SceneCreatureSheets, ScenePicture } from "./scene.js";
  * The poses of a fight that an animal's other sheets lack, drawn from its own drawing (D-834): two of
  * the threat, two of a bite held off, a crouch and a leap of a dodge, a hurt, two of a lost turn, sitting
  * with the head hanging, and two of a loss of balance: the wolf reared up and then down on the chin, the
- * bear and the fox thrown forward over the forelegs and then on the back with the paws up. They stand
- * here and not in `SCENE_CREATURES`, since a sheet there is a motion played from end to end and these
- * frames are none.
+ * bear and the fox thrown forward over the forelegs and then on the back with the paws up. The wolf
+ * dodges in the second of the bite held off, the pose it circles in, and is thrown back from a bite in
+ * that of the leap. They stand here and not in `SCENE_CREATURES`, since a sheet there is a motion played
+ * from end to end and these frames are none.
  */
 export const CREATURE_POSES: Record<CreatureId, ScenePicture> = {
   wolf: { file: "wolf-poses.png", width: 64, height: 32, frames: 11 },
@@ -65,8 +66,7 @@ export const CREATURE_BACKS: Record<
 /**
  * How far the sign of an effect goes with the part of a creature it stands at, by whole pixels the way
  * the creature faces and up, in a frame whose drawing carries that part away while the frame itself
- * stays: the fox leaps to a bite with its fore paws off the ground, and the sign of the cut of its blows
- * stands at them. In the other frames a sign goes with the frame alone.
+ * stays. No effect stands at such a part today, so every sign goes with the frame alone.
  */
 export const CREATURE_SIGN_SHIFTS: Partial<
   Record<
@@ -78,9 +78,7 @@ export const CREATURE_SIGN_SHIFTS: Partial<
       >
     >
   >
-> = {
-  fox: { bite: { 2: { blowCut: { forward: 10, up: 6 } } } },
-};
+> = {};
 
 export type SignShifts = Partial<
   Record<LastingEffect["kind"], { forward: number; up: number }>
@@ -232,10 +230,27 @@ export const CREATURE_MOVEMENTS: Record<
   Record<CreatureDoing, CreatureMovement>
 > = {
   // The wolf's reared pose is close to its bite held off, so it shows for one beat, off the ground, and
-  // the chin-down pose for two.
+  // the chin-down pose for two. Its dodge is the pose of its circling, moved back, so that the strike
+  // passes it; that pose leaves its bite held off.
   wolf: {
     ...sheetRows(5),
     ...POSED_ROWS,
+    biteHeldOff: once(
+      100,
+      1,
+      moved(WIND_UP, -1),
+      at("poses", 2, 2),
+      at("poses", 5, -3),
+      at("poses", 5, -4),
+    ),
+    dodge: once(
+      100,
+      1,
+      at("poses", 3, -4),
+      at("poses", 3, -7),
+      at("poses", 3, -7),
+      at("idle", 0, -2),
+    ),
     balanceLost: once(
       100,
       1,

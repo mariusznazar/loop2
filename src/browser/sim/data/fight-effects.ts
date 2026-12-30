@@ -190,16 +190,13 @@ const sign = (
 });
 
 /**
- * The sign of each effect that lasts on a creature: stars round its head, fire on its back, ice at its
- * feet, and short strokes round a hurt fore paw where its blows are cut.
+ * The sign of each effect that lasts on a creature: stars round its head and fire on its back.
  */
 export const EFFECT_SIGNS: Readonly<
   Record<LastingEffect["kind"], EffectPicture<SignPlace>>
 > = {
   stun: sign({ along: 0.2, up: 1 }, 150, 0, 1, 2, 3),
   burn: sign({ along: 0.6, up: 0.75 }, 150, 4, 5, 6),
-  slow: sign({ along: 0.5, up: 0 }, 300, 7, 8, 9),
-  blowCut: sign({ along: 0.33, up: 0 }, 300, 10, 11),
 };
 
 /**
@@ -272,5 +269,5 @@ export const POWER_SIGNS: Readonly<
 > = {
   flame: { sign: "burn", lasts: false },
   ember: { sign: "burn", lasts: true },
-  frost: { sign: "slow", lasts: true },
+  frost: { sign: "stun", lasts: true },
 };

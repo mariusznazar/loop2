@@ -46,15 +46,12 @@ export type CombatEffect = (
 /**
  * An effect that stays on the creature (D-140). A stun is the one effect of lost turns, whatever brings
  * it: it takes `turns` turns of the creature, from the one after it was left. A burn takes `damage`
- * health in each of `turns` turns, from the one it was left in. No action leaves a `slow` or a
- * `blowCut` any more; only the pictures of a fight still name them. `recast` says what a second cast
- * does while the effect lasts: it sets the effect anew, or it cannot be carried out.
+ * health in each of `turns` turns, from the one it was left in. `recast` says what a second cast does
+ * while the effect lasts: it sets the effect anew, or it cannot be carried out.
  */
 export type LastingEffect = { recast: "refreshes" | "refused" } & (
   | { kind: "stun"; turns: number }
   | { kind: "burn"; turns: number; damage: number }
-  | { kind: "slow"; turns: number }
-  | { kind: "blowCut"; divisor: number }
 );
 
 export type ActionDef = {
