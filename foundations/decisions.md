@@ -4972,9 +4972,7 @@ The address `#/programy/funkcja/{n}` names the screen Programy with the function
 - **Scope:** browser-view
 - **Based on:** uri-fragment-in-requests
 - **Relations:** derives from D-280
-- **Verification:** invariants: page-address-fragment. No invariant and no test checks the address of a function. An agent compares a change with that part:
-  - complies: a reload keeping the open function
-  - violates: the address of a deleted function opening Siedziba
+- **Verification:** invariants: page-address-fragment.
 - **Origin:** none
 
 *Rationale:* the server hands out files, so a screen reached by the fragment survives a refresh, and
@@ -6475,9 +6473,9 @@ A change of the program rules of a function that the copy uses, its discard incl
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-164
-- **Verification:** invariants: streak-program-change · saved-program-edit · copy-save · trip-plan-progress. No invariant and no test checks the beaten attacks at a switch and at a discard, what cold and hunger leave of the beaten attacks and of the count of pieces, the count of those fed at a discard, that the hunger of one of them leaves the streak as it stands, or the reset at a change of a function. An agent compares a change with that part:
-  - complies: „Porzuć zmiany” and a switch, at one beaten attack, setting the beaten attacks to 0; „Zapisz w programie”, „Zapisz jako nowy program” and a drag of the first program rule let go at its own place leaving one beaten attack at 1; a game minute of loss to hunger leaving the beaten attacks as they stood; „Porzuć zmiany” setting the count of those fed to 0; the streak set to zero when a rule of a function is changed in the map run
-  - violates: a switch or „Porzuć zmiany” leaving the beaten attacks as they stood; a save of the copy or a drag of the first program rule let go at its own place setting the beaten attacks to 0; a game minute of loss to hunger setting the beaten attacks to 0; a restart carrying over the beaten attacks of the map run it replaces; „Porzuć zmiany” leaving the count of those fed as it stood; the hunger of one of them setting the streak to 0; the streak set to zero by a change of that function saved on Programy
+- **Verification:** invariants: streak-program-change · saved-program-edit · copy-save · trip-plan-progress. No invariant and no test checks the beaten attacks at a switch and at a discard, what cold and hunger leave of the beaten attacks and of the count of pieces, the count of those fed at a discard, or that the hunger of one of them leaves the streak as it stands. An agent compares a change with that part:
+  - complies: „Porzuć zmiany” and a switch, at one beaten attack, setting the beaten attacks to 0; „Zapisz w programie”, „Zapisz jako nowy program” and a drag of the first program rule let go at its own place leaving one beaten attack at 1; a game minute of loss to hunger leaving the beaten attacks as they stood; „Porzuć zmiany” setting the count of those fed to 0
+  - violates: a switch or „Porzuć zmiany” leaving the beaten attacks as they stood; a save of the copy or a drag of the first program rule let go at its own place setting the beaten attacks to 0; a game minute of loss to hunger setting the beaten attacks to 0; a restart carrying over the beaten attacks of the map run it replaces; „Porzuć zmiany” leaving the count of those fed as it stood; the hunger of one of them setting the streak to 0
 - **Origin:** none
 
 *Rationale:* a map checks whether a program survives on its own, not whether the player keeps
@@ -9978,9 +9976,9 @@ A rule with a function shows as „Wykonano {n}×” the sum of the firings of t
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-92 · derives from D-164
-- **Verification:** invariants: saved-program-edit · trip-plan-progress. No invariant and no test checks the sum in the header of a rule group, that the rules of a saved program show no count, which counts stand beside the rules of the copy's program after „Zakończ”, or the count of a rule with a function. An agent compares a change with that part:
-  - complies: two uses of one function showing „Wykonano 2×” and „Wykonano 5×”
-  - violates: both uses showing „Wykonano 7×”
+- **Verification:** invariants: saved-program-edit · trip-plan-progress. No invariant and no test checks the sum in the header of a rule group, that the rules of a saved program show no count, which counts stand beside the rules of the copy's program after „Zakończ”, or that a change of the condition of a rule with a function starts its counts from zero. An agent compares a change with that part:
+  - complies: the counts of a use starting from zero after the condition of its rule changed
+  - violates: the counts of that use kept after the change
 - **Origin:** none
 
 *Rationale:* The count is the sign that a program rule is dead — one standing too low is caught
@@ -10018,9 +10016,7 @@ A program rule of a function is passed over in the same way and stays in the fun
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-119 · derives from D-491 · narrows D-23
-- **Verification:** invariants: program-rule-pick. No invariant and no test checks a rule outside the repertoire inside a function. An agent compares a change with that part:
-  - complies: the rule of a function outside the repertoire passed over, the next rule of the function taken
-  - violates: the whole function passed over for that one rule
+- **Verification:** invariants: program-rule-pick.
 - **Origin:** none
 
 *Rationale:* a program rule outside the repertoire is one the character cannot carry out yet, so
@@ -10221,9 +10217,7 @@ A function of the kind „obóz” (D-1146) holds only these actions and conditi
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-991 · derives from D-118 · narrows D-124 · narrows D-213 · narrows D-289 · narrows D-290 · narrows D-376 · narrows D-547 · narrows D-988
-- **Verification:** No invariant and no test checks what a camp function holds. An agent compares a change with that part:
-  - complies: the program check refusing „Wędruj” in a camp function
-  - violates: a camp function with an action of a map alone taken
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a character at the camp tends the fire, makes things and eats, and the campfire of the camp stands from the start, so there is none to craft. At the camp the character has no backpack, so a condition that read it would read nothing, while the chest is where the things of the camp come from and go to. The campfire of the camp burns much longer than one on a map, so its number goes up to a whole day. A map run going on is another place, so its map and its character narrow nothing here. An action greyed for good would never become a choice in this program, so it does not stand in the pick. A saved camp program with another action or condition is one the game never writes, so its document is badly formed as one with an identifier unknown to the data is, and the element kept under its name shows the player what to mend. Accepted with it: a later change that takes something off these lists has the load refuse every saved game state with a camp program that holds it, and the reader then ends the map run and the loops (D-546). The lantern lights the campfire of the camp as the flint does, so its action stands beside that of the flint. A character at the camp cooks into the chest and eats from it, so its program holds the cooking and the condition on a working dish.
@@ -10258,9 +10252,7 @@ A function added to a program during a map run enters at the version saved at th
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: saved-program-edit · copy-save. No invariant and no test checks what a change of a function reaches and when. An agent compares a change with that part:
-  - complies: a rule of a function changed in the map run, the other programs with that function unchanged until „Zapisz w programie”
-  - violates: the change reaching the other programs at once, or the save changing a function the program no longer uses
+- **Verification:** invariants: saved-program-edit · copy-save. No invariant and no test checks that a switch drops a change of a function made in a map run.
 - **Origin:** none
 
 *Rationale:* a saved program serves every character. A program carried out live would reset the streaks of characters in an earning loop and move them in the middle of a map run at every fix; locking a program that has copies would close exactly the programs in use, since copies live for hours. Programs are the player's work, not the character's, so a character's death does not touch them. A fix made in the copy during a map run zeroes the streak of that character alone. A fix made after a death and tried by a restart on the same seed is the basic rhythm of tuning a program, so a restart keeps the copy with its unsaved fix; a switch to another program lets the player try another program on the same seed without ending the map run.
@@ -10294,12 +10286,12 @@ Under the list of programs stands the list „Funkcje” (D-1148), and a functio
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-164
-- **Verification:** No invariant and no test checks where the list and the editor stand on Programy, or the list „Funkcje”. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks where the list and the editor stand on Programy. An agent compares a change with that part:
   - complies: in the computer layout the list of programs in the left column of Programy and the
     program editor in the right one; in the phone layout the list of programs with the program
-    editor under it; the list „Funkcje” under the list of programs
+    editor under it
   - violates: the program editor standing on the left of Programy and the list of programs on its
-    right in the computer layout; the functions standing on the list of programs itself
+    right in the computer layout
 - **Origin:** none
 
 *Rationale:* the player writes a program outside a map run on a screen of its own, and during a map run one list reaches both the program the character plays and the other saved programs, that program first as what the map run carries out, and once: to the player it is the program the player picked, and two positions of one program would ask the player to tell them apart. An address on Programy always names a saved program. Accepted with it: a fix made on Programy reaches a waiting map run only if the player switches the character, which sets the streak to zero; a saved change of a program does not reach the copy of the map run going on, so editing a saved program touches neither the copy nor the streak nor the counters; and during a map run the player reads and changes the saved content of the program the character plays on Programy alone, and renames or deletes that program there alone. Programy keeps two columns, the list and the editor, and the editing of a rule takes the place of the list of rules in the editor (D-288), so the editor opens it in one way on both screens; Programy did not lack width when this was chosen (2026-11-08), so the editing takes the area of the editor there for the one way, not for width.
@@ -10351,9 +10343,7 @@ The game takes for a function no name another function bears, by the same rules 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-164
-- **Verification:** No invariant and no test checks the name of a function. An agent compares a change with that part:
-  - complies: the name „ogień” refused where the function „Ogień” exists
-  - violates: two functions of one name
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the player tells programs apart by their names on the select lists of the program panel and of the page of a map, and two names that differ in letter case alone read there as one. A carried program is not lost for a taken name, so the names stay unique and no program goes. The name „{name} (z wyprawy)” says where the unsaved changes of a closed map run went. A program „Kopiuj” makes takes its name by the same rule, so the game keeps one rule for a name already taken, and the word „kopia” names no program. A player who types a name and presses Enter expects it saved, as in the field of a new character (D-52) and in the name of a rule group, so nothing is left to happen on the button alone. Accepted with it: a program „Kopiuj” makes from „Las (2)” reads „Las (2) (2)”.
@@ -10388,13 +10378,13 @@ A change of a function made in a map run is an unsaved change of the program, wh
 - **Based on:** none
 - **Relations:** derives from D-164 · derives from D-39 · derives from D-288
 - **Verification:** invariants: copy-save. No invariant and no test checks the role of the line „Niezapisane
-  zmiany.” or a text of the game that the tests do not reach, or a change of a function as an unsaved change. An agent compares a change with that
+  zmiany.” or a text of the game that the tests do not reach. An agent compares a change with that
   part:
   - complies: „Niezapisane zmiany.” drawn in the colour of the role `warning`; a new entry of the
     chronicle about the program played that reads „Cofnięto niezapisane zmiany”; „Kopiuj” on
-    Programy; „Niezapisane zmiany.” standing after a rule of a function was changed in the map run
+    Programy
   - violates: the line drawn in the colour of plain text or of another role; a new entry of the
-    chronicle or a new sentence of a hint that reads „Cofnięto zmiany kopii”; „Zapisz jako nowy program” making a copy of a function changed only on Programy
+    chronicle or a new sentence of a hint that reads „Cofnięto zmiany kopii”
 - **Origin:** none
 
 *Rationale:* the player sees during a map run what the map run carries out and whether it holds work not yet saved, and the buttons act where there is something to save or to discard. After a save as a new program the copy belongs to the program that holds its content, so the next save and the next discard refer to that program. The copy is a mechanism the player does not need to know of: to the player the program the character plays is the program picked, and „kopia” beside it leaves a new player asking what a copy is and what it serves. While the editing of a rule stands, only „ — niezapisane zmiany” at the program on the list of programs tells of the unsaved changes (D-166), and „Zapisz w programie” stands again once „Gotowe” brings back the list, so the editing begins right under the header of the program, as its mockup draws it.
@@ -10409,10 +10399,10 @@ While a function the copy uses holds a saved change that the copy lacks, a line 
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-164 · derives from D-39
-- **Verification:** No invariant and no test checks where the line stands and its role, or the line on a function changed outside the map run. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks where the line stands and its role. An agent compares a change with that part:
   - complies: the line standing beside „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć
-    zmiany”, in the colour of the role `warning`; a line with the function's name after it was changed on Programy during the map run
-  - violates: the line standing away from the save buttons, or drawn in the colour of plain text; a promise that the save replaces the change of a function the map run did not change
+    zmiany”, in the colour of the role `warning`
+  - violates: the line standing away from the save buttons, or drawn in the colour of plain text
 - **Origin:** none
 
 *Rationale:* the player can edit a program during a map run, so a save of the copy can replace changes the copy lacks; the line says so before the save, and the save stays one click, as D-164 announces such a save and blocks none. An edit of a saved program during a map run touches neither the copy nor the streak nor the counters. The line names what the save replaces, which holds after „Restart” and after a switch as well, and stands in the role `warning`, which means that something will not be carried out or is not saved. Where the copy holds no unsaved changes „Zapisz w programie” is inactive, so the line says only what the copy lacks and promises no save, which the player who changed the program alone still learns. Accepted with it: a longer text, which does not say when the program changed.
@@ -10505,11 +10495,11 @@ A save after which the program rules of a function differ from what they were ra
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-441
-- **Verification:** No invariant and no test checks what the server does with the content revision, or the content revision at a change of a function.
+- **Verification:** No invariant and no test checks what the server does with the content revision.
   An agent compares a change with that part:
   - complies: a save the server accepts leaving the content revision of each program as the browser
-    wrote it; the revision of each program with the function one higher after its rule changed
-  - violates: the server raising it at an accepted save; the revision raised by a rename of the function
+    wrote it
+  - violates: the server raising it at an accepted save
 - **Origin:** none
 
 *Rationale:* a judging the browser remembers (D-441) speaks of the content it judged, and a change of the rules, the rule groups or the trip plan erases it (D-440), a change made back to the content judged included; a count raised at every change of the content tells that on every device and after every reload, since it travels in the saved game state, while a rename, which changes nothing the character does, keeps the judging. The count rises where every write of a program's content passes, so no act that writes content can miss it, and it needs no clock. The count may repeat for other content where a change is lost with a save that never reached the server, so nothing reads it alone to decide whether a judging stands: D-441 reads it beside a fingerprint of the content. Accepted with it: one more number in each saved program and in the load.
@@ -10544,9 +10534,7 @@ A function has a kind as a program has (D-1146), and only programs of its kind u
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-164
-- **Verification:** No invariant and no test checks the kind of a function. An agent compares a change with that part:
-  - complies: a camp function used by camp programs alone
-  - violates: a map program using a camp function
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a program of a map and one of the camp ask of different things and take different actions, so a program of one kind would do nothing useful in the place of the other. One list keeps all the player's programs in sight in one place, and the mark tells the two apart there. The kind stands from the start because the picks of the editor, the conditions' numbers and the trip plan rest on it; a program that changed its kind would keep parts it may not hold.
@@ -10559,9 +10547,9 @@ A function is a named, ordered list of plain program rules, shared by all charac
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-90 · derives from D-164
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: a function holding two program rules, used by the programs of two characters
-  - violates: a function with a condition of its own, or holding a rule group or a use of another function
+- **Verification:** No invariant and no test checks that a function may be empty. An agent compares a change with that part:
+  - complies: a function whose last rule was removed staying on the list
+  - violates: a function refused or deleted because it holds no rule
 - **Origin:** none
 
 *Rationale:* the same rules stand copied in several programs, so each fix is made several times; a function is written once, and every program that uses it takes the fix.
@@ -10593,9 +10581,7 @@ A function made in a map run stands in that map run alone, its pick of an action
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-1140 · derives from D-164 · derives from D-296
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: the group „Ogień” under „Temperatura poniżej 40” becoming the function „Ogień”, the group keeping „Zawsze” and the rule „Temperatura poniżej 40 → Ogień”
-  - violates: the group removed from the program, or its former condition moved into the function
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a group already written is the natural start of a function, and the group left in place keeps the program acting as before.
@@ -10608,9 +10594,9 @@ A function made in a map run stands in that map run alone, its pick of an action
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-1141 · derives from D-491 · narrows D-288
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
+- **Verification:** No invariant and no test checks the plain rules an unfolding puts in place of the use and their joined conditions. An agent compares a change with that part:
   - complies: the rule „Sytość poniżej 30 → F”, F holding „Zapas poniżej 8 szt. · Patyk → Zbierz — Patyk”, becoming one rule with both conditions joined by „i”
-  - violates: the function itself or another use of it changed, or a „którykolwiek” condition joined with no bracket
+  - violates: a „którykolwiek” condition joined with no bracket
 - **Origin:** none
 
 *Rationale:* the player can turn a use back into plain rules and change them for that place alone, with the program acting as before.
@@ -10623,9 +10609,7 @@ A function that a program of the player's list or the copy of a map run going on
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-1140 · derives from D-164
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: „Usuń” inactive at a function that two programs use, and active at one that only an earning loop plays
-  - violates: a function deleted together with the rules that use it, or „Usuń” active while an ended map run still waits with a copy that uses it
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a rule whose function is gone would be left with no action, so the player takes the uses out first.
@@ -10638,9 +10622,7 @@ A function that a program of the player's list or the copy of a map run going on
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-164 · derives from D-171 · derives from D-546
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: a save as a new program after a change of the function „Ogień” making „Ogień (2)” for the new program, „Ogień” unchanged
-  - violates: the save as a new program changing „Ogień” for the old programs that use it
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a new program is made so as not to change the old ones. Accepted with it: the player gets a copy of the function.
@@ -10653,9 +10635,9 @@ A function is of the kind „na mapę” or „obóz”, that of the program fro
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-991 · derives from D-992
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
+- **Verification:** No invariant and no test checks that the pick of an action of a program shows only the functions of the program's kind. An agent compares a change with that part:
   - complies: a function made of a group of a camp program standing in the pick of camp programs alone
-  - violates: a camp program using a function of the kind „na mapę”, or a function of the kind „obóz” holding „Wędruj”
+  - violates: the pick of a map program offering a function of the kind „obóz”
 - **Origin:** none
 
 *Rationale:* „Zapas” reads the backpack on a map and the chest at the camp, so one function would mean two things. Accepted with it: food common to both is written twice.
@@ -10670,7 +10652,7 @@ The row of a rule with a function holds what unfolds and folds it, an exception 
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-308 · derives from D-305 · narrows D-288
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
+- **Verification:** No invariant and no test checks the folded row with the rules that act now and next, that the unfolded function stays unfolded until the player folds it, the bar and the mark of the folded row, or what the row holds. An agent compares a change with that part:
   - complies: an unfolded function staying unfolded while the character goes from one of its rules to the next
   - violates: the function unfolding by itself when one of its rules acts, or folding at a change of the action
 - **Origin:** none
@@ -10687,9 +10669,9 @@ On Programy as on the screen of a map run the player unfolds a rule with a funct
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-166 · derives from D-288 · derives from D-164
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: a rule of a function corrected in the unfolded row on Programy, with „Używają jej: …” at that rule
-  - violates: a function changed only from its place on the list „Funkcje”, or a button „Nowa funkcja”
+- **Verification:** No invariant and no test checks the sentence „Używają jej: …”, that a program passes over an empty function, or that no button makes a new function or copies one. An agent compares a change with that part:
+  - complies: „Używają jej: …” standing at the unfolded rule
+  - violates: a button „Nowa funkcja”
 - **Origin:** none
 
 *Rationale:* the player writes a program where it is read, and the list is where a function that nothing uses is found and deleted. Accepted with it: a correction on Programy changes every program with the function at once.
@@ -10717,9 +10699,7 @@ On Programy as on the screen of a map run the player unfolds a rule with a funct
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-402 · derives from D-1140
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: a reset of „Programy” during a map run leaving no function on the list while the map run goes on with its functions
-  - violates: functions staying on the list after a reset of „Programy”
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a function serves programs, so it goes with them.
@@ -11774,9 +11754,9 @@ A change of a rule of a function that the program uses several times stands in t
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-90 · derives from D-288
-- **Verification:** No invariant and no test checks the numbers of the rules of a function. An agent compares a change with that part:
-  - complies: „reguła 3.1.2” beside „Teraz” for the second rule of the function used by rule 3.1
-  - violates: „reguła 3.1” beside „Teraz” for that rule, or one entry of the chronicle for each use
+- **Verification:** No invariant and no test checks the one entry of the chronicle for a change of a rule of a function used several times. An agent compares a change with that part:
+  - complies: one entry under the number of the first use
+  - violates: one entry of the chronicle for each use
 - **Origin:** none
 
 *Rationale:* a number gives a reference to a rule something to point at, such as „reguła 2.1”
@@ -12225,9 +12205,9 @@ Besides these the pick of an action holds the group „Funkcje” with the playe
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-288
-- **Verification:** No invariant and no test checks the columns of the cells of a pick, or the group „Funkcje” of the pick. An agent compares a change with that part:
-  - complies: the cells in two columns in the computer layout and in one at a page area 360 px wide; no group „Funkcje” for a player with no function
-  - violates: two columns of cells at a page area 360 px wide; the group „Funkcje” at the editing of a rule of a function
+- **Verification:** No invariant and no test checks the columns of the cells of a pick. An agent compares a change with that part:
+  - complies: the cells in two columns in the computer layout and in one at a page area 360 px wide
+  - violates: two columns of cells at a page area 360 px wide
 - **Origin:** none
 
 *Rationale:* cells give a condition one click and keep one control for every pick (D-288). The conditions take named groups, as the actions do, so that the player finds a condition by what it asks of — the body, the backpack, the terrain — and „Zdrowie przeciwnika”, which asks of none of them, stands with „Zawsze” under Inne; a pick shows one group at a time, so that it stays short under the row it opens from, which a pick of every cell at once did not. Accepted with it: a condition sought in another group than its own takes a click on the name of its group first. „Wyrzuć” stands
@@ -12490,11 +12470,11 @@ A folded row of a rule with a function none of whose rules can start names the r
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-120 · derives from D-308 · derives from D-289
-- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the place of combat in the order of the reasons, the reasons „robi to {archetyp}” and „wygaszone na tej mapie” of an action, that the archetype is named before the player has met it, or the reason of a folded function. An agent compares a change with that part:
+- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the place of combat in the order of the reasons, the reasons „robi to {archetyp}” and „wygaszone na tej mapie” of an action, that the archetype is named before the player has met it, or that a folded function names no reason while one of its rules is carried out. An agent compares a change with that part:
   - complies: „Uderz — Patyk” outside combat with no stick reading „tylko w walce”; „Zbierz — Mech”
-    on a tile with no moss in the minutes of an attack reading „trwa walka”; the reason of the first rule of the function whose condition holds
+    on a tile with no moss in the minutes of an attack reading „trwa walka”; a folded row with no reason while a rule of its function is carried out
   - violates: „brakuje 1 × patyk” beside „Uderz — Patyk” outside combat; „tu nie leży mech” beside
-    „Zbierz — Mech” in the minutes of an attack; the reason of a rule of the function whose condition does not hold
+    „Zbierz — Mech” in the minutes of an attack; a reason on the folded row of the use under way
 - **Origin:** none
 
 *Rationale:* a rule that cannot start says why in the words of the game, one reason at a time, and the
@@ -15752,11 +15732,11 @@ A saved change of the program rules of a function erases the judgings remembered
 - **Based on:** none
 - **Relations:** derives from D-439 · derives from D-165 · derives from D-461 · derives from D-492
 - **Verification:** No invariant and no test checks what a change with which the character comes back from a map
-  run and the death of a character with no practice that takes its gear leave, or the judgings at a change of a function. An agent compares a change with that part:
+  run and the death of a character with no practice that takes its gear leave. An agent compares a change with that part:
   - complies: a map run of an earning loop in which a strike took a stick into an empty hand, and
     the death of a character with no practice and no use of the resurrection left, erasing no
-    judging of that character; the judgings of two programs erased by a saved change of their function
-  - violates: a judging erased by a change with which the character came back from a map run; a judging erased by a new name of the function
+    judging of that character
+  - violates: a judging erased by a change with which the character came back from a map run
 - **Origin:** none
 
 *Rationale:* the game remembers a judging so that its result stands at a return to the page with no judging again, and the page of a map has the result of each character and program judged to show. It is remembered for a character, since a judging depends on the character's bought ranks. The badge stands at twelve of twelve alone, since the earning loop draws further seeds and a program that does not solve one of the twelve meets seeds like it. A result judged with more of an item than the chest now holds promises what the earning loop will not get, so the badge goes out while the result stays and tells how the program did with that stock; more in the chest leaves it true. A change of the program makes the result speak of another program, and a death that takes all the practice makes it speak of another character, after which the badge would lie at the worst moment; the next judging replaces the result, so it needs no limit of time. A take-back removes a rank that the judged program may have rested on, so it erases as a change of gear does, and buying the rank back brings no erased judging back. Accepted with it: the badge and the count are missing on another device, in a browser whose data were cleared and, for the game whose save the server refused, in the refused browser, until the next judging there (D-441); a remembered result grows old with no sign when the character buys a rank, so what erases a judging is not symmetric; one more state of the result on the screen, the note on the stock; the player loses how the programs did with the character before a death that took its practice; one more place in the code that erases judgings. A change of the gear that the player makes on the screen Postać makes the result speak of gear the character no longer holds, so the badge does not stand beside a character that took off its stick; accepted with it: after each such change the player judges anew at each map, with one click on the page. A change with which the character comes back from a map run erases none, since otherwise the first map run of an earning loop in which a strike takes a stick into an empty hand, or a pocket is used, would take the badge „szczelny: 12 z 12” off the pages of the maps until a new judging; accepted with it: the badge may stand beside a result judged with full pockets while the character enters with empty ones, so the result promises more than the map run gets. The lair stands in the game with a number and not as a wall alone: the most of the bear's health that a program took is a measure of the game's own rules, grows with the player's work and pretends to no level to pass. The record is the most any judging took, so it does not fall when the player changes a program or a character dies, and it is bound to the creature's numbers, so it never stands beside a creature it was not made against. Accepted with it, for the record: it can show the result of a program that no longer exists; another device and a browser whose data were cleared show no number until a judging there (D-441); it does not say what the present program can do, which shows only at its judging in the card „Wyślij na wyprawę”. With „Czekaj na komplet” the earning loop gets all the judging took or does not start, so the result stays true while the chest lacks something.
