@@ -137,7 +137,7 @@ const WOLF = {
   result: null,
 };
 const WOLF_TEXT =
-  "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz.";
+  "Napada wilk (24/24). Wilk: gryzie (zwykły cios) → skacze (mocny cios). Wilk unika ciosu bronią i kopnięcia.";
 
 function tile(col, row, revealed, stock) {
   return {

@@ -2,7 +2,8 @@
  * The body row of the screen of a map run (D-337, D-311, D-178, D-509, D-39, D-40, D-44): the values of
  * the body (nature energy only where the character's archetype has it), each in a cell of its own — its name at the left and its number at the right, under them a
  * bar, or for temperature the scale with its marker, and under the bar the note of temperature and of
- * satiety. Each cell is the shared button of a cell. The
+ * satiety. In the minutes of a fight health is that of the turn shown, and a character that fights with
+ * stamina has its cell after health (D-1264). Each cell is the shared button of a cell. The
  * cells stand in two pairs, so that the phone layout sets the two pairs one under the other
  * (run-screen.css). A click on a cell opens the explanation of its value right under the cells and
  * above the cards of the backpack, and at most one stands open (D-450); that one state is the component's own
@@ -18,13 +19,21 @@
  * it, as it does when the screen is hidden. How game time stands comes as the scene's standing, marked on
  * the row for the stylesheet. Nothing runs when the module is imported.
  */
-import { useId, useState, type CSSProperties } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FocusEvent,
+} from "react";
 import type { HintElement } from "../sim/data/hints.js";
 import { MAPS } from "../sim/data/maps.js";
 import type { GameEvent } from "../sim/run.js";
 import type { MapRun, Pace } from "../sim/types.js";
 import { skillsOn } from "../sim/skills.js";
 import { blowMarker } from "./body-blow.js";
+import type { SideStrength } from "./fight-strength.js";
 import type { SceneStanding } from "./scene-sprite.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import {
@@ -54,6 +63,8 @@ export type BodyRowCellsProps = {
   standing: SceneStanding;
   /** The name of the element a step of the tutorial lights up on the row, which the area gives; left out, the row carries none (D-482). */
   mark?: HintElement;
+  /** What the character has left at the turn the scene shows, in the minutes of a fight (D-1264). */
+  fight?: SideStrength | null;
 };
 
 /** The marker of the last blow the row shows: its words and the number of the blow, which a new blow raises. */
@@ -104,6 +115,7 @@ const CHILL_MARK: HintElement = "temperatureCell";
 const FILL_ROLES: Record<Exclude<BodyCellId, "temperature">, CellFillRole> = {
   satiety: "satiety-fill",
   health: "positive",
+  stamina: "text-strong",
   natureEnergy: "text-strong",
 };
 
@@ -228,6 +240,34 @@ function BodyCell({
 }
 
 /**
+ * A cell that leaves the row, as that of stamina does with the fight, leaves no focus behind it to fall to
+ * the page: the focus it had goes to the cell of health beside its place. The handlers go on the row, the
+ * ref of the cell of health is found by its place among the buttons.
+ */
+function useFocusKept(cells: BodyRowCell[]) {
+  const row = useRef<HTMLDivElement>(null);
+  const focused = useRef<Element | null>(null);
+  useLayoutEffect(() => {
+    const left = focused.current;
+    if (left === null || left.isConnected) return;
+    focused.current = null;
+    const health = cells.findIndex(({ id }) => id === "health");
+    const buttons =
+      row.current?.querySelectorAll<HTMLElement>(".body-cells button");
+    buttons?.[health]?.focus();
+  });
+  return {
+    ref: row,
+    onFocus: (event: FocusEvent) => {
+      focused.current = event.target;
+    },
+    onBlur: () => {
+      focused.current = null;
+    },
+  };
+}
+
+/**
  * The body row: its cells in two pairs, the explanation of the value whose cell is open right under
  * them. The one open cell is the row's state (D-450, D-407): a click on
  * the open cell closes it, a click on another cell opens that one instead.
@@ -238,6 +278,7 @@ export function BodyRowCells({
   pace,
   standing,
   mark,
+  fight,
 }: BodyRowCellsProps) {
   const [open, setOpen] = useState<BodyCellId | null>(null);
   const explanationId = useId();
@@ -256,14 +297,17 @@ export function BodyRowCells({
       now.shown?.serial === serial ? { ...now, shown: null } : now,
     );
   const map = MAPS[run.mapId];
-  const cells = bodyRowCells(run, map);
-  // A character without nature energy has three cells (D-178): the second pair holds health alone, and
-  // the row's class `three` gives the first pair the width of its two cells (run-screen.css).
+  const cells = bodyRowCells(run, map, fight);
+  const focusKept = useFocusKept(cells);
+  // The explanation of a cell that has left the row closes with it.
+  if (open !== null && !cells.some(({ id }) => id === open)) setOpen(null);
+  // A character without nature energy has three cells outside a fight (D-178): the second pair holds
+  // health alone, and the row's class `three` gives the first pair the width of its two cells (run-screen.css).
   const pairs = [cells.slice(0, 2), cells.slice(2)];
   // The explanation speaks of the character as the map of the run lets its skills act (D-120), and of
   // the warm meal that the run holds, which takes its share of the cooling (D-58, D-450).
   const explanation =
-    open === null
+    open === null || !cells.some(({ id }) => id === open)
       ? null
       : bodyExplanation(
           open,
@@ -278,6 +322,7 @@ export function BodyRowCells({
     setOpen((current) => (current === id ? null : id));
   return (
     <div
+      {...focusKept}
       className="body-row"
       data-standing={standing}
       {...(mark === undefined ? {} : { [TUTORIAL_MARKS.element]: mark })}

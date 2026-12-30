@@ -5,6 +5,7 @@ import {
   type TemperatureNote,
 } from "../sim/body.js";
 import { dishHaste, dishSlowing } from "../sim/cooking.js";
+import { ACTIONS } from "../sim/data/actions.js";
 import { BALANCE } from "../sim/data/balance.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { ENCHANTMENTS } from "../sim/data/enchanting.js";
@@ -13,11 +14,17 @@ import { type DishNeed, ITEMS } from "../sim/data/items.js";
 import type { MapDef } from "../sim/data/map-defs.js";
 import { BRANCHES } from "../sim/data/skills.js";
 import { tenths } from "../sim/element-words.js";
+import {
+  characterFightPool,
+  fightCost,
+  natureEnergyMax,
+} from "../sim/fight-resources.js";
 import { sameHex } from "../sim/hex.js";
 import { clothingWarmthLeft } from "../sim/enchanting.js";
 import { skillBonus } from "../sim/skills.js";
 import { wrapLeft } from "../sim/spells.js";
 import type {
+  Action,
   Body,
   MapRun,
   RunCharacter,
@@ -26,6 +33,7 @@ import type {
 } from "../sim/types.js";
 import { warmthAt } from "../sim/world.js";
 import { dishWords } from "./camp-lines.js";
+import type { SideStrength } from "./fight-strength.js";
 import {
   coolingTakenAway,
   insulatedCooling,
@@ -48,30 +56,34 @@ export function withMinusSign(number: string | number): string {
 }
 
 /** The values of the body row a cell stands for. */
-export type BodyCellId = "temperature" | "satiety" | "health" | "natureEnergy";
+export type BodyCellId =
+  "temperature" | "satiety" | "health" | "stamina" | "natureEnergy";
 
-/** The name each cell of the body row carries at the left of its number. */
-const NAMES: Record<BodyCellId, string> = {
+/** The name each cell of the body row carries at the left of its number; the creature's row takes two. */
+export const CELL_NAMES: Record<BodyCellId, string> = {
   temperature: "Temperatura",
   satiety: "Sytość",
   health: "Zdrowie",
+  stamina: "Wytrzymałość",
   natureEnergy: "Energia natury",
 };
 
 /**
  * The number of each cell as it is written: temperature cut down to tenths in degrees Celsius,
- * satiety in percent, health and nature energy cut down to whole numbers (D-57, D-178).
+ * satiety in percent, health, stamina and nature energy cut down to whole numbers (D-57, D-178).
  */
 function bodyNumbers(
   body: Body,
   natureEnergy: number,
+  { health, stamina }: SideStrength,
 ): Record<BodyCellId, string> {
   return {
     temperature: `${tenths(body.temperature)} °C`,
     satiety: `${Math.floor(body.satiety)} %`,
-    health: whole(body.health),
+    health: whole(health),
+    stamina: whole(stamina ?? 0),
     // A state above the cap of the data reads as full (D-386).
-    natureEnergy: whole(Math.min(natureEnergy, BALANCE.natureEnergy.max)),
+    natureEnergy: whole(Math.min(natureEnergy, natureEnergyMax())),
   };
 }
 
@@ -232,14 +244,21 @@ function temperatureFrame(run: MapRun, map: MapDef): TemperatureFrame {
  * health and that of nature energy from 0 to its cap, all from the game's data, and that of
  * temperature the scale from 30 to 41 °C with the marker's place, at the left end below 30, and the
  * zone it stands in. The alarm is temperature below the threshold of chill and satiety below that of
- * hunger, from the data, and health below 35, a number of the look alone; nature energy has none. The
+ * hunger, from the data, and health below 35, a number of the look alone; stamina and nature energy
+ * have none. In a fight `fight` gives the health the turn shown leaves, and the stamina of a character
+ * that fights with it, whose cell stands after health with a bar full at the maximum (D-1264). The
  * cells hold from game minute zero and for the stopped minute after the end, whatever the
  * Understanding holds (D-125). Pure.
  */
-export function bodyRowCells(run: MapRun, map: MapDef): BodyRowCell[] {
+export function bodyRowCells(
+  run: MapRun,
+  map: MapDef,
+  fight: SideStrength | null = null,
+): BodyRowCell[] {
   const rules = BALANCE.body;
   const { body, natureEnergy } = run;
-  const number = bodyNumbers(body, natureEnergy);
+  const side = fight ?? { health: body.health, stamina: null };
+  const number = bodyNumbers(body, natureEnergy, side);
   const notes = needNotes(run, map);
   const bar = (value: number, cap: number): BodyMeter => ({
     kind: "bar",
@@ -253,7 +272,7 @@ export function bodyRowCells(run: MapRun, map: MapDef): BodyRowCell[] {
     frame: TemperatureFrame | null,
   ): BodyRowCell => ({
     id,
-    name: NAMES[id],
+    name: CELL_NAMES[id],
     number: number[id],
     alarm,
     meter,
@@ -282,19 +301,23 @@ export function bodyRowCells(run: MapRun, map: MapDef): BodyRowCell[] {
     ),
     cell(
       "health",
-      body.health < HEALTH_ALARM_BELOW,
-      bar(body.health, rules.startHealth),
+      side.health < HEALTH_ALARM_BELOW,
+      bar(side.health, rules.startHealth),
       null,
       null,
     ),
   ];
+  if (side.stamina !== null) {
+    const { max } = characterFightPool(false, 0);
+    cells.push(cell("stamina", false, bar(side.stamina, max), null, null));
+  }
   if (!run.hasNatureEnergy) return cells;
   return [
     ...cells,
     cell(
       "natureEnergy",
       false,
-      bar(natureEnergy, BALANCE.natureEnergy.max),
+      bar(natureEnergy, natureEnergyMax()),
       null,
       null,
     ),
@@ -439,6 +462,26 @@ function furnaceWords(run: WarmedRun | undefined): string {
 }
 
 /**
+ * What a fight takes of stamina and gives back, with the numbers of the data (D-1264): the actions that
+ * cost some, those of one cost together, the return of a round and the maximum.
+ */
+function staminaExplanation(): string {
+  const kinds = Object.keys(ACTIONS) as Action["kind"][];
+  const names = new Map<number, string[]>();
+  for (const kind of kinds) {
+    const cost = fightCost({ kind } as Action, false, {});
+    if (cost === 0) continue;
+    names.set(cost, [...(names.get(cost) ?? []), `„${ACTIONS[kind].label}”`]);
+  }
+  const costs = [...names]
+    .sort(([one], [other]) => other - one)
+    .map(([cost, labels]) => `${labels.join(" i ")} po ${plain(cost)}`)
+    .join(", ");
+  const { max, regain } = characterFightPool(false, 0);
+  return `W walce czynności zabierają wytrzymałość: ${costs}, pozostałe nic. Na koniec rundy wraca ${plain(regain)}, najwyżej do ${plain(max)}. Czynności, na którą nie starcza, postać nie wykonuje.`;
+}
+
+/**
  * The words of the explanation a click on a cell opens (D-450): the threshold of the value, what
  * happens to the character below it and how fast the value changes, with the numbers of the game's
  * data and, for temperature, of the map's and of the clothing and armour `character` wears, none by
@@ -477,9 +520,11 @@ export function bodyExplanation(
     }
     case "satiety":
       return `Poniżej ${plain(rules.starvingBelow)} % postać głoduje — traci ${plain(rules.healthLossStarving)} zdrowia na minutę, a passa się zeruje. Sytość spada o ${plain(rules.satietyLossPerMinute)} % na minutę, tak samo na każdej mapie.${soupSentence(run?.dish ?? null)}`;
+    case "stamina":
+      return staminaExplanation();
     case "natureEnergy": {
       const energy = BALANCE.natureEnergy;
-      return `Czary kosztują energię natury; pusta energia nie odbiera zdrowia, zamyka tylko czary. Energia wraca o ${plain(energy.regain)} na minutę, ale tylko przy sytości od ${plain(energy.wellFedFrom)} %, najwyżej do ${plain(energy.max)}.${hasteSentence(run?.dish ?? null)}`;
+      return `Czary kosztują energię natury; pusta energia nie odbiera zdrowia, zamyka tylko czary. Energia wraca o ${plain(energy.regain)} na minutę, ale tylko przy sytości od ${plain(energy.wellFedFrom)} %, najwyżej do ${plain(natureEnergyMax())}.${hasteSentence(run?.dish ?? null)}`;
     }
     case "health": {
       const regain =
