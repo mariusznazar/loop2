@@ -5,6 +5,7 @@
 // later moment leaves everything in reach, stands as a region named „Podpowiedź”, takes no focus and presses
 // „Rozumiem” at Escape, save that an Escape first closes a block the player opened. When a step closes, the focus
 // goes to the element it lit where that takes focus, else to the screen's container, never to the page.
+// A press on a step or a window is no click outside a block over the screen or the menu „⋯” the player opened (D-1130).
 //
 // jsdom lays nothing out and scrolls nothing, so the cases show which events the page lets through and which it
 // stops; that the wheel, a finger and the keys scroll the page and the strip of a region, that Space and Enter press
@@ -17,6 +18,7 @@ import { ReactTutorialStep } from "../../dist/browser/view/controls/react-tutori
 import { ReactMoreMenu } from "../../dist/browser/view/controls/react-more-menu.js";
 import { createPageSentences } from "../../dist/browser/view/page-sentences.js";
 import { OverScreen } from "../../dist/browser/view/over-screen.js";
+import { ReactTutorialWindow } from "../../dist/browser/view/controls/react-tutorial-window.js";
 
 const TEXT = [{ text: "Scena pokazuje, co postać robi." }];
 
@@ -522,6 +524,80 @@ test("beside an open block over the screen one Escape closes the block and the n
     assert.deepEqual(log, ["understood"]);
   });
 });
+
+/** The window of the tutorial with its main button, drawn in a host of its own; it notes a press in `log`. */
+async function drawWindow(document, page, log) {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  await inAct(() =>
+    root.render(
+      createElement(ReactTutorialWindow, {
+        home: page.screen,
+        heading: "Nowa część gry",
+        title: "Umiejętności",
+        main: { label: "Zobacz", onClick: () => log.push("window") },
+      }),
+    ),
+  );
+}
+
+/** A block over the screen the player opened; returns what finds it while it stands. */
+async function openBlock(document) {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  await inAct(() => root.render(createElement(Opener)));
+  await press(document.getElementById("opener"));
+  return () => document.querySelector(".over-screen");
+}
+
+/** The menu „⋯” the player opened; returns what finds its block while it stands. */
+async function openMoreMenu(document) {
+  const menu = await drawMoreMenu(document);
+  await press(menu.querySelector("button"));
+  return () => menu.querySelector(".more-menu-block");
+}
+
+const HINTS = [
+  [
+    "step",
+    (document, page, log) => drawStep(document, page, later(log)),
+    "Rozumiem",
+    "understood",
+  ],
+  ["window", drawWindow, "Zobacz", "window"],
+];
+
+// Catches a press on a hint taken for a click outside what the player opened, which closes it with the hint.
+for (const [opened, open] of [
+  ["a block over the screen", openBlock],
+  ["the menu „⋯”", openMoreMenu],
+]) {
+  for (const [hint, draw, button, pressed] of HINTS) {
+    test(`a press on the button or the title of a ${hint} of the tutorial leaves ${opened} open`, async () => {
+      // decision: D-1130 "A press on a step or a window of the tutorial, on its buttons or on any other place of it, is no click outside anything the player opened"
+      await withPage(async ({ document }) => {
+        const page = buildPage(document);
+        const standing = await open(document);
+        const log = [];
+        await draw(document, page, log);
+        assert.ok(standing(), "precondition: open");
+
+        await press(document.querySelector(`.tutorial-${hint} h2`));
+        assert.ok(standing(), "it stands after a press on the title");
+        await press(
+          [...document.querySelectorAll(`.tutorial-${hint} button`)].find(
+            (each) => each.textContent === button,
+          ),
+        );
+
+        assert.deepEqual(log, [pressed]);
+        assert.ok(standing(), "it stands after a press on the button");
+      });
+    });
+  }
+}
 
 // Catches a step of a later moment closed from its own button that leaves the focus on the page.
 test("a step of a later moment closed from its own button gives the focus to the element it lit", async () => {

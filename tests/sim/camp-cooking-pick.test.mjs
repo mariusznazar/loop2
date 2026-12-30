@@ -6,7 +6,11 @@
 import { campCharacter, campEntry, campStore, rule } from "./camp-fixture.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { campPick, campPickReads } from "../../dist/browser/sim/camp-pick.js";
+import {
+  campPick,
+  campPickReads,
+  cooksAt,
+} from "../../dist/browser/sim/camp-pick.js";
 import { BALANCE } from "../../dist/browser/sim/data/balance.js";
 import { createCharacter } from "../../dist/browser/sim/game.js";
 import { resetByScope } from "../../dist/browser/sim/reset-scope.js";
@@ -145,6 +149,18 @@ test("the chest needs room for the portions counted after the pieces left", () =
     pick(doing(cookDish("berrySoup")), campStore(full, { fire: 10 }), cook),
     starts(cookDish("berrySoup"), 15),
   );
+});
+
+test("`cooksAt` refuses a character that is no cook, and the pot to a cook without the big pot", () => {
+  // decision: D-1026 "„Ugotuj — {potrawa}”, which the cook alone carries out with no pot of its own, lasts 15 game minutes and gives one portion, and „Ugotuj w garnku” takes three times its ingredients, lasts 25 game minutes and gives 3 portions."
+  // Catches a `cooksAt` that lets every character cook, or every cook use the pot.
+  const mage = campCharacter("elementalMage", { cooking: { bigPot: 1 } });
+  const cook = campCharacter("cook");
+  assert.equal(cooksAt(mage, cookDish("berrySoup")), false);
+  assert.equal(cooksAt(mage, cookPot("berrySoup")), false);
+  assert.equal(cooksAt(cook, cookPot("berrySoup")), false);
+  assert.equal(cooksAt(cook, cookDish("berrySoup")), true);
+  assert.equal(cooksAt(potCook(), cookPot("berrySoup")), true);
 });
 
 test("a character that cannot cook passes the cooking over and the next rule starts", () => {

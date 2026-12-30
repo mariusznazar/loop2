@@ -187,7 +187,7 @@ i warunków, umiejętności postaci, gałęzi (każdą pod umiejętnością, do 
 drzewa należy), podpowiedzi samouczka i miejsc wyposażenia; cel czynności
 w programie, przedmiot, który dane dają tej czynności za cel (D-443), bo
 symulacja czyta jego własność; to, czy czynność w toku przesuwa postać, czyli czy
-jej wiersz nie podaje minut, a ona sama nie jest czynnością walki, bo tylko taka
+jej wiersz ma `minutes` równe `null`, a ona sama nie jest czynnością walki, bo tylko taka
 ma w zapisie kafelek `stepTo`; tempo z zamkniętej
 listy, liczbę pól planszy każdej mapy i kafelek jej pieca, za którymi idzie
 symulacja, więc przebieg mapy ma `furnace` równe `null` dokładnie na mapie,

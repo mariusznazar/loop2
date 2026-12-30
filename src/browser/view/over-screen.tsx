@@ -18,7 +18,8 @@
  * opened it, `opener`. It closes on a click outside it, which acts where it landed: the click is neither
  * stopped nor prevented, and the focus stays where the click put it, or goes to `opener` where that place
  * takes none. A click on `opener` is not a click outside: the control closes, keeps open or moves the
- * block itself, as a toggle or as the opener of another block does. The sheet also closes when the page
+ * block itself, as a toggle or as the opener of another block does. Nor is a press on a hint of the
+ * tutorial, which lies over the block (D-1130). The sheet also closes when the page
  * scrolls, save while the focus stands in a field of the sheet the player types in, since the keyboard of a
  * phone may scroll the page; and every block closes when the layout changes at the width of 1280 px. The part does no more
  * than ask `onClose`; the screen takes the block down.
@@ -37,6 +38,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { ReactButton } from "./controls/react-button.js";
+import { onHint } from "./controls/tutorial-reach.js";
 
 /**
  * The width of the page area below which the game shows its phone layout (D-396); the `@media (width <
@@ -246,6 +248,7 @@ export function OverScreen({
       const inside = [block.current, layer.current, opener.current];
       if (inside.some((element) => element !== null && path.includes(element)))
         return;
+      if (onHint(event)) return;
       closeKeepingFocus();
     }
     function onScroll(event: Event): void {

@@ -90,7 +90,8 @@ export type ActionDef = {
    * Present for an action that takes a resource as its target: the resources that lie on a map of the
    * data. `food`, where present, narrows them to the resources that are food (D-443); `extraction`,
    * where present, to the materials taken by extraction where true and to every other resource where
-   * false (D-953). An action that takes a resource and has no row here takes every one.
+   * false (D-953). With no row here, a resource action that `checkResource` checks takes every one,
+   * and one that `checkTargetResource` checks takes none.
    */
   resourceTargets?: { food?: true; extraction?: boolean };
   /**
