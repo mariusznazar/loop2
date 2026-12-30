@@ -36,7 +36,7 @@ import {
   startingFed,
   type FedHungryEvent,
   type FedPortionEvent,
-  fedPortionEvent,
+  portionGivenEvent,
 } from "./fed.js";
 import { finishGathering } from "./gathering.js";
 import { neighbours, offsetToAxial, tileAt } from "./hex.js";
@@ -425,11 +425,7 @@ function usedHere(
     events.push({ kind: "pieceBroke", minute, item: broken });
   if (replaced !== null)
     events.push({ kind: "dishReplaced", minute, item: replaced });
-  // A portion that was given, not one that found nobody to feed or no portion in the backpack (D-1091).
-  const portion =
-    action.kind === "feed" && used !== left
-      ? fedPortionEvent(left.fed, map, action.item, minute)
-      : null;
+  const portion = portionGivenEvent(left, used, action, map, minute);
   if (portion !== null) events.push(portion);
   return {
     left:

@@ -80,6 +80,24 @@ export function shortOfOne(backpack: Backpack, item: ItemId): string | null {
   return holds(backpack, need) ? null : lacking(backpack, need);
 }
 
+/** The backpack with `count` pieces of `item` taken out. */
+export function without(
+  backpack: Backpack,
+  item: ItemId,
+  count: number,
+): Backpack {
+  return { ...backpack, [item]: backpack[item] - count };
+}
+
+/** The character with `count` pieces of `item` taken out of its backpack. */
+export function using(
+  character: RunCharacter,
+  item: ItemId,
+  count: number,
+): RunCharacter {
+  return { ...character, backpack: without(character.backpack, item, count) };
+}
+
 /**
  * The backpack's cap, its height: the character's carrying capacity, raised by the pieces the item
  * worn on „Plecy” carries, where one is worn (D-64).

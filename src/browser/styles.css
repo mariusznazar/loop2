@@ -267,7 +267,8 @@ header .failure-line {
  */
 .screen {
   display: grid;
-  grid-template-columns: 1fr;
+  /* `minmax(0, 1fr)`, not `1fr`: a `1fr` column is never narrower than its content, so a long name widens the page (D-396). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-xl);
   align-items: start;
   /*
@@ -289,7 +290,7 @@ header .failure-line {
  */
 @media (width < 1280px) {
   .screen.programs-screen {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

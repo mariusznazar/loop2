@@ -47,6 +47,7 @@ import { phoneLayout } from "../over-screen.js";
 import { ReactButton } from "./react-button.js";
 import {
   lossSentences,
+  scrollPageForHint,
   useTutorialReach,
   watchSentences,
 } from "./tutorial-reach.js";
@@ -586,7 +587,7 @@ export function ReactTutorialStep({
       keepClearNow.current,
       later,
     );
-    if (by !== 0) window.scrollTo({ top: window.scrollY + by });
+    if (by !== 0) scrollPageForHint(window, by);
   }, [element, later]);
 
   const stuck = spot?.frame.side === "stuck";

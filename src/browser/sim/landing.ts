@@ -3,7 +3,7 @@
 // `run.ts`, which reaches them only through `finishUse`.
 import type { CombatVerb, MoveAction } from "./action-kinds.js";
 import { eatenBody, paidNatureEnergy, tendedBody } from "./body.js";
-import { takenFrom } from "./character.js";
+import { takenFrom, using, without } from "./character.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { FURNACE } from "./data/furnace.js";
@@ -19,7 +19,7 @@ import { backpackTool, backpackToolKind } from "./tools.js";
 import { backpackPieceUsed, patched, repaired, sharpened } from "./mending.js";
 import { campfireHere, dismantled, greatRenewed } from "./branch-actions.js";
 import { cookingLanded, dishEaten } from "./cooking.js";
-import { fedPortion } from "./fed.js";
+import { feedLanded } from "./fed.js";
 import { enchanted } from "./enchanting.js";
 import { castWrap, renewed } from "./spells.js";
 import {
@@ -29,27 +29,7 @@ import {
   reforged,
   rekindledFurnace,
 } from "./furnace.js";
-import type {
-  Action,
-  Backpack,
-  CharacterSkills,
-  MapRun,
-  RunCharacter,
-} from "./types.js";
-
-/** The backpack with `count` pieces of `item` taken out. */
-function without(backpack: Backpack, item: ItemId, count: number): Backpack {
-  return { ...backpack, [item]: backpack[item] - count };
-}
-
-/** The character with `count` pieces of `item` taken out of its backpack. */
-function using(
-  character: RunCharacter,
-  item: ItemId,
-  count: number,
-): RunCharacter {
-  return { ...character, backpack: without(character.backpack, item, count) };
-}
+import type { Action, CharacterSkills, MapRun, RunCharacter } from "./types.js";
 
 /**
  * The character after „Wyrzuć — {rzecz}” (D-484), or null where the backpack holds no piece of `item`.
@@ -497,12 +477,7 @@ function landUse<T extends Landing>(
       return kept === null ? state : { ...state, character: kept };
     }
     case "feed":
-      if (!state.fed || backpack[action.item] < 1) return state;
-      return {
-        ...state,
-        character: using(character, action.item, 1),
-        fed: fedPortion(state.fed, action.item),
-      };
+      return feedLanded(state, action.item);
     case "lightFurnace":
     case "rekindleFurnace":
     case "feedFurnace":

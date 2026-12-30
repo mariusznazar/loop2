@@ -21,8 +21,9 @@
  * block itself, as a toggle or as the opener of another block does. Nor is a press on a hint of the
  * tutorial, which lies over the block (D-1130). The sheet also closes when the page
  * scrolls, save while the focus stands in a field of the sheet the player types in, since the keyboard of a
- * phone may scroll the page; and every block closes when the layout changes at the width of 1280 px. The part does no more
- * than ask `onClose`; the screen takes the block down.
+ * phone may scroll the page, and save the scroll a hint of the tutorial makes to bring its element into sight;
+ * and every block closes when the layout changes at the width of 1280 px. The part does no more than ask
+ * `onClose`; the screen takes the block down.
  *
  * The layout is read from the page area, `window.innerWidth`, as the `@media (width < 1280px)` blocks of
  * the stylesheets read it (D-396). The block is drawn into the body of the page, so the place of the
@@ -38,7 +39,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { ReactButton } from "./controls/react-button.js";
-import { onHint } from "./controls/tutorial-reach.js";
+import { hintScrolls, onHint } from "./controls/tutorial-reach.js";
 
 /**
  * The width of the page area below which the game shows its phone layout (D-396); the `@media (width <
@@ -253,7 +254,7 @@ export function OverScreen({
     }
     function onScroll(event: Event): void {
       if (block.current?.contains(event.target as Node | null)) return;
-      if (typesIn(block.current)) return;
+      if (typesIn(block.current) || hintScrolls(document)) return;
       closeKeepingFocus();
     }
     function onResize(): void {

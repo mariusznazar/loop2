@@ -44,20 +44,26 @@ function atFurnace(): MageGoal {
 }
 
 /**
+ * Where the mage is at an activity with no place of its own: on the tile of those fed it goes beside
+ * them and faces them (D-1097), elsewhere to `otherwise`.
+ */
+function withNoPlace(run: GameMapRun, otherwise: MageGoal): MageGoal {
+  return standsOnFedTile(run)
+    ? at(SCENE_FED.mageAt, SCENE_FED.mageFaces)
+    : otherwise;
+}
+
+/**
  * Where the mage goes at the current activity; in combat and after an end it stays, and so it does for
- * a kind of action none of the cases names, until the scene gives it a place of its own. On the tile
- * of those fed, where it would wait at the clearing or stay, it goes beside them and faces them
- * (D-1097).
+ * a kind of action none of the cases names, until the scene gives it a place of its own. Where it
+ * would wait at the clearing or stay, `withNoPlace` says where it is.
  */
 export function goalOf(run: GameMapRun): MageGoal {
   const { current } = run;
   if (run.death !== null || run.completion !== null || current === null)
     return STAYS;
   const { activity } = current;
-  const besideFed = standsOnFedTile(run)
-    ? at(SCENE_FED.mageAt, SCENE_FED.mageFaces)
-    : null;
-  if (activity.kind === "wait") return besideFed ?? at(SCENE.clearingX);
+  if (activity.kind === "wait") return withNoPlace(run, at(SCENE.clearingX));
   const { action } = activity;
   switch (action.kind) {
     case "gather":
@@ -83,7 +89,7 @@ export function goalOf(run: GameMapRun): MageGoal {
       // A thing whose recipe asks for no furnace is made where the mage stands.
       return ITEMS[action.item].recipe?.workplace === FURNACE.id
         ? atFurnace()
-        : (besideFed ?? STAYS);
+        : withNoPlace(run, STAYS);
     case "explore":
     case "wander":
     case "walkTo":
@@ -92,6 +98,6 @@ export function goalOf(run: GameMapRun): MageGoal {
     case "walkToWanderers":
       return at(SCENE.rightEdgeX, SCENE.rightEdgeFaces);
     default:
-      return besideFed ?? STAYS;
+      return withNoPlace(run, STAYS);
   }
 }

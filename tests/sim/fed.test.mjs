@@ -252,6 +252,41 @@ fedTest(
 );
 
 fedTest(
+  "discarding the copy's rule changes ends the count of the fed, discarding a trip plan change alone keeps it",
+  () => {
+    // decision: D-131 "Each such edit, discard and switch sets to zero also the count of the game minutes in which those fed on the map stayed fed (D-136), which starts a map run at zero."
+    const state = frozen(sent());
+    // The copy holds a rule change that no edit has zeroed yet, so the discard is the act that zeroes it.
+    const edited = {
+      ...state,
+      run: {
+        ...state.run,
+        copy: {
+          ...state.run.copy,
+          program: editedProgram(state.run.copy.program, addRule),
+        },
+      },
+    };
+    assert.equal(
+      edited.run.fedStreak,
+      9,
+      "precondition: the count of the fed is 9",
+    );
+    assert.equal(programs.copyHasUnsavedChanges(edited), true);
+    const discarded = programs.discardCopyChanges(edited).state;
+    assert.equal(discarded.run.fedStreak, 0);
+    assert.equal(discarded.run.longestFedStreak, 12);
+    // A discard of a trip plan change alone is no such discard: the count stays.
+    const tripOnly = game.setProgram(state, {
+      ...state.run.copy.program,
+      tripPlan: { take: [], bring: [{ item: "moss", count: 1 }] },
+    }).state;
+    assert.equal(programs.discardCopyChanges(tripOnly).state.run.fedStreak, 9);
+  },
+  "forest",
+);
+
+fedTest(
   "a change that keeps the streak keeps the count of the fed",
   () => {
     const state = sent();
