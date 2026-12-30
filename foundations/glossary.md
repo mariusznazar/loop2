@@ -74,6 +74,12 @@ A function is a group of program rules written once under a name and used in pro
 
 - **Not:** none
 
+## variable
+
+A variable is a named part of a function into which each use of the function puts a thing or a number of its own.
+
+- **Not:** none
+
 ## map run restart
 
 A map run restart is a map run of the same character on the same game map, which the
