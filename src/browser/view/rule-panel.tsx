@@ -5,14 +5,16 @@
  * — its bar with „← Program” or „← Funkcja” and the breadcrumb, the sentence of the rule, the headings
  * of its sections and its bottom — are those of `rule-editing.tsx`. The panel changes one program rule,
  * or one rule group: for a rule its condition and its action, for a group its name and its condition.
- * The condition is a list of rows (`condition-field.tsx`), one of them the open row — the first in the
+ * Under the action of a use of a function with variables stands the part „Zmienne” (`variable-values.tsx`,
+ * D-1206). The condition is a list of rows (`condition-field.tsx`), one of them the open row — the first in the
  * order the sentence reads, into brackets, when the editing opens, and the one tapped or added by „+
  * warunek” or „+ nawias” after that; the field, which makes the edits of the list, tells the editing
  * where the open row stands after „W nawias”, a move or a deletion, and where the copy of a map run is
  * edited it is given the marks beside the conditions (D-300).
  *
  * The editing opens with no pick open (D-306), and one pick stands open at a time, under the row the
- * player clicked: the pick of the open row's condition, or the pick of the action in two steps. A click
+ * player clicked: the pick of the open row's condition, the pick of the action in two steps, or the pick of
+ * a thing in a variable. A click
  * on the row of a condition or of the action opens its pick, a second click on the same row or „Gotowe z
  * …” folds it, and a pick of another row folds the one open. The page may open the editing on a pick
  * (`field` of `RulePanelOpen`), which it does for a rule just added (D-124); in that rule a pick of a
@@ -26,67 +28,46 @@
  * in the order of Tab, so Tab leaves the grid. The button back of the bar, „Gotowe” and Escape, the last read in the
  * editing and left to an open menu „⋯” while one stands, ask the page to close it through `onClose`, after
  * the field that holds the focus has confirmed what was typed into it; opening another rule is the
- * page's, by `open`. The focus goes to the button back of the bar when the editing opens. Nothing runs when
- * the module is imported.
+ * page's, by `open`. The focus goes to the button back of the bar when the editing opens.
+ *
+ * „Zrób z tego funkcję” of a group puts the choice of the variables of the new function
+ * (`variable-choice.tsx`) in the place of its editing; giving it up gives the editing back, with the
+ * focus on that button (D-1142). Nothing runs when the module is imported.
  */
 import {
   type ComponentProps,
   type ReactNode,
   type RefObject,
-  useEffect,
   useId,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
+import { madeFunctionName } from "../sim/function-acts.js";
+import type { FunctionContent } from "../sim/program-check.js";
 import type { MoveHint } from "./chronicle-entries.js";
-import type { ActionId } from "../sim/data/actions.js";
-import type { GearPlace } from "../sim/data/gear.js";
-import { MAPS } from "../sim/data/maps.js";
-import { isGonePart } from "../sim/gone-parts.js";
-import { isFunctionUse, ownMark } from "../sim/program-functions.js";
-import { ruleSigns } from "../sim/run-readouts.js";
 import type {
-  Action,
-  Condition,
-  FunctionId,
   GameState,
-  GonePart,
   GroupId,
   JoinedCondition,
   Program,
   ProgramRule,
-  ProgramKind,
-  RuleAction,
+  RuleGroup,
 } from "../sim/types.js";
-import type { ItemId } from "../sim/data/items.js";
-import type { ResourceId } from "../sim/data/resources.js";
-import {
-  type ConditionPath,
-  withConditionDirection,
-  withConditionItem,
-  withConditionKind,
-  withConditionPlace,
-  withConditionResource,
-  withConditionValue,
-} from "./condition-edits.js";
-import { useActionSuggestion } from "./action-suggestion.js";
+import { choiceRefusal, groupContent } from "../sim/variable-edits.js";
+import type { ConditionPath } from "./condition-edits.js";
 import { ConditionField, openRowOf, rowAt } from "./condition-field.js";
 import { ReactTextField } from "./controls/react-text-field.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
 import type { FunctionView } from "./function-editing.js";
-import { editedFunctions, withFunctionUse } from "./function-picks.js";
-import { namesItem } from "./item-target-pick.js";
+import type { RuleField } from "./program-editor.js";
 import {
-  offeredItems,
-  offeredResources,
-  renameGroup,
-  switchItems,
-  withActionItem,
-  withActionKind,
-  withActionResource,
-  type RuleField,
-} from "./program-editor.js";
+  type OpenPick,
+  editingKeyDown,
+  editingReadings,
+  pickTargetOf,
+  usePickEdits,
+} from "./rule-panel-edits.js";
 import { useProgramKind } from "./program-kind.js";
 import type { PanelActions } from "./program-panel-parts.js";
 import {
@@ -98,6 +79,7 @@ import {
 } from "./rule-pick.js";
 import {
   GROUP_CONDITION_SENTENCE,
+  MAKE_FUNCTION_TEXT,
   RuleEditingBar,
   RuleEditingBottom,
   RuleEditingSection,
@@ -109,6 +91,9 @@ import {
 } from "./rule-editing.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import type { TutorialTracker } from "./tutorial-tracker.js";
+import { VariableChoice } from "./variable-choice.js";
+import { VariableValues } from "./variable-values.js";
+import { ShownVariablesContext, useVariableWords } from "./variable-words.js";
 
 /**
  * What the panel shows: a rule, or with a null rule a rule group, with no pick open or, with `field`,
@@ -151,95 +136,6 @@ export type RulePanelHandlers = {
   /** „Zrób z tego funkcję” and „Rozwiń na reguły” of the program shown (D-1142, D-1143). */
   functionActs: Pick<PanelActions, "makeFunction" | "unfoldUse">;
 };
-
-/**
- * The rule or group a change addresses: its group, its place in the group (null for the group's own
- * condition), the address of its open row and that row's condition, and its action, null for a group.
- */
-type RuleTarget = {
-  groupId: GroupId;
-  index: number | null;
-  row: ConditionPath;
-  condition: Condition | GonePart | null;
-  action: RuleAction | null;
-};
-
-/** The program after `value` is picked in `field` of `target`; null where it changes nothing. */
-function changedProgram(
-  state: GameState,
-  program: Program,
-  target: RuleTarget,
-  field: RuleField,
-  value: string,
-  programKind: ProgramKind,
-): Program | null {
-  const { groupId, index, row, condition, action } = target;
-  switch (field) {
-    case "condition":
-      return withConditionKind(
-        program,
-        groupId,
-        index,
-        value as Condition["kind"],
-        offeredResources(state),
-        offeredItems(state),
-        row,
-      );
-    case "conditionDirection":
-      return withConditionDirection(
-        program,
-        groupId,
-        index,
-        value === "opposite",
-        row,
-      );
-    case "conditionTarget": {
-      // A gone condition has no target to pick (D-547).
-      if (condition !== null && isGonePart(condition)) return null;
-      const kind =
-        condition !== null && "kind" in condition ? condition.kind : null;
-      if (kind === "emptyPlace")
-        return withConditionPlace(
-          program,
-          groupId,
-          index,
-          value as GearPlace,
-          row,
-        );
-      return kind === "hereBelow"
-        ? withConditionResource(
-            program,
-            groupId,
-            index,
-            value as ResourceId,
-            row,
-          )
-        : withConditionItem(program, groupId, index, value as ItemId, row);
-    }
-    case "action":
-      return index === null
-        ? null
-        : withActionKind(
-            program,
-            groupId,
-            index,
-            value as Action["kind"],
-            offeredResources(state),
-            switchItems(state, value as Action["kind"], programKind),
-          );
-    case "actionTarget":
-      if (index === null) return null;
-      // An item verb takes an item of its own targets, any other verb a resource.
-      return action !== null &&
-        !isGonePart(action) &&
-        !isFunctionUse(action) &&
-        namesItem(action)
-        ? withActionItem(program, groupId, index, value as ItemId)
-        : withActionResource(program, groupId, index, value as ResourceId);
-    case "number":
-      return null;
-  }
-}
 
 /** The field of a rule group's name; the name typed waits in `name` until the field loses the focus or Enter is pressed. */
 function GroupNameField({
@@ -284,8 +180,11 @@ function GroupNameField({
   );
 }
 
-/** Where the focus goes once it stands drawn: a place of `focusTarget`, or the button back of the bar. */
-type Wanted = PanelFocus | "back";
+/**
+ * Where the focus goes once it stands drawn: a place of `focusTarget`, the button back of the bar, or
+ * „Zrób z tego funkcję”.
+ */
+type Wanted = PanelFocus | "back" | "make";
 
 /** The element `wanted` names in the editing `root`; null while it stands not. */
 function wantedTarget(
@@ -293,13 +192,16 @@ function wantedTarget(
   wanted: Wanted,
   row: readonly number[],
 ): HTMLElement | null {
-  return wanted === "back"
-    ? root.querySelector<HTMLElement>(".rule-panel-top > .button")
-    : focusTarget(root, wanted, row);
+  if (wanted === "back")
+    return root.querySelector<HTMLElement>(".rule-panel-top > .button");
+  if (wanted !== "make") return focusTarget(root, wanted, row);
+  const bottom = root.querySelectorAll<HTMLElement>(
+    ".rule-panel-bottom > .button",
+  );
+  return (
+    [...bottom].find((each) => each.textContent === MAKE_FUNCTION_TEXT) ?? null
+  );
 }
-
-/** The pick that stands open under a row: that of the open row's condition, or that of the action. */
-type OpenPick = "condition" | "action";
 
 /**
  * What stands open in the editing: the row of the condition, null for the first in the order the
@@ -319,7 +221,7 @@ type Shown = {
 function requestedPick(
   open: RulePanelOpen | null,
   rule: ProgramRule | undefined,
-): OpenPick | null {
+): "condition" | "action" | null {
   switch (open?.field) {
     case undefined:
       return null;
@@ -444,10 +346,11 @@ type RulePanelViewProps = RulePanelHandlers &
   RulePanelProps & {
     /**
      * Where the editing stands inside a function, `program` being the function (`function-editing.tsx`):
-     * the number of the rule that uses it and the condition of that rule. Its pick of an action holds no
-     * group of functions (D-1140). Left out in the editing of a program.
+     * the number of the rule that uses it, the condition of that rule, the function and the use. Its pick
+     * of an action holds no group of functions (D-1140), its picks offer the variables of the function and
+     * its rows and sentence show their names (D-1203). Left out in the editing of a program.
      */
-    within?: Pick<FunctionView, "number" | "using">;
+    within?: Pick<FunctionView, "number" | "using" | "held" | "use">;
     /**
      * The setting of the switch „Objaśnienia” in the header of the program, one for both program panels
      * (D-486), which the cells of the editing read; left out, its cells show no description.
@@ -460,28 +363,6 @@ type RulePanelViewProps = RulePanelHandlers &
      */
     hints?: Pick<TutorialTracker, "report">;
   };
-
-/**
- * The action the player picked in the editing `openKey` stands open on, null for none: an editing opened on a rule that
- * holds the action has picked none, and another rule, another group or a closed editing starts with none. It is told to the
- * tracker of the hints while it holds, and taken back when the editing goes (D-482). Gives the call that records a pick.
- */
-function usePickedAction(
-  openKey: string,
-  hints: Pick<TutorialTracker, "report"> | undefined,
-) {
-  const [picked, setPicked] = useState<{
-    key: string;
-    action: ActionId;
-  } | null>(null);
-  const action = picked?.key === openKey ? picked.action : null;
-  useEffect(() => {
-    hints?.report({ pickedAction: action });
-  }, [hints, action]);
-  useEffect(() => () => hints?.report({ pickedAction: null }), [hints]);
-  return (value: ActionId | null): void =>
-    setPicked(value === null ? null : { key: openKey, action: value });
-}
 
 /**
  * What `open` names in `program`: the group with its place, the rule, the rule's place in its group for
@@ -544,6 +425,52 @@ function pickToggles(
   };
 }
 
+/**
+ * „Zrób z tego funkcję” of the group `group` (D-1142): `start` answers the button, and `choice` is what
+ * stands in the place of the editing while the player chooses the variables, null otherwise. A group with
+ * no thing and no number makes the function at once.
+ */
+function useFunctionMaking({
+  state,
+  copy,
+  openKey,
+  group,
+  pendingFocus,
+  functionActs,
+  onCopied,
+}: Pick<RulePanelViewProps, "state" | "copy" | "functionActs" | "onCopied"> & {
+  openKey: string;
+  group: RuleGroup | undefined;
+  pendingFocus: RefObject<Wanted | null>;
+}) {
+  const [choosingFor, setChoosingFor] = useState<string | null>(null);
+  if (group === undefined) return { start: () => {}, choice: null };
+  const make = (chosen?: FunctionContent): void => {
+    functionActs.makeFunction(group.id, chosen);
+    onCopied({ groupId: group.id, ruleId: null });
+  };
+  const start = (): void => {
+    if (choiceRefusal(groupContent(group)) === "nothing") make();
+    else setChoosingFor(openKey);
+  };
+  if (choosingFor !== openKey) return { start, choice: null };
+  const name = madeFunctionName(state, group, copy);
+  const choice = (
+    <VariableChoice
+      before={groupContent(group)}
+      back="Grupa"
+      title={`Nowa funkcja „${name}”`}
+      make="Utwórz funkcję"
+      onMake={make}
+      onGiveUp={() => {
+        pendingFocus.current = "make";
+        setChoosingFor(null);
+      }}
+    />
+  );
+  return { start, choice };
+}
+
 /** The section „Co robi” of a rule: the row of its action and, under it, the pick given as `children`. */
 function ActionSection({
   state,
@@ -573,8 +500,22 @@ function ActionSection({
   );
 }
 
-/** The rule panel of the rule or group `open` names; nothing where none is open or it is gone. */
-export function RulePanelView({
+/**
+ * The rule panel of the rule or group `open` names; nothing where none is open or it is gone. In a rule
+ * of a function the editing shows the names of its variables, also where a use gives them values.
+ */
+export function RulePanelView(props: RulePanelViewProps) {
+  const { within } = props;
+  return (
+    <ShownVariablesContext
+      value={within === undefined ? null : { held: within.held, use: null }}
+    >
+      <RuleEditing {...props} />
+    </ShownVariablesContext>
+  );
+}
+
+function RuleEditing({
   state,
   program,
   open,
@@ -592,93 +533,57 @@ export function RulePanelView({
     open,
   );
   const opened = useOpenField(open, condition, rule);
-  const { row, single, active, show } = opened;
-  // The name typed into the group's name field while it has the focus; null while it has none.
-  const [name, setName] = useState<string | null>(null);
+  const { row, single, active } = opened;
 
   const programKind = useProgramKind();
+  const show = useVariableWords();
   const own = useRef<HTMLElement>(null);
   const crumbId = useId();
   const described = useDescribed(descriptions);
   const pendingFocus = usePendingFocus(own, opened);
-  const pickedAction = usePickedAction(opened.openKey, hints);
-  const bracketMark = useBracketWindow(condition, hints);
-  const suggestion = useActionSuggestion();
+  const pick = usePickEdits({
+    state,
+    program,
+    programKind,
+    opened,
+    target: pickTargetOf(open, group, index, action),
+    onCommit,
+    hints,
+    within,
+  });
+  const making = useFunctionMaking({
+    state,
+    copy,
+    openKey: opened.openKey,
+    group,
+    pendingFocus,
+    functionActs,
+    onCopied,
+  });
+  // The choice draws nothing of the condition, so no window of a bracket stands over it.
+  const bracketMark = useBracketWindow(
+    making.choice === null ? condition : undefined,
+    hints,
+  );
 
   if (open === null || group === undefined || condition === undefined)
     return null;
   if (open.ruleId !== null && rule === undefined) return null;
+  if (making.choice !== null) return making.choice;
   const groupId = group.id;
-  const justAdded = open.justAdded === true;
-  // The marks beside the conditions stand in the editing of the copy of a map run alone (D-300), as
-  // the function that picks the rule gives them; a rule or group it passed over has none.
-  const judged = copy ? ruleSigns(state)?.judgement.marks : undefined;
-  const held =
-    judged === undefined
-      ? undefined
-      : rule === undefined
-        ? judged.groups[groupId]
-        : judged.rules[rule.id];
-  // A rule of a function is judged under the condition of the use joined with its own.
-  const marks =
-    within === undefined || rule === undefined || held === undefined
-      ? held
-      : ownMark(within.using, rule.condition, held);
-  // What the map of the run asks for, whose count the note of its copy names (D-302).
-  const solving =
-    state.run === null ? undefined : MAPS[state.run.mapId].solving;
-  const functions = editedFunctions(state, copy, programKind, action, within);
+  const { marks, solving, functions } = editingReadings(
+    state,
+    copy,
+    programKind,
+    groupId,
+    rule,
+    action,
+    within,
+  );
+  const edits = { ...pick.edits, described };
+  const run = copy ? state.run : null;
 
   const { openRow, openAction, fold } = pickToggles(opened, pendingFocus);
-
-  /** A pick in `field`: the change goes to the page, and no other field opens. */
-  function choose(field: RuleField, value: string): void {
-    if (field === "action") pickedAction(value as ActionId);
-    const changed = changedProgram(
-      state,
-      program,
-      { groupId, index, row, condition: single, action },
-      field,
-      value,
-      programKind,
-    );
-    const next = suggestion.after(
-      { key: opened.openKey, justAdded, state, groupId, index, row },
-      field,
-      value,
-      program,
-      changed,
-    );
-    if (next !== null) onCommit(next);
-  }
-
-  /** A pick of a function: no action is picked, and no condition writes over it (D-988). */
-  function chooseFunction(id: FunctionId): void {
-    if (index === null) return;
-    pickedAction(null);
-    suggestion.end(opened.openKey);
-    const next = withFunctionUse(program, groupId, index, id);
-    if (next !== null) onCommit(next);
-  }
-
-  function commitNumber(value: number): void {
-    const next = withConditionValue(program, groupId, index, value, row);
-    if (next !== null) onCommit(next);
-  }
-
-  const edits = {
-    described,
-    group: opened.group,
-    onGroup: (id: string) => show(active, row, id),
-    onChoose: choose,
-  };
-
-  function commitName(): void {
-    if (name === null) return;
-    setName(null);
-    const next = renameGroup(program, groupId, name);
-    if (next !== null) onCommit(next);
-  }
 
   const close = () => closeConfirmingTyped(own, onClose);
 
@@ -701,7 +606,7 @@ export function RulePanelView({
           {...edits}
           state={state}
           condition={single}
-          onCommitNumber={commitNumber}
+          onCommitNumber={pick.commitNumber}
           onDone={() => fold("condition")}
         />
       ) : null}
@@ -714,13 +619,7 @@ export function RulePanelView({
       ref={own}
       aria-labelledby={crumbId}
       {...bracketMark}
-      onKeyDown={(event) => {
-        if (event.key !== "Escape") return;
-        // A menu „⋯” that stands open closes itself on this Escape, and the editing stays (D-501).
-        if (own.current?.querySelector(".more-menu-block") != null) return;
-        event.preventDefault();
-        close();
-      }}
+      onKeyDown={editingKeyDown(own, close)}
     >
       <RuleEditingBar
         crumbId={crumbId}
@@ -730,16 +629,16 @@ export function RulePanelView({
       />
       {rule === undefined ? null : (
         <p className="rule-panel-sentence">
-          {ruleAsSentence(rule, programKind, functions.name)}
+          {ruleAsSentence(rule, programKind, functions.used, show)}
         </p>
       )}
       {index === null ? (
         <>
           <GroupNameField
             groupName={group.name}
-            name={name}
-            setName={setName}
-            commitName={commitName}
+            name={pick.name}
+            setName={pick.setName}
+            commitName={pick.commitName}
             onEnter={() => {
               pendingFocus.current = "conditionRow";
             }}
@@ -756,7 +655,7 @@ export function RulePanelView({
         <ActionSection
           state={state}
           action={action}
-          functionName={functions.name}
+          functionName={functions.used?.name ?? null}
           open={active === "action"}
           described={described}
           onToggle={openAction}
@@ -764,16 +663,28 @@ export function RulePanelView({
           {active === "action" ? (
             <ActionPickView
               {...edits}
-              group={opened.group ?? suggestion.groupOf(opened.openKey)}
+              group={opened.group ?? pick.groupOf(opened.openKey)}
               state={state}
               action={action}
               onDone={() => fold("action")}
               functions={functions.offered}
-              onChooseFunction={chooseFunction}
+              onChooseFunction={(id) =>
+                pick.chooseFunction(functions.offered, id, run)
+              }
             />
           ) : null}
         </ActionSection>
       )}
+      <VariableValues
+        used={functions.used}
+        action={action}
+        items={state.understanding.items}
+        run={run}
+        described={described}
+        active={active}
+        onShow={opened.show}
+        onChoose={pick.chooseValue}
+      />
       <RuleEditingBottom
         program={program}
         groupId={groupId}
@@ -784,6 +695,7 @@ export function RulePanelView({
         onCopied={onCopied}
         onDone={close}
         functions={functions.held}
+        onMakeFunction={making.start}
         functionActs={functionActs}
       />
     </section>

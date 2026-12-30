@@ -25,7 +25,11 @@ import {
   type SkillId,
 } from "./data/skills.js";
 import { itemTargets } from "./action-targets.js";
-import { goneWords, holdsActionOfToday, isGonePart } from "./gone-parts.js";
+import {
+  holdsActionOfToday,
+  isGonePart,
+  passedOverPart,
+} from "./gone-parts.js";
 import {
   branchActionAvailable,
   branchConditionAvailable,
@@ -571,13 +575,15 @@ function undiscoveredActionPart(
 
 /**
  * The causes a rule or a rule group lies outside the repertoire for, in the order in which the first
- * that holds is given (D-310): a gone part, „nie działa w tej wersji: {name}”, a thing the
- * Understanding does not hold yet, „jeszcze nieodkryte: {name}”, an action the archetype of the
- * character does not teach, „robi to {archetyp}”, a branch the character did not buy, „gałąź
- * niewykupiona”, and a skill the map of the map run suppresses, „wygaszone na tej mapie”.
+ * that holds is given (D-310): a gone part, „nie działa w tej wersji: {name}”, a thing of a use that
+ * does not fit the rule of the function, „{rzecz} tu nie pasuje”, a thing the Understanding does not
+ * hold yet, „jeszcze nieodkryte: {name}”, an action the archetype of the character does not teach,
+ * „robi to {archetyp}”, a branch the character did not buy, „gałąź niewykupiona”, and a skill the map
+ * of the map run suppresses, „wygaszone na tej mapie”.
  */
 const CAUSES = [
   "gone",
+  "misfit",
   "undiscovered",
   "taught",
   "branch",
@@ -616,7 +622,7 @@ export function outsideRule(
   const { action } = rule;
   if (isFunctionUse(action)) return condition;
   const judged: Outside | null = isGonePart(action)
-    ? { cause: "gone", reason: goneWords(action.gone) }
+    ? passedOverPart(action)
     : outsideAction(reach, action, skills, mapId);
   if (judged === null) return condition;
   const ofAction: OutsideRule = { ...judged, part: { of: "action", action } };
@@ -674,7 +680,7 @@ function outsideLeaf(
   part: Condition | GonePart,
   skills: CharacterSkills,
 ): Outside | null {
-  if (isGonePart(part)) return { cause: "gone", reason: goneWords(part.gone) };
+  if (isGonePart(part)) return passedOverPart(part);
   if (conditionInRepertoire(reach.repertoire, part)) return null;
   const lacked = lackedByCondition(reach.known, part);
   if (lacked !== null) return undiscovered(lacked);

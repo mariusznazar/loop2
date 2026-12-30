@@ -53,6 +53,7 @@ The part computes the game: the game state, the map run, the world of a journey,
   src/browser/sim/carried-team.ts
   src/browser/sim/document-checks.ts
   src/browser/sim/program-check.ts
+  src/browser/sim/variable-check.ts
 
 ## account-server
 

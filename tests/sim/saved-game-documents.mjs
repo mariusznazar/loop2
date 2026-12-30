@@ -20,6 +20,25 @@ function copyOfListedProgram(game) {
   game.run.copy.deletedName = null;
 }
 
+/**
+ * The variables of the functions with initial values and a counter off what stands in the rules and what
+ * follows from their numbers, since the reader puts those in for a missing one.
+ */
+function variablesOff(game) {
+  const { copy } = game.run;
+  for (const held of [game.functions, copy.functions, copy.baseFunctions])
+    for (const each of held.filter(({ variables }) => variables)) {
+      each.nextVariableId = 9;
+      for (const variable of each.variables)
+        variable.initial = {
+          rzecz: "mushroom",
+          opał: "stick",
+          sytość: 15,
+          żar: 120,
+        }[variable.name];
+    }
+}
+
 /** The run ended in its game minute: no game minute passes after it, and it is paused no more. */
 function ended(game) {
   game.paused = false;
@@ -42,6 +61,7 @@ function completed(game) {
 /** A run going on, with what the fixture leaves empty on its character, in its loop and on Wiedza. */
 function goingOn(game) {
   copyOfListedProgram(game);
+  variablesOff(game);
   game.nextProgramId = 9;
   game.nextCharacterId = 9;
   game.knowledgeSeen.items = 3;
@@ -178,6 +198,15 @@ export const DOCUMENTS = {
   "a run that completed its map and is settled": changed(DOCUMENT, (game) => {
     completed(game);
     game.run.completionSettlement = { kind: "resurrectionReady" };
+    variablesOff(game);
+    // One condition by itself, which the functions of the base hold only in a list, and the counts of
+    // its rule in the uses by the rules 7 and 8.
+    game.run.copy.baseFunctions[0].rules.push({
+      id: 2,
+      condition: { kind: "satietyBelow", value: 10, numberVariable: 2 },
+      action: { kind: "explore" },
+    });
+    Object.assign(game.ruleCounts, { "-469762050": 0, "-536870914": 0 });
     // The copy holds what its program and base hold, so that only an unreadable one keeps it.
     copyOfListedProgram(game);
     game.programs[1].program = structuredClone(game.run.copy.base);

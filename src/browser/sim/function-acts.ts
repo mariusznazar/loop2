@@ -9,11 +9,19 @@ import {
   UNNAMED_FUNCTION,
   usedFunctions,
 } from "./function-copy.js";
+import {
+  newUse,
+  programBroughtTo,
+  type Discovered,
+  type FunctionChange,
+} from "./function-uses.js";
+import { filledRule, unfitRules } from "./function-variables.js";
 import type { GameResult } from "./game.js";
 import {
   goneInCondition,
   goneRuleReason,
   groupHoldsGone,
+  isGonePart,
 } from "./gone-parts.js";
 import {
   checkFunctionContent,
@@ -33,11 +41,13 @@ import {
   programName,
   reconcileWritten,
   withCopyReplaced,
+  withFunctionsChanged,
   withSavedProgram,
 } from "./programs.js";
 import { mapRunEnded } from "./run-end.js";
 import type {
   FunctionId,
+  FunctionUse,
   GameMapRun,
   GameState,
   GroupId,
@@ -46,11 +56,13 @@ import type {
   Program,
   ProgramFunction,
   ProgramId,
+  ProgramKind,
   ProgramRule,
   RuleGroup,
   RuleId,
   SavedProgram,
 } from "./types.js";
+import { groupContent } from "./variable-edits.js";
 
 function requireRun(state: GameState, operation: string): GameMapRun {
   if (!state.run) throw new Error(`${operation}: there is no map run`);
@@ -96,14 +108,60 @@ export function makeRefusal(group: RuleGroup): MakeRefusal | null {
 }
 
 /**
- * The function made of the group numbered `groupId` and the program that uses it in the place of the
- * group's rules. The moved rules are numbered from 1, so that they compose with any using rule.
+ * The content of a function made of `group`: `chosen`, checked, where the player chose variables. Its rules
+ * with the initial values written in have to be those of the group, so that the program acts as before.
+ */
+function contentOfGroup(
+  group: RuleGroup,
+  chosen: FunctionContent | undefined,
+  kind: ProgramKind,
+  run: MapRun | null,
+): FunctionContent {
+  const plain = groupContent(group);
+  if (chosen === undefined) return plain;
+  const { variables, nextVariableId, ...content } = checkFunctionContent(
+    chosen,
+    run,
+    plain,
+    kind,
+  );
+  const filled = content.rules.map((rule) =>
+    filledRule(rule, { ...content, kind, variables }, { use: 0 }),
+  );
+  if (!sameData(filled, plain.rules))
+    throw new Error("makeFunction: the content is not that of the group");
+  return variables?.length
+    ? { ...content, variables, nextVariableId }
+    : content;
+}
+
+/**
+ * The name a function made of `group` will bear: that of the group, numbered where a function of the list,
+ * or in the map run of its copy too, bears it (D-169).
+ */
+export function madeFunctionName(
+  { functions = [], run }: Pick<GameState, "functions" | "run">,
+  group: RuleGroup,
+  inCopy: boolean,
+): string {
+  const taken = takenNames([
+    ...functions,
+    ...((inCopy ? run?.copy.functions : undefined) ?? []),
+  ]);
+  return freeName(taken, group.name.trim() || UNNAMED_FUNCTION);
+}
+
+/**
+ * The function made of the group numbered `groupId`, with the content `chosen` on its rules, and the
+ * program that uses it in the place of those rules; `nameOf` gives the name it bears.
  */
 function madeOfGroup(
   program: Program,
   groupId: GroupId,
   own: Pick<ProgramFunction, "id" | "kind">,
-  taken: ReadonlySet<string>,
+  nameOf: (group: RuleGroup) => string,
+  chosen: FunctionContent | undefined,
+  discovered: Discovered,
 ): { program: Program; made: ProgramFunction } {
   const group = program.groups.find((each) => each.id === groupId);
   if (!group) throw new Error(`makeFunction: no group ${String(groupId)}`);
@@ -114,10 +172,15 @@ function madeOfGroup(
     throw new ProgramCheckError(
       "makeFunction: the number of the using rule is too large to compose",
     );
+  const made: ProgramFunction = {
+    ...own,
+    name: nameOf(group),
+    ...contentOfGroup(group, chosen, own.kind, discovered.run ?? null),
+  };
   const using: ProgramRule = {
     id: program.nextRuleId,
     condition: group.condition,
-    action: { use: own.id },
+    action: newUse(made, discovered),
   };
   const left: RuleGroup = {
     ...group,
@@ -130,20 +193,20 @@ function madeOfGroup(
       groups: program.groups.map((each) => (each === group ? left : each)),
       nextRuleId: program.nextRuleId + 1,
     },
-    made: {
-      ...own,
-      name: freeName(taken, group.name.trim() || UNNAMED_FUNCTION),
-      rules: group.rules.map((rule, index) => ({ ...rule, id: index + 1 })),
-      nextRuleId: group.rules.length + 1,
-    },
+    made,
   };
 }
 
-/** „Zrób z tego funkcję” in a saved program: the function stands at the end of the player's list. */
+/**
+ * „Zrób z tego funkcję” in a saved program: the function stands at the end of the player's list. `chosen` is
+ * the content `groupContent` gives of the group after the player chose its variables (`variable-edits.ts`);
+ * left out, the function has none.
+ */
 export function makeFunction(
   state: GameState,
   programId: ProgramId,
   groupId: GroupId,
+  chosen?: FunctionContent,
 ): GameResult {
   const saved = requireSaved(state, programId, "makeFunction");
   const id = state.nextFunctionId ?? 1;
@@ -151,7 +214,9 @@ export function makeFunction(
     saved.program,
     groupId,
     { id, kind: saved.kind },
-    takenNames(state.functions),
+    (group) => madeFunctionName(state, group, false),
+    chosen,
+    { items: state.understanding.items },
   );
   return withSavedProgram(state, saved, program, {
     functions: [...(state.functions ?? []), made],
@@ -166,6 +231,7 @@ export function makeFunction(
 export function makeFunctionInCopy(
   state: GameState,
   groupId: GroupId,
+  chosen?: FunctionContent,
 ): GameResult {
   const run = requireRun(state, "makeFunctionInCopy");
   const { copy } = run;
@@ -174,7 +240,9 @@ export function makeFunctionInCopy(
     copy.program,
     groupId,
     { id, kind: "map" },
-    takenNames([...(state.functions ?? []), ...(copy.functions ?? [])]),
+    (group) => madeFunctionName(state, group, true),
+    chosen,
+    { items: state.understanding.items, run },
   );
   return withCopyReplaced(
     { ...state, functions: state.functions ?? [], nextFunctionId: id + 1 },
@@ -183,8 +251,13 @@ export function makeFunctionInCopy(
   );
 }
 
-/** Why a use of a function cannot be unfolded (D-1143). */
-export type UnfoldRefusal = "goneCondition" | "goneFunction" | "tooDeep";
+/**
+ * Why a use of a function cannot be unfolded (D-1143): a gone element in the condition of the using rule or
+ * in the function, a gone thing in a value of the use, a value that does not fit a rule of the function, or
+ * a joined condition deeper than the check of a program takes.
+ */
+export type UnfoldRefusal =
+  "goneCondition" | "goneFunction" | "goneValue" | "unfitValue" | "tooDeep";
 
 /** How many lists of `condition` stand one within another. */
 function depthOf(condition: JoinedCondition): number {
@@ -193,7 +266,7 @@ function depthOf(condition: JoinedCondition): number {
     : 0;
 }
 
-/** The rules the function has in the place of its use by the rule numbered `ruleId`. */
+/** The rules the function has in the place of its use by the rule `ruleId`, with the values of that use. */
 function rulesOfUse(
   program: Program,
   ruleId: RuleId,
@@ -208,16 +281,14 @@ function requireUse(
   program: Program,
   ruleId: RuleId,
   functions: readonly ProgramFunction[] | undefined,
-): { using: ProgramRule; used: ProgramFunction } {
+): { using: ProgramRule; use: FunctionUse; used: ProgramFunction } {
   const using = program.groups
     .flatMap((group) => group.rules)
     .find(({ id }) => id === ruleId);
   if (!using || !isFunctionUse(using.action))
     throw new Error(`unfoldUse: rule ${String(ruleId)} uses no function`);
-  return {
-    using,
-    used: requireFunction(functions, using.action.use, "unfoldUse"),
-  };
+  const use = using.action;
+  return { using, use, used: requireFunction(functions, use.use, "unfoldUse") };
 }
 
 export function unfoldRefusal(
@@ -225,10 +296,12 @@ export function unfoldRefusal(
   ruleId: RuleId,
   functions: readonly ProgramFunction[] | undefined,
 ): UnfoldRefusal | null {
-  const { using, used } = requireUse(program, ruleId, functions);
+  const { using, use, used } = requireUse(program, ruleId, functions);
   if (goneInCondition(using.condition).length > 0) return "goneCondition";
   if (used.rules.some((rule) => goneRuleReason(rule) !== null))
     return "goneFunction";
+  if (Object.values(use.values ?? {}).some(isGonePart)) return "goneValue";
+  if (unfitRules(used, use).length > 0) return "unfitValue";
   const tooDeep = rulesOfUse(program, ruleId, functions).some(
     ({ condition }) => depthOf(condition) > CONDITION_DEPTH_BOUND,
   );
@@ -282,22 +355,28 @@ export function unfoldUseInCopy(state: GameState, ruleId: RuleId): GameResult {
   return withCopyReplaced(state, run, { ...copy, program });
 }
 
-/** `content` checked as the rules of `edited`. */
+/** `edited` with `content`, checked; content that names no variables leaves those of the function. */
 function edition(
   edited: ProgramFunction,
   content: FunctionContent,
   run: MapRun | null,
 ): ProgramFunction {
+  const {
+    variables = edited.variables,
+    nextVariableId = edited.nextVariableId,
+  } = content;
+  const whole = { ...content, variables, nextVariableId };
   return {
     ...edited,
-    ...checkFunctionContent(content, run, edited, edited.kind),
+    ...checkFunctionContent(whole, run, edited, edited.kind),
   };
 }
 
 /**
- * Changes the rules of a function of the player's list. Every program that uses it gets a content
- * revision one higher where the rules differ (D-442), and the counts beside a program after „Zakończ” are
- * reconciled. A map run going on and an earning loop keep their copies.
+ * Changes the rules and the variables of a function of the player's list. Every use of it gets exactly the
+ * variables it has then (D-1204), a program whose rules differ with the values of its uses written in gets
+ * a content revision one higher (D-442), and the counts beside a program after „Zakończ” are reconciled in
+ * the same measure. A map run going on and an earning loop keep their copies.
  */
 export function editFunction(
   state: GameState,
@@ -307,30 +386,35 @@ export function editFunction(
   const before = requireFunction(state.functions, functionId, "editFunction");
   const edited = edition(before, content, null);
   const functions = withFunction(state.functions, edited);
-  const rewritten = sameData(before.rules, edited.rules) ? [] : [edited];
-  const counted = programById(state.programs, state.countsProgram)?.program;
+  const programs = withFunctionsChanged(state.programs, {
+    before: state.functions,
+    now: functions,
+    discovered: { items: state.understanding.items },
+  });
+  const counted = programById(state.programs, state.countsProgram);
+  const written = programById(programs, state.countsProgram);
   return {
     state: rejudgedFaults({
       ...state,
       functions,
-      programs: state.programs.map((saved) =>
-        usedFunctions(saved.program, rewritten).length > 0
-          ? { ...saved, contentRevision: saved.contentRevision + 1 }
-          : saved,
-      ),
-      ...(counted && {
-        ruleCounts: reconcileWritten(
-          state.ruleCounts,
-          { program: counted, functions: state.functions },
-          { program: counted, functions },
-        ),
-      }),
+      programs,
+      ...(counted &&
+        written && {
+          ruleCounts: reconcileWritten(
+            state.ruleCounts,
+            { program: counted.program, functions: state.functions },
+            { program: written.program, functions },
+          ),
+        }),
     }),
     events: [],
   };
 }
 
-/** Changes the rules of a function in the map run alone, in every use of it there (D-164). */
+/**
+ * Changes the rules and the variables of a function in the map run alone, in every use of it there (D-164).
+ * The progress of the map run goes only where a rule differs with the values of its use written in (D-131).
+ */
 export function editFunctionInCopy(
   state: GameState,
   functionId: FunctionId,
@@ -344,7 +428,13 @@ export function editFunctionInCopy(
     "editFunctionInCopy",
   );
   const functions = withFunction(copy.functions, edition(before, content, run));
-  return withCopyReplaced(state, run, { ...copy, functions });
+  const change: FunctionChange = {
+    before: copy.functions,
+    now: functions,
+    discovered: { items: state.understanding.items, run },
+  };
+  const program = programBroughtTo(copy.program, change);
+  return withCopyReplaced(state, run, { ...copy, program, functions });
 }
 
 /** Renames a function of the list to the name `programName` gives for `text` among the functions (D-169). */

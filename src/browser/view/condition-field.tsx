@@ -32,7 +32,7 @@ import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
 import { CONNECTIVES, type ConnectiveId } from "../sim/data/conditions.js";
 import type { JoinedMark } from "../sim/program.js";
 import { sameData } from "../sim/program-lookup.js";
-import { isGonePart, goneWords } from "../sim/gone-parts.js";
+import { isGonePart, passedOverPart } from "../sim/gone-parts.js";
 import type {
   Condition,
   GonePart,
@@ -60,7 +60,13 @@ import {
 } from "./controls/react-more-menu.js";
 import { FIELD_LABELS } from "./rule-pick.js";
 import { useProgramKind } from "./program-kind.js";
-import { conditionSentence } from "./rule-sentence.js";
+import {
+  conditionParts,
+  type SentencePiece,
+  type ShowVariable,
+} from "./rule-sentence.js";
+import { useVariableWords } from "./variable-words.js";
+import { SentenceParts } from "./rule-row.js";
 
 /**
  * Whether a part is a row of the field: a condition of the closed list, or a gone part (D-547), which
@@ -583,6 +589,7 @@ function RowMenu({
   acts: FieldActs;
 }) {
   const programKind = useProgramKind();
+  const show = useVariableWords();
   const { up, down } = acts.arrows(path);
   const items: MoreMenuItem[] = [
     {
@@ -617,7 +624,7 @@ function RowMenu({
   ];
   return (
     <ReactMoreMenu
-      label={`Działania warunku: ${rowText(row, programKind)}`}
+      label={`Działania warunku: ${rowText(row, programKind, show)}`}
       items={items}
     />
   );
@@ -645,12 +652,24 @@ export function ConditionMark({
   );
 }
 
-/** The words of a row: its sentence, or for a gone condition the marked text it alone holds (D-547). */
-function rowText(row: Condition | GonePart, programKind: ProgramKind): string {
+/**
+ * The words of a row in pieces: its sentence, in a rule of a function with the names of its variables,
+ * or for a gone condition the marked text it alone holds (D-547).
+ */
+function rowPieces(
+  row: Condition | GonePart,
+  programKind: ProgramKind,
+  show: ShowVariable | null,
+): SentencePiece[] {
   return isGonePart(row)
-    ? goneWords(row.gone)
-    : conditionSentence(row, programKind);
+    ? [{ text: passedOverPart(row).reason, gone: false }]
+    : conditionParts(row, programKind, show);
 }
+
+const rowText = (...given: Parameters<typeof rowPieces>) =>
+  rowPieces(...given)
+    .map((piece) => piece.text)
+    .join("");
 
 /** One row: the button with its sentence and, while it stands open, what it unfolds under it. */
 function ConditionRow({
@@ -662,11 +681,12 @@ function ConditionRow({
   acts,
 }: ListShared & { row: Condition | GonePart; path: ConditionPath }) {
   const programKind = useProgramKind();
+  const show = useVariableWords();
   const isOpen = pickOpen && samePath(path, open);
   return (
     <>
       <ReactButton
-        text={rowText(row, programKind)}
+        text={<SentenceParts pieces={rowPieces(row, programKind, show)} />}
         selected={isOpen}
         expanded={isOpen}
         onClick={() => acts.openRow(path)}

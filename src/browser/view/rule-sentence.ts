@@ -17,9 +17,10 @@ import type {
   ProgramRule,
   RuleAction,
   RuleGroup,
+  VariableId,
 } from "../sim/types.js";
 
-import { goneWords, isGonePart } from "../sim/gone-parts.js";
+import { isGonePart, passedOverPart } from "../sim/gone-parts.js";
 import { isFunctionUse, useCount } from "../sim/program-functions.js";
 import {
   actionName,
@@ -35,9 +36,22 @@ type ActionKind = Action["kind"];
 
 /**
  * A piece of a rule's sentence as the row draws it: plain text, or the words of an element the game no
- * longer has (D-547), which stand in the warning role where the element stood.
+ * longer has (D-547), which stand in the warning role where the element stood. A piece that stands in
+ * the place of a variable of a function says whether it is a value of a use or the name of the variable.
  */
-export type SentencePiece = { text: string; gone: boolean };
+export type SentencePiece = {
+  text: string;
+  gone: boolean;
+  variable?: "value" | "name";
+};
+
+/**
+ * What stands in the place of the variable a part of a rule of a function marks; undefined for a part
+ * with no mark. Where none is given, a sentence reads the thing and the number the rule holds.
+ */
+export type ShowVariable = (
+  id: VariableId | undefined,
+) => SentencePiece | undefined;
 
 const plain = (text: string): SentencePiece => ({ text, gone: false });
 
@@ -91,47 +105,68 @@ function targetPiece(condition: Condition): ConditionPieces["target"] {
  * A condition of the closed list in words: its name, the word of its direction, its number with the
  * unit of its data and its target — „Zapas poniżej 8 szt. · Patyk”. The unit stands after the number;
  * a number with a fraction, such as „36,5”, has the decimal comma the body row writes. A camp program
- * has its own names: „Zapas w skrzynce poniżej 8 szt. · Patyk”.
+ * has its own names: „Zapas w skrzynce poniżej 8 szt. · Patyk”. Where `show` puts something in the
+ * place of a variable, that is a piece of its own; a value holds its unit, a name leaves it outside.
  */
-function closedConditionSentence(
+function closedConditionPieces(
   condition: Condition,
   programKind: ProgramKind,
-): string {
+  show: ShowVariable | null,
+): SentencePiece[] {
   const def = programConditionDef(programKind, condition.kind);
-  return conditionName({
+  const head = {
     label: def.label,
     direction: directionPiece(def, isOpposite(condition)),
+  };
+  const numbered = {
+    ...head,
     value: "value" in condition ? condition.value : undefined,
     unit: def.unit,
-    target: targetPiece(condition),
-  });
+  };
+  const target = targetPiece(condition);
+  const sentence = conditionName({ ...numbered, target });
+  const thing = show?.(
+    "thingVariable" in condition ? condition.thingVariable : undefined,
+  );
+  const number = show?.(
+    "numberVariable" in condition ? condition.numberVariable : undefined,
+  );
+  if (thing === undefined && number === undefined) return [plain(sentence)];
+  const beforeTarget = conditionName(numbered);
+  const unit =
+    number?.variable === "name" && def.unit !== undefined ? ` ${def.unit}` : "";
+  const pieces =
+    number === undefined
+      ? [plain(beforeTarget)]
+      : [plain(`${conditionName(head)} `), number, plain(unit)];
+  const after = sentence.slice(beforeTarget.length);
+  if (thing === undefined || target === undefined)
+    return [...pieces, plain(after)];
+  return [...pieces, plain(after.slice(0, -target.name.length)), thing];
 }
 
 /**
  * A condition as a part of a row's sentence, in pieces: a condition of the closed list in its words, a
- * gone part in its place (D-547), and a list as the pieces of each part with the word of its connective
+ * gone or misfit part in its place (D-547, D-1202), and a list as the pieces of each part with the word of its connective
  * between two parts, a bracket in parentheses — „… i (… lub …)” — in the words of a program of
  * `programKind`. Pure.
  */
 export function conditionParts(
   condition: JoinedCondition,
   programKind: ProgramKind = "map",
+  show: ShowVariable | null = null,
 ): SentencePiece[] {
   if (isGonePart(condition))
-    return [{ text: goneWords(condition.gone), gone: true }];
+    return [{ text: passedOverPart(condition).reason, gone: true }];
   if ("kind" in condition)
-    return [plain(closedConditionSentence(condition, programKind))];
+    return closedConditionPieces(condition, programKind, show);
   const word = CONNECTIVES[condition.connective].word;
   const pieces: SentencePiece[] = [];
   condition.parts.forEach((part, index) => {
     if (index > 0) pieces.push(plain(` ${word} `));
-    if (isGonePart(part)) {
-      pieces.push({ text: goneWords(part.gone), gone: true });
-    } else if ("kind" in part) {
-      pieces.push(plain(closedConditionSentence(part, programKind)));
-    } else {
-      pieces.push(plain("("), ...conditionParts(part, programKind), plain(")"));
-    }
+    const own = conditionParts(part, programKind, show);
+    if (isGonePart(part) || "kind" in part) pieces.push(...own);
+    else pieces.push(plain("("), ...own, plain(")"));
   });
   return pieces;
 }
@@ -148,7 +183,7 @@ export function conditionSentence(
 
 /** An action as a part of a row's sentence: its name and its target — „Zbierz — Patyk”, „Opatrz — Opatrunek”. */
 export function actionSentence(action: RuleAction): string {
-  if (isGonePart(action)) return goneWords(action.gone);
+  if (isGonePart(action)) return passedOverPart(action).reason;
   // A use holds only the number of its function, so it has no words of its own to give.
   if (isFunctionUse(action)) return "";
   const label = ACTIONS[action.kind].label;
@@ -162,8 +197,23 @@ export function actionSentence(action: RuleAction): string {
     : actionName({ label });
 }
 
-/** An action as a part of a row's sentence in pieces: its words, or a gone part's words in their place. */
-export function actionParts(action: RuleAction): SentencePiece[] {
+/**
+ * An action as a part of a row's sentence in pieces: its words, or a gone part's words in their place;
+ * what `show` puts in the place of its variable stands after „—” as a piece of its own.
+ */
+export function actionParts(
+  action: RuleAction,
+  show: ShowVariable | null = null,
+): SentencePiece[] {
+  if (!isGonePart(action) && !isFunctionUse(action)) {
+    const thing = show?.(
+      "thingVariable" in action ? action.thingVariable : undefined,
+    );
+    if (thing !== undefined) {
+      const { label } = ACTIONS[action.kind];
+      return [plain(actionName({ label, target: "" })), thing];
+    }
+  }
   return [{ text: actionSentence(action), gone: isGonePart(action) }];
 }
 

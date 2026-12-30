@@ -19,28 +19,49 @@ import {
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { groupHoldsGone } from "../../dist/browser/sim/gone-parts.js";
 import { startLoop } from "../../dist/browser/sim/loop.js";
 import {
   checkProgram,
   ProgramCheckError,
 } from "../../dist/browser/sim/program-check.js";
 import { innerRuleId } from "../../dist/browser/sim/program-functions.js";
-import { deleteProgram, programName } from "../../dist/browser/sim/programs.js";
 import {
+  deleteProgram,
+  editProgram,
+  programName,
+} from "../../dist/browser/sim/programs.js";
+import {
+  groupContent,
+  withChoiceTakenBack,
+  withoutVariable,
+  withPlainAt,
+  withVariableAt,
+  withVariableChosen,
+  withVariableRenamed,
+} from "../../dist/browser/sim/variable-edits.js";
+import {
+  actionsOf,
   all,
   ALWAYS,
   any,
+  assertLoadsBack,
   below,
   EXPLORE,
   functionOf,
   gameWith,
   listed,
   listedFunction,
+  number,
+  numberVariable,
   programOf,
   rule,
   saved,
+  thing,
+  thingVariable,
   WANDER,
   withCondition,
+  withVariables,
 } from "./function-fixture.mjs";
 import { completedByAll } from "./understanding-fixture.mjs";
 import { frozen } from "./frozen.mjs";
@@ -393,4 +414,261 @@ test("an earning loop holds no function back", () => {
   const { state } = deleteFunction(alone, 8);
   assert.deepEqual(state.functions, [FIRE]);
   assert.deepEqual(state.loops, looped.loops);
+});
+
+const eat = (item) => ({ kind: "eat", item });
+const gather = (resource) => ({ kind: "gather", resource });
+const stock = (item, value) => ({ kind: "itemBelow", item, value });
+const place = (ruleId, at, of = "thing") => ({ ruleId, at, of });
+const valued = (values) => ({ use: 7, values });
+
+test("a function is made with the variables chosen on the rules of the group, and its use holds what stood there", () => {
+  // decision: D-1201 "A use of a function just picked in a rule holds at once in each variable its initial value, the thing or the number that stood in the rules when the variable was made."
+  // decision: D-1142 "Before the function is made, the player chooses its variables (D-1207) on the rules of the group, in the place of the editing of the group, and then makes the function, with no variable too, or gives up, which leaves the group as it was."
+  const program = withFireGroup(
+    rule(5, stock("berry", 3), gather("berry")),
+    rule(3, HUNGRY, eat("berry")),
+  );
+  const state = gameWith([saved(1, "Las", program)]);
+  const plain = groupContent(program.groups[1]);
+  const berry = withVariableChosen(plain, place(1, "action"));
+  const chosen = withVariableRenamed(
+    withVariableChosen(berry, place(1, [], "number")),
+    1,
+    "jedzenie",
+  );
+
+  const made = makeFunction(state, 1, 2, chosen).state;
+
+  assert.deepEqual(made.functions, [
+    withVariables(
+      functionOf(1, "Ogień", [
+        rule(
+          1,
+          thing(1, number(2, stock("berry", 3))),
+          thing(1, gather("berry")),
+        ),
+        rule(2, HUNGRY, thing(1, eat("berry"))),
+      ]),
+      thingVariable(1, "berry", "jedzenie"),
+      numberVariable(2, "itemBelow", 3, "liczba"),
+    ),
+  ]);
+  assert.deepEqual(listed(made, 1).program.groups[1].rules, [
+    rule(9, COLD, { use: 1, values: { 1: "berry", 2: 3 } }),
+  ]);
+  assertLoadsBack(made);
+
+  // Every choice taken back makes the function of today.
+  const none = withChoiceTakenBack(berry, 1, plain);
+  assert.deepEqual(
+    makeFunction(state, 1, 2, none).state,
+    makeFunction(state, 1, 2).state,
+  );
+  const emptied = { ...plain, variables: [], nextVariableId: 4 };
+  assert.deepEqual(
+    makeFunction(state, 1, 2, emptied).state,
+    makeFunction(state, 1, 2).state,
+  );
+  const other = withPlainAt(chosen, place(2, "action"), "driedBerry");
+  assert.throws(
+    () => makeFunction(state, 1, 2, other),
+    /not that of the group/,
+  );
+});
+
+// Its rules: gather while there is less of the thing than the number, and eat it.
+const FETCH = withVariables(
+  functionOf(7, "Zdobądź", [
+    rule(1, thing(1, number(2, stock("moss", 1))), thing(1, gather("moss"))),
+    rule(2, HUNGRY, thing(3, eat("berry"))),
+  ]),
+  thingVariable(1, "moss"),
+  numberVariable(2, "itemBelow", 1),
+  thingVariable(3, "berry"),
+);
+const STICKS = valued({ 1: "stick", 2: 6, 3: "driedBerry" });
+const BERRIES = valued({ 1: "berry", 2: 4, 3: "berry" });
+
+test("„Rozwiń na reguły” writes the values of that use as plain things and numbers", () => {
+  // decision: D-1143 "The new rules hold the values of that use in the places of the variables, as things and numbers of their own, and no variable."
+  const program = programOf([rule(1, COLD, STICKS), rule(2, ALWAYS, BERRIES)]);
+  const state = gameWith([saved(1, "Las", program)], [FETCH]);
+  const unfolded = unfoldUse(state, 1, 1).state;
+  assert.deepEqual(listed(unfolded, 1).program.groups[0].rules, [
+    rule(3, all(COLD, stock("stick", 6)), gather("stick")),
+    rule(4, all(COLD, HUNGRY), eat("driedBerry")),
+    rule(2, ALWAYS, BERRIES),
+  ]);
+  assert.deepEqual(unfolded.functions, [FETCH]);
+  assertLoadsBack(unfolded);
+});
+
+test("a use whose value is gone or does not fit does not unfold, each with a reason of its own", () => {
+  // decision: D-1143 "The button stands off, with a sentence why, also where a value of the use does not work in this version (D-547) or does not fit a rule of the function (D-1202)."
+  const idle = withVariables(
+    { ...FETCH, rules: [...FETCH.rules] },
+    ...FETCH.variables,
+    thingVariable(4, "moss"),
+  );
+  const values = { 1: "stick", 2: 6, 3: "berry", 4: "moss" };
+  const cases = [
+    [null, values],
+    ["goneValue", { ...values, 1: GONE }],
+    ["goneValue", { ...values, 4: GONE }],
+    ["goneValue", { ...values, 1: GONE, 3: "stick" }],
+    ["unfitValue", { ...values, 3: "stick" }],
+    [null, { ...values, 4: "bandage" }],
+  ];
+  for (const [reason, held] of cases) {
+    const program = programOf([rule(1, HUNGRY, valued(held))]);
+    assert.equal(unfoldRefusal(program, 1, [idle]), reason);
+    const state = gameWith([saved(1, "Las", program)], [idle]);
+    if (reason !== null) assert.throws(() => unfoldUse(state, 1, 1), reason);
+  }
+  const broken = { ...idle, rules: [rule(1, GONE, EXPLORE)] };
+  const program = programOf([rule(1, HUNGRY, valued({ ...values, 1: GONE }))]);
+  assert.equal(unfoldRefusal(program, 1, [broken]), "goneFunction");
+});
+
+const TWO = [
+  saved(1, "Patyki", programOf([rule(1, ALWAYS, STICKS)])),
+  saved(2, "Jagody", programOf([rule(1, ALWAYS, BERRIES)])),
+];
+const firstUse = (state, id) => actionsOf(listed(state, id).program)[0];
+
+test("a value stays at a change of the function where the variable is the same, and is the initial one otherwise", () => {
+  // decision: D-1204 "At a change of its function a use keeps the value of a variable of the same number, kind, kind of condition and initial value, and in every other variable it begins as a new use does (D-1201), except that a save from a map run passes by no thing for the map."
+  // decision: D-1204 "A use holds exactly the variables its function has, so the value of a variable that is gone goes with it."
+  const state = gameWith(TWO, [FETCH]);
+  const [first, second, third] = FETCH.variables;
+  const edited = (change) => {
+    const next = editFunction(state, 7, { ...FETCH, ...change }).state;
+    assertLoadsBack(next);
+    return firstUse(next, 1).values;
+  };
+  assert.deepEqual(
+    edited({ variables: [third, { ...first, name: "inna" }, second] }),
+    STICKS.values,
+  );
+  assert.deepEqual(
+    edited({ variables: [{ ...first, initial: "fiber" }, second, third] }),
+    {
+      ...STICKS.values,
+      1: "fiber",
+    },
+  );
+  // The number belongs to another kind of condition now, with the same initial value.
+  assert.deepEqual(
+    edited({
+      rules: [
+        rule(
+          1,
+          {
+            kind: "hereBelow",
+            resource: "moss",
+            value: 1,
+            thingVariable: 1,
+            numberVariable: 2,
+          },
+          EXPLORE,
+        ),
+        FETCH.rules[1],
+      ],
+      variables: [first, { ...second, condition: "hereBelow" }, third],
+    }),
+    { ...STICKS.values, 2: 1 },
+  );
+  assert.deepEqual(
+    edited({ rules: [FETCH.rules[0]], variables: [first, second] }),
+    { 1: "stick", 2: 6 },
+  );
+  assert.deepEqual(edited({ rules: [], variables: [] }), {});
+  // A new variable whose thing does not fit begins with the first fitting thing discovered.
+  const berryFirst = state.understanding.items.find((item) =>
+    ["berry", "driedBerry"].includes(item),
+  );
+  assert.equal(berryFirst, "berry", "precondition");
+  assert.deepEqual(
+    edited({
+      rules: [...FETCH.rules, rule(3, ALWAYS, thing(4, eat("berry")))],
+      nextRuleId: 4,
+      variables: [...FETCH.variables, thingVariable(4, "stick")],
+      nextVariableId: 5,
+    }),
+    { ...STICKS.values, 4: "berry" },
+  );
+});
+
+test("a change of a function raises only the programs whose rules differ with the values written in", () => {
+  // decision: D-442 "A save after which a value in a use that a rule of the function holds differs raises the content revision of its program."
+  const state = gameWith(TWO, [FETCH]);
+  const after = (content) => revisions(editFunction(state, 7, content).state);
+  assert.deepEqual(after(withVariableRenamed(FETCH, 1, "surowiec")), [0, 0]);
+  // The berry in place of the variable is what the second program ate already.
+  const plain = withPlainAt(FETCH, place(2, "action"), "berry");
+  assert.deepEqual(after(plain), [1, 0]);
+  assert.deepEqual(after(withoutVariable(plain, 3)), [1, 0]);
+  assert.deepEqual(after(withVariableAt(FETCH, place(2, "action"), 1)), [1, 0]);
+
+  const value = (item) =>
+    programOf([rule(1, ALWAYS, valued({ ...STICKS.values, 3: item }))]);
+  const changed = editProgram(state, 1, value("berry")).state;
+  assert.deepEqual(revisions(changed), [1, 0]);
+  const same = editProgram(state, 1, value("driedBerry")).state;
+  assert.deepEqual(revisions(same), [0, 0]);
+});
+
+test("content that names no variables leaves those of the function", () => {
+  const state = gameWith(TWO, [FETCH]);
+  const content = withCondition(FETCH, 2, below("satietyBelow", 20));
+  assert.ok(!("variables" in content), "precondition");
+  const edited = editFunction(state, 7, content).state;
+  assert.deepEqual(edited.functions, [{ ...FETCH, ...content }]);
+  assert.deepEqual(firstUse(edited, 1), STICKS);
+});
+
+test("the counts beside the program after „Zakończ” stay at a variable and go at a value of that use", () => {
+  // decision: D-93 "So does a change of a value in that use that a rule of the function holds, for that use alone, while a change of the function after which its rules with the values of that use written in stay as they were, such as a variable added, named or deleted, leaves the counts of that use as they stand."
+  const program = programOf([
+    rule(1, ALWAYS, STICKS),
+    rule(2, ALWAYS, BERRIES),
+  ]);
+  const at = (user, inner) => innerRuleId({ user, inner });
+  const state = {
+    ...gameWith([saved(1, "Las", program)], [FETCH]),
+    countsProgram: 1,
+    ruleCounts: { [at(1, 1)]: 5, [at(1, 2)]: 4, [at(2, 1)]: 3, [at(2, 2)]: 2 },
+  };
+  const added = editFunction(state, 7, {
+    ...FETCH,
+    variables: [...FETCH.variables, thingVariable(4, "moss")],
+    nextVariableId: 5,
+  }).state;
+  assert.deepEqual(added.ruleCounts, state.ruleCounts);
+  // The thing of the first rule alone: the whole of that use starts anew.
+  const fiber = valued({ ...STICKS.values, 1: "fiber" });
+  const changed = editProgram(
+    state,
+    1,
+    programOf([rule(1, ALWAYS, fiber), rule(2, ALWAYS, BERRIES)]),
+  ).state;
+  assert.deepEqual(changed.ruleCounts, {
+    ...state.ruleCounts,
+    [at(1, 1)]: 0,
+    [at(1, 2)]: 0,
+  });
+  // The rule of the function changes in the first use alone, and its other rule stays there.
+  const plain = withPlainAt(FETCH, place(2, "action"), "berry");
+  assert.deepEqual(editFunction(state, 7, plain).state.ruleCounts, {
+    ...state.ruleCounts,
+    [at(1, 2)]: 0,
+  });
+});
+
+test("a group with a gone thing in a value of a use holds a gone element", () => {
+  const group = (values) =>
+    programOf([rule(1, ALWAYS, valued(values))]).groups[0];
+  assert.equal(groupHoldsGone(group({ 1: GONE })), true);
+  assert.equal(groupHoldsGone(group({ 1: "stick", 2: 3 })), false);
 });

@@ -4,7 +4,7 @@
  * the pick of a thing. Nothing runs when the module is imported.
  */
 import { useRef, useState } from "react";
-import type { FocusEvent, KeyboardEvent } from "react";
+import type { FocusEvent, KeyboardEvent, ReactNode } from "react";
 import { ReactButton } from "./controls/react-button.js";
 import { ReactPickCell } from "./controls/react-pick-cell.js";
 import type { RulePickCell } from "./rule-picks.js";
@@ -71,6 +71,7 @@ export function PickGrid({
   label,
   cells,
   look,
+  face,
   describe,
   onChoose,
 }: {
@@ -78,6 +79,8 @@ export function PickGrid({
   cells: RulePickCell<string>[];
   /** The icon of the cell of each value with its plate, where the cells carry one. */
   look?: (value: string) => IconLook;
+  /** What a cell draws as its name, where its label in plain words is not all of it. */
+  face?: (value: string) => ReactNode;
   describe: Describe;
   onChoose: (value: string) => void;
 }) {
@@ -127,7 +130,7 @@ export function PickGrid({
         {cells.map((cell, at) => (
           <div className="rule-panel-cell" key={cell.value}>
             <ReactPickCell
-              text={cell.label}
+              text={face?.(cell.value) ?? cell.label}
               {...look?.(cell.value)}
               description={describe?.(cell.value) ?? null}
               note={cell.note}

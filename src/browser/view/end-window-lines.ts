@@ -6,6 +6,7 @@
 import { ACTIONS } from "../sim/data/actions.js";
 import { BALANCE } from "../sim/data/balance.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
+import { filledRule } from "../sim/function-variables.js";
 import { type MapDef } from "../sim/data/map-defs.js";
 import { innerRuleId, isFunctionUse } from "../sim/program-functions.js";
 import { mapRunEnded } from "../sim/run-end.js";
@@ -26,6 +27,7 @@ import { ruleNumber } from "./program-editor.js";
 import { ruleSentence } from "./rule-sentence.js";
 import { requirementShare, requirementText } from "./status-row.js";
 import { itemList, tripTexts } from "./trip-lines.js";
+import { useText } from "./variable-words.js";
 
 /** A line of the window and the role of its text (D-39). */
 export type EndLine = { text: string; role: "text-secondary" | "danger" };
@@ -207,8 +209,8 @@ export function discoveryLine(state: GameState): DiscoveryLine | null {
 /**
  * The rules of the copy's program whose count is absent or 0, in the order of the program, each with
  * its number and the sentence of its row (D-93). A use of a function gives the function's rules that
- * never fired in it, each under its number there, such as „3.1.2” (D-292); a use of an empty function
- * stands itself, under the function's name.
+ * never fired in it, each filled with the values of the use (D-1141) and under its number there, such
+ * as „3.1.2” (D-292); a use of an empty function stands itself, under the function's name and values.
  */
 export function unfiredRules(state: GameState): UnfiredRule[] {
   const run = state.run;
@@ -223,16 +225,17 @@ export function unfiredRules(state: GameState): UnfiredRule[] {
   run.copy.program.groups.forEach((group, groupIndex) => {
     group.rules.forEach((rule, ruleIndex) => {
       const number = ruleNumber(groupIndex, ruleIndex);
-      const used = isFunctionUse(rule.action) ? rule.action.use : null;
-      const held = run.copy.functions?.find((each) => each.id === used);
-      if (held === undefined || held.rules.length === 0)
-        add(rule.id, number, rule, held?.name);
+      const use = isFunctionUse(rule.action) ? rule.action : null;
+      const held = run.copy.functions?.find((each) => each.id === use?.use);
+      if (!use || !held) add(rule.id, number, rule);
+      else if (held.rules.length === 0)
+        add(rule.id, number, rule, useText(held, use, "map"));
       else
         held.rules.forEach((own, at) =>
           add(
             innerRuleId({ user: rule.id, inner: own.id }),
             `${number}.${at + 1}`,
-            own,
+            filledRule(own, held, use),
           ),
         );
     });

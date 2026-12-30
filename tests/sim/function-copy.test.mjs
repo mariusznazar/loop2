@@ -28,13 +28,23 @@ import {
   copyHasUnsavedChanges,
   discardCopyChanges,
   editProgram,
+  programHasChangesCopyLacks,
   saveCopyAsNewProgram,
   saveCopyIntoProgram,
   switchProgram,
 } from "../../dist/browser/sim/programs.js";
 import { resetByScope } from "../../dist/browser/sim/reset-scope.js";
 import {
+  groupContent,
+  withoutVariable,
+  withPlainAt,
+  withVariableChosen,
+  withVariableRenamed,
+} from "../../dist/browser/sim/variable-edits.js";
+import {
+  actionsOf,
   ALWAYS,
+  assertLoadsBack,
   below,
   EXPLORE,
   functionOf,
@@ -44,8 +54,11 @@ import {
   programOf,
   rule,
   saved,
+  thing,
+  thingVariable,
   WANDER,
   withCondition,
+  withVariables,
 } from "./function-fixture.mjs";
 import { frozen } from "./frozen.mjs";
 
@@ -92,7 +105,7 @@ const revisions = (state) => state.programs.map((each) => each.contentRevision);
 const ids = (functions) => functions.map(({ id }) => id);
 const WALK_CHANGED = withCondition(WALK, 1, HUNGRIER);
 const FOOD_CHANGED = withCondition(FOOD, 1, HUNGRIER);
-const NOTHING_TOLD = { changes: [], lost: [], outside: [] };
+const NOTHING_TOLD = { changes: [], unfit: [], lost: [], outside: [] };
 
 test("a function made in the map run stands there alone and goes with „Porzuć zmiany”", () => {
   // decision: D-1142 "A function made in a map run stands in that map run alone, its pick of an action included"
@@ -320,6 +333,7 @@ test("„Zapisz w programie” writes the changed functions still used and raise
   const food = listedFunction(state, 5);
   assert.deepEqual(outcome(state), {
     changes: [listed(state, 2)],
+    unfit: [],
     lost: [],
     outside: [{ saved: food, replaced: false }],
   });
@@ -361,6 +375,7 @@ test("the fix of a function the program no longer uses is lost at the save", () 
   state = setProgram(state, PLAIN).state;
   assert.deepEqual(outcome(state), {
     changes: [],
+    unfit: [],
     lost: [{ ...WALK, ...WALK_CHANGED }],
     outside: [],
   });
@@ -555,4 +570,303 @@ test("a function made in a map run that already uses one leaves that one to „P
 
   assert.deepEqual(copyOf(back).functions, [WALK]);
   assert.deepEqual(copyOf(back).program, program);
+});
+
+const eat = (item) => ({ kind: "eat", item });
+const drop = (item) => ({ kind: "drop", item });
+const DROP_AT = { ruleId: 2, at: "action", of: "thing" };
+const EAT_AT = { ruleId: 1, at: "action", of: "thing" };
+const MEAL = functionOf(4, "Posiłek", [
+  rule(1, HUNGRY, eat("berry")),
+  rule(2, HUNGRIER, drop("stick")),
+  rule(3, ALWAYS, EXPLORE),
+]);
+/** `MEAL` with a variable for the thing it eats. */
+const FED = {
+  ...withVariables(MEAL, thingVariable(1, "berry", "jedzenie")),
+  rules: [rule(1, HUNGRY, thing(1, eat("berry"))), ...MEAL.rules.slice(1)],
+};
+const fed = (item) => ({ use: 4, values: { 1: item } });
+const FED_LIST = [
+  saved(
+    1,
+    "Las",
+    programOf([
+      rule(1, HUNGRY, fed("berry")),
+      rule(2, ALWAYS, fed("driedBerry")),
+    ]),
+  ),
+  saved(2, "Inny", programOf([rule(1, ALWAYS, fed("driedBerry"))])),
+  saved(3, "Jagody", programOf([rule(1, ALWAYS, fed("berry"))])),
+];
+const fedGame = () => gameWith(FED_LIST, [FED]);
+const listedUses = (state, id) => actionsOf(listed(state, id).program);
+
+test("a changed value of a use in the map run does there what a changed rule does, and saved it raises the program", () => {
+  // decision: D-131 "A change of a value in a use of a function that a rule of that function holds resets what a change of a program rule resets."
+  // decision: D-164 "A variable added to a function and a value changed in a use during a map run belong to such a change of the copy."
+  const at = (user, inner) => innerRuleId({ user, inner });
+  const counts = Object.fromEntries(
+    [1, 2].flatMap((user) => [1, 2, 3].map((inner) => [at(user, inner), 7])),
+  );
+  const state = { ...playing(1, fedGame()), ruleCounts: counts };
+  const [first] = copyOf(state).program.groups[0].rules;
+  const program = programOf([first, rule(2, ALWAYS, fed("berry"))]);
+
+  const { state: changed, events } = setProgram(state, program);
+
+  assert.deepEqual(progress(changed), [0, 0]);
+  assert.deepEqual(
+    events.map(({ kind }) => kind),
+    ["streakLost"],
+  );
+  assert.deepEqual(changed.ruleCounts, {
+    ...counts,
+    [at(2, 1)]: 0,
+    [at(2, 2)]: 0,
+    [at(2, 3)]: 0,
+  });
+  assert.deepEqual(changed.programs, FED_LIST);
+  assert.deepEqual(copyOf(discardCopyChanges(changed).state), copyOf(state));
+  const { state: kept } = saveCopyIntoProgram(changed);
+  assert.deepEqual(revisions(kept), [1, 0, 0]);
+  assertLoadsBack(kept);
+});
+
+test("a variable added in the map run is an unsaved change, saved to the list with no change of a program", () => {
+  // decision: D-164 "„Zapisz w programie” gives the uses in other programs the initial value of each variable it adds to the function, or what takes its place there (D-1204)."
+  // decision: D-442 "A save of a function raises none of a program whose rules, with the values of its uses written into the rules of its functions, stay as they were, and so a variable added, named or deleted raises none."
+  const state = playing(1, fedGame());
+  const content = withVariableChosen(FED, DROP_AT);
+  const { state: added, events } = editFunctionInCopy(state, 4, content);
+  assert.deepEqual(events, []);
+  assert.deepEqual(progress(added), [10, 1]);
+  assert.deepEqual(added.ruleCounts, state.ruleCounts);
+  assert.equal(copyHasUnsavedChanges(added), true);
+  assert.deepEqual(added.functions, [FED]);
+  assert.deepEqual(outcome(added), NOTHING_TOLD);
+  assertLoadsBack(added);
+
+  const { state: back, events: lost } = discardCopyChanges(added);
+  assert.deepEqual(copyOf(back), copyOf(state));
+  assert.deepEqual(progress(back), [10, 1]);
+  assert.deepEqual(lost, []);
+
+  const { state: kept } = saveCopyIntoProgram(added);
+  const { rules, nextRuleId, variables, nextVariableId } = content;
+  assert.deepEqual(kept.functions, [
+    { ...FED, rules, nextRuleId, variables, nextVariableId },
+  ]);
+  assert.deepEqual(revisions(kept), [0, 0, 0]);
+  const both = (item) => ({ use: 4, values: { 1: item, 2: "stick" } });
+  assert.deepEqual(listedUses(kept, 1), [both("berry"), both("driedBerry")]);
+  assert.deepEqual(listedUses(kept, 2), [both("driedBerry")]);
+  assert.equal(copyHasUnsavedChanges(kept), false);
+  assert.deepEqual(kept.ruleCounts, state.ruleCounts);
+  assertLoadsBack(kept);
+});
+
+test("a save tells the programs whose rules change with their values, and the uses a thing no longer fits", () => {
+  // decision: D-1148 "In a map run the sentence beside „Zapisz w programie” that names the other programs a save changes says the same of them."
+  const state = playing(1, fedGame());
+  // The berry in place of the variable: the third program eats berries already.
+  const plain = editFunctionInCopy(state, 4, withPlainAt(FED, EAT_AT, "berry"));
+  assert.deepEqual(outcome(plain.state), {
+    ...NOTHING_TOLD,
+    changes: [listed(state, 2)],
+  });
+  assert.deepEqual(
+    revisions(saveCopyIntoProgram(plain.state).state),
+    [1, 1, 0],
+  );
+
+  const sticks = [
+    FED_LIST[0],
+    saved(2, "Patyk", programOf([rule(1, ALWAYS, fed("stick"))])),
+    saved(
+      3,
+      "Jagody",
+      programOf([rule(1, ALWAYS, EXPLORE)], [rule(2, ALWAYS, fed("berry"))]),
+    ),
+  ];
+  const dropping = {
+    ...FED,
+    rules: [rule(2, HUNGRIER, thing(1, drop("berry")))],
+  };
+  let edited = playing(1, gameWith(sticks, [dropping]));
+  const eating = {
+    ...FED,
+    rules: [dropping.rules[0], rule(4, ALWAYS, thing(1, eat("berry")))],
+    nextRuleId: 5,
+  };
+  edited = editFunctionInCopy(edited, 4, eating).state;
+  const { changes, unfit } = outcome(edited);
+  assert.deepEqual(changes, [sticks[1], sticks[2]]);
+  assert.deepEqual(unfit, [
+    {
+      program: sticks[1],
+      groupIndex: 0,
+      ruleIndex: 0,
+      ruleNumber: 2,
+      reason: "patyk tu nie pasuje",
+    },
+  ]);
+});
+
+test("a function the list already holds as the map run left it is named in no use", () => {
+  const idle = {
+    ...withVariables(FOOD, thingVariable(1, "berry")),
+    rules: [rule(1, HUNGRY, EXPLORE)],
+  };
+  const eating = { ...idle, rules: [rule(1, HUNGRY, thing(1, EAT))] };
+  const both = programOf([
+    rule(1, COLD, { use: 5, values: { 1: "stick" } }),
+    rule(2, ALWAYS, use(4)),
+  ]);
+  const programs = [saved(1, "Las", both), saved(2, "Inny", both)];
+  let state = playing(1, gameWith(programs, [WALK, idle]));
+  state = editFunction(state, 5, eating).state;
+  state = editFunctionInCopy(state, 5, eating).state;
+  state = editFunctionInCopy(state, 4, WALK_CHANGED).state;
+  const { changes, unfit } = outcome(state);
+  assert.deepEqual(changes, [listed(state, 2)]);
+  assert.deepEqual(unfit, []);
+});
+
+test("a value the program lost with a variable deleted on the list is no change the copy lacks", () => {
+  const plain = withoutVariable(withPlainAt(FED, EAT_AT, "berry"), 1);
+  const { state } = editFunction(playing(1, fedGame()), 4, plain);
+  assert.deepEqual(listedUses(state, 1)[1], { use: 4, values: {} });
+  assert.equal(programHasChangesCopyLacks(state), false);
+});
+
+test("a save writes the program with the variables of a function that only the list has changed", () => {
+  const state = playing(1, fedGame());
+  let listedMore = editFunction(
+    state,
+    4,
+    withVariableChosen(FED, DROP_AT),
+  ).state;
+  assert.equal(programHasChangesCopyLacks(listedMore), false);
+  assert.equal(copyHasUnsavedChanges(listedMore), false);
+  listedMore = setProgram(listedMore, {
+    ...copyOf(state).program,
+    ...programOf([rule(2, ALWAYS, fed("berry"))]),
+  }).state;
+  const both = { use: 4, values: { 1: "berry", 2: "stick" } };
+
+  const kept = saveCopyIntoProgram(listedMore).state;
+  assert.deepEqual(listedUses(kept, 1), [both]);
+  assert.deepEqual(actionsOf(copyOf(kept).program), [fed("berry")]);
+  assert.deepEqual(revisions(kept), [1, 0, 0]);
+  assert.equal(copyHasUnsavedChanges(kept), false);
+  assert.equal(programHasChangesCopyLacks(kept), false);
+  assertLoadsBack(kept);
+  const other = editProgram(kept, 1, programOf([rule(2, HUNGRY, both)])).state;
+  assert.equal(programHasChangesCopyLacks(other), true);
+
+  const renewed = saveCopyAsNewProgram(listedMore, "Nowy").state;
+  assert.deepEqual(listedUses(renewed, 10), [both]);
+  assert.deepEqual(actionsOf(copyOf(renewed).program), [fed("berry")]);
+  assert.deepEqual(renewed.functions, listedMore.functions);
+  assertLoadsBack(renewed);
+});
+
+test("„Zapisz jako nowy program” makes a new function with the variables added in the map run", () => {
+  const content = withVariableChosen(FED, DROP_AT);
+  const state = editFunctionInCopy(playing(1, fedGame()), 4, content).state;
+  const { state: kept } = saveCopyAsNewProgram(state, "Nowy");
+  const copied = { ...FED, ...content, id: 20, name: "Posiłek (2)" };
+  assert.deepEqual(kept.functions, [FED, copied]);
+  assert.deepEqual(kept.programs.slice(0, 3), FED_LIST);
+  assert.deepEqual(listedUses(kept, 10), [
+    { use: 20, values: { 1: "berry", 2: "stick" } },
+    { use: 20, values: { 1: "driedBerry", 2: "stick" } },
+  ]);
+  assert.deepEqual(progress(kept), [10, 1]);
+  assert.deepEqual(kept.ruleCounts, state.ruleCounts);
+  assertLoadsBack(kept);
+});
+
+test("a save keeps the names given to the variables on the list, and one added gives way to them", () => {
+  let state = editFunctionInCopy(
+    playing(1, fedGame()),
+    4,
+    withVariableChosen(FED, DROP_AT),
+  ).state;
+  state = editFunction(state, 4, withVariableRenamed(FED, 1, "Rzecz")).state;
+  assert.deepEqual(outcome(state), NOTHING_TOLD);
+  const { state: kept } = saveCopyIntoProgram(state);
+  assert.deepEqual(
+    listedFunction(kept, 4).variables.map(({ name }) => name),
+    ["Rzecz", "rzecz (2)"],
+  );
+  assertLoadsBack(kept);
+});
+
+test("a variable of the map run replaces one the list has given the same number meanwhile", () => {
+  const start = playing(
+    1,
+    gameWith(
+      FED_LIST.map((each, at) => ({
+        ...each,
+        program: programOf([rule(1, ALWAYS, { use: 4 })]),
+        id: at + 1,
+      })),
+      [MEAL],
+    ),
+  );
+  const onList = withVariableChosen(MEAL, EAT_AT);
+  let state = editFunction(start, 4, onList).state;
+  state = editProgram(
+    state,
+    2,
+    programOf([rule(1, ALWAYS, fed("driedBerry"))]),
+  ).state;
+  state = editFunctionInCopy(state, 4, withVariableChosen(MEAL, DROP_AT)).state;
+  assert.deepEqual(outcome(state).outside, [
+    { saved: listedFunction(state, 4), replaced: true },
+  ]);
+  const { state: kept } = saveCopyIntoProgram(state);
+  assert.deepEqual(listedUses(kept, 2), [fed("stick")]);
+  assert.deepEqual(revisions(kept), [0, 2, 0]);
+  assertLoadsBack(kept);
+
+  // A change with no variable takes the list's variable away, but its number is given to no other.
+  let bare = editFunction(start, 4, onList).state;
+  bare = editFunctionInCopy(bare, 4, withCondition(MEAL, 2, COLD)).state;
+  bare = saveCopyIntoProgram(bare).state;
+  const { variables, nextVariableId } = listedFunction(bare, 4);
+  assert.deepEqual([variables, nextVariableId], [[], 2]);
+  assertLoadsBack(bare);
+});
+
+test("a function made in the map run with variables holds them in its use there", () => {
+  const state = playing(
+    3,
+    gameWith(
+      [
+        ...LIST.slice(0, 2),
+        saved(
+          3,
+          "Jedz",
+          programOf([rule(1, HUNGRY, eat("berry")), rule(2, ALWAYS, EXPLORE)]),
+        ),
+      ],
+      FUNCTIONS,
+    ),
+  );
+  const plain = groupContent(copyOf(state).program.groups[0]);
+  const made = makeFunctionInCopy(
+    state,
+    1,
+    withVariableChosen(plain, EAT_AT),
+  ).state;
+  assert.deepEqual(actionsOf(copyOf(made).program), [
+    { use: 20, values: { 1: "berry" } },
+  ]);
+  assert.deepEqual(copyOf(made).functions[0].variables, [
+    thingVariable(1, "berry", "rzecz"),
+  ]);
+  assertLoadsBack(made);
 });

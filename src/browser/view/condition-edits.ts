@@ -42,12 +42,20 @@ type ConditionKey = Condition extends infer C
   : never;
 
 /**
- * `newCondition` writes these keys and leaves `opposite` out. Its casts hide a missing key from the
- * compiler, so a condition of the closed list with a further key fails the type check here.
+ * `newCondition` writes these keys and leaves out `opposite` and the marks of variables, which stand
+ * only in a rule of a function (D-1200). Its casts hide a missing key from the compiler, so a
+ * condition of the closed list with a further key fails the type check here.
  */
 true satisfies Exclude<
   ConditionKey,
-  "kind" | "value" | "resource" | "item" | "place" | "opposite"
+  | "kind"
+  | "value"
+  | "resource"
+  | "item"
+  | "place"
+  | "opposite"
+  | "thingVariable"
+  | "numberVariable"
 > extends never
   ? true
   : never;

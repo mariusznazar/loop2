@@ -5,9 +5,15 @@ import {
   savedAsNew,
   savedIntoProgram,
   unchangedCopy,
-  usedFunctions,
   type FunctionList,
 } from "./function-copy.js";
+import {
+  programBroughtTo,
+  sameRules,
+  sameUse,
+  type FunctionChange,
+  type WrittenProgram,
+} from "./function-uses.js";
 import type { GameResult } from "./game.js";
 import { newCampProgram } from "./camp-programs.js";
 import { CAMP_PROGRAM_NAME } from "./data/camp-programs.js";
@@ -26,11 +32,8 @@ import type {
   Program,
   ProgramId,
   ProgramCopy,
-  ProgramFunction,
   ProgramKind,
   ProgramNameCheck,
-  RuleAction,
-  RuleId,
   SavedProgram,
 } from "./types.js";
 
@@ -63,16 +66,11 @@ export function reconcileCounts(
   );
 }
 
-/** A program as the player wrote it, with the functions its uses name. */
-export type WrittenProgram = {
-  program: Program;
-  functions?: readonly ProgramFunction[];
-};
-
 /**
  * `reconcileCounts` for programs that may use functions, the counts standing beside each rule of a
- * function in each use of it. A rule that now uses another function starts all of them anew, also those
- * of a rule the two functions share.
+ * function in each use of it and judged by that rule with the values of the use written in. A rule that now
+ * uses another function starts all of them anew, also those of a rule the two functions share, and so does
+ * one that hands a rule of its function another value (D-93).
  */
 export function reconcileWritten(
   counts: GameState["ruleCounts"],
@@ -80,16 +78,9 @@ export function reconcileWritten(
   after: WrittenProgram,
 ): GameState["ruleCounts"] {
   if (counts === null) return null;
-  const actionsOf = ({ program }: WrittenProgram) =>
-    new Map<RuleId | undefined, RuleAction>(
-      program.groups.flatMap((group) =>
-        group.rules.map((rule) => [rule.id, rule.action] as const),
-      ),
-    );
-  const [previous, next] = [actionsOf(before), actionsOf(after)];
   const ofSameUse = Object.entries(counts).filter(([id]) => {
-    const user = innerRuleOf(Number(id))?.user;
-    return sameData(previous.get(user), next.get(user));
+    const inner = innerRuleOf(Number(id));
+    return inner === null || sameUse(before, after, inner.user);
   });
   return reconcileCounts(
     Object.fromEntries(ofSameUse),
@@ -165,38 +156,68 @@ export function campProgramOf(
 }
 
 /**
- * Whether two contents differ in what a character does by a program: the rules, the rule groups in
- * their order or the trip plan, compared as plain data, so the order in which an object's keys were
- * made counts for nothing. The identity counters of the program decide no behaviour and are left out
- * (D-442).
+ * Whether two contents differ in what a character does by a program: the rules with the values of the
+ * uses written in, the rule groups in their order or the trip plan, compared as plain data, so the order
+ * in which an object's keys were made counts for nothing. The identity counters of the program decide no
+ * behaviour and are left out (D-442).
  */
-function contentDiffers(before: Program, after: Program): boolean {
-  return !sameData(
-    [before.groups, before.tripPlan],
-    [after.groups, after.tripPlan],
+function contentDiffers(
+  before: WrittenProgram,
+  after: WrittenProgram,
+): boolean {
+  return (
+    !sameData(before.program.tripPlan, after.program.tripPlan) ||
+    !sameRules(before, after)
+  );
+}
+
+/** `saved` with the content `program`, its content revision one higher where the two differ (D-442). */
+function rewrittenProgram(
+  saved: SavedProgram,
+  program: Program,
+  { before, now }: FunctionChange,
+): SavedProgram {
+  const differs = contentDiffers(
+    { program: saved.program, functions: before },
+    { program, functions: now },
+  );
+  if (program === saved.program && !differs) return saved;
+  const contentRevision = saved.contentRevision + (differs ? 1 : 0);
+  return { ...saved, program, contentRevision };
+}
+
+/**
+ * The list after the player's functions changed as `change` gives: each use has the variables its function
+ * has now, and the content revision of each program rises by one where its rules, with the values of its
+ * uses written in, differ from what they were (D-442).
+ */
+export function withFunctionsChanged(
+  programs: readonly SavedProgram[],
+  change: FunctionChange,
+): SavedProgram[] {
+  return programs.map((saved) =>
+    rewrittenProgram(saved, programBroughtTo(saved.program, change), change),
   );
 }
 
 /**
- * The list with the content of the program numbered `id` replaced, and its content revision one
- * higher where the content differs from what it was (D-442). Each program that uses one of the functions
- * `rewritten` by the same save rises too, by one in all; the others stay.
+ * `withFunctionsChanged` with the content of the program numbered `id` replaced by `program`, whose uses
+ * have the variables of the functions as they are now. Where the same save changes no function and no
+ * value, `change` may be left out, and the other programs stay.
  */
 export function withProgramContent(
   programs: readonly SavedProgram[],
   id: ProgramId,
   program: Program,
-  rewritten: readonly ProgramFunction[] = [],
+  change: FunctionChange = {},
 ): SavedProgram[] {
-  return programs.map((saved) => {
-    const content = saved.id === id ? program : saved.program;
-    const differs =
-      contentDiffers(saved.program, content) ||
-      usedFunctions(content, rewritten).length > 0;
-    if (saved.id !== id && !differs) return saved;
-    const contentRevision = saved.contentRevision + (differs ? 1 : 0);
-    return { ...saved, program: content, contentRevision };
-  });
+  return programs.map((saved) =>
+    rewrittenProgram(
+      saved,
+      saved.id === id ? program : programBroughtTo(saved.program, change),
+      change,
+    ),
+  );
 }
 
 /**
@@ -458,10 +479,11 @@ export function withSavedProgram(
   list: FunctionList = {},
 ): GameResult {
   const next = { ...state, ...list };
+  const change = { before: state.functions, now: next.functions };
   return {
     state: rejudgedFaults({
       ...next,
-      programs: withProgramContent(state.programs, edited.id, program),
+      programs: withProgramContent(state.programs, edited.id, program, change),
       ...(state.countsProgram === edited.id && {
         ruleCounts: reconcileWritten(
           state.ruleCounts,
@@ -570,27 +592,24 @@ function zeroedProgress<Run extends GameMapRun>(run: Run): Run {
 /**
  * The state with the map run's copy replaced by `copy`, already checked: the counts are
  * reconciled with it and, where it differs from the copy before it — the rule groups, each whole
- * and in order with its identity, name, condition and rules, the rules of the functions they use, and
- * the identity counters — the streak and the beaten attacks of a map run not ended become 0, paused or
- * not, nothing made there counts any more and the count of the fed becomes 0 (`zeroedProgress`, D-131),
- * and a streak that stood above zero is reported as one event of its loss, at the map run's minute. A
- * trip-plan-only change leaves that progress and the counts.
+ * and in order with its identity, name, condition and rules, the rules of the functions they use with
+ * the values of each use written in, and the identity counters of the program — the streak and the
+ * beaten attacks of a map run not ended become 0, paused or not, nothing made there counts any more
+ * and the count of the fed becomes 0 (`zeroedProgress`, D-131), and a streak that stood above zero is
+ * reported as one event of its loss, at the map run's minute. A trip-plan-only change leaves that
+ * progress and the counts.
  */
 export function withCopyReplaced(
   state: GameState,
   run: GameMapRun,
   copy: ProgramCopy,
 ): GameResult {
-  const ruleContent = ({ program, functions }: ProgramCopy) => [
-    program.groups,
+  const counters = ({ program }: ProgramCopy) => [
     program.nextGroupId,
     program.nextRuleId,
-    expandedProgram(program, functions).groups,
   ];
-  const ruleContentChanged = !sameData(
-    ruleContent(run.copy),
-    ruleContent(copy),
-  );
+  const ruleContentChanged =
+    !sameData(counters(run.copy), counters(copy)) || !sameRules(run.copy, copy);
   const zeroed = !mapRunEnded(run) && ruleContentChanged;
   const events: GameEvent[] =
     zeroed && run.streak > 0
@@ -619,7 +638,7 @@ export function withCopyReplaced(
 /**
  * The measure „the copy has unsaved changes” on a list and a copy, with no map run around them: the
  * copy differs from its base, compared as whole data (trip plan and identity counters included), a
- * function was made or had its rules changed in it, or its program is gone from the list.
+ * function was made or had its rules or variables changed in it, or its program is gone from the list.
  */
 export function copyDiffers(
   programs: readonly SavedProgram[],
@@ -644,14 +663,23 @@ export function copyHasUnsavedChanges(state: GameState): boolean {
 
 /**
  * The measure „the copy's program has changes the copy lacks”: the copy's program is on the list
- * and its content differs from the copy's base, compared as `setProgram` compares programs. False
- * without a map run and where the program is gone.
+ * and its content differs from the copy's base, compared as `setProgram` compares programs. A value of a
+ * variable that only one of the two versions of a function has is no such change: it came with a change of
+ * the function, which `saveOutcome` tells. False without a map run and where the program is gone.
  */
 export function programHasChangesCopyLacks(state: GameState): boolean {
   const run = state.run;
   if (!run) return false;
-  const owner = programById(state.programs, run.copy.programId);
-  return owner !== undefined && !sameData(owner.program, run.copy.base);
+  const { programId, base, baseFunctions } = run.copy;
+  const owner = programById(state.programs, programId);
+  if (owner === undefined) return false;
+  const toList = { before: baseFunctions, now: state.functions };
+  const toBase = { before: state.functions, now: baseFunctions };
+  // The base goes to the list and back, so that both sides hold the shared values alone.
+  return !sameData(
+    programBroughtTo(owner.program, toBase),
+    programBroughtTo(programBroughtTo(base, toList), toBase),
+  );
 }
 
 function requireMapRun(state: GameState, operation: string): GameMapRun {
@@ -661,7 +689,8 @@ function requireMapRun(state: GameState, operation: string): GameMapRun {
 
 /**
  * Saves the map run's copy into its program: the program's content and the copy's base become the
- * copy, and the functions changed in the map run that it still uses go to the player's list with it
+ * copy, each use on the list with the variables its function has there, and the functions changed in the
+ * map run that it still uses go to the player's list with it
  * (D-164). The copy, the streak, the beaten attacks and the counts stay, and nothing asks for
  * confirmation where the program has changes the copy lacks. Allowed also in a map run ended in
  * death or a completion. Throws without a map run, without unsaved changes and with the copy's
@@ -674,17 +703,22 @@ export function saveCopyIntoProgram(state: GameState): GameResult {
     throw new Error("saveCopyIntoProgram: the copy's program is gone");
   if (!copyHasUnsavedChanges(state))
     throw new Error("saveCopyIntoProgram: the copy has no unsaved changes");
-  const saved = savedIntoProgram(run.copy, state.functions, freeName);
+  const discovered = { items: state.understanding.items };
+  const saved = savedIntoProgram(
+    run.copy,
+    state.functions,
+    freeName,
+    discovered,
+  );
   return {
     state: {
       ...state,
       ...(saved.functions && { functions: saved.functions }),
-      programs: withProgramContent(
-        state.programs,
-        owner.id,
-        run.copy.program,
-        saved.rewritten,
-      ),
+      programs: withProgramContent(state.programs, owner.id, saved.program, {
+        before: state.functions,
+        now: saved.functions,
+        discovered,
+      }),
       run: { ...run, copy: saved.copy },
     },
     events: [],
@@ -713,7 +747,12 @@ export function saveCopyAsNewProgram(
       `saveCopyAsNewProgram: the name is refused as ${checked.reason}`,
     );
   const id = state.nextProgramId;
-  const { program, held, list } = savedAsNew(run.copy, state, freeName);
+  const { program, copied, held, list } = savedAsNew(
+    run.copy,
+    state,
+    freeName,
+    { items: state.understanding.items },
+  );
   return {
     state: {
       ...state,
@@ -730,7 +769,7 @@ export function saveCopyAsNewProgram(
       ],
       nextProgramId: id + 1,
       mapPrograms: { ...state.mapPrograms, [run.character.id]: id },
-      run: { ...run, copy: unchangedCopy(id, program, held) },
+      run: { ...run, copy: unchangedCopy(id, copied, held) },
     },
     events: [],
   };

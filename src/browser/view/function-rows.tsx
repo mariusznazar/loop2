@@ -1,16 +1,17 @@
 /**
  * The row of a rule with a function in the list of rules (D-1147): folded, one row with the name of the
- * function, the number of its rules, what its rules show in that use and, in a map run, the rule that
- * acts now and the next one; unfolded, the rules of the function under it, which `function-editing.tsx`
- * draws and changes. Nothing runs when the module is imported.
+ * function, the values of that use, the number of its rules, what its rules show in that use and, in a
+ * map run, the rule that acts now and the next one; unfolded, the rules of the function under it, which
+ * `function-editing.tsx` draws and changes. Nothing runs when the module is imported.
  */
+import { filledRule, unfitRules } from "../sim/function-variables.js";
 import {
   innerRuleOf,
   isFunctionUse,
   useCount,
 } from "../sim/program-functions.js";
 import { judgedRow } from "../sim/run-readouts.js";
-import type { ProgramFunction, RuleId } from "../sim/types.js";
+import type { FunctionUse, ProgramFunction, RuleId } from "../sim/types.js";
 import { GameIcon } from "./controls/react-game-icon.js";
 import { FunctionRules } from "./function-editing.js";
 import { functionLook } from "./icon-look.js";
@@ -21,25 +22,30 @@ import {
   plaqueWordsOf,
   ruleCountText,
   RuleFrame,
+  SentenceParts,
   standingOf,
   type ListParts,
   type UseRowProps,
 } from "./rule-row.js";
 import { actionSentence, conditionSentence } from "./rule-sentence.js";
+import { valuePieces } from "./variable-words.js";
 
 /**
  * „teraz: 2. {condition} → {action}” and „potem: …” under the folded row, each only where the rule the
- * row of the run names belongs to this use.
+ * row of the run names belongs to this use; the rule reads with the values of the use.
  */
 function ActingLines({
   parts,
   user,
-  rules,
+  held,
+  use,
 }: {
   parts: ListParts;
   user: RuleId;
-  rules: ProgramFunction["rules"];
+  held: ProgramFunction;
+  use: FunctionUse;
 }) {
+  const { rules } = held;
   const programKind = useProgramKind();
   const named = [
     ["teraz", parts.plaques.now],
@@ -50,7 +56,7 @@ function ActingLines({
     if (inner === null || inner.user !== user) return null;
     const at = rules.findIndex((each) => each.id === inner.inner);
     if (at < 0) return null;
-    const { condition, action } = rules[at];
+    const { condition, action } = filledRule(rules[at], held, use);
     return (
       <span className="rule-use-line" key={word}>
         {`${word}: ${at + 1}. ${conditionSentence(condition, programKind)} → ${actionSentence(action)}`}
@@ -61,9 +67,10 @@ function ActingLines({
 
 /** The row of a use of a function and, while unfolded, the rows of its rules under it. */
 export function UseRow({ parts, groupId, rule, number }: UseRowProps) {
-  const use = isFunctionUse(rule.action) ? rule.action.use : null;
-  const held = parts.functions?.find((each) => each.id === use);
+  const use = isFunctionUse(rule.action) ? rule.action : null;
+  const held = parts.functions?.find((each) => each.id === use?.use);
   const rules = held?.rules ?? [];
+  const programKind = useProgramKind();
   const user = rule.id;
   const expanded = parts.unfolded.includes(user);
   const ofUse = (id: RuleId) => innerRuleOf(id)?.user === user;
@@ -76,6 +83,20 @@ export function UseRow({ parts, groupId, rule, number }: UseRowProps) {
   const faulted = expanded
     ? undefined
     : faultedRule(parts.expanded, parts.faults, rule);
+  const values =
+    held === undefined || use === null
+      ? []
+      : valuePieces(held, use, programKind, expanded);
+  // A thing that does not fit stands in sight on the folded row, whatever the function does (D-310);
+  // a gone value already stands in the row in its words (D-547).
+  const unfit =
+    expanded || held === undefined || use === null
+      ? undefined
+      : unfitRules(held, use)[0]?.reason;
+  const judgedReason =
+    silent || values.some((each) => each.gone && each.text === judged?.reason)
+      ? null
+      : judged?.reason;
   return (
     <>
       <RuleFrame
@@ -87,7 +108,10 @@ export function UseRow({ parts, groupId, rule, number }: UseRowProps) {
           <>
             <span className="rule-action">
               <GameIcon {...functionLook()} />
-              {held?.name}
+              <span className="rule-action-words">
+                {held?.name}
+                <SentenceParts pieces={values} />
+              </span>
             </span>
             <span className="rule-use-size">
               funkcja · {ruleCountText(rules.length)}
@@ -95,7 +119,7 @@ export function UseRow({ parts, groupId, rule, number }: UseRowProps) {
           </>
         }
         // Unfolded, each rule of the function gives its own reason and carries its own signs.
-        reason={silent ? null : judged?.reason}
+        reason={unfit ?? judgedReason}
         bar={judged?.bar}
         standing={expanded ? "" : standingOf(parts.signs, ofUse)}
         plaqueWords={expanded ? [] : plaqueWordsOf(parts.plaques, ofUse)}
@@ -113,8 +137,8 @@ export function UseRow({ parts, groupId, rule, number }: UseRowProps) {
         open={() => parts.onOpen({ groupId, ruleId: user })}
         collapser={{ expanded, onToggle: () => parts.toggleUse(user) }}
         below={
-          expanded ? null : (
-            <ActingLines parts={parts} user={user} rules={rules} />
+          expanded || held === undefined || use === null ? null : (
+            <ActingLines parts={parts} user={user} held={held} use={use} />
           )
         }
       />

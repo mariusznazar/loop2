@@ -10,7 +10,7 @@ import { GameIcon } from "../view/controls/react-game-icon.js";
 /** The kinds of the table Roles, by their names on the page. */
 type Kind = "tło" | "tekst" | "inne";
 
-/** The 43 roles of the styleguide's table Roles, in its order, with their kinds. */
+/** The 45 roles of the styleguide's table Roles, in its order, with their kinds. */
 const ROLES: readonly (readonly [string, Kind])[] = [
   ["page", "tło"],
   ["panel", "tło"],
@@ -18,9 +18,11 @@ const ROLES: readonly (readonly [string, Kind])[] = [
   ["rule-winning", "tło"],
   ["rule-running", "tło"],
   ["bracket", "tło"],
+  ["variable-field", "tło"],
   ["divider", "inne"],
   ["control-border", "inne"],
   ["bracket-border", "inne"],
+  ["variable-place", "inne"],
   ["accent", "inne"],
   ["on-accent", "inne"],
   ["selected", "inne"],
@@ -57,10 +59,15 @@ const ROLES: readonly (readonly [string, Kind])[] = [
   ["plate-function", "inne"],
 ];
 
-/** The six roles of the kind background, on which every role of the kind text stands. */
-const SURFACES = ROLES.filter(([, kind]) => kind === "tło").map(
-  ([name]) => name,
-);
+/** The backgrounds that carry one text role alone, with that role. */
+const OWN_TEXT: Readonly<Record<string, string>> = {
+  "variable-field": "text-strong",
+};
+
+/** The other six backgrounds, on which every role of the kind text stands. */
+const SURFACES = ROLES.filter(
+  ([name, kind]) => kind === "tło" && !(name in OWN_TEXT),
+).map(([name]) => name);
 
 function RoleSample({ name, kind }: { name: string; kind: Kind }) {
   if (kind === "tło") {
@@ -69,7 +76,10 @@ function RoleSample({ name, kind }: { name: string; kind: Kind }) {
       <span className="role-sample">
         <span
           className="role-surface"
-          style={{ backgroundColor: `var(--${name})` }}
+          style={{
+            backgroundColor: `var(--${name})`,
+            color: `var(--${OWN_TEXT[name] ?? "text"})`,
+          }}
         >
           Treść na tym tle
         </span>

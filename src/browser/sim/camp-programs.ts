@@ -15,7 +15,6 @@ import {
 } from "./data/conditions.js";
 import { ITEMS } from "./data/items.js";
 import { numberedGroup } from "./numbered-group.js";
-import { isFunctionUse } from "./program-functions.js";
 import type {
   Action,
   Condition,
@@ -173,7 +172,7 @@ export function fitsCamp(program: Program): boolean {
           ({ condition, action }) =>
             conditionFitsCamp(condition) &&
             ("gone" in action ||
-              isFunctionUse(action) ||
+              "use" in action ||
               programMayHold("camp", action)),
         ),
     )

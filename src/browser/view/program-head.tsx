@@ -420,7 +420,7 @@ export const FUNCTION_NAME_MESSAGES: Record<ProgramNameRefusal, string> = {
  * The head of a function opened on Programy (D-1148): the sentence about a waiting map run above a map
  * function, as above a map program (D-166), its name with „obóz” for a camp function (D-1146), „Zmień
  * nazwę” and „Usuń”, the switch „Objaśnienia”, why „Usuń” stands off (D-1144), the name field where it
- * is open and who uses the function. It holds no state.
+ * is open, the list of its variables and who uses the function. It holds no state.
  */
 export function FunctionHead({
   state,
@@ -428,6 +428,7 @@ export function FunctionHead({
   refusal,
   users,
   naming,
+  variables,
   renameButton,
   onRename,
   onRemove,
@@ -438,9 +439,11 @@ export function FunctionHead({
   /** Why „Usuń” stands off; null where it stands active. */
   refusal: string | null;
   /** The sentence of the programs that use the function; null where none does. */
-  users: string | null;
+  users: ReactNode;
   /** The name field, or null while it is closed. */
   naming: ReactNode;
+  /** The list „Zmienne”. */
+  variables: ReactNode;
   renameButton: RefObject<HTMLButtonElement | null>;
   onRename: () => void;
   onRemove: () => void;
@@ -473,6 +476,7 @@ export function FunctionHead({
       </div>
       {refusal === null ? null : <p className="function-refusal">{refusal}</p>}
       {naming}
+      {variables}
       {users === null ? null : <p className="rule-function-users">{users}</p>}
     </>
   );
