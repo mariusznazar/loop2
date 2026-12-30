@@ -1,8 +1,8 @@
 /**
- * The words of the variables of a function in the rows of a program and on the page of the function
- * (D-1147, D-1208): the value a use puts in the place of a variable, or the name of the variable. The
- * list of the rules of a function says through `ShownVariablesContext` which of the two its rows show,
- * so no sentence elsewhere changes. Nothing draws here.
+ * The words of the variables of a function in the rows of a program, on the page of the function and in the
+ * sentence of the editing (D-1147, D-1208): the value a use puts in the place of a variable, or the name of
+ * the variable. The list of the rules of a function says through `ShownVariablesContext` which of the two its
+ * rows show, so no sentence elsewhere changes. Nothing draws here.
  */
 import { createContext, useContext } from "react";
 import { programConditionDef } from "../sim/camp-programs.js";
@@ -70,17 +70,18 @@ const FOLDED_VALUES = 3;
 
 /**
  * What the row of a use says after the name of the function: its values in the order of the variables,
- * the folded row the first three and how many more, the unfolded one all with their names; nothing for a
- * function with no variable.
+ * the folded row the first three and how many more, the unfolded one all with their names; the sentence of
+ * the editing takes `all` with no names. Nothing for a function with no variable.
  */
 export function valuePieces(
   held: ProgramFunction,
   use: FunctionUse,
   programKind: ProgramKind,
   unfolded: boolean,
+  all = unfolded,
 ): SentencePiece[] {
   const variables = held.variables ?? [];
-  const shown = unfolded ? variables : variables.slice(0, FOLDED_VALUES);
+  const shown = all ? variables : variables.slice(0, FOLDED_VALUES);
   const pieces = shown.flatMap((variable, index): SentencePiece[] => [
     { text: index === 0 ? " — " : " · ", gone: false },
     ...(unfolded ? [{ text: `${variable.name}: `, gone: false }] : []),

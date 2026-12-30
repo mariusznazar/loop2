@@ -74,7 +74,15 @@ export function renameGroup(
 
 /** Whether a rule holds an element the game no longer has, which no edit may double (D-547). */
 export function ruleHoldsGone(rule: ProgramRule): boolean {
-  return goneRuleReason(rule) !== null;
+  // A gone thing in a value of a use of a function counts too, which only the group's reading sees.
+  return (
+    goneRuleReason(rule) !== null ||
+    groupHoldsGone({
+      ...numberedGroup(0),
+      condition: { kind: "always" },
+      rules: [rule],
+    })
+  );
 }
 
 /**

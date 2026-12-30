@@ -5,14 +5,16 @@
  * — its bar with „← Program” or „← Funkcja” and the breadcrumb, the sentence of the rule, the headings
  * of its sections and its bottom — are those of `rule-editing.tsx`. The panel changes one program rule,
  * or one rule group: for a rule its condition and its action, for a group its name and its condition.
- * The condition is a list of rows (`condition-field.tsx`), one of them the open row — the first in the
+ * Under the action of a use of a function with variables stands the part „Zmienne” (`variable-values.tsx`,
+ * D-1206). The condition is a list of rows (`condition-field.tsx`), one of them the open row — the first in the
  * order the sentence reads, into brackets, when the editing opens, and the one tapped or added by „+
  * warunek” or „+ nawias” after that; the field, which makes the edits of the list, tells the editing
  * where the open row stands after „W nawias”, a move or a deletion, and where the copy of a map run is
  * edited it is given the marks beside the conditions (D-300).
  *
  * The editing opens with no pick open (D-306), and one pick stands open at a time, under the row the
- * player clicked: the pick of the open row's condition, or the pick of the action in two steps. A click
+ * player clicked: the pick of the open row's condition, the pick of the action in two steps, or the pick of
+ * a thing in a variable. A click
  * on the row of a condition or of the action opens its pick, a second click on the same row or „Gotowe z
  * …” folds it, and a pick of another row folds the one open. The page may open the editing on a pick
  * (`field` of `RulePanelOpen`), which it does for a rule just added (D-124); in that rule a pick of a
@@ -81,6 +83,7 @@ import {
 } from "./rule-editing.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import type { TutorialTracker } from "./tutorial-tracker.js";
+import { VariableValues } from "./variable-values.js";
 
 /**
  * What the panel shows: a rule, or with a null rule a rule group, with no pick open or, with `field`,
@@ -199,7 +202,7 @@ type Shown = {
 function requestedPick(
   open: RulePanelOpen | null,
   rule: ProgramRule | undefined,
-): OpenPick | null {
+): "condition" | "action" | null {
   switch (open?.field) {
     case undefined:
       return null;
@@ -482,6 +485,7 @@ export function RulePanelView({
     within,
   );
   const edits = { ...pick.edits, described };
+  const run = copy ? state.run : null;
 
   const { openRow, openAction, fold } = pickToggles(opened, pendingFocus);
 
@@ -529,7 +533,7 @@ export function RulePanelView({
       />
       {rule === undefined ? null : (
         <p className="rule-panel-sentence">
-          {ruleAsSentence(rule, programKind, functions.name)}
+          {ruleAsSentence(rule, programKind, functions.used)}
         </p>
       )}
       {index === null ? (
@@ -555,7 +559,7 @@ export function RulePanelView({
         <ActionSection
           state={state}
           action={action}
-          functionName={functions.name}
+          functionName={functions.used?.name ?? null}
           open={active === "action"}
           described={described}
           onToggle={openAction}
@@ -568,11 +572,23 @@ export function RulePanelView({
               action={action}
               onDone={() => fold("action")}
               functions={functions.offered}
-              onChooseFunction={pick.chooseFunction}
+              onChooseFunction={(id) =>
+                pick.chooseFunction(functions.offered, id, run)
+              }
             />
           ) : null}
         </ActionSection>
       )}
+      <VariableValues
+        used={functions.used}
+        action={action}
+        items={state.understanding.items}
+        run={run}
+        described={described}
+        active={active}
+        onShow={opened.show}
+        onChoose={pick.chooseValue}
+      />
       <RuleEditingBottom
         program={program}
         groupId={groupId}

@@ -54,6 +54,7 @@ import {
 } from "./rule-sentence.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import type { TutorialTracker } from "./tutorial-tracker.js";
+import { valuePieces } from "./variable-words.js";
 
 /** The sentence the editing of a group holds under the group's condition (D-23). */
 export const GROUP_CONDITION_SENTENCE =
@@ -137,15 +138,23 @@ function inSentence(pieces: SentencePiece[]): SentencePiece[] {
 /**
  * The rule as one sentence, „Gdy {warunek}, postać robi: {czynność}.” (D-288): its condition in the
  * form of the row of the rule, a condition of several with the word of its connective and a bracket in
- * round brackets, and its action with its target, or for a use of a function its name
- * `functionName` as the player wrote it; an element the game no longer has stands in its place in the
+ * round brackets, and its action with its target, or for a use of a function the name of `used`, as the
+ * player wrote it, with all the values of the use; an element the game no longer has stands in its place in the
  * warning role (D-547). Pure apart from the element it returns.
  */
 export function ruleAsSentence(
   rule: ProgramRule,
   programKind: ProgramKind = "map",
-  functionName: string | null = null,
+  used: ProgramFunction | null = null,
 ): ReactNode {
+  const { action } = rule;
+  const does =
+    used === null || !isFunctionUse(action)
+      ? inSentence(actionParts(action))
+      : [
+          { text: used.name, gone: false },
+          ...valuePieces(used, action, programKind, false, true),
+        ];
   return (
     <>
       {"Gdy "}
@@ -153,14 +162,9 @@ export function ruleAsSentence(
         pieces={inSentence(conditionParts(rule.condition, programKind))}
       />
       {", postać robi: "}
-      <SentenceParts
-        pieces={
-          functionName === null
-            ? inSentence(actionParts(rule.action))
-            : [{ text: functionName, gone: false }]
-        }
-      />
-      {"."}
+      <SentenceParts pieces={does} />
+      {/* A value may end on the full stop of its unit, „2 szt.”. */}
+      {does.at(-1)?.text.endsWith(".") ? "" : "."}
     </>
   );
 }

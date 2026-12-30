@@ -21,11 +21,16 @@ import type {
   GameState,
   GonePart,
   GroupId,
+  MapRun,
   Program,
+  ProgramFunction,
   ProgramKind,
   ProgramRule,
   RuleAction,
+  VariableId,
+  VariableValue,
 } from "../sim/types.js";
+import type { Discovered } from "../sim/function-uses.js";
 import { useActionSuggestion } from "./action-suggestion.js";
 import {
   type ConditionPath,
@@ -37,7 +42,11 @@ import {
   withConditionValue,
 } from "./condition-edits.js";
 import type { FunctionView } from "./function-editing.js";
-import { editedFunctions, withFunctionUse } from "./function-picks.js";
+import {
+  editedFunctions,
+  withFunctionUse,
+  withUseValue,
+} from "./function-picks.js";
 import { namesItem } from "./item-target-pick.js";
 import {
   offeredItems,
@@ -51,8 +60,8 @@ import {
 } from "./program-editor.js";
 import type { TutorialTracker } from "./tutorial-tracker.js";
 
-/** The pick of the open row's condition or of the action, which stands open under its row. */
-export type OpenPick = "condition" | "action";
+/** The pick of the open row's condition, of the action or of a variable of a use, open under its row. */
+export type OpenPick = "condition" | "action" | `variable:${VariableId}`;
 
 /**
  * The open row and the pick open in the editing, as the panel's `useOpenField` gives them to the picks: the
@@ -174,9 +183,10 @@ export function pickedFunctionProgram(
   program: Program,
   groupId: GroupId,
   index: number,
-  id: FunctionId,
+  used: ProgramFunction,
+  discovered: Discovered,
 ): Program | null {
-  return withFunctionUse(program, groupId, index, id);
+  return withFunctionUse(program, groupId, index, used, discovered);
 }
 
 /** The program after the number `value` is committed to the condition at `row`; null where it changes nothing. */
@@ -280,8 +290,8 @@ export function pickTargetOf(
 }
 
 /**
- * The picks of the editing, as the panel draws them: a pick of a field, of a function and of a committed
- * number, the name typed into the group's name field, and the edits the pick fields get. `target` is null
+ * The picks of the editing, as the panel draws them: a pick of a field, of a function, of a value of a
+ * variable and of a committed number, the name typed into the group's name field, and the edits the pick fields get. `target` is null
  * while the panel draws nothing, and then every pick is a no-op. The hooks it calls stand here where the
  * panel's own hooks stood, so the panel's order of hooks is unchanged.
  */
@@ -343,16 +353,28 @@ export function usePickEdits({
   }
 
   /** A pick of a function: no action is picked, and no condition writes over it (D-988). */
-  function chooseFunction(id: FunctionId): void {
-    if (target === null || target.index === null) return;
+  function chooseFunction(
+    offered: readonly ProgramFunction[],
+    id: FunctionId,
+    run: MapRun | null,
+  ): void {
+    const used = offered.find((each) => each.id === id);
+    if (target === null || target.index === null || used === undefined) return;
     pickedAction(null);
     suggestion.end(opened.openKey);
     const next = pickedFunctionProgram(
       program,
       target.groupId,
       target.index,
-      id,
+      used,
+      { items: state.understanding.items, run },
     );
+    if (next !== null) onCommit(next);
+  }
+
+  function chooseValue(id: VariableId, value: VariableValue): void {
+    if (target === null || target.index === null) return;
+    const next = withUseValue(program, target.groupId, target.index, id, value);
     if (next !== null) onCommit(next);
   }
 
@@ -380,6 +402,7 @@ export function usePickEdits({
     setName,
     commitName,
     chooseFunction,
+    chooseValue,
     commitNumber,
     groupOf: suggestion.groupOf,
     edits: {
