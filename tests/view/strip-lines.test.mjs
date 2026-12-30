@@ -57,6 +57,7 @@ test("the regions stand in the order of the game's regions, each with its maps i
       "forestDeep4",
       "forestClearcut",
       "forestClearcut2",
+      "forestCrossroads",
       "forestGlade",
       "forestGlade2",
       "forestWolfTrail",
@@ -168,14 +169,24 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       y: 72,
     },
     {
+      id: "forestCrossroads",
+      state: "waiting",
+      name: "Las — rozstaje",
+      icon: null,
+      condition: null,
+      somebody: false,
+      x: 1340,
+      y: 124,
+    },
+    {
       id: "forestGlade",
       state: "padlock",
       name: null,
       icon: null,
       condition: "? · po: Zbocze",
       somebody: false,
-      x: 1340,
-      y: 124,
+      x: 1480,
+      y: 72,
     },
     {
       id: "forestGlade2",
@@ -184,8 +195,8 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       icon: null,
       condition: "?",
       somebody: false,
-      x: 1480,
-      y: 72,
+      x: 1620,
+      y: 124,
     },
     {
       id: "forestWolfTrail",
@@ -194,8 +205,8 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       icon: null,
       condition: "? · po: Zbocze",
       somebody: false,
-      x: 1620,
-      y: 124,
+      x: 1760,
+      y: 72,
     },
     {
       id: "forestWolfTrail2",
@@ -204,21 +215,11 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       icon: null,
       condition: "?",
       somebody: false,
-      x: 1760,
-      y: 72,
-    },
-    {
-      id: "forestLair",
-      state: "padlock",
-      name: null,
-      icon: null,
-      condition: "? · po: Las — wataha",
-      somebody: false,
       x: 1900,
       y: 124,
     },
     {
-      id: "forestRavine",
+      id: "forestLair",
       state: "padlock",
       name: null,
       icon: null,
@@ -228,17 +229,17 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       y: 72,
     },
     {
-      id: "forestRavine2",
+      id: "forestRavine",
       state: "padlock",
       name: null,
       icon: null,
-      condition: "?",
+      condition: "? · po: Las — wataha",
       somebody: false,
       x: 2180,
       y: 124,
     },
     {
-      id: "forestRavine3",
+      id: "forestRavine2",
       state: "padlock",
       name: null,
       icon: null,
@@ -248,14 +249,24 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       y: 72,
     },
     {
+      id: "forestRavine3",
+      state: "padlock",
+      name: null,
+      icon: null,
+      condition: "?",
+      somebody: false,
+      x: 2460,
+      y: 124,
+    },
+    {
       id: "forestPack2",
       state: "padlock",
       name: null,
       icon: null,
       condition: "? · po: Las — wataha",
       somebody: false,
-      x: 2460,
-      y: 124,
+      x: 2600,
+      y: 72,
     },
     {
       id: "forestPack3",
@@ -264,8 +275,8 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
       icon: null,
       condition: "?",
       somebody: false,
-      x: 2600,
-      y: 72,
+      x: 2740,
+      y: 124,
     },
   ]);
 });
@@ -273,10 +284,10 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
 test("a region's counter counts every map of the data, the share is its solved part in percent, and the strip is as wide as its circles stand", () => {
   const las = regionOf(stripLines(LAS_START, "computer", KNOWN), "Las");
   assert.equal(las.solved, 3);
-  assert.equal(las.total, 19);
-  assert.equal(las.share, 300 / 19);
+  assert.equal(las.total, 20);
+  assert.equal(las.share, 300 / 20);
   assert.equal(las.dimmed, false);
-  assert.equal(las.width, 2680);
+  assert.equal(las.width, 2820);
 });
 
 // decision: D-331 "It opens so when the player enters the screen Mapy from another screen"
@@ -504,7 +515,7 @@ test("the circles whose centre stands beyond the right edge of a scrolled strip 
 
 test("the tabs' counters read the waiting maps and the solved maps of all the data", () => {
   assert.deepEqual(stripLines(LAS_START, "computer", KNOWN).counters, {
-    krainy: "4 czeka",
+    krainy: "5 czeka",
     postep: `3 z ${TOTAL_MAPS}`,
   });
   assert.deepEqual(stripLines([], "computer", KNOWN).counters, {

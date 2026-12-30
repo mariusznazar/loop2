@@ -415,13 +415,14 @@ test("the way-on buttons after a completion of Las name the maps it opens, and n
     { mapId: "forestDeep", text: "Otwarte: Las — głębiej →" },
     { mapId: "wasteland", text: "Otwarte: Pustkowie →" },
   ]);
-  // Las — głębiej opens Las — wataha, the rung Las — głębiej II and Zbocze, in the data's order (D-466).
+  // Las — głębiej opens Las — wataha, the rung Las — głębiej II, Zbocze and then Las — rozstaje, in the data's order (D-466).
   assert.deepEqual(
     wayOnButtons(runOf({ mapId: "forestDeep", completion: { minute: 540 } })),
     [
       { mapId: "forestPack", text: "Otwarte: Las — wataha →" },
       { mapId: "forestDeep2", text: "Otwarte: Las — głębiej II →" },
       { mapId: "slope", text: "Otwarte: Zbocze →" },
+      { mapId: "forestCrossroads", text: "Otwarte: Las — rozstaje →" },
     ],
   );
   // Las — wataha opens Las — matecznik, Las — jar and then Las — wataha II, in the data's order (D-466).

@@ -76,8 +76,8 @@ async function explanationOf(document, run) {
 test("the explanation of temperature says that the fall is that of a character in its breastplate", async () => {
   // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the cells of the body row and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes"
   for (const [worn, degrees] of [
-    [{ torso: BREASTPLATE }, "0,0216"],
-    [{ torso: BREASTPLATE, head: CAP }, "0,01944"],
+    [{ torso: BREASTPLATE }, "0,022"],
+    [{ torso: BREASTPLATE, head: CAP }, "0,019"],
   ]) {
     await withPage(async ({ document }) => {
       assert.equal(
