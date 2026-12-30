@@ -18,7 +18,7 @@ import {
   type ReactNode,
 } from "react";
 import { nowAndNext } from "../sim/run-readouts.js";
-import type { GameState, Program, RuleId } from "../sim/types.js";
+import type { GameState, ProgramCopy, RuleId } from "../sim/types.js";
 import { runnerWords } from "./archetype-words.js";
 import {
   NEXT_LABEL,
@@ -26,6 +26,7 @@ import {
   PART_SEPARATOR,
   nowProgress,
   nowRows,
+  ruleLabel,
   waitsInPause,
   type NextRow,
   type NowRow,
@@ -85,13 +86,6 @@ function ActionBar({ progress }: { progress: number }) {
   );
 }
 
-/** Whether the program holds a rule of this number: a row names a rule only while the copy has it. */
-function holdsRule(program: Program, ruleId: RuleId): boolean {
-  return program.groups.some((group) =>
-    group.rules.some((rule) => rule.id === ruleId),
-  );
-}
-
 /**
  * A row of the class `className`. Where it names a rule of the copy it is a control, built as the
  * rows of the rule list are: a tab stop, a click, and Enter or Space; where it names none it is
@@ -100,18 +94,22 @@ function holdsRule(program: Program, ruleId: RuleId): boolean {
  */
 function RuleRow({
   className,
-  program,
+  copy,
   ruleId,
   onShowRule,
   children,
 }: {
   className: string;
-  program: Program;
+  copy: ProgramCopy;
   ruleId: RuleId | null;
   onShowRule: (ruleId: RuleId) => void;
   children: ReactNode;
 }) {
-  if (ruleId === null || !holdsRule(program, ruleId))
+  // A row names a rule only while the copy has it.
+  if (
+    ruleId === null ||
+    ruleLabel(copy.program, copy.functions, ruleId) === null
+  )
     return <div className={className}>{children}</div>;
   return (
     <div
@@ -145,16 +143,22 @@ export function NowRows({
   const run = state.run;
   const lines = nowAndNext(state);
   if (run === null || lines === null) return null;
-  const program = run.copy.program;
+  const { copy } = run;
   const inPause = waitsInPause(state, lines);
-  const rows = nowRows(lines, program, inPause, runnerWords(state));
+  const rows = nowRows(
+    lines,
+    copy.program,
+    inPause,
+    runnerWords(state),
+    copy.functions,
+  );
   // In the pause of the first game minute the row names no rule and holds no bar (D-334).
   const progress = inPause ? null : nowProgress(lines.now, state.realMsCarry);
   return (
     <>
       <RuleRow
         className="now-row"
-        program={program}
+        copy={copy}
         ruleId={
           !inPause && lines.now.kind === "action" ? lines.now.ruleId : null
         }
@@ -168,7 +172,7 @@ export function NowRows({
       </RuleRow>
       <RuleRow
         className="next-row"
-        program={program}
+        copy={copy}
         ruleId={lines.next.kind === "rule" ? lines.next.ruleId : null}
         onShowRule={onShowRule}
       >

@@ -2,11 +2,13 @@ import { ACTIONS } from "../sim/data/actions.js";
 import { CREATURES } from "../sim/data/creatures.js";
 import { ITEMS } from "../sim/data/items.js";
 import type { NowAndNext, NowLine } from "../sim/now-next.js";
+import { innerRuleOf, isFunctionUse } from "../sim/program-functions.js";
 import type {
   Action,
   DeathCause,
   GameState,
   Program,
+  ProgramFunction,
   RuleId,
 } from "../sim/types.js";
 import type { ArchetypeWords } from "./archetype-words.js";
@@ -68,11 +70,27 @@ export type NextRow = {
 /** The parts of the two rows. */
 export type NowRows = { now: NowRow; next: NextRow };
 
-/** „reguła 2.1” for the rule as the editor numbers it in the program, or null when the program lacks it. */
-function ruleLabel(program: Program, ruleId: RuleId): string | null {
+/**
+ * „reguła 2.1” for the rule as the editor numbers it in the program, and „reguła 3.1.2” for a rule of a
+ * function, numbered inside the use of it (D-292); null when the program or the function lacks it.
+ */
+export function ruleLabel(
+  program: Program,
+  functions: readonly ProgramFunction[] | undefined,
+  ruleId: RuleId,
+): string | null {
+  const inner = innerRuleOf(ruleId);
+  const user = inner?.user ?? ruleId;
   for (const [groupIndex, group] of program.groups.entries()) {
-    const ruleIndex = group.rules.findIndex((rule) => rule.id === ruleId);
-    if (ruleIndex >= 0) return `reguła ${ruleNumber(groupIndex, ruleIndex)}`;
+    const ruleIndex = group.rules.findIndex((rule) => rule.id === user);
+    if (ruleIndex < 0) continue;
+    const label = `reguła ${ruleNumber(groupIndex, ruleIndex)}`;
+    if (inner === null) return label;
+    const { action } = group.rules[ruleIndex];
+    if (!isFunctionUse(action)) return null;
+    const held = functions?.find(({ id }) => id === action.use);
+    const at = held?.rules.findIndex(({ id }) => id === inner.inner) ?? -1;
+    return at < 0 ? null : `${label}.${at + 1}`;
   }
   return null;
 }
@@ -97,6 +115,7 @@ function nowRow(
   line: NowLine,
   program: Program,
   words: ArchetypeWords,
+  functions: readonly ProgramFunction[] | undefined,
 ): NowRow {
   switch (line.kind) {
     case "action":
@@ -105,7 +124,7 @@ function nowRow(
         text: startWords(line.action),
         role: "text",
         right: joined([
-          ruleLabel(program, line.ruleId),
+          ruleLabel(program, functions, line.ruleId),
           `zostało ${line.minutesLeft} z ${line.minutes} min`,
         ]),
       };
@@ -145,7 +164,7 @@ export function waitsInPause(state: GameState, lines: NowAndNext): boolean {
 
 /**
  * The parts of the rows „Teraz” and „Potem” for what `nowAndNext` names, with the program of the copy
- * of the map run, which numbers the rules as the editor does (D-334, D-335). Where `inPause` is true
+ * of the map run and its `functions`, which number the rules as the editor does (D-334, D-335). Where `inPause` is true
  * (`waitsInPause`), „Teraz” reads the pause with no rule, no minutes and no icon. `words` are the words
  * of the map run's character, which a death names (D-334). Pure.
  */
@@ -154,19 +173,20 @@ export function nowRows(
   program: Program,
   inPause = false,
   words: ArchetypeWords,
+  functions?: readonly ProgramFunction[],
 ): NowRows {
   const next = lines.next;
   return {
     now: inPause
       ? { icon: null, text: PAUSE_WAIT_TEXT, role: "text", right: null }
-      : nowRow(lines.now, program, words),
+      : nowRow(lines.now, program, words, functions),
     next:
       next.kind === "rule"
         ? {
             icon: actionLook(next.action.kind),
             text: actionSentence(next.action),
             role: "text",
-            right: ruleLabel(program, next.ruleId),
+            right: ruleLabel(program, functions, next.ruleId),
           }
         : { icon: null, text: NO_WINNER_TEXT, role: "warning", right: null },
   };
