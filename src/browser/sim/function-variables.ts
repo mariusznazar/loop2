@@ -63,6 +63,24 @@ function isResource(thing: ItemId): thing is ResourceId {
   return Object.hasOwn(RESOURCES, thing);
 }
 
+/**
+ * Whether `thing` in the variable `id` stands as a resource in some rule of `rules`, so that the map has
+ * to have it (D-990).
+ */
+export function standsAtResource(
+  rules: readonly ProgramRule[],
+  id: VariableId,
+  thing: ItemId,
+): boolean {
+  return (
+    isResource(thing) &&
+    variablePlaces(rules, id).some(
+      (place) =>
+        "resource" in (place.of === "action" ? place.action : place.condition),
+    )
+  );
+}
+
 /** `part` with `thing` as its target; the caller answers for the thing fitting there. */
 function withThing<Part extends Condition | Action>(
   part: Part,
