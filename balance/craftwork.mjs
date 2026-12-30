@@ -2,7 +2,9 @@
 // other than a given one, on which maps they stand for the measured character (D-438, D-982,
 // D-1001), what a list needs raw for them, their making from a stock, the enchanting of a worn one as a mage at the
 // first level does it (D-794), and what a character is given: the stone of a craftsman's flint (D-438)
-// and the first lantern of a cook (D-1098). Each thing is
+// and the first lantern of a cook (D-1098). A dish is made from the stock beside them, one portion for
+// the pieces its row names, with no branch, no chance and no campfire, on the maps that stand after the
+// one where the player meets the cook (D-1292). Each thing is
 // read from the data: it is the work of another archetype where no skill of the given archetype grows
 // its making and a skill of another one does, and a craftsman's thing where some archetype cannot make
 // it, which the instrument makes itself whoever is measured. Nothing here writes a file, reads the
@@ -86,16 +88,46 @@ function meetingIndex(maker, maps) {
  * on no map whose data say that such things do not count there, whoever measures it (D-982). A thing of another
  * archetype stands only on a map that follows the meeting map in the order of the rows of `maps`, the
  * map whose own row places the figure of the archetype that makes the thing; a thing made at a place of
- * work stands only where `withinReachOfWork` says so, whoever measures it (D-1001); any other thing
+ * work stands only where `withinReachOfWork` says so, whoever measures it (D-1001); a dish that stays
+ * uncooked for the map stands there for the archetype that cooks it alone (D-1292); any other thing
  * stands on every map. The archetype a new account starts with is always met, so its things follow no
  * meeting map.
  */
 export function existsOnMap(item, mapId, archetype, maps = MAPS) {
   if (leavesOutOre(maps[mapId]) && isOfOre(item)) return false;
   if (!withinReachOfWork(item, mapId, maps)) return false;
+  if (staysUncooked(item, mapId, maps)) return archetype === cookOf(item);
   if (!isWorkOfAnother(item, archetype)) return true;
   const meeting = meetingIndex(makerOf(item, archetype), maps);
   return Object.keys(maps).indexOf(mapId) > meeting;
+}
+
+/** Whether `item` is a dish, which a character cooks and does not craft (D-1023). */
+export function isDish(item) {
+  return ITEMS[item].dish !== undefined;
+}
+
+/** The archetype whose skills grow the cooking of the dish `item`. */
+function cookOf(item) {
+  const growers = Object.keys(ACTIONS)
+    .filter((kind) => ACTIONS[kind].cooks !== undefined)
+    .flatMap((kind) => skillsGrowing(kind, item));
+  const cook = Object.keys(ARCHETYPES).find((name) =>
+    ARCHETYPES[name].predispositions.some((skill) => growers.includes(skill)),
+  );
+  if (cook === undefined)
+    throw new Error(`craftwork: no archetype of the data cooks ${item}`);
+  return cook;
+}
+
+/**
+ * Whether `item` is a dish that is not cooked from the stock for the map `mapId`: the map does not stand,
+ * in the order of the rows of `maps`, after the one where the player meets the archetype that cooks it
+ * (D-1292).
+ */
+export function staysUncooked(item, mapId, maps = MAPS) {
+  if (!isDish(item)) return false;
+  return Object.keys(maps).indexOf(mapId) <= meetingIndex(cookOf(item), maps);
 }
 
 /** Whether a character of `archetype` lights a fire with a flint, as its skills grow that action (D-560). */
@@ -128,38 +160,44 @@ export function givenTo(mapId, archetype, maps = MAPS) {
   return laid ? [] : [{ item: "stone", count: 1 }];
 }
 
+/** The pieces one making of `item` takes: those of its recipe, or those a portion of a dish is cooked of. */
+function ingredientsOf(item) {
+  return ITEMS[item].recipe?.uses ?? ITEMS[item].dish.of;
+}
+
+/** Whether the instrument can make `item`: a craftsman's thing that has a recipe, or a dish. */
+function canBeMade(item) {
+  return (
+    isDish(item) || (ITEMS[item].recipe !== undefined && isCraftsmanThing(item))
+  );
+}
+
 /**
- * The list with each craftsman's thing replaced by its ingredients by its recipe, opened until no such
- * thing is left, and the counts of one thing added (D-477). The other entries stay.
+ * The list with each craftsman's thing and each dish replaced by its ingredients, opened until no such
+ * thing is left, and the counts of one thing added (D-477, D-1292). The other entries stay.
  */
 export function rawListOf(list) {
   const counts = new Map();
   const open = (item, count) => {
-    const recipe = ITEMS[item].recipe;
-    if (recipe === undefined || !isCraftsmanThing(item)) {
+    if (!canBeMade(item)) {
       counts.set(item, (counts.get(item) ?? 0) + count);
       return;
     }
-    for (const use of recipe.uses) open(use.item, use.count * count);
+    for (const use of ingredientsOf(item)) open(use.item, use.count * count);
   };
   for (const { item, count } of list) open(item, count);
   return [...counts].map(([item, count]) => ({ item, count }));
 }
 
-/** Whether `item` is a craftsman's thing that has a recipe, so that the making can make it. */
-function canBeMade(item) {
-  return ITEMS[item].recipe !== undefined && isCraftsmanThing(item);
-}
-
 /**
  * The stock after one piece of `item` is made, or null where an ingredient lacks. An ingredient that
- * is a craftsman's thing and that the stock lacks is made first from its own ingredients (intermediate
+ * can itself be made and that the stock lacks is made first from its own ingredients (intermediate
  * things included). A piece kept piece by piece stands last in the chest with the numbers of the middle of
  * its kind (`pieceOfKind`), so no chance and no branch takes part.
  */
 function makeOne(stock, item) {
   let state = stock;
-  for (const use of ITEMS[item].recipe.uses) {
+  for (const use of ingredientsOf(item)) {
     while ((state.chest[use.item] ?? 0) < use.count) {
       const made = canBeMade(use.item) ? makeOne(state, use.item) : null;
       if (made === null) return null;
@@ -168,7 +206,7 @@ function makeOne(stock, item) {
   }
   const chest = { ...state.chest };
   let chestPieces = state.chestPieces;
-  for (const use of ITEMS[item].recipe.uses) {
+  for (const use of ingredientsOf(item)) {
     chest[use.item] -= use.count;
     chestPieces = movedToBackpack(chestPieces, [use]).chestPieces;
   }
@@ -177,11 +215,11 @@ function makeOne(stock, item) {
   return { chest, chestPieces: [...chestPieces] };
 }
 
-/** Whether the making of `item` takes `part`, directly or through other craftsman's things. */
+/** Whether the making of `item` takes `part`, directly or through other things that can be made. */
 function takesPart(item, part) {
   return (
     canBeMade(item) &&
-    ITEMS[item].recipe.uses.some(
+    ingredientsOf(item).some(
       (use) => use.item === part || takesPart(use.item, part),
     )
   );
@@ -200,10 +238,11 @@ function inMakingOrder(list) {
 }
 
 /**
- * The stock after the craftsman's things that the list names are made from it, in the order
- * `inMakingOrder` gives, up to each entry's count (D-477). A thing is made while the stock holds its
- * ingredients; one short of an ingredient it is not made, and the stock keeps what it holds. An entry
- * that is no craftsman's thing with a recipe is not made here. The stock given is not changed.
+ * The stock after the craftsman's things and the dishes that the list names are made from it, in the
+ * order `inMakingOrder` gives, up to each entry's count (D-477, D-1292). A thing is made while the
+ * stock holds its ingredients; one short of an ingredient it is not made, and the stock keeps what it
+ * holds. Any other entry is not made here, and a caller leaves out a dish that `staysUncooked` for its
+ * map. The stock given is not changed.
  */
 export function makeFromStock(stock, list) {
   let state = {

@@ -216,6 +216,7 @@ test("the check of well-formedness finds each fault of a laid order map and list
 const ORDER_MAP_IDS = [
   "forestGlade",
   "forestGlade2",
+  "forestSaplings",
   "slopeScree",
   "slopeScree2",
   "slopePass",

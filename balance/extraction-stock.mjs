@@ -200,11 +200,11 @@ function givenSupplies({ program, supplies }) {
 }
 
 /**
- * The chunk of the runs of `candidate` for the ore of `take`, each started with its supplies. It is a fed
- * attempt with nothing to fill, since such an attempt alone makes the craftsman's things its program
- * names before each run. No supplier runs in it: the fill target is empty, and the entry asks for no
- * item beside the own ones, so that no closing fill follows. The feed names the candidate's own map and,
- * as the list that is brought out, the ore alone.
+ * The chunk of the runs of `candidate` for the ore of `take`, each started with its supplies. It is a
+ * fed attempt with nothing to fill, since such an attempt alone makes the craftsman's things and the
+ * dishes its program names before each run. No supplier runs in it: the fill target is empty, and the
+ * entry asks for no item beside the own ones, so that no closing fill follows. The feed names the
+ * candidate's own map and, as the list that is brought out, the ore alone.
  */
 function suppliedChunk(
   candidate,

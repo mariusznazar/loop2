@@ -169,6 +169,11 @@ const MAP_RESOURCES = {
     { id: "berry", stock: 6 },
     { id: "fiber", stock: 6 },
   ],
+  forestSaplings: [
+    { id: "stick", stock: 9 },
+    { id: "berry", stock: 6 },
+    { id: "fiber", stock: 6 },
+  ],
   slopeScree: [
     { id: "stone", stock: 15 },
     { id: "stick", stock: 8 },

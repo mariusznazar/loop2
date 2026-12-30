@@ -116,6 +116,7 @@ test("the data of Las — głębiej and of Zbocze place the figures of the cook 
   const order = Object.keys(MAPS);
   assert.ok(order.indexOf("forestDeep") < order.indexOf("forestDeep2"));
   assert.ok(order.indexOf("slope") < order.indexOf("slopeRidge"));
+  assert.ok(order.indexOf("forestDeep") < order.indexOf("forestSaplings"));
   for (const rung of ["forestDeep2", "forestDeep3", "forestDeep4"])
     assert.equal(Object.hasOwn(MAPS[rung], "figure"), false, rung);
   for (const rung of ["slope2", "slope3"])

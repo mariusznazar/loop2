@@ -60,6 +60,7 @@ test("the regions stand in the order of the game's regions, each with its maps i
       "forestCrossroads",
       "forestGlade",
       "forestGlade2",
+      "forestSaplings",
       "forestWolfTrail",
       "forestWolfTrail2",
       "forestLair",
@@ -195,14 +196,24 @@ const LAS_CIRCLES_KNOWS_COOK = [
     y: 124,
   },
   {
+    id: "forestSaplings",
+    state: "padlock",
+    name: null,
+    icon: null,
+    condition: "?",
+    somebody: false,
+    x: 1760,
+    y: 72,
+  },
+  {
     id: "forestWolfTrail",
     state: "padlock",
     name: null,
     icon: null,
     condition: "? · po: Zbocze",
     somebody: false,
-    x: 1760,
-    y: 72,
+    x: 1900,
+    y: 124,
   },
   {
     id: "forestWolfTrail2",
@@ -211,21 +222,11 @@ const LAS_CIRCLES_KNOWS_COOK = [
     icon: null,
     condition: "?",
     somebody: false,
-    x: 1900,
-    y: 124,
-  },
-  {
-    id: "forestLair",
-    state: "padlock",
-    name: null,
-    icon: null,
-    condition: "? · po: Las — wataha",
-    somebody: false,
     x: 2040,
     y: 72,
   },
   {
-    id: "forestRavine",
+    id: "forestLair",
     state: "padlock",
     name: null,
     icon: null,
@@ -235,17 +236,17 @@ const LAS_CIRCLES_KNOWS_COOK = [
     y: 124,
   },
   {
-    id: "forestRavine2",
+    id: "forestRavine",
     state: "padlock",
     name: null,
     icon: null,
-    condition: "?",
+    condition: "? · po: Las — wataha",
     somebody: false,
     x: 2320,
     y: 72,
   },
   {
-    id: "forestRavine3",
+    id: "forestRavine2",
     state: "padlock",
     name: null,
     icon: null,
@@ -255,14 +256,24 @@ const LAS_CIRCLES_KNOWS_COOK = [
     y: 124,
   },
   {
+    id: "forestRavine3",
+    state: "padlock",
+    name: null,
+    icon: null,
+    condition: "?",
+    somebody: false,
+    x: 2600,
+    y: 72,
+  },
+  {
     id: "forestPack2",
     state: "padlock",
     name: null,
     icon: null,
     condition: "? · po: Las — wataha",
     somebody: false,
-    x: 2600,
-    y: 72,
+    x: 2740,
+    y: 124,
   },
   {
     id: "forestPack3",
@@ -271,8 +282,8 @@ const LAS_CIRCLES_KNOWS_COOK = [
     icon: null,
     condition: "?",
     somebody: false,
-    x: 2740,
-    y: 124,
+    x: 2880,
+    y: 72,
   },
 ];
 
@@ -287,10 +298,10 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
 test("a region's counter counts every map of the data, the share is its solved part in percent, and the strip is as wide as its circles stand", () => {
   const las = regionOf(stripLines(LAS_START, "computer", KNOWN), "Las");
   assert.equal(las.solved, 3);
-  assert.equal(las.total, 20);
-  assert.equal(las.share, 300 / 20);
+  assert.equal(las.total, 21);
+  assert.equal(las.share, 300 / 21);
   assert.equal(las.dimmed, false);
-  assert.equal(las.width, 2820);
+  assert.equal(las.width, 2960);
 });
 
 // decision: D-331 "It opens so when the player enters the screen Mapy from another screen"
