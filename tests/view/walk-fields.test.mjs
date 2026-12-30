@@ -3,12 +3,18 @@
 // program as in the game. The look, the wrapping and the touch sizes belong to the browser.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
+import {
+  itemTargets,
+  resourceTargets,
+} from "../../dist/browser/sim/action-targets.js";
+import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { innerRuleId } from "../../dist/browser/sim/program-functions.js";
 import { createCharacter, send } from "../../dist/browser/sim/game.js";
 import { actionTargetStep } from "../../dist/browser/view/rule-picks.js";
 import {
   actionParts,
   actionSentence,
+  takesResource,
 } from "../../dist/browser/view/rule-sentence.js";
 import {
   functionOf,
@@ -323,6 +329,31 @@ test("in a rule just added a thing added or taken away ends the suggestions of t
       assert.deepEqual(rules()[1].action, picked);
     });
 });
+
+// Breaks: the fields or the button given to „Wyczuj” or to any other action with a target.
+test("no other action with a target has a field or „+ jeszcze jedna rzecz” over its targets", async () =>
+  withPage(async (page) => {
+    // decision: D-1231 "„Wyczuj” and every other action with a target take one."
+    const opened = [];
+    for (const kind of Object.keys(ACTIONS)) {
+      if (kind === "walkTo") continue;
+      const [item] = itemTargets(kind);
+      // „Wyczuj” takes any resource, so its row names none.
+      const [resource = "stick"] = resourceTargets(kind);
+      if (item === undefined && !takesResource(kind)) continue;
+      const at = await editing(
+        page,
+        item === undefined ? { kind, resource } : { kind, item },
+      );
+      assert.ok(at.chosen().length === 1, `precondition: the list of ${kind}`);
+      assert.deepEqual(at.read(), [], kind);
+      assert.equal(at.says(MORE), false, kind);
+      opened.push(kind);
+      at.root.remove();
+    }
+    for (const kind of ["sense", "gather", "patrol", "eat", "craft"])
+      assert.ok(opened.includes(kind), `precondition: ${kind} takes a target`);
+  }));
 
 test("a click on another action and back on „Idź” starts with one thing", async () =>
   withPage(async (page) => {
