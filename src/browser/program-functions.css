@@ -8,6 +8,14 @@
 }
 
 /*
+ * The sentence of the rule in the editing names the picked function, whose name the player typed, so
+ * it breaks in the sentence (styleguide rule "A name typed by the player breaks in its row").
+ */
+.rule-panel-sentence {
+  overflow-wrap: break-word;
+}
+
+/*
  * The row of a rule with a function (D-1147; `function-rows.tsx`): the number of its rules beside its
  * name, and under the line of the action the rule that acts now and the next one, at the size of a
  * label.
