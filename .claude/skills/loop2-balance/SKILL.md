@@ -451,9 +451,9 @@ game or those `--maps` names: the map, its best share
 (`Best share`), whether it can be solved, its opener, the opener's best share, the map's best share
 with the opener's character (`Best share with the opener's character`), and `Harder than the opener`.
 The opener's character is the one the measurement builds for the opener, of the archetype the map's own
-data name: the practice and ranks from the maps before the opener, and its stock. So for an order map
-the opener's best share is the craftsman's on Zbocze, which the first table shows of the mage. The two
-shares of a map stand side by side: `Best share` is
+data name: the practice and ranks from the maps before the opener, and its stock. So for an order
+map of the craftsman that Zbocze opens the opener's best share is the craftsman's on Zbocze,
+which the first table shows of the mage. The two shares of a map stand side by side: `Best share` is
 measured from the maps before the map, and the verdict reads only the share with the opener's
 character against the opener's best share. A map that no map opens, as Skraj lasu, has dashes in the
 four cells of the opener, the verdict's included.

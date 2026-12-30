@@ -654,7 +654,7 @@ export const ROWS = {
   },
   // The maps of the cook; Las — głębiej, where she is met, opens the first of them (D-466).
   ...COOK_ROWS,
-  // The maps that ask for work done on them; Zbocze, where the craftsman is met, opens each (D-542) but
+  // The order maps of the craftsman; Zbocze, where the craftsman is met, opens each (D-542) but
   // Las — młodnik, which Las — polana opens.
   ...ORDER_ROWS,
   // The maps that ask for ore extracted on them, and Zbocze — hala, which Zbocze opens (D-466).

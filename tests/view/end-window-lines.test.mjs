@@ -452,7 +452,7 @@ test("the way-on buttons after a completion of Las name the maps it opens, and n
     [{ mapId: "forestClearcut", text: "Otwarte: Las — wyręb →" }],
   );
   // Pustkowie opens Pustkowie — legowisko and then Pustkowie II, and Zbocze opens Zbocze — grań and then Zbocze II
-  // (their opensAfter in the maps' data, D-466), and after those Zbocze opens its four order maps, then
+  // (their opensAfter in the maps' data, D-466), and after those Zbocze opens its four order maps of the craftsman, then
   // Zbocze — żleb and at the end Zbocze — hala.
   assert.deepEqual(
     wayOnButtons(runOf({ mapId: "wasteland", completion: { minute: 480 } })),
@@ -491,8 +491,8 @@ test("the way-on buttons after a completion of Las name the maps it opens, and n
       { mapId: "slopeForge", text: "Otwarte: Zbocze — kuźnia pod granią →" },
     ],
   );
-  // Las — polana opens its rung and then Las — młodnik, which opens nothing, and each other order map its
-  // rung alone (their opensAfter in the maps' data, D-466).
+  // Las — polana opens its rung and then Las — młodnik, which opens nothing, and each other order map of the
+  // craftsman its rung alone (their opensAfter in the maps' data, D-466).
   for (const [mapId, rung, name] of [
     ["slopeScree", "slopeScree2", "Zbocze — rumowisko II"],
     ["slopePass", "slopePass2", "Zbocze — przełęcz II"],

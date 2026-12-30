@@ -211,8 +211,8 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
   // Each wall stands after the map that opens it, in the data's order: Las — wyręb after Las — głębiej IV,
   // Pustkowie — legowisko after Pustkowie, Zbocze — grań after Zbocze; Martwa strefa waits for Las — jar.
   // The rungs that open with them stand in the same order: Pustkowie II after Pustkowie, Zbocze II after
-  // Zbocze, and Las — wataha II after Las — wataha. The four order maps, which Zbocze opens, stand after
-  // Zbocze II and before Las — matecznik.
+  // Zbocze, and Las — wataha II after Las — wataha. The four order maps of the craftsman that Zbocze opens
+  // stand after Zbocze II and before Las — matecznik.
   assert.deepEqual(
     sendMaps([
       "forestEdge",

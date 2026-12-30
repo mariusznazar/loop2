@@ -487,8 +487,8 @@ test("„Postęp” shows the rungs of Las in the data's order: Las — głębie
 
 // D-466: the three walls stand in their regions right after the map each opens, in the data's order:
 // Las — wyręb after Las — głębiej IV, Pustkowie — legowisko after Pustkowie, Zbocze — grań after Zbocze.
-// With each opener solved, the walls, Martwa strefa, which Las — jar opens, and the four order maps, which
-// Zbocze opens, stand on „Postęp” as open maps; the empty places left are the maps not yet opened of each
+// With each opener solved, the walls, Martwa strefa, which Las — jar opens, and the four order maps of the craftsman
+// that Zbocze opens, stand on „Postęp” as open maps; the empty places left are the maps not yet opened of each
 // region: six in Las, nine in Zbocze (Zbocze — żleb and Zbocze — hala, which slope opens, among its open maps) and four in Pustkowie. Catches a wall or an order put at the end of
 // its region where D-466 puts it elsewhere, or in another region.
 // The opening after the wrong map is caught by the rung test above, which counts the empty places.
@@ -567,7 +567,7 @@ test("„Postęp” shows the three walls in their regions, each right after its
 // item's name from its data, or the kit's name where it asks several items. Catches an order of the data whose
 // row lacks the pieces, names another item or count, or lists the items of the kit, and a rung that keeps the
 // count of the map it grows from or drops its streak.
-test("the rows of the four order maps and of their rungs read their streak and then what is to be made on them", () => {
+test("the rows of the four order maps of the craftsman that Zbocze opens and of their rungs read their streak and then what is to be made on them", () => {
   // decision: D-325 "„Co daje” and „Postęp” are lists, „Co daje” of the open maps grouped by the resources they give and „Postęp” of the open maps of each region in the order of the data with an empty place with no name after them for each map not yet opened, a row of either list being a link to `#/mapy/{map}` with the state circle, the name and the short demand of the map."
   const rows = catalogLines(
     input({
