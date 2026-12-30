@@ -186,9 +186,10 @@ test("in a combat turn the character takes a rule only where its whole condition
 
 test("an encounter carries out the rule whose whole condition holds, turn by turn", () => {
   const { run } = sentWith([]);
+  // The fox has no defence: eight kicks of 3 take its 24 health.
   const result = resolveCombat(
     run,
-    "wolf",
+    "fox",
     program(
       group(1, ALWAYS, [
         rule(11, all(ALWAYS, NO), DODGE),
