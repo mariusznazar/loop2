@@ -89,6 +89,45 @@
   overflow-wrap: break-word;
 }
 
+/* The uses in which a rule of the function will not work, in the sentence of its users (D-1148, D-39). */
+.rule-unfit {
+  color: var(--warning);
+}
+
+/*
+ * The list „Zmienne” of the page of a function (D-1148; `variable-list.tsx`): each variable in a frame of
+ * its own with its name, typed by the player, on its field, its kind and „⋯”.
+ */
+.function-variables {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-s);
+}
+
+.function-variable-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.function-variable {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  max-width: 100%;
+  padding: var(--space-2xs) var(--space-xs);
+  border: var(--frame-width) solid var(--control-border);
+  border-radius: var(--radius-plate);
+}
+
+.function-variable > .rule-variable-name {
+  min-width: 0;
+}
+
 /*
  * The list „Funkcje” stands under the list of programs in the same card, apart from the programs'
  * acts; its links are those of the list of programs (programs-screen.css).

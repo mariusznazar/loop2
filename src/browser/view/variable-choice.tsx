@@ -47,7 +47,7 @@ const LIMIT_SENTENCE =
   "Funkcja ma już dziesięć zmiennych, więc nie da się wybrać kolejnej.";
 
 /** Why a name typed for a variable may not stand (D-1200). */
-const NAME_MESSAGES = {
+export const VARIABLE_NAME_MESSAGES = {
   empty: "Wpisz nazwę zmiennej.",
   taken: "Zmienna o tej nazwie już istnieje.",
 } as const;
@@ -365,7 +365,7 @@ export function VariableChoice({
     );
     if (place === undefined) return [];
     const checked = variableName(content, variable.id, variable.name);
-    const error = checked.ok ? null : NAME_MESSAGES[checked.reason];
+    const error = checked.ok ? null : VARIABLE_NAME_MESSAGES[checked.reason];
     return [{ variable, place, error }];
   });
 

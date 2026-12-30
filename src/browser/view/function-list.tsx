@@ -3,7 +3,8 @@
  * the list of programs, each function a link to its address with the picked one marked and „obóz”
  * beside a camp function (D-1146), and the picked function opened on the right in the program panel,
  * as a program is: its name, which changes under the rules of the names of programs (D-169), „Usuń”,
- * which stands off while something uses it (D-1144), who uses it and its rules, with their editing.
+ * which stands off while something uses it (D-1144), the list of its variables, who uses it and its rules,
+ * with their editing.
  * No button makes a function or copies one. The acts of a function go to the simulation through
  * `createFunctionActs`; a change of its rules goes through the acts of the panel. The links of both
  * lists of Programy are drawn here. Nothing runs when the module is imported.
@@ -29,7 +30,7 @@ import {
   editorOf,
   FunctionList,
   ownFunctionView,
-  usersSentence,
+  usersWords,
   type FunctionView,
 } from "./function-editing.js";
 import { UseRow } from "./function-rows.js";
@@ -46,6 +47,7 @@ import { RulePanelView } from "./rule-panel.js";
 import type { ListParts } from "./rule-row.js";
 import { screenAddress } from "./screen-address.js";
 import type { StateStore } from "./state-store.js";
+import { VariableList } from "./variable-list.js";
 
 /** One link of a list of Programy: a program or a function. */
 type NamedLink = {
@@ -184,11 +186,13 @@ function NamedHead({
   held,
   acts,
   descriptions,
+  editFunction,
 }: {
   state: GameState;
   held: ProgramFunction;
   acts: FunctionActs;
   descriptions: DescriptionsSetting | undefined;
+  editFunction: PanelActions["editFunction"];
 }) {
   const [naming, setNaming] = useState<string | null>(null);
   const renameButton = useRef<HTMLButtonElement>(null);
@@ -221,7 +225,14 @@ function NamedHead({
       state={state}
       held={held}
       refusal={refusal === null ? null : refusalSentence(refusal)}
-      users={used ? usersSentence(state.programs, held.id) : null}
+      users={used ? usersWords(state.programs, held) : null}
+      variables={
+        <VariableList
+          held={held}
+          fallback={renameButton}
+          onChange={(content) => editFunction(held.id, content)}
+        />
+      }
       renameButton={renameButton}
       descriptions={descriptions}
       onRename={() => {
@@ -336,6 +347,7 @@ export function FunctionPanelView({
         held={held}
         acts={acts}
         descriptions={descriptions}
+        editFunction={actions.editFunction}
       />
       <div className="program-editing function-editing" ref={editing}>
         {followed === null ? (

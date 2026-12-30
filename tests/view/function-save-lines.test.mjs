@@ -32,6 +32,9 @@ import {
   programOf,
   rule,
   saved,
+  thing,
+  thingVariable,
+  withVariables,
 } from "../sim/function-fixture.mjs";
 import {
   newKnowingGame,
@@ -222,4 +225,33 @@ test("the card and the bar count and name the rules of a function the character 
       ]);
     }),
   );
+});
+
+test("a save says where a rule of the changed function will not work in another program", () => {
+  // decision: D-1148 "In a map run the sentence beside „Zapisz w programie” that names the other programs a save changes says the same of them."
+  const eaten = withVariables(
+    functionOf(5, "Zjedz", [rule(1, ALWAYS, EXPLORE)]),
+    thingVariable(1, "stick"),
+  );
+  const uses = { use: 5, values: { 1: "stick" } };
+  const start = send(
+    gameWith(
+      [
+        saved(1, "A", programOf([rule(1, ALWAYS, uses)])),
+        saved(2, "B", programOf([rule(1, ALWAYS, uses)])),
+      ],
+      [eaten],
+    ),
+    { mapId: "forest", characterId: 1 },
+    1760000000000,
+  ).state;
+  const state = changedInRun(start, {
+    rules: [rule(1, ALWAYS, thing(1, { kind: "eat", item: "berry" }))],
+    nextRuleId: 2,
+  });
+  assert.deepEqual(texts(state), [
+    "Zapis w programie zmieni też program B.",
+    "Nie zadziała: reguła 1 w programie B (reguła 1.1) — patyk tu nie pasuje.",
+  ]);
+  assert.deepEqual(warnings(state), [false, true]);
 });

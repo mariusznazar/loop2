@@ -1,13 +1,16 @@
 /**
  * What a save of the copy of a map run does to the functions, said where the player saves (D-164, D-172):
- * the other programs that change too, a fix that will be lost and a function changed outside the map run.
+ * the other programs that change too and where a rule will not work in them (D-1148), a fix that will be
+ * lost and a function changed outside the map run.
  * The head of the program panel draws the lines beside its save buttons and the question of „Zakończ”
  * under its sentence, each with the classes of its place. The facts are those of `function-copy.ts`.
  * Nothing runs when the module is imported.
  */
 import { saveOutcome } from "../sim/function-copy.js";
+import type { UnfitUse } from "../sim/function-uses.js";
 import { programById } from "../sim/program-lookup.js";
 import type { GameState, ProgramFunction, SavedProgram } from "../sim/types.js";
+import { ruleNumber } from "./program-editor.js";
 
 /** One line: its words and whether it warns of work that will be lost or was changed (D-39). */
 export type SaveLine = { text: string; warning: boolean };
@@ -17,6 +20,18 @@ function changesText(programs: readonly SavedProgram[]): string {
   const names = programs.map(({ name }) => name).join(", ");
   const noun = programs.length === 1 ? "program" : "programy:";
   return `Zapis w programie zmieni też ${noun} ${names}.`;
+}
+
+/**
+ * „Nie zadziała: reguła 4 w programie Podstawowy mag (reguła 2.2) — patyk tu nie pasuje.”, one sentence
+ * for each rule of a function a thing of a use does not fit (D-1148, D-1202); null where none.
+ */
+export function unfitText(unfit: readonly UnfitUse[]): string | null {
+  const sentences = unfit.map(
+    (each) =>
+      `Nie zadziała: reguła ${each.ruleNumber} w programie ${each.program.name} (reguła ${ruleNumber(each.groupIndex, each.ruleIndex)}) — ${each.reason}.`,
+  );
+  return sentences.length > 0 ? sentences.join(" ") : null;
 }
 
 /**
@@ -42,15 +57,20 @@ function outsideText({ name }: ProgramFunction, replaced: boolean): string {
 export function functionSaveLines(state: GameState): SaveLine[] {
   const run = state.run;
   if (run === null) return [];
-  const { changes, lost, outside } = saveOutcome(
+  const { changes, unfit, lost, outside } = saveOutcome(
     run.copy,
     state.programs,
     state.functions,
+    { items: state.understanding.items, run },
   );
+  const unfitLine = unfitText(unfit);
   const owned = programById(state.programs, run.copy.programId) !== undefined;
   return [
     ...(owned && changes.length > 0
       ? [{ text: changesText(changes), warning: false }]
+      : []),
+    ...(owned && unfitLine !== null
+      ? [{ text: unfitLine, warning: true }]
       : []),
     ...lost.map((each) => ({
       text: lostText(
