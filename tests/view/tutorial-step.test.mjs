@@ -18,6 +18,7 @@ import {
   standingScroll,
   stepPlace,
 } from "../../dist/browser/view/controls/react-tutorial-step.js";
+import { hintScrolls } from "../../dist/browser/view/controls/tutorial-reach.js";
 import { createMenuBar } from "../../dist/browser/view/menu-bar.js";
 
 // --- the place of the frame, from rectangles ------------------------------------------------------
@@ -1187,5 +1188,73 @@ test("on a phone the frame of a later step stands above an open sheet and takes 
     assert.equal(frameOf(document).style.top, "212px");
     await inAct(async () => sheet.remove());
     assert.equal(frameOf(document).style.top, "452px");
+  });
+});
+
+/** The blank room the root of the page holds for the end of the page. */
+const roomOf = (document) =>
+  document.documentElement.style.getPropertyValue("--tutorial-step-room");
+
+// Catches a page with no room, or too little, under a frame stuck to its bottom, a room that follows an open sheet
+// or goes when the frame stands elsewhere, and a room left behind by a hint that is gone.
+test("on a phone a later step holds blank room at the end of the page from the frame at the bottom, until it is gone", async () => {
+  // decision: D-482 "A step or a window lies over the screen (D-40) and moves nothing, save that in the phone layout (D-396) the end of the page holds, from the moment a step of a later moment stands until that hint is gone, as much blank room as lets everything at the end of the page be scrolled above the frame of the step."
+  await withPage(async ({ window, document }) => {
+    const rect = { left: 8, top: 20, right: 352, bottom: 100 };
+    const { root } = await drawLaterOnPhone(window, document, rect);
+    // 180 of the frame, 8 to the edge and 12 to what stands above it.
+    assert.equal(roomOf(document), "200px");
+    const sheet = document.createElement("section");
+    sheet.className = "over-screen-sheet";
+    measured(sheet, { left: 0, top: 400, right: 360, bottom: 640 });
+    await inAct(async () => document.body.append(sheet));
+    assert.equal(roomOf(document), "200px");
+    // The player scrolls the element under the place at the bottom, so the frame stands above it.
+    Object.assign(rect, { top: 420, bottom: 500 });
+    await inAct(() => document.dispatchEvent(new window.Event("scroll")));
+    assert.equal(roomOf(document), "200px");
+    await inAct(() => root.unmount());
+    assert.equal(roomOf(document), "");
+  });
+});
+
+// Catches a page that loses its blank room from under the window with no scroll of the hint, whose own
+// correction would close an open sheet.
+test("a step gone at the end of the page scrolls it back as a hint does, before the blank room goes", async () => {
+  await withPage(async ({ window, document }) => {
+    const rect = { left: 8, top: 20, right: 352, bottom: 100 };
+    const { root } = await drawLaterOnPhone(window, document, rect);
+    // The end of a page 3000 px high in a window of 640 px.
+    setPage(window, { width: 360, height: 640, scrollY: 2360 });
+    const seen = [];
+    window.scrollTo = (options) => {
+      seen.push([options, roomOf(document), hintScrolls(document)]);
+    };
+    await inAct(() => root.unmount());
+    assert.deepEqual(seen, [
+      [{ top: 2160, behavior: "instant" }, "200px", true],
+    ]);
+  });
+});
+
+// Catches the one scroll measured while the fonts still load, which then leaves the element under the frame.
+test("a later step whose page still loads its fonts scrolls once they stand", async () => {
+  // decision: D-536 "In the phone layout, where the frame stuck to the bottom of the window would cover the element a step of a later moment comes to stand at, the page scrolls once too, only as far as brings the element above the frame."
+  await withPage(async ({ window, document }) => {
+    let stand;
+    const ready = new Promise((resolve) => {
+      stand = resolve;
+    });
+    Object.defineProperty(document, "fonts", {
+      configurable: true,
+      value: { status: "loading", ready },
+    });
+    const rect = { left: 8, top: 400, right: 352, bottom: 500 };
+    const { scrolls } = await drawLaterOnPhone(window, document, rect);
+    assert.deepEqual(scrolls, []);
+    // The lines above grow by 20 px as the fonts stand.
+    Object.assign(rect, { top: 420, bottom: 520 });
+    await inAct(async () => stand());
+    assert.deepEqual(scrolls, [{ top: 80 }]);
   });
 });

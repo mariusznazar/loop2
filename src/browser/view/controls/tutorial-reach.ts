@@ -87,9 +87,13 @@ const scrolledByHint = new WeakSet<Document>();
 /**
  * Scrolls the page of `window` down by `by` for a hint, and marks the page as scrolled by a hint until that scroll
  * ends or the player acts. The mark lasts that long, not for one `scroll` event, since the scroll is smooth while a
- * step stands.
+ * step stands; `behavior` "instant" scrolls before anything else changes the page.
  */
-export function scrollPageForHint(window: Window, by: number): void {
+export function scrollPageForHint(
+  window: Window,
+  by: number,
+  behavior?: ScrollBehavior,
+): void {
   const { document } = window;
   function over(): void {
     scrolledByHint.delete(document);
@@ -100,7 +104,10 @@ export function scrollPageForHint(window: Window, by: number): void {
   scrolledByHint.add(document);
   window.addEventListener("scrollend", over);
   for (const type of PLAYER_ACTS) window.addEventListener(type, over, true);
-  window.scrollTo({ top: window.scrollY + by });
+  window.scrollTo({
+    top: window.scrollY + by,
+    ...(behavior === undefined ? {} : { behavior }),
+  });
 }
 
 /** Whether a scroll of `document` at this moment is one a hint makes, not one by the player. */

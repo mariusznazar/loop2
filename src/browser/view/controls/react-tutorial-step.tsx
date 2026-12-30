@@ -5,9 +5,9 @@
  * skips the steps (D-275), a plain button beside the main one where the step has it, and the main button that
  * goes on (D-274). The look stands in `styles.css`; `tests/view/tutorial-step.test.mjs` holds each case.
  *
- * The step lies over the page and moves nothing (D-482): the dimming and the frame are drawn into the body of
- * the page, outside every screen and its layers. The dimming is a hole of the element's rectangle in the
- * window, whose shadow covers the rest of the window, so the element stands lit. The frame stands under its
+ * The step lies over the page and moves nothing, save the end of the page of a phone (D-482, below): the dimming and
+ * the frame are drawn into the body of the page, outside every screen and its layers. The dimming is a hole of the
+ * element's rectangle in the window, whose shadow covers the rest of the window, so the element stands lit. The frame stands under its
  * element, above it where the window has no room under, and, in the phone layout, stuck to the bottom of the
  * window where there is no room under; a step of a later moment on a phone takes that bottom place first, above
  * whatever stands at the bottom edge. Where none of those has room, it stands beside the element, at its right or its
@@ -19,7 +19,11 @@
  * moment on a phone draws neither its frame nor its element while an open bottom sheet leaves its frame no room; it
  * waits then until the sheet closes, and reports that it stands only once its frame does (D-536).
  * Both stand in the coordinates of the window, so neither lengthens the page: a frame that did would move the end of the scroll, and with it its
- * element and its own place, again and again. Both take their place anew at every scroll of the page or of a
+ * element and its own place, again and again. The one length a step adds is the blank room at the end of the page of
+ * a phone, from the moment a step of a later moment stands until it is gone, so that everything at the end of the page
+ * can be scrolled above its frame (D-482): as high as the frame stuck to the bottom of the window takes, with what is
+ * pinned under it, whichever place the frame stands at, so the room depends neither on the scroll nor on itself
+ * (`setBlankRoom`). Both take their place anew at every scroll of the page or of a
  * frame inside it, drawn before the browser paints the scroll, at a resize and when the element, the frame or the
  * row of the page's sentences changes its size, so the frame moves with its element (D-529). When the step stands, the page scrolls its element
  * towards the middle of the window as far as the frame then stands beside it off every zone (`standingScroll`),
@@ -71,6 +75,9 @@ const NO_PARTS: readonly HTMLElement[] = [];
  */
 const GAP = 12;
 const EDGE = 8;
+
+/** The custom property on the root of the page that `styles.css` reads as the blank room at its end (D-482). */
+const ROOM = "--tutorial-step-room";
 
 /** The bottom sheet over the screen, which only the phone layout shows. */
 const SHEET = ".over-screen-sheet";
@@ -232,6 +239,15 @@ export function stepPlace(input: StepPlaceInput): StepPlace {
     zone = keepClear.find((z) => overlaps(rectAt(top), z));
   }
   return { side: "under", left, top };
+}
+
+/**
+ * The height of the blank room at the end of the page of a phone for a step of a later moment (D-482): from the lower
+ * edge of the window up to 12 px above the frame stuck to the bottom, so the frame, its 8 px to the edge, its 12 px to
+ * an element above it and the zones kept clear under it.
+ */
+function blankRoom(input: StepPlaceInput): number {
+  return Math.ceil(input.area.height - placing(input).tops.stuck + GAP);
 }
 
 /** A zone kept clear for the scroll a step makes, and whether it stays in the window as the page scrolls. */
@@ -421,6 +437,8 @@ type Spot = {
   frame: StepPlace;
   /** Whether the step waits at an open bottom sheet, so that neither its frame nor its element is drawn (D-536). */
   waits: boolean;
+  /** The blank room the end of the page holds for this step; 0 for one that holds none (D-482). */
+  room: number;
 };
 
 /** The rectangle `element` takes in the window now. */
@@ -456,6 +474,42 @@ function zonesOf(
 /** The bottom sheets open over the page (`over-screen.tsx`), which stand in its body. */
 function openSheets(document: Document): HTMLElement[] {
   return [...document.querySelectorAll<HTMLElement>(SHEET)];
+}
+
+/** Whether `zone` is fixed or stuck to the window, so that it stays there as the page scrolls. */
+function isPinned(zone: Element): boolean {
+  const position =
+    zone.ownerDocument.defaultView?.getComputedStyle(zone).position;
+  return position === "fixed" || position === "sticky";
+}
+
+/**
+ * Sets the blank room at the end of the page to `room` px, or takes it away at 0. Where the page loses length from
+ * under where it is scrolled to, the step scrolls it back first, at once and as a hint scrolls: the browser's own
+ * correction would read as a scroll by the player and close an open bottom sheet.
+ */
+function setBlankRoom(document: Document, room: number): void {
+  const view = document.defaultView;
+  const root = document.documentElement;
+  const held = Number.parseFloat(root.style.getPropertyValue(ROOM)) || 0;
+  if (view !== null && room < held) {
+    const lost = held - room;
+    const beyond = view.scrollY - (root.scrollHeight - view.innerHeight - lost);
+    const back = Math.min(beyond, lost, view.scrollY);
+    if (back > 0) scrollPageForHint(view, -back, "instant");
+  }
+  if (room === 0) root.style.removeProperty(ROOM);
+  else root.style.setProperty(ROOM, `${room}px`);
+}
+
+/**
+ * Calls `then` at once, or, while fonts of the page still load, once they stand: their lines then change the heights
+ * above an element, and a scroll measured before would leave it elsewhere than it aimed.
+ */
+function onceFontsStand(document: Document, then: () => void): void {
+  const fonts = document.fonts as FontFaceSet | undefined;
+  if (fonts?.status === "loading") void fonts.ready.then(then);
+  else then();
 }
 
 /**
@@ -538,13 +592,7 @@ function measuredStandingScroll(
     element: rect,
     size,
     area,
-    zones: zones.map((zone) => {
-      const position = view.getComputedStyle(zone).position;
-      return {
-        rect: rectOf(zone),
-        stays: position === "fixed" || position === "sticky",
-      };
-    }),
+    zones: zones.map((zone) => ({ rect: rectOf(zone), stays: isPinned(zone) })),
     phone: phoneLayout(),
     cover: barCover(element),
     scroll: {
@@ -577,10 +625,18 @@ function measuredSpot(
     later,
   };
   const sheets = later ? openSheets(document) : [];
+  // An open sheet takes no room: a scroll of the player closes it, and the frame comes down.
+  const pinned = zones.filter(
+    (zone) => !sheets.includes(zone) && isPinned(zone),
+  );
   return {
     hole,
     frame: stepPlace(input),
     waits: waitsAtSheet(input, zones, sheets),
+    room:
+      later && input.phone
+        ? blankRoom({ ...input, keepClear: pinned.map(rectOf) })
+        : 0,
   };
 }
 
@@ -618,6 +674,7 @@ function sameSpot(one: Spot, other: Spot): boolean {
   const b = rects(other);
   return (
     one.waits === other.waits &&
+    one.room === other.room &&
     one.frame.side === other.frame.side &&
     a.every((n, i) => n === b[i])
   );
@@ -690,6 +747,15 @@ export function ReactTutorialStep({
     framedNow.current?.(framed);
   }, [framed]);
 
+  // The blank room at the end of the page: there from the moment the step stands, before the scroll below is
+  // measured, and kept while it waits at a sheet; gone only with the step.
+  useLayoutEffect(() => {
+    if (spot !== null && !spot.waits)
+      setBlankRoom(element.ownerDocument, spot.room);
+  }, [element, spot]);
+  const page = element.ownerDocument;
+  useLayoutEffect(() => () => setBlankRoom(page, 0), [page]);
+
   // A scroll of the page or of any frame inside it, which does not bubble and so is heard in the capture
   // phase, a resize, a bottom sheet that comes or goes, and a change of the size of the element, of the frame or of the row of the page's sentences
   // above the screens, which moves the element when a sentence is closed. The frame stands in the window, so
@@ -727,14 +793,22 @@ export function ReactTutorialStep({
     const last = scrolledFor.current;
     if (last !== null && last.element === element && last.later === later)
       return;
-    scrolledFor.current = { element, later };
-    const by = measuredStandingScroll(
-      element,
-      here,
-      keepClearNow.current,
-      later,
-    );
-    if (by !== 0) scrollPageForHint(window, by);
+    let gone = false;
+    onceFontsStand(element.ownerDocument, () => {
+      if (gone) return;
+      scrolledFor.current = { element, later };
+      measureNow.current();
+      const by = measuredStandingScroll(
+        element,
+        here,
+        keepClearNow.current,
+        later,
+      );
+      if (by !== 0) scrollPageForHint(window, by);
+    });
+    return () => {
+      gone = true;
+    };
   }, [element, later, framed]);
 
   const stuck = framed && spot?.frame.side === "stuck";
