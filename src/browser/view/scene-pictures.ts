@@ -7,6 +7,7 @@
 import {
   SCENE_CREATURES,
   SCENE_DUST,
+  SCENE_FED,
   SCENE_FIRE,
   SCENE_FURNACE,
   SCENE_PROPS,
@@ -39,6 +40,8 @@ const SHEET_PICTURES: readonly ScenePicture[] = [
   SCENE_FIRE.picture,
   SCENE_FIRE.low.picture,
   SCENE_FURNACE.picture,
+  SCENE_FED.log.picture,
+  ...Object.values(SCENE_FED.people).map((spot) => spot.picture),
   SCENE_DUST,
 ];
 
