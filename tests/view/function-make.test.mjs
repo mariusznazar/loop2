@@ -11,6 +11,7 @@ import {
 } from "../../dist/browser/sim/function-acts.js";
 import { innerRuleId } from "../../dist/browser/sim/program-functions.js";
 import { actEntries } from "../../dist/browser/view/chronicle-entries.js";
+import { unfiredRules } from "../../dist/browser/view/end-window-lines.js";
 import { createProgramPanelActs } from "../../dist/browser/view/program-panel-acts.js";
 import { createProgramPanel } from "../../dist/browser/view/program-panel.js";
 import {
@@ -377,4 +378,17 @@ test("a change of a function in a map run gives one entry, under the number of i
     }),
     ["Przesunięto regułę 1.2.2 na 1.2.1: Zdrowie poniżej 30 pkt → Wędruj"],
   );
+});
+
+test("the rules that never fired are named one by one inside a use of a function", () => {
+  const empty = functionOf(6, "Pusta", []);
+  const state = sent(
+    [rule(1, ALWAYS, use), rule(2, ALWAYS, { use: 6 })],
+    [PACK, empty],
+  );
+  const fired = { [innerRuleId({ user: 1, inner: 1 })]: 2 };
+  assert.deepEqual(unfiredRules({ ...state, ruleCounts: fired }), [
+    { number: "1.1.2", text: "Zdrowie poniżej 30 pkt → Wędruj" },
+    { number: "1.2", text: "Zawsze → Pusta" },
+  ]);
 });
