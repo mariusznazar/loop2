@@ -6,7 +6,8 @@
  * tracker of the hints of the tutorial, which it tells of each result, send and stop (D-482). It draws
  * nothing: the game view hears of each result and each reading through `onTaken` and `onReading`.
  * The work of the camp, which goes on with no act of the player, it saves by a rhythm of its own
- * (D-207). For a swap of games it saves the present game and holds it still (D-207).
+ * (D-207). For a swap of games it saves the present game and holds it still (D-207). Beside the game
+ * state it keeps the turn shown of the fight under way, which the clock and the scene go by (D-830).
  * Nothing here runs when the module is imported.
  */
 import type { AccountClient } from "../account-api.js";
@@ -16,7 +17,8 @@ import { savedGame, type SavedGame } from "../sim/saved-game.js";
 import type { CharacterId, GameState, ProgramId } from "../sim/types.js";
 import type { MapId } from "../sim/data/maps.js";
 import type { CopyAct } from "./chronicle-entries.js";
-import { startClock } from "./clock.js";
+import { followFight, startClock, type FightBox } from "./clock.js";
+import type { TurnShown } from "./fight-time.js";
 import { createGameSaver, type LogoutSave } from "./game-saver.js";
 import {
   createTutorialTracker,
@@ -162,6 +164,21 @@ export type StateStore = {
 /** The real time between two saves of the work at the camp (D-207). */
 const CAMP_SAVE_MS = 5 * 60_000;
 
+/** The turn shown at each state a store has held in a fight. */
+const turnsShown = new WeakMap<GameState, TurnShown>();
+
+/**
+ * The turn of the fight that the store holding `state` shows, so that the scene goes by the same value
+ * as the clock; undefined without a fight and for a state no store holds.
+ */
+export const shownTurnOf = (state: GameState): TurnShown | undefined =>
+  turnsShown.get(state);
+
+/** Has `shownTurnOf` give the turn of `fight` for `state`. */
+function noteTurn(state: GameState, { kept }: FightBox): void {
+  if (kept !== null) turnsShown.set(state, kept.turn);
+}
+
 /**
  * What the work at the camp changes: the camp, and what it takes from and gives to the team. Compared
  * by what it holds, since each passed minute gives new objects, also where it changed nothing.
@@ -203,6 +220,8 @@ export function createStateStore(options: StateStoreOptions): StateStore {
   let halted = false;
   /** The saver is reading the state for a request it is about to send. */
   let readForSave = false;
+  const fight: FightBox = { kept: followFight(null, state, []) };
+  noteTurn(state, fight);
 
   /** Whether the store takes no result now. */
   const refuses = (): boolean =>
@@ -231,6 +250,8 @@ export function createStateStore(options: StateStoreOptions): StateStore {
       ({ kind }) => kind === "loopRunEnded" || kind === "loopSetOff",
     );
     state = result.state;
+    fight.kept = followFight(fight.kept, state, result.events);
+    noteTurn(state, fight);
     // Before the screens draw, so that a „Restart” ends the hints' moments of the run it stopped.
     if (result.events.some((event) => event.kind === "mapRunEnded"))
       hints.runStopped();
@@ -244,6 +265,7 @@ export function createStateStore(options: StateStoreOptions): StateStore {
 
   const clock = startClock(
     {
+      fight,
       get: () => state,
       apply: (result) => {
         // A reading the saver makes for a request is saved by that request.

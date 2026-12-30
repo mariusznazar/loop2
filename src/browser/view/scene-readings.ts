@@ -21,6 +21,7 @@ import type { SceneDrawing } from "./scene-picture.js";
 import type { SceneInstant } from "./scene-thing.js";
 import { reachedAt, sceneAt, walkSettled } from "./scene-timeline.js";
 import type { SceneShown } from "./scene-timeline.js";
+import { shownTurnOf } from "./state-store.js";
 
 /**
  * The memory of the scene with its two times, both counted from the clock and never from frames, so a
@@ -64,7 +65,7 @@ export function createReadings(
       drawing,
       events,
       () => reachedAt(before, now),
-      { ...now, late },
+      { ...now, late, turn: shownTurnOf(state) },
       GAME_MOVEMENTS,
       encounterTurns(state),
     );
