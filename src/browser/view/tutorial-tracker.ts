@@ -39,7 +39,7 @@ import {
   sameAdvice,
   type SharedHeld,
   type SharedReport,
-  type ProgramAdvice,
+  type HeldAdvice,
 } from "./tutorial-shared.js";
 
 /** The hint that stands now. */
@@ -49,8 +49,8 @@ export type StandingHint = {
   readonly step?: number;
   /** For a step of a later moment and the animation of the pick, the element it stands at. */
   readonly element?: HintElement;
-  /** For the step of the advice of a common condition, the advice it speaks of (D-810). */
-  readonly advice?: ProgramAdvice;
+  /** For the step of an advice of a program's layout or of a common condition, the advice it speaks of (D-810). */
+  readonly advice?: HeldAdvice;
 };
 
 /** What the screens and the layer of the tutorial see, as far as the moments of the hints need it. */

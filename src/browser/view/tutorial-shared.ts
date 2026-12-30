@@ -5,12 +5,35 @@ import {
   sharedConditions,
   type SharedCondition,
 } from "../sim/shared-condition.js";
+import type {
+  LongGroupAdvice,
+  SameRulesAdvice,
+} from "../sim/program-advice.js";
 import type { GroupId, Program, ProgramKind } from "../sim/types.js";
 
 /** The advice of a group, with the kind of the program it stands in, whose words name its condition. */
 export type ProgramAdvice = SharedCondition & {
   readonly programKind?: ProgramKind;
 };
+
+/**
+ * The advice that the same rules stand in a second place (D-1191), as the tracker holds it: whether the panel shows the
+ * copy of a map run, which the words of the saved program's place take (P-9).
+ */
+export type SameRulesHeld = SameRulesAdvice & { readonly copy: boolean };
+
+/** The advice the tracker holds, of any of the three kinds: a common condition, the same rules and a long group. */
+export type HeldAdvice = ProgramAdvice | SameRulesHeld | LongGroupAdvice;
+
+/** Whether the advice is the advice of a common condition, which only its condition names. */
+export function isSharedAdvice(advice: HeldAdvice): advice is ProgramAdvice {
+  return "condition" in advice;
+}
+
+/** Whether the advice is the advice of the same rules, which says whether the panel shows the copy. */
+export function isSameRulesAdvice(advice: HeldAdvice): advice is SameRulesHeld {
+  return "copy" in advice;
+}
 
 /**
  * What a program panel reports about the advice: the advice of the group it shows now, or null where the
@@ -47,8 +70,8 @@ export function nextShared(
 
 /** Whether two advices say the same, so that the step that shows one shows the other. */
 export function sameAdvice(
-  one: ProgramAdvice | undefined,
-  other: ProgramAdvice | undefined,
+  one: HeldAdvice | undefined,
+  other: HeldAdvice | undefined,
 ): boolean {
   return JSON.stringify(one ?? null) === JSON.stringify(other ?? null);
 }

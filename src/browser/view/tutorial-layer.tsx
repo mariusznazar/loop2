@@ -6,7 +6,8 @@
  * of in place of `{imię}`, the nominative alone (D-530), and keeps the roles of their parts.
  *
  * A screen marks what a hint needs on the page with attributes, which `TUTORIAL_MARKS` names: `data-tutorial` on
- * the element a step lights up, with the element's name from the data; `data-tutorial-clear` on a zone a step
+ * the element a step lights up, with the element's name from the data, a space between two names where one header
+ * carries two hints; `data-tutorial-clear` on a zone a step
  * keeps clear; `data-tutorial-window` on an element that stands while the screen of a window stands, with the
  * identifiers of the windows that stand over it, a space between two. The page marks, by `data-tutorial-reach`,
  * the parts a modal hint takes out of reach: the menu bar and the block of the screens; the row of warnings under
@@ -48,7 +49,9 @@ import {
   type HintDef,
   type HintElement,
   type HintId,
+  type HintLongGroupAdvice,
   type HintMoment,
+  type HintSameRulesAdvice,
   type HintText,
 } from "../sim/data/hints.js";
 import { setPaused } from "../sim/game.js";
@@ -67,15 +70,24 @@ import { screenAddress } from "./screen-address.js";
 import type { Screen } from "./screen-address.js";
 import type { StateStore } from "./state-store.js";
 import { sharedConditionAdvice } from "./shared-condition-words.js";
+import { longGroupText, sameRulesText } from "./program-advice-words.js";
 import { stripLines } from "./strip-lines.js";
 import { TutorialBracket } from "./tutorial-bracket.js";
 import { TutorialLoop } from "./tutorial-loop.js";
 import { TutorialPicture } from "./tutorial-picture.js";
 import type { StandingHint, StepCounter } from "./tutorial-tracker.js";
+import {
+  isSameRulesAdvice,
+  isSharedAdvice,
+  type HeldAdvice,
+} from "./tutorial-shared.js";
 
 /** The attributes a screen and the page put on the page for the tutorial. */
 export const TUTORIAL_MARKS = {
-  /** On the element a step lights up: the element's name from the data. */
+  /**
+   * On the element a step lights up: the element's name from the data, or several names with a space between two, since
+   * one header may carry two hints (P-8).
+   */
   element: "data-tutorial",
   /** On a zone a step keeps clear. */
   clear: CLEAR_MARK,
@@ -145,7 +157,8 @@ const ELEMENT_NAMES: readonly HintElement[] = [
     (Object.values(HINTS) as readonly HintDef[]).flatMap(
       (def): HintElement[] => {
         if (def.kind === "steps") return def.steps.map((step) => step.element);
-        if (def.kind === "advice") return [def.element];
+        if (def.kind === "advice" || def.kind === "programAdvice")
+          return [def.element];
         if (def.kind === "step" || def.kind === "animation")
           return [
             def.element,
@@ -183,8 +196,10 @@ function scanMarks(root: HTMLElement): Marks {
   );
   for (const element of marked) {
     if (!isShown(element)) continue;
-    const name = element.getAttribute(TUTORIAL_MARKS.element);
-    if (name !== null && !elements.has(name)) elements.set(name, element);
+    const names =
+      element.getAttribute(TUTORIAL_MARKS.element)?.split(" ") ?? [];
+    for (const name of names)
+      if (name !== "" && !elements.has(name)) elements.set(name, element);
     const over = element.getAttribute(TUTORIAL_MARKS.window)?.split(" ") ?? [];
     for (const window of over)
       if (!windows.has(window)) windows.set(window, element);
@@ -375,6 +390,21 @@ function topOf(part: WindowPart, state: GameState): ReactNode {
 }
 
 /**
+ * The text of an advice of a program's layout (D-1190, D-1191) that stands, or null where the advice held is of
+ * another kind than the hint speaks of.
+ */
+function programAdviceText(
+  def: HintSameRulesAdvice | HintLongGroupAdvice,
+  advice: HeldAdvice,
+): string | null {
+  if ("texts" in def)
+    return isSameRulesAdvice(advice) ? sameRulesText(advice, def) : null;
+  return isSameRulesAdvice(advice) || isSharedAdvice(advice)
+    ? null
+    : longGroupText(advice.count, def);
+}
+
+/**
  * The step or window of `def` that stands: its parts, or null where its element or window mark is not on the
  * screen.
  */
@@ -410,7 +440,12 @@ function partOf(
     case "advice": {
       const advice = standing.advice;
       const element = found.elements.get(def.element);
-      if (advice === undefined || element === undefined) return null;
+      if (
+        advice === undefined ||
+        !isSharedAdvice(advice) ||
+        element === undefined
+      )
+        return null;
       return {
         common: {
           heading: def.heading,
@@ -423,6 +458,26 @@ function partOf(
           element,
           later: true,
           text: [{ text: sharedConditionAdvice(advice, def) }],
+        },
+      };
+    }
+    case "programAdvice": {
+      const advice = standing.advice;
+      const element = found.elements.get(def.element);
+      const text = advice === undefined ? null : programAdviceText(def, advice);
+      if (text === null || element === undefined) return null;
+      return {
+        common: {
+          heading: def.heading,
+          title: def.title,
+          buttons: def.buttons,
+        },
+        part: {
+          kind: "step",
+          key: `${id} ${def.element}`,
+          element,
+          later: true,
+          text: [{ text }],
         },
       };
     }
@@ -476,9 +531,6 @@ function partOf(
         },
       };
     }
-    // A kind of hint the layer has no case for draws nothing (P-11).
-    default:
-      return null;
   }
 }
 
