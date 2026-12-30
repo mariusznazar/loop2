@@ -1,0 +1,11 @@
+# Findings of the review of slice 16 (range 25c95db93..f5478deab), blocking
+
+### Critical 1 — removing `withUsesOf` makes the reader of saved games throw on crafted input
+
+- Place: `src/browser/sim/carried-save.ts` `withCopyKept` (pass removed), with `src/browser/sim/function-copy.ts` `savedAsNew` (`if (saved && !changed.has(each)) return each;`).
+- What is wrong: `withUsesOf` did more than bring values over. It re-read each use of the kept program through `carriedUse`, which runs `checkStoredProgram` against the list's functions, and turned a use the list does not allow into a gone part. `programBroughtTo` checks nothing. When the list's function and the copy's function under one number differ in `kind` (list `camp`, copy `map`, copy unchanged against its base), `savedAsNew` shares the number with the list. The kept map program then uses a camp function, and `throughTheLoad` refuses the game.
+- Result of the probe: on base 25c95db93 the document is carried, the kept program "Las (z wyprawy)" holds `{gone:"F"}` and is named in `programsWithGone`. On head f5478deab `carriedSave` throws `carried game: the load refuses it as shape`. The control case (same kind) gives the same result on both.
+- Why it matters: the saved game is the task's trust boundary, and `carried-save.ts` states the reader "throws for no value of a document". The slice's goal says the reader behaves as before. A damaged or edited save now stops the whole carrying instead of costing one rule. The executor's claim "the second pass changed nothing / the two cannot differ here" is false. Its 704-pair probe varied only variables, never the function's kind. The five test files of the slice pass, so no test holds this case.
+- Evidence: `.runs/task-cycles/zmienne-w-funkcjach/reports/reviewer-16-probe.mjs`. It is run as `node reviewer-16-probe.mjs <root of a built checkout>`; the build used was `tsc -p tsconfig.browser.json`.
+- A fix needs a test with this document. Restoring the pass, or making the kept program's use of a function the list holds under another kind become what it was before, both keep the old behaviour. The other ground on which `checkFunctionUse` refuses a use, rule numbers at or above the compose bound, was probed with a huge rule id on the list function: head and base agree there.
+

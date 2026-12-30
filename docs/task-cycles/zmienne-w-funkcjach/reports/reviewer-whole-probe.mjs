@@ -1,0 +1,13 @@
+import { actEntries } from "../../../../dist/browser/view/chronicle-entries.js";
+import { editFunctionInCopy } from "../../../../dist/browser/sim/function-acts.js";
+import { send } from "../../../../dist/browser/sim/game.js";
+import { ALWAYS, functionOf, gameWith, programOf, rule, saved, thing, thingVariable, withVariables } from "../../../../tests/sim/function-fixture.mjs";
+const G = { kind: "gather", resource: "berry" };
+const F = withVariables(functionOf(5, "Zbieraj", [rule(1, ALWAYS, thing(1, G))]), thingVariable(1, "berry"));
+const p = programOf([rule(1, ALWAYS, { use: 5, values: { 1: "berry" } }), rule(2, ALWAYS, { use: 5, values: { 1: "stick" } })]);
+const s = send(gameWith([saved(1, "A", p)], [F]), { mapId: "forest", characterId: 1 }, 1760000000000).state;
+const after = editFunctionInCopy(s, 5, { ...F, rules: [rule(1, ALWAYS, G)] });
+console.log(JSON.stringify(after.events), actEntries({ kind: "edit", move: null }, s, after.state));
+const q = programOf([rule(1, ALWAYS, { use: 5, values: { 1: "stick" } })]);
+const s2 = send(gameWith([saved(1, "A", q)], [F]), { mapId: "forest", characterId: 1 }, 1760000000000).state;
+console.log(actEntries({ kind: "edit", move: null }, s2, editFunctionInCopy(s2, 5, { ...F, rules: [rule(1, ALWAYS, G)] }).state).map((e) => e.text));
