@@ -16472,6 +16472,19 @@ A window says that the archetype left its first tool in the chest (D-541) only w
 *Rationale:* A player who met the craftsman was not told that it is a character to play, how it differs from the mage or where it is created, so the game says it at the moment of the meeting, while the player looks at whom the character met. A player who already knows an archetype would never have that moment again, so the window waits at Siedziba, where a character is created. The steps of the first visit come first there, since they show a new player the way to the first map. Accepted with it: a player who knows the archetype well sees once a window they do not need; on a low phone the window may scroll. A player with no tool in the chest must not be sent to look for one, so the sentence on it depends on its arrival, while the way to the next one is of use to every player.
 *Rejected:* a description alone, where a character is created — no cost to the product known; the window at the meeting alone — the players of today learn nothing of the craftsman; for the sentence on the tool: a fourth point of its own — a taller window that scrolls sooner on a low phone.
 
+### D-1130 — Does a press on a step or a window of the tutorial close what the player opened?
+
+A press on a step or a window of the tutorial, on its buttons or on any other place of it, is no click outside anything the player opened: a block over the screen, the menu „⋯” and the menu „Konto” stay as they stood, though each closes at a click outside it elsewhere.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-482 · narrows D-27 · narrows D-217 · narrows D-285 · narrows D-501 · narrows D-503 · narrows D-1100
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* a step or a window of the tutorial lies over what the player has opened and speaks by itself, so pressing it is an answer to the hint and not the player pointing at a place beside the block or the menu. Discoveries and hints are frequent in a new game, and the player would otherwise open the large map again after each one.
+*Rejected:* unknown
+
 ## Withdrawn identifiers
 
 | Identifier | Why | Successors |

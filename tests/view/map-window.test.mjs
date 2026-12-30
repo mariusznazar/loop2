@@ -6,6 +6,9 @@
 // plain data or of a handful of words (D-268).
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { mock, test } from "node:test";
+import { createElement } from "react";
+import { createRoot } from "react-dom/client";
+import { ReactTutorialStep } from "../../dist/browser/view/controls/react-tutorial-step.js";
 import {
   advanceMinutes,
   createCharacter,
@@ -316,6 +319,43 @@ test("after leaving the screen only „Powiększ” opens the window again", asy
     await game.update(game.state);
     assert.equal(game.window(), null);
     await game.open();
+  });
+});
+
+// Catches a press on a hint of the tutorial taken for a click outside the window, so that „Rozumiem” takes
+// the large map with the hint.
+test("„Rozumiem” of a hint that stands over the window closes the hint alone, and the window stays", async () => {
+  // decision: D-1130 "A press on a step or a window of the tutorial, on its buttons or on any other place of it, is no click outside anything the player opened"
+  await withPage(async (page) => {
+    const game = await screenAt(page);
+    await game.open();
+    const host = page.document.createElement("div");
+    page.document.body.append(host);
+    const root = createRoot(host);
+    await inAct(() =>
+      root.render(
+        createElement(ReactTutorialStep, {
+          element: game.element,
+          later: true,
+          heading: "Podpowiedź",
+          title: "Postać marznie",
+          text: [{ text: "Rozpal ognisko." }],
+          main: {
+            label: "Rozumiem",
+            onClick: () => root.unmount(),
+          },
+        }),
+      ),
+    );
+    const understood = [...page.document.querySelectorAll("button")].find(
+      (button) => button.textContent === "Rozumiem",
+    );
+    assert.ok(game.window(), "precondition: the window stands under the hint");
+
+    await press(understood);
+
+    assert.equal(page.document.querySelector(".tutorial-step"), null);
+    assert.ok(game.window(), "the window of the large map stays");
   });
 });
 

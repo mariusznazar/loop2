@@ -359,6 +359,24 @@ test("a click inside the menu keeps it open", async () => {
   });
 });
 
+// Catches a press on a hint of the tutorial taken for a click outside the menu, which closes it with the hint.
+test("a press on a step or a window of the tutorial leaves the menu „Konto” open", async () => {
+  // decision: D-1130 "A press on a step or a window of the tutorial, on its buttons or on any other place of it, is no click outside anything the player opened"
+  await withPage(async (page) => {
+    await openBar(page);
+    await press(buttonNamed(page.root, "Konto"));
+    for (const frame of ["tutorial-step", "tutorial-window"]) {
+      const hint = page.document.createElement("section");
+      hint.className = frame;
+      const understood = page.document.createElement("button");
+      hint.append(understood);
+      page.document.body.append(hint);
+      await press(understood);
+      assert.equal(isOpen(page.root), true, frame);
+    }
+  });
+});
+
 test("a closed menu takes no focus: Escape and a click outside leave focus where it is", async () => {
   await withPage(async (page) => {
     const { outside, field } = await openBar(page);

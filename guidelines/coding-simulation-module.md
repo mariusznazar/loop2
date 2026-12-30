@@ -212,8 +212,10 @@ nazywa. Czytaj ją przez `action-kinds.ts` albo z kształtu (`"resource" in
 action`), a nie przez wpis „nic” powtórzony dla wielu czynności; odczyt opiera
 się na polu, które wiersz danych musi mieć. Wyjątkiem są pola,
 których wiersz nie musi mieć: `natureEnergy` (bez niego czynność nie kosztuje
-energii natury), `itemTargets` (nie nazywa rzeczy) i `resourceTargets` (nie zawęża
-zasobów). Kompilator nie zgłosi ich braku, więc sprawdź je w wierszu sam: nowy
+energii natury), `itemTargets` (nie nazywa rzeczy) i `resourceTargets` (czynność,
+której zasób reguła programu sprawdza przez `checkTargetResource`, odrzuca bez niego
+każdy zasób, a sprawdzana przez `checkResource`, jak `walkTo` i `sense`, przyjmuje bez
+niego każdy). Kompilator nie zgłosi ich braku, więc sprawdź je w wierszu sam: nowy
 czar bez `natureEnergy` nic by nie kosztował. W miejscu z listy nie dopisuj gałęzi
 `default`, która odpowiada za resztę: nowa czynność dostałaby jej odpowiedź po
 cichu. Lista stoi tylko tutaj: test niezmiennika `new-mechanic-entries` czyta ją
