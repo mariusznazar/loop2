@@ -16,9 +16,9 @@ import {
 import { DOCUMENTS } from "./saved-game-documents.mjs";
 import { placesIn } from "./saved-game-fixture.mjs";
 
-/** The objects whose keys are identifiers, numbers of characters or slots: each entry is one `*`. */
+/** The objects whose keys are identifiers, numbers of characters or of variables or slots: each entry is one `*`. */
 const TABLES =
-  /^game\.(mapPrograms|campPrograms|pickedPrograms|lastUsedPrograms|ruleCounts|stoppedLoops(\.\*)?|loops|team\.chest\.pieces|awayReport\.\*\.chest|camp\.(leaveAtLeast|characters))$|\.(skills|ranks|gear|gearPieces|backpack|practice|stock|ruleStarts|minutesByAction|wear|madeHereCounts)$/;
+  /^game\.(mapPrograms|campPrograms|pickedPrograms|lastUsedPrograms|ruleCounts|stoppedLoops(\.\*)?|loops|team\.chest\.pieces|awayReport\.\*\.chest|camp\.(leaveAtLeast|characters))$|\.(skills|ranks|gear|gearPieces|backpack|practice|stock|ruleStarts|minutesByAction|wear|madeHereCounts|values)$/;
 
 /** The name of the field that the place `path` of `document` stands for. */
 function fieldOf(document, path) {
@@ -176,6 +176,11 @@ export const SKIPPED = [
   ...skip(
     "a kept function takes its name from the list or from the copy, never from the base",
     "game.run.copy.baseFunctions.*.name",
+  ),
+  ...skip(
+    "a kept function takes its variables from the list or from the copy, so of the base only what its rules and uses show is read",
+    "game.run.copy.baseFunctions.*.variables.*.name",
+    "game.run.copy.baseFunctions.*.nextVariableId",
   ),
   ...skip(
     NEW_GAME,

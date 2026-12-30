@@ -984,6 +984,22 @@ const DOCUMENT_OF_VERSION = {
     version: 40,
     game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
   },
+  41: {
+    version: 41,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  42: {
+    version: 42,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  43: {
+    version: 43,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  44: {
+    version: 44,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
 };
 
 // invariant: save-version
