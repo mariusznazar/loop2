@@ -439,7 +439,9 @@ export function variablesAt(
   const { of } = place;
   const part = namedPartAt(held.rules, place);
   const beside = slotsOf(part)
-    .filter((slot) => slot.of === "thing" && (slot.nth ?? 0) !== (place.nth ?? 0))
+    .filter(
+      (slot) => slot.of === "thing" && (slot.nth ?? 0) !== (place.nth ?? 0),
+    )
     .map(({ nth }) => markIn(part, of, nth));
   return variablesOf(held).flatMap((variable): OfferedVariable[] => {
     if (variable.kind !== of) return [];
