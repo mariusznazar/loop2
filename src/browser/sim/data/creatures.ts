@@ -43,7 +43,9 @@ export type CreatureDef = {
   /** The event that reveals the creature to the player. */
   revealedBy: { kind: "attacked"; creature: string };
   health: number;
+  /** The damage of the strongest move of its sequence. */
   strikeDamage: number;
+  /** What the chronicle still prints of the creature; no fight reads it. */
   rules: readonly CreatureRule[];
   /** The sequence the creature repeats from its first move in every fight (D-1240). */
   moves: readonly CreatureMove[];
@@ -51,7 +53,7 @@ export type CreatureDef = {
   loot: readonly TripEntry[];
 };
 
-/** The creatures that can attack the character, with their ordered combat rules. */
+/** The creatures that can attack the character, with the moves they repeat. */
 export const CREATURES = {
   wolf: {
     name: "wilk",
@@ -60,8 +62,8 @@ export const CREATURES = {
     icon: "wolf",
     description: "Zwinny drapieżnik, który napada postać.",
     revealedBy: { kind: "attacked", creature: "wolf" },
-    health: 24,
-    strikeDamage: 7,
+    health: 36,
+    strikeDamage: 16,
     rules: [
       {
         condition: { kind: "healthBelow", value: 8 },
@@ -106,11 +108,10 @@ export const CREATURES = {
     icon: "bear",
     description: "Ciężki i groźny drapieżnik, który napada postać.",
     revealedBy: { kind: "attacked", creature: "bear" },
-    // Weaker than in the predecessor game (120 health, strike 20), so that Las — matecznik can be solved
-    // with what the maps before it gave (D-438); the same bear is the attacker of Pustkowie — legowisko.
-    health: 70,
-    strikeDamage: 12,
-    // The bear has one rule, a strike: its only lever against the character is its numbers.
+    // Las — matecznik has to be solved with what the maps before it gave (D-438), and the same bear is the
+    // attacker of Pustkowie — legowisko.
+    health: 90,
+    strikeDamage: 30,
     rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
     moves: [
       {
@@ -147,9 +148,8 @@ export const CREATURES = {
     icon: "fox",
     description: "Chytry drapieżnik, który napada postać.",
     revealedBy: { kind: "attacked", creature: "fox" },
-    health: 36,
-    strikeDamage: 8,
-    // The fox has one rule, a strike, as the bear has.
+    health: 48,
+    strikeDamage: 9,
     rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
     moves: [
       {

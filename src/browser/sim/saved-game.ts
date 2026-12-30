@@ -1179,6 +1179,10 @@ const CREATURE_ACTIONS: {
       characterHealth: finite(read.characterHealth, 0),
     };
   },
+  guard: (value) => {
+    fields(value, ["kind"]);
+    return { kind: "guard" };
+  },
   dodge: (value) => {
     fields(value, ["kind"]);
     return { kind: "dodge" };

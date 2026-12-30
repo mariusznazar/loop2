@@ -81,7 +81,7 @@ export type ConditionList = {
  */
 export type JoinedCondition = Condition | ConditionList | GonePart;
 
-/** Health values for the side whose rule is being checked and its opponent, when present. */
+/** The health of the character whose rule is being checked and of its opponent, when present. */
 export type ConditionContext = {
   health: number;
   opponentHealth?: number;
@@ -163,7 +163,7 @@ export type Action =
   | { kind: "gale" }
   /** „Żar”: a spell of combat that sets the creature burning and names nothing (D-582). */
   | { kind: "ember" }
-  /** „Szron”: a spell of combat that slows the creature and names nothing (D-582). */
+  /** „Szron”: a spell of combat that takes the creature's next turn and names nothing (D-582). */
   | { kind: "frost" }
   /** „Wyczuj — {rzecz}”: reveals the nearest unrevealed tile within its radius that the resource lies on (D-25). */
   | { kind: "sense"; resource: ResourceId }
@@ -307,11 +307,18 @@ export type CombatOutcome =
   "creatureDefeated" | "characterDied" | "creatureDeparted" | "characterFled";
 
 /**
- * The creature's part of a turn: its strike, its dodge, or its turn lost to „Zawierucha” or to slowing,
- * an entry of its own among the turns (D-140).
+ * The creature's part of a turn: the blow it announced, its guard, or its lost turn, an entry of its own
+ * among the turns (D-140). `missed` is true of a blow that a dodge avoided, whose damage is 0. No fight
+ * gives a `dodge` any more; only a record of the old form holds one.
  */
 export type CombatCreatureAction =
-  | { kind: "strike"; damage: number; characterHealth: number }
+  | {
+      kind: "strike";
+      damage: number;
+      characterHealth: number;
+      missed?: boolean;
+    }
+  | { kind: "guard" }
   | { kind: "dodge" }
   | { kind: "lost" };
 
@@ -357,8 +364,9 @@ export type CombatCharacterAction = {
    */
   refill: boolean;
   /**
-   * The damage the action dealt: 0 for one that deals none, „Ucisk” and „Załóż”, and for „Odskocz”
-   * unless the character bought „Kontra” and holds no shield in the second hand (D-144).
+   * The damage the action dealt: 0 for one that deals none, „Ucisk” and „Załóż”, for one that bounced
+   * off a guard, and for „Odskocz” unless it avoided a strong blow and the character bought „Kontra” and
+   * holds no shield in the second hand (D-144).
    */
   damage: number;
   creatureHealth: number;
@@ -373,11 +381,15 @@ export type CombatCharacterAction = {
    * left the creature alive.
    */
   power?: WeaponPower;
+  /** Whether the action missed the creature because of its guard (D-1241). */
+  bounced?: boolean;
+  /** Whether the kick threw the creature over in its guard, so that it loses turns (D-1241). */
+  toppled?: boolean;
 };
 
 /**
- * What burning and slowing did to the creature in a turn, each absent where that effect did not act.
- * `ends` is true in the effect's last turn, and never where that part of the creature ended the fight.
+ * What burning did to the creature in a turn. No fight gives a `slow` any more; only a record of the old
+ * form holds one. `ends` is true in the effect's last turn, and never where that part of the creature ended the fight.
  */
 export type CombatCreatureEffects = {
   /** The health the fire took and the creature's health after it. */
@@ -387,23 +399,26 @@ export type CombatCreatureEffects = {
 };
 
 /**
- * A combat turn: the action of each side, at most one (D-146). The creature's part is none only in the
- * last turn of an encounter, where the character, acting first, beat the creature or fled by „Podmuch”
- * before its response (D-140), or where the fire beat the creature before its action.
+ * A combat turn: the creature's announcement, the character's action and the creature's move, each side
+ * acting at most once (D-140, D-146). The creature's part is none only in the last turn of an encounter,
+ * where the character beat the creature or fled by „Podmuch” before its move, or where the fire beat it
+ * then.
  */
 export type CombatExchange = {
+  /** The place of the announced move in the creature's sequence, counted from 0; null in a lost turn. */
+  announced?: number | null;
   creatureAction: CombatCreatureAction | null;
   characterAction: CombatCharacterAction | null;
-  /** Present only for a turn in which burning or slowing acted on the creature. */
+  /** Present only for a turn in which burning acted on the creature. */
   creatureEffects?: CombatCreatureEffects;
 };
 
 /**
  * What an encounter gave: besides the health of both sides, the exchanges and the starts of rules,
  * the gear, backpack, pieces, blows lost, nature energy and Otulina of the character as its turns
- * left them, which the map run takes when the turns resolve (D-141). Whether the character acted
- * first in every turn, as „Rozbłysk” gives it, or the creature that attacked did (D-140) says how
- * the exchanges are read in the order they took place (D-147).
+ * left them, which the map run takes when the turns resolve (D-141). `characterFirst` is true of every
+ * fight, since the character acts before the creature's move (D-140); only a record of the old form can
+ * hold false.
  */
 export type CombatResult = {
   practice: Practice;

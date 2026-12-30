@@ -3,30 +3,24 @@ import { thrownAway } from "./branch-actions.js";
 import { copyGearPieces, copyPiece } from "./character.js";
 import { combatItem, combatPiece, healsInCombat } from "./combat-pieces.js";
 import {
-  actsFirst,
   castInCombat,
-  cutBlow,
   type Fight,
   isCombatSpell,
   leftOn,
-  startedTurn,
   struckWrap,
+  underEffects,
 } from "./combat-spells.js";
-import { ACTIONS, type ActionDef } from "./data/actions.js";
+import { ACTIONS, type ActionDef, type CombatEffect } from "./data/actions.js";
 import { BALANCE } from "./data/balance.js";
 import type { ItemId } from "./data/items.js";
 import {
   CREATURES,
-  type CreatureAction,
+  type CreatureDef,
   type CreatureId,
+  type CreatureMove,
 } from "./data/creatures.js";
 import { afterFlame, powerAtBlow } from "./enchanting.js";
-import {
-  chooseCombatRule,
-  combatDamage,
-  conditionHolds,
-  type RunView,
-} from "./program.js";
+import { chooseCombatRule, combatDamage, type RunView } from "./program.js";
 import { equipped } from "./equipping.js";
 import { putOn } from "./pieces.js";
 import { healingOf, practiced, skillBonus } from "./skills.js";
@@ -36,7 +30,6 @@ import type {
   CharacterSkills,
   CombatCharacterAction,
   CombatCreatureAction,
-  CombatCreatureEffects,
   CombatExchange,
   CombatOutcome,
   CombatResult,
@@ -45,45 +38,30 @@ import type {
   MapRun,
   Program,
   RunCharacter,
-  WeaponPower,
 } from "./types.js";
 import { isWeapon, struck } from "./wear.js";
 import {
   armourBlow,
   shieldBlow,
   shieldReduction,
-  throughArmour,
+  throughProtection,
 } from "./worn.js";
 
 /**
- * The context the program is judged in during the minutes of an attack, as a turn of combat takes it,
- * at the health of both sides as the attack finds them; undefined outside those minutes.
+ * The context the program is judged in during the minutes of an attack, as the first turn of combat takes
+ * it: the health of both sides as the attack finds them and the first move the creature announces;
+ * undefined outside those minutes.
  */
 export function attackContext(
   run: Pick<MapRun, "activeCombat" | "body">,
 ): ConditionContext | undefined {
-  return run.activeCombat
-    ? {
-        health: run.body.health,
-        opponentHealth: CREATURES[run.activeCombat.creatureId].health,
-      }
-    : undefined;
-}
-
-function chooseCreatureAction(
-  run: RunView,
-  creatureId: CreatureId,
-  health: number,
-  opponentHealth: number,
-): CreatureAction {
-  const creature = CREATURES[creatureId];
-  const context = { health, opponentHealth };
-  const selected = creature.rules.find((rule) =>
-    conditionHolds(run, rule.condition, context),
-  );
-  if (!selected)
-    throw new Error(`combat: ${creatureId} has no applicable rule`);
-  return selected.action;
+  if (!run.activeCombat) return undefined;
+  const { health, moves }: CreatureDef = CREATURES[run.activeCombat.creatureId];
+  return {
+    health: run.body.health,
+    opponentHealth: health,
+    announced: moves[0].kind,
+  };
 }
 
 /**
@@ -110,11 +88,13 @@ function withPiece(
  * slot (D-774); for a strike, with the weapon it struck with worn by one blow, in its piece where
  * it is kept piece by piece, and broken out of its slot at its limit, the piece with it (D-145,
  * D-471), and whether it broke; for an action that strikes with no weapon, as „Kopnij” does, the
- * very character.
+ * very character. A strike that `bounced` off a guard wears nothing, and a throw is lost there too
+ * (D-1241).
  */
 function afterBlow(
   character: RunCharacter,
   action: CombatCharacterAction["action"],
+  bounced: boolean,
 ): { character: RunCharacter; broke: boolean } {
   const item = combatItem(action);
   const piece = combatPiece(character, action);
@@ -122,6 +102,7 @@ function afterBlow(
     return { character, broke: false };
   if ("throws" in (ACTIONS[action.kind] as ActionDef).combat!)
     return { character: thrownAway(character, piece.slot), broke: false };
+  if (bounced) return { character, broke: false };
   return struck(character, item, piece.slot);
 }
 
@@ -152,273 +133,297 @@ function healed(
   };
 }
 
-/** The map run as the program and the creature read it in a turn: as the turns before left it. */
+/** The map run as the program reads it in a turn: as the turns before left it. */
 function viewOf(run: MapRun, fight: Fight): RunView {
   const { character, natureEnergy, wrap, lasting } = fight;
   return { ...run, character, natureEnergy, wrap, lasting };
 }
 
 /**
- * The action of the creature in a turn it does not lose: its rule's action, a strike taking the
- * pending reduction, then the waiting „płomyk” (D-791), then the shield's reduction, then the armour's
- * (`throughArmour`, D-1021) and last the cut of „Kopnij w łapę” (`cutBlow`, D-771), its damage floored
- * at zero, one practice of the dodge where a reduction of „Odskocz” took some of it (D-144, D-193),
- * the shield and the armour one blow more worn where the blow reached them with damage above 0 after
- * the pending reduction (D-481), `broken` naming the armour that blow broke, and one blow of Otulina
- * with „Druga skóra” whatever damage it dealt (D-141), and a dodge leaving the reduction and
- * „płomyk” pending (D-144, D-791).
+ * A blow of the creature that hit the character: the waiting „płomyk” taken off it (D-791), then the
+ * protection of the shield and the armour (`throughProtection`), each of them one blow more worn (D-481),
+ * `broken` naming the armour that blow broke, and one blow of Otulina with „Druga skóra” whatever damage
+ * it dealt (D-141).
  */
-function creatureAction(
-  run: MapRun,
+function blowHits(
   fight: Fight,
-  creatureId: CreatureId,
-): { fight: Fight; record: CombatCreatureAction; broken: ItemId[] } {
-  const creature = CREATURES[creatureId];
-  const action = chooseCreatureAction(
-    viewOf(run, fight),
-    creatureId,
-    fight.creatureHealth,
-    fight.characterHealth,
+  strength: number,
+): { fight: Fight; damage: number; broken: ItemId[] } {
+  const damage = throughProtection(
+    fight.character,
+    afterFlame(strength, fight.flame),
   );
-  if (action.kind !== "strike")
-    return { fight, record: { kind: "dodge" }, broken: [] };
-  const afterDodge = Math.max(
-    0,
-    creature.strikeDamage - fight.pendingReduction,
-  );
-  const damage = cutBlow(
-    fight.lasting,
-    creature.strikeDamage,
-    throughArmour(
-      fight.character,
-      Math.max(
-        0,
-        afterFlame(afterDodge, fight.flame) - shieldReduction(fight.character),
-      ),
-    ),
-  );
-  const characterHealth = Math.max(0, fight.characterHealth - damage);
-  const dodged =
-    fight.pendingDodge &&
-    Math.min(fight.pendingReduction, creature.strikeDamage) > 0;
-  const struckGear =
-    afterDodge > 0
-      ? armourBlow(shieldBlow(fight.character))
-      : { character: fight.character, broken: [] };
+  const { character, broken } = armourBlow(shieldBlow(fight.character));
   return {
     fight: {
       ...fight,
-      character: struckGear.character,
-      characterHealth,
-      pendingReduction: 0,
-      pendingDodge: false,
+      character,
+      characterHealth: Math.max(0, fight.characterHealth - damage),
       flame: 0,
       wrap: struckWrap(fight.wrap),
-      practice: dodged ? practiced(fight.practice, "dodge") : fight.practice,
     },
-    record: { kind: "strike", damage, characterHealth },
-    broken: struckGear.broken,
+    damage,
+    broken,
   };
 }
 
-/** The effects of a turn whose creature's part ended the fight: none of them `ends` there. */
-function unended(effects: CombatCreatureEffects): CombatCreatureEffects {
-  const { burn, slow } = effects;
-  return {
-    ...(burn && { burn: { ...burn, ends: false } }),
-    ...(slow && { slow: { ...slow, ends: false } }),
-  };
-}
-
-/**
- * The creature's part of a turn: what the lasting effects do at its start (`startedTurn`), then its
- * action, none where the fire beat it and a lost one where a stun or slowing takes the turn (D-140).
- * `effects` is what burning and slowing did, for the record.
- */
-function creatureTurn(
-  run: MapRun,
-  fight: Fight,
-  creatureId: CreatureId,
-): {
+/** What the creature's part of a turn leaves: `broken` names the armour its blow broke. */
+type CreaturePart = {
   fight: Fight;
   record: CombatCreatureAction | null;
   broken: ItemId[];
-  effects: { creatureEffects?: CombatCreatureEffects };
-} {
-  const started = startedTurn(fight);
-  const acted =
-    started.fight.creatureHealth === 0
-      ? { fight: started.fight, record: null, broken: [] }
-      : started.lost
-        ? {
-            fight: started.fight,
-            record: { kind: "lost" as const },
-            broken: [],
-          }
-        : creatureAction(run, started.fight, creatureId);
-  const { effects } = started;
-  if (effects === undefined) return { ...acted, effects: {} };
-  const ended = outcomeOf(acted.fight) !== "creatureDeparted";
+};
+
+/**
+ * The creature carrying out `move`, the one it announced, or losing its turn where it announced none
+ * (D-140). A blow the character `avoided` misses whole: it takes, wears and uses up nothing, and gives
+ * the one practice of the dodge (D-144, D-193).
+ */
+function creatureMove(
+  fight: Fight,
+  move: CreatureMove | null,
+  avoided: boolean,
+): CreaturePart {
+  if (move === null) return { fight, record: { kind: "lost" }, broken: [] };
+  if (move.kind === "guard")
+    return { fight, record: { kind: "guard" }, broken: [] };
+  if (avoided) {
+    const { characterHealth } = fight;
+    return {
+      fight: { ...fight, practice: practiced(fight.practice, "dodge") },
+      record: { kind: "strike", damage: 0, characterHealth, missed: true },
+      broken: [],
+    };
+  }
+  const { fight: after, damage, broken } = blowHits(fight, move.damage);
+  const { characterHealth } = after;
   return {
-    ...acted,
-    effects: { creatureEffects: ended ? unended(effects) : effects },
+    fight: after,
+    record: { kind: "strike", damage, characterHealth, missed: false },
+    broken,
   };
 }
 
 /**
- * The fight after a blow that a bought rank of its branch weakens (D-144, D-498): „Parowanie” after
- * „Uderz”, „Podcięcie” after „Kopnij”. The weakening replaces the waiting reduction with its source, which
- * is not a dodge and gives no practice of it. A weakening weaker than the waiting reduction, as with no
- * rank bought, leaves the fight as it was, the waiting reduction and its source staying.
+ * The creature's part of a turn: what its lasting effects do right before its move (`underEffects`), then
+ * the move, none where the fire beat it. `effects` is what the fire did, for the record; no effect `ends`
+ * in a turn that ended the fight.
  */
-function weakenedAfter(
+function creatureTurn(
   fight: Fight,
-  skills: CharacterSkills,
-  action: CombatCharacterAction["action"],
-): Fight {
-  const weakening = skillBonus(skills, "weakening", action.kind);
-  if (weakening === 0 || weakening < fight.pendingReduction) return fight;
-  return { ...fight, pendingReduction: weakening, pendingDodge: false };
+  move: CreatureMove | null,
+  avoided: boolean,
+): CreaturePart & { effects: Pick<CombatExchange, "creatureEffects"> } {
+  const { fight: started, burnt } = underEffects(fight, move === null);
+  const part: CreaturePart =
+    started.creatureHealth === 0
+      ? { fight: started, record: null, broken: [] }
+      : creatureMove(started, move, avoided);
+  if (burnt === undefined) return { ...part, effects: {} };
+  const ends = burnt.ends && outcomeOf(part.fight) === "creatureDeparted";
+  return {
+    ...part,
+    effects: { creatureEffects: { burn: { ...burnt, ends } } },
+  };
 }
 
 /**
- * The damage „Odskocz” deals to the creature at the moment of the dodge with bought ranks of „Kontra”:
- * none for a character with a shield in the second hand at that moment (D-144, D-498).
+ * The damage „Odskocz” deals to the creature at the moment of a dodge that `avoided` its blow, with
+ * bought ranks of „Kontra”: none for a character with a shield in the second hand (D-144, D-498).
  */
 function counterDamage(
   character: RunCharacter,
   skills: CharacterSkills,
+  avoided: boolean,
 ): number {
-  return shieldReduction(character) === 0
+  return avoided && shieldReduction(character) === 0
     ? skillBonus(skills, "dodgeDamage")
     : 0;
 }
 
 /**
- * The character's part of a turn: no action where it finds no feasible rule (D-146); otherwise the
- * action of the first feasible rule, picked from the map run as the turns before left it. „Załóż”
- * puts its piece on (D-458); „Ucisk” uses up its piece and gives back health (D-144); a spell of
- * combat acts as `castInCombat` gives; a strike takes its weapon into an empty hand, deals its
- * damage with the bought ranks and wears its weapon (D-457, D-145); „Rzuć” takes its weapon the
- * same way, deals its damage and loses it (D-774); after either the power of that weapon acts
- * (D-791); „Odskocz” sets the reduction of the next damaging strike and, with „Kontra”, deals the
- * damage of `counterDamage` (D-144); „Kopnij w łapę” deals no damage, wears nothing and gives one
- * practice of its tree (D-771). Whatever the action,
- * it then leaves on the creature the lasting effect its data give it (D-140).
+ * Whether an action misses because the creature guards: one its data mark so, unless a bought branch
+ * leads it through a guard, as „Rozbłysk” does „Iskra” (D-1241).
  */
-function characterTurn(
+function bouncesOff(
+  move: CreatureMove | null,
+  action: CombatCharacterAction["action"],
+  skills: CharacterSkills,
+): boolean {
+  const { combat }: ActionDef = ACTIONS[action.kind];
+  return (
+    move?.kind === "guard" &&
+    combat?.missesGuard === true &&
+    skillBonus(skills, "throughGuard", action.kind) === 0
+  );
+}
+
+/** What an action of the character does in its turn, for the fight and for the record of the turn. */
+type Acted = Partial<
+  Pick<CombatCharacterAction, "damage" | "refill" | "broke" | "power">
+> & {
+  fight: Fight;
+  /** Whether the action was a dodge that the announced blow misses. */
+  avoided?: boolean;
+};
+
+/**
+ * A strike, a throw, a kick or a dodge against a creature that announced `move`. A strike takes its
+ * weapon into an empty hand, deals its damage with the bought ranks and wears its weapon (D-457, D-145);
+ * a throw takes its weapon the same way, deals its damage and loses it (D-774); after either the power of
+ * that weapon acts (D-791). One that `bounced` off a guard deals no damage, gives no practice and starts
+ * no power (D-1241). „Odskocz” avoids a blow of the kind its data name and then, with „Kontra”, deals the
+ * damage of `counterDamage` (D-144).
+ */
+function fought(
   run: MapRun,
   fight: Fight,
-  program: Program,
-): { fight: Fight; action: CombatCharacterAction | null } {
-  const rule = chooseCombatRule(
-    viewOf(run, fight),
-    program,
-    fight.characterHealth,
-    fight.creatureHealth,
-  );
-  if (!rule) return { fight, action: null };
-  const action = { ...rule.action } as CombatCharacterAction["action"];
-  const skills = run.character.skills;
-  let next: Fight;
-  let damage = 0;
-  let refill = false;
-  let broke = false;
-  let power: WeaponPower | undefined;
+  action: CombatCharacterAction["action"],
+  move: CreatureMove | null,
+  bounced: boolean,
+): Acted {
+  const { skills } = run.character;
+  const effect = (ACTIONS[action.kind] as ActionDef).combat;
+  if (!effect || "heals" in effect)
+    throw new Error("combat: selected action has no combat effect");
+  if ("avoids" in effect) {
+    const avoided = move?.kind === effect.avoids;
+    const damage = counterDamage(fight.character, skills, avoided);
+    const creatureHealth = Math.max(0, fight.creatureHealth - damage);
+    return { fight: { ...fight, creatureHealth }, damage, avoided };
+  }
+  const { character, refill } = withPiece(fight.character, action);
+  const slot = combatPiece(character, action)?.slot;
+  const piece = slot === undefined ? null : character.gearPieces[slot];
+  const base = combatDamage(action, piece);
+  if (base === null)
+    throw new Error("combat: selected strike has no weapon to strike with");
+  const blow = afterBlow(character, action, bounced);
+  if (bounced)
+    return { fight: { ...fight, character: blow.character }, refill };
+  const damage = base + skillBonus(skills, "damage", action.kind);
+  const hit: Fight = {
+    ...fight,
+    character: blow.character,
+    creatureHealth: Math.max(0, fight.creatureHealth - damage),
+    practice:
+      damage > 0
+        ? practiced(
+            fight.practice,
+            action.kind,
+            combatItem(action) ?? undefined,
+          )
+        : fight.practice,
+  };
+  return {
+    ...powerAtBlow(hit, piece, run.mapId),
+    damage,
+    refill,
+    broke: blow.broke,
+  };
+}
+
+/**
+ * What the action picked does in the turn, but for the effects it leaves on the creature. „Załóż” puts
+ * its piece on (D-458) and „Ucisk” uses up its piece and gives back health (D-144), each taking the
+ * turn; a spell of combat acts as `castInCombat` gives, and any other action as `fought` does.
+ */
+function acted(
+  run: MapRun,
+  fight: Fight,
+  action: CombatCharacterAction["action"],
+  move: CreatureMove | null,
+  bounced: boolean,
+): Acted {
+  const { skills } = run.character;
   if (action.kind === "equip") {
-    // „Załóż” takes the turn and changes the gear and the backpack at once: no damage, no practice.
     const put = equipped(fight.character, action.item);
     if (put === null)
       throw new Error("combat: selected equip cannot be carried out");
-    next = { ...fight, character: { ...fight.character, ...put } };
-  } else if (healsInCombat(action.kind)) {
-    // „Ucisk” uses up its piece and gives back health: no damage, one practice of its tree.
+    return { fight: { ...fight, character: { ...fight.character, ...put } } };
+  }
+  if (healsInCombat(action.kind)) {
     const turn = healed(
       fight.character,
       action,
       { ...run.body, health: fight.characterHealth },
       skills,
     );
-    refill = turn.refill;
-    next = {
-      ...fight,
-      character: turn.character,
-      characterHealth: turn.health,
-      practice: practiced(
-        fight.practice,
-        action.kind,
-        combatItem(action) ?? undefined,
-      ),
+    return {
+      fight: {
+        ...fight,
+        character: turn.character,
+        characterHealth: turn.health,
+        practice: practiced(
+          fight.practice,
+          action.kind,
+          combatItem(action) ?? undefined,
+        ),
+      },
+      refill: turn.refill,
     };
-  } else if (isCombatSpell(action.kind)) {
-    ({ fight: next, damage } = castInCombat(fight, action, skills));
-  } else {
-    const effect = (ACTIONS[action.kind] as ActionDef).combat;
-    if (!effect || "heals" in effect)
-      throw new Error("combat: selected action has no combat effect");
-    const armed = withPiece(fight.character, action);
-    refill = armed.refill;
-    const struckFrom = combatPiece(armed.character, action)?.slot;
-    const base = combatDamage(
-      action,
-      struckFrom === undefined ? null : armed.character.gearPieces[struckFrom],
-    );
-    if (base !== null) {
-      damage = base + skillBonus(skills, "damage", action.kind);
-      const blow = afterBlow(armed.character, action);
-      broke = blow.broke;
-      next = {
-        ...fight,
-        character: blow.character,
-        creatureHealth: Math.max(0, fight.creatureHealth - damage),
-        practice:
-          damage > 0
-            ? practiced(
-                fight.practice,
-                action.kind,
-                combatItem(action) ?? undefined,
-              )
-            : fight.practice,
-      };
-      next = weakenedAfter(next, skills, action);
-      const struckPiece =
-        struckFrom === undefined
-          ? null
-          : armed.character.gearPieces[struckFrom];
-      ({ fight: next, power } = powerAtBlow(next, struckPiece, run.mapId));
-    } else if ("reducesNextDamageBy" in effect) {
-      damage = counterDamage(armed.character, skills);
-      next = {
-        ...fight,
-        character: armed.character,
-        creatureHealth: Math.max(0, fight.creatureHealth - damage),
-        pendingReduction:
-          effect.reducesNextDamageBy + skillBonus(skills, "reduction"),
-        pendingDodge: true,
-      };
-    } else if (!("strikes" in effect)) {
-      // An action that only leaves its effect, „Kopnij w łapę”: no damage, one practice of its tree.
-      next = {
-        ...fight,
-        practice: practiced(fight.practice, action.kind),
-      };
-    } else {
-      throw new Error("combat: selected strike has no weapon to strike with");
-    }
   }
-  next = leftOn(next, action.kind, skills);
+  if (isCombatSpell(action.kind))
+    return castInCombat(fight, action, skills, bounced);
+  return fought(run, fight, action, move, bounced);
+}
+
+/** The effect an action throws a creature over with: only one in its guard that the action did not beat. */
+function toppling(
+  effect: CombatEffect | undefined,
+  move: CreatureMove | null,
+  fight: Fight,
+): CombatEffect["topples"] {
+  return move?.kind === "guard" && fight.creatureHealth > 0
+    ? effect?.topples
+    : undefined;
+}
+
+/**
+ * The character's part of a turn against a creature that announced `move`, null where it loses the turn:
+ * no action where it finds no feasible rule (D-146); otherwise the action of the first feasible rule,
+ * picked from the map run as the turns before left it, and then the lasting effects its data give it to
+ * leave on the creature (D-140, D-1241). `avoided` says whether the announced blow will miss.
+ */
+function characterTurn(
+  run: MapRun,
+  fight: Fight,
+  program: Program,
+  move: CreatureMove | null,
+): { fight: Fight; action: CombatCharacterAction | null; avoided: boolean } {
+  const rule = chooseCombatRule(
+    viewOf(run, fight),
+    program,
+    fight.characterHealth,
+    fight.creatureHealth,
+    move?.kind,
+  );
+  if (!rule) return { fight, action: null, avoided: false };
+  const action = { ...rule.action } as CombatCharacterAction["action"];
+  const { skills } = run.character;
+  const effect = (ACTIONS[action.kind] as ActionDef).combat;
+  const bounced = bouncesOff(move, action, skills);
+  const did = acted(run, fight, action, move, bounced);
+  let next = did.fight;
+  if (effect?.leaves && !bounced)
+    next = leftOn(next, effect.leaves, action.kind, skills);
+  const topples = toppling(effect, move, next);
+  if (topples) next = leftOn(next, topples, action.kind, skills);
   return {
     fight: next,
     action: {
       ruleId: rule.id,
       action,
-      refill,
-      damage,
+      refill: did.refill ?? false,
+      damage: did.damage ?? 0,
       creatureHealth: next.creatureHealth,
       characterHealth: next.characterHealth,
-      broke,
-      ...(power && { power }),
+      broke: did.broke ?? false,
+      ...(did.power && { power: did.power }),
+      bounced,
+      toppled: topples !== undefined,
     },
+    avoided: did.avoided ?? false,
   };
 }
 
@@ -444,61 +449,44 @@ function turnGear(afterCreature: Fight, afterCharacter: Fight): TurnGear {
 }
 
 /**
- * One combat turn (D-146, D-140): the creature that attacked acts first and the character answers,
- * unless the creature's action killed it; or, where `characterFirst`, the character acts first and the
- * creature answers, unless the character's action beat it or fled by „Podmuch”, the turn then holding
- * no action of the creature. Where the fire beats the creature at the start of its turn, neither side
- * acts after it (D-140, D-146). `broken` names the armour the creature's blow broke.
+ * One combat turn (D-140, D-146): the creature announces the next move of its sequence, none where it
+ * loses the turn, the character acts, and the creature carries out what it announced, unless the
+ * character's action beat it or fled by „Podmuch”. A lost turn leaves the creature at the move it would
+ * have announced. `broken` names the armour the creature's blow broke.
  */
 function combatTurn(
   run: MapRun,
   fight: Fight,
   creatureId: CreatureId,
   program: Program,
-  characterFirst: boolean,
 ): {
   fight: Fight;
   exchange: CombatExchange;
   gear: TurnGear;
   broken: ItemId[];
 } {
-  if (characterFirst) {
-    const character = characterTurn(run, fight, program);
-    if (outcomeOf(character.fight) !== "creatureDeparted")
-      return {
-        fight: character.fight,
-        exchange: { creatureAction: null, characterAction: character.action },
-        gear: turnGear(character.fight, character.fight),
-        broken: [],
-      };
-    const creature = creatureTurn(run, character.fight, creatureId);
+  const { moves }: CreatureDef = CREATURES[creatureId];
+  const announced = fight.lasting.stun === undefined ? fight.nextMove : null;
+  const move = announced === null ? null : moves[announced];
+  const character = characterTurn(run, fight, program, move);
+  if (outcomeOf(character.fight) !== "creatureDeparted")
     return {
-      fight: creature.fight,
+      fight: character.fight,
       exchange: {
-        creatureAction: creature.record,
+        announced,
+        creatureAction: null,
         characterAction: character.action,
-        ...creature.effects,
       },
-      gear: turnGear(creature.fight, character.fight),
-      broken: creature.broken,
+      gear: turnGear(character.fight, character.fight),
+      broken: [],
     };
-  }
-  const creature = creatureTurn(run, fight, creatureId);
-  if (outcomeOf(creature.fight) !== "creatureDeparted")
-    return {
-      fight: creature.fight,
-      exchange: {
-        creatureAction: creature.record,
-        characterAction: null,
-        ...creature.effects,
-      },
-      gear: turnGear(creature.fight, creature.fight),
-      broken: creature.broken,
-    };
-  const character = characterTurn(run, creature.fight, program);
+  const creature = creatureTurn(character.fight, move, character.avoided);
+  const nextMove =
+    announced === null ? fight.nextMove : (announced + 1) % moves.length;
   return {
-    fight: character.fight,
+    fight: { ...creature.fight, nextMove },
     exchange: {
+      announced,
       creatureAction: creature.record,
       characterAction: character.action,
       ...creature.effects,
@@ -515,9 +503,8 @@ function combatTurn(
  * by piece the backpack and the gear hold (D-141). In a turn of a strike the empty hand takes its piece
  * before the blow and the weapon breaks after it (D-457, D-145), and the turn marks the break. The
  * encounter ends when a side reaches zero health, when „Podmuch” ends it in flight, or at the limit of
- * turns, each turn whose creature's action a stun or slowing took counted in it (D-146, D-140). A character
- * with „Rozbłysk” acts first in every turn, and the result says so (D-140). The order and the turns
- * read the character's skills as the map of the map run lets them act (`skillsOn`, D-120).
+ * turns, each turn the creature lost counted in it (D-146, D-140). The turns read the character's skills
+ * as the map of the map run lets them act (`skillsOn`, D-120).
  *
  * Beside the result it gives the gear each turn leaves, for the scene, and the armour each turn broke,
  * for the event of a broken piece. Both stay out of the result and its records, which the saved game
@@ -535,12 +522,10 @@ export function resolveTurns(
   // The turns read this map run; their result holds no skills, so the character keeps its own.
   const skills = skillsOn(run.character.skills, run.mapId);
   const acting: MapRun = { ...run, character: { ...run.character, skills } };
-  const characterFirst = actsFirst(skills);
   let fight: Fight = {
     characterHealth: run.body.health,
     creatureHealth: CREATURES[creatureId].health,
-    pendingReduction: 0,
-    pendingDodge: false,
+    nextMove: 0,
     flame: 0,
     powerActed: false,
     practice: {},
@@ -560,13 +545,7 @@ export function resolveTurns(
     turn < BALANCE.combatTurns && outcomeOf(fight) === "creatureDeparted";
     turn += 1
   ) {
-    const turnResult = combatTurn(
-      acting,
-      fight,
-      creatureId,
-      program,
-      characterFirst,
-    );
+    const turnResult = combatTurn(acting, fight, creatureId, program);
     fight = turnResult.fight;
     const ruleId = turnResult.exchange.characterAction?.ruleId;
     if (ruleId !== undefined)
@@ -581,7 +560,7 @@ export function resolveTurns(
     characterHealth: fight.characterHealth,
     creatureHealth: fight.creatureHealth,
     outcome: outcomeOf(fight),
-    characterFirst,
+    characterFirst: true,
     exchanges,
     ruleStarts,
     practice: fight.practice,

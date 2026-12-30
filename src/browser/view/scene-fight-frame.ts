@@ -230,7 +230,7 @@ function hitOf(
 ): StepHit | null {
   if (step.side !== "character" || step.answer !== "hurt") return null;
   if (SPELL_PICTURES[step.action] !== undefined) return null;
-  if (combatHas(step, "reducesNextDamageBy")) return null;
+  if (combatHas(step, "avoids")) return null;
   const { movement } = chooseMovement(
     movements,
     plays,
