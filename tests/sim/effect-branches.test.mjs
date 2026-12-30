@@ -1,7 +1,7 @@
 // The six branches of „Rzucanie czaru Żar” and „Rzucanie czaru Szron” (D-496, D-497, D-581) and what they
-// change in a fight. Every expected number is written out by hand: the bear has 70 health and bites 12,
-// „Iskra” deals 6 for 10 nature energy, „Żar” costs 15 and burns 3 a turn for 4 turns, „Szron” costs 25
-// and slows for 2 turns, and a character starts with 100 health.
+// change in a fight. Every expected number is written out by hand: the bear has 66 health and strikes 7,
+// „Iskra” deals 12 for 10 nature energy, „Żar” costs 15 and burns 3 a turn for 4 turns, „Szron” costs 25
+// and takes 1 turn, and a character starts with 100 health.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
@@ -99,81 +99,60 @@ test("the six branches stand in the trees of „Żar” and „Szron” with the
       "Dłuższy szron",
       2,
       [1, 2],
-      "Szron trzyma dłużej",
-      { base: 2, step: 2, unit: TURNS },
+      "Szron odbiera stworzeniu więcej tur",
+      { base: 1, step: 1, unit: TURNS },
     ],
     [
       "Kruchy lód",
       5,
       [3],
-      "Iskra mocniej rani spowolnione stworzenie",
+      "Iskra mocniej rani stworzenie, które traci tury",
       undefined,
     ],
   ]);
 });
 
-test("a mage of state S1 casts „Szron” and „Żar” on the bear, whose fire takes 5 a turn, and „Iskra” deals 12", () => {
-  // decision: D-144 "„Iskra” deals 6 damage, 2 more for each bought rank of „Mocniejsza iskra”"
-  // The first three turns of the task: the frost holds the bear in the second turn, the fire burns before
-  // its bite in the third.
+test("a mage of state S1 casts „Szron” and „Żar” on the bear, whose fire takes 5 a turn, and „Iskra” deals 18", () => {
+  // decision: D-144 "„Iskra” deals 12 damage, 2 more for each bought rank of „Mocniejsza iskra”"
+  // The first three turns of the task: the frost takes the bear's second and third turns, and the fire
+  // burns from the turn of its cast.
   const result = fight(["frost", "ember", "spark"], S1);
 
   assert.deepEqual(blows(result, 3), [
     ["frost", 0],
     ["ember", 0],
-    ["spark", 12],
+    ["spark", 18],
   ]);
   assert.deepEqual(
     result.exchanges
       .slice(0, 3)
       .map((turn) => [turn.creatureAction.kind, turn.creatureAction.damage]),
     [
-      ["strike", 12],
+      ["strike", 7],
       ["lost", undefined],
-      ["strike", 12],
+      ["lost", undefined],
     ],
   );
-  assert.deepEqual(burns(result, 3), [null, null, burnt(5, 65, false)]);
-  assert.equal(result.exchanges[2].characterAction.creatureHealth, 53);
+  assert.deepEqual(burns(result, 3), [
+    null,
+    burnt(5, 61, false),
+    burnt(5, 38, false),
+  ]);
+  assert.equal(result.exchanges[2].characterAction.creatureHealth, 43);
 });
 
 test("two ranks of „Mocniejszy żar” and one of „Dłuższy żar” burn 5 a turn for 5 turns", () => {
   // decision: D-582 "The mage uses the spells „Żar” and „Szron” in combat as well, each with no target"
   const result = fight(["ember"], S1, 15);
 
-  assert.deepEqual(burns(result, 7), [
-    null,
-    burnt(5, 65, false),
-    burnt(5, 60, false),
-    burnt(5, 55, false),
-    burnt(5, 50, false),
-    burnt(5, 45, true),
+  assert.deepEqual(burns(result, 6), [
+    burnt(5, 61, false),
+    burnt(5, 56, false),
+    burnt(5, 51, false),
+    burnt(5, 46, false),
+    burnt(5, 41, true),
     null,
   ]);
-});
-
-test("two ranks of „Dłuższy szron” slow the bear for 6 turns, taking every other one", () => {
-  const result = fight(
-    ["frost"],
-    { frostSpell: tree(30, { longerFrost: 2 }) },
-    25,
-  );
-
-  assert.deepEqual(
-    result.exchanges.slice(0, 10).map((turn) => turn.creatureAction.kind),
-    [
-      "strike",
-      "lost",
-      "strike",
-      "lost",
-      "strike",
-      "lost",
-      "strike",
-      "strike",
-      "strike",
-      "strike",
-    ],
-  );
 });
 
 test("each rank of „Tańszy szron” takes 5 nature energy off „Szron” and nothing off „Żar”", () => {
@@ -186,7 +165,7 @@ test("each rank of „Tańszy szron” takes 5 nature energy off „Szron” and
 });
 
 test("with „Podsycenie” each „Iskra” on the burning bear adds a turn to the fire, and without it none", () => {
-  // decision: D-581 "„Podsycenie” and „Kruchy lód” cost 3 each and give no number: with „Podsycenie”, each „Iskra” that hits a burning creature and does not beat it adds one turn to the burning, with no limit, and with „Kruchy lód”, an „Iskra” that hits a slowed creature deals it 3 more damage, added to the damage of „Iskra” with the bought „Mocniejsza iskra”."
+  // decision: D-581 "„Podsycenie” and „Kruchy lód” cost 3 each and give no number: with „Podsycenie”, each „Iskra” that hits a burning creature and does not beat it adds one turn to the burning, with no limit, and with „Kruchy lód”, an „Iskra” that hits a creature that loses turns, for any reason, deals it 3 more damage, added to the damage of „Iskra” with the bought „Mocniejsza iskra”."
   // 35 nature energy: „Żar” and two „Iskra”. Catches a fire that no spark feeds, one that only the first
   // spark feeds, and turns added by the rank alone.
   const fed = fight(
@@ -196,28 +175,26 @@ test("with „Podsycenie” each „Iskra” on the burning bear adds a turn to 
   );
   const plain = fight(["ember", "spark"], {}, 35);
 
-  assert.deepEqual(burns(fed, 8), [
-    null,
-    burnt(3, 67, false),
-    burnt(3, 58, false),
-    burnt(3, 49, false),
-    burnt(3, 46, false),
-    burnt(3, 43, false),
-    burnt(3, 40, true),
+  assert.deepEqual(burns(fed, 7), [
+    burnt(3, 63, false),
+    burnt(3, 48, false),
+    burnt(3, 33, false),
+    burnt(3, 30, false),
+    burnt(3, 27, false),
+    burnt(3, 24, true),
     null,
   ]);
-  assert.deepEqual(burns(plain, 6), [
-    null,
-    burnt(3, 67, false),
-    burnt(3, 58, false),
-    burnt(3, 49, false),
-    burnt(3, 46, true),
+  assert.deepEqual(burns(plain, 5), [
+    burnt(3, 63, false),
+    burnt(3, 48, false),
+    burnt(3, 33, false),
+    burnt(3, 30, true),
     null,
   ]);
 });
 
 test("with „Podsycenie” an „Iskra” on a bear that does not burn lights no fire", () => {
-  // decision: D-581 "„Podsycenie” and „Kruchy lód” cost 3 each and give no number: with „Podsycenie”, each „Iskra” that hits a burning creature and does not beat it adds one turn to the burning, with no limit, and with „Kruchy lód”, an „Iskra” that hits a slowed creature deals it 3 more damage, added to the damage of „Iskra” with the bought „Mocniejsza iskra”."
+  // decision: D-581 "„Podsycenie” and „Kruchy lód” cost 3 each and give no number: with „Podsycenie”, each „Iskra” that hits a burning creature and does not beat it adds one turn to the burning, with no limit, and with „Kruchy lód”, an „Iskra” that hits a creature that loses turns, for any reason, deals it 3 more damage, added to the damage of „Iskra” with the bought „Mocniejsza iskra”."
   const result = fight(
     ["spark"],
     { emberSpell: tree(90, { emberFeeding: 1 }) },
@@ -227,11 +204,10 @@ test("with „Podsycenie” an „Iskra” on a bear that does not burn lights n
   assert.deepEqual(burns(result, 3), [null, null, null]);
 });
 
-test("„Kruchy lód” adds 3 to „Iskra” with „Mocniejsza iskra” while the bear is slowed, and not after", () => {
-  // decision: D-581 "„Podsycenie” and „Kruchy lód” cost 3 each and give no number: with „Podsycenie”, each „Iskra” that hits a burning creature and does not beat it adds one turn to the burning, with no limit, and with „Kruchy lód”, an „Iskra” that hits a slowed creature deals it 3 more damage, added to the damage of „Iskra” with the bought „Mocniejsza iskra”."
-  // 65 nature energy: „Szron” and four „Iskra”; one rank of „Dłuższy szron” slows the bear for 4 turns, so
-  // three „Iskra” find it slowed. The fourth turn of the frost starts the fifth turn of the
-  // fight, so the fifth „Iskra” finds the bear free of it.
+test("„Kruchy lód” adds 3 to „Iskra” with „Mocniejsza iskra” while the bear loses turns, and not after", () => {
+  // decision: D-581 "„Podsycenie” and „Kruchy lód” cost 3 each and give no number: with „Podsycenie”, each „Iskra” that hits a burning creature and does not beat it adds one turn to the burning, with no limit, and with „Kruchy lód”, an „Iskra” that hits a creature that loses turns, for any reason, deals it 3 more damage, added to the damage of „Iskra” with the bought „Mocniejsza iskra”."
+  // 65 nature energy: „Szron” and four „Iskra”; one rank of „Dłuższy szron” takes the bear's second and
+  // third turns, so two „Iskra” find it losing turns and the two after them do not.
   const result = fight(
     ["frost", "spark"],
     {
@@ -243,16 +219,16 @@ test("„Kruchy lód” adds 3 to „Iskra” with „Mocniejsza iskra” while 
 
   assert.deepEqual(blows(result, 5), [
     ["frost", 0],
-    ["spark", 15],
-    ["spark", 15],
-    ["spark", 15],
-    ["spark", 12],
+    ["spark", 21],
+    ["spark", 21],
+    ["spark", 18],
+    ["spark", 18],
   ]);
-  assert.equal(result.exchanges[3].characterAction.creatureHealth, 25);
+  assert.equal(result.exchanges[3].characterAction.creatureHealth, 6);
 });
 
-test("„Kruchy lód” raises no kick on a slowed bear", () => {
-  // decision: D-581 "„Podsycenie” and „Kruchy lód” cost 3 each and give no number: with „Podsycenie”, each „Iskra” that hits a burning creature and does not beat it adds one turn to the burning, with no limit, and with „Kruchy lód”, an „Iskra” that hits a slowed creature deals it 3 more damage, added to the damage of „Iskra” with the bought „Mocniejsza iskra”."
+test("„Kruchy lód” raises no kick on a bear that loses turns", () => {
+  // decision: D-581 "„Podsycenie” and „Kruchy lód” cost 3 each and give no number: with „Podsycenie”, each „Iskra” that hits a burning creature and does not beat it adds one turn to the burning, with no limit, and with „Kruchy lód”, an „Iskra” that hits a creature that loses turns, for any reason, deals it 3 more damage, added to the damage of „Iskra” with the bought „Mocniejsza iskra”."
   const result = fight(
     ["frost", "kick"],
     { frostSpell: tree(90, { brittleIce: 1 }) },
