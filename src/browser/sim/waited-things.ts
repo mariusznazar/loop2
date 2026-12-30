@@ -141,7 +141,7 @@ export function waitedThings(
   if (!waiter || !loop || runOfLoop(loop) !== null) return [];
   const missing = tripKomplet(
     loop.program.tripPlan,
-    backpackCap(waiter),
+    backpackCap(waiter, mapOfLoop(loop)),
     MAPS[mapOfLoop(loop)],
   )
     .map(({ item, count }) => ({

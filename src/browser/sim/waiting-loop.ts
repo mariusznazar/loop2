@@ -16,10 +16,10 @@ import type {
 function missingOfSet(
   program: Program,
   chest: Chest,
-  character: Pick<Character, "traits" | "gear">,
+  character: Pick<Character, "traits" | "gear" | "skills">,
   mapId: MapId,
 ): TripEntry[] {
-  const height = backpackCap(character);
+  const height = backpackCap(character, mapId);
   return tripMissing(program.tripPlan, chest, height, MAPS[mapId]);
 }
 
@@ -31,7 +31,7 @@ function missingOfSet(
 export function waitsForWholeSet(
   program: Program,
   chest: Chest,
-  character: Pick<Character, "traits" | "gear">,
+  character: Pick<Character, "traits" | "gear" | "skills">,
   mapId: MapId,
 ): boolean {
   return missingOfSet(program, chest, character, mapId).length > 0;

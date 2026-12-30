@@ -122,7 +122,7 @@ function EndWindowButtons({
 }) {
   const warnings = tripWarnings(
     run.copy.program.tripPlan,
-    backpackCap(run.character),
+    backpackCap(run.character, run.mapId),
     map,
   );
   const ways = wayOnButtons(run);

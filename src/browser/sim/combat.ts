@@ -29,8 +29,7 @@ import {
 } from "./program.js";
 import { equipped } from "./equipping.js";
 import { putOn } from "./pieces.js";
-import { healingOf, practiced, skillBonus } from "./skills.js";
-import { skillsOn } from "./understanding.js";
+import { healingOf, practiced, skillBonus, skillsOn } from "./skills.js";
 import type {
   Body,
   CharacterSkills,

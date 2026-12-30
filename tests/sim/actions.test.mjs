@@ -942,6 +942,7 @@ test("„Napraw” enters the Understanding with its tree, in the minute the fir
       backpack,
       gear: newGear(),
       traits: { carryingCapacity: 15 },
+      skills: {},
     },
     campfires: [],
     tiles: [],

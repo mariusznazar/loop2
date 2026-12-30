@@ -3,7 +3,7 @@
 // `run.ts`, which reaches them only through `finishUse`.
 import type { CombatVerb, MoveAction } from "./action-kinds.js";
 import { eatenBody, paidNatureEnergy, tendedBody } from "./body.js";
-import { takenFrom, using, without } from "./character.js";
+import { backpackRoom, takenFrom, using, without } from "./character.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { FURNACE } from "./data/furnace.js";
@@ -167,6 +167,7 @@ type FurnaceUse = Extract<
 /** What the end of an action of the character on the campfire, the furnace or the backpack changes. */
 export type Landing = Pick<
   MapRun,
+  | "mapId"
   | "character"
   | "madeHereCounts"
   | "body"
@@ -469,7 +470,9 @@ function landUse<T extends Landing>(
     }
     case "cookDish":
     case "cookPot": {
-      const cooked = cookingLanded(state, action, skills);
+      const cooked = cookingLanded(state, action, skills, (taken) =>
+        backpackRoom(taken, state.mapId),
+      );
       return cooked === null ? state : cooked;
     }
     case "reforge": {

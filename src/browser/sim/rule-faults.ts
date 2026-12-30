@@ -25,8 +25,8 @@ import {
   type ConditionPlace,
   type RuleConditionFault,
 } from "./rule-conditions.js";
-import { targetItem } from "./skills.js";
-import { skillsOn, type Reach } from "./understanding.js";
+import { skillsOn, targetItem } from "./skills.js";
+import { type Reach } from "./understanding.js";
 import type {
   Action,
   Backpack,

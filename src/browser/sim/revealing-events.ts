@@ -87,7 +87,10 @@ function usedByARecipe(item: ItemId): boolean {
 
 /** Whether the backpack holds as many pieces as its height. */
 function backpackIsFull(run: MapRun): boolean {
-  return backpackCount(run.character.backpack) >= backpackCap(run.character);
+  return (
+    backpackCount(run.character.backpack) >=
+    backpackCap(run.character, run.mapId)
+  );
 }
 
 /**
