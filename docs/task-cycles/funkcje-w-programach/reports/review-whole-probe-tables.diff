@@ -1,0 +1,39 @@
+diff --git a/tests/view/headquarters-screen.test.mjs b/tests/view/headquarters-screen.test.mjs
+index ad89edc41..5f745e832 100644
+--- a/tests/view/headquarters-screen.test.mjs
++++ b/tests/view/headquarters-screen.test.mjs
+@@ -1369,7 +1369,7 @@ function registryOn(root, state, first = { kind: "headquarters" }) {
+       others([
+         "character",
+         "programs",
+-        "program",
++        "program", "function",
+         "run",
+         "maps",
+         "map",
+diff --git a/tests/view/screen-registry.test.mjs b/tests/view/screen-registry.test.mjs
+index ad1ec2d27..7717e1088 100644
+--- a/tests/view/screen-registry.test.mjs
++++ b/tests/view/screen-registry.test.mjs
+@@ -85,7 +85,7 @@ function addressOf(log) {
+ function table(log) {
+   return [
+     entryOf("hq", ["headquarters"], log),
+-    entryOf("programs", ["programs", "program"], log),
++    entryOf("programs", ["programs", "program", "function"], log),
+     entryOf("run", ["run"], log),
+     entryOf("character", ["character"], log, "while-shown", (screen) =>
+       String(screen.characterId),
+diff --git a/tests/view/tutorial-paths.test.mjs b/tests/view/tutorial-paths.test.mjs
+index d0866b69b..be0483585 100644
+--- a/tests/view/tutorial-paths.test.mjs
++++ b/tests/view/tutorial-paths.test.mjs
+@@ -111,7 +111,7 @@ function tableOf(store, skillsTab) {
+   const maps = createMapsEntry({ store, judgingCache: null });
+   return [
+     plainEntry(["headquarters"], "always"),
+-    plainEntry(["programs", "program"], "always"),
++    plainEntry(["programs", "program", "function"], "always"),
+     plainEntry(["run"], "always"),
+     {
+       ...character,

@@ -1,0 +1,13 @@
+import { advanceMinutes, createCharacter, send, setProgram } from "../../dist/browser/sim/game.js";
+import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
+import { programWithRules } from "./program-fixture.mjs";
+const A = { kind: "always" };
+const st = createCharacter(withEdgeSolved(newKnowingGame()), "Ala").state;
+const program = programWithRules([{ condition: A, action: { use: 1 } }]);
+const functions = [{ id: 1, name: "f", kind: "map", rules: [{ id: 1, condition: A, action: { kind: "wander" } }], nextRuleId: 2 }];
+let { state } = send({ ...st, programs: [{ ...st.programs[0], program }], functions, nextFunctionId: 2 }, { mapId: "forest", characterId: 1 }, 1);
+state = advanceMinutes(state, 20).state;
+console.log("before the edit", state.ruleCounts);
+state = setProgram(state, { ...program, nextRuleId: 3 }).state;
+console.log("after the edit", state.ruleCounts);
+console.log("20 minutes later", advanceMinutes(state, 20).state.ruleCounts);
