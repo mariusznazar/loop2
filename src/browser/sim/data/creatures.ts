@@ -31,6 +31,19 @@ export type CreatureMove = {
   carriedOut: string;
 } & ({ kind: Exclude<MoveKind, "guard">; damage: number } | { kind: "guard" });
 
+/**
+ * What a creature does in the character's turn against the actions of `against` (D-1262): a dodge
+ * that succeeds with a chance in percent, or a counterattack with a damage. It defends while its
+ * stamina reaches `cost`, starts a fight with `max` and gets `regain` back a round.
+ */
+export type CreatureDefence = {
+  /** Named here, since `ActionId` would make the types of the two tables circular. */
+  against: readonly ("strike" | "kick")[];
+  stamina: { max: number; cost: number; regain: number };
+} & (
+  { kind: "dodge"; chance: number } | { kind: "counterattack"; damage: number }
+);
+
 export type CreatureDef = {
   name: string;
   /** The accusative of the name, for a sentence that names the creature as what is struck: „wilka”. */
@@ -50,6 +63,8 @@ export type CreatureDef = {
   rules: readonly CreatureRule[];
   /** The sequence the creature repeats from its first move in every fight (D-1240). */
   moves: readonly CreatureMove[];
+  /** Absent for a creature that does not defend. */
+  defence?: CreatureDefence;
   /** The loot a beaten attack leaves, in pieces, in the order of the row (D-480). */
   loot: readonly TripEntry[];
 };
@@ -97,6 +112,12 @@ export const CREATURES = {
         carriedOut: "krąży",
       },
     ],
+    defence: {
+      kind: "dodge",
+      chance: 30,
+      against: ["strike", "kick"],
+      stamina: { max: 30, cost: 30, regain: 30 },
+    },
     loot: [
       { item: "wolfHide", count: 1 },
       { item: "wolfFang", count: 1 },
@@ -140,6 +161,12 @@ export const CREATURES = {
         carriedOut: "przygniata",
       },
     ],
+    defence: {
+      kind: "counterattack",
+      damage: 15,
+      against: ["strike", "kick"],
+      stamina: { max: 100, cost: 100, regain: 50 },
+    },
     loot: [{ item: "bearFur", count: 1 }],
   },
   fox: {

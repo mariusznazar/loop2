@@ -73,6 +73,14 @@ export const BALANCE = {
     regain: 0.5,
     /** Well fed at this satiety or above, read after the game minute's fall. */
     wellFedFrom: 60,
+    /** Regained at the end of a round of a fight (D-1260). */
+    regainPerRound: 0,
+  },
+  /** The stamina of a character that fights with it (D-1260): every fight starts with the cap. */
+  stamina: {
+    max: 100,
+    /** Regained at the end of a round of a fight. */
+    regainPerRound: 20,
   },
 } as const;
 

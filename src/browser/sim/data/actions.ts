@@ -1,3 +1,4 @@
+import type { FightResource } from "./archetypes.js";
 import type { MoveKind } from "./creatures.js";
 import type { EnchantmentKind } from "./enchanting.js";
 import type { GearPlace } from "./gear.js";
@@ -113,6 +114,13 @@ export type ActionDef = {
    * Absent for an action that costs none.
    */
   natureEnergy?: number;
+  /**
+   * What an action of a fight costs a character in each resource (D-1260). Its own field, since a
+   * price in `natureEnergy` tells a spell; a spell of combat has none and costs that price.
+   */
+  fightCost?: Record<FightResource, number>;
+  /** The chance in percent that the dodge of the action succeeds (D-1261). */
+  dodgeChance?: number;
   /**
    * Present for an action that only an archetype with no nature energy can do, though another has the
    * skill the action grows too (D-120).
@@ -552,6 +560,7 @@ export const ACTIONS = {
     itemTargets: { property: "weapon" },
     revealedBy: { kind: "attackedByAny" },
     combat: { strikes: "target", missesGuard: true },
+    fightCost: { stamina: 40, natureEnergy: 4 },
     icon: "strike",
     plate: "combat",
     description:
@@ -569,6 +578,7 @@ export const ACTIONS = {
     itemTargets: { property: "weapon", keptPieceByPiece: true },
     revealedBy: { kind: "treeDiscovered", skill: "oneHandedCombat" },
     combat: { throws: "target", multiplier: 2, missesGuard: true },
+    fightCost: { stamina: 40, natureEnergy: 4 },
     icon: "throw-weapon",
     plate: "combat",
     description:
@@ -585,6 +595,7 @@ export const ACTIONS = {
       damage: 3,
       topples: { kind: "stun", turns: 1, recast: "refused" },
     },
+    fightCost: { stamina: 0, natureEnergy: 0 },
     icon: "kick",
     plate: "combat",
     description:
@@ -598,6 +609,8 @@ export const ACTIONS = {
     addsToBackpack: "none",
     revealedBy: { kind: "attackedByAny" },
     combat: { avoids: "strongBlow" },
+    fightCost: { stamina: 10, natureEnergy: 5 },
+    dodgeChance: 70,
     icon: "dodge",
     plate: "combat",
     description:
@@ -690,6 +703,7 @@ export const ACTIONS = {
     itemTargets: { property: "healing" },
     revealedBy: { kind: "treeDiscovered", skill: "tending" },
     combat: { heals: "target", place: "pocket" },
+    fightCost: { stamina: 0, natureEnergy: 0 },
     icon: "pressure",
     plate: "combat",
     description:
@@ -721,6 +735,7 @@ export const ACTIONS = {
     itemTargets: { property: "fits" },
     revealedBy: { kind: "attackedByAny" },
     alsoInCombat: true,
+    fightCost: { stamina: 0, natureEnergy: 0 },
     icon: "equip",
     plate: "combat",
     description:

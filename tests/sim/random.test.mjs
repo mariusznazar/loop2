@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  dodgeDraw,
   mixSeed,
   nextRandom,
   nextSeed,
@@ -186,4 +187,52 @@ test("the stream of extraction starts from the seed at a state of its own, none 
     ].map((stream) => streamState(seed, stream));
     assert.ok(!others.includes(streamState(seed, "extraction")));
   }
+});
+
+// The expected states are an independent computation of the same two published hash steps.
+test("the stream of a dodge starts at a state of its own and moves none of the other streams", () => {
+  // decision: D-22 "The draw of a dodge in a fight (D-1261) is a kind of draw of its own, made anew from the seed of the map run, the minute of the attack, the round and the side that dodges, and it moves no other draw."
+  const expected = [
+    [1, 3200806871, 2907158556, 3673320258, 1607218299],
+    [12345, 447780952, 3117194337, 1989525260, 3173251826],
+    [4294967295, 2174950585, 1279747361, 2962247009, 425572847],
+  ];
+  for (const [seed, sparing, extraction, cooking, dodge] of expected) {
+    assert.equal(streamState(seed, "sparing"), sparing);
+    assert.equal(streamState(seed, "extraction"), extraction);
+    assert.equal(streamState(seed, "cooking"), cooking);
+    assert.equal(streamState(seed, "dodge"), dodge);
+  }
+});
+
+test("a dodge draws the same number for the same seed, minute, round and side, whatever was drawn before", () => {
+  // decision: D-1261 "Whether a dodge succeeds depends on the seed of the map run, the minute of the attack, the round and the side that dodges, and not on the program or on the draws before it."
+  const first = dodgeDraw(12345, 70, 3, "character");
+  dodgeDraw(12345, 70, 4, "creature");
+  dodgeDraw(1, 5, 1, "character");
+  assert.equal(dodgeDraw(12345, 70, 3, "character"), first);
+});
+
+test("a dodge draws another number for another seed, minute, round or side", () => {
+  // decision: D-1261 "Whether a dodge succeeds depends on the seed of the map run, the minute of the attack, the round and the side that dodges, and not on the program or on the draws before it."
+  const base = dodgeDraw(12345, 70, 3, "character");
+  assert.notEqual(dodgeDraw(12346, 70, 3, "character"), base);
+  assert.notEqual(dodgeDraw(12345, 71, 3, "character"), base);
+  assert.notEqual(dodgeDraw(12345, 70, 4, "character"), base);
+  assert.notEqual(dodgeDraw(12345, 70, 3, "creature"), base);
+  assert.notEqual(
+    dodgeDraw(12345, 3, 70, "character"),
+    base,
+    "the minute and the round do not stand for each other",
+  );
+});
+
+test("the draws of dodges lie in [0, 1) and fall under a chance about as often as it says", () => {
+  let under = 0;
+  for (let round = 1; round <= 2000; round += 1) {
+    const value = dodgeDraw(7, 40, round, "creature");
+    assert.ok(value >= 0 && value < 1);
+    if (value < 0.3) under += 1;
+  }
+  assert.ok(under > 500 && under < 700, `${under} of 2000 under 0.3`);
 });
