@@ -42,8 +42,9 @@ export function isWorkOfAnother(item, archetype) {
 
 /**
  * Whether `item` is a craftsman's thing: one that some archetype cannot make, which in the data is
- * each thing the craftsman alone makes, and the lantern, which the mage alone makes (D-479) and no
- * reference program names. The instrument makes it from a stock whoever is measured (D-477, D-982).
+ * each thing the craftsman alone makes, and the lantern, which the mage alone makes (D-479) and the
+ * reference programs of the cook take. The instrument makes it from a stock whoever is measured
+ * (D-477, D-982).
  */
 export function isCraftsmanThing(item) {
   return Object.keys(ARCHETYPES).some((name) => isWorkOfAnother(item, name));
