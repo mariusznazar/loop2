@@ -1,16 +1,19 @@
-// Those fed on a map in the drawing of the game map and in the list of revealed tiles. No map of the game
-// holds those fed yet, so each case lays them on the map Las (forest) for the time of its callback, as the
+// Those fed on a map in the drawing of the game map, small and in the window of the large map, and in the
+// list of revealed tiles. Each case lays them on the map Las (forest) for the time of its callback, as the
 // feed tests do; Las is the map of the entrance on tile column 1 and row 1, and the fed lie on column 3 and
-// row 3. Every place, file and text is written out here.
-import assert from "node:assert/strict";
+// row 3. Every place, file and text is written out here. The window stands on jsdom through
+// tests/view/page-document.mjs (D-264).
+import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
+import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   createCharacter,
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { MapCard } from "../../dist/browser/view/map-card.js";
 import { TerrainDrawing } from "../../dist/browser/view/terrain-drawing.js";
 import { terrainPicture } from "../../dist/browser/view/terrain-picture.js";
 import { tileList } from "../../dist/browser/view/tile-list.js";
@@ -127,6 +130,34 @@ test("the drawn component puts the icon of those fed in the group of their tile 
     );
   });
 });
+
+// Breaks: a large map that leaves out those fed, or draws them only once their tile is revealed.
+test("the window of the large map shows those fed on their tile not revealed, and on no other tile", () =>
+  withLaidMap("forest", { fed: FED }, () =>
+    withPage(async ({ document, root }) => {
+      const container = document.createElement("div");
+      root.append(container);
+      const card = createElement(MapCard, {
+        state: sent(),
+        hovered: null,
+        onHover: () => {},
+        onTap: () => {},
+        phone: false,
+        covered: false,
+      });
+      await inAct(() => createRoot(container).render(card));
+      await press(container.querySelector("button"));
+      const large = document.querySelector(".map-window .terrain-drawing");
+      assert.ok(large, "precondition: the large map stands");
+      const tiles = [...large.querySelectorAll("[data-tile]")]
+        .filter((tile) => tile.innerHTML.includes("icons/wanderers.svg"))
+        .map((tile) => [
+          tile.getAttribute("data-tile"),
+          tile.classList.contains("revealed"),
+        ]);
+      assert.deepEqual(tiles, [["3,3", false]]);
+    }),
+  ));
 
 test("the row of a revealed tile names those fed as wędrowcy, and no row names them before the tile is revealed", () => {
   // decision: D-19 "The row of that tile in the list of revealed tiles names them, as „wędrowcy”."
