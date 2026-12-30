@@ -251,11 +251,13 @@ function variableOf({ used, variable }: UsedValue): string {
  * Throws where an edit puts into a use a gone thing, or, in a map run on the resources `run` gives, a
  * resource that the map lacks and that a place of the function asks the map for (D-990). Both are taken
  * where the program held them before, and where a new use or a new variable begins with its initial
- * value (D-1201).
+ * value (D-1201). A lacking resource is held by the use of its own rule; that of another use counts only
+ * for a rule that `previous`, the program before the edit, does not have, such as a copy (D-987).
  */
 export function refuseAddedValues(
   after: readonly UsedValue[],
   before: readonly UsedValue[],
+  previous: Program | null,
   run: { resources: ReadonlySet<string> } | null,
   refuse: Refuse,
 ): void {
@@ -264,6 +266,11 @@ export function refuseAddedValues(
     `${variableOf(each)} ${JSON.stringify(each.value)}`;
   const places = new Set(before.map(placeOf));
   const held = new Set(before.map(heldAs));
+  const heldHere = new Set(
+    before.map((each) => `${each.ruleId} ${heldAs(each)}`),
+  );
+  const rules = previous?.groups.flatMap((group) => group.rules) ?? [];
+  const ruleIds = new Set(rules.map(({ id }) => id));
   const added = after.filter(
     (each) => places.has(placeOf(each)) || !isInitial(each),
   );
@@ -276,7 +283,9 @@ export function refuseAddedValues(
       typeof value === "string" &&
       !run.resources.has(value) &&
       standsAtResource(used.rules, id, value) &&
-      !held.has(heldAs(each))
+      !(ruleIds.has(each.ruleId)
+        ? heldHere.has(`${each.ruleId} ${heldAs(each)}`)
+        : held.has(heldAs(each)))
     )
       refuse(`program: ${value} does not lie on the map of the map run`);
   }

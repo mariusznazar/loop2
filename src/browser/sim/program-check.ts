@@ -777,6 +777,7 @@ export function checkProgram(
   refuseAddedValues(
     usedValues(checked, functions),
     before,
+    previous,
     run && { resources: allowedResources(run) },
     refuse,
   );

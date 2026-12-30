@@ -359,6 +359,23 @@ test("in a map run a value the map lacks is taken where the use has it or begins
     { ...lacking.groups[0].rules[0], id: 2 },
   ]);
   assert.deepEqual(inRun(copied, lacking), copied);
+  // Another use that holds the value opens it to no rule the program already has.
+  const two = (first, second) =>
+    programOf([
+      rule(1, ALWAYS, { use: 1, values: { ...VALUES, 1: first } }),
+      second,
+    ]);
+  const moss = { use: 1, values: { ...VALUES, 1: "moss" } };
+  const herb = { use: 1, values: { ...VALUES, 1: "herb" } };
+  const spread = two("herb", rule(2, ALWAYS, herb));
+  refused(
+    () => inRun(spread, two("herb", rule(2, ALWAYS, moss))),
+    "into another use",
+  );
+  refused(
+    () => inRun(spread, two("herb", rule(2, ALWAYS, EXPLORE))),
+    "into a rule that used no function",
+  );
 
   const herbs = {
     ...HELD,
