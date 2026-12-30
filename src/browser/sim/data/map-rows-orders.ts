@@ -1,6 +1,7 @@
 /**
- * The rows of the order maps, whose solving condition asks for pieces made on the map (D-136). Each keeps
- * out the whole material of what it asks for, the half-made pieces included, so that the work starts from
+ * The rows of the order maps of the craftsman, whose solving condition asks for pieces made on the map
+ * (D-136); Zbocze — hala, the order map of the mage, stands in map-rows-ore.ts. Each keeps out
+ * the whole material of what it asks for, the half-made pieces included, so that the work starts from
  * what the map gives; ready pieces go in and count nothing. Only maps.ts loads this file. It holds written
  * literals alone: with a computed value, a spread or a shared constant in it, the balance instrument counts
  * it as code, and a changed number of one map then puts aside the saved results of every map (D-981).
@@ -49,7 +50,7 @@ export const ORDER_ROWS = {
       "Cztery godziny bez jednej zmiany programu i dziewięć sznurów zrobionych na miejscu.",
     completionText: "Las — polana II rozwiązany",
   },
-  // The wall of the dishes: no fuel grows back, so the time a character spends on berries is lost to the
+  // The first wall of the dishes: no fuel grows back, so the time a character spends on berries is lost to the
   // fire and the ropes, and a meal cooked before the way gives that time back. Of food the list lets in the
   // dishes alone (D-1290), since a dried berry fills almost as a soup does and would take its place.
   forestSaplings: {

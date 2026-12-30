@@ -441,17 +441,17 @@ test("a region's circles of a solved opening map wait, and those after an unsolv
       y: 124,
     },
     {
-      id: "slopeFurnace",
+      id: "slopeAlp",
       state: "padlock",
       name: null,
       icon: null,
-      condition: "?",
+      condition: "? · po: Zbocze",
       somebody: false,
       x: 1760,
       y: 72,
     },
     {
-      id: "slopeLong",
+      id: "slopeFurnace",
       state: "padlock",
       name: null,
       icon: null,
@@ -461,7 +461,7 @@ test("a region's circles of a solved opening map wait, and those after an unsolv
       y: 124,
     },
     {
-      id: "slopeForge",
+      id: "slopeLong",
       state: "padlock",
       name: null,
       icon: null,
@@ -469,6 +469,16 @@ test("a region's circles of a solved opening map wait, and those after an unsolv
       somebody: false,
       x: 2040,
       y: 72,
+    },
+    {
+      id: "slopeForge",
+      state: "padlock",
+      name: null,
+      icon: null,
+      condition: "?",
+      somebody: false,
+      x: 2180,
+      y: 124,
     },
   ]);
 });

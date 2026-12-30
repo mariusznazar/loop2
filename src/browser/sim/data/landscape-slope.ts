@@ -476,4 +476,27 @@ export const SLOPE_LAYOUTS = {
     groundEnd: 102,
     plaques: { left: { x: 56, y: 50 }, right: { x: 212, y: 50 } },
   },
+  /** The alp: a high, open meadow under snow before the summit, dwarf pine low at both sides, one bent pine by the right edge, a flat slab on the snow and nothing in the middle. */
+  slope11: {
+    kind: "slope",
+    strips: [{ picture: PICTURES.riseHead, x: 168, y: 104, mirrored: false }],
+    marks: [
+      {
+        picture: PICTURES.rockSmall,
+        x: 250,
+        near: 116,
+        far: 107,
+        mirrored: false,
+      },
+    ],
+    things: [
+      { picture: PICTURES.creeping, x: 102, y: 107, mirrored: false },
+      { picture: PICTURES.creeping, x: 236, y: 108, mirrored: false },
+      { picture: PICTURES.pine, x: 291, y: 114, mirrored: false },
+      { picture: PICTURES.creeping, x: 55, y: 112, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: 102,
+    plaques: { left: { x: 55, y: 88 }, right: { x: 284, y: 50 } },
+  },
 } as const satisfies Record<string, SceneLayout>;

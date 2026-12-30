@@ -62,6 +62,7 @@ export const LANDSCAPE_LAYOUTS = [
   "slope8",
   "slope9",
   "slope10",
+  "slope11",
   "ridge1",
   "ridge2",
   "ridge3",

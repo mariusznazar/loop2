@@ -472,6 +472,7 @@ test("the names of the present data label the groups and their motions", () => {
     "Zbocze — rumowisko II",
     "Zbocze — żleb",
     "Zbocze — żleb II",
+    "Zbocze — hala",
     "Zbocze — stary piec",
     "Zbocze — długi stok",
     "Zbocze — kuźnia pod granią",
