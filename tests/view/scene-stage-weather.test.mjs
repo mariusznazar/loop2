@@ -232,6 +232,8 @@ test("the blur of the top is told the lines of the scene that the canvas holds",
   };
   const layer = { colour: 0, opacity: 0 };
   const finish = createFinish(renderer, {
+    sky: 0,
+    stars: null,
     glowStrength: 1,
     blurStrength: 1,
     warmth: layer,

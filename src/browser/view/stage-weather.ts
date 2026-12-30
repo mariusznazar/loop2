@@ -16,7 +16,12 @@ import {
   PlaneGeometry,
   Vector4,
 } from "three";
-import type { Scene, Texture, WebGLProgramParametersWithUniforms } from "three";
+import type {
+  Material,
+  Scene,
+  Texture,
+  WebGLProgramParametersWithUniforms,
+} from "three";
 import type { SceneWeather } from "../sim/data/landscape-words.js";
 import { SCENE } from "../sim/data/scene.js";
 import { USUAL_VIEW, type ViewRect } from "./scene-closer-view.js";
@@ -103,9 +108,9 @@ function around(value: number, length: number): number {
 
 /**
  * A share from 0 up to 1 that belongs to a number: the same at every call, and spread as if by chance.
- * `trait` tells the traits of one grain apart.
+ * `trait` tells the traits of one grain or of one star apart.
  */
-function shareOf(number: number, trait: number): number {
+export function shareOf(number: number, trait: number): number {
   let mixed = Math.imul(number + 1, 0x9e3779b1) ^ Math.imul(trait, 0x85ebca6b);
   mixed = Math.imul(mixed ^ (mixed >>> 15), 0x2c1b3c6d);
   mixed = Math.imul(mixed ^ (mixed >>> 12), 0x297a2d39);
@@ -291,7 +296,7 @@ function softTexture(): DataTexture {
 }
 
 /** Boxes of the frame as one mesh in the plane of the characters, where a pixel of the scene is one unit. */
-function boxesMesh(material: MeshLambertMaterial, count: number) {
+export function boxesMesh(material: Material, count: number) {
   const places = new BufferAttribute(new Float32Array(count * 12), 3);
   const normals = new Float32Array(count * 12).map((_, at) =>
     at % 3 === 1 ? 1 : 0,
