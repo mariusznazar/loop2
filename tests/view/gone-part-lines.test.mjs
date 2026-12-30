@@ -51,8 +51,8 @@ const judgedRule = (bar, reason) => ({ bar, reason });
 
 /**
  * The parts a list of rows and headers takes, as the page gives them, with the given signs (D-308).
- * The fields of the explanations (`faults`, `openFault`, `apart`, and the handlers) are the empty ones
- * the list gives where no rule has a fault, so the rows drawn here carry no explanation.
+ * The fields of the explanations (`faults`, `openFault`, `apart`, and the handlers) and of the marks are the empty ones
+ * the list gives where no rule has a fault or a change, so the rows drawn here carry none of them.
  */
 function partsWith(judgement, { folded = [], program = { groups: [] } } = {}) {
   return {
@@ -62,6 +62,7 @@ function partsWith(judgement, { folded = [], program = { groups: [] } } = {}) {
     program,
     name: "postać",
     faults: {},
+    changes: { round: 0, framed: new Set(), line: null },
     openFault: null,
     toggleFault: () => undefined,
     apart: [],

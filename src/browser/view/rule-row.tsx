@@ -45,6 +45,7 @@ import type {
 } from "../sim/types.js";
 import type { FunctionContent } from "../sim/program-check.js";
 import type { MoveHint } from "./chronicle-entries.js";
+import { ChangeFrame, DeletionLine, type DrawnMarks } from "./change-marks.js";
 import { ReactButton } from "./controls/react-button.js";
 import {
   groupNumber,
@@ -366,6 +367,8 @@ export type ListParts = {
   program: Program;
   /** The standing marks of the rules, each with its fault (`standingMarks`); empty where none stands (D-305). */
   faults: Record<RuleId, RuleFault>;
+  /** The marks of what the editing closed last changed (D-1221). */
+  changes: DrawnMarks;
   /** The name of the character the explanations of the faults give. */
   name: string;
   /** The rule whose explanation is unfolded, or null where none is (one at a time). */
@@ -559,6 +562,7 @@ export function RuleFrame({
       }}
       onPointerDown={(event) => drag.press(event, { kind: "rule", id })}
     >
+      <ChangeFrame marks={parts.changes} row={`rule:${id}`} />
       {pick === null || scanned === undefined ? null : (
         <PickLight key={pick.round} mark={scanned} />
       )}
@@ -799,6 +803,7 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
         drag.press(event, { kind: "group", id: group.id })
       }
     >
+      <ChangeFrame marks={parts.changes} row={`group:${group.id}`} />
       {pick === null || mark === undefined ? null : (
         <PickLight key={pick.round} mark={mark} />
       )}
@@ -853,7 +858,9 @@ function GroupHeader({ parts, group, groupIndex }: GroupProps) {
  * alone and the whole group dims in its place.
  */
 export function GroupSection({ parts, group, groupIndex }: GroupProps) {
-  const { folded, drag, track, edits } = parts;
+  const { folded, drag, track, edits, changes } = parts;
+  const key = `group:${group.id}`;
+  const { length } = group.rules;
   const isFolded = folded.includes(group.id);
   const lifted = drag.dragged?.kind === "group" && drag.dragged.id === group.id;
   return (
@@ -862,33 +869,44 @@ export function GroupSection({ parts, group, groupIndex }: GroupProps) {
       data-group={group.id}
     >
       <GroupHeader parts={parts} group={group} groupIndex={groupIndex} />
+      <DeletionLine marks={changes} within={key} at={null} />
       {isFolded ? null : (
         <>
-          {group.rules.length === 0 ? (
-            <p className="rule-list-empty">Pusta grupa — przepuszcza dalej.</p>
+          {length === 0 ? (
+            <>
+              <DeletionLine marks={changes} within={key} at={0} />
+              <p className="rule-list-empty">
+                Pusta grupa — przepuszcza dalej.
+              </p>
+            </>
           ) : null}
           <ol className="rule-list-rules">
             {group.rules.map((each, index) => {
-              const number = ruleNumber(groupIndex, index);
-              return isFunctionUse(each.action) ? (
-                <parts.UseRow
-                  key={each.id}
-                  parts={parts}
-                  groupId={group.id}
-                  rule={each}
-                  number={number}
-                />
-              ) : (
-                <RuleRow
-                  key={each.id}
-                  parts={parts}
-                  groupId={group.id}
-                  rule={each}
-                  id={each.id}
-                  number={number}
-                />
+              const row = {
+                parts,
+                groupId: group.id,
+                rule: each,
+                number: ruleNumber(groupIndex, index),
+              };
+              return (
+                <Fragment key={each.id}>
+                  <DeletionLine
+                    marks={changes}
+                    within={key}
+                    at={index}
+                    as="li"
+                  />
+                  {isFunctionUse(each.action) ? (
+                    <parts.UseRow {...row} />
+                  ) : (
+                    <RuleRow {...row} id={each.id} />
+                  )}
+                </Fragment>
               );
             })}
+            {length === 0 ? null : (
+              <DeletionLine marks={changes} within={key} at={length} as="li" />
+            )}
           </ol>
           <div className="rule-list-actions">
             <ReactButton
