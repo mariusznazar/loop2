@@ -182,11 +182,10 @@ function conditionCells(
   const known = state.understanding.conditions;
   // A gone part holds no kind, so no cell is chosen (D-547).
   const heldKind = isGonePart(held) ? null : held.kind;
-  const named: Record<ConditionTarget, boolean> = {
-    resource: knownResources(state).some((resource) => resource.onMap),
-    item: offeredItems(state).length > 0,
-    gear: true,
-    none: true,
+  // Only a resource or an item can be lacking: a target of any other sort always stands to be named.
+  const lacking: Partial<Record<ConditionTarget, boolean>> = {
+    resource: !knownResources(state).some((resource) => resource.onMap),
+    item: offeredItems(state).length === 0,
   };
   return (Object.keys(CONDITIONS) as ConditionKind[])
     .filter((kind) => programTakesCondition(programKind, kind))
@@ -194,9 +193,9 @@ function conditionCells(
     .sort((a, b) => CONDITIONS[a].place - CONDITIONS[b].place)
     .map((kind) => {
       const closed = known.includes(kind) && !offered.includes(kind);
-      const missing = named[conditionTarget(kind)]
-        ? null
-        : PICK_REASONS.noTarget;
+      const missing = lacking[conditionTarget(kind)]
+        ? PICK_REASONS.noTarget
+        : null;
       const reason = closed ? closedConditionReason(state, kind) : missing;
       return {
         value: kind,

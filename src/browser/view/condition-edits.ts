@@ -8,16 +8,10 @@
  * it would leave the stored condition as it is, leave it empty or take it past the depth the check
  * reads.
  */
-import {
-  CONDITIONS,
-  type ConditionDef,
-  type ConnectiveId,
-} from "../sim/data/conditions.js";
+import { CONDITIONS, type ConnectiveId } from "../sim/data/conditions.js";
 import type { GearPlace } from "../sim/data/gear.js";
 import { isGonePart } from "../sim/gone-parts.js";
-import { conditionTarget } from "../sim/action-targets.js";
-import { fittedPlaces } from "../sim/gear-places.js";
-import { conditionNumber } from "../sim/program.js";
+import { newCondition } from "../sim/new-condition.js";
 import { CONDITION_DEPTH_BOUND } from "../sim/program-check.js";
 import { sameData } from "../sim/program-lookup.js";
 import type {
@@ -33,24 +27,6 @@ import type { ItemId } from "../sim/data/items.js";
 import type { ResourceId } from "../sim/data/resources.js";
 
 type ConditionKind = Condition["kind"];
-
-/** Every key that some condition of the closed list has. */
-type ConditionKey = Condition extends infer C
-  ? C extends C
-    ? keyof C
-    : never
-  : never;
-
-/**
- * `newCondition` writes these keys and leaves `opposite` out. Its casts hide a missing key from the
- * compiler, so a condition of the closed list with a further key fails the type check here.
- */
-true satisfies Exclude<
-  ConditionKey,
-  "kind" | "value" | "resource" | "item" | "place" | "opposite"
-> extends never
-  ? true
-  : never;
 
 /**
  * Where a row or a list stands in a condition: the index of the part in each list from the top down;
@@ -91,42 +67,6 @@ export function replaceRule(
     groupId,
     group.rules.map((each, at) => (at === index ? rule : each)),
   );
-}
-
-/**
- * A new condition of `kind`, made from what the data say it points at and whether it takes a number:
- * a number starts at the data's default, a resource is the first of `resources`, an item the one the
- * data name as the kind's default where `items` holds it, otherwise the first of `items`, and a place
- * of the gear the first some item fits (D-459). Null where there is nothing to name, and where the
- * data give no number to a kind that points at a resource or an item.
- */
-function newCondition(
-  kind: ConditionKind,
-  resources: readonly ResourceId[],
-  items: readonly ItemId[],
-): Condition | null {
-  const value = conditionNumber(kind)?.defaultValue;
-  switch (conditionTarget(kind)) {
-    case "none":
-      return (value === undefined ? { kind } : { kind, value }) as Condition;
-    case "gear": {
-      const place = fittedPlaces()[0];
-      return place === undefined ? null : ({ kind, place } as Condition);
-    }
-    case "resource": {
-      const resource = resources[0];
-      return resource === undefined || value === undefined
-        ? null
-        : ({ kind, resource, value } as Condition);
-    }
-    case "item": {
-      const preferred = (CONDITIONS[kind] as ConditionDef).defaultItem;
-      const item = items.find((each) => each === preferred) ?? items[0];
-      return item === undefined || value === undefined
-        ? null
-        : ({ kind, item, value } as Condition);
-    }
-  }
 }
 
 /** The condition of a rule, or the group's own for a null index. */
