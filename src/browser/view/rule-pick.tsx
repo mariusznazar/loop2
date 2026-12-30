@@ -4,13 +4,15 @@
  * groups, the cells of the group shown, the switch of the direction, the number and the target where
  * the condition has them and „Gotowe z warunkiem”; the row of the action and the pick of the action in
  * two steps, the action and then its target where it takes one, with „Gotowe z czynnością”. The data of the picks come from
- * `rule-picks.ts`, those of the group „Funkcje” from `function-picks.ts`; `rule-panel.tsx` holds which pick stands open and draws the editing with these.
+ * `rule-picks.ts`, those of the group „Funkcje” from `function-picks.ts`, those of the variables of a
+ * function, which stand before the things and at the number, from `variable-picks.ts`; `rule-panel.tsx`
+ * holds which pick stands open and draws the editing with these.
  * Nothing runs when the module is imported.
  */
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { conditionNumber } from "../sim/program.js";
 import { programActionDef, programConditionDef } from "../sim/camp-programs.js";
-import { isGonePart, goneWords } from "../sim/gone-parts.js";
+import { isGonePart, passedOverPart } from "../sim/gone-parts.js";
 import { isFunctionUse } from "../sim/program-functions.js";
 import { isOpposite } from "../sim/rule-conditions.js";
 import { actionTarget } from "../sim/skills.js";
@@ -42,12 +44,15 @@ import {
   conditionPickGroups,
   conditionTargetPick,
 } from "./rule-picks.js";
-import { actionSentence, namesResource } from "./rule-sentence.js";
+import { actionParts, actionSentence, namesResource } from "./rule-sentence.js";
 import { ThingPick } from "./thing-pick.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import { GameIcon } from "./controls/react-game-icon.js";
 import { actionLook, functionLook } from "./icon-look.js";
 import { FUNCTION_GROUP, functionPickGroup } from "./function-picks.js";
+import type { VariableCell, VariablePicks } from "./variable-picks.js";
+import { useVariableWords } from "./variable-words.js";
+import { SentenceParts } from "./rule-row.js";
 
 /** The words of each field above its value or its pick; the fields and their order are D-306's. */
 export const FIELD_LABELS: Record<RuleField, string> = {
@@ -159,12 +164,67 @@ function DirectionRow({
   );
 }
 
-/** The number field of a condition, with the unit of its kind beside it; none where the kind takes none. */
+/**
+ * The variables of a function that may stand at `field`, before what is picked or typed there, on the
+ * field of a variable (D-1203); nothing where there is none.
+ */
+function VariableCells({
+  field,
+  cells,
+  variables,
+}: {
+  field: RuleField;
+  cells: VariableCell[];
+  variables: VariablePicks | undefined;
+}) {
+  if (cells.length === 0 || variables === undefined) return null;
+  return (
+    <div className="variable-cells">
+      <PickGrid
+        label={`Zmienne: ${FIELD_LABELS[field]}`}
+        cells={cells}
+        face={(id) => (
+          <VariableFace cell={cells.find((c) => c.value === id)!} />
+        )}
+        describe={null}
+        onChoose={(id) => variables.pick(field, Number(id))}
+      />
+    </div>
+  );
+}
+
+/** The name of a variable on its field and, beside it, the value of the use. */
+function VariableFace({ cell }: { cell: VariableCell }) {
+  return (
+    <>
+      <span className="rule-variable-name">{cell.name}</span>
+      {cell.beside === null ? null : ` — ${cell.beside}`}
+    </>
+  );
+}
+
+/** `cells` with none chosen where a variable stands, `held` being the cells of the variables. */
+function unmarkedOf<Cell extends { chosen: boolean }>(
+  cells: Cell[],
+  held: VariableCell[],
+): Cell[] {
+  return held.some((each) => each.chosen)
+    ? cells.map((cell) => ({ ...cell, chosen: false }))
+    : cells;
+}
+
+/**
+ * The number field of a condition, with the unit of its kind beside it, after the number variables of
+ * that kind; none where the kind takes none. Where a variable stands the field is empty, and any number
+ * typed, the one under the mark included, takes the variable away (D-1203).
+ */
 function NumberRow({
   condition,
+  variables,
   onCommit,
 }: {
   condition: Condition | GonePart;
+  variables: VariablePicks | undefined;
   onCommit: (value: number) => void;
 }) {
   const programKind = useProgramKind();
@@ -174,16 +234,25 @@ function NumberRow({
   if (number === null || !("value" in condition)) return null;
   // The unit comes from the condition's data, beside the field and not in the field itself.
   const def = programConditionDef(programKind, condition.kind);
+  const offered = variables?.cells("number") ?? [];
+  const marked = offered.some((each) => each.chosen);
   return (
     <div className="rule-panel-field">
       <span className="rule-panel-label">{FIELD_LABELS.number}</span>
+      <VariableCells field="number" cells={offered} variables={variables} />
       <span className="rule-panel-value">
         <span className="rule-panel-number">
           <ReactNumberField
             label={FIELD_LABELS.number}
             number={number}
             value={condition.value}
-            rule={(text, held) => readNumberField(text, held, number)}
+            blank={marked}
+            rule={(text, held) => {
+              const read = readNumberField(text, held, number);
+              // The number under the mark, typed, takes the variable away.
+              const typed = text.trim() !== "" && Number.isFinite(Number(text));
+              return marked ? { ...read, commit: typed } : read;
+            }}
             onCommit={onCommit}
           />
         </span>
@@ -205,6 +274,8 @@ type PickEdits = {
   onChoose: (field: RuleField, value: string) => void;
   /** „Gotowe z …”: folds the pick. */
   onDone: () => void;
+  /** The variables of the function, in the editing of a rule of a function alone. */
+  variables?: VariablePicks;
 };
 
 /**
@@ -221,6 +292,7 @@ export function ConditionPickView({
   onChoose,
   onCommitNumber,
   onDone,
+  variables,
 }: PickEdits & {
   state: GameState;
   condition: Condition | GonePart;
@@ -230,6 +302,7 @@ export function ConditionPickView({
   const groups = conditionPickGroups(state, condition, programKind);
   const shown = group ?? groups.find((each) => each.shown)?.id ?? "";
   const targets = conditionTargetPick(state, condition);
+  const things = variables?.cells("conditionTarget") ?? [];
   // A place of the gear is no thing, so its pick has no kinds and no search.
   const ConditionTarget =
     !isGonePart(condition) && "place" in condition ? PickGrid : ThingPick;
@@ -256,16 +329,28 @@ export function ConditionPickView({
         condition={condition}
         onChoose={(value) => onChoose("conditionDirection", value)}
       />
-      <NumberRow condition={condition} onCommit={onCommitNumber} />
+      <NumberRow
+        condition={condition}
+        variables={variables}
+        onCommit={onCommitNumber}
+      />
       {targets === null ? null : (
         <div className="rule-panel-field">
           <span className="rule-panel-label">
             {FIELD_LABELS.conditionTarget}
           </span>
+          <VariableCells
+            field="conditionTarget"
+            cells={things}
+            variables={variables}
+          />
           <ConditionTarget
             key={isGonePart(condition) ? "" : condition.kind}
             label={FIELD_LABELS.conditionTarget}
-            cells={targets.map((cell) => ({ ...cell, time: null, note: null }))}
+            cells={unmarkedOf(
+              targets.map((cell) => ({ ...cell, time: null, note: null })),
+              things,
+            )}
             describe={
               described
                 ? cellDescriptions("conditionTarget", condition, programKind)
@@ -283,14 +368,15 @@ export function ConditionPickView({
 /**
  * What the row of the action reads: the verb with its target and, in brackets, its price (D-363),
  * such as „Zbierz — Patyk” and „Wytwórz — Opatrunek (2 mchy)”; a verb with no target reads as its cell
- * of the pick does, and a use of a function reads `functionName`.
+ * of the pick does, and a use of a function reads `functionName`. Where a variable stands in place of the
+ * target the row draws its name instead, and no price, as the price is that of a thing.
  */
 function actionRowText(
   state: GameState,
   action: RuleAction,
   functionName: string | null,
 ): string {
-  if (isGonePart(action)) return goneWords(action.gone);
+  if (isGonePart(action)) return passedOverPart(action).reason;
   if (isFunctionUse(action)) return functionName ?? "";
   if (!namesResource(action)) return actionFieldValue(state, action);
   const price = actionPriceText(state, action.kind, action.resource);
@@ -321,7 +407,13 @@ export function ActionRow({
   onToggle: () => void;
 }) {
   const programKind = useProgramKind();
-  const value = actionRowText(state, action, functionName);
+  const show = useVariableWords();
+  // A variable stands as a piece of its own after the verb.
+  const pieces = actionParts(action, show);
+  const value =
+    pieces.length > 1
+      ? pieces.map((piece) => piece.text).join("")
+      : actionRowText(state, action, functionName);
   // A gone action and a use of a function have no time or description to draw: neither has a kind
   // (D-547, D-293). A use has the icon of the functions, a gone action none.
   const kindless = isGonePart(action) || isFunctionUse(action);
@@ -339,7 +431,12 @@ export function ActionRow({
           />
         )}
         <ReactButton
-          text={`${value} ${open ? "zwiń ▴" : "zmień ▾"}`}
+          text={
+            <>
+              {pieces.length > 1 ? <SentenceParts pieces={pieces} /> : value}
+              {open ? " zwiń ▴" : " zmień ▾"}
+            </>
+          }
           label={`${FIELD_LABELS.action}: ${value}`}
           selected={open}
           expanded={open}
@@ -374,6 +471,7 @@ export function ActionPickView({
   onDone,
   functions,
   onChooseFunction,
+  variables,
 }: PickEdits & {
   state: GameState;
   action: RuleAction;
@@ -392,6 +490,7 @@ export function ActionPickView({
     "";
   const inFunctions = shown === FUNCTION_GROUP;
   const step = actionTargetStep(state, action, programKind);
+  const things = variables?.cells("actionTarget") ?? [];
   return (
     <div className="rule-panel-action-open" {...{ [TUTORIAL_MARKS.clear]: "" }}>
       <p className="rule-panel-step">
@@ -426,10 +525,15 @@ export function ActionPickView({
           <p className="rule-panel-step">
             <span className="rule-panel-step-number">2</span> {step.question}
           </p>
+          <VariableCells
+            field="actionTarget"
+            cells={things}
+            variables={variables}
+          />
           <ThingPick
             key={isGonePart(action) || isFunctionUse(action) ? "" : action.kind}
             label={FIELD_LABELS.actionTarget}
-            cells={step.cells}
+            cells={unmarkedOf(step.cells, things)}
             describe={
               described
                 ? cellDescriptions("actionTarget", null, programKind)

@@ -48,6 +48,7 @@ import {
   withUseValue,
 } from "./function-picks.js";
 import { namesItem } from "./item-target-pick.js";
+import { variablePicks, withPlainPicked } from "./variable-picks.js";
 import {
   offeredItems,
   offeredResources,
@@ -303,12 +304,15 @@ export function usePickEdits({
   target,
   onCommit,
   hints,
+  within,
 }: {
   state: GameState;
   program: Program;
   programKind: ProgramKind;
   opened: OpenField;
   target: PickTarget | null;
+  /** The function whose rule the editing changes; none in the editing of a rule of a program. */
+  within: Pick<FunctionView, "held" | "use"> | undefined;
   onCommit: (program: Program) => void;
   hints: Pick<TutorialTracker, "report"> | undefined;
 }) {
@@ -316,25 +320,48 @@ export function usePickEdits({
   const [name, setName] = useState<string | null>(null);
   const pickedAction = usePickedAction(opened.openKey, hints);
   const suggestion = useActionSuggestion();
+  const edited =
+    within === undefined || target === null
+      ? null
+      : {
+          within,
+          program,
+          groupId: target.groupId,
+          index: target.index,
+          row: opened.row,
+        };
+  const variables =
+    edited === null
+      ? undefined
+      : variablePicks(edited, programKind, (next, field) => {
+          // A pick of the action's thing ends what the conditions of a rule just added suggest (D-988).
+          if (field === "actionTarget") suggestion.end(opened.openKey);
+          onCommit(next);
+        });
 
   /** A pick in `field`: the change goes to the page, and no other field opens. */
   function choose(field: RuleField, value: string): void {
     if (target === null) return;
     if (field === "action") pickedAction(value as ActionId);
-    const changed = changedProgram(
-      state,
-      program,
-      {
-        groupId: target.groupId,
-        index: target.index,
-        row: opened.row,
-        condition: opened.single,
-        action: target.action,
-      },
-      field,
-      value,
-      programKind,
-    );
+    // A plain thing takes a variable's place, the thing under its mark included (D-1203).
+    const plain =
+      edited === null ? null : withPlainPicked(edited, field, value);
+    const changed =
+      plain ??
+      changedProgram(
+        state,
+        program,
+        {
+          groupId: target.groupId,
+          index: target.index,
+          row: opened.row,
+          condition: opened.single,
+          action: target.action,
+        },
+        field,
+        value,
+        programKind,
+      );
     const next = suggestion.after(
       {
         key: opened.openKey,
@@ -380,13 +407,15 @@ export function usePickEdits({
 
   function commitNumber(value: number): void {
     if (target === null) return;
-    const next = committedNumberProgram(
-      program,
-      target.groupId,
-      target.index,
-      value,
-      opened.row,
-    );
+    const next =
+      (edited === null ? null : withPlainPicked(edited, "number", value)) ??
+      committedNumberProgram(
+        program,
+        target.groupId,
+        target.index,
+        value,
+        opened.row,
+      );
     if (next !== null) onCommit(next);
   }
 
@@ -409,6 +438,7 @@ export function usePickEdits({
       group: opened.group,
       onGroup: (id: string) => opened.show(opened.active, opened.row, id),
       onChoose: choose,
+      variables,
     },
   };
 }

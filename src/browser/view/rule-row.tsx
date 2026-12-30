@@ -74,7 +74,7 @@ import { amberRules } from "./tutorial-moments.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import { GameIcon } from "./controls/react-game-icon.js";
 import { actionLook } from "./icon-look.js";
-import { showVariable, useShownVariables } from "./variable-words.js";
+import { useShownVariables, useVariableWords } from "./variable-words.js";
 
 /** The name of the amber bar of a rule for the tutorial: the element the step „Pomarańczowy pasek” lights up (D-482, D-527). */
 const AMBER_MARK: HintElement = "amberBar";
@@ -198,13 +198,6 @@ export function SentenceParts({ pieces }: { pieces: SentencePiece[] }) {
       </span>
     );
   });
-}
-
-/** What the sentences of the rows round the part show in the places of variables; null for none. */
-function useVariableWords() {
-  const shown = useShownVariables();
-  const programKind = useProgramKind();
-  return shown === null ? null : showVariable(shown, programKind);
 }
 
 /** The rules the rows „Teraz” and „Potem” name, whose rows carry the plaques; null where none. */

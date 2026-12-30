@@ -94,6 +94,7 @@ import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import type { TutorialTracker } from "./tutorial-tracker.js";
 import { VariableChoice } from "./variable-choice.js";
 import { VariableValues } from "./variable-values.js";
+import { ShownVariablesContext, useVariableWords } from "./variable-words.js";
 
 /**
  * What the panel shows: a rule, or with a null rule a rule group, with no pick open or, with `field`,
@@ -346,10 +347,11 @@ type RulePanelViewProps = RulePanelHandlers &
   RulePanelProps & {
     /**
      * Where the editing stands inside a function, `program` being the function (`function-editing.tsx`):
-     * the number of the rule that uses it and the condition of that rule. Its pick of an action holds no
-     * group of functions (D-1140). Left out in the editing of a program.
+     * the number of the rule that uses it, the condition of that rule, the function and the use. Its pick
+     * of an action holds no group of functions (D-1140), its picks offer the variables of the function and
+     * its rows and sentence show their names (D-1203). Left out in the editing of a program.
      */
-    within?: Pick<FunctionView, "number" | "using">;
+    within?: Pick<FunctionView, "number" | "using" | "held" | "use">;
     /**
      * The setting of the switch „Objaśnienia” in the header of the program, one for both program panels
      * (D-486), which the cells of the editing read; left out, its cells show no description.
@@ -504,8 +506,22 @@ function ActionSection({
   );
 }
 
-/** The rule panel of the rule or group `open` names; nothing where none is open or it is gone. */
-export function RulePanelView({
+/**
+ * The rule panel of the rule or group `open` names; nothing where none is open or it is gone. In a rule
+ * of a function the editing shows the names of its variables, also where a use gives them values.
+ */
+export function RulePanelView(props: RulePanelViewProps) {
+  const { within } = props;
+  return (
+    <ShownVariablesContext
+      value={within === undefined ? null : { held: within.held, use: null }}
+    >
+      <RuleEditing {...props} />
+    </ShownVariablesContext>
+  );
+}
+
+function RuleEditing({
   state,
   program,
   open,
@@ -526,6 +542,7 @@ export function RulePanelView({
   const { row, single, active } = opened;
 
   const programKind = useProgramKind();
+  const show = useVariableWords();
   const own = useRef<HTMLElement>(null);
   const crumbId = useId();
   const described = useDescribed(descriptions);
@@ -538,6 +555,7 @@ export function RulePanelView({
     target: pickTargetOf(open, group, index, action),
     onCommit,
     hints,
+    within,
   });
   const making = useFunctionMaking({
     state,
@@ -617,7 +635,7 @@ export function RulePanelView({
       />
       {rule === undefined ? null : (
         <p className="rule-panel-sentence">
-          {ruleAsSentence(rule, programKind, functions.used)}
+          {ruleAsSentence(rule, programKind, functions.used, show)}
         </p>
       )}
       {index === null ? (

@@ -51,6 +51,7 @@ import {
   actionParts,
   conditionParts,
   type SentencePiece,
+  type ShowVariable,
 } from "./rule-sentence.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import type { TutorialTracker } from "./tutorial-tracker.js";
@@ -143,17 +144,19 @@ function inSentence(pieces: SentencePiece[]): SentencePiece[] {
  * form of the row of the rule, a condition of several with the word of its connective and a bracket in
  * round brackets, and its action with its target, or for a use of a function the name of `used`, as the
  * player wrote it, with all the values of the use; an element the game no longer has stands in its place in the
- * warning role (D-547). Pure apart from the element it returns.
+ * warning role (D-547). In a rule of a function `show` puts the names of its variables in their places.
+ * Pure apart from the element it returns.
  */
 export function ruleAsSentence(
   rule: ProgramRule,
   programKind: ProgramKind = "map",
   used: ProgramFunction | null = null,
+  show: ShowVariable | null = null,
 ): ReactNode {
   const { action } = rule;
   const does =
     used === null || !isFunctionUse(action)
-      ? inSentence(actionParts(action))
+      ? inSentence(actionParts(action, show))
       : [
           { text: used.name, gone: false },
           ...valuePieces(used, action, programKind, false, true),
@@ -162,7 +165,7 @@ export function ruleAsSentence(
     <>
       {"Gdy "}
       <SentenceParts
-        pieces={inSentence(conditionParts(rule.condition, programKind))}
+        pieces={inSentence(conditionParts(rule.condition, programKind, show))}
       />
       {", postać robi: "}
       <SentenceParts pieces={does} />

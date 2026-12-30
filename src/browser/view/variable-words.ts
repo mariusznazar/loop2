@@ -15,6 +15,7 @@ import type {
   ProgramFunction,
   ProgramKind,
 } from "../sim/types.js";
+import { useProgramKind } from "./program-kind.js";
 import type { SentencePiece, ShowVariable } from "./rule-sentence.js";
 
 /** The function whose rules the list draws, and the use whose values its rows show; no use on its own page. */
@@ -63,6 +64,13 @@ export function showVariable(
       ? { text: variable.name, gone: false, variable: "name" }
       : { ...valueWords(variable, use, programKind), variable: "value" };
   };
+}
+
+/** What the sentences round the part show in the places of variables; null for none. */
+export function useVariableWords(): ShowVariable | null {
+  const shown = useShownVariables();
+  const programKind = useProgramKind();
+  return shown === null ? null : showVariable(shown, programKind);
 }
 
 /** How many values the folded row of a use gives before it counts the rest (D-1147). */
