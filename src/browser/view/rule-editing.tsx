@@ -238,7 +238,8 @@ export function closeConfirmingTyped(
 }
 
 /**
- * The top of the editing: „← Program”, or „← Funkcja” over a function opened on its own (D-1148),
+ * The top of the editing: „← Program”, „← Funkcja” over a function opened on its own (D-1148), or „← Grupa”
+ * over the choice of the variables of a new function (D-1142; `variable-choice.tsx`),
  * which asks the editing to close, and the breadcrumb, which is text and no control. The stylesheet
  * holds the bar at the top of the column as the column scrolls. The switch „Objaśnienia” (D-486) stands
  * in the header of the program, not here (`program-head.tsx`).
@@ -251,7 +252,7 @@ export function RuleEditingBar({
 }: {
   crumbId: string;
   crumb: string;
-  back?: "Program" | "Funkcja";
+  back?: "Program" | "Funkcja" | "Grupa";
   onBack: () => void;
 }) {
   return (

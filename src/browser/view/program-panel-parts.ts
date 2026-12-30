@@ -52,8 +52,8 @@ export type PanelActions = {
     content: FunctionContent,
     move?: MoveHint,
   ) => void;
-  /** „Zrób z tego funkcję” of a rule group of the program shown (D-1142). */
-  makeFunction: (groupId: GroupId) => void;
+  /** „Zrób z tego funkcję” of a rule group of the program shown (D-1142), with the variables of `chosen` or none. */
+  makeFunction: (groupId: GroupId, chosen?: FunctionContent) => void;
   /** „Rozwiń na reguły” of a use of a function in the program shown (D-1143). */
   unfoldUse: (ruleId: RuleId) => void;
   createProgram: () => void;
