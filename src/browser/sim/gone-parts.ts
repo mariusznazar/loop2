@@ -1,18 +1,22 @@
 // Gone parts (D-547): what a program holds where an element the game no longer has stood. This
-// unit says whether a value is one and reads them out of a rule, a trip list and a program.
-import { isFunctionUse } from "./program-functions.js";
+// unit says whether a value is one and reads them out of a rule, a trip list and a program. A misfit
+// part (D-1202) of a filled rule is passed over as they are, with a reason of its own, and counts as none.
 import type {
   Action,
   GoneEntry,
   GonePart,
   JoinedCondition,
+  MisfitPart,
   Program,
   ProgramRule,
   RuleGroup,
   TripEntry,
 } from "./types.js";
 
-/** Whether a value is a gone part; a trip position with its count is one too. */
+/**
+ * Whether a value is a gone part, so that no judge takes it for an element of today; a trip position
+ * with its count is one too, and so is a misfit part.
+ */
 export function isGonePart(value: unknown): value is GonePart {
   return (
     typeof value === "object" &&
@@ -20,6 +24,11 @@ export function isGonePart(value: unknown): value is GonePart {
     "gone" in value &&
     typeof value.gone === "string"
   );
+}
+
+/** Whether a gone part is a misfit part, whose thing the game still has. */
+function isMisfitPart(part: GonePart): part is MisfitPart {
+  return "misfit" in part;
 }
 
 /**
@@ -30,17 +39,39 @@ export function isGonePart(value: unknown): value is GonePart {
 export function holdsActionOfToday(
   rule: ProgramRule,
 ): rule is ProgramRule & { action: Action } {
-  return !isGonePart(rule.action) && !isFunctionUse(rule.action);
+  return !isGonePart(rule.action) && !("use" in rule.action);
+}
+
+/** The gone and misfit parts of a condition of one or of several, in reading order. */
+function partsPassedOver(condition: JoinedCondition): GonePart[] {
+  if (isGonePart(condition)) return [condition];
+  return "kind" in condition ? [] : condition.parts.flatMap(partsPassedOver);
+}
+
+/** The gone and misfit parts of a rule in reading order, the condition before the action. */
+function partsOfRule({ condition, action }: ProgramRule): GonePart[] {
+  return [
+    ...partsPassedOver(condition),
+    ...(isGonePart(action) ? [action] : []),
+  ];
+}
+
+function goneNames(parts: readonly GonePart[]): string[] {
+  return parts.filter((part) => !isMisfitPart(part)).map(({ gone }) => gone);
 }
 
 /** The names of the gone parts of a condition of one or of several, in reading order. */
 export function goneInCondition(condition: JoinedCondition): string[] {
-  if (isGonePart(condition)) return [condition.gone];
-  return "kind" in condition ? [] : condition.parts.flatMap(goneInCondition);
+  return goneNames(partsPassedOver(condition));
 }
 
 function goneInAction(action: ProgramRule["action"]): string[] {
-  return isGonePart(action) ? [action.gone] : [];
+  return isGonePart(action) ? goneNames([action]) : [];
+}
+
+/** Whether a filled rule of a function holds a thing that does not fit it (D-1202). */
+export function holdsMisfit(rule: ProgramRule): boolean {
+  return partsOfRule(rule).some(isMisfitPart);
 }
 
 /**
@@ -51,23 +82,42 @@ export function goneWords(name: string): string {
   return `nie działa w tej wersji: ${name}`;
 }
 
-/**
- * The reason of a rule with a gone part, which names the first in reading order, the condition
- * before the action (D-310); null for a rule with none.
- */
-export function goneRuleReason(rule: ProgramRule): string | null {
-  const [name] = [
-    ...goneInCondition(rule.condition),
-    ...goneInAction(rule.action),
-  ];
-  return name === undefined ? null : goneWords(name);
+/** Why a gone or a misfit part is passed over: the cause, and its words for the player (D-310). */
+export function passedOverPart(part: GonePart): {
+  cause: "gone" | "misfit";
+  reason: string;
+} {
+  return isMisfitPart(part)
+    ? { cause: "misfit", reason: `${part.gone} tu nie pasuje` }
+    : { cause: "gone", reason: goneWords(part.gone) };
 }
 
-/** Whether a rule group holds such an element, in its own condition or in one of its rules (D-547). */
+/**
+ * The reason of a rule with a gone or a misfit part, which names the first in reading order, the
+ * condition before the action, a gone one before every misfit one (D-310); null for a rule with none.
+ */
+export function goneRuleReason(rule: ProgramRule): string | null {
+  const parts = partsOfRule(rule);
+  const first = parts.find((part) => !isMisfitPart(part)) ?? parts[0];
+  return first === undefined ? null : passedOverPart(first).reason;
+}
+
+/** Whether an action is a use of a function with a gone thing among its values. */
+export function usesGoneValue(action: ProgramRule["action"]): boolean {
+  return "use" in action && Object.values(action.values ?? {}).some(isGonePart);
+}
+
+/**
+ * Whether a rule group holds such an element, in its own condition, in one of its rules or in a value of a
+ * use of a function (D-547).
+ */
 export function groupHoldsGone(group: RuleGroup): boolean {
   return (
     goneInCondition(group.condition).length > 0 ||
-    group.rules.some((rule) => goneRuleReason(rule) !== null)
+    group.rules.some(
+      (rule) =>
+        goneNames(partsOfRule(rule)).length > 0 || usesGoneValue(rule.action),
+    )
   );
 }
 

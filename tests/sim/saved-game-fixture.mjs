@@ -78,11 +78,12 @@ export const SEEN = {
  * character and the camp with its cooking, working dish and embers; the lantern with its action and
  * uses, the stop for lack of nature energy, the archetypes that left their first tool, the dishes, the
  * cooking's generators and a program that cooks; the player's functions, two uses of one, those in the
- * copy of a map run and its base, with the counts and a fault of their rules. The furnace of a map run
- * and those fed with their counts stand empty here and are filled in `saved-game-documents.mjs`.
+ * copy of a map run and its base, with the counts and a fault of their rules, their variables of
+ * both kinds, the marks of those and the values of the uses, a gone thing among them. The furnace of a
+ * map run and those fed with their counts stand empty here and are filled in `saved-game-documents.mjs`.
  */
 export const DOCUMENT = {
-  version: 44,
+  version: 45,
   game: {
     programs: [
       {
@@ -200,12 +201,12 @@ export const DOCUMENT = {
                 {
                   id: 6,
                   condition: { kind: "temperatureBelow", value: 36 },
-                  action: { use: 2 },
+                  action: { use: 2, values: { 1: "berry", 2: 30 } },
                 },
                 {
                   id: 7,
                   condition: { kind: "always" },
-                  action: { use: 2 },
+                  action: { use: 2, values: { 1: { gone: "tłuk" }, 2: 45 } },
                 },
               ],
             },
@@ -377,7 +378,7 @@ export const DOCUMENT = {
                 {
                   id: 6,
                   condition: { kind: "always" },
-                  action: { use: 5 },
+                  action: { use: 5, values: { 1: 90, 2: "firewood" } },
                 },
               ],
             },
@@ -401,16 +402,17 @@ export const DOCUMENT = {
             condition: {
               connective: "all",
               parts: [
-                { kind: "satietyBelow", value: 30 },
+                { kind: "satietyBelow", value: 30, numberVariable: 2 },
                 {
                   kind: "itemBelow",
                   item: "berry",
                   value: 1,
                   opposite: true,
+                  thingVariable: 1,
                 },
               ],
             },
-            action: { kind: "eat", item: "berry" },
+            action: { kind: "eat", item: "berry", thingVariable: 1 },
           },
           {
             id: 3,
@@ -419,6 +421,17 @@ export const DOCUMENT = {
           },
         ],
         nextRuleId: 4,
+        variables: [
+          { id: 1, name: "rzecz", kind: "thing", initial: "berry" },
+          {
+            id: 2,
+            name: "sytość",
+            kind: "number",
+            condition: "satietyBelow",
+            initial: 30,
+          },
+        ],
+        nextVariableId: 3,
       },
       {
         id: 5,
@@ -427,11 +440,30 @@ export const DOCUMENT = {
         rules: [
           {
             id: 1,
-            condition: { kind: "campfireLeftBelow", value: 60 },
-            action: { kind: "feedCampfire", item: "firewood" },
+            condition: {
+              kind: "campfireLeftBelow",
+              value: 60,
+              numberVariable: 1,
+            },
+            action: {
+              kind: "feedCampfire",
+              item: "firewood",
+              thingVariable: 2,
+            },
           },
         ],
         nextRuleId: 2,
+        variables: [
+          {
+            id: 1,
+            name: "żar",
+            kind: "number",
+            condition: "campfireLeftBelow",
+            initial: 60,
+          },
+          { id: 2, name: "opał", kind: "thing", initial: "firewood" },
+        ],
+        nextVariableId: 3,
       },
     ],
     nextFunctionId: 8,
@@ -1429,12 +1461,12 @@ export const DOCUMENT = {
                 {
                   id: 7,
                   condition: { kind: "satietyBelow", value: 50 },
-                  action: { use: 2 },
+                  action: { use: 2, values: { 1: "berry", 2: 30 } },
                 },
                 {
                   id: 8,
                   condition: { kind: "always" },
-                  action: { use: 2 },
+                  action: { use: 2, values: { 1: { gone: "tłuk" }, 2: 45 } },
                 },
               ],
             },
@@ -1529,12 +1561,12 @@ export const DOCUMENT = {
                 {
                   id: 7,
                   condition: { kind: "satietyBelow", value: 50 },
-                  action: { use: 2 },
+                  action: { use: 2, values: { 1: "berry", 2: 30 } },
                 },
                 {
                   id: 8,
                   condition: { kind: "always" },
-                  action: { use: 2 },
+                  action: { use: 2, values: { 1: { gone: "tłuk" }, 2: 45 } },
                 },
               ],
             },
@@ -1561,8 +1593,20 @@ export const DOCUMENT = {
             rules: [
               {
                 id: 1,
-                condition: { kind: "satietyBelow", value: 20 },
-                action: { kind: "eat", item: "berry" },
+                condition: {
+                  connective: "all",
+                  parts: [
+                    { kind: "satietyBelow", value: 20, numberVariable: 2 },
+                    {
+                      kind: "itemBelow",
+                      item: "berry",
+                      value: 1,
+                      opposite: true,
+                      thingVariable: 1,
+                    },
+                  ],
+                },
+                action: { kind: "eat", item: "berry", thingVariable: 1 },
               },
               {
                 id: 3,
@@ -1571,6 +1615,17 @@ export const DOCUMENT = {
               },
             ],
             nextRuleId: 4,
+            variables: [
+              { id: 1, name: "rzecz", kind: "thing", initial: "berry" },
+              {
+                id: 2,
+                name: "sytość",
+                kind: "number",
+                condition: "satietyBelow",
+                initial: 20,
+              },
+            ],
+            nextVariableId: 3,
           },
           { id: 7, name: "Grupa", kind: "map", rules: [], nextRuleId: 1 },
         ],
@@ -1582,8 +1637,20 @@ export const DOCUMENT = {
             rules: [
               {
                 id: 1,
-                condition: { kind: "satietyBelow", value: 30 },
-                action: { kind: "eat", item: "berry" },
+                condition: {
+                  connective: "all",
+                  parts: [
+                    { kind: "satietyBelow", value: 30, numberVariable: 2 },
+                    {
+                      kind: "itemBelow",
+                      item: "berry",
+                      value: 1,
+                      opposite: true,
+                      thingVariable: 1,
+                    },
+                  ],
+                },
+                action: { kind: "eat", item: "berry", thingVariable: 1 },
               },
               {
                 id: 3,
@@ -1592,6 +1659,17 @@ export const DOCUMENT = {
               },
             ],
             nextRuleId: 4,
+            variables: [
+              { id: 1, name: "rzecz", kind: "thing", initial: "berry" },
+              {
+                id: 2,
+                name: "sytość",
+                kind: "number",
+                condition: "satietyBelow",
+                initial: 30,
+              },
+            ],
+            nextVariableId: 3,
           },
         ],
       },
@@ -2278,7 +2356,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 44,
+  version: 45,
   game: {
     programs: [
       {

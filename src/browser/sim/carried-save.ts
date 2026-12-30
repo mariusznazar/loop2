@@ -15,6 +15,7 @@ import {
   carriedPrograms,
   namesPassedOver,
   namesWithGone,
+  withUsesOf,
   passedOverWords,
   type CarriedPrograms,
 } from "./carried-programs.js";
@@ -176,7 +177,8 @@ function lostGoneSkills(
 
 /**
  * The programs and the functions of `list` with the unsaved changes of the copy kept; an unreadable base
- * counts as a difference.
+ * counts as a difference. The kept program shares the functions the run left unchanged, whose variables
+ * on the list may be others by now, so its uses are read against those.
  */
 function withCopyKept(
   { programs, nextProgramId }: CarriedPrograms,
@@ -185,7 +187,7 @@ function withCopyKept(
 ): KeptCopy {
   if (!copy?.program) return { ...list, programs, nextProgramId, name: null };
   const { program, base, name, ...held } = copy;
-  return {
+  const kept = {
     ...list,
     ...keepCopy(
       programs,
@@ -200,6 +202,14 @@ function withCopyKept(
             deletedName: name,
           },
       list,
+    ),
+  };
+  return {
+    ...kept,
+    programs: kept.programs.map((saved) =>
+      programs.includes(saved)
+        ? saved
+        : withUsesOf(saved, kept.functions ?? []),
     ),
   };
 }

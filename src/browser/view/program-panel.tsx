@@ -95,9 +95,16 @@ export type ProgramPanelControls = {
   ): void;
   /** An edit of the rules of a function of the player's list, which reaches every program that uses it. */
   editFunction(functionId: FunctionId, content: FunctionContent): void;
-  /** „Zrób z tego funkcję” in the map run and in the saved program numbered `programId` (D-1142). */
-  makeFunctionInCopy(groupId: GroupId): void;
-  makeFunction(programId: ProgramId, groupId: GroupId): void;
+  /**
+   * „Zrób z tego funkcję” in the map run and in the saved program numbered `programId` (D-1142); `chosen` is
+   * the content of the group with the chosen variables, left out for a function with none.
+   */
+  makeFunctionInCopy(groupId: GroupId, chosen?: FunctionContent): void;
+  makeFunction(
+    programId: ProgramId,
+    groupId: GroupId,
+    chosen?: FunctionContent,
+  ): void;
   /** „Rozwiń na reguły” in the map run and in the saved program numbered `programId` (D-1143). */
   unfoldUseInCopy(ruleId: RuleId): void;
   unfoldUse(programId: ProgramId, ruleId: RuleId): void;
@@ -679,9 +686,9 @@ export function createProgramPanel(
         controls.editFunctionInCopy(functionId, content, move);
       else controls.editFunction(functionId, content);
     },
-    makeFunction(groupId) {
-      if (shown.kind === "copy") controls.makeFunctionInCopy(groupId);
-      else controls.makeFunction(shown.programId, groupId);
+    makeFunction(groupId, chosen) {
+      if (shown.kind === "copy") controls.makeFunctionInCopy(groupId, chosen);
+      else controls.makeFunction(shown.programId, groupId, chosen);
     },
     unfoldUse(ruleId) {
       if (shown.kind === "copy") controls.unfoldUseInCopy(ruleId);

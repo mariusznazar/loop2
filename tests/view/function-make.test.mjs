@@ -81,6 +81,7 @@ test("„Zrób z tego funkcję” on Programy makes the function of the list and
     const held = await wired(page, game(TWO()), "programs");
     await openGroup(held.root);
     await press(button(held.root, "Zrób z tego funkcję"));
+    await press(button(held.root, "Utwórz funkcję"));
     const [made] = held.state.functions;
     assert.equal(made.name, "Grupa");
     assert.deepEqual(
@@ -97,12 +98,87 @@ test("„Zrób z tego funkcję” on Programy makes the function of the list and
     );
   }));
 
+const crumb = (root) => root.querySelector(".rule-panel-crumb")?.textContent;
+const escape = (element) =>
+  inAct(() =>
+    element.dispatchEvent(
+      new element.ownerDocument.defaultView.KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+      }),
+    ),
+  );
+
+test("„Zrób z tego funkcję” opens the choice, and giving it up leaves the group as it was", async () => {
+  // decision: D-1142 "Before the function is made, the player chooses its variables (D-1207) on the rules of the group, in the place of the editing of the group, and then makes the function, with no variable too, or gives up, which leaves the group as it was."
+  const taken = functionOf(5, "Grupa", []);
+  const ways = {
+    Anuluj: (root) => press(button(root, "Anuluj")),
+    "← Grupa": (root) => press(button(root, "← Grupa")),
+    Escape: (root) => escape(root.ownerDocument.activeElement),
+  };
+  for (const [way, giveUp] of Object.entries(ways))
+    await withPage(async (page) => {
+      const start = game(TWO(), [taken]);
+      const held = await wired(page, start, "programs");
+      await openGroup(held.root);
+      await press(button(held.root, "Zrób z tego funkcję"));
+      assert.equal(crumb(held.root), "Nowa funkcja „Grupa (2)”", way);
+      assert.equal(held.root.querySelector(".rule-panel-name"), null, way);
+      assert.equal(held.root.querySelector(".condition-item"), null, way);
+      assert.equal(held.state, start, way);
+      await giveUp(held.root);
+      assert.equal(held.state, start, way);
+      assert.equal(crumb(held.root), "Grupa 1 „Grupa”", way);
+      assert.ok(
+        held.root.ownerDocument.activeElement ===
+          button(held.root, "Zrób z tego funkcję"),
+        way,
+      );
+    });
+});
+
+test("„Utwórz funkcję” makes the function with the variables chosen", async () => {
+  for (const mode of ["programs", "run"])
+    await withPage(async (page) => {
+      const start = mode === "run" ? sent(TWO()) : game(TWO());
+      const held = await wired(page, start, mode);
+      await openGroup(held.root);
+      await press(button(held.root, "Zrób z tego funkcję"));
+      await press(held.root.querySelector(".variable-choice-place > button"));
+      await press(button(held.root, "Utwórz funkcję"));
+      const [made] =
+        mode === "run" ? held.state.run.copy.functions : held.state.functions;
+      assert.deepEqual(
+        made.variables.map((each) => each.name),
+        ["liczba"],
+        mode,
+      );
+      assert.equal(held.root.querySelector(".rule-panel"), null, mode);
+    });
+});
+
+test("a group with no thing and no number makes the function at once", async () =>
+  withPage(async (page) => {
+    // decision: D-1142 "The condition of the group stands outside that choice, since it goes to the rule in the program, and a group whose rules hold no thing and no number makes the function at once."
+    const held = await wired(
+      page,
+      game([rule(1, ALWAYS, EXPLORE)]),
+      "programs",
+    );
+    await openGroup(held.root);
+    await press(button(held.root, "Zrób z tego funkcję"));
+    assert.equal(held.state.functions.length, 1);
+    assert.equal(held.root.querySelector(".rule-panel"), null);
+  }));
+
 test("„Zrób z tego funkcję” in a map run makes the function in the copy alone", async () =>
   withPage(async (page) => {
     // decision: D-1142 "A function made in a map run stands in that map run alone, its pick of an action included"
     const held = await wired(page, sent(TWO()), "run");
     await openGroup(held.root);
     await press(button(held.root, "Zrób z tego funkcję"));
+    await press(button(held.root, "Utwórz funkcję"));
     assert.deepEqual(held.state.functions, []);
     const [made] = held.state.run.copy.functions;
     assert.equal(made.name, "Grupa");
@@ -325,8 +401,8 @@ test("the chronicle names the function of a use a rule of the copy gets or loses
   );
 });
 
-test("a change of a function in a map run gives one entry, under the number of its first use", () => {
-  // decision: D-292 "A change of a rule of a function that the program uses several times stands in the chronicle as one entry, with the number of the first use."
+test("a change of a function in a map run gives one entry, under the number of the first use it shows in", () => {
+  // decision: D-292 "A change of a rule of a function that the program uses several times stands in the chronicle as one entry, with the number of the first use in which the change shows."
   const rules = [
     rule(1, ALWAYS, EXPLORE),
     rule(2, ALWAYS, use),

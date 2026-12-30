@@ -111,8 +111,10 @@ test("the document with functions, two uses of one and a copy with its own versi
   assert.equal(functions.length, 2, "precondition");
   assert.equal(nextFunctionId, 8, "precondition");
   assert.deepEqual(
-    programs[1].program.groups[1].rules.slice(1).map(({ action }) => action),
-    [use(2), use(2)],
+    programs[1].program.groups[1].rules
+      .slice(1)
+      .map(({ action }) => action.use),
+    [2, 2],
     "precondition: two uses of one function",
   );
   assert.notDeepEqual(
@@ -130,7 +132,7 @@ test("the document with functions, two uses of one and a copy with its own versi
 
 test("a game that never had a function has the document of version 43 but for its number", () => {
   // invariant: save-version
-  const document = { ...structuredClone(DOCUMENT_OF_43), version: 44 };
+  const document = { ...structuredClone(DOCUMENT_OF_43), version: 45 };
   assert.deepEqual(loadSavedGame(document), {
     ok: true,
     state: DOCUMENT_OF_43.game,
@@ -228,19 +230,22 @@ test("a rule uses only a function that is there and of its program's kind", () =
   // decision: D-1146 "Only programs of its kind use it"
   const mapUse = (game) => game.programs[1].program.groups[1].rules[1];
   const campUse = (game) => game.programs[3].program.groups[0].rules[5];
-  assert.deepEqual(campUse(DOCUMENT.game).action, use(5), "precondition");
+  assert.equal(campUse(DOCUMENT.game).action.use, 5, "precondition");
+  // Each with the values its function asks, so that nothing but the function refuses it.
+  const food = { use: 2, values: { 1: "berry", 2: 30 } };
+  const fire = { use: 5, values: { 1: 90, 2: "firewood" } };
   assertRefusedEach({
     "a function that is not there": (game) => (mapUse(game).action.use = 3),
     "a camp function in a map program": (game) => {
-      mapUse(game).action.use = 5;
+      mapUse(game).action = fire;
     },
     "a map function in a camp program": (game) => {
-      campUse(game).action.use = 2;
+      campUse(game).action = food;
     },
     "a number as text": (game) => (mapUse(game).action.use = "2"),
     "a use with a foreign key": (game) => (mapUse(game).action.kind = "eat"),
     "a use in the program of an earning loop": (game) => {
-      game.loops[2].program.groups[1].rules[0].action = use(2);
+      game.loops[2].program.groups[1].rules[0].action = food;
     },
     "a using rule numbered too large to compose": (game) => {
       mapUse(game).id = BOUND;
@@ -358,12 +363,12 @@ test("a composed number is refused in the map run of an earning loop and in a ga
     const composed = structuredClone(inLoop.state);
     put(composed.loops[2].run, inUse(7, 1));
     assert.deepEqual(
-      loadSavedGame({ version: 44, game: composed }),
+      loadSavedGame({ version: 45, game: composed }),
       SHAPE,
       place,
     );
 
-    const without = { ...structuredClone(DOCUMENT_OF_43), version: 44 };
+    const without = { ...structuredClone(DOCUMENT_OF_43), version: 45 };
     put(without.game.run, inUse(7, 1));
     assert.deepEqual(loadSavedGame(without), SHAPE, place);
   }
@@ -572,4 +577,155 @@ test("a map run ended under a function comes back with its counts and faults", (
     "precondition: a fault of a rule of the function",
   );
   assertComesBack(state);
+});
+
+const itemBelow = (item, value) => ({ kind: "itemBelow", item, value });
+
+/** A function that gathers its thing while the stock of berries is below its number. */
+const GATHERING = {
+  ...functionOf(4, "Zbiory", [
+    rule(
+      1,
+      { ...itemBelow("berry", 1), numberVariable: 2 },
+      { ...GATHER, thingVariable: 1 },
+    ),
+  ]),
+  variables: [
+    { id: 1, name: "rzecz", kind: "thing", initial: "berry" },
+    {
+      id: 2,
+      name: "liczba",
+      kind: "number",
+      condition: "itemBelow",
+      initial: 3,
+    },
+  ],
+  nextVariableId: 3,
+};
+const gathering = (thing, number) => ({
+  use: 4,
+  values: { 1: thing, 2: number },
+});
+
+/** A game whose program uses the gathering function once for each of `uses`. */
+function gatheringGame(uses, held = GATHERING) {
+  const rules = uses.map((each, at) => rule(at + 1, ALWAYS, each));
+  rules.push(rule(uses.length + 1, ALWAYS, EXPLORE));
+  return completedByAll({
+    ...gameWith([saved(1, "Las", programOf(rules))], [held]),
+    solvedMaps: ["forestEdge", "forest"],
+  });
+}
+
+test("functions with variables and filled uses come back from the list, the copy of a map run and its base", () => {
+  // invariant: save-version
+  // decision: D-386 "The load of a saved game state admits every game state the game's own functions make"
+  const uses = [gathering("stick", 5), gathering("berry", 3)];
+  const played = playing(3, gatheringGame(uses));
+  const changed = editFunctionInCopy(played, 4, {
+    ...GATHERING,
+    variables: [
+      { ...GATHERING.variables[0], initial: "stick" },
+      GATHERING.variables[1],
+    ],
+  }).state;
+  assert.notDeepEqual(
+    changed.run.copy.functions,
+    changed.run.copy.baseFunctions,
+    "precondition",
+  );
+  const back = assertComesBack(changed);
+  assert.deepEqual(
+    back.run.copy.program.groups[0].rules[0].action,
+    gathering("stick", 5),
+  );
+  assert.deepEqual(back.functions, [GATHERING]);
+
+  // A function that lost its last variable keeps the counter, and its use an empty list of values.
+  const emptied = {
+    ...functionOf(4, "Zbiory", [rule(1, ALWAYS, GATHER)]),
+    variables: [],
+    nextVariableId: 3,
+  };
+  for (const use of [{ use: 4, values: {} }, { use: 4 }])
+    assertComesBack(gatheringGame([use], emptied));
+  // Nothing limits the length of a name (D-1200).
+  const [thing, number] = GATHERING.variables;
+  const long = { ...thing, name: "a".repeat(100_000) };
+  assertComesBack(
+    gatheringGame(uses, { ...GATHERING, variables: [long, number] }),
+  );
+});
+
+test("a loop comes back with the rules filled, one of a gone value among them and none of a thing that does not fit", () => {
+  // invariant: save-version
+  // decision: D-386 "The load of a saved game state admits every game state the game's own functions make"
+  const uses = [
+    gathering("stick", 5),
+    gathering({ gone: "Tłuk" }, 5),
+    gathering("rope", 5),
+  ];
+  const looping = startLoop(
+    gatheringGame(uses),
+    { mapId: "forest", characterId: 1, programId: 1 },
+    T,
+  ).state;
+  const back = assertComesBack(looping);
+  assert.deepEqual(
+    back.loops[1].program.groups[0].rules.map(({ action }) => action),
+    [GATHER, { gone: "Tłuk" }, EXPLORE],
+  );
+});
+
+test("a saved game with ill-formed variables or values is refused whole, throwing nothing", () => {
+  // invariant: saved-game-reader
+  // invariant: save-version
+  const state = playing(3, gatheringGame([gathering("stick", 5)]));
+  const document = savedGame(withSaveTime(setPaused(state, true).state, T));
+  const text = JSON.stringify(document);
+  assert.equal(loadSavedGame(JSON.parse(text)).ok, true, "precondition");
+  const places = {
+    "the list": (game) => [game.functions[0], game.programs[0].program],
+    "the copy": ({ run }) => [run.copy.functions[0], run.copy.program],
+    "the base": ({ run }) => [run.copy.baseFunctions[0], run.copy.base],
+  };
+  const action = (program) => program.groups[0].rules[0].action;
+  const cases = {
+    "variables with no next number": (held) => delete held.nextVariableId,
+    "a next number with no variables": (held) => delete held.variables,
+    "variables that are none": (held) => (held.variables = null),
+    "eleven variables": (held, program) => {
+      for (let id = 3; id <= 11; id += 1) {
+        const name = `rzecz (${id})`;
+        held.variables.push({ ...held.variables[0], id, name });
+        action(program).values[id] = "stick";
+      }
+      held.nextVariableId = 12;
+    },
+    "two variables of one name": (held) => (held.variables[1].name = "Rzecz"),
+    "a huge number of a variable": (held) => (held.variables[1].id = 1e300),
+    "a kind of a prototype key": (held) =>
+      (held.variables[0].kind = "constructor"),
+    "a mark without its variable": (held, program) => {
+      held.variables.pop();
+      delete action(program).values[2];
+    },
+    "a use without its values": (_, program) => delete action(program).values,
+    "a value missing": (_, program) => delete action(program).values[1],
+    "a value of no variable": (_, program) => (action(program).values[3] = 1),
+    "a value of a prototype key": (_, program) =>
+      (action(program).values[1] = "toString"),
+    "a key of the values that is a prototype's": (_, program) =>
+      (action(program).values = JSON.parse('{ "1": "stick", "__proto__": 5 }')),
+    "a number that is an object": (_, program) =>
+      (action(program).values[2] = [{ toString: 1 }]),
+    "a gone value with a foreign key": (_, program) =>
+      (action(program).values[1] = { gone: "Tłuk", misfit: true }),
+  };
+  for (const [place, pick] of Object.entries(places))
+    for (const [name, change] of Object.entries(cases)) {
+      const crafted = JSON.parse(text);
+      change(...pick(crafted.game));
+      assert.deepEqual(loadSavedGame(crafted), SHAPE, `${place}: ${name}`);
+    }
 });

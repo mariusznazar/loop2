@@ -323,10 +323,11 @@ export function newGame(madeAtMs = 0): GameState {
  * rule. A function of the player's list that the program uses for the first time enters the copy as it
  * is saved now (D-164). A copy that differs from the one before it resets the streak and the count of beaten
  * attacks of a map run not ended, a streak above zero being returned as one event of its loss.
- * It differs where its rule groups do, each whole and in their order — a group's identity, name,
- * condition and rules, each rule with its identity, condition and action — or its counters of
- * identities do, so a renamed group or a change of the counters alone resets them too; the trip
- * plan is no part of it.
+ * It differs where its counters of identities do, or its rule groups do, judged on the rules with the
+ * values of the uses written in (`sameRules`): each whole and in their order — a group's identity, name,
+ * condition and rules, each rule with its identity, condition and action. So a renamed group or a change
+ * of the counters alone resets them too, and a value of a use that no rule of its function reads resets
+ * nothing; the trip plan is no part of it.
  *
  * Without a map run, replaces the content of the program `teamProgram` gives, checked against the
  * resources of every map, and reconciles the counts that stand beside it.

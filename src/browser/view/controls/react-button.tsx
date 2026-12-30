@@ -329,7 +329,8 @@ type ReactEdgeSignButtonProps = Pick<ReactButtonCommon, "onClick"> & {
 
 /** A button that carries a text, in any of the kinds but the cell of the body row, the tile and the collapser. */
 type ReactTextButtonProps = ReactButtonCommon & {
-  text: string;
+  /** The words of the button; a screen that marks some of them gives them as elements of its own. */
+  text: ReactNode;
   /**
    * A picture the screen gives, drawn before the text; it is the screen's, so the control knows nothing of
    * what it shows (D-395), and a screen hides it from a reader of the screen where the text names the thing.
@@ -519,7 +520,13 @@ function EdgeSignParts({
  * from what comes before it by a space; the dot comes before the counter, and the counter before the
  * description.
  */
-function TextParts({ text, counter }: { text: string; counter?: TabCounter }) {
+function TextParts({
+  text,
+  counter,
+}: {
+  text: ReactNode;
+  counter?: TabCounter;
+}) {
   if (counter === undefined) return text;
   return (
     <>

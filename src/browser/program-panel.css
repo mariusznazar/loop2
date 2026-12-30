@@ -884,7 +884,7 @@
 }
 
 /*
- * The bar at the top of the editing (D-288): „← Program” or „← Funkcja” and, after it, the breadcrumb,
+ * The bar at the top of the editing (D-288): „← Program”, „← Funkcja” or „← Grupa” and, after it, the breadcrumb,
  * which is text. It is held at the top of the column as the column scrolls, on `panel` so that what
  * scrolls under it does not show through, and spans the editing's width by taking back its padding, with
  * a line in `divider` under it. The bottom of the editing is not held: it scrolls with the content.

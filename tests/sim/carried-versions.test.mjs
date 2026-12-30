@@ -1,12 +1,13 @@
-// The carried versions: one full document each of versions 24 to 43 carried into a new game,
+// The carried versions: one full document each of versions 24 to 44 carried into a new game,
 // what stayed of each and what was named as lost, the identifiers of the version 24 document found in
 // today's data, and the numbers at their edge and the former names made up beside it (D-206, D-213,
 // D-549). The documents of versions 24 to 29 stand in `carried-documents.mjs`, and those of
-// versions 30 to 43 in `carried-document-30.mjs`, `carried-document-31.mjs`,
+// versions 30 to 44 in `carried-document-30.mjs`, `carried-document-31.mjs`,
 // `carried-document-32.mjs`, `carried-document-33.mjs`, `carried-document-34.mjs`,
 // `carried-document-35.mjs`, `carried-document-36.mjs`, `carried-document-37.mjs`,
 // `carried-document-38.mjs`, `carried-document-39.mjs`, `carried-document-40.mjs`,
-// `carried-document-41.mjs`, `carried-document-42.mjs` and `carried-document-43.mjs`.
+// `carried-document-41.mjs`, `carried-document-42.mjs`, `carried-document-43.mjs` and
+// `carried-document-44.mjs`.
 // invariant: save-version
 // invariant: saved-game-reader
 import assert from "node:assert/strict";
@@ -39,6 +40,7 @@ import { DOCUMENT } from "./saved-game-fixture.mjs";
 import { DOCUMENT_OF_41 } from "./carried-document-41.mjs";
 import { DOCUMENT_OF_42 } from "./carried-document-42.mjs";
 import { DOCUMENT_OF_43 } from "./carried-document-43.mjs";
+import { DOCUMENT_OF_44 } from "./carried-document-44.mjs";
 import { DOCUMENT_OF_30 } from "./carried-document-30.mjs";
 import { DOCUMENT_OF_31 } from "./carried-document-31.mjs";
 import { DOCUMENT_OF_32 } from "./carried-document-32.mjs";
@@ -1164,6 +1166,68 @@ test("the document of version 43 is carried with its programs as they stood, no 
   assert.equal(report.outingEnded, true);
   assert.equal(state.run, null);
   assert.deepEqual(state.loops, {});
+});
+
+test("the document of version 44 is carried with its functions and their uses as they stood, no variable and nothing lost, and the strict load refuses it as of another version", () => {
+  // invariant: save-version
+  // invariant: saved-game-reader
+  // decision: D-1209 "With the functions the reader of D-206 carries their variables and the values of their uses, and a function or a use from a saved game state older than the variables enters unchanged."
+  assert.deepEqual(loadSavedGame(structuredClone(DOCUMENT_OF_44)), {
+    ok: false,
+    reason: "version",
+  });
+  const { game } = DOCUMENT_OF_44;
+  const { state, report } = carried(DOCUMENT_OF_44);
+  assert.equal(report.rescued, false);
+  assert.deepEqual(report.lost, []);
+  assert.deepEqual(characterNames(state), ["Ala", "Ola", "Ewa", "Ula"]);
+  assert.deepEqual(
+    state.programs.slice(0, -1).map(({ program }) => program),
+    game.programs.map(({ program }) => program),
+  );
+  // The function the map run changed is kept as a new one, which the program kept from the run uses.
+  const [changed] = game.run.copy.functions;
+  assert.deepEqual(state.functions, [
+    ...game.functions,
+    { ...changed, id: 8, name: "Jedzenie (2)" },
+  ]);
+  assert.equal(state.nextFunctionId, 9);
+  assert.equal(report.keptProgram, "Program 2 (z wyprawy)");
+  const uses = state.programs
+    .at(-1)
+    .program.groups.flatMap(({ rules }) => rules)
+    .map(({ action }) => action)
+    .filter((action) => "use" in action);
+  assert.deepEqual(uses, [{ use: 8 }, { use: 8 }]);
+  assert.equal(report.outingEnded, true);
+  assert.equal(state.run, null);
+  assert.deepEqual(state.loops, {});
+});
+
+test("the variables of the functions, their marks and the values of the uses stay in the game carried from the current version", () => {
+  // invariant: saved-game-reader
+  // decision: D-1209 "With the functions the reader of D-206 carries their variables and the values of their uses, and a function or a use from a saved game state older than the variables enters unchanged."
+  const { game } = DOCUMENT;
+  const { state, report } = carried(DOCUMENT);
+  assert.deepEqual(report.lost, []);
+  const [changed] = game.run.copy.functions;
+  assert.deepEqual(state.functions, [
+    ...game.functions,
+    { ...changed, id: 8, name: "Jedzenie (2)" },
+  ]);
+  assert.deepEqual(
+    state.programs.slice(0, -1).map(({ program }) => program),
+    game.programs.map(({ program }) => program),
+  );
+  const uses = state.programs
+    .at(-1)
+    .program.groups.flatMap(({ rules }) => rules)
+    .map(({ action }) => action)
+    .filter((action) => "use" in action);
+  assert.deepEqual(uses, [
+    { use: 8, values: { 1: "berry", 2: 30 } },
+    { use: 8, values: { 1: { gone: "tłuk" }, 2: 45 } },
+  ]);
 });
 
 test("the dish, the actions and the condition of those fed stay in the game carried from the current version", () => {
