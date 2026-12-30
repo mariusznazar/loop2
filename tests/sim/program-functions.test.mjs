@@ -998,7 +998,7 @@ test("the number of a rule inside a use meets no other and is read back", () => 
   assert.equal(innerRuleOf(1), null);
 });
 
-test("the program check takes a use of a function of the program's kind, from its number alone", () => {
+test("the program check takes a use of a function of the program's kind, from its number and its values alone", () => {
   const program = programWithRules([rule(ALWAYS, { use: 4, more: 1 })]);
   for (const check of [
     () => checkProgram(program, null, null, "map", FUNCTIONS),

@@ -222,6 +222,7 @@ wymagałby zmiany D-213.
 | `src/browser/sim/completed-understanding.ts` | `saved-game-reader`. |
 | `src/browser/sim/document-checks.ts` | `saved-game-reader`; wczytanie zapisu czyta tymi samymi funkcjami, a jego odmowę trzyma `save-version`. |
 | `src/browser/sim/program-check.ts` | `saved-game-reader`; wczytanie zapisu czyta nim programy zapisu, a jego odmowę trzyma `save-version`. |
+| `src/browser/sim/variable-check.ts` | `saved-game-reader`; wczytanie zapisu czyta nim przez `program-check.ts` funkcje i użycia zapisu, a jego odmowę trzyma `save-version`. |
 | `src/browser/view/judging-cache.ts` | `judging-cache-reading` (D-441). |
 | `src/browser/view/descriptions-setting.ts` | `descriptions-setting-reading`. |
 | `assets/fonts/` | `font-file-provenance`: przegląd pochodzenia z wydania github.com/vercel/geist-font; czasowe odstępstwo D-76. |
