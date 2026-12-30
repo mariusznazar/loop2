@@ -305,7 +305,8 @@ test("precondition: the program that gathers moss, crafts the bandage and dresse
   const result = runOnce({
     mapId: "forestDeep",
     program: DRESSING,
-    seed: 1,
+    // A program with no rule of combat: on most seeds an attack kills before a bandage is made.
+    seed: 3,
     capMinutes: CAP_MINUTES,
   });
   assert.ok(result.minutesBy.craft > 0, "it crafted");
@@ -372,7 +373,8 @@ test("precondition: the program of bandages takes the bandages first, so the ber
 
 test("precondition: the program of bandages dresses outside a fight and presses in one on Las — wataha, with the branch bought and a bandage in a pocket", () => {
   let pressed = 0;
-  for (let seed = 1; seed <= 10; seed += 1) {
+  // Ten seeds whose map runs lose health outside a fight too, so that there is something to dress.
+  for (const seed of [1, 2, 3, 4, 5, 7, 8, 9, 10, 11]) {
     const result = runOnce({
       mapId: "forestPack",
       program: forestBandages,
@@ -618,15 +620,26 @@ test("on Las — jar with two pieces of the chest, one of them worn, taken by th
     solvedMaps: prerequisitesOf("forestRavine"),
   });
   assert.ok(minutes.size > 1);
-  const worn = minutes.ended.filter(
-    ({ gearPieces }) => gearPieces.mainHand?.wear > WORN_PIECE.wear,
+  // A long fight breaks the worn piece and the character goes on with the new one, so the two are
+  // told apart by their damage, and each keeps its own numbers.
+  const held = minutes.ended.flatMap(
+    ({ gearPieces }) => gearPieces.mainHand ?? [],
   );
+  for (const piece of held)
+    assert.deepEqual(
+      piece.numbers,
+      piece.numbers.damage === WORN_PIECE.numbers.damage
+        ? WORN_PIECE.numbers
+        : NEW_PIECE.numbers,
+    );
   assert.ok(
-    worn.length > 0,
+    held.some(
+      (piece) =>
+        piece.numbers.damage === WORN_PIECE.numbers.damage &&
+        piece.wear > WORN_PIECE.wear,
+    ),
     "precondition: some map run struck with the worn piece, so that it ends with more wear than it started with",
   );
-  for (const { gearPieces } of worn)
-    assert.deepEqual(gearPieces.mainHand.numbers, WORN_PIECE.numbers);
 });
 
 // The toporek (D-456, D-458, D-467): the program of Zbocze takes a toporek from the chest, puts it on

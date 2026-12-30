@@ -527,7 +527,7 @@ test("a character alone in an earning loop ends the catch-up as the open game do
 // invariant: catch-up-state
 // D-240: a relation, so no value comes from today's run.
 test("a character whose map run meets a wolf's attack ends the catch-up as the open game does, with the combat under way at the end of the span, resolved in it and ending in a covered death", () => {
-  // decision: D-140 "A creature acts by pairs of condition and action kept in its data, of the same form as program rules, and an attack interrupts the action under way, which is lost"
+  // decision: D-140 "A creature acts by its fixed sequence of moves (D-1240), and an attack interrupts the action under way, which is lost."
   // decision: D-190 "The death of a character with practice uses up one use while any is left, and a death of a character with practice with none left stops its earning loop"
   // decision: D-240 "The catch-up takes place when the player returns and advances the missed game minutes of all the characters together, one game minute after another, within each game minute the characters in the order of the player's list, as in the open game (D-242)"
   const state = wolfNext();
