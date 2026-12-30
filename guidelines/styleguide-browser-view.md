@@ -1018,7 +1018,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Wiersz reguły ma trzy stopnie jasności: warunek w `text`, „→” i numer w `text-label`, czynność w `text-strong` w wadze `--font-weight-emphasis`, za nią powód, gdy reguła nie może ruszyć, w `warning`; czas (D-293), „Wykonano {n}×” (D-93) i znak wyjaśnienia (D-305) stoją w kolumnie po prawej wiersza, w `text-label` w rozmiarze podpisu, a znak w swojej roli (poniżej). Powód: warunek jest treścią do przeczytania, nie dopiskiem (D-40), a długie zdanie łamie się obok kolumny, nie spycha jej pod siebie.
 - Numer reguły i grupy stoi w kolumnie o najmniejszej szerokości `--space-xl`, a zdanie obok niej. Powód: zdanie każdej reguły i grupy zaczyna się w tym samym miejscu.
 - Pasek stanu kopii przejścia stoi po lewej każdego wiersza i nagłówka, w grubości `--bar-width`, wcięty razem z wierszami, więc paski grupy i jej reguł stoją w dwóch kolumnach; wiersz pod kursorem stoi na `highlight`, o ile nie ma tła stanu. Powód: pasek grupy i pasek reguły czyta się osobno, a tło stanu mówi o regule (D-308).
-- Nagłówek grupy: numer i nazwa w `text-strong` w rozmiarze `--font-size-heading` i wadze `--font-weight-emphasis`, obok liczba reguł i suma „Wykonano” w `text-label` w rozmiarze podpisu, rozdzielone „·”, a w zwiniętej grupie ze znakiem wyjaśnienia (D-305) znak przed sumą „Wykonano”, pod nimi warunek jednym zdaniem w `text`. Powód: nagłówek widać inaczej niż wiersz.
+- Nagłówek grupy: numer i nazwa w `text-strong` w rozmiarze `--font-size-heading` i wadze `--font-weight-emphasis`, obok liczba reguł i suma „Wykonano” w `text-label` w rozmiarze podpisu, rozdzielone „·” — w komputerze obok nazwy, w telefonie w osobnym wierszu pod nią, tak żeby wysokość nagłówka nie zależała od liczb — a w zwiniętej grupie ze znakiem wyjaśnienia (D-305) znak przed sumą „Wykonano”, pod nimi warunek jednym zdaniem w `text`. Powód: nagłówek widać inaczej niż wiersz.
 - Reguły grupy, jej „+ reguła” i „Pusta grupa — przepuszcza dalej.” (D-301) stoją wcięte o `--space-m`, w telefonie o `--space-s`; wiersze rozdziela linia `divider` o grubości `--frame-width`, a grupy taka linia z odstępem `--space-l` po ostatniej części grupy i `--space-m` nad nagłówkiem, oba należące do grupy. Powód: widać, gdzie kończy się reguła, a reguła przeciągnięta nad odstępem ląduje w grupie.
 - Napis „tu wyląduje” stoi na prawym końcu swojej linii w `text-strong` na `panel`. Powód: wiersz pod napisem nie prześwituje.
 - Zdanie „Zmiana zeruje passę tego przejścia.”, „Zmiana zeruje passę i licznik zamówienia.”, „Zmiana zeruje passę i licznik wydobycia.” albo „Zmiana zeruje passę i czas najedzonych wędrowców.” (D-302) i zdanie „Gdy warunek grupy nie jest spełniony, program pomija wszystkie jej reguły.” stoją w `text-secondary`. Powód: są wyjaśnieniem (D-40).
@@ -1044,14 +1044,16 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### Hints of the tutorial
 
-- **Decision:** D-482 · D-1019 · D-501 · D-518 · D-525 · D-526 · D-528 · D-529 · D-536 · D-40 · D-42 · D-43 · D-44 · D-265 · D-272 · D-288 · D-302 · D-311 · D-396 · D-499 · D-329
+- **Decision:** D-482 · D-1019 · D-501 · D-518 · D-525 · D-526 · D-528 · D-529 · D-536 · D-1193 · D-40 · D-42 · D-43 · D-44 · D-265 · D-272 · D-288 · D-302 · D-311 · D-396 · D-499 · D-329
 - **Invariant:** none
-- **Good:** Krok na `panel` w ramce `accent`, który stoi pod swoim elementem, i okno pośrodku pod paskiem menu, oba ze wspólnych kontrolek.
+- **Good:** Krok na `panel` w ramce `accent`, który stoi pod swoim elementem, a na telefonie późniejszej chwili najpierw przy dolnej krawędzi okna, i okno pośrodku pod paskiem menu, oba ze wspólnych kontrolek.
 - **Bad:** Ekran z własnym krokiem albo oknem; krok na pasku menu, na wierszu ostrzeżeń pod nim albo na zdaniu o stracie z „Zamknij”; krok, przez który strona przewija się w bok.
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
 - Ramka kroku i okno nigdy nie sprawiają, że strona przewija się w bok.
+- Na telefonie krok późniejszej chwili staje najpierw przy dolnej krawędzi okna, nad tym, co tam stoi przypięte albo co leży w otwartym arkuszu, a dopiero potem pod swoim elementem i nad nim; gdy otwarty arkusz nie zostawia mu miejsca, czeka, aż gracz go zamknie (D-536). Powód: ramka pod elementem przykrywa reguły pod nim, a gracz ma do nich dosięgnąć przewinięciem.
+- Na telefonie pasek zakładek przyklejony do góry okna liczy się jako to, co leży nad oknem: element, który pasek zasłania, przewija się spod niego tak, że jego góra stoi pod dolną krawędzią paska (D-1193). Powód: pasek zasłania to, co za nim, więc tam nie widać ani kroku, ani elementu.
 - Ramka kroku i okno nie leżą na pasku menu, na wierszu ostrzeżeń pod nim ani na zdaniu o stracie z „Zamknij” nad ekranem, a ramka kroku późniejszej chwili także na nagłówku ekranu przejścia (D-286, D-529, D-536). Powód: to miejsca, których gracz nie może stracić z oczu.
 - Gdy długie zdanie o stracie zostawia oknu mniej miejsca, niż potrzebuje przycisk, przycisk okna, na który fokus przyszedł z klawiatury, przewija stronę, aż okno stoi całe; kliknięcie i otwarcie okna strony nie przewijają. Powód: okno jest przypięte do ekranu, więc przeglądarka sama do niego nie przewinie, a fokus stałby poza widokiem (D-42).
 - Obrazek postaci u góry okna stoi pośrodku, na tle okna, bez bursztynowej warstwy obrazka obozu. Powód: warstwa barwi scenę, a tu jest sama postać (D-272).

@@ -717,7 +717,7 @@ test("a step of a later moment waits while an open sheet leaves its frame no roo
 
 // Catches a step whose moment ends while a sheet stands, which stands again once the sheet closes, or counts as shown.
 test("a step of a later moment that ends while an open sheet waits does not stand again once the sheet closes", async () => {
-  // decision: D-536 "where the sheet leaves it no room, the step waits until the player closes the sheet, and stands then if its moment still lasts."
+  // decision: D-536 "That frame stands above each zone kept clear there, an open sheet with its buttons included; where the sheet leaves it no room, the step waits until the player closes the sheet, and stands then if its moment still lasts."
   await onLayer(running(), async ({ store, gameElement, document }) => {
     onPhone(document);
     const sheet = await sheetAt(document, {

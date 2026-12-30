@@ -28,6 +28,7 @@ import { ReactButton } from "./react-button.js";
 import { StepText, type StepButton } from "./react-tutorial-step.js";
 import {
   lossSentences,
+  scrollPageForHint,
   useTutorialReach,
   watchSentences,
 } from "./tutorial-reach.js";
@@ -125,7 +126,7 @@ function makeRoomFor(target: HTMLElement, frame: HTMLElement): void {
     height: frame.scrollHeight + frame.offsetHeight - frame.clientHeight,
     viewport: window.innerHeight,
   });
-  if (by !== 0) window.scrollTo({ top: window.scrollY + by });
+  if (by !== 0) scrollPageForHint(window, by);
 }
 
 /** Whether two places are the same, so that a new measure need draw nothing. */
