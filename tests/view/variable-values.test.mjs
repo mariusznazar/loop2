@@ -126,6 +126,7 @@ async function editing(page, action = using(), used = COUNTED) {
 }
 
 test("under the action stand the variables with their values, and the sentence reads them all", async () =>
+  // decision: D-1206 "In the editing of a rule that uses a function, under the action, stands the part „Zmienne”: each variable with its name and its value, which the player changes there."
   withPage(async (page) => {
     const { root } = await editing(page);
     assert.deepEqual(rowsOf(root), [
@@ -169,6 +170,7 @@ test("a thing picked changes the value alone, and its pick stays open", async ()
   }));
 
 test("a number is committed as typed and held in the range of its condition", async () =>
+  // decision: D-1206 "A number takes the unit, the range and the step of its condition (D-1205)"
   withPage(async (page) => {
     const held = await editing(page);
     const field = held.root.querySelector(".variable-row input");

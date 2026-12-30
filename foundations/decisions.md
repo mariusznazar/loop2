@@ -6479,14 +6479,14 @@ Each such edit, discard and switch sets to zero also the count of the game minut
 
 A change of the program rules of a function that the copy uses, its discard included, resets what a change of the rules of the copy resets (D-164), and a change of a function saved outside the map run leaves the streak and the counts as they stand.
 
-A change of a value in a use of a function resets what a change of a program rule resets. A change of a function after which the copy's rules, with the values of its uses written into the rules of its functions, stay as they were resets nothing, and so the adding, naming and deleting of a variable (D-1204) resets nothing.
+A change of a value in a use of a function that a rule of that function holds resets what a change of a program rule resets. A change of a function after which the copy's rules, with the values of its uses written into the rules of its functions, stay as they were resets nothing, and so the adding, naming and deleting of a variable (D-1204) resets nothing.
 
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-164
-- **Verification:** invariants: streak-program-change · saved-program-edit · copy-save · trip-plan-progress. No invariant and no test checks the beaten attacks at a switch and at a discard, what cold and hunger leave of the beaten attacks and of the count of pieces, that the hunger of one of them leaves the streak as it stands, what a changed value of a use resets, or that a variable added, named or deleted resets nothing. An agent compares a change with that part:
-  - complies: „Porzuć zmiany” and a switch, at one beaten attack, setting the beaten attacks to 0; „Zapisz w programie”, „Zapisz jako nowy program” and a drag of the first program rule let go at its own place leaving one beaten attack at 1; a game minute of loss to hunger leaving the beaten attacks as they stood; a value of a use changed from the berry to the stick setting the streak to 0; a variable added to a function of the copy leaving the streak as it stands
-  - violates: a switch or „Porzuć zmiany” leaving the beaten attacks as they stood; a save of the copy or a drag of the first program rule let go at its own place setting the beaten attacks to 0; a game minute of loss to hunger setting the beaten attacks to 0; a restart carrying over the beaten attacks of the map run it replaces; the hunger of one of them setting the streak to 0; the streak set to 0 by a new variable
+- **Verification:** invariants: streak-program-change · saved-program-edit · copy-save · trip-plan-progress. No invariant and no test checks what a changed value of a variable that no rule of its function holds leaves, or the beaten attacks at a switch and at a discard, what cold and hunger leave of the beaten attacks and of the count of pieces, or that the hunger of one of them leaves the streak as it stands. An agent compares a change with that part:
+  - complies: „Porzuć zmiany” and a switch, at one beaten attack, setting the beaten attacks to 0; „Zapisz w programie”, „Zapisz jako nowy program” and a drag of the first program rule let go at its own place leaving one beaten attack at 1; a game minute of loss to hunger leaving the beaten attacks as they stood; such a value changed and nothing reset
+  - violates: a switch or „Porzuć zmiany” leaving the beaten attacks as they stood; a save of the copy or a drag of the first program rule let go at its own place setting the beaten attacks to 0; a game minute of loss to hunger setting the beaten attacks to 0; a restart carrying over the beaten attacks of the map run it replaces; the hunger of one of them setting the streak to 0; the streak set to 0 by such a value
 - **Origin:** none
 
 *Rationale:* a map checks whether a program survives on its own, not whether the player keeps
@@ -9982,14 +9982,14 @@ count of the same rule of the copy where the two have the same condition and act
 0×” otherwise, and beside the rules of no other program, until the next send or map run restart,
 subject to the same reset on a change of a rule's content.
 
-A rule with a function shows as „Wykonano {n}×” the sum of the firings of the function's rules in that use, each use counting apart, and a change of the condition of that rule starts those counts from zero. So does a change of a value in that use, for that use alone, while a change of the function after which its rules with the values of that use written in stay as they were, such as a variable added, named or deleted, leaves the counts of that use as they stand.
+A rule with a function shows as „Wykonano {n}×” the sum of the firings of the function's rules in that use, each use counting apart, and a change of the condition of that rule starts those counts from zero. So does a change of a value in that use that a rule of the function holds, for that use alone, while a change of the function after which its rules with the values of that use written in stay as they were, such as a variable added, named or deleted, leaves the counts of that use as they stand.
 
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-92 · derives from D-164
-- **Verification:** invariants: saved-program-edit · trip-plan-progress. No invariant and no test checks the sum in the header of a rule group, that the rules of a saved program show no count, which counts stand beside the rules of the copy's program after „Zakończ”, or the counts after a change of a value or of a variable. An agent compares a change with that part:
-  - complies: a saved program on Programy showing no count beside its rules; a value changed in one use leaving the counts of another use of the function
-  - violates: „Wykonano 0×” beside each rule of a saved program; the counts of a use set to zero by a new variable
+- **Verification:** invariants: saved-program-edit · trip-plan-progress. No invariant and no test checks what a changed value of a variable that no rule of its function holds leaves, or the sum in the header of a rule group, that the rules of a saved program show no count, or which counts stand beside the rules of the copy's program after „Zakończ”. An agent compares a change with that part:
+  - complies: a saved program on Programy showing no count beside its rules; such a value changed and nothing reset
+  - violates: „Wykonano 0×” beside each rule of a saved program; the counts of a use set to zero by such a value
 - **Origin:** none
 
 *Rationale:* The count is the sign that a program rule is dead — one standing too low is caught
@@ -10027,9 +10027,7 @@ A program rule of a function is passed over in the same way and stays in the fun
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-119 · derives from D-491 · narrows D-23
-- **Verification:** invariants: program-rule-pick. No invariant and no test checks a rule that the thing of a use does not fit. An agent compares a change with that part:
-  - complies: that rule passed over and the next rule of the function carried out
-  - violates: the whole use passed over for that one rule
+- **Verification:** invariants: program-rule-pick.
 - **Origin:** none
 
 *Rationale:* a program rule outside the repertoire is one the character cannot carry out yet, so
@@ -10204,19 +10202,17 @@ The name of a condition to which the data give two directions holds the word of 
 
 A function (D-1140) that the reader of D-206 cannot read goes from the player's functions, and in each program rule that used it, in the copy of a map run and its base too, such an element under the function's name stands in place of the use. Where that name cannot be read, „Funkcja” stands for it, and a name over the limit above is cut to it, so that a function costs no program. An element inside a function that can be read stays there as in a program, and a program that uses such a function counts as one that holds the element.
 
-A thing that a use of a function holds as a value (D-1200), and that the game no longer has, stands in the use as such an element, „nie działa w tej wersji: {name}”, until the player picks another. In that use only the rules of the function in which the thing stands are passed over, not the rule that uses the function.
+A thing that a use of a function holds as a value (D-1200), and that the game no longer has, stands in the use as such an element, „nie działa w tej wersji: {name}”, until the player picks another. In that use only the rules of the function in which the thing stands are passed over, not the rule that uses the function. As an exception, the check of a program takes such an element that is the initial value of its variable where an edit puts it into a use newly, as in a new rule that uses the function (D-1201), and does not tell such a rule from a doubled one.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-126 · derives from D-206 · derives from D-1140
 - **Verification:** No invariant and no test checks that a later version that brings the thing back
-  does not revive it, or a value that the game no longer has. An agent compares a change with that part:
-  - complies: a use with such a value for one of two variables, the rules that hold only the other carried out
-  - violates: the whole use passed over for that value
+  does not revive it.
 - **Origin:** none
 
 *Rationale:* a program is the player's long work, so one gone element costs the rule that holds it and not the program, and it stays where it was under the name the player knows, which shows what to mend. The rule is passed over, as one outside the repertoire is, because the program no longer says all the player meant by it. The element holds a name and nothing else, so the game state keeps no unchecked piece of an old document and later versions need nothing to show it. Accepted with it: no revival, the player putting the element back by hand; a rule group whose condition holds such an element stops whole; one broken rule keeps its whole group from being copied. A function that cannot be read is one more such element, so it costs the rules that used it and no program. A gone value costs the rules it stands in and not the whole use, as a gone element costs its rule and not the program.
-*Rejected:* the same with no name — the author of a change writes nothing, but the player does not know what stood there; for the form of the element, for its life under an edit, for its name and for no revival, what was weighed is unknown; for the word of a direction in the name, what was weighed is unknown; a rule or a rule group copied together with the element — the check of a program would have to change, and the player has two broken places in place of one; for a function that cannot be read, what was weighed is unknown; for a value of a use, what was weighed is unknown.
+*Rejected:* the same with no name — the author of a change writes nothing, but the player does not know what stood there; for the form of the element, for its life under an edit, for its name and for no revival, what was weighed is unknown; for the word of a direction in the name, what was weighed is unknown; a rule or a rule group copied together with the element — the check of a program would have to change, and the player has two broken places in place of one; for a function that cannot be read, what was weighed is unknown; for a value of a use and for a gone initial value in a new one, what was weighed is unknown.
 
 
 ### D-992 — Which actions and conditions does a camp program hold?
@@ -10234,9 +10230,7 @@ A function of the kind „obóz” (D-1146) holds only these actions and conditi
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-991 · derives from D-118 · narrows D-124 · narrows D-213 · narrows D-289 · narrows D-290 · narrows D-376 · narrows D-547 · narrows D-988
-- **Verification:** No invariant and no test checks the variables of a function of the kind „obóz”. An agent compares a change with that part:
-  - complies: a variable of „Zapas w skrzynce” taking 60
-  - violates: that variable refused above 50, or taking a thing made only at a furnace
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a character at the camp tends the fire, makes things and eats, and the campfire of the camp stands from the start, so there is none to craft. At the camp the character has no backpack, so a condition that read it would read nothing, while the chest is where the things of the camp come from and go to. The campfire of the camp burns much longer than one on a map, so its number goes up to a whole day. A map run going on is another place, so its map and its character narrow nothing here. An action greyed for good would never become a choice in this program, so it does not stand in the pick. A saved camp program with another action or condition is one the game never writes, so its document is badly formed as one with an identifier unknown to the data is, and the element kept under its name shows the player what to mend. Accepted with it: a later change that takes something off these lists has the load refuse every saved game state with a camp program that holds it, and the reader then ends the map run and the loops (D-546). The lantern lights the campfire of the camp as the flint does, so its action stands beside that of the flint. A character at the camp cooks into the chest and eats from it, so its program holds the cooking and the condition on a working dish.
@@ -10268,14 +10262,12 @@ A map run and an earning loop take with the program the functions it uses, and a
 
 A function added to a program during a map run enters at the version saved at the moment it was added, and a saved change of a function takes effect as a saved change of a program does, touching no map run going on and no earning loop, and at the camp at once.
 
-A variable added to a function and a value changed in a use during a map run belong to such a change of the copy. „Zapisz w programie” gives the uses in other programs the initial value of each variable it adds to the function (D-1204).
+A variable added to a function and a value changed in a use during a map run belong to such a change of the copy. „Zapisz w programie” gives the uses in other programs the initial value of each variable it adds to the function, or what takes its place there (D-1204).
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: saved-program-edit · copy-save. No invariant and no test checks that a switch drops a change of a function made in a map run, or what becomes of variables and values at a save and at „Porzuć zmiany”. An agent compares a change with that part:
-  - complies: „Porzuć zmiany” taking away a variable added in the map run
-  - violates: a variable added in the map run standing in the function on Programy before the save
+- **Verification:** invariants: saved-program-edit · copy-save. No invariant and no test checks that a switch drops a change of a function made in a map run.
 - **Origin:** none
 
 *Rationale:* a saved program serves every character. A program carried out live would reset the streaks of characters in an earning loop and move them in the middle of a map run at every fix; locking a program that has copies would close exactly the programs in use, since copies live for hours. Programs are the player's work, not the character's, so a character's death does not touch them. A fix made in the copy during a map run zeroes the streak of that character alone. A fix made after a death and tried by a restart on the same seed is the basic rhythm of tuning a program, so a restart keeps the copy with its unsaved fix; a switch to another program lets the player try another program on the same seed without ending the map run.
@@ -10515,16 +10507,16 @@ The copy of a map run and the program of an earning loop hold content alone and 
 
 A save after which the program rules of a function differ from what they were raises the content revision of every program that uses it, and a save that changes its name alone raises none.
 
-A save after which a value in a use differs raises the content revision of its program. A save of a function raises none of a program whose rules, with the values of its uses written into the rules of its functions, stay as they were, and so a variable added, named or deleted raises none.
+A save after which a value in a use that a rule of the function holds differs raises the content revision of its program. A save of a function raises none of a program whose rules, with the values of its uses written into the rules of its functions, stay as they were, and so a variable added, named or deleted raises none.
 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-441
-- **Verification:** No invariant and no test checks what the server does with the content revision, or what a changed value and a variable do to it.
+- **Verification:** No invariant and no test checks what a changed value of a variable that no rule of its function holds leaves, or what the server does with the content revision.
   An agent compares a change with that part:
   - complies: a save the server accepts leaving the content revision of each program as the browser
-    wrote it; a variable added to a function leaving the content revision of the programs that use it
-  - violates: the server raising it at an accepted save; a saved change of a value leaving it as it was
+    wrote it; such a value changed and nothing reset
+  - violates: the server raising it at an accepted save; the content revision raised by such a value
 - **Origin:** none
 
 *Rationale:* a judging the browser remembers (D-441) speaks of the content it judged, and a change of the rules, the rule groups or the trip plan erases it (D-440), a change made back to the content judged included; a count raised at every change of the content tells that on every device and after every reload, since it travels in the saved game state, while a rename, which changes nothing the character does, keeps the judging. The count rises where every write of a program's content passes, so no act that writes content can miss it, and it needs no clock. The count may repeat for other content where a change is lost with a save that never reached the server, so nothing reads it alone to decide whether a judging stands: D-441 reads it beside a fingerprint of the content. Accepted with it: one more number in each saved program and in the load.
@@ -10539,9 +10531,9 @@ An edit of the copy may put into it a function that names a resource the map lac
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-166 · derives from D-987
-- **Verification:** No invariant and no test checks a function or a value with a resource the map lacks. An agent compares a change with that part:
-  - complies: such a function taken into a rule, its rule passed over; an edit of the condition of a rule leaving such a value in its use
-  - violates: the edit refused for that function, or for a value the use already held
+- **Verification:** No invariant and no test checks a function with a resource the map lacks. An agent compares a change with that part:
+  - complies: such a function taken into a rule, its rule passed over
+  - violates: the edit refused for that function
 - **Origin:** none
 
 *Rationale:* a program written for one map can be sent to another, and a check that refused what the program already names would keep nothing the player does in the editor until the map run closes. The resource lies on other maps, so the rule stays worth keeping and worth copying, unlike one with an element the game no longer has (D-547). The pick lets the player pick no such target anew (D-289), so the check still guards what comes from elsewhere. Accepted with it: the check does not tell a copied rule from one written with the same resource and the same kind. The agent that advises the author of the game asked on 2026-12-27, in his name, that such an edit be kept and the rule stay in the program unchanged; he did not say it himself.
@@ -10572,9 +10564,7 @@ A function is a named, ordered list of plain program rules, shared by all charac
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-90 · derives from D-164
-- **Verification:** No invariant and no test checks that the rules of a function may hold variables. An agent compares a change with that part:
-  - complies: a function whose „Zbierz” takes a variable
-  - violates: a function refused because one of its rules holds a variable
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the same rules stand copied in several programs, so each fix is made several times; a function is written once, and every program that uses it takes the fix.
@@ -10589,9 +10579,7 @@ Whatever the game reads from the program rules of a program, it reads from the r
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-23 · derives from D-1140
-- **Verification:** invariants: program-functions-as-rules. No invariant and no test checks the values of a use. An agent compares a change with that part:
-  - complies: „Przerób” used twice in one program, once gathering berries and once sticks
-  - violates: a value changed in one use changing another use of the same function
+- **Verification:** invariants: program-functions-as-rules.
 - **Origin:** none
 
 *Rationale:* a function is a way of writing a program and no thing of the game, so a program means the same with it and without it. With values the same function serves other things and numbers, and still means what the rules written out would mean.
@@ -10608,9 +10596,7 @@ Before the function is made, the player chooses its variables (D-1207) on the ru
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-1140 · derives from D-164 · derives from D-296
-- **Verification:** No invariant and no test checks the choice of variables before the function is made. An agent compares a change with that part:
-  - complies: „Anuluj” in the choice leaving the group with its rules as it was
-  - violates: the function made at the click on „Zrób z tego funkcję”, with no choice, from a group with „Zbierz — Patyk”
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a group already written is the natural start of a function, and the group left in place keeps the program acting as before. The rules of the group stand before the player at that moment, so it is where the player knows what is to change from use to use.
@@ -10625,9 +10611,7 @@ The new rules hold the values of that use in the places of the variables, as thi
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-1141 · derives from D-491 · narrows D-288
-- **Verification:** No invariant and no test checks the values in the new rules, and the button standing off for a value. An agent compares a change with that part:
-  - complies: a use with the stick for its variable giving the rule „Zbierz — Patyk”
-  - violates: the new rule holding the initial value of the variable in place of the value of the use
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the player can turn a use back into plain rules and change them for that place alone, with the program acting as before. A value that does not work or does not fit has no plain rule to stand in, so the player changes it first.
@@ -10688,9 +10672,9 @@ On Programy as in a map run, the row of a rule with a function shows the values 
 - **Based on:** none
 - **Relations:** derives from D-308 · derives from D-305 · narrows D-288 · narrows D-292 · narrows D-334 · narrows D-335 · narrows D-500
 - **Verification:** No invariant and no test checks the folded row on the screen of a map run after its
-  end, or the values in the row and in the unfolded rules. An agent compares a change with that part:
-  - complies: a rule with a function folded after the map run ended, until „Restart” or „Zakończ”; a use with five variables folded as three values and „+ 2 więcej”
-  - violates: the rules of the function standing unfolded on that screen with no act of the player; the names of the variables in the folded row
+  end. An agent compares a change with that part:
+  - complies: a rule with a function folded after the map run ended, until „Restart” or „Zakończ”
+  - violates: the rules of the function standing unfolded on that screen with no act of the player
 - **Origin:** none
 
 *Rationale:* folded, the program stays short, and unfolded, the player sees which rule of the function acts and why another does not. The values read as the target of any other action does. Accepted with it: the row does not say what a bare number means, and the player opens the rule to learn it.
@@ -10704,12 +10688,12 @@ On Programy as on the screen of a map run the player unfolds a rule with a funct
 
 The page of a function holds the list of its variables, each with its name and „rzecz” or „liczba”, where the player renames and deletes them (D-1204). The sentence „Używają jej: …” goes on with the uses in which a rule of the function will not work because a thing does not fit it (D-1202), such as „Nie zadziała: reguła 4 w programie Podstawowy mag (reguła 2.2) — patyk tu nie pasuje.”, and says nothing there of the map or of the character. In a map run the sentence beside „Zapisz w programie” that names the other programs a save changes says the same of them.
 
+Where such a rule also holds a thing the game no longer has, the sentence gives the reason „nie działa w tej wersji: {name}” in its place (D-310).
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-166 · narrows D-288 · narrows D-306 · derives from D-164
-- **Verification:** No invariant and no test checks the list of the variables and the uses named as not working. An agent compares a change with that part:
-  - complies: a use whose thing the map lacks left out of „Nie zadziała: …”
-  - violates: a function changed so that the stick no longer fits, with only the names of its programs in the sentence
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the player writes a program where it is read, and the list is where a function that nothing uses is found and deleted. Accepted with it: a correction on Programy changes every program with the function at once. The player who changes a function sees at once in which programs a thing no longer fits.
@@ -10752,10 +10736,7 @@ The name of a variable is not empty and repeats no other of the same function, l
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-1140
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
-  - complies: a function „Ubierz” with nine variables, one for each „Załóż”
-  - violates: a variable that stands for the slot of „Załóż”
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* one function then serves several things, where the same rules stood copied once for each. Ten and not three, since the author of the game thinks of a function that dresses a character, which has more than three places of gear.
@@ -10764,19 +10745,18 @@ The name of a variable is not empty and repeats no other of the same function, l
 
 ### D-1201 — With what values does a new use of a function begin?
 
-A use of a function just picked in a rule holds at once in each variable its initial value, the thing or the number that stood in the rules when the variable was made. Where that thing no longer fits the rules of the function or the game no longer has it, the first fitting thing the player has discovered takes its place, and where none fits, the initial value stays.
+A use of a function just picked in a rule holds at once in each variable its initial value, the thing or the number that stood in the rules when the variable was made. Where that thing no longer fits the rules of the function or the game no longer has it, the first fitting thing the player has discovered takes its place, and where none fits, the initial value stays. In a map run that choice passes by a thing the map lacks where a rule of the function asks the map for it.
+
+A second new use of the function in a program begins in the same way, and the check of a program does not tell it from a doubled rule (D-547).
 
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-1200
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
-  - complies: „Przerób”, made from rules on berries, picked in a rule and gathering berries at once
-  - violates: a rule passed over until the player fills its variables
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the rule acts from the first moment, and the player changes what is to differ. Accepted with it: a player who forgets to change the value gathers berries in place of sticks, though the row shows it. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
-*Rejected:* nothing in the variables, the rule passed over until they are filled — a new state „niewypełnione” in the editor, the saved game and the preview; for the thing that takes the place of an initial value, what was weighed is unknown.
+*Rejected:* nothing in the variables, the rule passed over until they are filled — a new state „niewypełnione” in the editor, the saved game and the preview; for the thing that takes the place of an initial value, in a map run too, and for a second new use, what was weighed is unknown.
 
 
 ### D-1202 — What happens where the thing of a use does not fit a rule of the function?
@@ -10786,10 +10766,7 @@ Where the thing a use of a function holds does not fit a rule of the function, t
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-126 · derives from D-1200
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
-  - complies: a use that holds the stick for a variable that a new rule „Zjedz” holds, that rule passed over and the rest acting
-  - violates: the change of the function refused because of that use
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* one function serves many programs, so its change is not held back by one of them, and the player learns at once where a rule stops working. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -10803,10 +10780,7 @@ In the editing of a rule of a function (D-306) the variables that are things sta
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-306 · derives from D-1200
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
-  - complies: a variable that stands in „Załóż” greyed at the target of „Zjedz”
-  - violates: that variable open at „Zjedz”, so that no thing can fill it
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a function that nothing can fill rightly is stopped while it is written. Accepted with it: a player who reworks a function rule by rule has to change the other rule first. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -10819,17 +10793,19 @@ In the editing of a rule of a function (D-306) the variables that are things sta
 
 A variable is deleted only where no rule of the function holds it; otherwise „Usuń” stands off, with a sentence why. In a map run a variable is only added, and named as it is added. A use holds exactly the variables its function has, so the value of a variable that is gone goes with it.
 
+At a change of its function a use keeps the value of a variable of the same number, kind, kind of condition and initial value, and in every other variable it begins as a new use does (D-1201), except that a save from a map run passes by no thing for the map.
+
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-1200 · derives from D-164
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
-  - complies: a variable added to a function that two programs use, both acting as before
-  - violates: „Usuń” taking away a variable that a rule of the function holds
+- **Verification:** No invariant and no test checks that in a map run a variable is only added and named. An agent compares a
+  change with that part:
+  - complies: a variable added and named on the screen of a map run
+  - violates: a variable deleted on the screen of a map run
 - **Origin:** none
 
 *Rationale:* the functions the player already has gain variables in place, with no program to mend. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
-*Rejected:* variables only at the making of a function — a function already made has to be unfolded, made anew and exchanged in every program; for the variables in a map run and the value that goes, what was weighed is unknown.
+*Rejected:* variables only at the making of a function — a function already made has to be unfolded, made anew and exchanged in every program; for the variables in a map run, the value that goes and the value that stays, what was weighed is unknown.
 
 
 ### D-1205 — In which conditions may one variable that is a number stand?
@@ -10839,10 +10815,7 @@ A variable that is a number belongs to one kind of condition, such as „Zapas�
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-376 · derives from D-1200
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
-  - complies: a number of „Zapas” standing in the conditions „Zapas” of two rules
-  - violates: the same number standing in „Zapas” and in „Tu leży”
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the unit and the range say what the number may be, and each kind of condition has its own. Accepted with it: the same number in „Zapas” and in „Tu leży” takes two variables. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -10856,10 +10829,10 @@ In the editing of a rule that uses a function, under the action, stands the part
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-306 · derives from D-1200 · narrows D-289
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
-  - complies: the bandage missing from the pick for a variable that stands in „Zbierz”
-  - violates: the bandage greyed in that pick
+- **Verification:** No invariant and no test checks that the condition of the rule suggests no value. An agent compares a
+  change with that part:
+  - complies: a function picked under „Zapas · Jagoda” beginning with its initial values
+  - violates: the berry of that condition written into a variable
 - **Origin:** none
 
 *Rationale:* the pick holds what makes the function work, so the player does not pick a thing its rules would pass over. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -10875,10 +10848,7 @@ A chosen thing becomes the variable everywhere in the rules, and a chosen number
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-1200
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
-  - complies: a click on „Jagoda” in „Zbierz” making the berry of „Zapas” the same variable
-  - violates: a list of things and numbers with boxes to tick in place of the rules
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the player sees in the rule itself what is going to change. Accepted with it: on a phone the rules stand looser, so that each place takes a touch, and the screen is more work.
@@ -10892,10 +10862,10 @@ In the rules of a function on its page, and in the rules on which variables are 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-1200 · narrows D-40
-- **Verification:** invariants: design-token-contrast. No invariant and no test checks where a
-  screen uses the two roles and in what meaning. An agent compares a change with that part:
-  - complies: „Zbierz —” followed by the name „surowiec” on `variable-field`
-  - violates: the name of a variable on `plate-function`, or `variable-place` under a value of a use
+- **Verification:** invariants: design-token-contrast. No invariant and no test checks that `variable-field` stands for nothing else, or where `variable-place` stands and that it stands for nothing else. An agent compares a
+  change with that part:
+  - complies: `variable-place` under „Jagoda” on the screen of the choice of variables
+  - violates: `variable-place` under a value of a use
 - **Origin:** none
 
 *Rationale:* a name on a coloured field is told at a glance from the plain text of a rule, on the screen of the choice and in the function alike. The field has a role of its own, since the plate of a function says that a use of a function stands on it.
@@ -10909,10 +10879,7 @@ With the functions the reader of D-206 carries their variables and the values of
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-206 · derives from D-547 · derives from D-1200
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
-  - complies: a use with one number that cannot be read, carried with the initial value of that variable
-  - violates: a function lost for one value of a use that cannot be read
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a function and its uses are the work of the player as a program is, so a bad value costs that value alone.
@@ -11962,7 +11929,7 @@ program rule the number of its group and its own number in that group, such as �
 
 A program rule of a function bears in each use the number of the rule that uses the function and its own number in it, such as „3.1.2”, and „Teraz”, „Potem”, the chronicle and the window of the end of a map run give the number and the action of that rule inside the function.
 
-A change of a rule of a function that the program uses several times stands in the chronicle as one entry, with the number of the first use.
+A change of a rule of a function that the program uses several times stands in the chronicle as one entry, with the number of the first use in which the change shows.
 
 - **Scope:** browser-view
 - **Based on:** none
@@ -11984,13 +11951,15 @@ The cell „Wytwórz” of the pick of actions shows no time, since the recipe o
 
 At a rule whose action is a use of a function no time stands, and each rule of the function shows the time of its action.
 
+Where a variable stands in the place of the target, the row of the rule on the page of a function and the editing of the rule show the time of the action alone, and none where the target gives the time. In the row of such a rule unfolded in a use stands the time for the value of that use.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-288 · derives from D-443
-- **Verification:** No invariant and no test checks the time beside each rule of a function. An agent
-  compares a change with that part:
-  - complies: the time of its action in the row of each unfolded rule of a function
-  - violates: a rule of a function with no time in its row
+- **Verification:** No invariant and no test checks the time in the editing of a rule of a function whose target is a variable. An agent compares a
+  change with that part:
+  - complies: „10 min” beside „Zbierz” with a variable in its editing
+  - violates: the time of the thing under the variable's mark shown there
 - **Origin:** none
 
 *Rationale:* with the time the player compares actions without playing them, also in the panel,
@@ -12376,9 +12345,9 @@ In a map run a value for a variable (D-1206) that has to lie on the map and does
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-118 · derives from D-120 · derives from D-196 · derives from D-288 · derives from D-443 · narrows D-119 · derives from D-953
-- **Verification:** No invariant and no test checks the words by which „Otul” and the items of the craftsman stand greyed for another archetype on a map that suppresses a skill, outside a map run and before the craftsman is met, or that „Odłup” and „Rozłup” with no known target stand greyed with „nie znasz jeszcze celu”, or what is greyed among the values for a variable. An agent compares a change with that part:
-  - complies: „Otul” greyed with „robi to mag” in the map run of a craftsman on a map that suppresses its skill too; the same „Otul” open in the pick outside a map run; in the map run of a mage on Las, before the craftsman is met, „Wytwórz” open with „Sznur” greyed among its targets with „robi to rzemieślnik”; „Odłup” with no known ore greyed with „nie znasz jeszcze celu”; „Sznur” open among the values for a variable of „Wytwórz” in the map run of a mage
-  - violates: the spells of the mage missing from the pick in the map run of a craftsman; „Wytwórz” greyed whole though the craftsman makes a torch; „robi to mag żywiołów”, the name of the archetype in place of its word; „Sznur” missing from the targets of „Wytwórz” until the craftsman is met; „robi to rzemieślnik” at a thing among the values for a variable
+- **Verification:** No invariant and no test checks the words by which „Otul” and the items of the craftsman stand greyed for another archetype on a map that suppresses a skill, outside a map run and before the craftsman is met, or that „Odłup” and „Rozłup” with no known target stand greyed with „nie znasz jeszcze celu”. An agent compares a change with that part:
+  - complies: „Otul” greyed with „robi to mag” in the map run of a craftsman on a map that suppresses its skill too; the same „Otul” open in the pick outside a map run; in the map run of a mage on Las, before the craftsman is met, „Wytwórz” open with „Sznur” greyed among its targets with „robi to rzemieślnik”; „Odłup” with no known ore greyed with „nie znasz jeszcze celu”
+  - violates: the spells of the mage missing from the pick in the map run of a craftsman; „Wytwórz” greyed whole though the craftsman makes a torch; „robi to mag żywiołów”, the name of the archetype in place of its word; „Sznur” missing from the targets of „Wytwórz” until the craftsman is met
 - **Origin:** none
 
 *Rationale:* the pick holds as many choices as the player has found, so it never starts
@@ -12684,11 +12653,11 @@ A folded row of a rule with a function none of whose rules can start names the r
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-120 · derives from D-308 · derives from D-289
-- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the place of combat in the order of the reasons, the reasons „robi to {archetyp}” and „wygaszone na tej mapie” of an action, that the archetype is named before the player has met it, or the reason „{rzecz} tu nie pasuje”. An agent compares a change with that part:
+- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the place of combat in the order of the reasons, the reasons „robi to {archetyp}” and „wygaszone na tej mapie” of an action, or that the archetype is named before the player has met it. An agent compares a change with that part:
   - complies: „Uderz — Patyk” outside combat with no stick reading „tylko w walce”; „Zbierz — Mech”
-    on a tile with no moss in the minutes of an attack reading „trwa walka”; „patyk tu nie pasuje” on the folded row while another rule of the function is being carried out
+    on a tile with no moss in the minutes of an attack reading „trwa walka”
   - violates: „brakuje 1 × patyk” beside „Uderz — Patyk” outside combat; „tu nie leży mech” beside
-    „Zbierz — Mech” in the minutes of an attack; the folded row with no reason, since one rule of the function can start, though the thing of the use does not fit another
+    „Zbierz — Mech” in the minutes of an attack
 - **Origin:** none
 
 *Rationale:* a rule that cannot start says why in the words of the game, one reason at a time, and the
@@ -12768,6 +12737,8 @@ The switch works alike in the computer layout and in the phone layout, so that t
 
 A condition suggests an action only in a rule just added by „+ reguła” (D-124), while its editing stays open: each change of a condition's kind, direction or thing writes an action into the rule in the same edit, or opens a group of the pick of an action (D-290), as the game's data give for that condition and direction, and of several conditions the one changed last decides. An action that may not be picked now with the thing (D-289) is not written, and its group opens in its place; a condition that suggests nothing and the deletion of a condition leave the action and the group as they stand, the deletion also the thing an action clicked then starts from (D-306); and the pick of an action unfolds only at the player's click. The writing and the opening end once the player picks an action or its target, the one the rule holds included, and a rule opened again, an old, moved or copied one and the condition of a rule group take no suggestion.
 
+A variable picked for a thing of a condition in a rule of a function (D-1203) is no such change of a thing: it writes no action and opens no group.
+
 „Działanie potrawy” below a number opens the group „Żywność” of the pick of an action, and „co najmniej” a number suggests nothing. „Zapas” below a number of a dish opens „Żywność” too.
 
 „Sytość wędrowców” below a number opens the group „Żywność” of the pick of an action, and „co najmniej” a number suggests nothing.
@@ -12775,11 +12746,14 @@ A condition suggests an action only in a rule just added by „+ reguła” (D-1
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-124 · derives from D-306
-- **Verification:** none
+- **Verification:** No invariant and no test checks the pick of a variable. An agent compares a
+  change with that part:
+  - complies: a variable picked in the condition of a rule just added to a function, the action left as it was
+  - violates: the action on the thing under the variable's mark written at that pick
 - **Origin:** none
 
 *Rationale:* most conditions ask of a thing or of a need that a few actions answer, so the game takes the player to those actions, and in a new rule the action standing there is one nobody chose, so nothing of the player's is lost. Once the player has picked an action it is the player's, and no condition changes it. Accepted with it: during a map run the rule acts at once, before the player has finished it, as „Eksploruj” acted before; in a copied rule a change of the thing in the condition leaves the action as it was. A dish that stops working, or runs out, is answered by eating or cooking, and both stand in „Żywność”. The hunger of those fed is answered by feeding or by cooking, which stand in „Żywność” too.
-*Rejected:* the game opening the group alone and writing no action — two clicks more in each rule on a stock; a suggestion at each change of a condition, in old rules too — the game overwrites an action the player picked; for the thing that stays after the deletion of its condition, what was weighed is unknown; for what the dishes suggest, what was weighed is unknown; for what „Sytość wędrowców” suggests, what was weighed is unknown.
+*Rejected:* the game opening the group alone and writing no action — two clicks more in each rule on a stock; a suggestion at each change of a condition, in old rules too — the game overwrites an action the player picked; for the thing that stays after the deletion of its condition, what was weighed is unknown; for what the dishes suggest, what was weighed is unknown; for what „Sytość wędrowców” suggests, what was weighed is unknown; for a variable in a condition, what was weighed is unknown.
 
 ### D-989 — Which actions may a condition write into a rule by itself?
 
@@ -15938,17 +15912,17 @@ A change of a character's gear that the player makes on the screen Postać erase
 
 On a map whose data name a creature for the record, the game remembers in the browser that made it the record of the most health of that creature that any judging took in one fight, a fight the character won giving the creature's whole health, a fight in which the character died counting as any other and a seed with no fight giving 0, and the largest of the twelve seeds of a judging counting. The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the lists of the catalog and on its page from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441).
 
-A saved change of the program rules of a function erases the judgings remembered for every program that uses it, and a change of its name erases none. A saved change of a value in a use erases those of its program, and a save after which a program's rules, values written in, stay as they were, as with a new variable, erases none.
+A saved change of the program rules of a function erases the judgings remembered for every program that uses it, and a change of its name erases none. A save after which a program's rules, values written in, stay as they were, as with a new variable, erases none, and otherwise a saved change of a value in a use erases those of its program.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-439 · derives from D-165 · derives from D-461 · derives from D-492
-- **Verification:** No invariant and no test checks what a change with which the character comes back from a map
-  run and the death of a character with no practice that takes its gear leave, or what a changed value and a variable erase. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks what a changed value of a variable that no rule of its function holds leaves, or what a change with which the character comes back from a map
+  run and the death of a character with no practice that takes its gear leave. An agent compares a change with that part:
   - complies: a map run of an earning loop in which a strike took a stick into an empty hand, and
     the death of a character with no practice and no use of the resurrection left, erasing no
-    judging of that character; a variable added to a function leaving „szczelny: 12 z 12”
-  - violates: a judging erased by a change with which the character came back from a map run; one that stays after a saved change of a value
+    judging of that character; such a value changed and nothing reset
+  - violates: a judging erased by a change with which the character came back from a map run; a judging erased by such a value
 - **Origin:** none
 
 *Rationale:* the game remembers a judging so that its result stands at a return to the page with no judging again, and the page of a map has the result of each character and program judged to show. It is remembered for a character, since a judging depends on the character's bought ranks. The badge stands at twelve of twelve alone, since the earning loop draws further seeds and a program that does not solve one of the twelve meets seeds like it. A result judged with more of an item than the chest now holds promises what the earning loop will not get, so the badge goes out while the result stays and tells how the program did with that stock; more in the chest leaves it true. A change of the program makes the result speak of another program, and a death that takes all the practice makes it speak of another character, after which the badge would lie at the worst moment; the next judging replaces the result, so it needs no limit of time. A take-back removes a rank that the judged program may have rested on, so it erases as a change of gear does, and buying the rank back brings no erased judging back. Accepted with it: the badge and the count are missing on another device, in a browser whose data were cleared and, for the game whose save the server refused, in the refused browser, until the next judging there (D-441); a remembered result grows old with no sign when the character buys a rank, so what erases a judging is not symmetric; one more state of the result on the screen, the note on the stock; the player loses how the programs did with the character before a death that took its practice; one more place in the code that erases judgings. A change of the gear that the player makes on the screen Postać makes the result speak of gear the character no longer holds, so the badge does not stand beside a character that took off its stick; accepted with it: after each such change the player judges anew at each map, with one click on the page. A change with which the character comes back from a map run erases none, since otherwise the first map run of an earning loop in which a strike takes a stick into an empty hand, or a pocket is used, would take the badge „szczelny: 12 z 12” off the pages of the maps until a new judging; accepted with it: the badge may stand beside a result judged with full pockets while the character enters with empty ones, so the result promises more than the map run gets. The lair stands in the game with a number and not as a wall alone: the most of the bear's health that a program took is a measure of the game's own rules, grows with the player's work and pretends to no level to pass. The record is the most any judging took, so it does not fall when the player changes a program or a character dies, and it is bound to the creature's numbers, so it never stands beside a creature it was not made against. Accepted with it, for the record: it can show the result of a program that no longer exists; another device and a browser whose data were cleared show no number until a judging there (D-441); it does not say what the present program can do, which shows only at its judging in the card „Wyślij na wyprawę”. With „Czekaj na komplet” the earning loop gets all the judging took or does not start, so the result stays true while the chest lacks something.

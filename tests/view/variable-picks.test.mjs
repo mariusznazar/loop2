@@ -78,6 +78,7 @@ const targetCell = (root, field, text) =>
 const NO_FIT = "żadna rzecz nie pasuje do wszystkich reguł z tą zmienną";
 
 test("the pick of „Zbierz” offers the thing variables of the function before the things, with the value of the use", async () =>
+  // decision: D-1203 "Where the function is unfolded in a program, the value of that use stands beside the name of the variable."
   withPage(async (page) => {
     // decision: D-1203 "In the editing of a rule of a function (D-306) the variables that are things stand before the things to pick"
     // decision: D-1203 "A variable that no thing would then fit in all the rules that hold it stands greyed with „żadna rzecz nie pasuje do wszystkich reguł z tą zmienną”."
@@ -100,6 +101,7 @@ test("the pick of „Zbierz” offers the thing variables of the function before
   }));
 
 test("a plain thing, the one under the mark included, takes the variable away, and a variable comes back", async () =>
+  // decision: D-1203 "In the editing of a rule of a function (D-306) the variables that are things stand before the things to pick, and at the number of a condition stand the variables that are numbers of that kind of condition (D-1205); the player picks one in place of a thing or a number, and a thing or a number in place of a variable in the same way."
   withPage(async (page) => {
     const held = await editing(page);
     await openAction(held.root);

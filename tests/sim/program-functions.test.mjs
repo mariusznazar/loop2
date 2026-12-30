@@ -190,6 +190,7 @@ const TWIN_NUMBERS = twinNumbers({
 });
 
 test("a program with functions gives on a map and in a fight the course of its unfolded twin", () => {
+  // decision: D-1200 "A function without variables acts as its rules are written."
   // decision: D-23 "The action of a program rule may be a use of a function (D-1140), whose program rules then take the place of that rule in the order of choice (D-1141)."
   // invariant: program-functions-as-rules
   const started = new Set();
@@ -711,6 +712,7 @@ test("a thing the game no longer has costs only the rules it stands in", () => {
 });
 
 test("a gone thing gives the reason of a rule before one that does not fit", () => {
+  // decision: D-1148 "Where such a rule also holds a thing the game no longer has, the sentence gives the reason „nie działa w tej wersji: {name}” in its place (D-310)."
   // decision: D-310 "A rule with an element that does not work in this version (D-547) in its action or anywhere in its condition names the reason „nie działa w tej wersji: {name}”, before every other reason of this decision."
   const both = withVariables(
     functionOf(1, [

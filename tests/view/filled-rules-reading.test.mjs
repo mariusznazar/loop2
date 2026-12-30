@@ -103,7 +103,7 @@ test("variables added to a function, or one named, give no entry", () => {
 
 // Catches the sentences of a changed function read with the things the function holds.
 test("a changed rule of a function is read as the first use of it fills it", () => {
-  // decision: D-292 "A change of a rule of a function that the program uses several times stands in the chronicle as one entry, with the number of the first use."
+  // decision: D-292 "A change of a rule of a function that the program uses several times stands in the chronicle as one entry, with the number of the first use in which the change shows."
   const before = sent(VARIED, useWith("stick", 3));
   const changed = {
     ...VARIED,
@@ -121,7 +121,7 @@ test("a changed rule of a function is read as the first use of it fills it", () 
 
 // Catches a change compared with the values of the first use alone, which reads there as before.
 test("a change of a function that shows only in its second use is read as that use fills it", () => {
-  // decision: D-292 "A change of a rule of a function that the program uses several times stands in the chronicle as one entry"
+  // decision: D-292 "A change of a rule of a function that the program uses several times stands in the chronicle as one entry, with the number of the first use in which the change shows."
   const uses = (...things) =>
     things.map((each, at) => rule(at + 1, ALWAYS, useWith(each)));
   const plain = { ...VARIED, rules: [rule(1, FEW_STICKS, GATHER_BERRY)] };

@@ -113,7 +113,7 @@ test("a variable added to a function leaves the streak, the counts and the conte
 });
 
 test("a remembered judging stands at a variable added and goes at a value changed", () => {
-  // decision: D-440 "A saved change of a value in a use erases those of its program, and a save after which a program's rules, values written in, stay as they were, as with a new variable, erases none."
+  // decision: D-440 "A save after which a program's rules, values written in, stay as they were, as with a new variable, erases none, and otherwise a saved change of a value in a use erases those of its program."
   const ids = { mapId: "forest", characterId: 1, programId: 1 };
   const state = completedByAll(gameWith([saved(1, "Las", TWICE)], [WALK]));
   const judging = {

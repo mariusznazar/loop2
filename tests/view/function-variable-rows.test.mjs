@@ -152,6 +152,7 @@ test("the rules of an unfolded function stand with the values of the use written
       "Jagoda",
     ]);
     assert.equal(row.querySelector(".rule-variable-name"), null);
+    // decision: D-293 "In the row of such a rule unfolded in a use stands the time for the value of that use."
     assert.notEqual(textOf(rowOf(root, inner(2)), ".rule-time"), null);
   }));
 
@@ -202,6 +203,7 @@ test("on the page of a function the names of the variables stand on their field,
     // decision: D-293 "At a rule whose action is a use of a function no time stands, and each rule of the function shows the time of its action."
     assert.equal(textOf(row, ".rule-time"), "10 min");
     // The recipe of the thing gives the time of a making, and each use holds another thing.
+    // decision: D-293 "Where a variable stands in the place of the target, the row of the rule on the page of a function and the editing of the rule show the time of the action alone, and none where the target gives the time."
     const making = rowOf(root, innerRuleId({ user: 0, inner: 2 }));
     assert.equal(textOf(making, ".rule-action"), "Wytwórz — wyrób");
     assert.equal(making.querySelector(".rule-time"), null);

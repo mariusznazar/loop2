@@ -231,6 +231,7 @@ test("the card and the bar count and name the rules of a function the character 
 });
 
 test("a save says where a rule of the changed function will not work in another program", () => {
+  // decision: D-1202 "A change of a function that brings this about goes through, and the sentence that names the uses of the function points to each such use (D-1148)."
   // decision: D-1148 "In a map run the sentence beside „Zapisz w programie” that names the other programs a save changes says the same of them."
   const eaten = withVariables(
     functionOf(5, "Zjedz", [rule(1, ALWAYS, EXPLORE)]),
@@ -261,6 +262,7 @@ test("a save says where a rule of the changed function will not work in another 
 
 // Catches a sentence that narrows the values by the map of the run, which the save does not.
 test("a save foretells the values it writes, also where the map lacks the thing", () => {
+  // decision: D-1204 "At a change of its function a use keeps the value of a variable of the same number, kind, kind of condition and initial value, and in every other variable it begins as a new use does (D-1201), except that a save from a map run passes by no thing for the map."
   const plain = saved(2, "B", programOf([rule(1, ALWAYS, use(5))]));
   const start = send(
     gameWith(

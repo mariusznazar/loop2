@@ -62,6 +62,7 @@ const GATHERING = content(
 );
 
 test("a function with a thing and a number comes out of both checks as it stands", () => {
+  // decision: D-1140 "Its rules may hold variables in place of things and numbers (D-1200)."
   for (const check of CHECKS)
     assert.deepEqual(check(GATHERING, "map"), GATHERING);
   // A function that has lost its last variable keeps the counter of their numbers.
@@ -331,6 +332,8 @@ test("an edit keeps a gone value the program held and adds, doubles and renames 
 });
 
 test("a gone initial value begins a variable in each place that is new, and a value changed to it is refused", () => {
+  // decision: D-547 "As an exception, the check of a program takes such an element that is the initial value of its variable where an edit puts it into a use newly, as in a new rule that uses the function (D-1201), and does not tell such a rule from a doubled one."
+  // decision: D-1201 "A second new use of the function in a program begins in the same way, and the check of a program does not tell it from a doubled rule (D-547)."
   // decision: D-547 "The player replaces it with an element of today or deletes it, and an edit of another place leaves it as it is, moving its rule or its row included, while the check of a program refuses an edit that adds one, doubles one or changes its name"
   const lost = {
     ...HELD,

@@ -603,7 +603,7 @@ const fedGame = () => gameWith(FED_LIST, [FED]);
 const listedUses = (state, id) => actionsOf(listed(state, id).program);
 
 test("a changed value of a use in the map run does there what a changed rule does, and saved it raises the program", () => {
-  // decision: D-131 "A change of a value in a use of a function resets what a change of a program rule resets."
+  // decision: D-131 "A change of a value in a use of a function that a rule of that function holds resets what a change of a program rule resets."
   // decision: D-164 "A variable added to a function and a value changed in a use during a map run belong to such a change of the copy."
   const at = (user, inner) => innerRuleId({ user, inner });
   const counts = Object.fromEntries(
@@ -634,7 +634,7 @@ test("a changed value of a use in the map run does there what a changed rule doe
 });
 
 test("a variable added in the map run is an unsaved change, saved to the list with no change of a program", () => {
-  // decision: D-164 "„Zapisz w programie” gives the uses in other programs the initial value of each variable it adds to the function (D-1204)."
+  // decision: D-164 "„Zapisz w programie” gives the uses in other programs the initial value of each variable it adds to the function, or what takes its place there (D-1204)."
   // decision: D-442 "A save of a function raises none of a program whose rules, with the values of its uses written into the rules of its functions, stay as they were, and so a variable added, named or deleted raises none."
   const state = playing(1, fedGame());
   const content = withVariableChosen(FED, DROP_AT);

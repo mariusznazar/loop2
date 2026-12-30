@@ -423,6 +423,7 @@ const place = (ruleId, at, of = "thing") => ({ ruleId, at, of });
 const valued = (values) => ({ use: 7, values });
 
 test("a function is made with the variables chosen on the rules of the group, and its use holds what stood there", () => {
+  // decision: D-1201 "A use of a function just picked in a rule holds at once in each variable its initial value, the thing or the number that stood in the rules when the variable was made."
   // decision: D-1142 "Before the function is made, the player chooses its variables (D-1207) on the rules of the group, in the place of the editing of the group, and then makes the function, with no variable too, or gives up, which leaves the group as it was."
   const program = withFireGroup(
     rule(5, stock("berry", 3), gather("berry")),
@@ -537,6 +538,7 @@ const TWO = [
 const firstUse = (state, id) => actionsOf(listed(state, id).program)[0];
 
 test("a value stays at a change of the function where the variable is the same, and is the initial one otherwise", () => {
+  // decision: D-1204 "At a change of its function a use keeps the value of a variable of the same number, kind, kind of condition and initial value, and in every other variable it begins as a new use does (D-1201), except that a save from a map run passes by no thing for the map."
   // decision: D-1204 "A use holds exactly the variables its function has, so the value of a variable that is gone goes with it."
   const state = gameWith(TWO, [FETCH]);
   const [first, second, third] = FETCH.variables;
@@ -599,7 +601,7 @@ test("a value stays at a change of the function where the variable is the same, 
 });
 
 test("a change of a function raises only the programs whose rules differ with the values written in", () => {
-  // decision: D-442 "A save after which a value in a use differs raises the content revision of its program."
+  // decision: D-442 "A save after which a value in a use that a rule of the function holds differs raises the content revision of its program."
   const state = gameWith(TWO, [FETCH]);
   const after = (content) => revisions(editFunction(state, 7, content).state);
   assert.deepEqual(after(withVariableRenamed(FETCH, 1, "surowiec")), [0, 0]);
@@ -627,7 +629,7 @@ test("content that names no variables leaves those of the function", () => {
 });
 
 test("the counts beside the program after „Zakończ” stay at a variable and go at a value of that use", () => {
-  // decision: D-93 "So does a change of a value in that use, for that use alone, while a change of the function after which its rules with the values of that use written in stay as they were, such as a variable added, named or deleted, leaves the counts of that use as they stand."
+  // decision: D-93 "So does a change of a value in that use that a rule of the function holds, for that use alone, while a change of the function after which its rules with the values of that use written in stay as they were, such as a variable added, named or deleted, leaves the counts of that use as they stand."
   const program = programOf([
     rule(1, ALWAYS, STICKS),
     rule(2, ALWAYS, BERRIES),

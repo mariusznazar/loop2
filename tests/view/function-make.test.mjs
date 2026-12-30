@@ -401,8 +401,8 @@ test("the chronicle names the function of a use a rule of the copy gets or loses
   );
 });
 
-test("a change of a function in a map run gives one entry, under the number of its first use", () => {
-  // decision: D-292 "A change of a rule of a function that the program uses several times stands in the chronicle as one entry, with the number of the first use."
+test("a change of a function in a map run gives one entry, under the number of the first use it shows in", () => {
+  // decision: D-292 "A change of a rule of a function that the program uses several times stands in the chronicle as one entry, with the number of the first use in which the change shows."
   const rules = [
     rule(1, ALWAYS, EXPLORE),
     rule(2, ALWAYS, use),

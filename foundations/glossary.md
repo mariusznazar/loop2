@@ -339,7 +339,7 @@ A loop record is the largest number of map runs of one earning loop completed in
 
 ## content revision
 
-A content revision is the count a program of the player's list carries, 0 when the program is made and one higher at each save after which its rules, rule groups or trip plan differ and at each save after which the rules of a function it uses differ, a rename leaving it as it is, which the game state keeps and the server neither gives nor reads, unlike the revision the server gives each save it accepts (D-209).
+A content revision is the count a program of the player's list carries, 0 when the program is made and one higher at each save after which its rules, with the rules of its functions and the values of their uses written in, its rule groups or its trip plan differ, a rename leaving it as it is, which the game state keeps and the server neither gives nor reads, unlike the revision the server gives each save it accepts (D-209).
 
 - **Not:** none
 

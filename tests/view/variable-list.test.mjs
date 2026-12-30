@@ -175,6 +175,7 @@ test("in an unfolded use of a map run „+ zmienna” adds the variable to the c
   }));
 
 test("„Usuń” of a variable a rule uses stands off with why, and another is deleted", async () =>
+  // decision: D-1148 "The page of a function holds the list of its variables, each with its name and „rzecz” or „liczba”, where the player renames and deletes them (D-1204)."
   withPage(async (view) => {
     // decision: D-1204 "A variable is deleted only where no rule of the function holds it; otherwise „Usuń” stands off, with a sentence why."
     const held = await page(
@@ -245,6 +246,7 @@ test("the sentence of the users names the uses in which a rule will not work", a
   }));
 
 test("at ten variables „+ zmienna” stands off with why", async () =>
+  // decision: D-1204 "The button stands off, with a sentence why, at ten variables and where the rules hold nothing to choose."
   withPage(async (view) => {
     const ten = withVariables(
       PLAIN,

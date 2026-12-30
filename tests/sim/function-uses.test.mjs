@@ -59,6 +59,7 @@ test("a new use begins with the initial value, or the first fitting thing discov
 });
 
 test("in a map run no resource the map lacks takes the place of an initial value", () => {
+  // decision: D-1201 "In a map run that choice passes by a thing the map lacks where a rule of the function asks the map for it."
   const program = programOf([rule(1, ALWAYS, EXPLORE)]);
   const { run } = send(
     gameWith([saved(1, "Las", program)]),
