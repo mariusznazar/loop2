@@ -15270,12 +15270,12 @@ A prop appears from transparent to full and vanishes the other way over 300 ms a
 
 ### D-1097 — How does the scene show those fed on a map?
 
-The scene shows those fed on a map (D-1090) only while the character stands on their tile, at a place of their own, so that a campfire and the props may stand there with them. Each of them has a picture for fed and one for hungry, which stand in the game's data, and shows the one its own satiety gives, whatever the satiety of the others.
+The scene shows those fed on a map (D-1090) only while the character stands on their tile, at a place of their own, so that a campfire and the props of the resources that their map holds may stand there with them. Each of them has a picture for fed and one for hungry, which stand in the game's data, and shows the one its own satiety gives, whatever the satiety of the others.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-316 · derives from D-1090
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
+- **Verification:** No invariant and no test checks that those fed are shown only while the character stands on their tile, and that each of them shows the picture its own satiety gives. An agent compares a change with that part:
   - complies: „Dziewczynka” drawn hungry at 20 satiety beside „Starzec” drawn fed at 80, both gone from the scene once the character leaves their tile
   - violates: one picture of the whole group that turns hungry with the first of them; those fed drawn in the scene while the character stands on another tile
 - **Origin:** none

@@ -307,9 +307,10 @@ export const SCENE_FURNACE = {
  * Those fed on a map (D-1090), the game's own drawings: a log and, sitting on it, the two of them, each a
  * picture of two frames, one for fed and one for hungry, which `frames` numbers. The log is drawn first.
  * All three pictures reach down to the same line, so that they stay laid on one another as drawn; the
- * transparent rows under the log and the old man are part of that. A campfire and the props of the forest
- * may stand on their tile with them, so they take columns of their own (D-1097). The character stands to
- * their left and faces them.
+ * transparent rows under the log and the old man are part of that. A campfire and the props of the
+ * resources their map holds may stand on their tile with them, so they take columns that none of those
+ * takes (D-1097); they lie over the places of the herb and of the mushroom, so a map of those fed holds
+ * neither. The character stands to their left and faces them.
  */
 export const SCENE_FED = {
   log: {
