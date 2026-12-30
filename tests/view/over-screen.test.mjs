@@ -2,7 +2,8 @@
 // (D-264): the three forms the later screens take — a window beside its anchor, a sheet across the
 // window with a layer under it, and a window in the middle of the screen — the ways they close, where
 // the focus goes after each, the layer of the sheet, the closing at a scroll and at a change of layout,
-// and the place of the window beside its anchor. The layout is read as the part reads it, from the page
+// the scroll a hint of the tutorial makes, which closes nothing, and the place of the window beside its
+// anchor. The layout is read as the part reads it, from the page
 // area, `window.innerWidth`. Real pointing, real focus and the look in a browser are checked there
 // (D-88); here the focus is set where a browser would have put it before the click reaches the page.
 // Every number is written out from the task and the decisions, not computed by the code under test (D-73).
@@ -17,6 +18,7 @@ import {
   phoneLayout,
   windowPlace,
 } from "../../dist/browser/view/over-screen.js";
+import { ReactTutorialStep } from "../../dist/browser/view/controls/react-tutorial-step.js";
 
 // --- the page ------------------------------------------------------------------------------
 
@@ -554,6 +556,86 @@ test("the page scrolling leaves the sheet while the focus stands in its text or 
     await scrollPage(document);
     assert.equal(blockOf(document), null, "a field outside the sheet");
   });
+});
+
+/**
+ * Draws a step of a first visit at an element far below the browser's window, so that the step scrolls the
+ * page to it as it stands. jsdom scrolls nothing and fires no `scroll` or `scrollend`, so the test notes
+ * what the step asked of `scrollTo` and fires both itself, as a browser would.
+ */
+async function drawScrollingStep(window, document) {
+  const scrolls = [];
+  window.scrollTo = (options) => scrolls.push(options);
+  Object.defineProperty(document.documentElement, "scrollHeight", {
+    value: 3000,
+    configurable: true,
+  });
+  const lit = document.createElement("div");
+  lit.getBoundingClientRect = () => ({
+    left: 0,
+    top: 1500,
+    right: 100,
+    bottom: 1600,
+  });
+  document.body.append(lit);
+  await draw(
+    document,
+    createElement(ReactTutorialStep, {
+      element: lit,
+      heading: "Samouczek",
+      title: "Drużyna",
+      text: [{ text: "To twoje postacie." }],
+      main: { label: "Dalej", onClick: () => {} },
+    }),
+  );
+  assert.equal(scrolls.length, 1, "the step scrolled the page");
+}
+
+const scrollEnds = (document) =>
+  inAct(() =>
+    document.dispatchEvent(
+      new document.defaultView.Event("scrollend", { bubbles: true }),
+    ),
+  );
+
+// Catches a sheet that the scroll of a hint closes, at its first `scroll` or at a later one of a smooth
+// scroll, and a sheet that the scroll of a hint leaves open for good: after that scroll has ended, a scroll of
+// the page closes it.
+test("the page scrolled by a hint of the tutorial leaves the sheet open, and a scroll after it closes it", async () => {
+  await withPage(async ({ window, document }) => {
+    setPageArea(window, { width: PHONE });
+    const log = [];
+    await draw(document, createElement(Screen, { log }));
+    await drawScrollingStep(window, document);
+    await scrollPage(document);
+    await scrollPage(document);
+    assert.ok(blockOf(document), "the scroll of the hint leaves the sheet");
+    assert.equal(closes(log), 0);
+    await scrollEnds(document);
+    await scrollPage(document);
+    assert.equal(blockOf(document), null);
+    assert.equal(closes(log), 1);
+  });
+});
+
+// Catches a scroll of the player taken for the hint's because it comes while the hint's scroll still goes on:
+// a finger, a pointer, a wheel or a key of the player ends it, and the scroll that follows is the player's.
+test("a finger, a pointer, a wheel or a key while a hint scrolls the page makes the next scroll the player's", async () => {
+  for (const type of ["touchstart", "pointerdown", "wheel", "keydown"]) {
+    await withPage(async ({ window, document }) => {
+      setPageArea(window, { width: PHONE });
+      await draw(document, createElement(Screen, { log: [] }));
+      await drawScrollingStep(window, document);
+      await inAct(() =>
+        document
+          .querySelector(".over-screen-layer")
+          .dispatchEvent(new window.Event(type, { bubbles: true })),
+      );
+      assert.ok(blockOf(document), `${type} alone closes nothing`);
+      await scrollPage(document);
+      assert.equal(blockOf(document), null, type);
+    });
+  }
 });
 
 // Catches a block that stays open when the layout changes at 1280 px, whichever form it has, one

@@ -1,7 +1,8 @@
 /**
  * The reach, the keys and the focus of a hint of the tutorial, which both its shared controls, the step and the
- * window, take (D-529, D-482, D-501), and what tells a press on a hint from a click outside what the player opened
- * (D-1130). Nothing runs when the module is imported.
+ * window, take (D-529, D-482, D-501), what tells a press on a hint from a click outside what the player opened
+ * (D-1130), and the scroll of the page a step makes, which is told apart from a scroll by the player. Nothing runs
+ * when the module is imported.
  *
  * A step of a first visit or of the first map run and a window are modal: while one stands, the parts of the page it
  * is given — the header with the menu bar and the block of the screens — are out of the reach of a click, a touch and
@@ -75,6 +76,36 @@ export function onHint(event: Event): boolean {
     .some(
       (node) => "matches" in node && (node as Element).matches(HINT_FRAMES),
     );
+}
+
+/** What the player does before the page scrolls by their hand. */
+const PLAYER_ACTS = ["touchstart", "pointerdown", "wheel", "keydown"] as const;
+
+/** The pages a hint is scrolling at this moment. */
+const scrolledByHint = new WeakSet<Document>();
+
+/**
+ * Scrolls the page of `window` down by `by` for a hint, and marks the page as scrolled by a hint until that scroll
+ * ends or the player acts. The mark lasts that long, not for one `scroll` event, since the scroll is smooth while a
+ * step stands.
+ */
+export function scrollPageForHint(window: Window, by: number): void {
+  const { document } = window;
+  function over(): void {
+    scrolledByHint.delete(document);
+    window.removeEventListener("scrollend", over);
+    for (const type of PLAYER_ACTS)
+      window.removeEventListener(type, over, true);
+  }
+  scrolledByHint.add(document);
+  window.addEventListener("scrollend", over);
+  for (const type of PLAYER_ACTS) window.addEventListener(type, over, true);
+  window.scrollTo({ top: window.scrollY + by });
+}
+
+/** Whether a scroll of `document` at this moment is one a hint makes, not one by the player. */
+export function hintScrolls(document: Document): boolean {
+  return scrolledByHint.has(document);
 }
 
 /** What takes the focus by the keyboard or a click; a container with `tabindex` -1 takes it only from a script. */

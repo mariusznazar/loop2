@@ -939,7 +939,7 @@ Zamknięty drugim kliknięciem tego, co go otworzyło, klawiszem Escape albo „
 
 Arkusz od dołu w układzie telefonu — szczegóły przedmiotu, „Autorzy grafiki” i karta rzeczy Wiedzy — ma pod sobą niewidoczną warstwę na cały widoczny ekran, także pasek menu, która bierze dotknięcie poza arkuszem, też drugie dotknięcie otwartego kafla, i tylko go zamyka. Powód: arkusz nie przyciemnia ekranu, a menu „Konto” (D-285) ma inną zasadę. Wysuwa się tylko w `@media (prefers-reduced-motion: no-preference)`, inaczej staje od razu; ma najwyżej 80 % wysokości okna, treść przewija się w nim, a uchwyt i „✕” stoją na miejscu. Powód: ruchu nie chce ten, kto go ograniczył, a wyższy arkusz chowałby „✕”.
 
-Przewinięcie strony zamyka arkusz, chyba że fokus stoi w jego polu tekstowym albo liczbowym. Powód: klawiatura ekranowa telefonu może przewinąć stronę, a zamknięty arkusz zabrałby pole, w które gracz pisze.
+Przewinięcie strony zamyka arkusz, chyba że fokus stoi w jego polu tekstowym albo liczbowym albo stronę przewija podpowiedź samouczka. Powód: klawiatura ekranowa telefonu może przewinąć stronę, a zamknięty arkusz zabrałby pole, w które gracz pisze; podpowiedź przewija stronę sama, bez ruchu gracza.
 
 ### Section headings, group headings and cards
 
