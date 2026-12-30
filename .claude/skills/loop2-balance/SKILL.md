@@ -64,9 +64,11 @@ names a map of another archetype, with a sentence that names the map.
   II), `slopeScree` and `slopeScree2` (Zbocze — rumowisko and II), `slopePass` and `slopePass2`
   (Zbocze — przełęcz and II), `forestWolfTrail` and `forestWolfTrail2` (Las — wilczy trop and II);
   `forestSaplings` (Las — młodnik), an order map of the craftsman too, which Las — polana opens, which
-  stands right after Las — polana II and has no rung, the wall that asks for a dish; the
+  stands right after Las — polana II and has no rung, the first wall that asks for a dish; the
   two maps with ore of the craftsman, `slopeGully` (Zbocze — żleb, which Zbocze opens) and its rung
   `slopeGully2` (Zbocze — żleb II);
+  `slopeAlp` (Zbocze — hala), an order map of the mage, which Zbocze opens and which has no rung, the
+  second wall that asks for a dish;
   the three maps with a furnace of the craftsman, `slopeFurnace` (Zbocze — stary piec, which
   Zbocze — żleb opens), `slopeLong` (Zbocze — długi stok) and `slopeForge` (Zbocze — kuźnia pod
   granią), both of which Zbocze — stary piec opens;
@@ -158,7 +160,7 @@ Every map goes through this check before a package is defined.
    npm run --silent balance -- check-map --overlay .runs/<name>.json
    ```
 
-   It prints one row for each map the overlay adds and each reference program (67 programs; about 1
+   It prints one row for each map the overlay adds and each reference program (69 programs; about 1
    minute 20 seconds for one map on 19 threads was taken with the older set of 42). Narrow it with
    `--maps <id>` and `--programs <id,id>`, or write the table with `--out <path>` outside the tracked
    files.
@@ -292,7 +294,10 @@ wolves that attack him there and makes a sword and a breastplate. Those written 
 one idea with and without a dish, both with a flint and no clothes: `forestSaplingsRopes` brings
 fourteen sticks and lives on the berries of the map, and `forestSaplingsSoups` brings ten sticks and
 four berry soups and seeks no berries while one is left. A comparison of that map with and without its
-thing names `forestSaplingsSoups` as `--thing-program`.
+thing names `forestSaplingsSoups` as `--thing-program`. Those written for „Zbocze — hala” are one idea of
+the mage in the same way, both with no clothes and the same branches: `slopeAlpLanterns` brings nothing
+and lives on the berries of the map, and `slopeAlpSoups` brings four berry soups and seeks no berries
+while one is left. A comparison of that map names `slopeAlpSoups` as `--thing-program`.
 
 The cook has two programs. `forestDeepSoup`, written for „Las — głębiej”, lights with the lantern, keeps
 one berry soup cooked and fights both wolf attacks. `forestCrossroadsSoups`, written for „Las —
@@ -467,7 +472,7 @@ second table the command always prints one line with its result, the maps checke
 failed, named, and no branch or skill:
 
 ```
-Every rule of the best program usable by the character built for its map: 44 maps checked, none failed.
+Every rule of the best program usable by the character built for its map: 45 maps checked, none failed.
 ```
 
 A failure names the maps, as `1 failed: Las — matecznik`. Every map named there is a failure, as a
@@ -968,7 +973,7 @@ included, and the run of the workflow from its start to its end 60 min 19 s: mea
 of the workflow. The quick measurement was not measured there.
 
 The times below were taken on an older set of the game, 29 maps and at most 47 reference programs; the
-game now has 44 maps and 67 programs, so expect more. `progression` over every map of that set, on
+game now has 45 maps and 69 programs, so expect more. `progression` over every map of that set, on
 seeds 1-500 and `--jobs 8`, measured once each on the commit `0af24ea2` on 2026-12-24, one after another, on this
 computer: 20 logical processors (6 performance cores of two threads each and 8 efficiency cores) and
 32 GB of memory, 10 to 19 GB of it free at the lowest, beside other agent sessions whose load was not
