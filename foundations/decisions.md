@@ -9700,7 +9700,7 @@ The page of the map names the recipe it gives before the map is solved.
 - **Origin:** none
 
 *Rationale:* Recipes are the reward of the cook's maps, so there is a reason to go to the next one, and the page names the recipe so that the player sees what to go there for. Accepted with it: the page gives the dish away earlier. That the page names it is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. A discovery stays something the player is present at, as in an earning loop (D-249). A reset of the discoveries can take the dish and leave the map solved, so a later completion has to be able to give it back.
-*Rejected:* the recipe at the first completion of the map alone — after a reset of the discoveries that keeps the solved maps the dish could never be learnt again; for the recipe on the page of the map: the recipe named only in the end-of-run window — the player does not see what to go there for; for the rest, unknown
+*Rejected:* for the recipe at a later completion, what was weighed is unknown; for the recipe on the page of the map: the recipe named only in the end-of-run window — the player does not see what to go there for; for the rest, unknown
 
 ### D-998 — What does a furnace bring into the Understanding?
 
