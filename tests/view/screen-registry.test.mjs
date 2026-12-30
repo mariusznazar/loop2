@@ -85,7 +85,7 @@ function addressOf(log) {
 function table(log) {
   return [
     entryOf("hq", ["headquarters"], log),
-    entryOf("programs", ["programs", "program"], log),
+    entryOf("programs", ["programs", "program", "function"], log),
     entryOf("run", ["run"], log),
     entryOf("character", ["character"], log, "while-shown", (screen) =>
       String(screen.characterId),

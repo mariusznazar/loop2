@@ -1370,6 +1370,7 @@ function registryOn(root, state, first = { kind: "headquarters" }) {
         "character",
         "programs",
         "program",
+        "function",
         "run",
         "maps",
         "map",
