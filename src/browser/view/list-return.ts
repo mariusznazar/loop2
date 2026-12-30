@@ -44,9 +44,13 @@ function partOf(
         .find((rule) => rule.id === ruleId);
 }
 
-/** The list of rules in `area`; null while an editing stands in its place. */
+/**
+ * The list of rules in `area`; null while an editing stands in its place, and on a screen that is hidden: an
+ * editing left open there may close with its rule gone, and the page belongs to the screen the player sees.
+ */
 function listIn(area: HTMLElement | null): HTMLElement | null {
-  return area?.querySelector<HTMLElement>(".rule-list") ?? null;
+  const list = area?.querySelector<HTMLElement>(".rule-list") ?? null;
+  return list?.closest("[hidden]") === null ? list : null;
 }
 
 /**

@@ -4,13 +4,14 @@
 // `laidOut` gives the parts of the list their places on a page that scrolls. How the marks look and
 // fade on a real screen is the browser check's (D-88); here the stylesheet is read for what it declares.
 import { assert, inAct, press, typeInto, withPage } from "./page-document.mjs";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { send } from "../../dist/browser/sim/game.js";
 import { innerRuleId } from "../../dist/browser/sim/program-functions.js";
 import { drawnMarks } from "../../dist/browser/view/change-marks.js";
 import { button, wired } from "./function-panel.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
-import { declared } from "./stylesheet-rules.mjs";
+import { declared, rulesUnder } from "./stylesheet-rules.mjs";
 import {
   ALWAYS,
   EXPLORE,
@@ -63,7 +64,8 @@ const PARTS =
 /**
  * Lays the page out: the list starts 200 px under the top of the page, 30 px lower while the line
  * „Niezapisane zmiany.” stands over it, and its parts stand one under another, 40 px high each, the
- * line of a deletion with no height. `bar` is the height of a bar of tabs stuck to the top.
+ * line of a deletion with no height; what is hidden has no box. `bar` is the height of a bar of tabs stuck
+ * to the top.
  */
 function laidOut(window, bar = 0) {
   const { document, Element } = window;
@@ -76,6 +78,7 @@ function laidOut(window, bar = 0) {
   }
   const box = (top, height) => ({ top, bottom: top + height, height });
   Element.prototype.getBoundingClientRect = function () {
+    if (this.closest("[hidden]") !== null) return box(0, 0);
     if (this.matches(".tab-bar")) return box(0, bar);
     const unsaved = document.body.textContent.includes("Niezapisane zmiany.");
     const start = 200 + (unsaved ? 30 : 0) - page.top;
@@ -490,6 +493,40 @@ test("a mark goes after a second and stays in its own program", async () => {
   });
 });
 
+/** Takes the open rule 10, or the whole open group 1, out of the saved program, as another screen does. */
+function takenAway(held, whole) {
+  const [first, ...others] = held.state.programs;
+  const groups = first.program.groups.flatMap((group) => {
+    if (group.id !== 1) return [group];
+    const rules = group.rules.filter(({ id }) => id !== 10);
+    return whole ? [] : [{ ...group, rules }];
+  });
+  const program = { ...first.program, groups };
+  held.state = { ...held.state, programs: [{ ...first, program }, ...others] };
+  return inAct(() => held.panel.update(held.state, []));
+}
+
+// Breaks: a list on a hidden screen that scrolls the page of the screen the player sees, or takes its focus.
+test("an editing left open on a hidden screen gives its list back without moving the page or the focus of the screen shown", async () => {
+  // decision: D-1220 "Once the player closes an editing, the list stands in the window where the player last saw it"
+  for (const whole of [false, true])
+    for (const hidden of [false, true])
+      await withPage(async (page) => {
+        const held = await shown(page, "programs", { top: 300 });
+        const elsewhere = page.document.createElement("button");
+        page.document.body.append(elsewhere);
+        await press(whole ? headerOf(held.root, 1) : rowOf(held.root, 10));
+        held.scroll.top = 500;
+        await inAct(() => elsewhere.focus());
+        held.root.hidden = hidden;
+        await takenAway(held, whole);
+        const where = `${whole ? "group" : "rule"}, ${hidden ? "hidden" : "shown"}`;
+        assert.ok(held.root.querySelector(".rule-list"), `${where}: the list`);
+        assert.equal(held.scroll.top === 500, hidden, `${where}: the page`);
+        assert.equal(held.focused() === elsewhere, hidden, `${where}: focus`);
+      });
+});
+
 // Breaks: the mark of a rule of a folded function drawn nowhere.
 test("what stands in a folded function is marked at the row of its use, and in a folded group at its header", () => {
   const marks = { round: 1, key: "1", rules: [inner(1)], groups: [] };
@@ -521,6 +558,7 @@ test("what stands in a folded function is marked at the row of its use, and in a
 // under the setting for reduced motion.
 test("the frame and the line stand in accent, 2 px thick, over the list, and fade only where motion is allowed", async () => {
   // decision: D-1221 "As an editing closes, the rule or the rule group created or changed in it has for about a second a frame in `accent` inside its edge, two pixels thick, which fades, moves nothing in the list"
+  // decision: D-1221 "Where a rule or a rule group was deleted, a line of the same colour, thickness and time stands in its place, thicker than the line between two rows"
   // decision: D-1221 "Under the system's setting for reduced motion the frame and the line stand as long and go at once, with no fading."
   // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading, around or at the left of the thing whose details stand open beside its list or over it, such as a tile of Wiedza or of the chest or a row of a list, and around each block that lies over the screen beneath it on `panel`, a step and a window of the tutorial (D-482), the details of an item and a sheet that slides in from the bottom among them, and, for a moment, inside the edge of what the player has just changed in a program and in the place of what the player has just deleted from it (D-1221)."
   await withPage(({ document }) => {
@@ -542,6 +580,24 @@ test("the frame and the line stand in accent, 2 px thick, over the list, and fad
     assert.equal(declared(frame, "position"), "absolute");
     assert.equal(declared(row, "position"), "relative");
     assert.equal(declared(line, "height"), "0px");
+    // Read by the selector: no element matches the `::before` that draws the line.
+    const topLines = (selector) =>
+      rulesUnder(document, null)
+        .filter(({ selectorText }) => selectorText === selector)
+        .map(({ style }) => style.getPropertyValue("border-top"));
+    assert.deepEqual(topLines(".change-line::before"), [
+      "var(--bar-width) solid var(--accent)",
+    ]);
+    assert.deepEqual(
+      topLines(".rule-list-rules > .rule-list-row ~ .rule-list-row"),
+      ["var(--frame-width) solid var(--divider)"],
+    );
+    const tokens = readFileSync(
+      new URL("../../src/browser/tokens.css", import.meta.url),
+      "utf8",
+    );
+    assert.match(tokens, /--bar-width: 2px;/);
+    assert.match(tokens, /--frame-width: 1px;/, "the line between two rows");
     for (const mark of [frame, line]) {
       assert.equal(declared(mark, "animation"), null);
       assert.match(declared(mark, "animation", MOTION), /change-mark/);
