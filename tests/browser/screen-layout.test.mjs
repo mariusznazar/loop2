@@ -349,7 +349,7 @@ test("a long program name fits the screens of a map run and of Programy in the p
   await game.onPage({ layout: "phone", player: withLong }, async ({ page }) => {
     const found = [];
     await openGame(page, game.origin(), SCREENS.run);
-    const width = await page.evaluate(() => innerWidth);
+    const width = await page.evaluate(() => globalThis.innerWidth);
     for (const selector of [".run-header-clock", ".run-header .more-menu"]) {
       const box = await page
         .locator(`${OPEN_SCREEN} ${selector}`)

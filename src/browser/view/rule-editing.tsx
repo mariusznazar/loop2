@@ -337,14 +337,14 @@ export function focusAfterDeletion(
 }
 
 /**
- * The bottom of the editing, which scrolls with its content: the sentence of the copy where the program shown
- * is the copy, which names the count of an order, of extraction or the time of those fed too where the map asks for one (D-302), the
- * destructive „Usuń regułę” or „Usuń z regułami”, which deletes the rule or the group at once (D-303, D-507),
- * the editing closing with it, beside it „Kopiuj regułę” or „Kopiuj z regułami” (D-987), disabled with a
- * sentence where the rule or the group holds an element the game no longer has (D-547), at a group
- * „Zrób z tego funkcję”, after which the group stands on the list, and at a rule with a function
- * „Rozwiń na reguły”, each disabled with a sentence that says why (D-1142, D-1143), and the main button
- * „Gotowe” (D-274).
+ * The bottom of the editing, which scrolls with its content: the sentence of the copy where the program
+ * shown is the copy, which names the count of an order, of extraction or the time of those fed too where
+ * the map asks for one (D-302), the destructive „Usuń regułę” or „Usuń z regułami”, which deletes the rule
+ * or the group at once (D-303, D-507), the editing closing with it, beside it „Kopiuj regułę” or „Kopiuj z
+ * regułami” (D-987), disabled with a sentence where the rule or the group holds an element the game no
+ * longer has (D-547), at a group „Zrób z tego funkcję”, after which the group stands on the list, and at a
+ * rule with a function „Rozwiń na reguły”, each disabled with a sentence that says why (D-1142, D-1143),
+ * and the main button „Gotowe” (D-274).
  */
 export function RuleEditingBottom({
   program,
