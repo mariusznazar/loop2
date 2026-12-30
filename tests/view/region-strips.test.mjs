@@ -178,8 +178,8 @@ test("the counter of a region is its solved maps over all its maps of the data, 
     });
     assert.deepEqual(
       all(computer.host, ".region-count").map((count) => count.textContent),
-      ["3 z 20 rozwiązanych", "0 z 15 rozwiązanych", "0 z 8 rozwiązanych"],
-      "Las holds seventeen maps the player has not solved, and they count",
+      ["3 z 21 rozwiązanych", "0 z 15 rozwiązanych", "0 z 8 rozwiązanych"],
+      "Las holds eighteen maps the player has not solved, and they count",
     );
     const phone = await mount(page, {
       solvedMaps: LAS_START,
@@ -188,7 +188,7 @@ test("the counter of a region is its solved maps over all its maps of the data, 
     });
     assert.deepEqual(
       all(phone.host, ".region-count").map((count) => count.textContent),
-      ["3 z 20", "0 z 15", "0 z 8"],
+      ["3 z 21", "0 z 15", "0 z 8"],
     );
     const count = phone.host.querySelector(".region-count");
     assert.equal(
@@ -215,8 +215,8 @@ test("the bar of a region is the solved share in positive on a track in highligh
       assert.equal(bars.length, 3, `a bar in each region, ${layout}`);
       assert.deepEqual(
         all(host, ".region-bar-fill").map((fill) => fill.style.width),
-        [`${300 / 20}%`, "0%", "0%"],
-        "three of twenty of the bar; a region with nothing solved has an empty one",
+        [`${300 / 21}%`, "0%", "0%"],
+        "three of twenty-one of the bar; a region with nothing solved has an empty one",
       );
       // The phone layout is a narrow window, so the rules of its blocks of `@media` count there too.
       const read = (element, ...properties) =>
@@ -352,7 +352,7 @@ test("the circles stand in the order of the data on a path through their centres
     });
     const las = regionOf(computer.host, "Las");
     const circles = circlesOf(las);
-    assert.equal(circles.length, 20);
+    assert.equal(circles.length, 21);
     // The tenth circle of Las is Las — rozstaje, which Las — głębiej opens (D-466), after Las — wyręb II.
     assert.equal(
       circles[9].querySelector(".region-label").textContent,
@@ -371,12 +371,12 @@ test("the circles stand in the order of the data on a path through their centres
       ],
     );
     const svg = las.querySelector("svg");
-    assert.equal(svg.getAttribute("width"), "2820");
+    assert.equal(svg.getAttribute("width"), "2960");
     assert.equal(
       las.querySelector(".region-path").getAttribute("points"),
-      "80,72 220,124 360,72 500,124 640,72 780,124 920,72 1060,124 1200,72 1340,124 1480,72 1620,124 1760,72 1900,124 2040,72 2180,124 2320,72 2460,124 2600,72 2740,124",
+      "80,72 220,124 360,72 500,124 640,72 780,124 920,72 1060,124 1200,72 1340,124 1480,72 1620,124 1760,72 1900,124 2040,72 2180,124 2320,72 2460,124 2600,72 2740,124 2880,72",
     );
-    assert.equal(las.querySelector(".region-track").style.minWidth, "2820px");
+    assert.equal(las.querySelector(".region-track").style.minWidth, "2960px");
     const zbocze = regionOf(computer.host, "Zbocze");
     assert.equal(zbocze.querySelector("svg").getAttribute("width"), "2120");
     // Zbocze — długi stok and Zbocze — kuźnia pod granią, which Zbocze — stary piec opens, stand last,
@@ -407,7 +407,7 @@ test("the circles stand in the order of the data on a path through their centres
         ["248px", "64.8px"],
       ],
     );
-    assert.equal(phoneLas.querySelector("svg").getAttribute("width"), "1936");
+    assert.equal(phoneLas.querySelector("svg").getAttribute("width"), "2032");
     assert.equal(
       phoneLas
         .querySelector(".region-path")
@@ -788,6 +788,7 @@ test("a circle the search does not find stands dimmed in its colour mixed with p
         false,
         false,
         false,
+        false,
       ],
     );
     const read = (element, ...properties) =>
@@ -981,7 +982,7 @@ test("a strip longer than its area scrolls inside its own frame in divider and t
     assert.equal(read(scroll, "overflow-y"), "hidden");
     assert.equal(
       las.querySelector(".region-track").style.minWidth,
-      "2820px",
+      "2960px",
       "the track is as wide as the path, so that it is the scroll that holds it",
     );
   });
@@ -989,8 +990,8 @@ test("a strip longer than its area scrolls inside its own frame in divider and t
 
 // --- the scrolling of a strip (D-331, D-396) ------------------------------------------------------
 
-// The width of the scroll box the cases give each strip: narrower than the path of Las (2820 px in the
-// computer layout, 1936 px in the phone layout), so that it scrolls, and wider than the path of Zbocze
+// The width of the scroll box the cases give each strip: narrower than the path of Las (2960 px in the
+// computer layout, 2032 px in the phone layout), so that it scrolls, and wider than the path of Zbocze
 // in neither layout.
 const VIEW = 300;
 
@@ -1163,7 +1164,7 @@ test("the computer layout holds the arrows „W lewo” and „W prawo” at the
     await scrolledTo(las, 5000);
     assert.equal(
       scrollOf(las).scrollLeft,
-      2520,
+      2660,
       "the box keeps the end its content has",
     );
     assert.deepEqual(
@@ -1204,7 +1205,7 @@ test("a strip that fits its area has both arrows inactive, no fade and no counte
     assert.equal(counterOf(zbocze), null);
     assert.ok(
       fadesOf(regionOf(host, "Las")).includes("right"),
-      "Las, 2820 px of path, does not fit 2400 px",
+      "Las, 2960 px of path, does not fit 2400 px",
     );
   });
 });
@@ -1283,31 +1284,31 @@ test("the counter „jeszcze {n} →” counts every circle whose centre stands 
       query: "",
     });
     const las = regionOf(computer.host, "Las");
-    // Twenty circles at 80 + 140 i px; the first waits and the other nineteen are padlocks. In a
-    // window of 300 px from the start the centres at 360 px and beyond are out: eighteen.
-    assert.equal(counterOf(las), "jeszcze 18 →");
+    // Twenty-one circles at 80 + 140 i px; the first waits and the other twenty are padlocks. In a
+    // window of 300 px from the start the centres at 360 px and beyond are out: nineteen.
+    assert.equal(counterOf(las), "jeszcze 19 →");
     await scrolledTo(las, 140);
     assert.equal(
       counterOf(las),
-      "jeszcze 17 →",
+      "jeszcze 18 →",
       "beyond 440 px: from 500 px on",
     );
     await scrolledTo(las, 60);
     assert.equal(
       counterOf(las),
-      "jeszcze 17 →",
+      "jeszcze 18 →",
       "the centre at 360 px stands at the edge of a window 60 to 360 px, not beyond it",
     );
     await scrolledTo(las, 5000);
     assert.equal(counterOf(las), null, "the last circle in sight: no counter");
     assert.equal(las.querySelector(".region-more"), null);
 
-    await scrolledTo(las, 2260);
+    await scrolledTo(las, 2400);
     const pill = las.querySelector(".region-more");
     assert.equal(
       pill.textContent,
       "jeszcze 2 →",
-      "beyond 2560 px: the last two, at 2600 px and 2740 px",
+      "beyond 2700 px: the last two, at 2740 px and 2880 px",
     );
     assert.equal(
       pill.closest(".region-frame"),
@@ -1333,8 +1334,8 @@ test("the counter „jeszcze {n} →” counts every circle whose centre stands 
       layout: "phone",
       query: "",
     });
-    // Circles at 56 + 96 i px, twenty of them: from 344 px on beyond 300 px, seventeen.
-    assert.equal(counterOf(regionOf(phone.host, "Las")), "jeszcze 17 →");
+    // Circles at 56 + 96 i px, twenty-one of them: from 344 px on beyond 300 px, eighteen.
+    assert.equal(counterOf(regionOf(phone.host, "Las")), "jeszcze 18 →");
   });
 });
 

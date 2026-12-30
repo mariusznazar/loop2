@@ -6891,13 +6891,15 @@ The game composes the name of a rung in the code of the game maps' data (`src/br
 
 ### D-466 — Where does a new map stand in the order of the game maps' data?
 
-A new map stands in the order of the game maps' data right after the last map that the map opening it already opens and after the line of rungs (D-465) that grows from that last map, and, where the map opening it opens no map yet, right after the map opening it. The maps that one map opens stand in the order in which they were added, and the line of rungs that grows from a map stands after the maps that map opened before the line began and after their lines of rungs, so a line of rungs may stand apart from the map it grows from: the maps of Las stand as Skraj lasu, Las, Las — głębiej, Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Las — wyręb, Las — wyręb II, Las — rozstaje, Las — polana, Las — polana II, Las — wilczy trop, Las — wilczy trop II, Las — matecznik, Las — jar, Las — jar II, Las — jar III, Las — wataha II and Las — wataha III, the rungs of Las — głębiej standing after Las — wataha, which it opened before them, and those of Las — wataha after Las — jar, the last map that Las — wataha opens, and the maps behind it; and Zbocze, of the region „Zbocze”, which Las — głębiej opens, stands in the data after Pustkowie III and before Las — matecznik. Zbocze — żleb, which Zbocze opens, and its rung Zbocze — żleb II stand after Las — wilczy trop II, the line of rungs of the last map Zbocze opened before it, and before Las — matecznik.
+A new map stands in the order of the game maps' data right after the last map that the map opening it already opens and after the line of rungs (D-465) that grows from that last map, and, where the map opening it opens no map yet, right after the map opening it. The maps that one map opens stand in the order in which they were added, and the line of rungs that grows from a map stands after the maps that map opened before the line began and after their lines of rungs, so a line of rungs may stand apart from the map it grows from: the maps of Las stand as Skraj lasu, Las, Las — głębiej, Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Las — wyręb, Las — wyręb II, Las — rozstaje, Las — polana, Las — polana II, Las — młodnik, Las — wilczy trop, Las — wilczy trop II, Las — matecznik, Las — jar, Las — jar II, Las — jar III, Las — wataha II and Las — wataha III, the rungs of Las — głębiej standing after Las — wataha, which it opened before them, and those of Las — wataha after Las — jar, the last map that Las — wataha opens, and the maps behind it; and Zbocze, of the region „Zbocze”, which Las — głębiej opens, stands in the data after Pustkowie III and before Las — matecznik. Zbocze — żleb, which Zbocze opens, and its rung Zbocze — żleb II stand after Las — wilczy trop II, the line of rungs of the last map Zbocze opened before it, and before Las — matecznik.
 
 The catalog of the screen Mapy, within the groups each of its views makes and after the place each view gives the solved maps among them (D-325, D-331, and for „Co daje” the rule of the screen Mapy in `guidelines/styleguide-browser-view.md`), and the end-of-run window show the maps in the order of the game maps' data, the buttons „Otwarte: {mapa} →” after a completion included.
 
 Zbocze — stary piec, which Zbocze — żleb opens, stands right after Zbocze — żleb II, the rung that Zbocze — żleb opened before it, and before Las — matecznik.
 
 Las — rozstaje, which Las — głębiej opens, stands right after Zbocze III, the last of the line of rungs that grows from Zbocze, the map Las — głębiej opened before it, and before Las — polana.
+
+Las — młodnik, which Las — polana opens, stands right after Las — polana II, the rung that Las — polana opened before it, and before Zbocze — rumowisko.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
@@ -6908,7 +6910,7 @@ Las — rozstaje, which Las — głębiej opens, stands right after Zbocze III, 
 - **Origin:** none
 
 *Rationale:* after a completion of Las — głębiej the strip of Las in the tab „Krainy” and the end-of-run window show Las — wataha first and Las — głębiej II after it, and after a completion of the wolf pack the strip shows the rung in progress before the lair. Accepted with it: the rule is longer than putting a map at the end, since whoever adds a map looks for the last map its opener opens and for the end of that map's line of rungs; every way puts some map far from the map that opens it, here the lair, with the line of rungs between it and the wolf pack in „Postęp”, and each rung added to that line widens the gap; a line of rungs that the wolf pack opened would stand after the maps the pack opens. The identifiers of the maps and the saved games do not change with their order.
-*Rejected:* a rung right after the map that opens it and every other new map at the end of the maps of its region — two rules, a rung placed otherwise than the other maps; the wolf pack, the next map of the main line, stands after the rung on the strip of Las and under it in the end-of-run window, and in „Postęp” the line of rungs parts it from Las — głębiej; with rungs added after several maps, the maps of the main line spread over the list, parted by lines of rungs; every new map at the end of the maps of its region in the order of adding, a rung as any other — the one simplest rule; after a completion of the wolf pack the strip of Las shows the lair, which no program solves until the change that sets its numbers (D-438), before the rung in progress; in „Postęp” the rungs stand parted from Las — głębiej by the pack and the lair; a rung that lengthens the line of Las — głębiej later stands at the end of the region, after the maps added since, so the line breaks; for the place of Zbocze — żleb, what was weighed is unknown; for the place of Zbocze — stary piec, what was weighed is unknown; for the place of Las — rozstaje, what was weighed is unknown.
+*Rejected:* a rung right after the map that opens it and every other new map at the end of the maps of its region — two rules, a rung placed otherwise than the other maps; the wolf pack, the next map of the main line, stands after the rung on the strip of Las and under it in the end-of-run window, and in „Postęp” the line of rungs parts it from Las — głębiej; with rungs added after several maps, the maps of the main line spread over the list, parted by lines of rungs; every new map at the end of the maps of its region in the order of adding, a rung as any other — the one simplest rule; after a completion of the wolf pack the strip of Las shows the lair, which no program solves until the change that sets its numbers (D-438), before the rung in progress; in „Postęp” the rungs stand parted from Las — głębiej by the pack and the lair; a rung that lengthens the line of Las — głębiej later stands at the end of the region, after the maps added since, so the line breaks; for the place of Zbocze — żleb, what was weighed is unknown; for the place of Zbocze — stary piec, what was weighed is unknown; for the place of Las — rozstaje, what was weighed is unknown; for the place of Las — młodnik, with the product's own trial, whose record is not open to a reader of the repository: the map opened by Zbocze — żleb, with ore to extract on it — the soup helps less there, in the best trial 28 % of the map runs solved without a dish and 52 % with it; the map opened by Las — rozstaje, with ropes to make on it — that opener is measured with the cook, so it needs a program of the craftsman and a new measurement.
 
 ### D-485 — How many rungs does a line of rungs have that grows from a wall or from a map with a new rule?
 
@@ -6991,6 +6993,21 @@ Each of them has a satiety of its own, which starts a map run at 100 and falls b
 
 *Rationale:* What is to be interesting is the keeping of others fed and not the search for them, and a random place would let the layout decide whether the character comes in time before their hunger. A satiety for each makes the number of those fed matter, and the numbers of the character are ones the player already knows. Accepted with it: a map with those fed leaves less to discover. The fixed tile is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
 *Rejected:* those fed have to be found first — the random layout of the map decides whether the cook comes in time before their hunger; for their satiety and its numbers, what was weighed is unknown.
+
+### D-1291 — Does a map that asks for a dish say so?
+
+The texts of a map that asks for a dish (D-1023) name the trouble the player meets on it and not the dish as its solution.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-327 · derives from D-1023
+- **Verification:** No invariant and no test checks a map other than Las — młodnik that asks for a dish. An agent compares a change with that part:
+  - complies: a sentence of the demand that says the fuel does not grow back on the map
+  - violates: a sentence that tells the player to take something cooked along
+- **Origin:** none
+
+*Rationale:* The player finds out alone that a dish gives back the time the berries take, and that finding is the point of the map. Accepted with it: a player may not think of the soup.
+*Rejected:* the texts say outright to take something cooked along — the discovery is gone.
 
 ## Team, body, death and resurrection
 
@@ -11037,6 +11054,21 @@ Nothing that can be eaten, neither a food nor a dish, goes from the chest into a
 
 *Rationale:* Those on the map are to be fed from what grows or is won there, and the list of a map is a rule the player already meets on other maps. Accepted with it: each later food has to be written on the list of each such map. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
 *Rejected:* food goes in, but only the portions from the map count — the portions have to be marked, and two berries that look the same act differently.
+
+### D-1290 — Which food goes from the chest into a map that asks for a dish?
+
+Of all food, only dishes go from the chest into a map run on a map that asks for a dish (D-1023), and the list of items such a map keeps out (D-187) names every other food of the game's data.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-187 · derives from D-448 · derives from D-1023
+- **Verification:** No invariant and no test checks a map other than Las — młodnik that asks for a dish. An agent compares a change with that part:
+  - complies: a second map that asks for a dish keeping out the berry, the dried berry and the mushroom, and letting the soup in
+  - violates: a second such map that lets the dried berry in; a new food that is no dish left out of the list of one such map
+- **Origin:** none
+
+*Rationale:* Such a map is to be the one where the work of the cook pays, and a dried berry fills almost as a soup does, so with it in the backpack the player has no need of a dish. The map itself still gives berries, so it can be solved without a dish, as a wall has to be (D-448). Accepted with it: a ban given from above, and each later food that is no dish has to be written on the list of each such map. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
+*Rejected:* everything goes in — a dried berry fills almost as a soup does: in the product's own trial, whose record is not open to a reader of the repository, a character in fiber clothing and with a carrier solved 59.5 % of its map runs with dried berries, against 77 % with soup, and 39.5 % with no dish under the ban.
 
 ## Earning loop and time away
 
@@ -15477,7 +15509,7 @@ The candidate maps of a measured map are the maps that stand before it in the or
 
 Where a program names in its gear or its list „Zabierz” a thing that the craftsman alone makes, the stock brings out its ingredients in its place, by the recipes, down to things of another make, and the instrument makes it from them, none where one lacks; its piece takes the middle of each interval of its kind (D-472), with no branch and no chance.
 
-How the instrument enchants a named thing, D-794 gives; whose runs give the stock and what leaves a program, D-982; and how ore comes into a stock, D-956.
+D-794 gives how the instrument enchants a named thing, D-1292 how it cooks a dish, D-982 whose runs give the stock and what leaves a program, D-956 how ore comes in.
 
 - **Scope:** balance-tools
 - **Based on:** none
@@ -15681,6 +15713,21 @@ A cook that the balance instrument measures lights its fires with a lantern (D-1
 
 *Rationale:* The game leaves a lantern in the chest at the meeting of the cook, so a player's cook starts with one, and so does the cook the instrument measures. A further lantern is work the player's mage does, so the instrument makes it as it makes the things of the craftsman, and a stone would give the cook nothing.
 *Rejected:* unknown
+
+### D-1292 — How does the balance instrument bring a dish into the stock of a program's list „Zabierz”?
+
+A dish that the list „Zabierz” of a program names (D-1023) is cooked by the balance instrument from its ingredients, which the stock brings out of the maps before in its place (D-477): one portion for each whole set of them, with no branch, no chance and no campfire, and none where an ingredient lacks. It is cooked only for the maps that stand, in the order of the game maps' data, after the map where the player meets the cook; on that map and on those before it a dish leaves the list of a program of the mage or of the craftsman, and stays, uncooked, on that of the cook.
+
+The list of items a map keeps out (D-187) holds for the entry alone, so the ingredients of a dish are brought out and used also for a map that lets none of them in.
+
+- **Scope:** balance-tools
+- **Based on:** none
+- **Relations:** derives from D-187 · derives from D-477 · derives from D-1023
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* The stock is what a player gathers on the maps before a map and never a chest given from above (D-477), so a measurement with a dish also says whether the player can afford it. The player's cook works at the camp, as the player's craftsman does, so the instrument makes the dish itself as it makes a craftsman's thing, and before the cook is met there is nobody to cook. Accepted with it: the measurement does not see the branches of a grown cook, so a dish may cost more there than it costs the player. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
+*Rejected:* the dishes given for nothing — the measurement does not check whether the player can afford them.
 
 ## Judging a program
 

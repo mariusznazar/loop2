@@ -79,6 +79,7 @@ const ENTRIES = [
   { kind: "map", id: "forestCrossroads", name: "Las — rozstaje" },
   { kind: "map", id: "forestGlade", name: "Las — polana" },
   { kind: "map", id: "forestGlade2", name: "Las — polana II" },
+  { kind: "map", id: "forestSaplings", name: "Las — młodnik" },
   { kind: "map", id: "slopeScree", name: "Zbocze — rumowisko" },
   { kind: "map", id: "slopeScree2", name: "Zbocze — rumowisko II" },
   { kind: "map", id: "slopePass", name: "Zbocze — przełęcz" },
