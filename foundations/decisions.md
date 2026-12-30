@@ -9912,11 +9912,7 @@ The thing of the world „Idź” with several things points at is a tile on whi
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-23
-- **Verification:** invariants: walk-target · walk-feasibility · program-world-reference. tests:
-  „Idź — ognisko” taking one move toward the nearer of two campfires, passed over where no campfire
-  stands or on a campfire's tile, and staying on the campfire it reached; „Wytwórz — ognisko” not
-  carried out on a tile that has a campfire; a campfire and a burning stick on another tile not
-  warming the character.
+- **Verification:** invariants: walk-target · walk-feasibility · program-world-reference.
 - **Origin:** none
 
 *Rationale:* the layout of a game map differs on every seed, and campfires arise in a different
@@ -10294,9 +10290,7 @@ The saved game state holds all the things of „Idź”, and an „Idź” from 
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-1230
-- **Verification:** No invariant and no test checks that an action added later takes one thing. An agent compares a change with that part:
-  - complies: „Obchód” with one thing and no fields over its targets
-  - violates: „+ jeszcze jedna rzecz” at „Wyczuj”
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* „Idź” leads to a place the character already knows, so several things only make the choice of the place finer. Accepted with it: a place with several things that is not known yet is still looked for by „Eksploruj” and „Wędruj”. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.

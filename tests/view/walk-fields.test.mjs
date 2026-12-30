@@ -122,6 +122,7 @@ const focused = (root) => root.ownerDocument.activeElement;
 test("„Idź” of one thing has a field with no „✕”, and the thing picked in the empty field is added while the empty field alone changes no rule", async () =>
   withPage(async (page) => {
     // decision: D-1232 "The things of „Idź” (D-1230) are picked in fields over the list of its second step (D-306): a click on the list changes the marked field, and „+ jeszcze jedna rzecz” adds the next"
+    // decision: D-1232 "With one thing no field has „✕”."
     const at = await editing(page, walk("stick"));
     assert.deepEqual(at.read(), ["[Patyk]"]);
     assert.equal(at.crosses().length, 0);
@@ -187,6 +188,7 @@ test("a thing picked in the empty field ends it, also where the rule then goes b
 // the field left as the chosen one, and a mark that jumps back to the first field after a pick.
 test("the marked field alone changes, the list shows its thing as the chosen one, and the field stays marked", async () =>
   withPage(async (page) => {
+    // decision: D-1232 "The things of „Idź” (D-1230) are picked in fields over the list of its second step (D-306): a click on the list changes the marked field"
     const at = await editing(page, walk("stick", "berry"));
     assert.deepEqual(at.read(), ["[Patyk]", "Jagoda"]);
     assert.deepEqual(at.chosen(), ["Patyk"]);
@@ -441,6 +443,7 @@ test("in a function a variable stands in any field, beside plain things and othe
   }));
 
 test("a row names every thing in the order of picking, and a thing two variables give stands once", () => {
+  // decision: D-1141 "A thing that after the values are written in stands twice in one „Idź”, one of them plain or both from variables, counts once and stands once in its row."
   assert.equal(actionSentence(walk("stick")), "Idź — Patyk");
   assert.equal(actionSentence(walk("stick", "berry")), "Idź — Patyk i Jagoda");
   assert.equal(

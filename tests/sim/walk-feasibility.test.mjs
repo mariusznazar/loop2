@@ -46,8 +46,8 @@
 //   it is passed on to `advanceMinutes`.
 //
 // Controls, so the check can fail: the runs together must start going to a resource more than 100
-// times and pass it over more than 5 times where no revealed tile holds the resource and more than
-// 100 times where the character stands on one; each ZERO case must occur for every resource; and
+// times and pass it over more than 5 times where no revealed tile holds some of each and more than
+// 100 times where the character stands on one; each ZERO case must occur for every R; and
 // the comparison flags made-up records with a going started where no revealed tile holds the
 // resource, where the character stands on one, where every such tile holds 0, and with no going
 // started where it was possible and first.

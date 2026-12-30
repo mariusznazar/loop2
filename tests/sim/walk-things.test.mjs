@@ -9,6 +9,7 @@ import {
   advanceMinutes,
   createCharacter,
   send,
+  withSaveTime,
 } from "../../dist/browser/sim/game.js";
 import { filledRule } from "../../dist/browser/sim/function-variables.js";
 import {
@@ -19,6 +20,11 @@ import {
   ProgramCheckError,
 } from "../../dist/browser/sim/program-check.js";
 import { unfoldUse } from "../../dist/browser/sim/function-acts.js";
+import {
+  itemTargets,
+  resourceTargets,
+} from "../../dist/browser/sim/action-targets.js";
+import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { actionRefusal } from "../../dist/browser/sim/program.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import {
@@ -105,12 +111,14 @@ test("„Idź — Patyk i Jagoda” passes the near tile with a stick and the ne
   // invariant: walk-target
   // invariant: walk-feasibility
   // decision: D-1230 "„Idź” takes one to three things and leads to the nearest known tile, by game minutes of walking, on which at least one piece of each of them lies."
+  // decision: D-1230 "The order of the things changes nothing of where it leads."
   const both = walk("stick", "berry");
-  const start = runOf(both, {
+  const stocks = {
     0: { stick: 2 },
     1: { berry: 2 },
     3: { stick: 1, berry: 1 },
-  });
+  };
+  const start = runOf(both, stocks);
   assert.equal(
     start.run.tiles.some(({ at }) => at.q === 3 && at.r === 0),
     true,
@@ -127,10 +135,8 @@ test("„Idź — Patyk i Jagoda” passes the near tile with a stick and the ne
   assert.deepEqual(state.run.current.activity, { kind: "wait" });
   assert.equal(actionRefusal(state.run, both), "patyk i jagoda leżą już tutaj");
   // In the other order it heads for the same tile.
-  let other = {
-    ...runOf(walk("berry", "stick"), { 3: { stick: 1, berry: 1 } }),
-  };
-  other = advanceMinutes(other, 60).state;
+  const turned = runOf(walk("berry", "stick"), stocks);
+  const other = advanceMinutes(turned, 60).state;
   assert.equal(other.run.character.at.q, 3);
 });
 
@@ -192,6 +198,13 @@ const REFUSED = {
   "a mark": walk("stick", mark(1, "berry")),
 };
 
+/** What the load makes of a saved game that holds `program`. */
+function loadOf(program) {
+  const game = gameWith([saved(1, "Las", program)]);
+  // A document with no time of its save is refused whatever it holds.
+  return loadSavedGame(savedGame(withSaveTime(game, 1_760_000_000_000)));
+}
+
 test("a program takes „Idź” with one to three different things and no other list of them", () => {
   // invariant: save-version
   // decision: D-1230 "„Idź” takes one to three things and leads to the nearest known tile, by game minutes of walking, on which at least one piece of each of them lies."
@@ -206,19 +219,35 @@ test("a program takes „Idź” with one to three different things and no other
     const held = inProgram(action);
     assert.throws(() => checkProgram(held, null), ProgramCheckError, name);
     assert.throws(() => checkStoredProgram(held), ProgramCheckError, name);
-    const document = savedGame(gameWith([saved(1, "Las", held)]));
-    assert.deepEqual(
-      loadSavedGame(document),
-      { ok: false, reason: "shape" },
-      name,
-    );
+    assert.deepEqual(loadOf(held), { ok: false, reason: "shape" }, name);
   }
   // What the check would drop is refused in a document too.
   const extra = walk("stick", { resource: "berry", count: 2 });
-  assert.deepEqual(
-    loadSavedGame(savedGame(gameWith([saved(1, "Las", inProgram(extra))]))),
-    { ok: false, reason: "shape" },
-  );
+  assert.deepEqual(loadOf(inProgram(extra)), { ok: false, reason: "shape" });
+});
+
+test("no other action takes a second thing: the check drops it and a saved game with it is refused", () => {
+  // decision: D-1231 "„Wyczuj” and every other action with a target take one."
+  const besides = [{ resource: "berry" }];
+  const seen = [];
+  for (const kind of Object.keys(ACTIONS)) {
+    if (kind === "walkTo") continue;
+    const [item] = itemTargets(kind);
+    // „Wyczuj” takes any resource, so its row names none; an action with no target drops it.
+    const [resource = "stick"] = resourceTargets(kind);
+    const one = checkProgram(
+      inProgram({ kind, ...(item === undefined ? { resource } : { item }) }),
+      null,
+    );
+    const [action] = actionsOf(one);
+    if (Object.keys(action).length > 1) seen.push(kind);
+    const several = inProgram({ ...action, besides });
+    assert.deepEqual(checkProgram(several, null), one, kind);
+    assert.equal(loadOf(one).ok, true, kind);
+    assert.deepEqual(loadOf(several), { ok: false, reason: "shape" }, kind);
+  }
+  for (const kind of ["sense", "gather", "patrol", "eat", "craft"])
+    assert.ok(seen.includes(kind), `precondition: ${kind} takes a target`);
 });
 
 test("the activity of a saved map run takes several things, and no mark and no repeat among them", () => {
@@ -233,8 +262,9 @@ test("the activity of a saved map run takes several things, and no mark and no r
     "precondition",
   );
   assertLoadsBack(state);
+  const paused = { ...state, paused: true };
   for (const besides of [[], [{ resource: "stick" }], [mark(1, "berry")]]) {
-    const document = structuredClone(savedGame({ ...state, paused: true }));
+    const document = savedGame(withSaveTime(paused, 1_760_000_000_000));
     document.game.run.current.activity.action.besides = besides;
     assert.equal(loadSavedGame(document).ok, false, JSON.stringify(besides));
   }

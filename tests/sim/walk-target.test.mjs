@@ -19,25 +19,25 @@
 //   entering each (`stepMinutes`); any tile of the map run may be passed through;
 // - one move toward one of the nearest: the move's target tile (`stepTo`) is a neighbour of the
 //   character's tile, the character stands on it at the move's end, and entering it plus walking
-//   on from it to some revealed tile holding the resource that lies nearest takes exactly the game
+//   on from it to some revealed tile holding some of each that lies nearest takes exactly the game
 //   minutes of walking from the character's tile to that tile; a going started where no revealed
-//   tile holds the resource is no move toward one, and one started where the character stands on
+//   tile holds some of each is no move toward one, and one started where the character stands on
 //   such a tile is none either, since that tile itself lies nearest, at 0 minutes.
 //
 // Where going to a resource can start at all is walk-feasibility, checked in
 // `walk-feasibility.test.mjs`; this check reads only the goings that were started.
 //
-// Scenarios on the map Las (`forest`) with the archetype `elementalMage`: for each resource R of
-// stick, berry, moss and fiber, 235 game minutes on the seeds of the real times T, T_OTHER and
+// Scenarios on the map Las (`forest`) with the archetype `elementalMage`: for each R of
+// stick, berry, moss, fiber, stick with berry, and berry with stick and moss, 235 game minutes on the seeds of the real times T, T_OTHER and
 // MORE, in which the program "always -> go to R", "always -> explore", "always -> wander"
 // alternates every 40 game minutes with "always -> explore", "always -> wander", so that the
-// character roams away before it goes again. Every going to the resource the runs start is
+// character roams away before it goes again. Every going to R the runs start is
 // checked.
 //
 // Controls, so the check can fail: the runs together must start going to a resource more than 100
 // times, at more than 5 of which the nearest tiles lie two or more tiles away; and the comparison
 // flags made-up records with a move away from the nearest tiles, a move toward a tile farther than
-// another revealed one holding the resource, and a move whose end leaves the character elsewhere
+// another revealed one holding some of each, and a move whose end leaves the character elsewhere
 // than its target.
 //
 // Does NOT cover: where going can start (walk-feasibility); conditions that can fail; maps other
@@ -300,7 +300,7 @@ test("a going to each resource takes the character one move toward the nearest r
   );
 });
 
-/** A going whose target is no tile holding the resource, with another neighbour of the character's tile: [index, that neighbour] or null. */
+/** A going whose target is no tile holding some of each of `resources`, with another neighbour of the character's tile: [index, that neighbour] or null. */
 function farPick(runs, resources, picks) {
   for (const index of picks) {
     const run = runs[index];
@@ -385,7 +385,7 @@ test("the comparison of goings flags a move away, a move toward a farther tile a
     "a move away goes unseen",
   );
 
-  // A move toward a farther tile: another neighbour made a revealed tile with the resource.
+  // A move toward a farther tile: another neighbour made a revealed tile with the resources.
   const nearer = structuredClone(runs);
   const planted = tileAt(nearer[farther[0]], farther[1]);
   planted.revealed = true;
