@@ -111,8 +111,10 @@ test("the document with functions, two uses of one and a copy with its own versi
   assert.equal(functions.length, 2, "precondition");
   assert.equal(nextFunctionId, 8, "precondition");
   assert.deepEqual(
-    programs[1].program.groups[1].rules.slice(1).map(({ action }) => action),
-    [use(2), use(2)],
+    programs[1].program.groups[1].rules
+      .slice(1)
+      .map(({ action }) => action.use),
+    [2, 2],
     "precondition: two uses of one function",
   );
   assert.notDeepEqual(
@@ -130,7 +132,7 @@ test("the document with functions, two uses of one and a copy with its own versi
 
 test("a game that never had a function has the document of version 43 but for its number", () => {
   // invariant: save-version
-  const document = { ...structuredClone(DOCUMENT_OF_43), version: 44 };
+  const document = { ...structuredClone(DOCUMENT_OF_43), version: 45 };
   assert.deepEqual(loadSavedGame(document), {
     ok: true,
     state: DOCUMENT_OF_43.game,
@@ -228,19 +230,22 @@ test("a rule uses only a function that is there and of its program's kind", () =
   // decision: D-1146 "Only programs of its kind use it"
   const mapUse = (game) => game.programs[1].program.groups[1].rules[1];
   const campUse = (game) => game.programs[3].program.groups[0].rules[5];
-  assert.deepEqual(campUse(DOCUMENT.game).action, use(5), "precondition");
+  assert.equal(campUse(DOCUMENT.game).action.use, 5, "precondition");
+  // Each with the values its function asks, so that nothing but the function refuses it.
+  const food = { use: 2, values: { 1: "berry", 2: 30 } };
+  const fire = { use: 5, values: { 1: 90, 2: "firewood" } };
   assertRefusedEach({
     "a function that is not there": (game) => (mapUse(game).action.use = 3),
     "a camp function in a map program": (game) => {
-      mapUse(game).action.use = 5;
+      mapUse(game).action = fire;
     },
     "a map function in a camp program": (game) => {
-      campUse(game).action.use = 2;
+      campUse(game).action = food;
     },
     "a number as text": (game) => (mapUse(game).action.use = "2"),
     "a use with a foreign key": (game) => (mapUse(game).action.kind = "eat"),
     "a use in the program of an earning loop": (game) => {
-      game.loops[2].program.groups[1].rules[0].action = use(2);
+      game.loops[2].program.groups[1].rules[0].action = food;
     },
     "a using rule numbered too large to compose": (game) => {
       mapUse(game).id = BOUND;
@@ -358,12 +363,12 @@ test("a composed number is refused in the map run of an earning loop and in a ga
     const composed = structuredClone(inLoop.state);
     put(composed.loops[2].run, inUse(7, 1));
     assert.deepEqual(
-      loadSavedGame({ version: 44, game: composed }),
+      loadSavedGame({ version: 45, game: composed }),
       SHAPE,
       place,
     );
 
-    const without = { ...structuredClone(DOCUMENT_OF_43), version: 44 };
+    const without = { ...structuredClone(DOCUMENT_OF_43), version: 45 };
     put(without.game.run, inUse(7, 1));
     assert.deepEqual(loadSavedGame(without), SHAPE, place);
   }
