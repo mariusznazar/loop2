@@ -61,6 +61,34 @@
 }
 
 /*
+ * The list „Funkcje” stands under the list of programs in the same card, apart from the programs'
+ * acts; its links are those of the list of programs (programs-screen.css).
+ */
+.function-list {
+  margin-top: var(--space-l);
+}
+
+.function-list > .program-list-items {
+  margin-bottom: 0;
+}
+
+/*
+ * A function opened on the right (D-1148): its mark „obóz” under its name, why „Usuń” stands off, and
+ * its sentence of users and its rules at the edge of the panel, not set in, as no use stands above them.
+ */
+.function-kind,
+.function-refusal {
+  margin: 0 0 var(--space-s);
+  font-size: var(--font-size-label);
+  color: var(--text-secondary);
+}
+
+.program-panel > .rule-function-users,
+.function-editing .rule-inner-list {
+  margin-left: 0;
+}
+
+/*
  * The phone layout (D-396): the row of a use holds its collapser beside its text, as the header of a
  * group does, the text a box over the rest of the row; the rules inside are set in by a smaller step,
  * to keep the width of their text.

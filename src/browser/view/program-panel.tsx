@@ -51,6 +51,7 @@ import type {
 import type { MoveHint } from "./chronicle-entries.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
 import { editorOf, functionViewAt } from "./function-editing.js";
+import { FunctionPanelView, type FunctionActs } from "./function-list.js";
 import { offeredItems } from "./program-editor.js";
 import { useOpenRule } from "./open-rule.js";
 import { ProgramsHead, RunHead } from "./program-head.js";
@@ -190,6 +191,12 @@ export type ProgramPanel = {
    * yet committed goes to the program it was typed into first. Showing what is shown changes nothing.
    */
   showProgram(programId: ProgramId): void;
+  /**
+   * Shows the function of the list numbered `functionId` in place of the program (D-1148), for the
+   * screen Programy, until `showProgram`. A panel given no acts of functions, or a number no function
+   * bears, shows the program.
+   */
+  showFunction(functionId: FunctionId): void;
   /**
    * A click on „Teraz” or „Potem” (D-336), for the screen of a map run to call from an event handler:
    * scrolls the program once so that the row of the rule numbered `ruleId` stands in the middle of the
@@ -582,13 +589,15 @@ export function ProgramPanelView({
  * both screens read; left out, the panel has one of its own. `endQuestion` is what the panel of a map
  * run draws the question „Zapisać, odrzucić, wrócić?” from, the state of the screen Przejście with
  * the answers of the question; the panel of Programy is given none, and the panel of a map run
- * given none draws no question.
+ * given none draws no question. `functionActs` are the acts of a function opened in the panel, which
+ * the panel of Programy alone is given.
  */
 export function createProgramPanel(
   controls: ProgramPanelControls,
   mode: ProgramPanelMode = "run",
   folding: Folding = createFolding(),
   endQuestion: EndQuestionSource | null = null,
+  functionActs: FunctionActs | null = null,
 ): ProgramPanel {
   const element = document.createElement("section");
   // A dense place: a card on it or inside it takes the dense padding (styles.css).
@@ -600,13 +609,30 @@ export function createProgramPanel(
   let state: GameState | null = null;
   let shown: ShownProgram = { kind: "saved", programId: 1 };
   let disposed = false;
+  /** The function shown in place of the program; null while a program is shown. */
+  let shownFunction: FunctionId | null = null;
   // Set while a switch of the character runs, so the update it makes sees a new copy (D-294).
   let switching = false;
 
   function draw(): void {
     if (disposed || state === null) return;
     const current = state;
+    const held = current.functions?.find((each) => each.id === shownFunction);
     flushSync(() => {
+      if (held !== undefined && functionActs !== null) {
+        root.render(
+          <FunctionPanelView
+            key={held.id}
+            state={current}
+            held={held}
+            actions={actions}
+            acts={functionActs}
+            descriptions={controls.descriptions}
+            hints={controls.hints}
+          />,
+        );
+        return;
+      }
       root.render(
         <ProgramPanelView
           mode={mode}
@@ -634,7 +660,9 @@ export function createProgramPanel(
   }
 
   function show(next: ShownProgram): void {
-    if (shownValue(next) !== shownValue(shown)) commitEditor();
+    if (shownFunction !== null || shownValue(next) !== shownValue(shown))
+      commitEditor();
+    shownFunction = null;
     shown = next;
     draw();
   }
@@ -703,8 +731,15 @@ export function createProgramPanel(
       const saved = state === null ? named : savedShown(state, named);
       const resolved =
         state === null || mode !== "run" ? saved : asPlayed(state, saved);
-      if (shownValue(resolved) === shownValue(shown)) return;
+      if (shownFunction === null && shownValue(resolved) === shownValue(shown))
+        return;
       show(resolved);
+    },
+    showFunction(functionId: FunctionId): void {
+      if (functionId === shownFunction) return;
+      commitEditor();
+      shownFunction = functionId;
+      draw();
     },
     scrollToRule(ruleId: RuleId): void {
       if (mode !== "run" || state === null || shown.kind !== "copy") return;

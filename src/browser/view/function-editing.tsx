@@ -3,7 +3,7 @@
  * the parts that draw and edit a program as a program of one group under „Zawsze”, whose name is the
  * function's and whose rules are its rules under the numbers they bear in that use, so the rows, the
  * editing, its picks and the drag are those of a program, and the signs, marks and counts of the use
- * stand at them. A program made so by an edit is turned back into the rules of the function, which go
+ * stand at them. A function opened on its own on Programy is shown so too, with no use. A program made so by an edit is turned back into the rules of the function, which go
  * to the copy of the map run or to the player's list, as the program shown says; no edit of it reaches
  * the program. Beside the unfolded rules of a function of the list stands which programs use it. Nothing
  * runs when the module is imported.
@@ -47,6 +47,36 @@ export type FunctionView = {
   program: Program;
 };
 
+/** `held` as a program of one group, its rules numbered as the use at the rule `user` numbers them. */
+function asProgram(held: ProgramFunction, user: RuleId): Program {
+  const rules = held.rules.map((own) => ({
+    ...own,
+    id: innerRuleId({ user, inner: own.id }),
+  }));
+  return {
+    tripPlan: { take: [], bring: [] },
+    groups: [
+      { id: -user, name: held.name, condition: { kind: "always" }, rules },
+    ],
+    nextGroupId: 1,
+    nextRuleId: held.nextRuleId,
+  };
+}
+
+/** The number of the using rule where there is none: no rule of a program bears it. */
+const NO_USER: RuleId = 0;
+
+/** The function on its own (D-1148): no rule uses it, and its rules bear their numbers in it alone. */
+export function ownFunctionView(held: ProgramFunction): FunctionView {
+  return {
+    functionId: held.id,
+    user: NO_USER,
+    number: "",
+    using: { kind: "always" },
+    program: asProgram(held, NO_USER),
+  };
+}
+
 /** The function the rule `user` of `program` uses, as that use shows it; null where it uses none. */
 function functionView(
   program: Program,
@@ -60,23 +90,12 @@ function functionView(
     if (!isFunctionUse(action)) return null;
     const held = functions?.find((each) => each.id === action.use);
     if (held === undefined) return null;
-    const rules = held.rules.map((own) => ({
-      ...own,
-      id: innerRuleId({ user, inner: own.id }),
-    }));
     return {
       functionId: held.id,
       user,
       number: ruleNumber(groupIndex, ruleIndex),
       using: condition,
-      program: {
-        tripPlan: { take: [], bring: [] },
-        groups: [
-          { id: -user, name: held.name, condition: { kind: "always" }, rules },
-        ],
-        nextGroupId: 1,
-        nextRuleId: held.nextRuleId,
-      },
+      program: asProgram(held, user),
     };
   }
   return null;
@@ -167,10 +186,10 @@ export function usersSentence(
 }
 
 /**
- * The rules of the function in the use `view`, as a list of their own with its drag, its „+ reguła” and
+ * The rules of the function `view` shows, as a list of their own with its drag, its „+ reguła” and
  * the focus after a drop. The focus after the editing of one of them closes is that of the program panel.
  */
-function FunctionList({
+export function FunctionList({
   parts,
   view,
 }: {
@@ -228,7 +247,11 @@ function FunctionList({
             groupId={group.id}
             rule={own}
             id={own.id}
-            number={`${view.number}.${index + 1}`}
+            number={
+              view.number === ""
+                ? String(index + 1)
+                : `${view.number}.${index + 1}`
+            }
           />
         ))}
       </ol>

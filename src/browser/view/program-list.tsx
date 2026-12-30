@@ -4,7 +4,7 @@
  * marked and „obóz” beside the name of a camp program (D-991), and under them „Nowy program”, „Nowy
  * program obozowy” where the page offers it, „Kopiuj”, „Zmień nazwę” and the destructive „Usuń” of the chosen program,
  * then the saved game's controls (`saved-game-controls.tsx`, D-402), with the name field under those
- * where „Zmień nazwę” opened it. The page holds the reset's state and gives it through `props.reset`.
+ * where „Zmień nazwę” opened it and, under all of it, the list „Funkcje” of `function-list.tsx` (D-1148). The page holds the reset's state and gives it through `props.reset`.
  * The page holds the list behind one boundary,
  * `createProgramList` (D-36), as the menu bar and the character screen do: an element of its own for
  * the page to place, a first render that is synchronous, `update(props)` and `dispose()`. The page
@@ -18,10 +18,16 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { isLastMapProgram, programName } from "../sim/programs.js";
-import type { ProgramId, ProgramKind, SavedProgram } from "../sim/types.js";
+import type {
+  FunctionId,
+  ProgramFunction,
+  ProgramId,
+  ProgramKind,
+  SavedProgram,
+} from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
-import { ReactTextField } from "./controls/react-text-field.js";
-import { NAME_MESSAGES } from "./program-head.js";
+import { FunctionLinks, NamedLinks } from "./function-list.js";
+import { NAME_MESSAGES, NameField } from "./program-head.js";
 import {
   SavedGameControls,
   type ResetView,
@@ -36,6 +42,10 @@ export type ProgramListProps = {
   programs: readonly SavedProgram[];
   /** The program the page gives marked, the one its address names; null marks none. */
   chosenId: ProgramId | null;
+  /** The player's functions, listed under the programs (D-1148); left out or empty, no list stands. */
+  functions?: readonly ProgramFunction[] | undefined;
+  /** The function the address names, marked on its list; left out or null marks none. */
+  chosenFunction?: FunctionId | null;
   /** Whether „Nowy program obozowy” stands: the player knows an action of a camp program (D-167); left out, it does not. */
   offersCamp?: boolean;
   /** The reset of the game; left out or null, the list draws no reset control. */
@@ -140,25 +150,16 @@ function ProgramListView({
 
   return (
     <div className="program-list-view">
-      <ul className="program-list-items" aria-label="Programy">
-        {programs.map((saved) => (
-          <li key={saved.id}>
-            <a
-              className="program-list-item"
-              href={screenAddress({ kind: "program", programId: saved.id })}
-              aria-current={saved.id === chosenId ? "page" : undefined}
-            >
-              <span className="program-list-name">{saved.name}</span>
-              {saved.kind === "camp" ? (
-                <>
-                  {" "}
-                  <span className="program-list-kind">obóz</span>
-                </>
-              ) : null}
-            </a>
-          </li>
-        ))}
-      </ul>
+      <NamedLinks
+        label="Programy"
+        items={programs.map((saved) => ({
+          id: saved.id,
+          name: saved.name,
+          camp: saved.kind === "camp",
+          address: screenAddress({ kind: "program", programId: saved.id }),
+          chosen: saved.id === chosenId,
+        }))}
+      />
       <div className="program-actions">
         <ReactButton text="Nowy program" onClick={() => onCreate("map")} />
         {props.offersCamp === true ? (
@@ -189,32 +190,21 @@ function ProgramListView({
         <SavedGameControls reset={reset} restore={restore} acts={savedGame} />
       </div>
       {naming === null ? null : (
-        <div
-          className="program-name"
-          onKeyDown={(event) => {
-            // Enter in the field does what „Zapisz” does; on the button the browser's own click stands.
-            if (event.key !== "Enter" || event.target !== nameInput.current)
-              return;
-            event.preventDefault();
-            save();
-          }}
-        >
-          <ReactTextField
-            label="Nazwa programu"
-            hint="Nazwa programu"
-            error={refusal === null ? null : NAME_MESSAGES[refusal]}
-            value={naming.value}
-            onChange={(event) =>
-              setNaming({
-                programId: naming.programId,
-                value: event.target.value,
-              })
-            }
-            inputRef={nameInput}
-          />
-          <ReactButton text="Zapisz" kind="main" onClick={save} />
-        </div>
+        <NameField
+          label="Nazwa programu"
+          error={refusal === null ? null : NAME_MESSAGES[refusal]}
+          value={naming.value}
+          input={nameInput}
+          onChange={(value) =>
+            setNaming({ programId: naming.programId, value })
+          }
+          onSave={save}
+        />
       )}
+      <FunctionLinks
+        functions={props.functions ?? []}
+        chosenId={props.chosenFunction ?? null}
+      />
     </div>
   );
 }

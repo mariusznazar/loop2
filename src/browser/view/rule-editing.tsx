@@ -105,8 +105,11 @@ export function editingCrumb(
   ruleIndex: number | null,
   useNumber?: string,
 ): string {
-  if (useNumber !== undefined && ruleIndex !== null)
-    return `Funkcja „${groupName}” › Reguła ${useNumber}.${ruleIndex + 1}`;
+  if (useNumber !== undefined && ruleIndex !== null) {
+    // A function opened on its own has no number of a use before those of its rules.
+    const within = useNumber === "" ? "" : `${useNumber}.`;
+    return `Funkcja „${groupName}” › Reguła ${within}${ruleIndex + 1}`;
+  }
   const group =
     groupName.trim() === ""
       ? `Grupa ${groupNumber(groupIndex)}`
