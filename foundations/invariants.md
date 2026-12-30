@@ -247,17 +247,17 @@ resource, an item, a creature or an archetype, outside its comments, by the iden
 
 ## program-rule-pick
 
-In each free game minute of a map run and immediately before the character's action in each combat turn, the character starts to carry out the first program rule
+In each free game minute of a map run, immediately before the character's action in its turn of each round of a fight and for its defence in the creature's turn, the character starts to carry out the first program rule
 whose condition and action, with the target of each, lie in the character's repertoire, whose
 condition holds and whose action the character can carry out then, taking rule groups in order and
 the program rules within each in order, passing over a group whose condition or its target lies
 outside the character's repertoire, whose condition does not hold or which holds no such program
-rule, carries out no program rule where no group offers one, and leaves every program rule and group
+rule, taking in its own turn of a fight only a rule whose action is not „Odskocz” and in the creature's turn only a rule whose action is „Odskocz”, carries out no program rule where no group offers one, and leaves every program rule and group
 it passes over in the program.
 
 - **Method:** test
 - **Rests on:** none
-- **Derives from:** D-23 · D-126 · D-127 · D-491
+- **Derives from:** D-23 · D-126 · D-127 · D-491 · D-1263
 - **Part:** simulation
 - **Violated:** no
 

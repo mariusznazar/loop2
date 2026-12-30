@@ -181,7 +181,7 @@ test("a branch with a number gives its value with no step bought and each step i
       { numeral: "II", value: "5 obrażeń", price: "1 pkt" },
     ],
   });
-  // decision: D-498 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Podcięcie” has one rank for 3 points, with which a creature that „Kopnij” topples (D-1241) loses two turns instead of one;"
+  // decision: D-498 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Podcięcie” has one rank for 3 points, with which a creature that was preparing a defence at the announcement and was hit by „Kopnij” still deals the blow it announced and loses the next round, with no attack and no defence, while without it „Kopnij” throws nothing over;"
   assert.deepEqual(stepsOf("kicking", "legSweep"), {
     without: "1 tura",
     steps: [{ numeral: "I", value: "2 tury", price: "3 pkt" }],

@@ -334,7 +334,7 @@ test("the numerical branches of the other trees read as they do today", () => {
     branchWords(skilled("dodging", 0, {}), "counter"),
     "Kontra 0/2 — Odskok przed mocnym ciosem, bez tarczy w ręce, rani stworzenie · teraz 0 obrażeń → po kupnie 2 obrażenia · cena 2",
   );
-  // decision: D-498 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Podcięcie” has one rank for 3 points, with which a creature that „Kopnij” topples (D-1241) loses two turns instead of one;"
+  // decision: D-498 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Podcięcie” has one rank for 3 points, with which a creature that was preparing a defence at the announcement and was hit by „Kopnij” still deals the blow it announced and loses the next round, with no attack and no defence, while without it „Kopnij” throws nothing over;"
   assert.equal(
     branchWords(skilled("kicking", 30, {}), "legSweep"),
     "Podcięcie 0/1 — Stworzenie przewrócone kopnięciem traci więcej tur · teraz 1 tura → po kupnie 2 tury · cena 3",

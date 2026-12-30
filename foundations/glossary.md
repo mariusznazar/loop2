@@ -186,7 +186,13 @@ A beaten attack is an attack in which the creature reaches zero health in combat
 
 ## combat turn
 
-A combat turn is an exchange in which each side has at most one action, the character none when it finds no feasible rule whose action it can carry out in combat (D-140, D-146), ending early when either side dies or the character flees by „Podmuch” before the other side’s response.
+A combat turn is the part of a round of a fight in which one side has at most one action and the other side reacts to it (D-140), the character giving no action when it finds no feasible rule whose action it can carry out (D-146), and the creature having no turn where the character's turn ended the encounter.
+
+- **Not:** the announcement together with both sides' actions — "round of a fight"
+
+## round of a fight
+
+A round of a fight is the creature's announcement of its move followed by two combat turns, the character's and then the creature's (D-140).
 
 - **Not:** none
 

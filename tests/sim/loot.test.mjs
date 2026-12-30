@@ -308,7 +308,7 @@ test("an attack the character does not beat leaves nothing: a flight by „Podmu
 });
 
 test("an attack that leaves its creature at the limit of turns leaves nothing", () => {
-  // decision: D-146 "The current data limits an encounter to 40 combat turns, each an exchange with at most one action of each side; if both survive that limit the creature leaves and the attack remains unbeaten."
+  // decision: D-146 "The current data limits an encounter to 40 rounds, in each of which the character has an action and a defence; if both survive that limit the creature leaves and the attack remains unbeaten."
   // The character holds 1000 health, so the wolf's 40 strikes of 7 damage do not kill it, and no rule is feasible.
   const { run, events } = resolve({ program: NOTHING, health: 1000 });
 

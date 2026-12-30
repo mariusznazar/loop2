@@ -66,7 +66,7 @@ test("the pick names the kinds of a move in order, and a new condition asks for 
 });
 
 test("the condition holds in a turn for the announced kind alone", () => {
-  // decision: D-1242 "The condition „Przeciwnik szykuje” asks for the kind of the move the creature announced in the turn, an ordinary blow, a strong blow or a guard, and not for a particular move or creature."
+  // decision: D-1242 "The condition „Przeciwnik szykuje” asks for the kind of the blow the creature announced in the round, an ordinary blow or a strong blow, or for „obronę”, which holds while the creature has the stamina to defend, and not for a particular move or creature."
   const run = aRun();
   for (const announced of KINDS)
     assert.deepEqual(

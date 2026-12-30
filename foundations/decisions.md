@@ -6277,6 +6277,8 @@ Every random draw of a character's work at the camp comes from generators seeded
 
 The draw of the numbers of a piece of an item kept piece by piece, at its making or winning (D-470), is a kind of draw of its own, with a generator of its own seeded by the seed of the map run, so that two map runs of one seed give the same pieces and a piece made or won moves no draw of another kind.
 
+The draw of a dodge in a fight (D-1261) is a kind of draw of its own, made anew from the seed of the map run, the minute of the attack, the round and the side that dodges, and it moves no other draw.
+
 A judging of a program (D-439) runs on the twelve fixed seeds of a judging, the same on every map
 and at each judging, and takes no new seed, each of its twelve runs drawing from its own seed as a
 map run does.
@@ -6284,7 +6286,9 @@ map run does.
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: map-run-repeatability · simulation-randomness · restart-seed · map-run-layout · instrument-game-agreement.
+- **Verification:** invariants: map-run-repeatability · simulation-randomness · restart-seed · map-run-layout · instrument-game-agreement. No invariant and no test checks what the draw of a dodge is made from. An agent compares a change with that part:
+  - complies: the dodge of the second round of an attack drawn from the four inputs alone, the draws of attacks and gathering standing as they were
+  - violates: a dodge drawn from the generator of attacks; a generator of dodges whose next number depends on the dodges before
 - **Origin:** none
 
 *Rationale:* the same program on the same seed gives the same map run to the game minute, so a map
@@ -6294,10 +6298,10 @@ of the map takes a new one. With a generator for each kind of draw, two programs
 same game minutes, so a difference between them is a difference of programs rather than of luck. The
 catch-up stands on it: without the seed it would invent a new course instead of computing the one that
 would have happened, and the cheapness of the catch-up rests on that repeatability. Chance decides
-when an attack comes and the program decides how it ends, so combat itself is fully predictable; rolls — a
+when an attack comes, and the program together with the draws of dodges decides how it ends; rolls — a
 chance to hit, a dodge, armour, resistances — are meant to enter it, since fully deterministic
 combat soon turns stiff and chances are a simple axis of progress, and the seed lets a map run keep
-both the rolls and its repeatability. Draws in combat, when they come, stay repeatable. The first map
+both the rolls and its repeatability. A dodge is the one draw of combat, and it stays repeatable (D-1261). The first map
 run of an earning loop has no map run to draw from, so it starts as a send does — the first map run
 of an earning loop in the old loop game also takes its seed from a real random draw. The draws that
 fix the map's layout at the start of a map run happen in a fixed order, which is a contract. A
@@ -6310,7 +6314,7 @@ meaning of the count of firings a program rule shows; one generator for every ki
 programs on one seed meet attacks in different game minutes, and splitting it once the maps are
 balanced means balancing them again; the next seed of an earning loop drawn from the generator of
 gathering, wandering or attacks as it stands at the map run's end — a draw of one kind in the
-generator of another, and a seed that depends on what the program did; the seed plus one — no draw; the camp with no randomness — no cost to the product known; for the numbers of a piece made at the camp, what was weighed is unknown.
+generator of another, and a seed that depends on what the program did; the seed plus one — no draw; the camp with no randomness — no cost to the product known; for the numbers of a piece made at the camp, what was weighed is unknown; for a dodge as a draw made anew from four inputs, what was weighed is unknown.
 
 ### D-24 — What is a game map made of?
 
@@ -6719,16 +6723,20 @@ still paid on it, so the sentence does not tell why this character's run pays no
 
 ### D-388 — What numbers do the maps Las and Las — głębiej have?
 
-Las is a grid of 4 × 4 tiles with its entrance fixed at column 1, row 1, an ambient temperature of −1 °C and 5 game minutes to enter a tile, and it is solved by a streak of 480 game minutes (D-136); Las — głębiej is a grid of 5 × 5 tiles with its entrance drawn by the map run (D-24), an ambient temperature of −6 °C, 5 game minutes to enter a tile and the resources of Las with sticks on fewer tiles, a wolf that attacks as D-142 gives, and it opens when Las is solved and is solved by a streak of 540 game minutes together with two beaten attacks. The resources of both maps, each with its density, its stock per tile and the game minutes to renew one piece, are: sticks 0.7 on Las and 0.6 on Las — głębiej, 12 and 30; berries 0.5, 8 and 40; moss 0.4, 6 and 60; fiber 0.4, 6 and 60. These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect.
+Las is a grid of 4 × 4 tiles with its entrance fixed at column 1, row 1, an ambient temperature of −1 °C and 5 game minutes to enter a tile, and it is solved by a streak of 480 game minutes (D-136); Las — głębiej is a grid of 5 × 5 tiles with its entrance drawn by the map run (D-24), an ambient temperature of −6 °C, 5 game minutes to enter a tile and the resources of Las with sticks on fewer tiles, a fox that attacks with the chance and the cooldown D-142 gives, and it opens when Las is solved and is solved by a streak of 540 game minutes together with two beaten attacks.
+
+A fox attacks on the rungs of Las — głębiej too, and a wolf on Las — jar and its rungs. The resources of both maps, each with its density, its stock per tile and the game minutes to renew one piece, are: sticks 0.7 on Las and 0.6 on Las — głębiej, 12 and 30; berries 0.5, 8 and 40; moss 0.4, 6 and 60; fiber 0.4, 6 and 60. These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect.
 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-24 · derives from D-136 · derives from D-1029
-- **Verification:** none
+- **Verification:** No invariant and no test checks which creature attacks these maps. An agent compares a change with that part:
+  - complies: a fox attacking on Las — głębiej IV and a wolf on Las — jar III
+  - violates: a wolf left on a rung of Las — głębiej
 - **Origin:** none
 
-*Rationale:* the numbers of Las save its air are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them (D-82). Las — głębiej takes the step of Las and its resources save the sticks, which lie on fewer tiles, since at the airs from −6 to −9 °C that fit its place the frost alone leaves it easier than Las, the map that opens it (D-448). A measurement of the product's own, whose record is not open to a reader of the repository, gave, on 500 seeds with the character built for Las, 95.6% of solved map runs at −6 °C and 95% at −9 °C with the sticks of Las, and 92.2% at −6 °C with fewer, against 93.6% on Las itself; with the sticks of Las a streak of 600 game minutes took no solved map run away and a third beaten attack left 95.2%. The rest of its numbers stand as they do for these reasons: the airs of both fit the snow that lies there and the depth of the forest (D-1029), and its larger grid, its air of −6 °C, under which a body lasts 53 game minutes before it is chilled, against 76 on Las, its streak and its two beaten attacks are what set it apart as the third map (D-136), and its wolf's chance and cooldown are D-142's. Accepted with it: the numbers of Las but its air were balanced in another game, so loop2 may come out easier or harder than that game, and the numbers are expected to change. This decision forbids other numbers until it is changed, so tuning the numbers of either map later is a change of this decision as well as of data and tests (D-18).
-*Rejected:* other numbers for Las, its air aside, than those of the old loop game's data; the airs of the old game's data, 25 °C on Las and 7 °C on Las — głębiej — snow lies on both maps and would melt; for the sticks of Las — głębiej, what was weighed is unknown.
+*Rationale:* the numbers of Las save its air are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them (D-82). Las — głębiej takes the step of Las and its resources save the sticks, which lie on fewer tiles, since at the airs from −6 to −9 °C that fit its place the frost alone leaves it easier than Las, the map that opens it (D-448). A measurement of the product's own, whose record is not open to a reader of the repository, gave, on 500 seeds with the character built for Las, 95.6% of solved map runs at −6 °C and 95% at −9 °C with the sticks of Las, and 92.2% at −6 °C with fewer, against 93.6% on Las itself; with the sticks of Las a streak of 600 game minutes took no solved map run away and a third beaten attack left 95.2%. The rest of its numbers stand as they do for these reasons: the airs of both fit the snow that lies there and the depth of the forest (D-1029), and its larger grid, its air of −6 °C, under which a body lasts 53 game minutes before it is chilled, against 76 on Las, its streak and its two beaten attacks are what set it apart as the third map (D-136), and the chance and the cooldown of its attacks are D-142's. The fox is the easiest creature and attacks on the first maps with attacks, and the wolf comes on Las — jar (D-1240). Accepted with it: the numbers of Las but its air were balanced in another game, so loop2 may come out easier or harder than that game, and the numbers are expected to change. This decision forbids other numbers until it is changed, so tuning the numbers of either map later is a change of this decision as well as of data and tests (D-18).
+*Rejected:* other numbers for Las, its air aside, than those of the old loop game's data; the airs of the old game's data, 25 °C on Las and 7 °C on Las — głębiej — snow lies on both maps and would melt; for the sticks of Las — głębiej, what was weighed is unknown; the fox on Zbocze and on the grań too — the player would see the defences of the creatures later, and on the grań the frost decides anyway.
 
 ### D-397 — Which map does a new game open on?
 
@@ -7871,18 +7879,16 @@ How an encounter with a creature goes, what it reveals and what record of it the
 
 ### D-140 — How does combat go?
 
-Combat goes in turns, the sides exchanging one action each; the needs stand still during combat, and
+Combat goes in rounds, the sides exchanging one action each in a round; the needs stand still during combat, and
 the whole combat costs a fixed number of game minutes. Combat verbs can be carried out only in
 combat, and only they can be carried out in it, but for „Załóż” (D-458). A creature acts by its
 fixed sequence of moves (D-1240), and an attack interrupts the action under way, which is lost.
 
-A turn has three steps: the creature announces its move, the character acts, and the creature
-carries out what it announced, also when it was the creature that attacked. A creature that the
+A round is an announcement and two turns: the creature announces its move, the character's turn follows and then the creature's turn, also when it was the creature that attacked. In each turn the other side reacts at once, and the reaction takes no turn of its own. A creature that the
 character's action beats carries out no move.
 
 „Załóż” can be carried out in combat and out of it, and like every action it takes the one rule that
-a free minute or a turn of combat starts: in combat one turn of the character, in which the wolf
-acts as in any turn, and out of combat 1 minute.
+a free minute or a turn of combat starts: in combat the character's turn of a round, after which the creature's turn follows as in any round, and out of combat 1 minute.
 
 After „Zawierucha” the creature loses its next two turns and the encounter goes on.
 
@@ -7894,36 +7900,38 @@ loses.
 „Loses turns” is one effect, whatever brings it: it takes the creature's turns from the next one on,
 so that a move already announced is carried out, and it is not renewed while it lasts. In a turn it
 loses the creature announces nothing, and then it returns to the move that would have fallen in that
-turn, so that a lost turn puts the move off and does not skip it.
+turn, so that a lost turn puts the move off and does not skip it. A creature that loses its turn neither attacks nor defends in that round.
 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-23
-- **Verification:** invariants: action-in-progress. No invariant and no test checks the three steps of a turn, that a creature's moves come from the data, the end of an effect with its encounter, or how lost turns are counted and put a move off. An agent compares a change with that part:
-  - complies: a bear toppled after it announced a crush still carrying the crush out, losing the next turn and then announcing the move that turn would have held
-  - violates: a creature attacking before the character acts in a turn; a lost turn that skips a move of the sequence; an effect still on the creature in the next encounter
+- **Verification:** invariants: action-in-progress. No invariant and no test checks the announcement and the two turns of a round, the reaction in each turn, that a creature which loses its turn does not defend, that a creature's moves come from the data, the end of an effect with its encounter, or how lost turns are counted and put a move off. An agent compares a change with that part:
+  - complies: a bear that „Podcięcie” threw over after it announced a crush still carrying the crush out, losing the next turn and then announcing the move that turn would have held
+  - violates: a creature attacking before the character's turn of a round; a dodge that costs the character its action; a lost turn that skips a move of the sequence; an effect still on the creature in the next encounter
 - **Origin:** none
 
-*Rationale:* a fixed cost keeps a long fight from eating half a day and mixing into hunger and cold. A creature announces what it is about to do, so the player writes an answer to it: combat is the reading of another's behaviour, not the guessing of rolls. The order of a turn is one for both sides of an attack, so the player learns one order, and lost turns are one effect for every source, so the player learns one rule in place of several. A stunning that leaves the announced move standing keeps the announcement true. With combat verbs bound to combat, a rule group of combat stays silent outside it. „Załóż” takes a turn in combat as it takes a minute out of it, so that the rule that the character starts one rule in each free minute and in each turn stays whole for every action; a rule with it has its place before the fight and where the player chooses what to put on. Accepted with it: the rule „Miejsce wyposażenia puste — Ręka główna” → „Załóż — patyk” is in combat worse than none, since it loses a turn on what the strike does at no time (D-457); it pays only where the player wants to put on another piece than the strike takes.
-*Rejected:* combat in game minutes — a fight would last half a day and spoil the needs; a finer tick of the simulation, such as a tick of one second — gives the program not one new decision and multiplies the work, a minute of simulation costing eleven times more with a long chronicle than with an empty one, as measured in loop; other numbers of the turns that „Zawierucha” takes given by the human — no cost to the product known; „Załóż” with no time of its own, the program passing on after it to the next rule in the same minute, and in combat in the same turn — it changes the basic rule of the game that in each free minute and in each turn the character starts one rule, with more changes of the simulation and more tests; an effect on the character as well, a third spell under which a creature that hits the character loses health for some turns — about a third more work, and beside „Odskocz” it risks a program that wins by dodging alone; burning alone, with one new spell — the mage gets one new offensive spell where the aim is new spells that differ by their effects; removing no skill that the announced moves replace — no rule leaves the fight and five come, with a new condition. For the three steps of a turn, for a creature beaten before its move and for how a lost turn puts a move off, what was weighed is unknown.
+*Rationale:* a fixed cost keeps a long fight from eating half a day and mixing into hunger and cold. A creature announces what it is about to do, so the player writes an answer to it: combat is the reading of another's behaviour, and the one roll in it is that of a dodge (D-1261). A reaction takes no turn, so that a side which defends still acts in its own turn. The order of a round is one for both sides of an attack, so the player learns one order, and lost turns are one effect for every source, so the player learns one rule in place of several. A stunning that leaves the announced move standing keeps the announcement true. With combat verbs bound to combat, a rule group of combat stays silent outside it. „Załóż” takes a turn in combat as it takes a minute out of it, so that the rule that the character starts one rule in each free minute and in each of its turns of combat stays whole for every action; a rule with it has its place before the fight and where the player chooses what to put on. Accepted with it: the rule „Miejsce wyposażenia puste — Ręka główna” → „Załóż — patyk” is in combat worse than none, since it loses a turn on what the strike does at no time (D-457); it pays only where the player wants to put on another piece than the strike takes.
+*Rejected:* combat in game minutes — a fight would last half a day and spoil the needs; a finer tick of the simulation, such as a tick of one second — gives the program not one new decision and multiplies the work, a minute of simulation costing eleven times more with a long chronicle than with an empty one, as measured in loop; other numbers of the turns that „Zawierucha” takes given by the human — no cost to the product known; „Załóż” with no time of its own, the program passing on after it to the next rule in the same minute, and in combat in the same turn — it changes the basic rule of the game that in each free minute and in each turn the character starts one rule, with more changes of the simulation and more tests; an effect on the character as well, a third spell under which a creature that hits the character loses health for some turns — about a third more work, and beside „Odskocz” it risks a program that wins by dodging alone; burning alone, with one new spell — the mage gets one new offensive spell where the aim is new spells that differ by their effects; removing no skill that the announced moves replace — no rule leaves the fight and five come, with a new condition. For the announcement and the two turns of a round, for the reaction that takes no turn, for a creature beaten before its move, for how a lost turn puts a move off and for no defence in a lost turn, what was weighed is unknown.
 
 ### D-141 — When do combat turns take effect?
 
 An encounter is scheduled for five game minutes after its attack minute M, with its turns resolved together in M+5 using the program as it stands then, unless the map run completes earlier as D-71 gives, and the player reads their record afterwards. During M+1 through M+5 the needs, automatic health recovery, the return of nature energy and Otulina stand still, burning and resource renewal continue and the streak grows; the turns change health in M+5. Editing the program during the encounter leaves its resolution minute, attack generator and cooldown intact, and resets solving progress as D-131 gives.
 
-The turns take in M+5 the nature energy of the spells they carry out, each turn reading the nature energy as the turns before it in the same encounter left it, and the creature's blows count against Otulina with „Druga skóra” there. A blow that missed counts against nothing, Otulina with „Druga skóra” among it.
+The turns take in M+5 the nature energy of the spells they carry out, each turn reading the nature energy as the turns before it in the same encounter left it, and the creature's blows count against Otulina with „Druga skóra” there. A blow that missed counts against nothing, Otulina with „Druga skóra” among it. The turns take the nature energy of the other actions of a fight that cost it in the same way (D-175).
 
 The minutes of a warm meal (D-58) stand still during M+1 through M+5 too.
 
+An edit of the program during the encounter leaves the draws of its dodges (D-1261) as they were.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-140 · derives from D-131
-- **Verification:** No invariant and no test checks that a blow that missed counts against nothing. An agent compares a change with that part:
+- **Relations:** derives from D-140 · derives from D-131 · derives from D-1261
+- **Verification:** No invariant and no test checks that a blow that missed counts against nothing, or that a change of the program leaves the draws of dodges as they were. An agent compares a change with that part:
   - complies: a leap that „Odskocz” avoided leaving the Otulina of „Druga skóra” and the armour as they were
   - violates: a missed blow counted as one of the three blows that end the Otulina of „Druga skóra”
 - **Origin:** none
 
-*Rationale:* The player has time to write combat rules after the first attack reveals them, while the game minute remains the unit of time; the cost is that health and the record change only at the end of the encounter, after the scene has shown its turns (D-830). The return of nature energy and Otulina stand still with the needs, so the encounter's minutes leave the body and the energy as they were, and a minute of combat stays a minute in which the body stands still, with no exception; a spell of combat takes place in its turn and pays then (D-177), and the turns take effect together in M+5, so they take its energy there, each turn reading what the turns before it left, since the mage could otherwise carry out more spells than its energy pays for.
+*Rationale:* The player has time to write combat rules after the first attack reveals them, while the game minute remains the unit of time; the cost is that health and the record change only at the end of the encounter, after the scene has shown its turns (D-830). The return of nature energy and Otulina stand still with the needs, so the encounter's minutes leave the body and the energy as they were, and a minute of combat stays a minute in which the body stands still, with no exception; an action of combat that costs nature energy takes place in its turn and pays then (D-175, D-177), and the turns take effect together in M+5, so they take its energy there, each turn reading what the turns before it left, since the mage could otherwise carry out more actions than its energy pays for. A draw that a change of the program could renew would let the player try again until a dodge succeeds.
 *Rejected:* turns paced by real time — introduces finer simulation time; resolving in the attack minute — the first encounter resolves before the player can write combat rules; nature energy coming back in the encounter's minutes while the mage is well fed; for the minutes of a warm meal, what was weighed is unknown; a missed blow counted against Otulina with „Druga skóra”, as a blow that a dodge brought to 0 was — an exception to the rule that the blow misses whole.
 
 ### D-142 — When can a creature attack a map run?
@@ -7954,13 +7962,13 @@ The first attack of any creature brings the spells „Iskra” and „Podmuch”
 With them come „Rzuć” and the condition „Czas do możliwej napaści”, which branches of the trees that enter then open (D-195).
 
 The first attack of any creature brings the condition „Przeciwnik szykuje” (D-1242) into the
-Understanding as well.
+Understanding as well. The first attack of any creature brings the condition „Wytrzymałość” (D-151) into the Understanding too, to every character.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-118 · derives from D-128 · derives from D-141 · derives from D-458 · derives from D-459 · derives from D-1242
+- **Relations:** derives from D-118 · derives from D-128 · derives from D-141 · derives from D-458 · derives from D-459 · derives from D-1242 · derives from D-151
 - **Verification:** No invariant and no test checks a later attack in a minute that discovers
-  something else. An agent compares a change with that part:
+  something else, or that the first attack brings „Wytrzymałość”. An agent compares a change with that part:
   - complies: an attack of the known wolf in the game minute a finished exploration reveals a new
     item, the game stopping for that discovery
   - violates: such a minute running on without the stop because the attacking creature is already
@@ -7968,13 +7976,13 @@ Understanding as well.
 - **Origin:** none
 
 *Rationale:* The encounter teaches the player what its counter can use; keeping the program theirs accepts that resuming with no combat rule can kill the character. „Załóż” and „Miejsce wyposażenia” come with the encounter, together with the strike, the kick and the dodge, and so do the spells of combat „Iskra” and „Podmuch” and the condition on the announced move, so that the first fight can be answered. Accepted with it: before the first attack the player puts pieces on the gear on the screen Postać alone, and a program does not put bandages into the pockets by itself. The set comes with whichever creature attacks first, so a player who meets the bear before the wolf gets the actions of combat and can write a rule against it. Accepted with it: the first fight may be with a creature stronger than the wolf, and the player gets the whole set at once.
-*Rejected:* adding a combat rule automatically — changes the program on the player’s behalf and resets progress; revealing the condition on the opponent's health at another occasion, or the condition on the character's health at another occasion in place of the attack — separates the counter from the encounter that needs it; „Załóż” and „Puste” known from the start of the game — two entries of the editor before the player has anything to use them for; the den of the bear opening only after a map with the wolf — one row of data, the tests of the order of the maps and a measurement of difficulty, and the same gap may come back with the next map; the set left with the wolf alone and the decision saying that this is an accepted cost — some players reach a map that cannot be passed in practice and do not learn why; for „Rzuć” and „Napaść możliwa za mniej niż”, what was weighed is unknown; the condition on the announced move revealed after the first beaten attack — the first bear kills a program with no dodge, cheap to undo.
+*Rejected:* adding a combat rule automatically — changes the program on the player’s behalf and resets progress; revealing the condition on the opponent's health at another occasion, or the condition on the character's health at another occasion in place of the attack — separates the counter from the encounter that needs it; „Załóż” and „Puste” known from the start of the game — two entries of the editor before the player has anything to use them for; the den of the bear opening only after a map with the wolf — one row of data, the tests of the order of the maps and a measurement of difficulty, and the same gap may come back with the next map; the set left with the wolf alone and the decision saying that this is an accepted cost — some players reach a map that cannot be passed in practice and do not learn why; for „Rzuć” and „Napaść możliwa za mniej niż”, what was weighed is unknown; the condition on the announced move revealed after the first beaten attack — the first bear kills a program with no dodge, cheap to undo; for „Wytrzymałość” at the first attack and to every character, what was weighed is unknown.
 
 ### D-144 — What actions does a character use in combat?
 
-The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage of the piece in the main hand where its weapon is kept piece by piece (D-471) and the damage the weapon's data give, 6 for the stick, where it is counted in pieces, increased by its bought branch ranks, each strike using up one blow of the weapon (D-145), „Kopnij”, which deals a base 3 damage increased by its bought branch ranks and needs neither an item nor a target, and „Odskocz”, which makes a strong blow of the creature (D-1240) in that turn miss whole and lowers no other blow.
+The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage of the piece in the main hand where its weapon is kept piece by piece (D-471) and the damage the weapon's data give, 6 for the stick, where it is counted in pieces, increased by its bought branch ranks, each strike using up one blow of the weapon (D-145), „Kopnij”, which deals a base 3 damage increased by its bought branch ranks and needs neither an item nor a target, and „Odskocz”, a reaction in the creature's turn that succeeds with a chance of 70 % (D-1261), makes any blow of the creature it succeeds against miss whole and takes its cost (D-1260) also when it fails. In a round in which the creature strikes no blow the character does not dodge and pays nothing.
 
-„Odskocz” with a bought „Kontra” also deals damage to the creature at the moment of the dodge, only while the character holds no shield in the second hand, and that damage can end the encounter (D-146), wears no weapon (D-145) and gives no practice. „Kontra” wounds only where the dodge avoided a strong blow; its numbers are D-498's.
+„Odskocz” with a bought „Kontra” also deals damage to the creature at the moment of the dodge, only while the character holds no shield in the second hand, and that damage can end the encounter (D-146), wears no weapon (D-145) and gives no practice. „Kontra” wounds at each successful dodge; its numbers are D-498's.
 
 A shield in the second hand lowers the damage of each blow of a creature by the reduction of its piece, a fixed number, never below zero. The protection of the shield and of the breastplate (D-1021) is one sum taken off a blow.
 
@@ -7982,7 +7990,7 @@ In combat the character can use „Załóż — {rzecz}” (D-458) as well, whic
 
 The character uses „Ucisk — {rzecz}” as well, an action of combat that the bought branch Ucisk opens and that the player writes as a combat rule with a health threshold of its own, while „Opatrz” stays out of combat. „Ucisk — {rzecz}” uses up one piece of its item from a pocket of the belt, an empty pocket taking a piece from the backpack (D-457), while „Opatrz” outside combat takes its piece from the backpack. In one combat turn it gives back what „Opatrz” gives back with the same item, the bought ranks of „Mocniejszy zwój” included, never above full health, and at full health it is not carried out.
 
-The mage uses the spells „Iskra”, „Podmuch” and „Zawierucha” in combat as well, each with no target. „Iskra” deals 6 damage, 2 more for each bought rank of „Mocniejsza iskra”; „Podmuch” ends the encounter in flight (D-146); „Zawierucha”, which the bought branch „Zawierucha” of „Rzucanie czaru Podmuch” opens, takes the creature's next two turns (D-140).
+The mage uses the spells „Iskra”, „Podmuch” and „Zawierucha” in combat as well, each with no target. „Iskra” deals 12 damage, 2 more for each bought rank of „Mocniejsza iskra”; „Podmuch” ends the encounter in flight (D-146); „Zawierucha”, which the bought branch „Zawierucha” of „Rzucanie czaru Podmuch” opens, takes the creature's next two turns (D-140).
 
 What an enchanted weapon adds, D-791 gives.
 
@@ -7990,14 +7998,14 @@ What an enchanted weapon adds, D-791 gives.
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-140 · derives from D-443 · derives from D-451 · derives from D-456 · derives from D-457 · derives from D-458 · derives from D-471 ·  derives from D-774 · derives from D-996 · derives from D-1240
-- **Verification:** No invariant and no test checks the strike of the stone knife, the spear and the fang knife in a fight and their breaking, the breaking of the sword, what „Odskocz” does with a strong and with an ordinary blow, that „Kontra” wounds only where the dodge avoided a strong blow, the one sum of the protection, the end of an encounter, or that the bought branch alone opens „Ucisk” while „Opatrz” stays out of combat. An agent compares a change with that part:
-  - complies: „Odskocz” in the turn of a leap leaving the health whole, and in the turn of a bite taking nothing off it; „Uderz — Włócznia” dealing the damage of the spear piece in the main hand
-  - violates: „Odskocz” lowering a bite, or the leap of a later turn; „Kontra” wounding at a dodge in the turn of a bite; „Iskra” asking for a target; „Ucisk” carried out by a character that has not bought its branch
+- **Relations:** derives from D-140 · derives from D-443 · derives from D-451 · derives from D-456 · derives from D-457 · derives from D-458 · derives from D-471 ·  derives from D-774 · derives from D-996 · derives from D-1240 · derives from D-1260 · derives from D-1261
+- **Verification:** No invariant and no test checks the strike of the stone knife, the spear and the fang knife in a fight and their breaking, the breaking of the sword, what „Odskocz” does with a blow and when the creature strikes none, that „Kontra” wounds at each successful dodge, the one sum of the protection, the end of an encounter, or that the bought branch alone opens „Ucisk” while „Opatrz” stays out of combat. An agent compares a change with that part:
+  - complies: a successful „Odskocz” leaving the health whole at a leap and at a bite alike; „Uderz — Włócznia” dealing the damage of the spear piece in the main hand
+  - violates: a successful „Odskocz” that only lowers a blow; „Odskocz” that costs nothing when it fails; „Kontra” wounding at a failed dodge; „Iskra” asking for a target; „Ucisk” carried out by a character that has not bought its branch
 - **Origin:** none
 
-*Rationale:* A held weapon, a fallback kick and a dodge give a program different responses; a dodge that avoids a strong blow whole and does nothing to an ordinary one asks the program to read the announcement, and its practice grows only there (D-193). A shield takes a fixed number from a blow, so the player reads its gain from the number of the piece. The strike takes its weapon from the hand of the gear, which is where the character wields it (D-451), and from the backpack only to fill an empty hand, so that without a rule of a program putting something into the hand the strike takes the stick itself (D-457). The strike is one verb whose targets are the weapons of the data, so each further weapon is a row of data and not a kind of action of its own (D-443); with another weapon in the hand it is not carried out and names that weapon, so the swap of a weapon is a rule of the player's program, „Załóż — Tłuk”, and one rule does one thing in a turn. Accepted with it: the player writes the rule of the swap from the stick to the club by hand. The damage of a strike is the damage of the piece in the hand, since the numbers of a weapon kept piece by piece are the piece's (D-471), and the stick, counted in pieces, deals the number of its kind. The 12 damage of the club in the data is the predecessor game's preliminary number, the centre from which the damage of a piece is drawn (D-472), and no requirement of the game beyond the order of difficulty and the solving of the maps (D-449). The numbers of the actions and of the ranks of their branches are those of the predecessor game, loop, taken as the requirement, except the ranks of the two combat branches „Mocniejszy cios” and „Cięższy kop”, which D-379 sets. „Ucisk — {rzecz}” is a dressing of its own that a turn of combat can hold, so the player writes a rule of combat for it with a threshold other than that of a rule outside combat, and „Opatrz”, whose ten minutes a fight does not give, stays outside combat (D-140, D-145). It takes its piece from a pocket, where the gear keeps what the character has at hand (D-456), refilled from the backpack as the strike refills the hand (D-457), and it gives back the health of „Opatrz” with the same item, so that the healing of an item stands in one place. Accepted with it: the player writes two rules for one bandage, one for the pocket in combat and one for the backpack outside it; a bandage in a turn gives back as much health as several bites of the wolf take, so a character with a stock of bandages outlasts almost every fight with the wolf; the balance of loop was measured in a different game, so this one can come out easier or harder; later tuning is a change of data and tests. „Iskra” deals 6 damage as the stick does, and 12 with its branch bought in full, as much as the club of the data deals, so a mage with energy and no weapon strikes as the club does while its energy lasts; the 10 damage and the 3 a rank of the predecessor game would let a mage with no weapon strike harder than the stick and hardly weaker than the club, though a map asks for a weapon stronger than the stick. The numbers of the spells of combat are preliminary, as those of the predecessor game's design are.  „Kontra” works with no shield alone, so that the player chooses between the shield and the counter.
-*Rejected:* another initial balance — departs from the accepted predecessor numbers, whose different weapon and healing behaviour can make the present balance harsh; the branch letting „Opatrz” itself act in combat in one turn — it changes D-140 and D-145, the player cannot set another health threshold in combat than outside it, since it is one rule, and the signs of a rule in the editor (D-309) need an exception for a rule that is at times an ordinary one and at times a rule of combat, with an undoing of middling cost; „Ucisk — {rzecz}” taking its piece from the backpack as „Opatrz” does — the pockets of the gear stand empty until an item fits them, and with the entry cap of 0 of Las — matecznik (D-187) a bandage enters that map only in the gear; „Ucisk — {rzecz}” giving back less than „Opatrz” does with the same item, half of it for example — a new number in the data of the bandage, a half of the healing that no number of the game gives, cheap to undo; the strike with another weapon in the hand swapping it itself, putting it into the backpack and taking the named one from there in the same turn — it widens D-457, which today fills an empty slot alone, and one rule starts doing two things in one turn; a separate action „Uderz — tłuk” beside „Uderz — patyk” — fewer changes now, but against D-443, and each weapon of a later catalogue of items is another kind of action in several files of code and of tests; other numbers of the club given by the human — no cost to the product known; „Iskra” of 10 damage and 3 more for each rank, as in the predecessor game — the mage with energy feels the question of a map about a weapon stronger than the stick less; other numbers of the spells of combat given by the human — no cost to the product known; a catalog of items with no clothing and no shield, the second hand staying empty — nothing is won in a fight and items differ in numbers within the same actions; of little cost to undo;  „Kontra” acting with a shield too — a program that only dodges then beats the wolf and the fox more cheaply than a program with a weapon, one rule winning a fight;  for what an enchanted weapon adds, the ways weighed stand in D-791; for the sword among the weapons of „Uderz”, what was weighed is unknown; „Odskocz” avoiding a strong blow and „Zwinny odskok” halving an ordinary one — one rule more in the fight; no skill removed — no rule leaves the fight. For the one sum of the protection of the shield and the breastplate, what was weighed is unknown.
+*Rationale:* A held weapon, a fallback kick and a dodge give a program different responses; a dodge that may fail and costs what an attack also costs asks the program to choose which blows to dodge, and its practice grows with each success (D-193). A shield takes a fixed number from a blow, so the player reads its gain from the number of the piece. The strike takes its weapon from the hand of the gear, which is where the character wields it (D-451), and from the backpack only to fill an empty hand, so that without a rule of a program putting something into the hand the strike takes the stick itself (D-457). The strike is one verb whose targets are the weapons of the data, so each further weapon is a row of data and not a kind of action of its own (D-443); with another weapon in the hand it is not carried out and names that weapon, so the swap of a weapon is a rule of the player's program, „Załóż — Tłuk”, and one rule does one thing in a turn. Accepted with it: the player writes the rule of the swap from the stick to the club by hand. The damage of a strike is the damage of the piece in the hand, since the numbers of a weapon kept piece by piece are the piece's (D-471), and the stick, counted in pieces, deals the number of its kind. The 12 damage of the club in the data is the predecessor game's preliminary number, the centre from which the damage of a piece is drawn (D-472), and no requirement of the game beyond the order of difficulty and the solving of the maps (D-449). The numbers of the actions and of the ranks of their branches are those of the predecessor game, loop, taken as the requirement, except the ranks of the two combat branches „Mocniejszy cios” and „Cięższy kop”, which D-379 sets. „Ucisk — {rzecz}” is a dressing of its own that a turn of combat can hold, so the player writes a rule of combat for it with a threshold other than that of a rule outside combat, and „Opatrz”, whose ten minutes a fight does not give, stays outside combat (D-140, D-145). It takes its piece from a pocket, where the gear keeps what the character has at hand (D-456), refilled from the backpack as the strike refills the hand (D-457), and it gives back the health of „Opatrz” with the same item, so that the healing of an item stands in one place. Accepted with it: the player writes two rules for one bandage, one for the pocket in combat and one for the backpack outside it; a bandage in a turn gives back as much health as several bites of the wolf take, so a character with a stock of bandages outlasts almost every fight with the wolf; the balance of loop was measured in a different game, so this one can come out easier or harder; later tuning is a change of data and tests. „Iskra” deals 12 damage, as much as the club of the data deals, since the creature does not defend against it and the mage pays nature energy that does not come back in a fight (D-1260); the number is a start for tuning. The numbers of the spells of combat are preliminary, as those of the predecessor game's design are.  „Kontra” works with no shield alone, so that the player chooses between the shield and the counter.
+*Rejected:* another initial balance — departs from the accepted predecessor numbers, whose different weapon and healing behaviour can make the present balance harsh; the branch letting „Opatrz” itself act in combat in one turn — it changes D-140 and D-145, the player cannot set another health threshold in combat than outside it, since it is one rule, and the signs of a rule in the editor (D-309) need an exception for a rule that is at times an ordinary one and at times a rule of combat, with an undoing of middling cost; „Ucisk — {rzecz}” taking its piece from the backpack as „Opatrz” does — the pockets of the gear stand empty until an item fits them, and with the entry cap of 0 of Las — matecznik (D-187) a bandage enters that map only in the gear; „Ucisk — {rzecz}” giving back less than „Opatrz” does with the same item, half of it for example — a new number in the data of the bandage, a half of the healing that no number of the game gives, cheap to undo; the strike with another weapon in the hand swapping it itself, putting it into the backpack and taking the named one from there in the same turn — it widens D-457, which today fills an empty slot alone, and one rule starts doing two things in one turn; a separate action „Uderz — tłuk” beside „Uderz — patyk” — fewer changes now, but against D-443, and each weapon of a later catalogue of items is another kind of action in several files of code and of tests; other numbers of the club given by the human — no cost to the product known; „Iskra” of 10 damage and 3 more for each rank, as in the predecessor game — the mage with energy feels the question of a map about a weapon stronger than the stick less; other numbers of the spells of combat given by the human — no cost to the product known; „Iskra” of 6 damage — no cost to the product known; for the chance of „Odskocz” and for no dodge in a round with no blow, what was weighed is unknown; a catalog of items with no clothing and no shield, the second hand staying empty — nothing is won in a fight and items differ in numbers within the same actions; of little cost to undo;  „Kontra” acting with a shield too — a program that only dodges then beats the wolf and the fox more cheaply than a program with a weapon, one rule winning a fight;  for what an enchanted weapon adds, the ways weighed stand in D-791; for the sword among the weapons of „Uderz”, what was weighed is unknown; „Odskocz” avoiding a strong blow and „Zwinny odskok” halving an ordinary one — one rule more in the fight; no skill removed — no rule leaves the fight. For the one sum of the protection of the shield and the breastplate, what was weighed is unknown.
 
 ### D-145 — How do the wear of a weapon and of a tool and wound dressing work today?
 
@@ -8028,36 +8036,31 @@ The spell „Odnów — {rzecz}”, whose targets are the items the game's data 
 
 ### D-146 — What ends an encounter?
 
-The encounter ends immediately when either side reaches zero health: a creature at zero makes a beaten attack, and a character at zero dies of combat in the minute of the turns, before it can answer a lethal strike. The current data limits an encounter to 40 combat turns, each an exchange with at most one action of each side; if both survive that limit the creature leaves and the attack remains unbeaten. A character that finds no feasible rule whose action it can carry out in combat gives up its action of that turn; every resolved encounter starts the cooldown again, and combat wounds leave the streak as it stands.
+The encounter ends immediately when either side reaches zero health: a creature at zero makes a beaten attack, and a character at zero dies of combat in the minute of the turns, before it can answer a lethal strike. The current data limits an encounter to 40 rounds, in each of which the character has an action and a defence; if both survive that limit the creature leaves and the attack remains unbeaten. A character that finds no feasible rule whose action it can carry out in combat gives up its action of that turn; every resolved encounter starts the cooldown again, and combat wounds leave the streak as it stands.
 
 „Podmuch” ends the encounter at the action of the character with no beaten creature: the attack remains unbeaten, and the record of the encounter gives that end a result of its own, other than the leaving of the creature at the limit of turns.
 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-140 · derives from D-61 · derives from D-136
-- **Verification:** tests: an encounter ending as either side reaches zero health, a creature at
-  zero counting a beaten attack and a character at zero dying of combat in the minute of the turns
-  without answering the lethal strike; 40 turns of at most one action of each side, after which the
-  creature leaves and the attack stays unbeaten; a character with no feasible rule whose action it
-  can carry out in combat giving up its action of the turn; every resolved encounter starting the cooldown again; combat wounds
-  leaving the streak as it stands; „Podmuch” ending the encounter at the mage's action with a result
-  of its own, a flight, no attack beaten, and the record reading that end in words of its own, „Wilk
-  odleciał — starcie przerwane.”, and not as the creature's leaving at the limit of turns; each turn
-  the creature loses to „Zawierucha” counting in the 40; a turn in which the mage, acting first,
-  beats the creature or flees holding no action of the creature, and the wolf's lethal bite after
-  the mage's action ending the encounter in that turn.
+- **Verification:** No invariant and no test checks that the character has a defence in each round. An agent
+  compares a change with that part:
+  - complies: a round in which the character strikes in its own turn and dodges in the creature's turn
+  - violates: a dodge that takes the action of the next round
 - **Origin:** none
 
 *Rationale:* Immediate death makes the recorded result reflect the actions actually survived, and a limit ends a duel in which neither side can finish the other; the limit does not save a helpless character from lethal strikes. A creature that the mage flees from is not beaten, so the attack stays unbeaten as at the limit of turns, and the record gives the flight a result of its own, since after it the cooldown is half the map's (D-142) and the player reads in the record that the creature neither fell nor left of itself (D-147).
-*Rejected:* an unlimited exchange — two dodging sides can hold the encounter forever; counting the sides’ actions together as the limit — halves the accepted number of exchanges; a flight that counts as a beaten attack, and so as a step toward the solving of a map — no cost to the product known.
+*Rejected:* an unlimited exchange — two dodging sides can hold the encounter forever; counting the sides’ actions together as the limit — halves the accepted number of rounds; for a limit that counts rounds, what was weighed is unknown; a flight that counts as a beaten attack, and so as a step toward the solving of a map — no cost to the product known.
 
 ### D-147 — What record of an encounter does the player read?
 
 From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and its whole sequence of moves (D-1240) with the kind of each, and after them it gives the turns in order, followed by the encounter's result. The paragraph stands through „Wznów”, editing, a load of the saved game state and the frozen death or completion screen until another attack replaces it as the last one or „Restart” or „Zakończ” removes its map run; a completion before the turns keeps the attack description and leaves the outcome absent. At the end of the map run the same paragraph stands in the end-of-run window (D-368), in a section of its own outside „Ostatnie minuty”, and after a load of the saved game state too.
 
-Each turn reads the creature's announcement before the action of the character, and after that action whether the blow hit, missed or bounced off the guard and whether the creature was thrown over. At the attack the scene shows the first announcement, also in the pause after the first attack.
+Each round reads the creature's announcement, then the action of the character and the reaction of the creature, saying whether the blow hit or missed and whether the creature was thrown over, and then the blow of the creature and the defence of the character. A dodge that fails reads „Unik się nie udał”, and a dodge the character's resource does not reach reads „Brak sił na unik”. At the attack the scene shows the first announcement, also in the pause after the first attack.
 
 „Teraz” reads „Walczy z wilkiem” from the minute of an attack through the minute before its resolution, and from the resolution minute it says what the character does, as in every other minute, while death or completion takes precedence and combat death reads „{archetyp} zginął w walce”, {archetyp} being the word of the character's archetype as D-334 gives it; at another creature it reads „Walczy z” and the form of that creature's name after „z” that its data give, as „Walczy z niedźwiedziem” at the bear.
+
+Before the turns the paragraph also gives one sentence on the creature's defence.
 
 A creature's blow that takes no health, its whole damage taken by the protection of the character (D-144), reads in the paragraph as blocked, in the words of its move, as „{creature} gryzie: cios zablokowany” at a bite, with the creature's name and no number.
 
@@ -8077,15 +8080,15 @@ The power of an enchanted weapon (D-791) has a sentence of its own right after t
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-04 · derives from D-40 · derives from D-122 · derives from D-140 · derives from D-141 · derives from D-144 · derives from D-338 · derives from D-444 · derives from D-791 · derives from D-1240
-- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the sequence of moves before the turns, the announcement of each turn and the words of what came of the action, the sentence of a lost turn, the first announcement on the scene at the attack, a second list of instrumentals, the wrapping of the paragraph, or the frozen screen and the window after a load. An agent compares a change with that part:
-  - complies: a paragraph longer than the width of the chronicle going on onto further lines; after a death in the fight the paragraph still standing in the chronicle of the frozen screen; after a reload of a game whose map run ended in a death, the window holding the paragraph of the last encounter in its own section; a turn lost to „Kopnij” and one lost to „Szron” both reading „{creature} traci turę”
+- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the sequence of moves before the turns, the sentence on the defence, the announcement of each round, the words of what came of the action, of the reaction and of the defence, the sentence of a lost turn, the first announcement on the scene at the attack, a second list of instrumentals, the wrapping of the paragraph, or the frozen screen and the window after a load. An agent compares a change with that part:
+  - complies: a paragraph longer than the width of the chronicle going on onto further lines; after a death in the fight the paragraph still standing in the chronicle of the frozen screen; after a reload of a game whose map run ended in a death, the window holding the paragraph of the last encounter in its own section; a turn lost to „Podcięcie” and one lost to „Szron” both reading „{creature} traci turę”
   - violates: the paragraph cut off on one line; the paragraph gone from the chronicle at a death or a completion; the window after a load leaving out the paragraph the facts of the saved state give; a second list of instrumentals kept for the throw; a paragraph that names only the first move of the creature before the turns
 - **Origin:** none
 
 *Rationale:* The player can read the opponent and the reason for the result, even after death, and reads the whole sequence of the creature before the first turn, when the first rule of the fight is written; keeping facts lets the view show what happened under the program then in force, at the cost of space for a long paragraph. A blow that takes no health is named as blocked, since „−0” reads as a fault of the record. Facts the game state keeps stand after a load, so the paragraph does too: the chronicle lives in the memory of the page and not in the saved game, so after a load it begins with the paragraph of the last encounter, composed from the facts the saved state already holds — the creature, the attack minute and the result — and the entries from before the load are lost. The size of a chronicle is measured, with the chronicle's own code fed with readings every 200 ms at pace 16, on 30 seeds for each variant, one character, in a game that already knew everything, so that no discovery was made in it: a map run of Las with a program of 17 rules went on to game minute 1670 as a median (341 to 1816) and gave a median of 227.5 entries and 16 990 bytes of raw JSON, at most 255 entries and 18 892 bytes, about 75 bytes an entry, and a map run of „Las — głębiej” with a fighting program and supplies from the chest a median of 118 entries and 8 822 bytes, at most 186 entries and 13 853 bytes; the measurement leaves out the player's changes to the copy of the program, discoveries and the paragraph of the last encounter, which the screen composes from the game state, and every map run in it ended in a death, none in a completion. The choice rests on one unmeasured assumption, the rarity of a refresh in the middle of a map run. The window gives the paragraph a section of its own and keeps it out of „Ostatnie minuty”, so the same paragraph does not stand twice in it. Accepted with it: on Las — głębiej, whose condition counts two beaten attacks, the chronicle does not show the first encounter; one more path in the code, with its test; after a load the chronicle holds the entry of the fight without the entries that preceded it; in „Ostatnie minuty” an attack does not stand among the other entries, though the paragraph gives the game minute of the attack. In the minutes of an attack „Teraz” is the inscription alone, with no icon, no number of a rule and no minutes: „Potem” right below it already says by which rule the mage fights, so a second same number would give the player nothing, and the predecessor game's round and number of the combat rule are lost without loss, since this game counts no rounds. The inscription comes from the state of the combat in progress and not from the function that picks the rule a character carries out, so the invariant on what the rows show from that function names it as an exception. After a death in combat „Teraz” names the archetype that died, as at every other death (D-334). From the resolution minute „Teraz” says what the character does: the next action is under way in that minute and the scene shows it, so where the game stands paused there, as at the discovery after a first beaten wolf, the words of the fight would contradict the picture. Accepted with it: in an ordinary fight the words of the fight leave a game minute earlier, 1 s at the pace 1x. Accepted with the weapon named at a blow: the paragraph grows longer, and after a weapon is drawn its name stands twice. A throw names its weapon as a blow does, so the player sees which weapon is lost.
 *Rejected:* replaying combat to draw its record — a changed program could change the account; hiding it on death — removes the evidence of defeat; the paragraph kept under the scene as well as in the chronicle — the same text in two places; every attack keeping its paragraph in the chronicle — the paragraph would no longer stand only until another attack replaces it; an entry of the chronicle for each exchange of blows, as in loop („Wilk gryzie: −7”) — a departure from the one paragraph of an encounter; the paragraph counted among the entries of „Ostatnie minuty” and in a section of its own as well — the same paragraph twice in the window; the paragraph in „Ostatnie minuty” where it is among the last entries and in a section of its own only where it is not — two cases to build and check, the section sometimes there and sometimes not, and after a load „Ostatnie minuty” holding one entry or none; a chronicle empty after a load — after a refresh the player cannot return to why the streak fell, and the paragraph of the last encounter stands nowhere; the whole chronicle in the saved game — the version of the saved game would rise at once, and by D-206 the saved games that hold the players' programs would be discarded, the chronicle would add the size measured above to a saved game that is not sent over the limit of 64 KiB (D-207), a limit on the entries, the oldest dropped, would make untrue the sentence of D-338 that a manual map run keeps a chronicle of what happened in it, and raising the limit of the server changes D-104 and D-207 and is work in the account server; the number of the combat rule that the turn would pick standing in „Teraz” beside the inscription, with a click that scrolls to it — the same number twice, in „Teraz” and one row lower in „Potem”; no „Teraz” after the end of a map run, or „Teraz” staying on the last action — the first leaves the player, once „✕” has closed the end-of-run window, with nothing on the screen to read why the map run ended, and the second reads after a death as something the mage still does; for the words of a death: „Postać” for every archetype, as „Postać zamarzła” — it does not say who died where the game has two archetypes, and the mage loses its own words; „Mag …” for every archetype — the scene shows a craftsman and the text calls it a mage, which is untrue; the weapon in brackets, „Mag uderza (włócznia): wilk 18/24” —
 no declension, but it reads as a technical note, and the instrumental of the data stays unused; no weapon named, „Mag uderza: wilk 18/24” — a player whose program changes the weapon in combat cannot
-check what the character struck with; „Mag rzuca bronią: niedźwiedź 46/70” at a throw — no work, but at a weapon thrown from the hand the paragraph does not say what was lost; the words of what the character does from the resolution minute only while the game stands paused at a discovery — a second exception in the same decisions, and an ordinary pause of the player in that minute still contradicts the picture; the words of the fight in „Teraz” through the resolution minute — every player sees the contradiction after the first beaten wolf; for the sentence of a weapon's power, what was weighed is unknown; before the turns the first announcement alone — the player learns the other moves only in the fight. For the sentences of the announcement, of what came of the action and of a lost turn, what was weighed is unknown.
+check what the character struck with; „Mag rzuca bronią: niedźwiedź 46/70” at a throw — no work, but at a weapon thrown from the hand the paragraph does not say what was lost; the words of what the character does from the resolution minute only while the game stands paused at a discovery — a second exception in the same decisions, and an ordinary pause of the player in that minute still contradicts the picture; the words of the fight in „Teraz” through the resolution minute — every player sees the contradiction after the first beaten wolf; for the sentence of a weapon's power, what was weighed is unknown; before the turns the first announcement alone — the player learns the other moves only in the fight. For the sentences of the announcement, of what came of the action, of the defence of each side and of a lost turn, what was weighed is unknown.
 
 ### D-148 — Where is an attacking creature pictured today?
 
@@ -8121,22 +8124,24 @@ An attacking creature appears in the encounter's text and in the scene, and the 
 *Rationale:* Combat actions belong to skills like other learned actions, so predispositions govern their availability. „Uderz — {rzecz}” is one action whatever weapon is its target, so every strike grows the same tree, the club as the stick. „Ucisk — {rzecz}” dresses a wound as „Opatrz — {rzecz}” does, so it grows the skill of the dressing and of the making of the bandage, and a mage that dresses a wound outside combat can do so in it. „Iskra”, „Podmuch” and „Zawierucha” are spells, so each grows the tree of its spell, and „Zawierucha”, the action that the branch of the tree of „Podmuch” opens, grows that tree as „Ucisk — {rzecz}” grows the tree of the branch that opens it, so that the spells are open to the mage through its predispositions too (D-120). Accepted with it: „Zawierucha” costs 30 nature energy and gives its tree as much practice as „Podmuch”, which costs 20.
 *Rejected:* making the combat actions skill-free — opens them to every archetype rather than through its predispositions; the strike with another weapon in the hand swapping it itself in the same turn — it widens D-457, and one rule starts doing two things in one turn; a separate action „Uderz — tłuk” beside „Uderz — patyk” — against D-443, and each later weapon is another kind of action in several files of code and of tests; the making of the bandage as a skill of its own — a second new tree in which there is nothing to buy until a branch is made for it, cheap to undo; only „Opatrz — Opatrunek” and „Ucisk” growing the tree — it grows about half as slowly, since the making gives nothing, cheap to undo; „Zawierucha” growing the tree of another skill or none — the same row of data and test with another tree, but with none an action that no skill grows is open to every character (D-120), so „Zawierucha” would escape the rule that the trees of the mage open its spells; „Żar” and „Szron” as branches of today's spell trees, as „Zawierucha” is of that of „Podmuch” — it changes trees just laid out and their share of about two thirds, and a new spell shares the points of a tree with today's branches; for the skills that „Rzuć” grows, what was weighed is unknown.
 
-### D-151 — Whose health do combat conditions compare?
+### D-151 — Whose health and stamina do combat conditions compare?
 
 The condition „Zdrowie” compares the acting side’s current health points, and „Zdrowie przeciwnika” compares its opponent’s current health points, with strict less-than comparison in the direction „poniżej” and from the number up in „co najmniej”; both offer 0–100 in steps of 1, with defaults 50 and 10 respectively. The character chooses its rule immediately before its action, from the ordered groups and repertoire of its program, and the creature chooses nothing: it follows its sequence of moves (D-1240). Outside combat the own-health condition still reads the character’s health and the opponent-health condition is false, while ordinary world conditions keep their meaning in combat; the opponent-health condition is false outside combat in both its directions.
 
+The condition „Wytrzymałość” compares the character's stamina (D-1260) with a number from 0 to 100 in steps of 1, 50 at first, in both directions, and holds in neither outside a fight nor for a character without stamina. A condition read in the creature's turn reads the state after the character's turn (D-1263).
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-23 · derives from D-119 · derives from D-140 · derives from D-1240
-- **Verification:** No invariant and no test checks the world conditions in combat. An agent
+- **Relations:** derives from D-23 · derives from D-119 · derives from D-140 · derives from D-1240 · derives from D-1260 · derives from D-1263
+- **Verification:** No invariant and no test checks the world conditions in combat, what „Wytrzymałość” asks or the state a condition reads in the creature's turn. An agent
   compares a change with that part:
   - complies: a rule of „Zapas poniżej” 1 stick and „Kopnij” chosen in a turn while the backpack holds
     no stick
-  - violates: a world condition read as false in combat, or read of the opponent
+  - violates: a world condition read as false in combat, or read of the opponent; „Wytrzymałość co najmniej 0” holding outside a fight
 - **Origin:** none
 
 *Rationale:* A condition reads the situation of the character and of its opponent at the moment the character chooses, and the creature's moves are announced, so nothing is left for the creature to choose.
-*Rejected:* percentages — changes the accepted numbers of the thresholds. For conditions that are the character's alone, what was weighed is unknown.
+*Rejected:* percentages — changes the accepted numbers of the thresholds. For conditions that are the character's alone, for the numbers and the reach of „Wytrzymałość” and for the state read in the creature's turn, what was weighed is unknown.
 
 ### D-480 — What does a beaten attack leave to the character, and where does it go?
 
@@ -8215,7 +8220,7 @@ The burning that the power of a weapon left on the creature (D-791) refuses „�
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-140 · derives from D-144 · derives from D-580
 - **Verification:** No invariant and no test checks the casting of „Żar” and „Szron”, their damage and turns, or when „Żar”, „Szron” and „Zawierucha” are refused. An agent compares a change with that part:
-  - complies: „Szron” refused on a creature that „Kopnij” toppled, the next rule acting
+  - complies: „Szron” refused on a creature that „Podcięcie” threw over, the next rule acting
   - violates: „Zawierucha” cast on a creature that already loses turns
 - **Origin:** none
 
@@ -8251,40 +8256,39 @@ The sword is a weapon kept piece by piece (D-996) and is thrown by the same rule
 
 The weapon flies from the main hand, and into an empty main hand it comes from the backpack in the same turn, the piece that came there first (D-457, D-474), while with another weapon in the hand the throw is not carried out, as „Uderz” is not. After the throw the main hand is empty. The multiplier stands in the data of the action (D-18).
 
-A throw at a creature in its guard misses (D-1241).
+A throw always hits: the creature does not defend against it (D-1262).
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-18 · derives from D-120 · derives from D-144 · derives from D-443 · derives from D-457 · derives from D-471 · derives from D-474 · derives from D-1241
-- **Verification:** No invariant and no test checks the place of the multiplier. An agent compares a change with that part:
+- **Relations:** derives from D-18 · derives from D-120 · derives from D-144 · derives from D-443 · derives from D-457 · derives from D-471 · derives from D-474 · derives from D-1262
+- **Verification:** No invariant and no test checks the place of the multiplier, or that a throw always hits. An agent compares a change with that part:
   - complies: the multiplier read from the data of the action
-  - violates: the multiplier written into the code of the simulation; „Rzuć” refused to a sword in the main hand
+  - violates: a wolf dodging a thrown knife; the multiplier written into the code of the simulation; „Rzuć” refused to a sword in the main hand
 - **Origin:** none
 
 *Rationale:* The program decides on which creature, and at which of its moves, to spend a weapon that the craftsman made and the mage got from it. The throw multiplies the whole damage of the piece, so a better maker's weapon is worth more in it too. Accepted with it: a character with a chest full of knives wins a fight by its stock alone, held back by the craftsman's work and by the room of the backpack; a weapon almost worn out is worth throwing before it breaks. Where play shows it too easy, the multiplier is the first number to change.
-*Rejected:* a throw of the stick too — it works from the first map, but sticks grow back and take the place of the craftsman's weapons; „Zamach”, a turn of preparing and then a stronger blow — mainly for a mage that can hold the creature still; „Ogłuszenie”, a blow that takes a turn of the creature — simple, but the mage has such a spell; for the strength: the maker's addition counted once, the damage of the piece and twice the number of its kind — three knives take the bear for 36 health in anyone's hand, but the player cannot guess the rule and a better knife changes almost nothing in the throw; three times the damage — no cost to the product known; for the sword, what was weighed is unknown.
+*Rejected:* a throw of the stick too — it works from the first map, but sticks grow back and take the place of the craftsman's weapons; „Zamach”, a turn of preparing and then a stronger blow — mainly for a mage that can hold the creature still; „Ogłuszenie”, a blow that takes a turn of the creature — simple, but the mage has such a spell; for the strength: the maker's addition counted once, the damage of the piece and twice the number of its kind — three knives take the bear for 36 health in anyone's hand, but the player cannot guess the rule and a better knife changes almost nothing in the throw; three times the damage — no cost to the product known; for the sword and for a throw that always hits, what was weighed is unknown.
 
 ### D-1240 — How does a creature act in a fight?
 
 A creature repeats one fixed sequence of moves kept in the game's data, from its first move in every
-fight, with no draw and no condition. A move is an ordinary blow, a strong blow or a guard.
+fight, with no draw and no condition. A move is an ordinary blow or a strong blow. Its blows cost the creature no stamina, so an announced blow takes nothing to carry out.
 
-The wolf has 36 health and its moves are a bite of 6, an ordinary blow, a leap of 16, a strong blow,
-and circling, a guard. The bear has 90 health and its moves are a paw blow of 9 and again a paw blow
-of 9, both ordinary, and a crush of 30, a strong blow. The fox has 48 health and its moves are a
-bite of 9, an ordinary blow, and dodging aside, a guard.
+The fox has 24 health and its moves are a bite of 3, an ordinary blow, and a strong bite of 8, a strong blow; it has no defence. The wolf has 24 health and its moves are a bite of 4, an ordinary blow, and a leap of 10, a strong blow; its defence is a dodge with a chance of 30 %, and of its 30 stamina a defence costs 30 and 30 come back in a round. The bear has 66 health and its moves are a paw blow of 7 and again a paw blow of 7, both ordinary, and a crush of 24, a strong blow; its defence is a counterattack of 15, and of its 100 stamina a defence costs 100 and 50 come back in a round.
+
+The fox is the easiest of the three and the bear the hardest.
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-140
+- **Relations:** derives from D-140 · derives from D-1260
 - **Verification:** No invariant and no test checks any part of this decision. An agent compares a
   change with it:
   - complies: a new creature added to the data with its sequence of moves, which the engine reads as it reads the wolf's; the wolf opening every fight with its bite
   - violates: a creature that takes a move by its health or by a draw; a sequence that goes on in the next fight where it stopped
 - **Origin:** none
 
-*Rationale:* A sequence that repeats can be read, so a program answers it, and with no draw the turns of a fight are known at its attack (D-830). A move of one of three kinds lets one program answer every creature.
-*Rejected:* a dodge with a chance of success — no cost to the product known; only a better showing of the fight with no move to answer — no cost to the product known; for the start of the sequence, for no condition and for the numbers of the creatures, what was weighed is unknown.
+*Rationale:* A sequence that repeats can be read, so a program answers it, and with no draw in the moves and a dodge drawn from what the attack already fixes (D-1261), the turns of a fight are known at its attack (D-830). The creatures defend each in its own way, so the program that wins depends on the creature. The fox is the first creature a player meets, so it is the one with no defence.
+*Rejected:* the wolf and the fox both dodging — no cost to the product known; the fox dodging and the wolf not — the fox would be harder than the wolf; a dodging creature that a kick tires — one program would be the best or nearly the best against every creature; only a better showing of the fight with no move to answer — no cost to the product known; for the start of the sequence, for no condition and for the numbers of the creatures, what was weighed is unknown.
 
 ### D-1241 — What does a creature's guard stop, and what gets through it?
 
@@ -8311,13 +8315,14 @@ a guard.
 
 ### D-1242 — What does the condition „Przeciwnik szykuje” ask about?
 
-The condition „Przeciwnik szykuje” asks for the kind of the move the creature announced in the turn,
-an ordinary blow, a strong blow or a guard, and not for a particular move or creature. It is false
+The condition „Przeciwnik szykuje” asks for the kind of the blow the creature announced in the round, an ordinary blow or a strong blow, or for „obronę”, which holds while the creature has the stamina to defend, and not for a particular move or creature. It is false
 for each of the three outside a fight and in a turn the creature loses.
+
+„Obronę” can hold together with the kind of the blow, and the announcement holds to the end of the round.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-140 · derives from D-1240
+- **Relations:** derives from D-140 · derives from D-1240 · derives from D-1262
 - **Verification:** No invariant and no test checks any part of this decision. An agent compares a
   change with it:
   - complies: one rule „Przeciwnik szykuje mocny cios → Odskocz” answering the leap of the wolf and the crush of the bear
@@ -8325,17 +8330,17 @@ for each of the three outside a fight and in a turn the creature loses.
 - **Origin:** none
 
 *Rationale:* One good program answers every creature, and a new creature adds no entry to the pick of the condition.
-*Rejected:* a condition on a particular move, such as the leap of the wolf — rules of its own for each creature, and a list that grows with each; one program winning against every creature and a fitted one losing less — a second new condition and an exception to the kick at a guard, with a clear gain by a calculation at the bear alone. For the condition outside a fight and in a lost turn, what was weighed is unknown.
+*Rejected:* a condition on a particular move, such as the leap of the wolf — rules of its own for each creature, and a list that grows with each; one program winning against every creature and a fitted one losing less — a second new condition and an exception to the kick at a guard, with a clear gain by a calculation at the bear alone. For the condition outside a fight and in a lost turn, for „obronę” as the third pick and for the announcement holding to the end of the round, what was weighed is unknown.
 
 ### D-1243 — How does the player see the move a creature announces?
 
-An announced move is shown by the pose of the creature, by a sign over its head that stands through
-the whole turn, and by a sentence of the chronicle (D-147). Each kind of move has a coloured sign of
-its own, and the same sign stands at the condition „Przeciwnik szykuje” (D-1242).
+An announced move is shown by the pose of the creature, by a sign over its head that stands through the whole round, and by a sentence of the chronicle (D-147). Each kind of move has a coloured sign of its own, and the same sign stands at the condition „Przeciwnik szykuje” (D-1242).
+
+Where the creature has the stamina to defend, the sign of its defence stands beside the sign of the blow, one sign for a dodge and another for a counterattack. The condition keeps the shield for its pick „obronę”, whose description says that it covers both, and a later kind of defence gets no sign of its own by that alone.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-147 · derives from D-1240 · derives from D-1242
+- **Relations:** derives from D-147 · derives from D-1240 · derives from D-1242 · derives from D-1262
 - **Verification:** No invariant and no test checks any part of this decision. An agent compares a
   change with it:
   - complies: the sign of a strong blow standing over the bear until the crush is carried out, and the same sign beside „mocny cios” in a rule
@@ -8343,12 +8348,11 @@ its own, and the same sign stands at the condition „Przeciwnik szykuje” (D-1
 - **Origin:** none
 
 *Rationale:* The scene is watched and a pose alone is easy to miss on a phone, so a sign says the kind at a glance, and the sign at the condition ties what the player sees to the rule that answers it.
-*Rejected:* the pose alone — easy to miss on a phone; a caption under the scene with no new poses — the fight is read and not watched. For the sign through the whole turn and for its colours, what was weighed is unknown.
+*Rejected:* the pose alone — easy to miss on a phone; a caption under the scene with no new poses — the fight is read and not watched. One shield over the creature for both defences — no cost to the product known. For the sign through the whole round and for its colours, what was weighed is unknown.
 
 ### D-1244 — What does the game carried into the fight with announced moves tell its player?
 
-The notice above a carried game (D-96) holds one more sentence, which says that „Uderz” alone is no
-longer enough and that the condition „Przeciwnik szykuje” answers the announced move. It is true for
+The notice above a carried game (D-96) holds one more sentence, which says that actions of a fight use up strength, that part of the animals defends against a weapon and that the condition „Przeciwnik szykuje” answers it. It is true for
 a player who knows a creature and whose game is older than the fight with announced moves, and it
 stands before the sentence of D-563.
 
@@ -8363,7 +8367,7 @@ A game carried from before that fight holds „Kopnij” wherever its programs h
   - violates: the sentence shown to a player who knows no creature; a rule with „Kopnij w łapę” dropped from a carried program
 - **Origin:** none
 
-*Rationale:* A player who knows a creature has a program that relied on the old fight, so one sentence says that the strike alone no longer wins and what answers the announcement. A player who knows no creature has no such program to mend.
+*Rationale:* A player who knows a creature has a program that relied on the old fight, so one sentence says what changed in the fight and what answers it. A player who knows no creature has no such program to mend.
 *Rejected:* the rules with „Kopnij w łapę” dropped from the programs and named by the notice — a hole in the program of the player, of middling cost to undo. For who reads the sentence and where it stands, what was weighed is unknown.
 
 ### D-1245 — Which blow of a creature does the game give where it gives one?
@@ -8384,19 +8388,71 @@ numbers that the record of a map is kept with (D-441), it is the blow of its str
 *Rationale:* The strongest blow is the one that can cost the character its life, so it is the one a player reads before sending a character.
 *Rejected:* unknown
 
+### D-1260 — What does a character pay for its actions in a fight with?
+
+An action of a fight uses up one resource of the character, which the data of its archetype name: a mage nature energy, every other archetype stamina. The maximum of a resource, what a fight starts with, the cost of each action and what comes back in a round stand in the game's data, and the maximum, the cost and the return are read in one place for the character and the creature. An action whose cost the resource does not reach is passed over, as any action not feasible then (D-177).
+
+The resources come back at the end of a round, after both turns, also in a round in which the creature loses its turn.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-18 · derives from D-23 · derives from D-140
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
+  change with it:
+  - complies: a mage paying for a strike in a fight with nature energy and a craftsman with stamina; an item that raises the maximum of a character read where the maximum is read
+  - violates: a character paying a strike with both resources; a cost written into the code of the fight; stamina coming back between the two turns of a round
+- **Origin:** none
+
+*Rationale:* A resource that attacks and dodges both use up limits them in a long fight, so that dodging and striking at every turn cannot go on for ever. A mage has a resource of magic of its own, and a character without one gets stamina. One place that reads the maximum, the cost and the return lets an item, a spell or a rest change them later.
+*Rejected:* a defence that does not work twice running — no cost to the product known; an ordinary dodge for half a blow — no cost to the product known; stamina for every character beside nature energy — no cost to the product known; a scale of 10 for the character and 3 for a creature — no cost to the product known; the same maximum of 100 for every side — a creature could not have less than a character; for the return at the end of a round, what was weighed is unknown.
+
+### D-1261 — What in a fight is drawn at random?
+
+A dodge of the character and a dodge of a creature succeed with a chance in percent that the game's data give, and nothing else of a fight is drawn. Whether a dodge succeeds depends on the seed of the map run, the minute of the attack, the round and the side that dodges, and not on the program or on the draws before it.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-22 · derives from D-140
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
+  change with it:
+  - complies: the same attack giving the same result of the dodge in its third round after a change of the program and after a reload
+  - violates: a blow whose damage varies by a draw; a dodge drawn anew after the player changes a rule
+- **Origin:** none
+
+*Rationale:* A dodge that may fail keeps a fight from being solved for certain, while the announcement and the damage stay fixed, so that the program still answers what it reads. A draw that neither the program nor the earlier draws move cannot be tried again by changing a rule or loading the game.
+*Rejected:* a fight with no draw at all — no cost to the product known.
+
+### D-1262 — What does a creature's defence stop, and what gets through it?
+
+A creature whose data give it a defence defends in the character's turn against „Uderz” and „Kopnij” while its stamina reaches the cost of the defence, and it pays that cost for a failed dodge too, while spells and „Rzuć” always hit. A blow that a creature dodged wounds nothing, gives no practice, wears no weapon and starts no power of an enchanted weapon, and it takes its cost from the character's resource all the same. „Kopnij” provokes the defence and so takes the stamina of one defence, no counterattack answers it, and from a creature that cannot afford a defence it takes nothing.
+
+A counterattack is a blow of the creature for the shield, the breastplate, a waiting „płomyk” and the Otulina of „Druga skóra”, the character does not dodge it, and a creature that the character's blow beats does not give it.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-140 · derives from D-144 · derives from D-1240 · derives from D-1260
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
+  change with it:
+  - complies: a bear hit by „Uderz” giving back its counterattack at once while its stamina reaches the cost; „Iskra” hitting a wolf that has the stamina to dodge
+  - violates: a wolf dodging „Iskra” or a thrown knife; „Odskocz” avoiding a counterattack; a bear striking back at a kick
+- **Origin:** none
+
+*Rationale:* A defence that works against a weapon and not against a spell or a throw gives each its use, and a defence that costs stamina can be worn down, by a kick too, which costs the character nothing.
+*Rejected:* for what a creature defends against, what was weighed is unknown; for a dodged blow, for the kick and for a counterattack as a blow of the creature, what was weighed is unknown.
+
 ## Character skills and nature energy
 
 How character skills and their branches grow and act, and how a mage's nature energy is spent and comes back.
 
-### D-175 — What does a mage pay for spells with?
+### D-175 — What does a mage pay for with nature energy?
 
 Each spell costs the mage nature energy, which comes back by itself only while the mage is well fed;
-empty nature energy closes the spells and takes no health. A character without nature energy has no spells and pays nothing for them, and in its map run the condition „Energia natury” never holds, whatever number it asks for, while the condition stays in its repertoire.
+empty nature energy closes the spells and takes no health. In a fight „Uderz”, „Rzuć” and „Odskocz” take a mage's nature energy too, at costs of their own that are lower than their costs in stamina (D-1260). A character without nature energy has no spells and pays nothing for them, and in its map run the condition „Energia natury” never holds, whatever number it asks for, while the condition stays in its repertoire.
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** none
-- **Verification:** No invariant and no test checks a character of an archetype that the data give
+- **Relations:** derives from D-1260
+- **Verification:** No invariant and no test checks what „Uderz”, „Rzuć” and „Odskocz” take of a mage's energy in a fight, a character of an archetype that the data give
   no nature energy beyond those they hold, or a number of the energy that a saved program holds beyond
   the range of the condition. An agent compares a change with that part:
   - complies: an archetype added to the data with no nature energy, whose characters carry out no
@@ -8409,7 +8465,7 @@ empty nature energy closes the spells and takes no health. A character without n
 need. Satiety stays an indirect price: a mage's program keeps eating higher than another's, and a
 mage who eats too little loses the spells first and only then, like anyone, health. What a character without nature energy lacks is the energy, not a part of it, so nothing lies below a number there or above it, and the archetype decides it, since a stored number of the energy could stand below a number a saved program holds. Conditions do not depend on the archetype, so the condition stays in the repertoire. Accepted with it: such a rule never starts and its dark bar does not say why.
 *Rejected:* satiety as the price of spells — every spell would bring hunger nearer, and a mage
-casting spells would be a mage dying; for the condition of a character without nature energy: an energy of zero that never changes, the condition holding at every number from 1 up — a rule such as „Energia natury poniżej 30 → Jedz” would start whenever there is something to eat and push out the rules under it; the condition outside the repertoire and its rule passed over, with a reason of its own — conditions filtered by the archetype, a new field of its data and a new reason; a full energy as every character has — the screen would show an energy the character does not have.
+casting spells would be a mage dying; for the condition of a character without nature energy: an energy of zero that never changes, the condition holding at every number from 1 up — a rule such as „Energia natury poniżej 30 → Jedz” would start whenever there is something to eat and push out the rules under it; the condition outside the repertoire and its rule passed over, with a reason of its own — conditions filtered by the archetype, a new field of its data and a new reason; a full energy as every character has — the screen would show an energy the character does not have; for the cost of „Odskocz” in nature energy, 1 — the dodge would be nearly free — and 8 — the mage would clearly lose on Las — matecznik and in the Martwa strefa; for the costs of „Uderz” and „Rzuć”, what was weighed is unknown.
 
 ### D-176 — With how much nature energy does a mage start a map run?
 
@@ -8436,36 +8492,26 @@ start after a „Restart” is full too was not checked there, and is settled by
 *Rejected:* a cap, a start, a price, a rate or a threshold of nature energy other than the
 predecessor game's, chosen one by one instead of its numbers taken together.
 
-### D-177 — What does too little nature energy do to a spell?
+### D-177 — What does too little of a resource do to an action?
 
 A mage carries out a spell while its nature energy reaches the spell's price in the game's data,
 and the energy leaves when the spell takes place; with less, the program passes over a program rule
 with that spell and picks a later one, as for any action of the character not feasible then, and
-the rule stays in the program, naming „brak energii natury: {ma} z {trzeba}”.
+the rule stays in the program, naming „brak energii natury: {ma} z {trzeba}”. An action of a fight that the character's resource does not reach is passed over in the same way, its rule naming „brak wytrzymałości: {ma} z {trzeba}” where the resource is stamina (D-1260).
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-23 · derives from D-175
-- **Verification:** invariants: nature-energy-range. tests: „Zapal — ognisko”, „Zapal — Patyk” and
-  „Zapal — ognisko” with „Czysty płomień” feasible with nature energy equal to the price of 10 and
-  not with less; a program passing over its rule „Zapal — Patyk” with 5 nature energy to pick the
-  next rule, and picking it with 10; „Otul” refused with 24 nature energy, naming „brak energii
-  natury: 24 z 25”, and carried out with 25, „Wyczuj — {rzecz}” with 9 and 10 and „Odnów — {rzecz}”
-  with 14 and 15 the same, 24.9 not reaching 25; a program rule of a spell passed over, staying in
-  the program with its reason and winning again once the energy reaches the price; the energy of
-  „Otul”, „Wyczuj — {rzecz}” and „Odnów — {rzecz}” leaving when the spell has taken place, none of
-  „Otul” leaving where an attack cuts it short, and the energy of a spell of combat taken in its
-  turn; „Zapal” with a thing to light other than the stick, laid in a test, refused with the thing
-  carried and no nature energy, naming „brak energii natury: 0 z 10”, and its 10 nature energy
-  leaving at the end of the lighting. For a program rule of „Zapal — ognisko” passed over, for the
-  rule staying in the program and, with a target of „Zapal” other than the stick, for the program
-  passing over its rule and for nature energy equal to the price being enough, an agent compares a
-  change with the part no invariant and no test holds:
+- **Relations:** derives from D-23 · derives from D-175 · derives from D-1260
+- **Verification:** invariants: nature-energy-range. No invariant and no test checks an action of a fight passed over for
+  want of its resource or the reason its rule names, and for a program rule of „Zapal — ognisko” passed
+  over, for the rule staying in the program and, with a target of „Zapal” other than the stick, for the
+  program passing over its rule and for nature energy equal to the price being enough, an agent compares
+  a change with the part no invariant and no test holds:
   - complies: a program rule „Zapal — ognisko” passed over with 5 nature energy and the next program
     rule carried out, the rule still standing in the program and carried out once the energy has
     come back to 10; „Zapal — Pochodnia” passed over with 5 nature energy and carried out with 10
   - violates: a program rule of Płomyk taken out of the program, or switched off, for want of nature
-    energy; a torch lit with 5 nature energy
+    energy; a torch lit with 5 nature energy; a strike carried out by a character with less stamina than it costs
 - **Origin:** none
 
 *Rationale:* a spell the mage cannot pay for is no action of the character to carry out then, so the
@@ -8484,7 +8530,7 @@ as an attack in the middle of a lighting does today.
 *Rejected:* a cap, a start, a price, a rate or a threshold of nature energy other than the
 predecessor game's, chosen one by one instead of its numbers taken together; the energy leaving
 when a spell starts and lost to an attack that interrupts it — the player learns two rules, „Zapal”
-paying at the end and the other spells at the start, which D-63 refused for the lighting.
+paying at the end and the other spells at the start, which D-63 refused for the lighting; for an action of a fight passed over and its words, what was weighed is unknown.
 
 ### D-178 — What does the body row show of a mage's nature energy?
 
@@ -8494,15 +8540,16 @@ stands as the other cells of the body row do (D-337): the name „Energia natury
 number at its right, under them a white bar, full at the cap of the energy (D-40), and on a click
 the explanation of the energy (D-450). The cell stands only for a character whose archetype has nature energy, as the archetype's data say, and the body row of any other character ends without it.
 
+In the minutes of a fight alone the body row of such a character holds the cell „Wytrzymałość” (D-1264).
+
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-125 · derives from D-337
+- **Relations:** derives from D-125 · derives from D-337 · derives from D-1264
 - **Verification:** No invariant and no test checks what decides whether the cell stands for an
-  archetype added to the data. An agent compares a change with that part:
-  - complies: an archetype added to the data with no nature energy, whose characters have a body row of
-    three values with no change of the code of the row
+  archetype added to the data, or when the cell „Wytrzymałość” stands. An agent compares a change with that part:
+  - complies: an archetype added to the data with no nature energy, whose characters have a body row of three values outside a fight with no change of the code of the row
   - violates: „Energia natury 0” or „Energia natury 100” in the body row of a craftsman; the cell left
-    out where the number of the energy is zero, or by the name of an archetype in the code
+    out where the number of the energy is zero, or by the name of an archetype in the code; the cell „Wytrzymałość” standing on a walk between tiles
 - **Origin:** none
 
 *Rationale:* the player reads the energy that opens and closes the spells beside the values of the
@@ -8515,7 +8562,7 @@ down to a whole number as satiety and health are. Its cell takes the bar and the
 other cells have, so the row reads as one, and its fill is white, the colour of the energy among
 the colours of the values. Accepted with it: a longer body row, and a player who sees the energy before discovering
 the condition on it. A character whose archetype has no nature energy has no number to show, so its row ends without the cell.
-*Rejected:* the body row as it stood, with no nature energy; what was weighed for the role of its number is unknown; for a character with no nature energy, „Energia natury 0” — it reads as an energy spent, and the condition on it would have to hold; „Energia natury 100” — the screen shows an energy the character does not have; the condition on it outside the repertoire besides the cell left out — conditions filtered by the archetype, for one rule that never starts.
+*Rejected:* the body row as it stood, with no nature energy; what was weighed for the role of its number is unknown; for a character with no nature energy, „Energia natury 0” — it reads as an energy spent, and the condition on it would have to hold; „Energia natury 100” — the screen shows an energy the character does not have; the condition on it outside the repertoire besides the cell left out — conditions filtered by the archetype, for one rule that never starts; for the cell of stamina in the minutes of a fight alone, what was weighed is unknown.
 
 ### D-191 — How does a character skill grow?
 
@@ -8559,14 +8606,14 @@ A character is described by traits, character skills and the predispositions of 
 
 ### D-193 — When and how much practice does an action add?
 
-An action ending in effect adds one practice to the character skill its pair of verb and target grows, in the game minute of that effect, even if the effect includes several pieces or tiles. Eating has its effect when the food is eaten, even at full satiety; a dodge has its effect when a strong blow (D-1240) missed by it, counted in the turn of that blow.
+An action ending in effect adds one practice to the character skill its pair of verb and target grows, in the game minute of that effect, even if the effect includes several pieces or tiles. Eating has its effect when the food is eaten, even at full satiety; a dodge has its effect when any blow of a creature missed by it, counted in the turn of that blow.
 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-191
 - **Verification:** No invariant and no test checks which dodge adds practice, the practice of a kick, or that of eating a food other than the berry. An agent compares a change with that part:
-  - complies: a dodge in the turn of a leap adding one practice to „Unik przed ciosem”; a kick that deals damage adding one practice to „Kopanie” in the turn it lands
-  - violates: a dodge in the turn of a bite or of a guard adding practice; a kick adding one practice for each point of damage it deals
+  - complies: a successful dodge of a bite or of a leap adding one practice to „Unik przed ciosem”; a kick that deals damage adding one practice to „Kopanie” in the turn it lands
+  - violates: a failed dodge adding practice; a kick adding one practice for each point of damage it deals
 - **Origin:** none
 
 *Rationale:* The counter measures successful actions, not their quantity, so an action bringing several pieces or tiles, as „Obchód” and „Zwiad” do, adds one practice, and a gathering whose piece did not get into the backpack adds none. The effect is counted case by case in the game minute in which the action gives it; the cases follow the tests of the predecessor game. Accepted with it: eating at full satiety can grow eating, at the cost of berries, so a program can grind eating by paying with berries.
@@ -8770,7 +8817,7 @@ On Las a program built of the closed lists of conditions and actions solves the 
 
 ### D-379 — What are the effects and prices of the branches of the character skills, apart from those that D-497, D-498, D-562, D-581, D-772, D-793 and D-995 give?
 
-Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Wprawne oko” +5 percentage points of the chance of a gathering, prices 1, 1, 1; „Pełna garść” 2 pieces in place of 1 from a successful gathering, price 3; „Obchód” 40 minutes and 12 pieces, price 3; „Oszczędne dorzucanie” +5 minutes of burning from a piece fed to a campfire, prices 1, 1, 2; „Zgrabna konstrukcja” −5 minutes of making a campfire, prices 1, 2, 2; „Szybka ręka” −1 minute of „Zapal — ognisko” and of every „Zapal — {rzecz}”, prices 1, 1, 1; „Czysty płomień”, price 3; „Wprawny krok” −3 minutes of exploring, prices 1, 1, 1; „Długi krok” −2 minutes of each step between tiles, prices 1, 2; „Zwiad”, price 3; „Mocniejszy cios” +2 damage of a blow with any weapon, prices 1, 1, 1, 1; „Cięższy kop” +1 damage of a kick, prices 1, 1;  „Szybki posiłek” −1 minute of „Zjedz” with every food, prices 1, 1, 1; „Dłuższa otulina” +20 minutes of Otulina, prices 1, 1; „Tańsza otulina” −5 nature energy of „Otul”, prices 1, 1; „Mocniejsza iskra” +2 damage of „Iskra”, prices 1, 1, 1; „Dalsze wyczucie” +1 step of the radius, prices 1, 2; „Szersze wyczucie” +1 tile revealed at once, prices 1, 2; „Głębsza odnowa” +2 blows given back, prices 1, 1, 1; „Druga skóra”, „Rozbłysk” and „Zawierucha”, price 3 each. These numbers stand in the data of the character skills (D-18).
+Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Wprawne oko” +5 percentage points of the chance of a gathering, prices 1, 1, 1; „Pełna garść” 2 pieces in place of 1 from a successful gathering, price 3; „Obchód” 40 minutes and 12 pieces, price 3; „Oszczędne dorzucanie” +5 minutes of burning from a piece fed to a campfire, prices 1, 1, 2; „Zgrabna konstrukcja” −5 minutes of making a campfire, prices 1, 2, 2; „Szybka ręka” −1 minute of „Zapal — ognisko” and of every „Zapal — {rzecz}”, prices 1, 1, 1; „Czysty płomień”, price 3; „Wprawny krok” −3 minutes of exploring, prices 1, 1, 1; „Długi krok” −2 minutes of each step between tiles, prices 1, 2; „Zwiad”, price 3; „Mocniejszy cios” +2 damage of a blow with any weapon, prices 1, 1, 1, 1; „Cięższy kop” +1 damage of a kick, prices 1, 1;  „Szybki posiłek” −1 minute of „Zjedz” with every food, prices 1, 1, 1; „Dłuższa otulina” +20 minutes of Otulina, prices 1, 1; „Tańsza otulina” −5 nature energy of „Otul”, prices 1, 1; „Mocniejsza iskra” +2 damage of „Iskra”, prices 1, 1, 1; „Dalsze wyczucie” +1 step of the radius, prices 1, 2; „Szersze wyczucie” +1 tile revealed at once, prices 1, 2; „Głębsza odnowa” +2 blows given back, prices 1, 1, 1; „Druga skóra”, „Rozbłysk” and „Zawierucha”, price 3 each. These numbers stand in the data of the character skills (D-18). With „Rozbłysk” bought, „Iskra” takes the creature's stamina as „Kopnij” does (D-1262).
 
 Each of the branches below gives the effect named too, and its ranks cost the points listed, in order: „Czujny krok” −4 minutes of exploring, price 1; „Zwinne palce” −2 minutes of „Zbierz”, prices 1, 1; „Szybkie dorzucanie” −2 minutes of „Zasil”, prices 1, 1; „Pożywny posiłek” +5 satiety from every food eaten, prices 2, 2; „Trwała otulina” +30 minutes of Otulina, which adds nothing under „Druga skóra”, price 2; „Szybka odnowa” −3 minutes of „Odnów”, prices 2, 3.
 
@@ -8778,13 +8825,13 @@ Each rank of a branch of „Opatrywanie małych ran” gives the effect below, a
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-18 · derives from D-191
+- **Relations:** derives from D-18 · derives from D-191 · derives from D-1262
 - **Verification:** No invariant and no test checks the size of the gain of „Wprawne oko”; the price of
   „Obchód”, of „Czysty płomień”, of each rank of „Szybka ręka”, of the second and the third rank of
   „Wprawne oko” and of „Wprawny krok”, of the third of „Oszczędne dorzucanie”, of the second of „Szybki
   posiłek” and of the first of „Długi krok” and of „Cięższy kop”; these numbers standing in the data of
   the character skills; „Szybka ręka” on every thing to light; „Szybki posiłek” and „Pożywny posiłek” on
-  every food beyond the berry; or „Mocniejszy zwój” on the poultice. An agent compares a change with that
+  every food beyond the berry; „Mocniejszy zwój” on the poultice, or what „Rozbłysk” does. An agent compares a change with that
   part:
   - complies: „Obchód” bought for 3 points; „Szybki posiłek” shortening „Zjedz — Grzyb”, „Szybka ręka”
     shortening „Zapal — Pochodnia” and „Mocniejszy zwój” raising what the poultice gives back
@@ -8794,8 +8841,8 @@ Each rank of a branch of „Opatrywanie małych ran” gives the effect below, a
     „Pożywny posiłek” raising the satiety of the berry alone
 - **Origin:** none
 
-*Rationale:* the effects and the prices of the branches of the other skills are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them. The three numerical branches of „Opatrywanie małych ran” are those of that game's data as well, and „Ucisk”, a branch with no number to raise, costs 1, where the other branches that open an action or carry no number, „Obchód”, „Czysty płomień” and „Zwiad”, cost 3: the practice of „Opatrywanie małych ran” that the maps before Las — matecznik give to the character the balance instrument measures there reaches the first threshold of the tree and no other, so one point is all that character has to spend on „Ucisk” (a measurement of the product's own people, whose record is not open to a reader of the repository). The numbers of „Mocniejszy cios” and „Cięższy kop” are not the old loop game's: they are set lower so that the points of combat can be earned on the first maps with combat, and are to be corrected either way when more maps are balanced. Nor are the ranks of „Długi krok” that game's three: two ranks already take a step of 5 minutes to the floor of one minute, so a third would give nothing there, and the second costs 2 points, so that the points of „Eksploracja” still buy about two thirds of its tree (D-493). „Czujny krok”, „Zwinne palce”, „Szybkie dorzucanie”, „Pożywny posiłek”, „Trwała otulina” and „Szybka odnowa” are numbers of this game, which deepen their trees with numbers and no new action; „Pożywny posiłek” is a kind of effect of its own, the satiety of every food.  Accepted with it: the balance of the old numbers was measured in another game, so loop2 may come out easier or harder than that game; on a map whose step takes 8 minutes, as Zbocze, „Długi krok” takes a step to 4 minutes and no lower; „Trwała otulina” gives nothing to a character with „Druga skóra”, a choice between two ways in the tree; „Mocniejszy zwój” and „Szybkie gojenie” are two new kinds of effect of a branch, a healing from a bandage and a regain of health by itself, in the code and in the tests, and „Szybkie gojenie” heals with no bandage as well, so a tree grown on bandages helps a player who carries none; once progress carries over between versions of the game, lowering this generosity takes points from players. This decision forbids other numbers until it is changed, so tuning the numbers later is a change of this decision as well as of data and tests (D-18). The floor of one minute under an action shortened by branches is D-374's. „Mocniejszy cios” adds its damage to a blow with any weapon, since the strike is one action whose targets are the weapons (D-144). „Szybka ręka” and „Szybki posiłek” act on their verb with every target, and „Mocniejszy zwój” on every item that heals, so a further thing to light, food or dressing gets them with no change of the branches; accepted with it: they act on items whose gain over the stick, the berry and the bandage counts no branch. The prices of the branches of the five spell trees are those of the old loop game's data, preliminary numbers like the others, and so are the effects of their branches, except that „Mocniejsza iskra” adds 2 damage for each rank where that game added 3, so that a mage with every rank of it bought deals as much with „Iskra” as the club of the data does (D-144). „Druga skóra”, „Rozbłysk” and „Zawierucha”, branches with no number to raise, cost 3 as „Obchód” does. Accepted with it: the design of the old game calls all these numbers preliminary, so the spells may come out stronger or weaker here than there, and „Zawierucha” costs 30 nature energy and gives its tree as much practice as „Podmuch” does for 20 (D-150).
-*Rejected:* other numbers for the other skills given by the human instead of the old loop game's data; „Cięższy kop” keeping three ranks on two points — the branch never fully bought; „Długi krok” keeping three ranks — the third costs 2 points and gives nothing on a map whose step takes 5 minutes; a bigger step for each rank of „Długi krok” in place of fewer ranks — no cost to the product known; for „Opatrywanie małych ran”, „Ucisk” and „Wprawna dłoń” alone, their thresholds and prices as far as they are needed — less code, since no new kind of effect comes beyond „Ucisk”, but once both are bought there is nothing left to buy, cheap to undo; „Ucisk” alone, its thresholds up to its price — the least work, but further dressing gives nothing in the tree, cheap to undo; another name of the tree — no cost to the product known; a separate action „Uderz — tłuk” beside „Uderz — patyk”, „Mocniejszy cios” then staying with the stick — against D-443, each later weapon another kind of action in several files of code and of tests; for the spell trees, only „Rzucanie czaru Otulina” and „Rzucanie czaru Iskra”, the trees that the maps ask about — less engine and cheap to undo, but two trees do not make a mage in full; the five trees of the old game and new spells made up for them — more engine and trees that no map asks about; the trees of the old game with no tree of the spell of repair — less engine, and the mage with no way of its own to repair; the spell of repair named „Napraw — {rzecz}” in a tree „Rzucanie czaru Naprawa” with the branch „Głębsza naprawa”, the repair with rope taking another word because of a spell that comes later (D-145); other numbers of the spells given by the human — no cost to the product known; „Sprawne suszenie”, −2 minutes of making a dried berry for each rank, in place of „Pożywny posiłek” — a change of the data alone, but weak, 4 points for 4 minutes of making.
+*Rationale:* the effects and the prices of the branches of the other skills are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them. The three numerical branches of „Opatrywanie małych ran” are those of that game's data as well, and „Ucisk”, a branch with no number to raise, costs 1, where the other branches that open an action or carry no number, „Obchód”, „Czysty płomień” and „Zwiad”, cost 3: the practice of „Opatrywanie małych ran” that the maps before Las — matecznik give to the character the balance instrument measures there reaches the first threshold of the tree and no other, so one point is all that character has to spend on „Ucisk” (a measurement of the product's own people, whose record is not open to a reader of the repository). The numbers of „Mocniejszy cios” and „Cięższy kop” are not the old loop game's: they are set lower so that the points of combat can be earned on the first maps with combat, and are to be corrected either way when more maps are balanced. Nor are the ranks of „Długi krok” that game's three: two ranks already take a step of 5 minutes to the floor of one minute, so a third would give nothing there, and the second costs 2 points, so that the points of „Eksploracja” still buy about two thirds of its tree (D-493). „Czujny krok”, „Zwinne palce”, „Szybkie dorzucanie”, „Pożywny posiłek”, „Trwała otulina” and „Szybka odnowa” are numbers of this game, which deepen their trees with numbers and no new action; „Pożywny posiłek” is a kind of effect of its own, the satiety of every food.  Accepted with it: the balance of the old numbers was measured in another game, so loop2 may come out easier or harder than that game; on a map whose step takes 8 minutes, as Zbocze, „Długi krok” takes a step to 4 minutes and no lower; „Trwała otulina” gives nothing to a character with „Druga skóra”, a choice between two ways in the tree; „Mocniejszy zwój” and „Szybkie gojenie” are two new kinds of effect of a branch, a healing from a bandage and a regain of health by itself, in the code and in the tests, and „Szybkie gojenie” heals with no bandage as well, so a tree grown on bandages helps a player who carries none; once progress carries over between versions of the game, lowering this generosity takes points from players. This decision forbids other numbers until it is changed, so tuning the numbers later is a change of this decision as well as of data and tests (D-18). The floor of one minute under an action shortened by branches is D-374's. „Mocniejszy cios” adds its damage to a blow with any weapon, since the strike is one action whose targets are the weapons (D-144). „Szybka ręka” and „Szybki posiłek” act on their verb with every target, and „Mocniejszy zwój” on every item that heals, so a further thing to light, food or dressing gets them with no change of the branches; accepted with it: they act on items whose gain over the stick, the berry and the bandage counts no branch. The prices of the branches of the five spell trees are those of the old loop game's data, preliminary numbers like the others, and so are the effects of their branches, except that „Mocniejsza iskra” adds 2 damage for each rank where that game added 3, the damage of „Iskra” itself being D-144's. „Druga skóra”, „Rozbłysk” and „Zawierucha”, branches with no number to raise, cost 3 as „Obchód” does. Accepted with it: the design of the old game calls all these numbers preliminary, so the spells may come out stronger or weaker here than there, and „Zawierucha” costs 30 nature energy and gives its tree as much practice as „Podmuch” does for 20 (D-150).
+*Rejected:* other numbers for the other skills given by the human instead of the old loop game's data; „Cięższy kop” keeping three ranks on two points — the branch never fully bought; „Długi krok” keeping three ranks — the third costs 2 points and gives nothing on a map whose step takes 5 minutes; a bigger step for each rank of „Długi krok” in place of fewer ranks — no cost to the product known; for „Opatrywanie małych ran”, „Ucisk” and „Wprawna dłoń” alone, their thresholds and prices as far as they are needed — less code, since no new kind of effect comes beyond „Ucisk”, but once both are bought there is nothing left to buy, cheap to undo; „Ucisk” alone, its thresholds up to its price — the least work, but further dressing gives nothing in the tree, cheap to undo; another name of the tree — no cost to the product known; a separate action „Uderz — tłuk” beside „Uderz — patyk”, „Mocniejszy cios” then staying with the stick — against D-443, each later weapon another kind of action in several files of code and of tests; „Rozbłysk” gone, its points given back — the tree of „Iskra” would hold numbers alone, against D-770; for the spell trees, only „Rzucanie czaru Otulina” and „Rzucanie czaru Iskra”, the trees that the maps ask about — less engine and cheap to undo, but two trees do not make a mage in full; the five trees of the old game and new spells made up for them — more engine and trees that no map asks about; the trees of the old game with no tree of the spell of repair — less engine, and the mage with no way of its own to repair; the spell of repair named „Napraw — {rzecz}” in a tree „Rzucanie czaru Naprawa” with the branch „Głębsza naprawa”, the repair with rope taking another word because of a spell that comes later (D-145); other numbers of the spells given by the human — no cost to the product known; „Sprawne suszenie”, −2 minutes of making a dried berry for each rank, in place of „Pożywny posiłek” — a change of the data alone, but weak, 4 points for 4 minutes of making.
 
 ### D-479 — Which character skill do the making and the use of an item grow?
 
@@ -8981,9 +9028,7 @@ Each rank of a branch below lowers the nature energy of the spell named, never b
 ### D-498 — What do „Podcięcie” and „Kontra” give, and at what prices?
 
 Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in
-order: „Podcięcie” has one rank for 3 points, with which a creature that „Kopnij” topples (D-1241)
-loses two turns instead of one; „Kontra” +2 damage to the creature at each „Odskocz” that avoided a
-strong blow, prices 2, 2. These numbers stand in the data of the character skills (D-18), and D-144
+order: „Podcięcie” has one rank for 3 points, with which a creature that was preparing a defence at the announcement and was hit by „Kopnij” still deals the blow it announced and loses the next round, with no attack and no defence, while without it „Kopnij” throws nothing over; „Kontra” +2 damage to the creature at each successful „Odskocz”, prices 2, 2. These numbers stand in the data of the character skills (D-18), and D-144
 gives when a dodge hurts.
 
 The game has no branch „Parowanie”, „Kop w łapę” or „Zwinny odskok”, and nothing stands in their
@@ -8991,14 +9036,14 @@ place.
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-18 · derives from D-144 · derives from D-191 · derives from D-1241
-- **Verification:** No invariant and no test checks what „Podcięcie” gives and costs, that „Kontra” wounds only where a strong blow was avoided, or that the three branches are gone. An agent compares a change with that part:
-  - complies: a wolf toppled by a character with „Podcięcie” losing two turns; a character with „Kontra” wounding a creature in the turn of its strong blow alone
-  - violates: a second rank of „Podcięcie”; a branch added in place of „Parowanie”
+- **Relations:** derives from D-18 · derives from D-144 · derives from D-191 · derives from D-1262
+- **Verification:** No invariant and no test checks what „Podcięcie” gives and costs, that „Kopnij” alone throws nothing over, that „Kontra” wounds at each successful dodge, or that the three branches are gone. An agent compares a change with that part:
+  - complies: a wolf that was preparing a dodge and was hit by the kick of a character with „Podcięcie” biting in this round and losing the next; a character with „Kontra” wounding a creature at a dodged bite
+  - violates: a creature thrown over by the kick of a character without „Podcięcie”; a second rank of „Podcięcie”; a branch added in place of „Parowanie”
 - **Origin:** none
 
 *Rationale:* „Podcięcie” and „Kontra” do something other than the other branches of their trees, so that the choice of a branch in a combat tree means something. „Podcięcie” changes a rule of the fight, so it costs 3 points as such branches do. „Kontra” deals little beside a weapon, so that a dodge does not take the place of a strike. The announced moves replace what „Parowanie”, „Kop w łapę” and „Zwinny odskok” gave, and the fight has fewer rules without them.
-*Rejected:* in the place of „Podcięcie” and „Kontra”, branches that raise what the other branches of their trees raise — a change of the data alone, but every point of such a tree then gives the same, so the choice means nothing; no skill removed that the announced moves replace — no rule leaves the fight and five come, with a new condition; „Zwinny odskok” kept, halving an ordinary blow — one rule more; „Podcięcie” at 2 points, as its first rank cost — it falls short of the price of the branches that change a rule.
+*Rejected:* in the place of „Podcięcie” and „Kontra”, branches that raise what the other branches of their trees raise — a change of the data alone, but every point of such a tree then gives the same, so the choice means nothing; no skill removed that the announced moves replace — no rule leaves the fight and five come, with a new condition; „Zwinny odskok” kept, halving an ordinary blow — one rule more; „Podcięcie” at 2 points, as its first rank cost — it falls short of the price of the branches that change a rule; „Kopnij” throwing over from the start, without „Podcięcie” — no cost to the product known.
 
 ### D-513 — How does the bar of the practice of a tree on the screen Postać apply the roles of the browser view?
 
@@ -9046,7 +9091,7 @@ Each rank of a branch below gives the effect named, and the ranks of a branch co
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-140 · derives from D-191 · derives from D-493 · derives from D-582
 - **Verification:** No invariant and no test checks the tiers, prices, descriptions and previews of these branches, what the ranks of „Mocniejszy żar”, „Dłuższy żar” and „Dłuższy szron” give, what „Podsycenie” does, which creature „Kruchy lód” acts on, or where the numbers of the branches are read. An agent compares a change with that part:
-  - complies: „Kruchy lód” adding to an „Iskra” on a creature that „Kopnij” toppled; a blow of „Uderz” on such a creature dealing what it deals on any other
+  - complies: „Kruchy lód” adding to an „Iskra” on a creature that „Podcięcie” threw over; a blow of „Uderz” on such a creature dealing what it deals on any other
   - violates: „Kruchy lód” raising a blow of „Uderz”, or acting after „Szron” alone; a number of a branch written into the code of the simulation rather than into the data
 - **Origin:** none
 
@@ -9055,10 +9100,9 @@ Each rank of a branch below gives the effect named, and the ranks of a branch co
 
 ### D-770 — Does every tree of a character skill have a branch that is no number?
 
-Every tree of a character skill but „Kopanie” has at least one branch that is no number, one that
+Every tree of a character skill has at least one branch that is no number, one that
 the screen Postać shows with no „teraz → po kupnie” (D-199), after which a program is written
-otherwise and not only better. The tree „Kopanie” is the exception: it may hold branches with a
-number alone.
+otherwise and not only better.
 
 - **Scope:** simulation
 - **Based on:** none
@@ -9068,8 +9112,8 @@ number alone.
   - violates: a new tree whose every branch raises or lowers a number
 - **Origin:** none
 
-*Rationale:* The game is to give variety and combinations. After a branch that raises a number the same program works better, but the player has nothing new to write into it; a new action, a new condition or a changed rule gives the player another program to write. A tree added later, with no such rule written, could be made of numbers alone. Every character has from the first attack a kick that topples a creature in its guard, so „Kopanie” already changes what a program says.
-*Rejected:* toppling only once „Podcięcie” is bought — a new player has no good answer to a guard besides healing, of middling cost to undo; for the rest, unknown.
+*Rationale:* The game is to give variety and combinations. After a branch that raises a number the same program works better, but the player has nothing new to write into it; a new action, a new condition or a changed rule gives the player another program to write. A tree added later, with no such rule written, could be made of numbers alone. „Kopanie” holds „Podcięcie”, which changes what a kick does to a creature preparing a defence (D-498), so no tree is an exception.
+*Rejected:* the tree „Kopanie” as an exception that may hold numbers alone — no cost to the product known; for the rest, unknown.
 
 ### D-772 — What do the branches that are no number give in the six trees, and at what prices?
 
@@ -9657,7 +9701,7 @@ players (D-206), for one sentence of the band.
 
 ### D-487 — What does the description of a thing say, and from what does the game tell where an item comes from?
 
-Each action, item, creature and condition of the game and the campfire hold in their own rows of the game's data a description, one short sentence of what the thing is and what it is for, which holds no number and no origin that another field of the data holds. Where an item comes from — gathered from the tiles of maps by „Zbierz”, or taken from them by „Odłup” and „Rozłup” where it is a material of extraction alone (D-953), made by „Wytwórz” from the pieces of its recipe, left as the loot of a beaten attack by a creature — and what the campfire is made of by „Wytwórz — ognisko”, the game computes from the game's data, never from the text of a description.
+Each action, item, creature and condition of the game and the campfire hold in their own rows of the game's data a description, one short sentence of what the thing is and what it is for, which holds no number and no origin that another field of the data holds. The description of „Odskocz” alone gives its chance, which its row of the game's data computes from the number the fight draws with (D-1261). Where an item comes from — gathered from the tiles of maps by „Zbierz”, or taken from them by „Odłup” and „Rozłup” where it is a material of extraction alone (D-953), made by „Wytwórz” from the pieces of its recipe, left as the loot of a beaten attack by a creature — and what the campfire is made of by „Wytwórz — ognisko”, the game computes from the game's data, never from the text of a description.
 
 The line of where a thing comes from names the actions, items and creatures the data give whether or not the player has discovered them, and the Understanding does not change by it, as the page of a map does not change it (D-328).
 
@@ -9667,14 +9711,14 @@ A dish comes from „Ugotuj” on a burning campfire too, with the pieces of its
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-18 · derives from D-953 · derives from D-1023
-- **Verification:** No invariant and no test checks the words of a description, or that the furnace holds one. An agent compares a change with that part:
+- **Relations:** derives from D-18 · derives from D-953 · derives from D-1023 · derives from D-1261
+- **Verification:** No invariant and no test checks the words of a description, that the furnace holds one, or where the chance in that of „Odskocz” comes from. An agent compares a change with that part:
   - complies: the dried berry described as a filling snack for a longer trip, while the line „Skąd: Wytwórz (3 jagody)” comes from its recipe
-  - violates: a description of the dried berry saying that it is made of three berries or how much satiety it gives; a description of the furnace saying how many minutes it burns
+  - violates: the chance of „Odskocz” written by hand into its description; a description of the dried berry saying that it is made of three berries or how much satiety it gives; a description of the furnace saying how many minutes it burns
 - **Origin:** none
 
 *Rationale:* the player reads where an item comes from, such as how the dried berry is made by a player who so far only gathers berries, and that word stays true after a change of the data only where the game computes it from the data: from the recipe, from the resource on the tiles of maps, from the loot of a creature and from the price of the campfire. The hand-written description then says only what the thing is and what it is for, so a change of a recipe, a number or a loot leaves it true, and a new thing comes with its description in its row. The line names what the data give whatever the player has discovered, as the page of a map does, since knowing that the dried berry is made with „Wytwórz” is what the player lacks; naming it discovers nothing and the program editor still offers nothing undiscovered. Accepted with it: the description of each new thing is written by hand with its row, and only review keeps a number or an origin out of it. The furnace is made of nothing, since it stands on its map, so its numbers are what the data say of it.
-*Rejected:* the origin of an item written by hand in its description — it stops being true at a change of the data; for the furnace, what was weighed is unknown; for the cooking of a dish, what was weighed is unknown.
+*Rejected:* the origin of an item written by hand in its description — it stops being true at a change of the data; for the furnace, what was weighed is unknown; for the cooking of a dish, what was weighed is unknown; for the chance in the description of „Odskocz”, what was weighed is unknown.
 
 ### D-541 — How does an archetype come into the game?
 
@@ -10283,6 +10327,21 @@ A function of the kind „obóz” (D-1146) holds only these actions and conditi
 
 *Rationale:* The portion goes to the one of the lowest satiety (D-1091), so the condition reads the number that the next portion answers, and where there is nobody to ask about both directions are false, as in D-376. That it reads the lowest one is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
 *Rejected:* for the reading: the player names whom the rule concerns — every rule doubles for two people; for the range, the step, the first number and a map with nobody to feed, what was weighed is unknown.
+
+### D-1263 — How does one program answer both turns of a round?
+
+A program is one list of rules: in the character's turn the first feasible rule with an action other than „Odskocz” acts, and in the creature's turn the first feasible rule with „Odskocz”, its condition read on the state after the character's turn. A rule of a fight carries a caption that says whose turn it works in, „Twoja tura” or „tura zwierzęcia”.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-140 · narrows D-23
+- **Verification:** invariants: program-rule-pick. No invariant and no test checks the caption of a rule. An agent compares a change with that part:
+  - complies: „Odskocz” at the top of a program carrying „tura zwierzęcia” and the strike under it „Twoja tura”
+  - violates: a second list of rules for the defence; a rule with „Odskocz” captioned „Twoja tura”
+- **Origin:** none
+
+*Rationale:* One list keeps the program the player knows, and the caption says which of the two turns a rule answers.
+*Rejected:* two lists, one of the attack and one of the defence — no cost to the product known.
 
 ## Programs: ownership, names and the copy
 
@@ -12241,14 +12300,14 @@ The pick of an action sets the actions in seven named groups: Ruch — „Eksplo
 
 Besides these the pick of an action holds the group „Funkcje” with the player's functions of the program's kind, which does not stand where the player has none or at the editing of a rule of a function.
 
-„Przeciwnik szykuje” stands right after „Zdrowie przeciwnika” in Inne.
+„Przeciwnik szykuje” stands right after „Zdrowie przeciwnika” in Inne. „Wytrzymałość” stands right after „Energia natury” in Ciało.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-288
-- **Verification:** No invariant and no test checks the columns of the cells of a pick. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks the columns of the cells of a pick, or the place of „Wytrzymałość”. An agent compares a change with that part:
   - complies: the cells in two columns in the computer layout and in one at a page area 360 px wide
-  - violates: two columns of cells at a page area 360 px wide
+  - violates: two columns of cells at a page area 360 px wide; „Wytrzymałość” standing in Inne
 - **Origin:** none
 
 *Rationale:* cells give a condition one click and keep one control for every pick (D-288). The conditions take named groups, as the actions do, so that the player finds a condition by what it asks of — the body, the backpack, the terrain — and „Zdrowie przeciwnika”, which asks of none of them, stands with „Zawsze” under Inne; a pick shows one group at a time, so that it stays short under the row it opens from, which a pick of every cell at once did not. Accepted with it: a condition sought in another group than its own takes a click on the name of its group first. „Wyrzuć” stands
@@ -12261,7 +12320,7 @@ names of conditions wrap into two lines. Both „Skrzesaj” stand after „Zapa
 React a new control as well, though one needed anyway for programs and the trip plan; a list of
 conditions of its own, as in loop — a second control and a second keyboard handling; „Wytwórz”
 and „Opatrz” together in a new group „Wytwarzanie i leczenie” — the same fifth group and the same
-two „Wytwórz”; a sixth group „Wyposażenie” for „Załóż” — a group of one action; „Napraw” in the group of the strike, beside it — no cost to the product known; all the spells, Płomyk too, in „Czary” — „Zapal — ognisko” and „Zapal” would leave „Ogień”; for the places of both „Skrzesaj”, of „Naostrz” and of „Załataj”, what was weighed is unknown; for the places of „Żar” and „Szron”, what was weighed is unknown; for the places of „Rozbierz — ognisko”, „Rzuć”, „Przywołaj”, „Wielka odnowa” and „Napaść możliwa za mniej niż”, what was weighed is unknown; for the places of the four actions „Zaklnij”, what was weighed is unknown; for the place of „Odłup” and „Rozłup”, what was weighed is unknown; for the group of „Zjedz”, „Opatrz” and „Załóż”, „Żywność i leczenie” with „Zjedz” and „Opatrz” beside „Walka” — clothes against the cold are then put on from „Walka” too — and „Ciało” with „Zjedz”, „Opatrz” and „Załóż” beside „Walka” — the word „żywność” is gone; for the places of the actions and the conditions of a furnace, what was weighed is unknown; for the place of „Rozpal latarenką — ognisko”, what was weighed is unknown; for the places of the two cookings and of „Działanie potrawy”, what was weighed is unknown; for the places of „Idź — wędrowcy”, of „Nakarm” and of „Sytość wędrowców”, what was weighed is unknown; for the sentences on functions, what was weighed is unknown.
+two „Wytwórz”; a sixth group „Wyposażenie” for „Załóż” — a group of one action; „Napraw” in the group of the strike, beside it — no cost to the product known; all the spells, Płomyk too, in „Czary” — „Zapal — ognisko” and „Zapal” would leave „Ogień”; for the places of both „Skrzesaj”, of „Naostrz” and of „Załataj”, what was weighed is unknown; for the places of „Żar” and „Szron”, what was weighed is unknown; for the places of „Rozbierz — ognisko”, „Rzuć”, „Przywołaj”, „Wielka odnowa” and „Napaść możliwa za mniej niż”, what was weighed is unknown; for the places of the four actions „Zaklnij”, what was weighed is unknown; for the place of „Odłup” and „Rozłup”, what was weighed is unknown; for the group of „Zjedz”, „Opatrz” and „Załóż”, „Żywność i leczenie” with „Zjedz” and „Opatrz” beside „Walka” — clothes against the cold are then put on from „Walka” too — and „Ciało” with „Zjedz”, „Opatrz” and „Załóż” beside „Walka” — the word „żywność” is gone; for the places of the actions and the conditions of a furnace, what was weighed is unknown; for the place of „Rozpal latarenką — ognisko”, what was weighed is unknown; for the places of the two cookings and of „Działanie potrawy”, what was weighed is unknown; for the places of „Idź — wędrowcy”, of „Nakarm” and of „Sytość wędrowców”, what was weighed is unknown; for the sentences on functions, what was weighed is unknown; for the place of „Wytrzymałość”, what was weighed is unknown.
 
 ### D-291 — Which icon stands for an action?
 
@@ -12458,6 +12517,8 @@ the reason „tylko w walce”. A rule with „Załóż”, which D-140 lets be 
 with neither reason, in those minutes or outside them, and where the turn would choose it, its row
 stands on `rule-winning` as that of a combat rule does.
 
+The combat rule that the defence of the character would choose after that turn, on the state the turn leaves, stands on `rule-winning` too (D-1263).
+
 In a later turn of combat, a rule with „Żar” or „Szron” whose effect still lasts on the creature (D-582) has the reason „trwa walka” too, with no words of its own, and the signs of the rules, which read the first turn, do not show it.
 
 The signs of the first turn read the first move the creature announces (D-1242).
@@ -12466,10 +12527,10 @@ The signs of a rule of a function show in the same way what the first combat tur
 
 - **Scope:** simulation, browser-view
 - **Based on:** none
-- **Relations:** derives from D-308 · derives from D-140 · derives from D-141 · derives from D-1242
-- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the mage's health the signs read, and the backgrounds of those minutes, the signs of a condition on the announced move, or the signs of a function in the minutes of an attack. An agent compares a change with that part:
+- **Relations:** derives from D-308 · derives from D-140 · derives from D-141 · derives from D-1242 · derives from D-1263
+- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the mage's health the signs read, the second rule on `rule-winning`, and the backgrounds of those minutes, the signs of a condition on the announced move, or the signs of a function in the minutes of an attack. An agent compares a change with that part:
   - complies: in the minutes of an attack „Odskocz” under „Zdrowie poniżej 50 pkt” winning while the
-    mage has 40 health, its row on `rule-winning`; the combat rule inside a function marked as winning
+    mage has 40 health, its row on `rule-winning` beside the row of the rule of the character's turn; the combat rule inside a function marked as winning
   - violates: the signs of an attack counted at the mage's full health; the row of the combat rule
     the turn would choose on `rule-running` or on `highlight`; the rules of a function left with their signs of the minute before the attack
 - **Origin:** none
@@ -12487,7 +12548,7 @@ rule, and outside a fight every combat rule whose condition holds shows amber.
 not seen what the mage will start the fight with, and D-308 would need an exception; the words
 „czynność walki — tylko przy napaści” and „trwa walka — działają tylko reguły walki” — a longer text
 in a narrow column; for „Żar” and „Szron” while their effect lasts, the words „żar trwa” and „szron
-trwa” — two entries in the code, a test and a sentence of D-380, and the player never sees them; for the sentences on functions, what was weighed is unknown.
+trwa” — two entries in the code, a test and a sentence of D-380, and the player never sees them; for the sentences on functions and for the second rule on the background, what was weighed is unknown.
 
 ### D-310 — How does a program rule that cannot start name its reason?
 
@@ -12758,7 +12819,7 @@ For pieces of an item made on the map (D-136) „Cel” holds a bar „Zrobione 
 - **Based on:** none
 - **Relations:** derives from D-120 · derives from D-133 · derives from D-134 · derives from D-136 · derives from D-187 · derives from D-325 · derives from D-440 · narrows D-499
 - **Verification:** No invariant and no test checks the roles of the marks, or the two layouts. An agent compares a change with that part:
-  - complies: „● czeka” in `accent` and „✓ rozwiązana” in `positive` beside the name of the map on the picture; „wilk” in `danger` in „Co tu jest” of Las — głębiej, which has no section „Odbiera”; „nie odnawia się” and „gasi: Rzucanie czaru Płomyk” in `warning`; at a page area 360 px wide „Cel”, „Teren”, „Co tu jest” and the card „Wyślij na wyprawę” one under the other
+  - complies: „● czeka” in `accent` and „✓ rozwiązana” in `positive` beside the name of the map on the picture; „lis” in `danger` in „Co tu jest” of Las — głębiej, which has no section „Odbiera”; „nie odnawia się” and „gasi: Rzucanie czaru Płomyk” in `warning`; at a page area 360 px wide „Cel”, „Teren”, „Co tu jest” and the card „Wyślij na wyprawę” one under the other
   - violates: „czeka” in `positive` or in `discovery`; a cap or a line „gasi:” drawn in `text`; „Odbiera” standing empty on a map with no cap and no suppressed skill; „Teren” and „Co tu jest” side by side at a page area 360 px wide
 - **Origin:** none
 
@@ -12777,8 +12838,8 @@ that the player has not discovered.
 - **Relations:** derives from D-118 · derives from D-325
 - **Verification:** No invariant and no test checks what the program editor offers after the page. An
   agent compares a change with that part:
-  - complies: after the page of Las — głębiej shows the wolf to a player who has not met it, the
-    program editor offering no condition about the wolf
+  - complies: after the page of Las — głębiej shows the fox to a player who has not met it, the
+    program editor offering no condition about the fox
   - violates: the page handing the program editor, by a way other than the Understanding, an
     action or a condition the player has not discovered
 - **Origin:** none
@@ -13554,7 +13615,7 @@ the state holds, and the state itself does not change. Where an attack, a discov
 or the completion of the map falls in the minutes up to that end, the end minute included, the row
 names the rule that wins now, as the background `rule-winning` shows it (D-308).
 
-In the minutes of an attack the row names the combat rule the turn would choose, as D-309 gives.
+In the minutes of an attack the row names the combat rule the turn would choose, as D-309 gives. Where two rules win there, it names the rule of the character's turn.
 
 The row says what comes after the action in progress, so it may name another rule than the
 background `rule-winning` of D-308 marks at the current game minute. On the screen after the end of
@@ -13568,7 +13629,7 @@ Where the rule picked is a rule of a function, the row gives its number and acti
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-311 · derives from D-308 · derives from D-309 · derives from D-291 · derives from D-292 · derives from D-22 · derives from D-20 · derives from D-118 · derives from D-334
-- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the number at the right of the row, that the count leaves the state as it was, what the row names before an attack, a discovery, a death or a completion, or that it may name another rule than the background `rule-winning` marks.
+- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the number at the right of the row, that the count leaves the state as it was, what the row names before an attack, a discovery, a death or a completion, which of two winning rules it names, or that it may name another rule than the background `rule-winning` marks.
 - **Origin:** none
 
 *Rationale:* beside what the character does, the player reads what the program does next, once the
@@ -13595,7 +13656,7 @@ worst of the forecast results — it needs the same rewinding and still errs, si
 exactly; a note saying what would be picked now, such as „Gdyby wybierał teraz: …” — it stays in step
 with the panel, but the player still does not learn what the character does after the action in
 progress; in the minute an attack resolves, the rule of the action started in it, the row „Teraz” taking up that action only while the game stands paused at a discovery — a second exception in the same decisions, and an ordinary pause of the player in that minute still contradicts the picture; the rule of that action, with the words of the fight kept in „Teraz” through that minute — every player sees the contradiction after the first beaten wolf; the plaque „potem” on the heading of the folded rule group
-that holds the rule, in the same word and colour — no cost to the product known; for the sentences on functions, what was weighed is unknown.
+that holds the rule, in the same word and colour — no cost to the product known; for the sentences on functions and for the rule named where two win, what was weighed is unknown.
 
 ### D-336 — What does a click on „Teraz” or „Potem” do?
 
@@ -14156,6 +14217,24 @@ In the phone layout there is no button and no window: the drawing of the map tak
 
 *Rationale:* the drawing stands in a narrow column of the computer layout, where the icons of a larger map are small, and a window leaves the backpack and the gear their room. The window takes the middle of the screen as „Autorzy grafiki” does, and a click outside it acts where it lands, as at the other blocks over the screen. A discovery leaves it open, since discoveries are frequent in a new game and the map would go while the player looks at it, while the end of the map run closes it, so that the window of the end is seen. The height of the phone drawing leaves room for the line of a tile, so that the numbers of a tapped tile need no scroll. Accepted with it: the window covers the scene and part of the program; „Pauza” or a change of the pace closes it, being a click outside; after a discovery the time stands while the window may cover part of the bar with „Wznów”.
 *Rejected:* the button widening the drawing in its place — the backpack and the gear have less room; the window over the left column, with the whole program in sight — a new kind of place of a window, which the game has not, and less room for the map; the window closing only by „✕”, Escape or the button — an exception from the rule of the look and a new option of the shared block; a magnifier alone on the button — the magnifier means search today, so it would mean two things; a new icon of enlarging — the human has to pick it and the task would wait; on a phone the same window as a sheet from the bottom — one more touch for icons about 1 px larger, and a scroll of the page closes a sheet; the phone drawing left as it was — empty room at its sides on the smaller maps; the height limit on the drawing alone — a scroll to see the numbers of a tapped tile; both the end and a discovery closing the window — the map goes while it is looked at, and discoveries are frequent in a new game; neither closing it, the window of the end waiting under the map — the player may not notice that the character died.
+
+### D-1264 — How does the player see what each side has left in a fight?
+
+In the minutes of a fight the stamina of a character that fights with it stands in the body row beside health and leaves it with the fight, and right under the body row stand the health of the creature and, where it has a defence, its stamina. The stamina of the creature is in the same unit as the character's, its bar full at its own maximum, and the values of both sides follow the turn the scene shows.
+
+The cell „Wytrzymałość” stands after health with its whole number and a bar full at the maximum, with no note and no alarm. A click on it opens its explanation, which says what an action costs and what comes back in a round, with the numbers of the game's data, and it opens and closes as the explanations of D-450 do.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-178 · derives from D-337 · derives from D-450 · derives from D-1260 · narrows D-311
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
+  change with it:
+  - complies: a fight with the wolf showing a craftsman's stamina after health and under the body row the health and the stamina of the wolf, the bar of 30 full at 30
+  - violates: the cell of stamina left in the body row after the fight; a bar of stamina for the fox; the bars showing the end of the fight before the scene does
+- **Origin:** none
+
+*Rationale:* The player reads what each side can still do beside the values of the body, and bars that follow the scene do not tell the end of a fight before it is shown.
+*Rejected:* for the place of the bars, for the unit and the maximum of each bar and for the turn they follow, what was weighed is unknown.
 
 ## Chronicle
 
@@ -15288,7 +15367,7 @@ Through the minutes of a fight the scene shows its real turns one after another:
 
 An attack whose end lies farther ahead than a fight lasts, which only a saved game state changed by hand holds (D-386), gets no turns from that function.
 
-A turn lasts 1.5 seconds at the pace 1× and as many times less as the pace is faster, and a turn too short to show is passed over. The clock on the screen slows where the turns need more time than the minutes of the fight give, and goes at its ordinary pace where they need less.
+A turn lasts 1 second at the pace 1× and as many times less as the pace is faster, two turns a round, and a turn too short to show is passed over. The clock on the screen slows where the turns need more time than the minutes of the fight give, and goes at its ordinary pace where they need less.
 
 When time goes on after a change of the program in a fight, the scene goes back to the first turn that changed and shows the rest from it, or goes on without going back where that turn's time has not yet begun, and it shows the turns still to come at their full length. After a load in a fight, or a return to the screen of the map run, it enters the turn that answers to the part of the fight that has passed.
 
@@ -15296,21 +15375,20 @@ When time goes on after a change of the program in a fight, the scene goes back 
 - **Based on:** none
 - **Relations:** derives from D-04 · derives from D-140 · derives from D-386 · narrows D-141
 - **Verification:** No invariant and no test checks the length of a turn, the slowing of the clock, the full length of the turns after a change of the program, the turn entered after a load, or that the turns are not saved. An agent compares a change with that part:
-  - complies: the turns asked anew of the simulation after a load and kept by the scene in the page alone; a long fight at 1× giving each turn 1.5 seconds while the clock of the header goes slower
+  - complies: the turns asked anew of the simulation after a load and kept by the scene in the page alone; a long fight at 1× giving each turn 1 second while the clock of the header goes slower
   - violates: the turns written into the save so that the scene can show them; a turn made shorter because the fight has many
 - **Origin:** none
 
-*Rationale:* the player wrote the rules of the fight and wants to see them carried out. A fight draws nothing at random, its minutes leave the body, the nature energy and Otulina standing, and in them the campfire burns down and the resources renew by their rules, so the turns are known at the attack once those minutes are counted in. In a measurement of 3894 fights with the wolf, the bear and the fox, played by the reference programs on the maps with attacks, the turns computed at the attack were the turns the game resolved five minutes later, in every one of them; the measurement is the product's own and its record is not open to a reader of the repository. The rules of the game stay as they are. A turn has one length, long enough to see the announcement and what answers it, and it shrinks with the pace so that fast forwarding stays fast. Accepted with it: a long fight makes the clock of the map run wait.  Up to the first turn that a change of the program changes, both fights are the same, so going back to that turn takes the player through the whole new fight and repeats none of the turns before it. 
-*Rejected:* blows the scene makes up — cheap and pretty, but the mage may throw „Iskra” where the program picked a kick, against the goal of the scene; the scuffle under a cloud of dust, as before — it shows that the two fight and not what the program does; after a change of the program, the new fight from its first turn — the player sees the unchanged blows twice; the new turns from the same moment on — what the player saw does not agree with the chronicle, and a part of the new fight never shows; both sides standing ready until the outcome — the player who has just changed the rules of the fight does not see what they did; 1.5 seconds a turn at every pace — every fight is seen whole, but fast forwarding slows at every attack.
+*Rationale:* the player wrote the rules of the fight and wants to see them carried out. The one draw of a fight, that of a dodge, comes from what is known at the attack (D-1261), its minutes leave the body, the nature energy and Otulina standing, and in them the campfire burns down and the resources renew by their rules, so the turns are known at the attack once those minutes are counted in. In a measurement of 3894 fights with the wolf, the bear and the fox, played by the reference programs on the maps with attacks, the turns computed at the attack were the turns the game resolved five minutes later, in every one of them; the measurement is the product's own and its record is not open to a reader of the repository. The rules of the game stay as they are. A turn has one length, long enough to see the announcement and what answers it, and it shrinks with the pace so that fast forwarding stays fast. Accepted with it: a long fight makes the clock of the map run wait.  Up to the first turn that a change of the program changes, both fights are the same, so going back to that turn takes the player through the whole new fight and repeats none of the turns before it. 
+*Rejected:* blows the scene makes up — cheap and pretty, but the mage may throw „Iskra” where the program picked a kick, against the goal of the scene; the scuffle under a cloud of dust, as before — it shows that the two fight and not what the program does; after a change of the program, the new fight from its first turn — the player sees the unchanged blows twice; the new turns from the same moment on — what the player saw does not agree with the chronicle, and a part of the new fight never shows; both sides standing ready until the outcome — the player who has just changed the rules of the fight does not see what they did; 1.5 seconds a turn at every pace — every fight is seen whole, but fast forwarding slows at every attack; a turn of 1.5 seconds at the pace 1× — no cost to the product known.
 
 ### D-831 — How does the scene give a turn of a fight its time?
 
-In a turn of a fight the scene plays the action of each side together with the other side's answer to it, in the order the fight took them, and no movement goes slower than its own length. A turn longer than its movements begins with the creature in the pose of the move it announces and the character standing ready, and ends with the movements; in a shorter one all the movements go faster by one share and no free time stands before them. After the last turn its last image stands until the outcome of the fight comes.
+In a turn of a fight the scene plays the action of one side together with the other side's answer to it, the turns in the order the fight took them, and no movement goes slower than its own length. A turn longer than its movements begins with the creature in the pose of the move it announces and the character standing ready, and ends with the movements; in a shorter one all the movements go faster by one share and no free time stands before them. After the last turn its last image stands until the outcome of the fight comes.
 
-A turn begins with the creature's announcement and holds the action of the character and then the
-move of the creature (D-140).
+A round begins with the creature's announcement, which stands through both of its turns, and each turn shows its action and the reaction to it (D-140).
 
-A creature that loses its turn does not threaten in it: the whole turn shows that it loses it, and only the character stands ready. No spell and no power of a weapon takes the move of the same turn.
+A creature that loses its turn does not threaten in it: the whole turn shows that it loses it, and only the character stands ready. No spell and no power of a weapon takes the move of the same round.
 
 The answer of a creature to a blow, a kick and a throw begins when they hit, and the length of the turn
 stays the same for it. The time the answer needs comes first from the announcement at the start of the turn;
@@ -15326,13 +15404,13 @@ Under the system's setting for reduced motion (D-317) a turn shows one still pic
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-317 · derives from D-710 · derives from D-791 · derives from D-830 · derives from D-1243
-- **Verification:** No invariant and no test checks what the creature and the character do in the announcement and in the threat, or the sign under reduced motion. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks what the creature and the character do in the announcement and in the threat, the announcement standing through both turns, or the sign under reduced motion. An agent compares a change with that part:
   - complies: a turn that opens on the pose of the announced leap while the character stands ready
-  - violates: a turn that opens on the blow with no announcement shown
+  - violates: a round that opens on a blow with no announcement shown; the announcement gone after the character's turn
 - **Origin:** none
 
 *Rationale:* the blows spread over the whole fight, and the last one comes together with the change of health and the entry of the chronicle, so the fall of the defeated fits into the last turn. A movement slowed to fill the time looks like a fault, and a creature that waits as one still frame looks as if the game stood, so the free time holds the announcement, or a threat, which tells of a fight and shows no blow. The movements of a turn share its shortage, so no action is cut off. The threat stands before the blows because a pause after them would let the deadly blow fall early. Where the creature loses its turn the chronicle says that it loses it, and a threat there would say otherwise.  A passed-over turn shown later would put the picture behind the fight. The answer to a hit begins at the hit, so that the effect does not show before its cause, and the turn keeps its length, so the time comes from the free time at its start, which shows no blow. Accepted with it: a player may wait for a blow that does not fall; a fight of two turns has long breaks, and there are more passages between the threat and the blow; in a fast fight no blow is seen and the defeated creature vanishes with no fall, and the chronicle says what happened. The threat of a creature that loses its turn, the threat through passed-over turns, the threat before the blows and the start of the answer at the hit are answers of the day's advisor for the human, whom the human has not yet confirmed.
-*Rejected:* for a map solved before the fight is resolved: the blows that would have fallen, cut off at the solving — the player sees blows that did not happen; for the place of the threat: before the first turn — the player waits first and the blows crowd at the end; after the last blow — the deadly blow falls early and the character stands to the end of the fight; for turns too short: one turn at a time shown as long as it takes to be seen, those between left out — blows are seen at every pace, but not all of them, the picture runs behind the fight and the last blow does not come with its end; for a creature that loses its turn: the threat first and the loss in the place of the bite — one rule for every turn, but a stunned creature bares its teeth; for the change of the pace, the turn that counts as changed, the last image and the still pictures: unknown; for a turn that opens on the announcement and for no spell and no power taking the move of the same turn: unknown; for the answer of a creature: its start at the hit of a throw alone — at a blow the answer still runs ahead of the hit; every answer beginning together with its movement — the effect shows before its cause.
+*Rejected:* for a map solved before the fight is resolved: the blows that would have fallen, cut off at the solving — the player sees blows that did not happen; for the place of the threat: before the first turn — the player waits first and the blows crowd at the end; after the last blow — the deadly blow falls early and the character stands to the end of the fight; for turns too short: one turn at a time shown as long as it takes to be seen, those between left out — blows are seen at every pace, but not all of them, the picture runs behind the fight and the last blow does not come with its end; for a creature that loses its turn: the threat first and the loss in the place of the bite — one rule for every turn, but a stunned creature bares its teeth; for the change of the pace, the turn that counts as changed, the last image and the still pictures: unknown; for a round that opens on the announcement and for no spell and no power taking the move of the same round: unknown; for the answer of a creature: its start at the hit of a throw alone — at a blow the answer still runs ahead of the hit; every answer beginning together with its movement — the effect shows before its cause.
 
 ### D-832 — What does the character hold in a blow or while it dresses a wound?
 
@@ -16178,14 +16256,18 @@ the counter of an order.
 
 The breastplate, „napierśnik”, is armour and no piece of clothing: it lowers the damage of every blow of a creature, its protection adding to that of a shield (D-144), and alone it never lowers to 0 a blow that would take at least 1 without it. It wears by the blows of creatures that reach it, as a shield does, and not by the time it is worn, and it warms the character only weakly (D-58). Neither chance nor its maker changes its protection, and the mage does not enchant it.
 
+The counterattack of a creature (D-1262) is among the blows that the one sum of the shield and the breastplate lowers.
+
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-58 · derives from D-144 · derives from D-481
-- **Verification:** none
+- **Relations:** derives from D-58 · derives from D-144 · derives from D-481 · derives from D-1262
+- **Verification:** No invariant and no test checks that the protection lowers a counterattack. An agent compares a change with that part:
+  - complies: the breastplate lowering the counterattack of the bear and wearing by it
+  - violates: a counterattack that takes its whole damage through a shield
 - **Origin:** none
 
 *Rationale:* the breastplate protects in a fight and warms weakly, so a character chooses between warmth and protection; it wears by what it does, at blows.
-*Rejected:* a breastplate that the mage can enchant with warmth — the choice between warmth and protection weakens; a breastplate that is clothing, wearing by the minutes it is worn and patchable — it wears out also where nothing attacks.
+*Rejected:* a breastplate that the mage can enchant with warmth — the choice between warmth and protection weakens; a breastplate that is clothing, wearing by the minutes it is worn and patchable — it wears out also where nothing attacks; for the protection at a counterattack, what was weighed is unknown.
 
 ## Items kept piece by piece
 
@@ -16364,20 +16446,20 @@ The power of a weapon acts at the first blow of „Uderz” or throw of „Rzuć
 
 „Żar” and „szron” are the effects over turns of D-140 with numbers of their own, a burning of 5 damage a turn for 4 of the creature's turns and one lost turn, which the branches of the spells „Żar” and „Szron” do not change, while „Podsycenie” acts on that burning too. „Żar” waits while the creature burns and „szron” while the creature loses turns, and a power that waits is not spent and acts at the first blow with the same weapon after the last turn of that effect. While such an effect of a weapon lasts, the spell of the same effect is not carried out, as while its own lasts (D-582).
 
-No power acts at a blow or a throw that bounced off a guard (D-1241).
+No power acts at a blow the creature dodged (D-1262).
 
 The numbers of the powers stand in the game's data (D-18).
 
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-18 · derives from D-140 · derives from D-144 · derives from D-469 · derives from D-580 · derives from D-790 · derives from D-1241
-- **Verification:** No invariant and no test checks the turns that „szron” takes and waits for, „płomyk” waiting on after a missed blow and its place before the protection, that no power acts at a guard, „Podsycenie” on the burning of a weapon, or a weakening that waits at the end of an encounter. An agent compares a change with that part:
+- **Relations:** derives from D-18 · derives from D-140 · derives from D-144 · derives from D-469 · derives from D-580 · derives from D-790 · derives from D-1262
+- **Verification:** No invariant and no test checks the turns that „szron” takes and waits for, „płomyk” waiting on after a missed blow and its place before the protection, that no power acts at a dodged blow, „Podsycenie” on the burning of a weapon, or a weakening that waits at the end of an encounter. An agent compares a change with that part:
   - complies: a „płomyk” that waited through a leap the character dodged lowering the next blow that hits; „Iskra” with „Podsycenie” adding a turn to a burning that a weapon set
-  - violates: a power spent on a blow that bounced off a guard; a weakening of „płomyk” gone with a blow that missed, or carried into the next encounter
+  - violates: a power spent on a blow the wolf dodged; a weakening of „płomyk” gone with a blow that missed, or carried into the next encounter
 - **Origin:** none
 
 *Rationale:* The power acts by itself, so an enchanted piece helps whoever holds it and joins the work of the two archetypes, while the limits of once an encounter and of the first minutes of a map run keep the choice between the powers and leave the fire its place on a cold map. A piece keeps one enchantment so that two rules „Zawsze → Zaklnij” do not replace each other without end and grow practice on one thing; accepted with it: a player who wants „szron” in place of „żar” needs a new weapon. A power waits where at that moment it would give nothing, one rule for the player, since a power that was lost unseen would leave the player not knowing why. „Płomyk” is the small beginning: 4 damage off one blow helps with every weapon of the craftsman against every creature and is nowhere better than „szron”, while 6 more damage of a blow changed nothing in half of those pairs, by a calculation of the product's own people on the game's numbers, whose record is not open to a reader of the repository. „Żar” burns harder than the spell, since at the spell's 3 damage „szron” would be at least as good with every weapon. „Płomyk” does not bring a blow to zero by itself so that a wolf stays dangerous. Accepted with it: with a shield, which takes its own off apart, a wolf's blow falls to zero; the craftsman makes a shield that the mage cannot strengthen.
-*Rejected:* a stronger number, such as a club that strikes 3 harder — the cheapest, but the program does not change and the craftsman gives such gains already; a spell that a rule of the program sets off, such as once a map run — the most new in a program, but the craftsman then casts spells too, and the dearest; a shield enchanted too, in its strongest form the first blow of an encounter not wounding — one more action and branch, and with a strong form the wolves stop being dangerous;  „płomyk” adding with no limit — the wolf is at times harmless; the first blow or throw with an enchanted weapon spending the power of the whole encounter also where it did not act — a shorter rule, but neither of two powers then acts and the game does not say why; „szron” not waiting for the end of a stunning — the first blow right after „Zawierucha” always wastes the power and the game does not warn of it; for the one enchantment of a piece and for „płomyk” acting at the blow that carries it, what was weighed is unknown; for one lost turn of „szron” and for no power at a guard, what was weighed is unknown.
+*Rejected:* a stronger number, such as a club that strikes 3 harder — the cheapest, but the program does not change and the craftsman gives such gains already; a spell that a rule of the program sets off, such as once a map run — the most new in a program, but the craftsman then casts spells too, and the dearest; a shield enchanted too, in its strongest form the first blow of an encounter not wounding — one more action and branch, and with a strong form the wolves stop being dangerous;  „płomyk” adding with no limit — the wolf is at times harmless; the first blow or throw with an enchanted weapon spending the power of the whole encounter also where it did not act — a shorter rule, but neither of two powers then acts and the game does not say why; „szron” not waiting for the end of a stunning — the first blow right after „Zawierucha” always wastes the power and the game does not warn of it; for the one enchantment of a piece and for „płomyk” acting at the blow that carries it, what was weighed is unknown; for one lost turn of „szron” and for no power at a dodged blow, what was weighed is unknown.
 
 ### D-792 — How does a mage enchant a piece of an item, and what does it cost?
 

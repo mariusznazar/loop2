@@ -140,7 +140,7 @@ function after(run, minutes, program = IDLE, map = forest) {
 }
 
 test("„Załóż — patyk” lasts one game minute and moves no piece at its start", () => {
-  // decision: D-140 "„Załóż” can be carried out in combat and out of it, and like every action it takes the one rule that a free minute or a turn of combat starts: in combat one turn of the character, in which the wolf acts as in any turn, and out of combat 1 minute."
+  // decision: D-140 "„Załóż” can be carried out in combat and out of it, and like every action it takes the one rule that a free minute or a turn of combat starts: in combat the character's turn of a round, after which the creature's turn follows as in any round, and out of combat 1 minute."
   const start = runWith({ stick: 2 });
   const begun = stepMinute(
     start,
