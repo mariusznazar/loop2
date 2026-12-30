@@ -44,6 +44,8 @@ export const awayFromFire = { kind: "awayFromCampfire" };
 const atFire = { ...awayFromFire, opposite: true };
 const fireBurns = { ...fireLeftBelow(1), opposite: true };
 export const emptyPlace = (place) => ({ kind: "emptyPlace", place });
+/** „Przeciwnik szykuje”: whether the creature announced a move of this kind (D-1242). */
+export const prepares = (move) => ({ kind: "opponentPrepares", move });
 /** A list of two or more conditions that all have to hold, and one of which any has to. */
 export const all = (...parts) => ({ connective: "all", parts });
 export const any = (...parts) => ({ connective: "any", parts });
@@ -205,22 +207,37 @@ export const forestDecent = program({
   ],
 });
 
-const FIGHT = {
-  name: "Walka",
-  rules: [
-    [always, strike],
-    [always, kick],
-  ],
-};
+/** At a strong blow „Odskocz”, which the blow then misses (D-144). */
+const DODGE_STRONG_BLOW = [prepares("strongBlow"), dodge];
+/** At a guard „Kopnij”, which a strike would miss and which topples the creature (D-1241). */
+const KICK_GUARD = [prepares("guard"), kick];
+/**
+ * The answers to an announced move. They stand above the strikes of a fight, since the first rule
+ * that can be carried out is taken.
+ */
+const ANSWERS = [DODGE_STRONG_BLOW, KICK_GUARD];
+
+/** What a character strikes with where the move asks for no answer: a stick, else a kick. */
+const STRIKES = [
+  [always, strike],
+  [always, kick],
+];
+
+const FIGHT = { name: "Walka", rules: [...ANSWERS, ...STRIKES] };
 
 /**
  * The group of combat of a program that carries bandages: below 50 health it presses a bandage on
  * the wound before the strike, which takes one turn and gives back 25 health, while a bite of the
- * wolf takes 7. The rule uses the action that the branch „Ucisk” opens.
+ * wolf takes 6. The rule uses the action that the branch „Ucisk” opens.
  */
 const FIGHT_WITH_BANDAGES = {
   name: "Walka",
-  rules: [[healthBelow(50), pressure("bandage")], ...FIGHT.rules],
+  rules: [
+    DODGE_STRONG_BLOW,
+    [healthBelow(50), pressure("bandage")],
+    KICK_GUARD,
+    ...STRIKES,
+  ],
 };
 
 /**
@@ -411,6 +428,7 @@ export const forestDeepNaive = program({
     {
       name: "Program",
       rules: [
+        ...ANSWERS,
         [always, strike],
         [satietyBelow(50), eat],
         [satietyBelow(50), gather("berry")],
@@ -847,10 +865,11 @@ export const ravineClub = program({
     {
       name: "Walka",
       rules: [
+        DODGE_STRONG_BLOW,
         [always, equip("club")],
+        KICK_GUARD,
         [always, strikeWith("club")],
-        [always, strike],
-        [always, kick],
+        ...STRIKES,
       ],
     },
     {
@@ -911,18 +930,28 @@ function withWrapWhenCold(groups) {
 }
 
 /**
- * The settling program with spells in combat: its group "Walka" casts `spells`, in their order, before
- * the strike, each while the game lets it be cast; the rules of the group stand as they do in the
- * settling program with the fight.
+ * The rules of a fight with `spells`, in their order: those that act through a guard stand above the
+ * kick at it, and „Iskra”, which a guard stops (D-1241), below. At a strong blow the character dodges
+ * before any spell, since no spell but „Podmuch” keeps the announced blow off.
+ */
+function spellFight(...spells) {
+  const casts = (list) => list.map((action) => [always, action]);
+  return [
+    DODGE_STRONG_BLOW,
+    ...casts(spells.filter((action) => action !== spark)),
+    KICK_GUARD,
+    ...casts(spells.filter((action) => action === spark)),
+    ...STRIKES,
+  ];
+}
+
+/**
+ * The settling program with spells in combat: its group "Walka" casts `spells` as `spellFight` orders
+ * them, each while the game lets it be cast.
  */
 function withSpellsInCombat(groups, spells) {
   return groups.map((group) =>
-    group.name === "Walka"
-      ? {
-          ...group,
-          rules: [...spells.map((spell) => [always, spell]), ...group.rules],
-        }
-      : group,
+    group.name === "Walka" ? { ...group, rules: spellFight(...spells) } : group,
   );
 }
 
@@ -936,7 +965,7 @@ export const forestSettledWrap = program({
 });
 
 /**
- * The settling program with the group "Walka" that casts `spells` first, with eight sticks and seven
+ * The settling program with the group "Walka" that casts `spells`, with eight sticks and seven
  * berries taken from the chest.
  */
 function settledSpellProgram(spells) {
@@ -955,8 +984,8 @@ function settledSpellProgram(spells) {
 
 /**
  * The settling program with the group "Walka" on Las - głębiej, with eight sticks and seven berries
- * taken from the chest, as the program of the same fight; its group "Walka" casts „Iskra” first,
- * while the nature energy reaches its price.
+ * taken from the chest, as the program of the same fight; its group "Walka" casts „Iskra” before the
+ * strike, while the nature energy reaches its price.
  */
 export const forestDeepSparkBest = settledSpellProgram([spark]);
 
@@ -986,10 +1015,12 @@ export const deadZoneClubAndBandages = program({
     {
       name: "Walka",
       rules: [
+        DODGE_STRONG_BLOW,
         [healthBelow(50), pressure("bandage")],
         [always, equip("club")],
+        KICK_GUARD,
         [always, strikeWith("club")],
-        ...FIGHT.rules,
+        ...STRIKES,
       ],
     },
     {
@@ -1090,7 +1121,8 @@ export const slopeToporekKeeper = program({
 
 /**
  * The groups of the two programs of Las — wyręb, whose fields do not renew: the settling program
- * with the group "Walka" that casts „Iskra” first and the spell of Otulina below 36 degrees.
+ * with the group "Walka" that casts „Iskra” before the strike and the spell of Otulina below 36
+ * degrees.
  */
 function clearcutGroups() {
   return withSpellsInCombat(
@@ -1191,11 +1223,7 @@ export const wastelandWrap = program({
 });
 
 /** What a mage fights a creature with where it strikes with no club. */
-const SPARK_FIGHT = [
-  [always, spark],
-  [always, strike],
-  [always, kick],
-];
+const SPARK_FIGHT = spellFight(spark);
 
 /**
  * A program of Pustkowie — legowisko: that of Pustkowie with „Otul” that fights the bear by the rules
@@ -1224,10 +1252,10 @@ export const wastelandDenFight = denProgram(SPARK_FIGHT);
 export const wastelandDenGust = denProgram([[always, gust], ...SPARK_FIGHT]);
 
 /** For Pustkowie — legowisko, `wastelandDenFight` that casts „Żar” before „Iskra”. */
-export const wastelandDenEmber = denProgram([[always, ember], ...SPARK_FIGHT]);
+export const wastelandDenEmber = denProgram(spellFight(ember, spark));
 
 /** For Pustkowie — legowisko, `wastelandDenFight` that casts „Szron” before „Iskra”. */
-export const wastelandDenFrost = denProgram([[always, frost], ...SPARK_FIGHT]);
+export const wastelandDenFrost = denProgram(spellFight(frost, spark));
 
 /**
  * For Las — wyręb: the program that beats the wolves and brings out four of their raw hides, two for the
@@ -1457,9 +1485,12 @@ function lairClubProgram() {
       {
         name: "Walka",
         rules: [
+          DODGE_STRONG_BLOW,
           [healthBelow(50), pressure("bandage")],
+          KICK_GUARD,
           [always, strikeWith("club")],
-          ...SPARK_FIGHT,
+          [always, spark],
+          ...STRIKES,
         ],
       },
       {
@@ -1519,13 +1550,7 @@ export const slopeFlintCamp = program({
         [always, eat],
       ],
     },
-    {
-      name: "Walka",
-      rules: [
-        [always, strike],
-        [always, kick],
-      ],
-    },
+    FIGHT,
     { name: "Krzesiwo", rules: [[itemBelow("flint", 1), craft("flint")]] },
     {
       name: "Miejsce na kamień",
@@ -1616,7 +1641,7 @@ function orderCamp({
   makeWhen = left,
   bring,
   weapon,
-  fight = FIGHT.rules,
+  fight = STRIKES,
   leaves = ["wolfHide", "wolfFang"],
 }) {
   const noFood = all(itemBelow("berry", 1), itemBelow("driedBerry", 1));
@@ -1633,7 +1658,11 @@ function orderCamp({
       },
       {
         name: "Walka",
-        rules: [...(weapon ? [[always, strikeWith(weapon)]] : []), ...fight],
+        rules: [
+          ...ANSWERS,
+          ...(weapon ? [[always, strikeWith(weapon)]] : []),
+          ...fight,
+        ],
       },
       {
         name: "Miejsce w plecaku",
@@ -1834,15 +1863,16 @@ export const forestWolfTrailKnives = knivesCamp(5);
 export const forestWolfTrailSixKnives = knivesCamp(6);
 
 /**
- * The fight of a craftsman who holds a tool: a stick strikes only from an empty hand, so he takes one in
- * place of the tool.
+ * The strikes of a craftsman who holds a tool: a stick strikes only from an empty hand, so he takes one
+ * in place of the tool.
  */
-const TOOL_FIGHT = [
+const TOOL_STRIKES = [
   [always, strike],
   // „Załóż” acts outside a fight too, where nothing has health, so this condition holds it to a fight.
   [all(opponentBelow(100), itemAtLeast("stick", 1)), equip("stick")],
   [always, kick],
 ];
+const TOOL_FIGHT = [...ANSWERS, ...TOOL_STRIKES];
 
 /**
  * For a map of ore that lays no stone and keeps out ore and a spare pickaxe, and asks for `count` pieces
@@ -1866,7 +1896,7 @@ const oreCamp = (count, whet) =>
     ],
     material: [[itemBelow("ore", count), "ore"]],
     takes: chip,
-    fight: TOOL_FIGHT,
+    fight: TOOL_STRIKES,
   });
 
 /**
@@ -2047,9 +2077,10 @@ const longSlopeSwords = (pickaxe, { remakes = false } = {}) => {
       {
         name: "Walka",
         rules: [
+          ...ANSWERS,
           [always, strikeWith("club")],
           [opponentBelow(100), equip("club")],
-          ...TOOL_FIGHT,
+          ...TOOL_STRIKES,
         ],
       },
       {
@@ -2167,7 +2198,10 @@ export const slopeForgeArms = program({
     ["berry", 3],
   ],
   groups: [
-    { name: "Walka", rules: [[always, strikeWith("club")], ...FIGHT.rules] },
+    {
+      name: "Walka",
+      rules: [...ANSWERS, [always, strikeWith("club")], ...STRIKES],
+    },
     { name: "Jedzenie", rules: [[satietyBelow(70), eat]] },
     {
       name: "Miejsce w plecaku",
@@ -2231,9 +2265,11 @@ const bandageGoalCamp = (full) =>
       {
         name: "Walka",
         rules: [
+          DODGE_STRONG_BLOW,
           [healthBelow(50), pressure("bandage")],
+          KICK_GUARD,
           [always, strikeWith("club")],
-          ...FIGHT.rules,
+          ...STRIKES,
         ],
       },
       {
