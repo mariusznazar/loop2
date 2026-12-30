@@ -1,8 +1,9 @@
 /**
  * The finish of the scene on the stage: what is done to the finished picture before it reaches the canvas.
- * Bright places glow, the top of the picture is blurred, the warmth of the streak or the gold of a
- * completion colours it and the cold layer of a death of cold lies over it. Colours and strengths come
- * from the look (D-553); how far a glow reaches and where the blur begins are geometry and stand here.
+ * Bright places glow, the top of the picture is blurred, the stars come in sharp, the warmth of the streak
+ * or the gold of a completion colours it and the cold layer of a death of cold lies over it. Colours and
+ * strengths come from the look (D-553); how far a glow reaches and where the blur begins are geometry and
+ * stand here.
  */
 import {
   BufferGeometry,
@@ -89,6 +90,7 @@ uniform sampler2D picture;
 uniform sampler2D glow;
 uniform float glowStrength;
 uniform float blurStrength;
+uniform vec3 star;
 // The line of the scene at the upper edge of the picture, and how many of the scene's lines it holds.
 uniform vec2 seenLines;
 uniform vec3 hue;
@@ -155,8 +157,13 @@ vec3 hued( const in vec3 written ) {
   return writtenOf( inRange( light, kept ) );
 }
 
+// The picture is clear only where a star stands with nothing over it.
+vec3 starred( const in vec3 written ) {
+  return mix( star, written, clamp( textureLod( picture, place, 0.0 ).a, 0.0, 1.0 ) );
+}
+
 void main() {
-  vec3 written = hued( writtenOf( blurred() ) );
+  vec3 written = hued( starred( writtenOf( blurred() ) ) );
   gl_FragColor = vec4( layered( written, chill, chillOpacity ), 1.0 );
 }`;
 
@@ -236,7 +243,7 @@ function stepOf(
 
 export function createFinish(
   renderer: WebGLRenderer,
-  { glowStrength, blurStrength, warmth, gold, chill }: SceneLook,
+  { sky, stars, glowStrength, blurStrength, warmth, gold, chill }: SceneLook,
 ): StageFinish {
   const { width, height } = SCENE;
   const picture = scenePicture();
@@ -252,6 +259,7 @@ export function createFinish(
     glow: { value: glow.texture },
     glowStrength: { value: glowStrength },
     blurStrength: { value: blurStrength },
+    star: { value: writtenColour(stars ?? sky) },
     seenLines: { value: new Vector2(USUAL_VIEW.y, USUAL_VIEW.height) },
     hue: { value: warmthColour },
     hueOpacity: { value: 0 },
