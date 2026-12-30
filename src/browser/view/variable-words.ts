@@ -1,0 +1,93 @@
+/**
+ * The words of the variables of a function in the rows of a program and on the page of the function
+ * (D-1147, D-1208): the value a use puts in the place of a variable, or the name of the variable. The
+ * list of the rules of a function says through `ShownVariablesContext` which of the two its rows show,
+ * so no sentence elsewhere changes. Nothing draws here.
+ */
+import { createContext, useContext } from "react";
+import { programConditionDef } from "../sim/camp-programs.js";
+import { ITEMS } from "../sim/data/items.js";
+import { numberText, targetName } from "../sim/element-words.js";
+import { goneWords, isGonePart } from "../sim/gone-parts.js";
+import type {
+  FunctionUse,
+  FunctionVariable,
+  ProgramFunction,
+  ProgramKind,
+} from "../sim/types.js";
+import type { SentencePiece, ShowVariable } from "./rule-sentence.js";
+
+/** The function whose rules the list draws, and the use whose values its rows show; no use on its own page. */
+export type ShownVariables = {
+  held: ProgramFunction;
+  use: FunctionUse | null;
+};
+
+export const ShownVariablesContext = createContext<ShownVariables | null>(null);
+
+/** What the list round the part shows in the places of variables; null outside the rules of a function. */
+export function useShownVariables(): ShownVariables | null {
+  return useContext(ShownVariablesContext);
+}
+
+/** What `use` puts in the place of `variable`: „Patyk”, „3 szt.” or the words of a thing the game no longer has. */
+function valueWords(
+  variable: FunctionVariable,
+  use: FunctionUse,
+  programKind: ProgramKind,
+): SentencePiece {
+  const value = use.values?.[variable.id] ?? variable.initial;
+  if (isGonePart(value)) return { text: goneWords(value.gone), gone: true };
+  if (typeof value !== "number")
+    return { text: targetName(ITEMS[value].name), gone: false };
+  const unit =
+    variable.kind === "number"
+      ? programConditionDef(programKind, variable.condition).unit
+      : undefined;
+  return {
+    text:
+      unit === undefined ? numberText(value) : `${numberText(value)} ${unit}`,
+    gone: false,
+  };
+}
+
+/** The pieces a sentence of a rule of the function takes in the places of its variables. */
+export function showVariable(
+  { held, use }: ShownVariables,
+  programKind: ProgramKind,
+): ShowVariable {
+  return (id) => {
+    const variable = held.variables?.find((each) => each.id === id);
+    if (variable === undefined) return undefined;
+    return use === null
+      ? { text: variable.name, gone: false, variable: "name" }
+      : { ...valueWords(variable, use, programKind), variable: "value" };
+  };
+}
+
+/** How many values the folded row of a use gives before it counts the rest (D-1147). */
+const FOLDED_VALUES = 3;
+
+/**
+ * What the row of a use says after the name of the function: its values in the order of the variables,
+ * the folded row the first three and how many more, the unfolded one all with their names; nothing for a
+ * function with no variable.
+ */
+export function valuePieces(
+  held: ProgramFunction,
+  use: FunctionUse,
+  programKind: ProgramKind,
+  unfolded: boolean,
+): SentencePiece[] {
+  const variables = held.variables ?? [];
+  const shown = unfolded ? variables : variables.slice(0, FOLDED_VALUES);
+  const pieces = shown.flatMap((variable, index): SentencePiece[] => [
+    { text: index === 0 ? " — " : " · ", gone: false },
+    ...(unfolded ? [{ text: `${variable.name}: `, gone: false }] : []),
+    valueWords(variable, use, programKind),
+  ]);
+  const more = variables.length - shown.length;
+  return more > 0
+    ? [...pieces, { text: ` · + ${more} więcej`, gone: false }]
+    : pieces;
+}

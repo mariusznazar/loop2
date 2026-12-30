@@ -3,7 +3,8 @@
  * the parts that draw and edit a program as a program of one group under „Zawsze”, whose name is the
  * function's and whose rules are its rules under the numbers they bear in that use, so the rows, the
  * editing, its picks and the drag are those of a program, and the signs, marks and counts of the use
- * stand at them. A function opened on its own on Programy is shown so too, with no use. A program made
+ * stand at them; in the places of the variables the rows show the values of the use. A function opened
+ * on its own on Programy is shown so too, with no use and the names of its variables. A program made
  * so by an edit is turned back into the rules of the function, which go to the copy of the map run or to
  * the player's list, as the program shown says; no edit of it reaches the program. Beside the unfolded
  * rules of a function of the list stands which programs use it. Nothing runs when the module is
@@ -19,6 +20,7 @@ import {
 } from "../sim/program-functions.js";
 import type {
   FunctionId,
+  FunctionUse,
   JoinedCondition,
   Program,
   ProgramFunction,
@@ -34,6 +36,7 @@ import { useRuleDrag } from "./rule-drag.js";
 import type { RulePanelOpen } from "./rule-panel.js";
 import { addedRuleAction } from "./rule-picks.js";
 import { DropLine, RuleRow, type ListParts } from "./rule-row.js";
+import { ShownVariablesContext } from "./variable-words.js";
 
 /** A function as one use of it shows it. */
 export type FunctionView = {
@@ -46,6 +49,9 @@ export type FunctionView = {
   using: JoinedCondition;
   /** The function as a program of one group, whose identity no group of a program shares. */
   program: Program;
+  held: ProgramFunction;
+  /** The use whose values the rows show; null for the function on its own. */
+  use: FunctionUse | null;
 };
 
 /** `held` as a program of one group, its rules numbered as the use at the rule `user` numbers them. */
@@ -75,6 +81,8 @@ export function ownFunctionView(held: ProgramFunction): FunctionView {
     number: "",
     using: { kind: "always" },
     program: asProgram(held, NO_USER),
+    held,
+    use: null,
   };
 }
 
@@ -97,6 +105,8 @@ function functionView(
       number: ruleNumber(groupIndex, ruleIndex),
       using: condition,
       program: asProgram(held, user),
+      held,
+      use: action,
     };
   }
   return null;
@@ -240,22 +250,24 @@ export function FunctionList({
       onClickCapture={drag.swallowClick}
       onContextMenu={drag.holdMenu}
     >
-      <ol className="rule-list-rules">
-        {group.rules.map((own, index) => (
-          <RuleRow
-            key={own.id}
-            parts={inList}
-            groupId={group.id}
-            rule={own}
-            id={own.id}
-            number={
-              view.number === ""
-                ? String(index + 1)
-                : `${view.number}.${index + 1}`
-            }
-          />
-        ))}
-      </ol>
+      <ShownVariablesContext value={{ held: view.held, use: view.use }}>
+        <ol className="rule-list-rules">
+          {group.rules.map((own, index) => (
+            <RuleRow
+              key={own.id}
+              parts={inList}
+              groupId={group.id}
+              rule={own}
+              id={own.id}
+              number={
+                view.number === ""
+                  ? String(index + 1)
+                  : `${view.number}.${index + 1}`
+              }
+            />
+          ))}
+        </ol>
+      </ShownVariablesContext>
       {/* Drawn empty: the drag puts the lifted copy of a row in it (`rule-drag.ts`). */}
       <div className="rule-drag-layer" ref={drag.layer} />
       {drag.line === null ? null : <DropLine top={drag.line.top} />}

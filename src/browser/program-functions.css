@@ -32,6 +32,35 @@
 }
 
 /*
+ * The words of the action of a rule with variables or of a use hold names the player typed, so they
+ * break in their row (styleguide rule "A name typed by the player breaks in its row").
+ */
+.rule-action-words {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * In the places of the variables (D-1147, D-1208): a value of the use underlined with a solid line in the
+ * colour of its text, so it is not taken for a place to click, and on the page of the function the name of
+ * the variable on its turquoise field.
+ */
+.rule-variable-value {
+  text-decoration: underline solid currentColor;
+  text-underline-offset: var(--space-2xs);
+}
+
+.rule-variable-name {
+  border-radius: var(--radius-plate);
+  padding: 0 var(--space-2xs);
+  background: var(--variable-field);
+  font-weight: var(--font-weight-emphasis);
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
+}
+
+/*
  * The rules of an unfolded function stand set in under the row of their use, each parted from the row
  * above like the rows of a group, in a list of their own, which holds the line „tu wyląduje” of their
  * drag over its rows. On Programy the sentence of the programs that use the function stands over them.
