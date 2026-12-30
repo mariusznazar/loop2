@@ -3,7 +3,7 @@
 // exploration „Wyczuj”, the first club crafted „Odnów”, the first attack of a creature „Iskra” and
 // „Podmuch”, and „Zawierucha” enters with the tree of „Podmuch”. The minutes are those of
 // tests/sim/discovery.test.mjs: the first chill at minute 84, the first finished exploration at
-// minute 104; the wolf attacks at minute 181, the first minute after the protected start (D-142).
+// minute 104; the wolf of Las — wataha attacks at minute 181, long after the quiet of the start.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -37,12 +37,15 @@ function sentNew() {
   return send(state, { mapId: "forest", characterId: 1 }, REAL_MS).state;
 }
 
-// A sent game on Las — głębiej, the wolf's map, one minute before its first attack, which the
+// A sent game on Las — wataha, the wolf's map, one minute before its first attack, which the
 // attack generator's hit makes come in the next minute.
 function beforeTheWolf() {
   const state = send(
-    createCharacter({ ...newGame(), solvedMaps: ["forest"] }, "Ala").state,
-    { mapId: "forestDeep", characterId: 1 },
+    createCharacter(
+      { ...newGame(), solvedMaps: ["forest", "forestDeep"] },
+      "Ala",
+    ).state,
+    { mapId: "forestPack", characterId: 1 },
     REAL_MS,
   ).state;
   return {

@@ -757,7 +757,7 @@ test("the signs of the rules at an attack know the announcement of the first rou
     numbered(1, prepares("blow"), does("dodge")),
     numbered(2, prepares("guard"), does("kick")),
   ]);
-  const state = attackedRun(programFromRules());
+  const state = attackedRun(programFromRules(), { mapId: "forestPack" });
   const { run } = state;
   assert.equal(run.activeCombat.creatureId, "wolf", "precondition");
   const { announced: blow, defends } = attackContext(run);
@@ -852,6 +852,7 @@ test("the counts of a map run hold the starts of a rule that defends as of one t
       rule(does("kick")),
       rule(does("kick")),
     ),
+    { mapId: "forestPack", before: 180 },
   );
   const { state } = advanceMinutes(attacked, 5);
   const { exchanges, outcome } = state.run.lastCombat.result;

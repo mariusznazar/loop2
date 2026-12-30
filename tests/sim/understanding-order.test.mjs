@@ -236,14 +236,17 @@ test("a game minute of an attack and a chill, which the game collects once at it
   });
   const state = setProgram(
     createCharacter(
-      { ...withEdgeSolved(newGame()), solvedMaps: ["forestEdge", "forest"] },
+      {
+        ...withEdgeSolved(newGame()),
+        solvedMaps: ["forestEdge", "forest", "forestDeep"],
+      },
       "Ala",
     ).state,
     kick,
   ).state;
   const sent = sentOn(
     { ...state, understanding: structuredClone(HELD) },
-    "forestDeep",
+    "forestPack",
     1000,
   );
   // This real generator state draws below the map's chance of an attack in the next minute.

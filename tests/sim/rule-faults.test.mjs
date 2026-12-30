@@ -360,7 +360,7 @@ test("a threshold is silent where the item can come another way", async (t) => {
   await t.test("a creature of the map leaves it", () => {
     const loot = [{ item: "stick", count: 1 }];
     withData(CREATURES.wolf, "loot", loot, () => {
-      assert.equal(faultsOf(program, { mapId: "forestDeep" })[2], undefined);
+      assert.equal(faultsOf(program, { mapId: "forestPack" })[2], undefined);
       assert.deepEqual(faultsOf(program)[2], threshold(6, 4));
     });
   });

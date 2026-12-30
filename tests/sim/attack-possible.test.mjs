@@ -15,7 +15,7 @@ import { programFromRules } from "./program-fixture.mjs";
 
 const within = (value) => ({ kind: "attackPossibleWithin", value });
 const ALWAYS = { kind: "always" };
-// This real generator state draws 0.0074537..., below the chance of an attack on forestDeep.
+// This real generator state draws 0.0074537..., below the chance of an attack on forestLair.
 const HIT = 35;
 
 /** A map run of `mapId` with the given fields replaced, its quiet counted from minute `start`. */
@@ -44,7 +44,7 @@ const holds = (run, value) => conditionHolds(run, within(value));
 
 test("the condition holds while fewer minutes than its number are left to the first minute of a draw", () => {
   // decision: D-376 "„Czas do możliwej napaści” takes from 1 to 240 game minutes in steps of 1, with 40 at first, and reads the game minutes left to the first minute in which the map can draw an attack (D-142), the fewest among the creatures of the map: it says when an attack becomes possible and never when one comes"
-  const at = (minute) => runOf("forestDeep", { minute });
+  const at = (minute) => runOf("forestLair", { minute });
   assert.equal(holds(at(141), 40), false, "40 minutes left");
   assert.equal(holds(at(142), 40), true, "39 minutes left");
   assert.equal(holds(at(0), 180), false, "181 minutes left");
@@ -53,20 +53,20 @@ test("the condition holds while fewer minutes than its number are left to the fi
 
 test("with 1 the condition holds from the first minute in which an attack is possible", () => {
   // decision: D-376 "It goes on holding from then until an encounter, and it holds neither in combat nor on a map with no attacks"
-  const at = (minute) => runOf("forestDeep", { minute });
+  const at = (minute) => runOf("forestLair", { minute });
   assert.equal(holds(at(180), 1), false);
   assert.equal(holds(at(181), 1), true);
   assert.equal(holds(at(900), 1), true);
 });
 
 test("the quiet is counted anew from the end of an encounter", () => {
-  const at = (minute) => after("forestDeep", 300, "creatureDeparted", minute);
+  const at = (minute) => after("forestLair", 300, "creatureDeparted", minute);
   assert.equal(holds(at(441), 40), false, "40 minutes left");
   assert.equal(holds(at(442), 40), true);
 });
 
 test("after a flight by „Podmuch” the quiet is half the map's, the minute of an odd one too", () => {
-  const long = (minute) => after("forestDeep", 300, "characterFled", minute);
+  const long = (minute) => after("forestLair", 300, "characterFled", minute);
   assert.equal(holds(long(351), 40), false, "40 minutes left of 90");
   assert.equal(holds(long(352), 40), true);
   // More than 14.5 minutes have passed in the fifteenth.
@@ -81,7 +81,7 @@ test("a map with no attacks never meets the condition", () => {
 
 test("of several creatures the shortest quiet counts", () => {
   MAPS.twoAttackers = {
-    ...MAPS.forestDeep,
+    ...MAPS.forestLair,
     attackers: [
       { id: "wolf", chancePerMinute: 0.01, cooldownMinutes: 180 },
       { id: "bear", chancePerMinute: 0.01, cooldownMinutes: 50 },
@@ -98,31 +98,32 @@ test("of several creatures the shortest quiet counts", () => {
 
 test("the condition never holds in the turns of a fight", () => {
   const program = programFromRules(
-    { condition: within(240), action: { kind: "kick" } },
-    { condition: ALWAYS, action: { kind: "dodge" } },
+    { condition: within(240), action: { kind: "strike", item: "stick" } },
+    { condition: ALWAYS, action: { kind: "kick" } },
   );
-  let run = runOf("forestDeep", { minute: 180, attackRandom: HIT });
-  run = stepMinute(run, MAPS.forestDeep, program).run;
+  let run = runOf("forestLair", { minute: 180, attackRandom: HIT });
+  run.character.backpack.stick = 1;
+  run = stepMinute(run, MAPS.forestLair, program).run;
   assert.equal(run.lastCombat.attackMinute, 181, "precondition: attacked");
   assert.equal(holds(run, 240), false, "while the turns are under way");
-  while (run.activeCombat) run = stepMinute(run, MAPS.forestDeep, program).run;
+  while (run.activeCombat) run = stepMinute(run, MAPS.forestLair, program).run;
   const kinds = run.lastCombat.result.exchanges
     .map((exchange) => exchange.characterAction?.action.kind)
     .filter(Boolean);
   assert.ok(kinds.length > 0, "precondition: the character acted");
-  assert.deepEqual([...new Set(kinds)], ["dodge"]);
+  assert.deepEqual([...new Set(kinds)], ["kick"]);
 });
 
 test("the condition draws nothing: one seed meets the same attacks with it and without it", () => {
   const wander = { kind: "wander" };
   const course = (rules) => {
-    let run = runOf("forestDeep");
+    let run = runOf("forestLair");
     const program = programFromRules(...rules);
     const attacks = [];
     // The body is kept whole, so the cold ends no run before the attacks come.
     const body = run.body;
     for (let minute = 0; minute < 700; minute += 1) {
-      const step = stepMinute(run, MAPS.forestDeep, program);
+      const step = stepMinute(run, MAPS.forestLair, program);
       run = { ...step.run, body };
       for (const event of step.events)
         if (event.kind === "attacked") attacks.push(event.minute);
