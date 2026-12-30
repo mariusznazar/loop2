@@ -1,0 +1,88 @@
+/**
+ * What a save of the copy of a map run does to the functions, said where the player saves (D-164, D-172):
+ * the other programs that change too, a fix that will be lost and a function changed outside the map run.
+ * The head of the program panel draws the lines beside its save buttons and the question of „Zakończ”
+ * under its sentence, each with the classes of its place. The facts are those of `function-copy.ts`.
+ * Nothing runs when the module is imported.
+ */
+import { saveOutcome } from "../sim/function-copy.js";
+import { programById } from "../sim/program-lookup.js";
+import type { GameState, ProgramFunction, SavedProgram } from "../sim/types.js";
+
+/** One line: its words and whether it warns of work that will be lost or was changed (D-39). */
+export type SaveLine = { text: string; warning: boolean };
+
+/** „Zapis w programie zmieni też program B.”, or „… programy: B, C.” */
+function changesText(programs: readonly SavedProgram[]): string {
+  const names = programs.map(({ name }) => name).join(", ");
+  const noun = programs.length === 1 ? "program" : "programy:";
+  return `Zapis w programie zmieni też ${noun} ${names}.`;
+}
+
+/**
+ * What a save loses of a function the program does not use: the fix of one on the player's list, or the
+ * whole of one made in the map run.
+ */
+function lostText({ name }: ProgramFunction, onList: boolean): string {
+  return onList
+    ? `Poprawka funkcji ${name} przepadnie przy zapisie: program już jej nie używa.`
+    : `Funkcja ${name} przepadnie przy zapisie: program jej nie używa.`;
+}
+
+/** The line of D-172 for a function; it promises a replacement only where the map run changed it too. */
+function outsideText({ name }: ProgramFunction, replaced: boolean): string {
+  const lacks = `Zapisana funkcja ${name} ma zmiany, których nie ma w tym przejściu`;
+  return replaced ? `${lacks} — zapis w programie je zastąpi.` : `${lacks}.`;
+}
+
+/**
+ * The lines of the functions beside the save buttons; none without a map run. Where the copy's program
+ * is gone, no „Zapisz w programie” stands, so only what a save as a new program loses is said. Pure.
+ */
+export function functionSaveLines(state: GameState): SaveLine[] {
+  const run = state.run;
+  if (run === null) return [];
+  const { changes, lost, outside } = saveOutcome(
+    run.copy,
+    state.programs,
+    state.functions,
+  );
+  const owned = programById(state.programs, run.copy.programId) !== undefined;
+  return [
+    ...(owned && changes.length > 0
+      ? [{ text: changesText(changes), warning: false }]
+      : []),
+    ...lost.map((each) => ({
+      text: lostText(
+        each,
+        state.functions?.some(({ id }) => id === each.id) ?? false,
+      ),
+      warning: true,
+    })),
+    ...(owned ? outside : []).map(({ saved, replaced }) => ({
+      text: outsideText(saved, replaced),
+      warning: true,
+    })),
+  ];
+}
+
+/** The lines as paragraphs, each with the class of its place for its role. */
+export function FunctionSaveLines({
+  state,
+  noteClass,
+  warningClass,
+}: {
+  state: GameState;
+  noteClass: string;
+  warningClass: string;
+}) {
+  return (
+    <>
+      {functionSaveLines(state).map(({ text, warning }) => (
+        <p key={text} className={warning ? warningClass : noteClass}>
+          {text}
+        </p>
+      ))}
+    </>
+  );
+}

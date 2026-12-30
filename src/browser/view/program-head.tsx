@@ -32,6 +32,7 @@ import { ReactSwitch } from "./controls/react-switch.js";
 import { ReactTextField } from "./controls/react-text-field.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
 import { copyLacksSentence, EndQuestion } from "./end-question.js";
+import { FunctionSaveLines } from "./function-save-lines.js";
 import type { Naming } from "./program-naming.js";
 import {
   COPY_VALUE,
@@ -355,6 +356,11 @@ export function RunHead({
                 {copyLacksSentence(owner.name, unsaved)}
               </p>
             ) : null}
+            <FunctionSaveLines
+              state={state}
+              noteClass="copy-line copy-note"
+              warningClass="copy-line"
+            />
           </div>
         </div>
       ) : null}

@@ -89,6 +89,16 @@
 }
 
 /*
+ * Which other programs a save of the copy changes too (D-164), among the lines beside its save buttons
+ * and in the question of „Zakończ”: an explanation, so `text-secondary`, not the `warning` of the lines
+ * about what will be lost.
+ */
+.copy-line.copy-note,
+.end-question-note.end-question-info {
+  color: var(--text-secondary);
+}
+
+/*
  * The phone layout (D-396): the row of a use holds its collapser beside its text, as the header of a
  * group does, the text a box over the rest of the row; the rules inside are set in by a smaller step,
  * to keep the width of their text.

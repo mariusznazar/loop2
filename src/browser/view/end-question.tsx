@@ -3,7 +3,8 @@
  * the program panel of the screen of a map run draws just above the heading of the copy, under the
  * band of a discovery, while the player's „Zakończ” waits for an answer: the sentence in the role
  * `warning`, the three answers „Zapisz”, „Odrzuć” and „Wróć” in that order, and, where the program
- * the copy belongs to holds changes the copy lacks, the line of D-172 under the sentence.
+ * the copy belongs to holds changes the copy lacks, the line of D-172 under the sentence, and after it
+ * what the save does to the functions (D-164).
  * It is a component with no boundary of its own: the program panel of the screen of a map run
  * renders it just above the heading of the copy, from the game state it was given, and answers its
  * three callbacks, which the game view carries out. It builds no element after a DOM module's
@@ -13,6 +14,7 @@ import { programHasChangesCopyLacks } from "../sim/programs.js";
 import { programById } from "../sim/program-lookup.js";
 import type { GameState } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
+import { FunctionSaveLines } from "./function-save-lines.js";
 
 /**
  * The line beside the save buttons of the copy, when the program `name` the copy belongs to holds
@@ -78,6 +80,11 @@ export function EndQuestion({ state, controls }: EndQuestionProps) {
           {copyLacksSentence(owner.name, true)}
         </p>
       ) : null}
+      <FunctionSaveLines
+        state={state}
+        noteClass="end-question-note end-question-info"
+        warningClass="end-question-note"
+      />
     </div>
   );
 }
