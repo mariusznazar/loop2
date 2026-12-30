@@ -172,6 +172,21 @@ test("two conditions with a variable for a thing are about one thing where it is
   assert.deepEqual(marks(spot(4, [], "number")), [none, none, none, 10]);
 });
 
+test("two conditions with one variable are about one thing, whatever thing stands under each mark", () => {
+  const held = content(
+    [
+      rule(1, thing(1, stock("berry", 3)), EXPLORE),
+      rule(2, thing(1, stock("moss", 3)), EXPLORE),
+    ],
+    [thingVariable(1, "a", "berry")],
+  );
+  const { rules } = withVariableChosen(held, spot(1, [], "number"));
+  assert.deepEqual(
+    rules.map(({ condition }) => condition.numberVariable),
+    [10, 10],
+  );
+});
+
 test("a thing equal to the value of a variable makes a variable of its own", () => {
   const held = content(
     [rule(1, ALWAYS, thing(1, eat("berry"))), rule(2, ALWAYS, gather("berry"))],
@@ -217,6 +232,13 @@ test("a choice taken back leaves the other choices, and the last one the content
     condition: number(2, stock("berry", 3)),
   });
   assert.deepEqual(withChoiceTakenBack(numbered, 2, BERRIES), BERRIES);
+  const twoThings = withVariableChosen(first, spot(4, "action"));
+  const sticks = taken(withChoiceTakenBack(twoThings, 1, BERRIES));
+  assert.deepEqual(sticks.rules[0], BERRIES.rules[0]);
+  assert.deepEqual(sticks.rules[3], {
+    ...BERRIES.rules[3],
+    action: thing(2, drop("stick")),
+  });
 
   const finished = content(
     [rule(1, thing(1, stock("berry", 3)), gather("stick"))],

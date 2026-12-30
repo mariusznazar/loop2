@@ -330,6 +330,40 @@ test("an edit keeps a gone value the program held and adds, doubles and renames 
   assert.deepEqual(checked(held, null, [lost]), held);
 });
 
+test("a gone initial value begins a variable in each place that is new, and a value changed to it is refused", () => {
+  // decision: D-547 "The player replaces it with an element of today or deletes it, and an edit of another place leaves it as it is, moving its rule or its row included, while the check of a program refuses an edit that adds one, doubles one or changes its name"
+  const lost = {
+    ...HELD,
+    variables: [thingVariable(1, GONE), ...HELD.variables.slice(1)],
+  };
+  const begun = { ...VALUES, 1: GONE };
+  const plain = using(VALUES);
+  assert.throws(
+    () => checked(using(begun), plain, [lost]),
+    ProgramCheckError,
+    "changed to it",
+  );
+  // A variable the function has only just got.
+  const without = using({ 2: "stick", 3: 2 });
+  assert.deepEqual(checked(using(begun), without, [lost]), using(begun));
+  // Another rule that uses the function.
+  const second = programOf([
+    ...plain.groups[0].rules,
+    rule(2, ALWAYS, { use: 1, values: begun }),
+  ]);
+  assert.deepEqual(checked(second, plain, [lost]), second);
+  // Another function in the same rule.
+  const other = { ...lost, id: 2, name: "Inna" };
+  const exchanged = programOf([rule(1, ALWAYS, { use: 2, values: begun })]);
+  assert.deepEqual(checked(exchanged, plain, [HELD, other]), exchanged);
+  // A value is read with the variables of the function its own rule uses.
+  const added = programOf([
+    rule(1, ALWAYS, { use: 2, values: { ...VALUES, 2: GONE } }),
+  ]);
+  const bare = functionOf(1, "Funkcja", [rule(1, ALWAYS, EXPLORE)]);
+  refused(() => checked(added, null, [bare, other]), "added to the second");
+});
+
 test("an edit of a function keeps a gone initial value and adds none", () => {
   const holding = (initial) => content([], [thingVariable(1, initial)]);
   for (const check of [stored, (value) => edited(value, "map", value)])

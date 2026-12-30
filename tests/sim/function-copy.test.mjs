@@ -713,6 +713,26 @@ test("a save tells the programs whose rules change with their values, and the us
   ]);
 });
 
+test("a function the list already holds as the map run left it is named in no use", () => {
+  const idle = {
+    ...withVariables(FOOD, thingVariable(1, "berry")),
+    rules: [rule(1, HUNGRY, EXPLORE)],
+  };
+  const eating = { ...idle, rules: [rule(1, HUNGRY, thing(1, EAT))] };
+  const both = programOf([
+    rule(1, COLD, { use: 5, values: { 1: "stick" } }),
+    rule(2, ALWAYS, use(4)),
+  ]);
+  const programs = [saved(1, "Las", both), saved(2, "Inny", both)];
+  let state = playing(1, gameWith(programs, [WALK, idle]));
+  state = editFunction(state, 5, eating).state;
+  state = editFunctionInCopy(state, 5, eating).state;
+  state = editFunctionInCopy(state, 4, WALK_CHANGED).state;
+  const { changes, unfit } = outcome(state);
+  assert.deepEqual(changes, [listed(state, 2)]);
+  assert.deepEqual(unfit, []);
+});
+
 test("a value the program lost with a variable deleted on the list is no change the copy lacks", () => {
   const plain = withoutVariable(withPlainAt(FED, EAT_AT, "berry"), 1);
   const { state } = editFunction(playing(1, fedGame()), 4, plain);

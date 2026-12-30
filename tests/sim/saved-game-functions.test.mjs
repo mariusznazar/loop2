@@ -297,14 +297,14 @@ test("the counts and the faults stand beside the rules of a function in each of 
     }),
     "a count of a rule the function lacks": recounted((counts) => {
       delete counts[inUse(8, 3)];
-      counts[inUse(8, 2)] = 0;
+      counts[inUse(8, 9)] = 0;
     }),
     "a count in a rule that uses no function": recounted((counts) => {
       delete counts[inUse(8, 3)];
       counts[inUse(6, 3)] = 0;
     }),
     "a fault of a rule the function lacks": (game) => {
-      game.ruleFaults.rules[inUse(8, 2)] = { reason: "covered", waitedMs: 1 };
+      game.ruleFaults.rules[inUse(8, 9)] = { reason: "covered", waitedMs: 1 };
     },
     "a fault of the using rule itself": (game) => {
       game.ruleFaults.rules[8] = { reason: "covered", waitedMs: 1 };
