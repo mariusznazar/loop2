@@ -53,6 +53,7 @@ import {
   withProgramContent,
   zeroCounts,
 } from "./programs.js";
+import { expandedProgram, functionsOfCopy } from "./program-functions.js";
 import { programById } from "./program-lookup.js";
 import { mixSeed } from "./random.js";
 import { mapRunEnded } from "./run-end.js";
@@ -135,7 +136,7 @@ function countStarts(
 }
 
 /**
- * The copy `program` as the character `characterId` can carry it out with `skills` on the map `mapId`:
+ * The program `program`, with the rules of its functions in their places (`expandedProgram`), as the character `characterId` can carry it out with `skills` on the map `mapId`:
  * reduced to the repertoire of its archetype over the game's Understanding, less the skills that map
  * suppresses (D-120); without a map, none is suppressed. A rule outside it is passed over and stays in
  * the copy; a character the team does not list takes `CREATED_ARCHETYPE`.
@@ -207,10 +208,11 @@ function startRun(
     state.team.chestPieces,
   );
   const skills = state.run?.character.skills ?? listed.skills;
+  const carriedOut = expandedProgram(copy.program, copy.functions);
   const started = newMapRun(
     mapOf(mapId),
     seed,
-    programOf(state, copy.program, characterId, skills, mapId),
+    programOf(state, carriedOut, characterId, skills, mapId),
     { mapId, characterId },
     {
       traits,
@@ -227,7 +229,7 @@ function startRun(
   return {
     state: startedFaults({
       ...state,
-      ruleCounts: countStarts(zeroCounts(copy.program), started.events),
+      ruleCounts: countStarts(zeroCounts(carriedOut), started.events),
       countsProgram: null,
       team: {
         ...state.team,
@@ -328,17 +330,22 @@ export function setProgram(state: GameState, program: Program): GameResult {
     return withCopyProgram(
       state,
       run,
-      checkProgram(program, run, run.copy.program),
+      checkProgram(program, run, run.copy.program, "map", run.copy.functions),
     );
   }
   const edited = teamProgram(state);
-  const checked = checkProgram(program, null, edited.program);
+  const { functions } = state;
+  const checked = checkProgram(program, null, edited.program, "map", functions);
   return {
     state: rejudgedFaults({
       ...state,
       programs: withProgramContent(state.programs, edited.id, checked),
       ...(state.countsProgram === edited.id && {
-        ruleCounts: reconcileCounts(state.ruleCounts, edited.program, checked),
+        ruleCounts: reconcileCounts(
+          state.ruleCounts,
+          expandedProgram(edited.program, functions),
+          expandedProgram(checked, functions),
+        ),
       }),
     }),
     events: [],
@@ -453,6 +460,7 @@ export function send(
       programId: chosen.id,
       deletedName: null,
       base: chosen.program,
+      ...functionsOfCopy(chosen.program, state.functions),
     },
   );
 }
@@ -531,7 +539,11 @@ export function end(state: GameState): GameResult {
       ...back,
       team: teamAtRunStop(state),
       ruleCounts: owner
-        ? reconcileCounts(state.ruleCounts, run.copy.program, owner.program)
+        ? reconcileCounts(
+            state.ruleCounts,
+            expandedProgram(run.copy.program, run.copy.functions),
+            expandedProgram(owner.program, state.functions),
+          )
         : null,
       countsProgram: owner ? owner.id : null,
       ruleFaults: owner
@@ -755,17 +767,19 @@ function passMinutes(
   let run: MapRun = start;
   let record = recordOf(start);
   let copy = start.copy;
+  // The rules of the functions stand in their places in all that the minutes read, the marks included.
+  const carriedOut = () => expandedProgram(copy.program, copy.functions);
   const programNow = () =>
     programOf(
       current,
-      copy.program,
+      carriedOut(),
       run.character.id,
       run.character.skills,
       start.mapId,
     );
   let program = programNow();
   let revealed: Understanding | null = null;
-  let faults = faultSearch(state, start, copy.program);
+  let faults = faultSearch(state, start, carriedOut());
   for (let minute = 0; minute < minutes; minute += 1) {
     const stepped = minuteBeforePick(run, map);
     events.push(...stepped.events);
@@ -828,7 +842,7 @@ function passMinutes(
     ({ state: current, search: faults } = faultsAfterMinute(
       { ...current, ruleCounts: counted },
       run,
-      copy.program,
+      carriedOut(),
       faults,
     ));
     if (mapRunEnded(run) || revealed) break;
@@ -847,7 +861,7 @@ function discoveryHeld(
   found: Discovered,
 ): { state: GameState; copy: ProgramCopy } {
   const understood = { ...state, understanding: found.understanding };
-  return found.chill && !holdsRuleWith(copy.program, "explore")
+  return found.chill && !holdsRuleWith(copy, "explore")
     ? withFirstRuleWritten(understood, copy)
     : { state: understood, copy };
 }

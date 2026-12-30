@@ -1,4 +1,5 @@
 import { rejudgedFaults } from "./fault-marks.js";
+import { expandedProgram } from "./program-functions.js";
 import { withFirstChillRule } from "./understanding.js";
 import { reconcileCounts, withProgramContent } from "./programs.js";
 import { programById } from "./program-lookup.js";
@@ -20,7 +21,11 @@ export function withFirstRuleWritten(
   const owner = programById(state.programs, copy.programId);
   const next = {
     ...state,
-    ruleCounts: reconcileCounts(state.ruleCounts, copy.program, written),
+    ruleCounts: reconcileCounts(
+      state.ruleCounts,
+      expandedProgram(copy.program, copy.functions),
+      expandedProgram(written, copy.functions),
+    ),
     ...(owner && {
       programs: withProgramContent(
         state.programs,

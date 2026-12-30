@@ -1,5 +1,6 @@
 // Gone parts (D-547): what a program holds where an element the game no longer has stood. This
 // unit says whether a value is one and reads them out of a rule, a trip list and a program.
+import { isFunctionUse } from "./program-functions.js";
 import type {
   Action,
   GoneEntry,
@@ -21,13 +22,14 @@ export function isGonePart(value: unknown): value is GonePart {
 }
 
 /**
- * Whether the action of a rule is one the game has, so that it can be judged and carried out. It
+ * Whether the action of a rule is one the game has, so that it can be judged and carried out; a use of
+ * a function is none, since the rules of the function are judged in its place (`expandedProgram`). It
  * says nothing of the rule's condition, which `goneRuleReason` reads too.
  */
 export function holdsActionOfToday(
   rule: ProgramRule,
 ): rule is ProgramRule & { action: Action } {
-  return !isGonePart(rule.action);
+  return !isGonePart(rule.action) && !isFunctionUse(rule.action);
 }
 
 /** The names of the gone parts of a condition of one or of several, in reading order. */

@@ -200,7 +200,7 @@ export type GroupId = number;
 export type ProgramRule = {
   id: RuleId;
   condition: JoinedCondition;
-  action: Action | GonePart;
+  action: RuleAction;
 };
 
 export type RuleGroup = {

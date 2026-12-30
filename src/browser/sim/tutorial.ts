@@ -40,7 +40,7 @@ export function writeFirstRule(state: GameState): GameResult {
   const run = state.run;
   if (!run) throw new Error("writeFirstRule: there is no map run");
   const { copy } = run;
-  if (holdsRuleWith(copy.program, "explore")) return { state, events: [] };
+  if (holdsRuleWith(copy, "explore")) return { state, events: [] };
   const wrote = withFirstRuleWritten(state, copy);
   return {
     state: { ...wrote.state, run: { ...run, copy: wrote.copy } },

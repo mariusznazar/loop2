@@ -15,6 +15,7 @@ import {
 } from "./data/conditions.js";
 import { ITEMS } from "./data/items.js";
 import { numberedGroup } from "./numbered-group.js";
+import { isFunctionUse } from "./program-functions.js";
 import type {
   Action,
   Condition,
@@ -156,7 +157,8 @@ function conditionFitsCamp(condition: JoinedCondition): boolean {
 
 /**
  * Whether the whole of `program` may stand in a camp program: its conditions and actions from the
- * closed lists of the camp or gone from the data, and its trip plan empty, without the switch.
+ * closed lists of the camp or gone from the data, and its trip plan empty, without the switch. A use of
+ * a function fits, since the program check asks for a function of the program's kind.
  */
 export function fitsCamp(program: Program): boolean {
   const { take, bring, waitForAll } = program.tripPlan;
@@ -170,7 +172,9 @@ export function fitsCamp(program: Program): boolean {
         group.rules.every(
           ({ condition, action }) =>
             conditionFitsCamp(condition) &&
-            ("gone" in action || programMayHold("camp", action)),
+            ("gone" in action ||
+              isFunctionUse(action) ||
+              programMayHold("camp", action)),
         ),
     )
   );
