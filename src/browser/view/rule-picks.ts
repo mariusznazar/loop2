@@ -118,6 +118,7 @@ const TAKE_FROM_BACKPACK: readonly ActionKind[] = [
   "feedCampfire",
   "feedFurnace",
   "eat",
+  "feed",
   "tend",
   "equip",
 ];
