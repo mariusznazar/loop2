@@ -72,18 +72,14 @@ export const SEEN = {
 };
 
 /**
- * The document of the current version, with a manual map run, two earning loops, a report and every
- * optional branch the game state has, a camp program and the two assignments of a character of version
- * 35, the furnace of a map run of version 36, null here and filled in `saved-game-documents.mjs`, the
- * camp of version 37, the lantern, its action and the stop for lack of nature energy of version 38,
- * the counts of the iron pickaxe and the breastplate of version 39, the switch „Czekaj na komplet” and a
- * report line of a loop that waited of version 40 included, and of version 41 the two dishes, the working
- * dish of a map run and of the camp, the cooking's generators, the embers of the campfires and of the
- * camp, and a program holding the cooking and „Działanie potrawy”, of version 42 the lanterns with uses
- * and the archetypes that left their first tool, and of version 43 the dish of Las — rozstaje, the
- * actions and the condition on those fed, and those fed of a map run with their counts, none here and
- * filled in `saved-game-documents.mjs`, and of version 44 the player's functions, two uses of one, those
- * in the copy of a map run and its base, and the counts and a fault of their rules. Every change of the shape raises the version (D-206).
+ * The document of the current version, with every optional branch the game state has, so that a test of
+ * the load changes a place that is there: a manual map run, two earning loops and a report, one of
+ * whose loops waited, with the switch „Czekaj na komplet”; a camp program, the two assignments of a
+ * character and the camp with its cooking, working dish and embers; the lantern with its action and
+ * uses, the stop for lack of nature energy, the archetypes that left their first tool, the dishes, the
+ * cooking's generators and a program that cooks; the player's functions, two uses of one, those in the
+ * copy of a map run and its base, with the counts and a fault of their rules. The furnace of a map run
+ * and those fed with their counts stand empty here and are filled in `saved-game-documents.mjs`.
  */
 export const DOCUMENT = {
   version: 44,

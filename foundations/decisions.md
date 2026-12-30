@@ -3295,9 +3295,16 @@ Above a carried game (D-206) stands once a notice that begins „Gra ma nową we
 - **Scope:** browser-view, account-server
 - **Based on:** none
 - **Relations:** derives from D-51 · derives from D-53
-- **Verification:** invariants: player-self-registration · player-password-login · email-verification-nonblocking. tests: the signed-out card with the game's name, its sentence about the game, the switch, the fields of „Zaloguj się” and of „Załóż konto”, „Nie pamiętam hasła” under the first and the folded credits last in every state, with no game; that button putting in the card its form with an empty field „Adres e-mail”, „Wyślij odnośnik” and „Wróć do logowania”, the last bringing back „Zaloguj się”; a page opened by a password-reset link showing „Ustaw nowe hasło” in the card with no request sent, whoever is signed in, and no game built; signing in with the form and a reload with no fragment leading to Siedziba or to the manual map run the saved game state holds, at a reload paused while it goes on and on its screen after a death, a reload at another address staying on that address's screen and an emailed link opening Siedziba; no game built before the server confirms the session and answers about the saved game state; a failed or uncertain answer to either request and an error of the code in the load showing their sentence and „Spróbuj ponownie” with no game built and nothing saved, the retry asking both again; a saved game state discarded whole starting a new game with its sentence above it, the sentence of another version or of a damaged save, which does not come back; a carried game with nothing lost and no outing ended showing the first sentence of the notice alone, and the sentence of the outings only where one ended; a lost skill named with its character; the notice of a carried game and the sentence of a discarded saved game state still standing after a change of screen, with the button that closes them; the sentence of D-563 last in the notice. An agent compares a change with the part no invariant and no test holds:
-  - complies: the card standing on a picture of the game, its sentence about the game read from the game's data; a created account entering Siedziba; signing in with the form while the saved game state holds a manual map run of Las that goes on opening that map run's screen, paused; „Nie udało się wczytać gry. Spróbuj ponownie.” and the sentence of a discarded saved game state in `warning`
-  - violates: the sentence about the game written in the code of the view; the card on a plain background with no picture of the game; a created account entering the screen Programy; signing in leading to a manual map run that goes on, running; „Nie udało się wczytać gry. Spróbuj ponownie.” or the sentence of a discarded saved game state in `text` or `danger`; a program with a gone thing of its trip plan left out of the notice
+- **Verification:** invariants: player-self-registration · player-password-login · email-verification-nonblocking. No invariant and no test
+  checks that the card stands on a picture of the game,
+  that its sentence about the game is read from the game's data, the role `warning` of the sentence
+  of a discarded saved game state, or that a program in which only a thing of the trip plan does not
+  work is named. An agent compares a change with that part:
+  - complies: the card standing on a picture of the game, its sentence about the game read from the
+    game's data; the sentence of a discarded saved game state in `warning`
+  - violates: the sentence about the game written in the code of the view; the card on a plain
+    background with no picture of the game; the sentence of a discarded saved game state in `text` or
+    `danger`; a program with a gone thing of its trip plan left out of the notice
 - **Origin:** none
 
 *Rationale:* An account provides the entry to the game and Siedziba its starting place. The first screen says what the game is in one sentence and shows a picture of it, and one card holds every state, so a visitor sees one form at a time; the third state, the request for a reset link, costs the screen two new buttons. A player who signs in again or opens the game at an address with no fragment comes back to a manual map run as it stood, and a reload keeps the screen its address leads to, since the map run waits safely in its pause and „Wróć do przejścia” leads back to it. The map run returns at the minute of the save, stopped by the pause, at the pace of the save, and the time away does not move it; the player starts it with „Wznów”. Accepted with it: one click after each load that finds a map run in progress, and one click of „Wróć do przejścia” after a reload. A page opened by a password-reset link shows its form even to a player signed in in that browser, in place of the game and the account forms, since the link itself entitles to the change. A game built before the server has answered about the saved game state would save itself over the real one at its first save, and an error of the code in the load says nothing about the saved game state, so it costs the player a retry and never the state. A player whose saved game state is discarded learns that it was and why, and a saved game state of a wrong shape has a sentence of its own, since the version is not the cause; accepted with it: one more message in the code and in the tests. A player whose game was carried reads what stayed, what ended and what was lost, each named, so nobody has to search for what is missing; a rescued save of the current version opens with a sentence of its own, since „Gra ma nową wersję” would be untrue of it. Both stand until the player closes them, since what they say cannot be read anywhere else once they are gone (D-286).
@@ -9974,9 +9981,9 @@ A rule with a function shows as „Wykonano {n}×” the sum of the firings of t
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-92 · derives from D-164
-- **Verification:** invariants: saved-program-edit · trip-plan-progress. No invariant and no test checks the sum in the header of a rule group, that the rules of a saved program show no count, which counts stand beside the rules of the copy's program after „Zakończ”, or that a change of the condition of a rule with a function starts its counts from zero. An agent compares a change with that part:
-  - complies: the counts of a use starting from zero after the condition of its rule changed
-  - violates: the counts of that use kept after the change
+- **Verification:** invariants: saved-program-edit · trip-plan-progress. No invariant and no test checks the sum in the header of a rule group, that the rules of a saved program show no count, or which counts stand beside the rules of the copy's program after „Zakończ”. An agent compares a change with that part:
+  - complies: a saved program on Programy showing no count beside its rules
+  - violates: „Wykonano 0×” beside each rule of a saved program
 - **Origin:** none
 
 *Rationale:* The count is the sign that a program rule is dead — one standing too low is caught
@@ -10545,9 +10552,7 @@ A function is a named, ordered list of plain program rules, shared by all charac
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-90 · derives from D-164
-- **Verification:** No invariant and no test checks that a function may be empty. An agent compares a change with that part:
-  - complies: a function whose last rule was removed staying on the list
-  - violates: a function refused or deleted because it holds no rule
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the same rules stand copied in several programs, so each fix is made several times; a function is written once, and every program that uses it takes the fix.
@@ -10629,9 +10634,7 @@ A function is of the kind „na mapę” or „obóz”, that of the program fro
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-991 · derives from D-992
-- **Verification:** No invariant and no test checks that the pick of an action of a program shows only the functions of the program's kind. An agent compares a change with that part:
-  - complies: a function made of a group of a camp program standing in the pick of camp programs alone
-  - violates: the pick of a map program offering a function of the kind „obóz”
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* „Zapas” reads the backpack on a map and the chest at the camp, so one function would mean two things. Accepted with it: food common to both is written twice.
@@ -10643,16 +10646,21 @@ During a manual map run and on its screen after its end, until „Restart” or 
 
 The row of a rule with a function holds what unfolds and folds it, an exception to D-288, by which the mark of D-305 is a row's only button.
 
+Where the condition of the rule that uses the function holds and no rule of the function has a condition that holds, as in an empty function, the folded row shows as that of a plain rule whose condition does not hold, with no reason.
+
+The lines under the folded row number a rule by its place in the function alone, such as „potem: 4.”. The plaques „teraz” (D-334) and „potem” (D-335) of a rule of a function stand on the folded row, and once the function is unfolded on the row of that rule.
+
 - **Scope:** simulation, browser-view
 - **Based on:** none
-- **Relations:** derives from D-308 · derives from D-305 · narrows D-288
-- **Verification:** No invariant and no test checks the folded row with the rules that act now and next, that the unfolded function stays unfolded until the player folds it, the bar and the mark of the folded row, or what the row holds. An agent compares a change with that part:
-  - complies: an unfolded function staying unfolded while the character goes from one of its rules to the next
-  - violates: the function unfolding by itself when one of its rules acts, or folding at a change of the action
+- **Relations:** derives from D-308 · derives from D-305 · narrows D-288 · narrows D-292 · narrows D-334 · narrows D-335
+- **Verification:** No invariant and no test checks the folded row on the screen of a map run after its
+  end. An agent compares a change with that part:
+  - complies: a rule with a function folded after the map run ended, until „Restart” or „Zakończ”
+  - violates: the rules of the function standing unfolded on that screen with no act of the player
 - **Origin:** none
 
 *Rationale:* folded, the program stays short, and unfolded, the player sees which rule of the function acts and why another does not.
-*Rejected:* the acting function unfolding by itself — the list jumps at every change of the action.
+*Rejected:* the acting function unfolding by itself — the list jumps at every change of the action; for the row with nothing to hold, the numbers in its lines and its plaques, what was weighed is unknown.
 
 ### D-1148 — Where does the player see and change the functions?
 
@@ -11746,9 +11754,7 @@ A change of a rule of a function that the program uses several times stands in t
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-90 · derives from D-288
-- **Verification:** No invariant and no test checks the one entry of the chronicle for a change of a rule of a function used several times. An agent compares a change with that part:
-  - complies: one entry under the number of the first use
-  - violates: one entry of the chronicle for each use
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a number gives a reference to a rule something to point at, such as „reguła 2.1”
@@ -11768,9 +11774,10 @@ At a rule whose action is a use of a function no time stands, and each rule of t
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-288 · derives from D-443
-- **Verification:** No invariant and no test checks the time at a use of a function. An agent compares a change with that part:
-  - complies: no time beside „Ogień” in the row of its rule
-  - violates: the sum of the times of its rules beside a use of a function
+- **Verification:** No invariant and no test checks the time beside each rule of a function. An agent
+  compares a change with that part:
+  - complies: the time of its action in the row of each unfolded rule of a function
+  - violates: a rule of a function with no time in its row
 - **Origin:** none
 
 *Rationale:* with the time the player compares actions without playing them, also in the panel,
@@ -11846,7 +11853,7 @@ A click with no movement on the header of a rule group opens the editing of the 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-288
-- **Verification:** No invariant and no test checks the phone layout or a tap on the header as a real phone gives it, or where „Zrób z tego funkcję” stands. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks the phone layout or a tap on the header as a real phone gives it. An agent compares a change with that part:
   - complies: in the phone layout at a page area 360 px wide a tap with no hold at the centre of a group's header and on its text opening the group and moving no group; the header holding its collapser at the start of the row and its text alone, save the mark a folded group may show (D-295), „Usuń z regułami” standing at the bottom of the editing of the group; the editing of a group standing in place of the list in the phone layout at a page area 360 px wide as in the computer layout; the button at the bottom of the editing of a group
   - violates: a tap at the centre of a group's header in the phone layout landing on its collapser and folding the group; in a header of two lines or more in the phone layout a strip above or below the collapser that is neither the collapser nor a part taking the tap of its own, so that a tap there folds the group; the button in the header of a group
 - **Origin:** none
@@ -12462,11 +12469,11 @@ A folded row of a rule with a function none of whose rules can start names the r
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-120 · derives from D-308 · derives from D-289
-- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the place of combat in the order of the reasons, the reasons „robi to {archetyp}” and „wygaszone na tej mapie” of an action, that the archetype is named before the player has met it, or that a folded function names no reason while one of its rules is carried out. An agent compares a change with that part:
+- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the place of combat in the order of the reasons, the reasons „robi to {archetyp}” and „wygaszone na tej mapie” of an action, or that the archetype is named before the player has met it. An agent compares a change with that part:
   - complies: „Uderz — Patyk” outside combat with no stick reading „tylko w walce”; „Zbierz — Mech”
-    on a tile with no moss in the minutes of an attack reading „trwa walka”; a folded row with no reason while a rule of its function is carried out
+    on a tile with no moss in the minutes of an attack reading „trwa walka”
   - violates: „brakuje 1 × patyk” beside „Uderz — Patyk” outside combat; „tu nie leży mech” beside
-    „Zbierz — Mech” in the minutes of an attack; a reason on the folded row of the use under way
+    „Zbierz — Mech” in the minutes of an attack
 - **Origin:** none
 
 *Rationale:* a rule that cannot start says why in the words of the game, one reason at a time, and the

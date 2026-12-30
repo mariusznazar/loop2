@@ -23,11 +23,11 @@
  * the description of its data. Each pick hands the page a whole new program through `onCommit`, never
  * the game state. In a grid the arrow keys move among the cells, a greyed one included so that its
  * reason can be read, Enter picks and does nothing on a greyed cell, and only one cell of the grid is
- * in the order of Tab, so Tab leaves the grid. „← Program”, „Gotowe” and Escape, the last read in the
+ * in the order of Tab, so Tab leaves the grid. The button back of the bar, „Gotowe” and Escape, the last read in the
  * editing and left to an open menu „⋯” while one stands, ask the page to close it through `onClose`, after
  * the field that holds the focus has confirmed what was typed into it; opening another rule is the
- * page's, by `open`. The focus goes to „← Program” when the editing opens. Nothing runs when the module
- * is imported.
+ * page's, by `open`. The focus goes to the button back of the bar when the editing opens. Nothing runs when
+ * the module is imported.
  */
 import {
   type ComponentProps,
@@ -141,7 +141,7 @@ export type RulePanelHandlers = {
    * hint of a move, which the chronicle reads, comes only from a drag of the list.
    */
   onCommit: (program: Program, move?: MoveHint) => void;
-  /** Called when the player asks to close the panel, by „Gotowe”, „← Program” or Escape. */
+  /** Called when the player asks to close the panel, by „Gotowe”, the button back of the bar or Escape. */
   onClose: () => void;
   /**
    * Called after the commit of a copy of the open rule or group with the copy, so that the page opens the
@@ -284,7 +284,7 @@ function GroupNameField({
   );
 }
 
-/** Where the focus goes once it stands drawn: a place of `focusTarget`, or „← Program” of the bar. */
+/** Where the focus goes once it stands drawn: a place of `focusTarget`, or the button back of the bar. */
 type Wanted = PanelFocus | "back";
 
 /** The element `wanted` names in the editing `root`; null while it stands not. */
@@ -410,7 +410,7 @@ function useOpenField(
 /**
  * Where the focus goes once it stands drawn: the pick or the row just opened or folded, which the
  * panel sets in the Ref given back. The focus goes into the panel when it opens, onto the pick it
- * opens on or else „← Program”, and to the pick or the row a click or „Gotowe z …” brings, once that
+ * opens on or else the button back of the bar, and to the pick or the row a click or „Gotowe z …” brings, once that
  * stands: the page may draw the program an edit made a moment later.
  */
 function usePendingFocus(

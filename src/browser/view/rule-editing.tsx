@@ -209,7 +209,7 @@ export function useDescribed(
 }
 
 /**
- * „← Program”, „Gotowe” and Escape: the field typed into that holds the focus in the editing `own` —
+ * The button back of the bar, „Gotowe” and Escape: the field typed into that holds the focus in the editing `own` —
  * the number or the group's name — first confirms what was typed into it, as leaving it does (D-306),
  * and then `onClose` asks the page to close the editing.
  */
