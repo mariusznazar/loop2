@@ -214,7 +214,7 @@ const laterUnderBar = (element) =>
 // Catches a step that leaves its element under the bar of tabs stuck to the top of the window, or scrolls it
 // there: the bar would lie over what the step lights up.
 test("a step of a later moment at an element under the bar of tabs, or scrolled past, scrolls its top to the foot of the bar", () => {
-  // decision: D-536 "In the phone layout, a bar of tabs that sticks to the top of the window and stands before the element in a box that holds both lies over the element once the page scrolls it there"
+  // decision: D-1193 "In the phone layout, a bar of tabs that sticks to the top of the window and stands before the element in a box that holds both lies over the element once the page scrolls it there"
   assert.equal(laterUnderBar({ top: 10, bottom: 85 }), -42);
   assert.equal(laterUnderBar({ top: -125, bottom: -28 }), -177);
   assert.equal(laterUnderBar({ top: 52, bottom: 127 }), 0);
@@ -224,7 +224,7 @@ test("a step of a later moment at an element under the bar of tabs, or scrolled 
 
 // Catches the scroll to the top of the window that forgets the bar of tabs, where no scroll holds the frame whole.
 test("where no scroll holds the frame whole, a step scrolls its element's top to the foot of the bar of tabs", () => {
-  // decision: D-536 "In the phone layout, a bar of tabs that sticks to the top of the window and stands before the element in a box that holds both lies over the element once the page scrolls it there"
+  // decision: D-1193 "In the phone layout, a bar of tabs that sticks to the top of the window and stands before the element in a box that holds both lies over the element once the page scrolls it there"
   const by = standingScroll({
     element: { left: 8, top: 300, right: 352, bottom: 1300 },
     size: { width: 344, height: 700 },
@@ -235,4 +235,107 @@ test("where no scroll holds the frame whole, a step scrolls its element's top to
     scroll: { now: 0, max: 2000 },
   });
   assert.equal(by, 248);
+});
+
+// --- a step of a later moment on a phone: its frame stuck to the bottom of the window first ----------------------
+
+/** The place of the frame of a step of a later moment on a phone of 360 × 640 px, the frame 344 × 200. */
+const laterPlace = (element, keepClear = [], later = true) =>
+  stepPlace({
+    element: { left: 8, right: 352, ...element },
+    size: ROW_FRAME,
+    area: PHONE,
+    keepClear,
+    phone: true,
+    later,
+  });
+
+// Catches a frame of a later step that stands under its element, over the rules below it, where the bottom of the
+// window holds it, or a step of a first visit that takes the bottom first too.
+test("on a phone the frame of a step of a later moment stands first stuck to the bottom of the window", () => {
+  // decision: D-536 "The frame of a step of the tutorial (D-501) stands at the first of these places at which it lies whole in the window and on neither its element nor a zone kept clear: 12 px under its element; in the phone layout (D-396), stuck to the bottom of the window, 8 px above its edge; 12 px above its element; and beside its element, 12 px from it at its right, then at its left, level with the element's top, moved into the window where that top stands out of it, and at least 8 px from every edge of the window; a step of a later moment in the phone layout takes the place at the bottom first."
+  // Stuck: 640 - 8 - 200 = 432; under: 200 + 12.
+  assert.deepEqual(laterPlace({ top: 100, bottom: 200 }), {
+    side: "stuck",
+    left: 8,
+    top: 432,
+  });
+  assert.deepEqual(laterPlace({ top: 100, bottom: 200 }, [], false), {
+    side: "under",
+    left: 8,
+    top: 212,
+  });
+});
+
+// Catches a frame at the bottom that covers the element the step speaks of.
+test("on a phone a frame at the bottom that would cover its element gives way to the place above it", () => {
+  // decision: D-536 "The frame of a step of the tutorial (D-501) stands at the first of these places at which it lies whole in the window and on neither its element nor a zone kept clear"
+  // Stuck from 432 lies on the element to 450; under 462 + 200 > 640; above 300 - 12 - 200 = 88.
+  assert.deepEqual(laterPlace({ top: 300, bottom: 450 }), {
+    side: "above",
+    left: 8,
+    top: 88,
+  });
+});
+
+// Catches a frame stuck over a bar pinned to the bottom of the window or over an open sheet, rather than above it.
+test("on a phone the frame of a later step stands above what stands at the bottom edge of the window", () => {
+  // decision: D-536 "That frame stands above each zone kept clear there, an open sheet with its buttons included"
+  const at = (...keepClear) => laterPlace({ top: 20, bottom: 100 }, keepClear);
+  const zone = (top, bottom = 640) => ({ left: 0, top, right: 360, bottom });
+  // 580 - 8 - 200, 400 - 8 - 200, and above the upper of two zones stacked: 500 - 8 - 200.
+  assert.equal(at(zone(580)).top, 372);
+  assert.equal(at(zone(400)).top, 192);
+  assert.equal(at(zone(580), zone(500, 580)).top, 292);
+  assert.equal(at(zone(580)).side, "stuck");
+  // A sheet from 150 leaves no room above it (150 - 8 - 200 < 0): the frame is not stuck.
+  assert.notEqual(at(zone(150)).side, "stuck");
+});
+
+/** A scroll of a step of a later moment on a phone from an unscrolled page, the frame 344 × 200. */
+const laterOnPhone = (element, more = {}) =>
+  laterScroll({
+    element: { left: 8, right: 352, ...element },
+    size: ROW_FRAME,
+    area: PHONE,
+    zones: [],
+    phone: true,
+    scroll: { now: 0, max: 2000 },
+    ...more,
+  });
+
+// Catches a step that leaves its element where the frame at the bottom would cover it, though the page can bring it
+// above the frame, or one that scrolls further than that, or one that takes it under the bar of tabs.
+test("on a phone a later step at an element the frame at the bottom would cover scrolls just far enough to bring it above the frame", () => {
+  // decision: D-536 "In the phone layout, where the frame stuck to the bottom of the window would cover the element a step of a later moment comes to stand at, the page scrolls once too, only as far as brings the element above the frame."
+  // The frame stuck from 432; the element's bottom goes 12 px above it, to 420.
+  assert.equal(laterOnPhone({ top: 400, bottom: 500 }), 80);
+  assert.equal(laterOnPhone({ top: 700, bottom: 780 }), 360);
+  assert.equal(laterOnPhone({ top: 380, bottom: 480 }, { cover: 52 }), 60);
+  // Above an open sheet from 400 the frame stands from 192, so the element's bottom goes to 180.
+  const sheet = {
+    rect: { left: 0, top: 400, right: 360, bottom: 640 },
+    stays: true,
+  };
+  assert.equal(
+    laterOnPhone({ top: 300, bottom: 380 }, { zones: [sheet] }),
+    200,
+  );
+  // An element the frame does not cover stays where it is.
+  assert.equal(laterOnPhone({ top: 100, bottom: 420 }), 0);
+});
+
+// Catches a scroll that moves an element too tall for the bottom place under the bar of tabs, or that moves the page
+// without bringing the element above the frame where the page ends too soon.
+test("on a phone a later step keeps the next places where no scroll brings its element above the frame", () => {
+  // decision: D-536 "The frame of a step of the tutorial (D-501) stands at the first of these places at which it lies whole in the window and on neither its element nor a zone kept clear"
+  // 400 px high, more than the 420 - 52 px between the bar and the frame: scrolled 112 px back, where the frame
+  // stands above it from 0, as the element shows from 212 to 612.
+  const scrolled = { cover: 52, scroll: { now: 1000, max: 2000 } };
+  assert.equal(laterOnPhone({ top: 100, bottom: 500 }, scrolled), -112);
+  // The page ends 30 px further down, not the 80 px needed: the frame stands above the element, and nothing moves.
+  assert.equal(
+    laterOnPhone({ top: 400, bottom: 500 }, { scroll: { now: 0, max: 30 } }),
+    0,
+  );
 });

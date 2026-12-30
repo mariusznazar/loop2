@@ -509,7 +509,7 @@ test("the skip stands as the secondary action and the button that goes on as the
 // Catches a step set in the flow of the screen, which would push down what stands under it, or drawn inside the
 // screen, where a layer of the screen could lie over it.
 test("the step adds nothing to the screen it is drawn from: its dimming and its frame lie over the page", async () => {
-  // decision: D-482 "A step or a window lies over the screen (D-40) and moves nothing."
+  // decision: D-482 "A step or a window lies over the screen (D-40) and moves nothing, save that in the phone layout (D-396) the end of the page holds, from the moment a step of a later moment stands until that hint is gone, as much blank room as lets everything at the end of the page be scrolled above the frame of the step."
   await withPage(async ({ window, document }) => {
     setPage(window, { width: 1400, height: 800 });
     frameSize(window, FRAME);
@@ -921,7 +921,7 @@ test("a step of a later moment keeps its frame off the open menu „Konto”, wh
 // window, which holds „Wejdź →”, rather than scrolling the page so that the frame stands under the element.
 test("on a page with a bar pinned to the bottom of the window, the step scrolls so that its frame stands under its element, off the bar", async () => {
   // decision: D-536 "Under its element, above it and stuck to the bottom of the window, the frame stands level with the left edge of its element, moved so that it stands at least 8 px from the left and the right edge of the window, and the zones kept clear are the header of the page, with the menu bar and the row of warnings, each zone marked in that header, such as the open menu „Konto”, and each zone the screen gives the step, such as a bar pinned to the bottom of the window"
-  // decision: D-482 "A step or a window lies over the screen (D-40) and moves nothing."
+  // decision: D-482 "A step or a window lies over the screen (D-40) and moves nothing, save that in the phone layout (D-396) the end of the page holds, from the moment a step of a later moment stands until that hint is gone, as much blank room as lets everything at the end of the page be scrolled above the frame of the step."
   await withPage(async ({ window, document }) => {
     setPage(window, { width: 360, height: 740, scrollY: 300 });
     pageHeight(window, 2000);
@@ -1095,7 +1095,7 @@ test("while a step stands, the row of warnings under the menu bar lies over the 
 // Catches a step that does not see the bar of tabs that sticks over the element it lights up, so its scroll
 // leaves the element under the bar once the page is scrolled to it.
 test("on a phone a step scrolls its element from under the bar of tabs that sticks over it", async () => {
-  // decision: D-536 "In the phone layout, a bar of tabs that sticks to the top of the window and stands before the element in a box that holds both lies over the element once the page scrolls it there"
+  // decision: D-1193 "In the phone layout, a bar of tabs that sticks to the top of the window and stands before the element in a box that holds both lies over the element once the page scrolls it there"
   await withPage(async ({ document, window }) => {
     setPage(window, { width: 360, height: 640, scrollY: 1000 });
     pageHeight(window, 3000);
@@ -1126,5 +1126,66 @@ test("on a phone a step scrolls its element from under the bar of tabs that stic
     );
     assert.deepEqual(scrolls, [{ top: 1000 - 42 }]);
     await inAct(() => root.unmount());
+  });
+});
+
+/** A step of a later moment at `#lit` on a phone 360 × 640 px, its frame 344 × 180. */
+async function drawLaterOnPhone(window, document, rect) {
+  setPage(window, { width: 360, height: 640 });
+  pageHeight(window, 3000);
+  frameSize(window, PHONE_FRAME);
+  const scrolls = recordScrolls(window);
+  const drawn = await drawStep(document, { rect, props: { later: true } });
+  return { scrolls, ...drawn };
+}
+
+// Catches a frame of a later step that stands under its element on a phone, over the rules below it, or a page that
+// scrolls again when the player moves the element under the frame.
+test("on a phone the frame of a later step sticks to the bottom, and the page scrolls once for an element it would cover", async () => {
+  // decision: D-536 "The frame of a step of the tutorial (D-501) stands at the first of these places at which it lies whole in the window and on neither its element nor a zone kept clear: 12 px under its element; in the phone layout (D-396), stuck to the bottom of the window, 8 px above its edge; 12 px above its element; and beside its element, 12 px from it at its right, then at its left, level with the element's top, moved into the window where that top stands out of it, and at least 8 px from every edge of the window; a step of a later moment in the phone layout takes the place at the bottom first."
+  // decision: D-536 "In the phone layout, where the frame stuck to the bottom of the window would cover the element a step of a later moment comes to stand at, the page scrolls once too, only as far as brings the element above the frame."
+  // decision: D-536 "A scroll of the player afterwards is the player's, and the step scrolls the page again only when it stands at another element."
+  await withPage(async ({ window, document }) => {
+    const rect = { left: 8, top: 400, right: 352, bottom: 500 };
+    const { scrolls } = await drawLaterOnPhone(window, document, rect);
+    // Stuck from 640 - 8 - 180 = 452; the element's bottom goes to 440.
+    assert.deepEqual(scrolls, [{ top: 60 }]);
+    Object.assign(rect, { top: 340, bottom: 440 });
+    await inAct(() => document.dispatchEvent(new window.Event("scroll")));
+    assert.equal(frameOf(document).style.top, "452px");
+    assert.match(frameOf(document).className, /\bstuck\b/);
+    // The player scrolls the element back under the frame: above it, 400 - 12 - 180 = 208, and no scroll.
+    Object.assign(rect, { top: 400, bottom: 500 });
+    await inAct(() => document.dispatchEvent(new window.Event("scroll")));
+    assert.equal(frameOf(document).style.top, "208px");
+    assert.equal(scrolls.length, 1);
+  });
+});
+
+// Catches a frame that lies on an open bottom sheet and its buttons, or one that keeps its place when a sheet
+// opens, has slid in, or closes.
+test("on a phone the frame of a later step stands above an open sheet and takes its place anew as sheets come and go", async () => {
+  // decision: D-536 "That frame stands above each zone kept clear there, an open sheet with its buttons included"
+  await withPage(async ({ window, document }) => {
+    await drawLaterOnPhone(window, document, {
+      left: 8,
+      top: 20,
+      right: 352,
+      bottom: 100,
+    });
+    assert.equal(frameOf(document).style.top, "452px");
+    const sheet = document.createElement("section");
+    sheet.className = "over-screen-sheet";
+    const slide = { left: 0, top: 640, right: 360, bottom: 940 };
+    measured(sheet, slide);
+    await inAct(async () => document.body.append(sheet));
+    // The sheet slides in, then stands from 400: 400 - 8 - 180 = 212.
+    Object.assign(slide, { top: 400, bottom: 640 });
+    await inAct(() =>
+      sheet.dispatchEvent(new window.Event("animationend", { bubbles: true })),
+    );
+    assert.equal(frameOf(document).style.top, "212px");
+    await inAct(async () => sheet.remove());
+    assert.equal(frameOf(document).style.top, "452px");
   });
 });
