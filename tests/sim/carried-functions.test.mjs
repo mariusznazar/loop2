@@ -510,6 +510,9 @@ test("a value of a use that cannot be read, is missing or is out of its range gi
     initial,
     initial,
   ]);
+  // The entry of a trip list, which no version wrote as a value.
+  const entry = carried(usedWith([{ 1: { item: "firewood" }, 2: 45 }]));
+  assert.deepEqual(valuesOf(entry.state), [{ 1: "berry", 2: 45 }]);
   assert.deepEqual(state.functions, [
     withVariables(2, "Jedzenie", [THING, NUMBER]),
   ]);
@@ -581,6 +584,11 @@ test("a marked rule whose own thing the game no longer has, or whose own number 
     ),
     rule(2, { kind: "eat", item: "tallow", thingVariable: 3 }),
     rule(3, { kind: "eat", item: "tallow" }),
+    rule(
+      4,
+      { kind: "gather", resource: "tallow", thingVariable: 3 },
+      { kind: "hereBelow", resource: "tallow", value: 2, thingVariable: 3 },
+    ),
   ];
   const { state } = carried(
     usedWith(
@@ -593,11 +601,14 @@ test("a marked rule whose own thing the game no longer has, or whose own number 
       ),
     ),
   );
-  const [first, second, third] = state.functions[0].rules;
+  const [first, second, third, fourth] = state.functions[0].rules;
   assert.deepEqual(first, MARKED[0]);
   assert.equal(second.action.kind, "eat");
   assert.equal(second.action.thingVariable, 3);
   assert.ok("gone" in third.action);
+  const { condition, action } = fourth;
+  assert.deepEqual([condition.kind, condition.thingVariable], ["hereBelow", 3]);
+  assert.deepEqual([action.kind, action.thingVariable], ["gather", 3]);
 });
 
 test("a mark that cannot be read or may not stand in its place goes, and its rule keeps its thing and its number", () => {

@@ -3,7 +3,7 @@
 // of a function that cannot be read; a program that cannot be kept is lost by its name. A bad value of a
 // variable costs that value alone and a bad variable itself alone (D-1209). It reads own data properties
 // alone and throws for no value of a document.
-import { itemTargets } from "./action-targets.js";
+import { itemTargets, resourceTargets } from "./action-targets.js";
 import {
   programConditionDef,
   programMayHold,
@@ -19,6 +19,7 @@ import {
 import type { ConditionDef } from "./data/conditions.js";
 import { GEAR_PLACES, type GearPlace } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
+import { RESOURCES, type ResourceId } from "./data/resources.js";
 import {
   isPlainObject,
   listWithoutHoles,
@@ -372,8 +373,11 @@ function carriedThingValue(
   value: unknown,
   source: FormerSource | undefined,
 ): ItemId | GonePart | undefined {
+  // A value is a bare identifier or a gone part; `{ item }`, the entry of a trip list, is neither.
+  const isGone = isPlainObject(value) && ownData(value, "gone") !== undefined;
+  if (typeof value !== "string" && !isGone) return undefined;
   const thing = unlessLost(() =>
-    carriedThing(typeof value === "string" ? { item: value } : value, source),
+    carriedThing(isGone ? value : { item: value }, source),
   );
   if (!thing) return undefined;
   if ("item" in thing) return thing.item as ItemId;
@@ -477,21 +481,35 @@ function marksOf(
   };
 }
 
+/** A resource of the data, which is an item too, so every condition that names a thing takes it. */
+const ANY_RESOURCE = Object.keys(RESOURCES)[0] as ResourceId;
+
+/** A thing that an action of `kind` takes in a program of `programKind`; any resource where none is asked. */
+function thingTaken(kind: Action["kind"], programKind: ProgramKind): ItemId {
+  const item = itemTargets(kind).find((each) =>
+    programMayHold(programKind, { kind, item: each } as Action),
+  );
+  return item ?? resourceTargets(kind)[0] ?? ANY_RESOURCE;
+}
+
 /**
  * `now` as it stands, then with the number and the things that may stand under `marks` in place of its
- * own. The value of a use is what counts there, so a thing the game no longer has, or a number that
- * cannot be read, under a good mark costs no rule.
+ * own: the initial thing, or `fitting`, one the kind of the element takes. The value of a use is what
+ * counts there, so a thing the game no longer has, or a number that cannot be read, under a good mark
+ * costs no rule. No other thing is tried, since an element that does not take `fitting` takes none, and
+ * each try is a whole check.
  */
 function* underMarks(
   now: object,
   { thing, number }: Marks,
+  fitting: () => ItemId,
 ): Generator<object, void> {
   yield now;
   const parts = number ? [now, { ...now, value: number.initial }] : [now];
   if (number) yield parts[1];
   if (!thing) return;
   // The check reads the one field of the two that the kind of the element has.
-  for (const item of [thing.initial, ...Object.keys(ITEMS)])
+  for (const item of [thing.initial, fitting()])
     for (const part of parts) yield { ...part, item, resource: item };
 }
 
@@ -499,9 +517,10 @@ function* underMarks(
 function markedPart<Part extends Action | Condition>(
   now: object,
   marks: Marks,
+  fitting: () => ItemId,
   taken: (part: object) => Part | undefined,
 ): Part | undefined {
-  for (const form of underMarks(now, marks)) {
+  for (const form of underMarks(now, marks, fitting)) {
     const part = taken(form);
     if (!part) continue;
     const { thing, number } = marks;
@@ -535,8 +554,11 @@ function carriedAction(
     const action = unlessLost(() => checkAction(part, allowedResources(null)));
     return action && programMayHold(kind, action) ? action : undefined;
   };
+  // Asked only under a mark, which an element of a kind of today alone bears.
+  const fitting = () =>
+    thingTaken((now as { kind: Action["kind"] }).kind, kind);
   return (
-    markedPart(now, marksOf(value, read, reading), taken) ?? {
+    markedPart(now, marksOf(value, read, reading), fitting, taken) ?? {
       gone: actionWords(read),
     }
   );
@@ -563,7 +585,12 @@ function carriedClosedCondition(value: unknown, reading: Reading): unknown {
         checkStoredProgram(probe(part), kind).groups[0].condition as Condition,
     );
   return (
-    markedPart(now, marksOf(value, read, reading), taken) ?? {
+    markedPart(
+      now,
+      marksOf(value, read, reading),
+      () => ANY_RESOURCE,
+      taken,
+    ) ?? {
       gone: conditionWords(read, kind),
     }
   );
