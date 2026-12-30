@@ -163,7 +163,6 @@ test("the spells of combat stand in „Walka” after „Odskocz” and before �
       "strike",
       "throwWeapon",
       "kick",
-      "kickPaw",
       "dodge",
       "spark",
       "gust",

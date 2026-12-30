@@ -331,12 +331,13 @@ test("the numerical branches of the other trees read as they do today", () => {
     "Oszczędne dorzucanie 1/3 — Dłuższe palenie każdego dorzuconego opału · teraz 5 min dodatkowego palenia → po kupnie 10 min dodatkowego palenia · cena 1",
   );
   assert.equal(
-    branchWords(skilled("dodging", 0, {}), "agileDodge"),
-    "Zwinny odskok 0/1 — Większa redukcja obrażeń kolejnego ciosu · teraz 5 obrażeń → po kupnie 6 obrażeń · cena 2",
-  );
-  assert.equal(
     branchWords(skilled("dodging", 0, {}), "counter"),
-    "Kontra 0/2 — Odskok bez tarczy rani stworzenie · teraz 0 obrażeń → po kupnie 2 obrażenia · cena 2",
+    "Kontra 0/2 — Odskok przed mocnym ciosem, bez tarczy w ręce, rani stworzenie · teraz 0 obrażeń → po kupnie 2 obrażenia · cena 2",
+  );
+  // decision: D-498 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Podcięcie” has one rank for 3 points, with which a creature that „Kopnij” topples (D-1241) loses two turns instead of one;"
+  assert.equal(
+    branchWords(skilled("kicking", 30, {}), "legSweep"),
+    "Podcięcie 0/1 — Stworzenie przewrócone kopnięciem traci więcej tur · teraz 1 tura → po kupnie 2 tury · cena 3",
   );
   assert.equal(
     branchWords(skilled("eating", 0, { quickMeal: 2 }), "quickMeal"),
@@ -604,6 +605,13 @@ test("a tile gives its name, the ranks bought and not bought as dots, its descri
 
 // Catches a tier reached one level short of its tier: the boundary of Zwiad, tier 5, is the level 5,
 // which the practice of 200 gives Eksploracja and 199 does not (thresholds 15, 45, 100 and 200).
+// Catches „Kontra” left in a tier that a character new to its skill does not reach.
+test("„Kontra” stands in the tier of level 1, which a character with no practice reaches", () => {
+  // decision: D-496 "Each branch stands in the tier of the level of its character skill given after its name:"
+  const card = branchCard(skilledBy("dodging", 0, {}), "counter");
+  assert.deepEqual([card.tier, card.tierReached], ["od poziomu 1", true]);
+});
+
 test("a tier is reached at the level of its tier and not one below it", () => {
   // decision: D-494 "A character buys a rank of a branch only while its level of the branch's character skill reaches the level of the branch's tier, which D-496 gives"
   assert.equal(branchCard(character(199), "scout").tierReached, false);

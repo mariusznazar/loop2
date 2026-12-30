@@ -217,7 +217,6 @@ test("„Załóż” sits at the end of „Walka”, after „Odskocz” and the
       "Uderz",
       "Rzuć",
       "Kopnij",
-      "Kopnij w łapę",
       "Odskocz",
       "Iskra (10 energii natury)",
       "Podmuch (20 energii natury)",
