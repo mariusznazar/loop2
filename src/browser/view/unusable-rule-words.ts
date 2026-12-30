@@ -3,7 +3,7 @@
  * lines of the card „Wyślij na wyprawę” and the note of the bar of the phone. Pure.
  */
 import { ITEMS, type ItemId } from "../sim/data/items.js";
-import { isGonePart } from "../sim/gone-parts.js";
+import { isGonePart, passedOverPart } from "../sim/gone-parts.js";
 import type { UnusableLine, UnusableRules } from "../sim/unusable-rules.js";
 import { actionSentence, conditionSentence } from "./rule-sentence.js";
 
@@ -27,15 +27,16 @@ const NEEDED: Record<(typeof ITEMS)[ItemId]["gender"], string> = {
 
 /**
  * What a line begins with: the action with its target or the condition its reason concerns, a gone part by its
- * former name.
+ * former name. Null for a thing that does not fit, which its reason names already (D-1202).
  */
-function subjectOf(line: Exclude<UnusableLine, { of: "group" }>): string {
-  if (line.of === "action")
-    return isGonePart(line.action)
-      ? line.action.gone
-      : actionSentence(line.action);
-  return isGonePart(line.condition)
-    ? line.condition.gone
+function subjectOf(
+  line: Exclude<UnusableLine, { of: "group" }>,
+): string | null {
+  const part = line.of === "action" ? line.action : line.condition;
+  if (isGonePart(part))
+    return passedOverPart(part).cause === "misfit" ? null : part.gone;
+  return line.of === "action"
+    ? actionSentence(line.action)
     : conditionSentence(line.condition);
 }
 
@@ -46,6 +47,7 @@ function subjectOf(line: Exclude<UnusableLine, { of: "group" }>): string {
 export function unusableLineText(line: UnusableLine): string {
   if (line.of === "group") return `Grupa „${line.name}” — ${line.reason}`;
   const subject = subjectOf(line);
+  if (subject === null) return line.reason;
   if (line.substitutes.length === 0) return `${subject} — ${line.reason}`;
   const others = line.substitutes.map(({ action, needs }) =>
     needs === null

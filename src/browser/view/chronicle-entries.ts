@@ -11,17 +11,21 @@ import { FURNACE } from "../sim/data/furnace.js";
 import { ITEMS, type ItemDef, type ItemId } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
 import type { Gender } from "../sim/data/resources.js";
+import { sameVariable } from "../sim/function-uses.js";
+import { filledRule } from "../sim/function-variables.js";
 import type { LootEvent } from "../sim/loot.js";
 import { innerRuleOf, isFunctionUse } from "../sim/program-functions.js";
 import { sameData } from "../sim/program-lookup.js";
 import type { GameEvent, StreakLossCause } from "../sim/run.js";
 import type {
+  FunctionUse,
   GameState,
   GroupId,
   Program,
   ProgramCopy,
   ProgramFunction,
   ProgramRule,
+  RuleAction,
   RuleGroup,
   RuleId,
   TripEntry,
@@ -34,6 +38,7 @@ import { discoveryBandText } from "./discovery-band-text.js";
 import { archetypeDeathText, startWords, WAIT_TEXT } from "./now-lines.js";
 import { ruleNumber } from "./program-editor.js";
 import { ruleSentence } from "./rule-sentence.js";
+import { useText } from "./variable-words.js";
 
 /**
  * The kind of an entry, which decides both the filter that shows it and the role of its text:
@@ -84,16 +89,44 @@ const STREAK_CAUSES: Record<StreakLossCause, string> = {
 
 /**
  * A rule in one string, as the chronicle gives it (D-288): „{condition} → {action}”, the action of a
- * use of a function being the name the function of `functions` bears.
+ * use of a function being the name the function of `functions` bears and the values of the use.
  */
 function sentence(
   rule: ProgramRule,
   functions: readonly ProgramFunction[],
 ): string {
   const { condition, action } = ruleSentence(rule);
-  const used = isFunctionUse(rule.action) ? rule.action.use : null;
-  const name = functions.find((each) => each.id === used)?.name;
-  return `${condition} → ${name ?? action}`;
+  const use = isFunctionUse(rule.action) ? rule.action : null;
+  const held = functions.find((each) => each.id === use?.use);
+  return `${condition} → ${use && held ? useText(held, use, "map") : action}`;
+}
+
+/** The functions the rules of a program name before an act and after it. */
+type Functions = {
+  before: readonly ProgramFunction[];
+  now: readonly ProgramFunction[];
+};
+
+/**
+ * Whether two actions of a rule are one. A use of a function stays one where each variable the
+ * function had and still has holds the value it held: a variable added, named or deleted changes
+ * nothing the rules of the function do (D-1204).
+ */
+function sameAction(
+  was: RuleAction,
+  is: RuleAction,
+  { before, now }: Functions,
+): boolean {
+  if (!isFunctionUse(was) || !isFunctionUse(is) || was.use !== is.use)
+    return sameData(was, is);
+  const old = before.find((each) => each.id === was.use);
+  const used = now.find((each) => each.id === is.use);
+  if (!old || !used) return sameData(was, is);
+  return (old.variables ?? []).every(
+    (variable) =>
+      !used.variables?.some((each) => sameVariable(each, variable)) ||
+      sameData(was.values?.[variable.id], is.values?.[variable.id]),
+  );
 }
 
 /** Where a rule stands in a program: its group, the editor's number and the rule. */
@@ -236,13 +269,14 @@ function ruleChangeTexts(
   after: Map<RuleId, RulePlace>,
   gone: (groupId: GroupId) => boolean,
   move: MoveHint | null,
-  functions: readonly ProgramFunction[],
+  functions: Functions,
 ): string[] {
   const texts: string[] = [];
-  const read = (rule: ProgramRule) => sentence(rule, functions);
+  const readBefore = (rule: ProgramRule) => sentence(rule, functions.before);
+  const read = (rule: ProgramRule) => sentence(rule, functions.now);
   for (const [id, was] of inOrder(before))
     if (!after.has(id) && !gone(was.groupId))
-      texts.push(`Usunięto regułę ${was.number}: ${read(was.rule)}`);
+      texts.push(`Usunięto regułę ${was.number}: ${readBefore(was.rule)}`);
   for (const [id, is] of inOrder(after))
     if (!before.has(id))
       texts.push(`Dodano regułę ${is.number}: ${read(is.rule)}`);
@@ -251,10 +285,10 @@ function ruleChangeTexts(
     if (
       was &&
       (!sameData(was.rule.condition, is.rule.condition) ||
-        !sameData(was.rule.action, is.rule.action))
+        !sameAction(was.rule.action, is.rule.action, functions))
     )
       texts.push(
-        `Zmieniono regułę ${is.number}: „${read(was.rule)}” na „${read(is.rule)}”`,
+        `Zmieniono regułę ${is.number}: „${readBefore(was.rule)}” na „${read(is.rule)}”`,
       );
   }
   const moved = movedRules(before, after, move);
@@ -264,6 +298,17 @@ function ruleChangeTexts(
         `Przesunięto regułę ${before.get(id)!.number} na ${is.number}: ${read(is.rule)}`,
       );
   return texts;
+}
+
+/** `held` with each rule filled with the values of `use` (D-1141). */
+function filledFunction(
+  held: ProgramFunction,
+  use: FunctionUse,
+): ProgramFunction {
+  return {
+    ...held,
+    rules: held.rules.map((rule) => filledRule(rule, held, use)),
+  };
 }
 
 /** The rules of a function numbered as its use by the rule numbered `number` shows them. */
@@ -287,8 +332,10 @@ function functionPlaces(
 
 /**
  * The entries of the changes of the rules of the functions of the copy (D-1148): one for each change,
- * however many rules use the function, under the number of the first of them. A function the copy did
- * not hold before, or no longer uses, gives none, since the entry of the program's rule names it.
+ * however many rules use the function, under the number of the first of them, whose values fill the
+ * rules before the change and after it, so that a change after which they read as before gives none.
+ * A function the copy did not hold before, or no longer uses, gives none, since the entry of the
+ * program's rule names it.
  */
 function functionChangeTexts(
   before: ProgramCopy,
@@ -303,13 +350,15 @@ function functionChangeTexts(
       ([, { rule }]) => isFunctionUse(rule.action) && rule.action.use === is.id,
     );
     if (was === undefined || first === undefined) return [];
-    const { number } = first[1];
+    const { number, rule } = first[1];
+    const use = rule.action as FunctionUse;
     return ruleChangeTexts(
-      functionPlaces(was, number),
-      functionPlaces(is, number),
+      functionPlaces(filledFunction(was, use), number),
+      functionPlaces(filledFunction(is, use), number),
       () => false,
       moved === null ? null : { kind: "rule", ruleId: moved.inner },
-      after.functions ?? [],
+      // The rules of a function use none.
+      { before: [], now: [] },
     );
   });
 }
@@ -324,13 +373,15 @@ function functionChangeTexts(
  * a removed group and after it otherwise; the rules of a removed group, and the numbers the rules of
  * a moved group took, give none. An edit after which the copy is the same gives nothing. The hint
  * names the rule or group the player moved, where the copies alone cannot tell it. A use of a
- * function is named by the function of `functions`. Pure.
+ * function is read with the function of `functions` after the act and of `functionsBefore` before
+ * it. Pure.
  */
 export function copyChangeTexts(
   before: Program,
   after: Program,
   move: MoveHint | null,
   functions: readonly ProgramFunction[] = [],
+  functionsBefore: readonly ProgramFunction[] = functions,
 ): string[] {
   const groupsBefore = groupPlaces(before);
   const groupsAfter = groupPlaces(after);
@@ -362,7 +413,7 @@ export function copyChangeTexts(
       rulesAfter,
       (id) => !groupsAfter.has(id),
       move,
-      functions,
+      { before: functionsBefore, now: functions },
     ),
   );
 
@@ -409,6 +460,7 @@ export function actEntries(
               run.copy.program,
               act.move,
               run.copy.functions,
+              before.run.copy.functions,
             ),
             ...functionChangeTexts(before.run.copy, run.copy, act.move),
           ]

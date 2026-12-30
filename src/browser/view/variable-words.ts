@@ -101,3 +101,13 @@ export function valuePieces(
     ? [...pieces, { text: ` · + ${more} więcej`, gone: false }]
     : pieces;
 }
+
+/** What a use says in one string, as the chronicle gives it: the name of the function and all its values. */
+export function useText(
+  held: ProgramFunction,
+  use: FunctionUse,
+  programKind: ProgramKind,
+): string {
+  const values = valuePieces(held, use, programKind, false, true);
+  return held.name + values.map(({ text }) => text).join("");
+}
