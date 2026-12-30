@@ -12297,17 +12297,19 @@ sight.
 
 ### D-302 — What does the rule panel of the copy say of the streak?
 
-The rule panel of the copy a map run carries out reads „Zmiana zeruje passę tego przejścia.”, or, on a map whose condition asks for pieces made there (D-136), „Zmiana zeruje passę i licznik zamówienia.”, or, on a map whose condition asks for pieces extracted there, „Zmiana zeruje passę i licznik wydobycia.”, and it says nothing of the firing counts.
+The rule panel of the copy a map run carries out reads „Zmiana zeruje passę tego przejścia.”, or, on a map whose condition asks for pieces made there (D-136), „Zmiana zeruje passę i licznik zamówienia.”, or, on a map whose condition asks for pieces extracted there, „Zmiana zeruje passę i licznik wydobycia.”, or, on a map whose condition asks that those fed there stay fed (D-136), „Zmiana zeruje passę i czas najedzonych wędrowców.”, and it says nothing of the firing counts.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-131 · derives from D-136
-- **Verification:** none
+- **Verification:** No invariant and no test checks the sentence of a map that asks that those fed stay fed. An agent compares a change with that part:
+  - complies: the rule panel of the copy on a map that asks that those fed stay fed reading „Zmiana zeruje passę i czas najedzonych wędrowców.”
+  - violates: the rule panel of that copy reading „Zmiana zeruje passę tego przejścia.”
 - **Origin:** none
 
 *Rationale:* a change of the copy's rules sets the streak to zero (D-131), so the panel says so
-before the streak goes. On a map with ore the player reads „Wydobyte tutaj” in the bar, so the sentence speaks of extraction and not of an order that stands nowhere on the screen.
-*Rejected:* no sentence — the streak goes with no warning; on a map that asks for made pieces, the sentence as on other maps — the player would not read that the change ends the count too; for the sentence of a map that asks for extracted pieces, what was weighed is unknown.
+before the streak goes. On a map with ore the player reads „Wydobyte tutaj” in the bar, so the sentence speaks of extraction and not of an order that stands nowhere on the screen. On a map that asks that those fed stay fed, the change ends their time too (D-131), so the sentence names it.
+*Rejected:* no sentence — the streak goes with no warning; on a map that asks for made pieces, the sentence as on other maps — the player would not read that the change ends the count too; for the sentence of a map that asks for extracted pieces, what was weighed is unknown; for the sentence of a map that asks that those fed stay fed, what was weighed is unknown.
 
 ### D-306 — How does the rule panel take the player through a rule?
 
