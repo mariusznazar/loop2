@@ -1,9 +1,9 @@
 // The clothes of the character in a fight follow the turn the scene shows (D-540, D-831): the turns are
-// those the game itself resolves. The wolf of forestDeep attacks in minute 181 and the fight ends in
-// minute 186, so at the pace 1 the attack read at 1000 runs the wolf in until 1300 and the turns divide
-// the time to 6000. With „Załóż” a fight has 9 turns of 522.2 ms: in the first one the bite takes to
-// 1460.7 and the putting on to 1822.2. With the shield a fight has 8 turns of 587.5 ms, and the third
-// one, from 2475, breaks it: the bite takes the first 293.75 ms of it, a share of its own 400 ms.
+// those the game itself resolves. The fox of forestDeep attacks and the fight has the rounds of the
+// program, each the character's turn and then the fox's. At the pace 1 the attack read at 1000 runs the
+// fox in until 1300 and every turn lasts 1000, its step at its end: „Załóż” takes 900 ms, a bite lands
+// 100 ms into its step of 500 and the character then takes it for 400. With the shield the third blow of
+// the fox, in the sixth turn, breaks it: that turn begins at 6300 and its step at 6800.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
@@ -19,7 +19,6 @@ const PUT_ON_CAP = programFromRules(
   { condition: ALWAYS, action: { kind: "equip", item: "fiberCap" } },
   { condition: ALWAYS, action: { kind: "kick" } },
 );
-const ATTACKED = [{ kind: "attacked", minute: 181, creature: "wolf" }];
 
 /** A shield that breaks at its third blow and takes `reduction` of the damage of each. */
 const shield = (reduction) => ({
@@ -41,14 +40,17 @@ function attacked(program, worn = null) {
   const state = attackedRun(program, {
     change: (character) => shieldedWithCap(character, worn, cap),
   });
-  assert.equal(state.run.activeCombat.attackMinute, 181, "precondition");
+  assert.equal(state.run.activeCombat.creatureId, "fox", "precondition");
   return { ...state, paused: false, discovery: null };
 }
 
 /** A scene that reads at 1000 the attack with the turns the game resolves it to. */
 function fight(state, { turns = encounterTurns(state), ...options } = {}) {
   const calm = withRun(state, { activeCombat: null, lastCombat: null });
-  return sceneOf(calm, options).tells(turns).read(1000, state, ATTACKED);
+  const { attackMinute: minute, creatureId: creature } = state.run.activeCombat;
+  return sceneOf(calm, options)
+    .tells(turns)
+    .read(1000, state, [{ kind: "attacked", minute, creature }]);
 }
 
 /** Which of the cap and the shield the layers of the character show at `ms`. */
@@ -68,11 +70,11 @@ test("„Załóż” shows the thing from the end of its movement, the run's gea
   const state = attacked(PUT_ON_CAP);
   assert.equal(state.run.character.gear.head, null, "precondition");
   const scene = fight(state);
-  assert.deepEqual(wornAt(scene, [1100, 1300, 1500, 1821]), [[], [], [], []]);
-  assert.deepEqual(wornAt(scene, [1824, 3000, 5999]), [CAP, CAP, CAP]);
+  assert.deepEqual(wornAt(scene, [1100, 1300, 1500, 2298]), [[], [], [], []]);
+  assert.deepEqual(wornAt(scene, [2302, 3000, 5999]), [CAP, CAP, CAP]);
 });
 
-test("the figure stands dressed in the run's gear while the wolf runs in", () => {
+test("the figure stands dressed in the run's gear while the creature runs in", () => {
   const scene = fight(attacked(KICK, shield(2)));
   assert.deepEqual(wornAt(scene, [1100, 1300]), [SHIELD, SHIELD]);
 });
@@ -81,17 +83,17 @@ test("a shield that breaks is gone from the end of the blow in the character's a
   // decision: D-540 "Once its own drawing is chosen (D-271), the figure wears, in the scene and in every picture of a player's character that D-272 places, save the one in a window of the tutorial, what the character has on its gear: a hat, a coat, leggings, a shield, a pack on the back and a weapon in the hand, each seen from the moment it is put on until it is taken off or worn out."
   // The blow of the hurt ends 300 ms into its own 400, that of a blow held off 150 ms into its own.
   for (const [reduction, gone] of [
-    [2, 2695.3],
-    [100, 2585.2],
+    [2, 7200],
+    [100, 7050],
   ]) {
     const scene = fight(attacked(KICK, shield(reduction)));
     assert.deepEqual(
-      wornAt(scene, [1400, 2000, gone - 1.5]),
+      wornAt(scene, [1400, 6000, gone - 1.5]),
       [SHIELD, SHIELD, SHIELD],
       `${reduction}`,
     );
     assert.deepEqual(
-      wornAt(scene, [gone + 1.5, 3200, 5999]),
+      wornAt(scene, [gone + 1.5, 7400, 12000]),
       [[], [], []],
       `${reduction}`,
     );
@@ -99,11 +101,11 @@ test("a shield that breaks is gone from the end of the blow in the character's a
 });
 
 test("a turn passed over shows what it begins with, and the next one what it left", () => {
-  // At 8× the fight has 625 ms, and its turns after the run-in of 37.5 ms have 65.3 ms each.
+  // At 8× a turn has 125 ms, too little to show; the first one begins after the run-in, at 1037.5.
   const state = { ...attacked(PUT_ON_CAP), pace: 8 };
   const scene = fight(state);
-  assert.deepEqual(wornAt(scene, [1020, 1050, 1100]), [[], [], []]);
-  assert.deepEqual(wornAt(scene, [1105, 1400, 1624]), [CAP, CAP, CAP]);
+  assert.deepEqual(wornAt(scene, [1020, 1050, 1160]), [[], [], []]);
+  assert.deepEqual(wornAt(scene, [1165, 1400, 1624]), [CAP, CAP, CAP]);
 });
 
 test("with no turns the figure wears the run's gear", () => {
@@ -115,26 +117,26 @@ test("with no turns the figure wears the run's gear", () => {
 
 test("a change of the program that takes „Załóż” out of the turns takes the thing off again", () => {
   const scene = fight(attacked(PUT_ON_CAP));
-  assert.deepEqual(worn(scene, 2000), CAP, "precondition");
+  assert.deepEqual(worn(scene, 3000), CAP, "precondition");
   const changed = attacked(KICK);
-  scene.tells(encounterTurns(changed)).read(2000, changed);
-  assert.deepEqual(wornAt(scene, [2001, 4000, 5999]), [[], [], []]);
+  scene.tells(encounterTurns(changed)).read(3000, changed);
+  assert.deepEqual(wornAt(scene, [3001, 4000, 5999]), [[], [], []]);
 });
 
 test("a change of the pace moves the change of clothes with the movement", () => {
   const state = attacked(PUT_ON_CAP);
   const scene = fight(state);
-  // At 2× the turn under way, and the putting on with it, ends at 1629.5 instead of 1822.2.
+  // At 2× the 900 ms left of the turn under way, and the putting on with them, take 450.
   scene.read(1400, { ...state, pace: 2 });
-  assert.deepEqual(wornAt(scene, [1628, 1631]), [[], CAP]);
+  assert.deepEqual(wornAt(scene, [1848, 1852]), [[], CAP]);
 });
 
 test("under reduced motion the still picture of a step shows what the step leaves", () => {
-  // The two still pictures of a turn share it equally.
+  // A turn has one still picture of its step, from its beginning.
   const putting = fight(attacked(PUT_ON_CAP), { reducedMotion: true });
-  assert.deepEqual(wornAt(putting, [1400, 1600]), [[], CAP]);
+  assert.deepEqual(wornAt(putting, [1200, 1400]), [[], CAP]);
   const breaking = fight(attacked(KICK, shield(2)), { reducedMotion: true });
-  assert.deepEqual(wornAt(breaking, [2400, 2500]), [SHIELD, []]);
+  assert.deepEqual(wornAt(breaking, [6200, 6400]), [SHIELD, []]);
 });
 
 test("after a return to the screen the clothes begin with the run's gear, and the outcome brings the state's", () => {
@@ -143,6 +145,8 @@ test("after a return to the screen the clothes begin with the run's gear, and th
   assert.deepEqual(worn(scene, 3000), CAP, "precondition");
   scene.cut().read(3100, state);
   assert.deepEqual(wornAt(scene, [3200, 8000]), [[], CAP]);
+  // The turns began anew at the return, so the putting on ends 1000 ms after it.
+  assert.deepEqual(wornAt(scene, [4098, 4102]), [[], CAP]);
   const resolved = advanceMinutes(state, 5).state;
   assert.equal(resolved.run.character.gear.head, "fiberCap", "precondition");
   scene.tells({ kind: "noEncounter" }).read(8100, resolved);
@@ -182,10 +186,19 @@ const inHand = (scene, ms) =>
     .layers.filter(({ picture, part }) => picture.file === WEAPON && !part)
     .length;
 
+/** When the turns of the fight of `state`, read at 1000 at the pace 1, have all ended. */
+function turnsEnd(state) {
+  const { exchanges } = encounterTurns(state).result;
+  const turns = exchanges.flatMap((exchange) =>
+    exchange.creatureAction === null ? [1] : [1, 2],
+  );
+  return 1300 + 1000 * turns.length;
+}
+
 /** Whether the weapon is in the hand every 10 ms of the turns, as runs of equal answers. */
-function told(scene) {
+function told(scene, end) {
   const runs = [];
-  for (let ms = 1310; ms < 6000; ms += 10)
+  for (let ms = 1310; ms < end; ms += 10)
     if (runs.at(-1) !== inHand(scene, ms)) runs.push(inHand(scene, ms));
   return runs;
 }
@@ -209,21 +222,22 @@ test("the weapon stays in the hand at a kick and at every spell of a fight", () 
       JSON.stringify(encounterTurns(state)).includes(`"${kind}"`),
       `precondition: ${kind} is done in the fight`,
     );
-    assert.deepEqual(told(fight(state)), [1], kind);
+    assert.deepEqual(told(fight(state), turnsEnd(state)), [1], kind);
   }
 });
 
 test("the hand is empty from the end of the blow that breaks the last weapon to the end of the fight", () => {
   // decision: D-832 "A weapon that breaks in the blow falls apart at the end of the blow into two pieces of its own picture, which drop, and the hand stays empty until another weapon comes into it."
-  const scene = fight(armed(STRIKE_OR_KICK, { left: 1 }));
+  const state = armed(STRIKE_OR_KICK, { left: 1 });
+  const scene = fight(state);
   assert.equal(inHand(scene, 1310), 1, "precondition: armed before the blow");
-  assert.deepEqual(told(scene), [1, 0]);
+  assert.deepEqual(told(scene, turnsEnd(state)), [1, 0]);
 });
 
 test("a weapon the next blow takes from the backpack is in the hand from that blow on", () => {
   // decision: D-832 "A weapon that breaks in the blow falls apart at the end of the blow into two pieces of its own picture, which drop, and the hand stays empty until another weapon comes into it."
-  const scene = fight(armed(STRIKE_OR_KICK, { left: 1, spare: 1 }));
-  assert.deepEqual(told(scene), [1, 0, 1]);
+  const state = armed(STRIKE_OR_KICK, { left: 1, spare: 1 });
+  assert.deepEqual(told(fight(state), turnsEnd(state)), [1, 0, 1]);
 });
 
 test("a thrown weapon leaves the hand empty until another weapon comes into it", () => {
@@ -233,6 +247,6 @@ test("a thrown weapon leaves the hand empty until another weapon comes into it",
     { condition: ALWAYS, action: { kind: "kick" } },
   );
   const piece = { kind: "spear", numbers: { damage: 12, blows: 20 }, wear: 0 };
-  const scene = fight(armed(program, { item: "spear", piece }));
-  assert.deepEqual(told(scene), [1, 0]);
+  const state = armed(program, { item: "spear", piece });
+  assert.deepEqual(told(fight(state), turnsEnd(state)), [1, 0]);
 });

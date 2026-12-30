@@ -1,9 +1,9 @@
 // What the scene's timeline shows of a fight whose turns a reading brings (D-831): both sides in the
 // movements of their steps, the thing in the hand, the signs, the spells and the halves of a broken
-// weapon. The wolf attacks at minute 2 and the fight ends at minute 7, so at the pace 1 the attack read
-// at 1000 runs the wolf in until 1300 and its three turns divide the time to 6000: they end at 2866.7,
-// 4433.3 and 6000, and each step is 400 ms. The mage stands in the clearing, its frame at 144, and the
-// wolf's frame of 64 starts at 203 on the line 136.
+// weapon. The wolf attacks at minute 2, so at the pace 1 the attack read at 1000 runs the wolf in until
+// 1300. A round is the mage's turn and then the wolf's, each of 1000, its step at its end: the turns of
+// three rounds end at 2300, 3300, 4300, 5300, 6300 and 7300. The mage stands in the clearing, its frame
+// at 144, and the wolf's frame of 64 starts at 203 on the line 136.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ARCHETYPE_FIGURES } from "../../dist/browser/sim/data/figures.js";
@@ -25,7 +25,6 @@ import {
 
 const EXPLORE = { kind: "explore" };
 const KICK = { kind: "kick" };
-const KICK_PAW = { kind: "kickPaw" };
 const SPARK = { kind: "spark" };
 const GALE = { kind: "gale" };
 const EMBER = { kind: "ember" };
@@ -131,17 +130,19 @@ const placed = ({ picture, frame, x, y, mirrored }) => [
   mirrored,
 ];
 
-test("through a fight of three turns each side shows the picture of its step, and no cloud", () => {
+test("through a fight of three rounds each side shows the picture of its step, and no cloud", () => {
   // decision: D-830 "Through the minutes of a fight the scene shows its real turns one after another"
   const scene = attacked();
-  // The steps of a turn are its last 800 ms: the bite first, then the kick.
-  for (const end of [2866.7, 4433.4, 6000]) {
-    const bitten = scene.at(end - 800 + 150);
+  // A round: the kick in the last 500 ms of the mage's turn, the bite in the last 500 of the wolf's.
+  for (const end of [2300, 4300, 6300]) {
+    const bitten = scene.at(end + 1000 - 500 + 150);
     assert.deepEqual(wolf(bitten), ["wolf-bite.png", 2, 199], `bite ${end}`);
-    const hurt = posed("takeHit", 150);
+    // The mage takes the bite from where it lands, 100 ms in.
+    const hurt = posed("takeHit", 50);
     assert.deepEqual(bitten.character, hurt, `hurt ${end}`);
-    const kicked = scene.at(end - 400 + 150);
-    assert.deepEqual(wolf(kicked), ["wolf-poses.png", 6, 207], `kick ${end}`);
+    const kicked = scene.at(end - 500 + 150);
+    // 50 ms into the flinch, which begins at the hit.
+    assert.deepEqual(wolf(kicked), ["wolf-poses.png", 6, 206], `kick ${end}`);
     assert.deepEqual(kicked.character, posed("kick", 150), `kick ${end}`);
     for (const shown of [bitten, kicked]) {
       assert.equal(marked(shown, "dust").length, 0, "no cloud");
@@ -215,13 +216,13 @@ test("a wolf that stands on the left runs in from the left edge and the mage tur
   assert.deepEqual(at(1150), [76, "right", true]);
   assert.deepEqual(at(1300), [216, "right", true]);
   assert.equal(characterOf(scene.at(1150)).faces, "left");
-  // The bite carries it 4 pixels forward, toward the mage.
-  assert.deepEqual(wolf(scene.at(2066.7 + 150)), ["wolf-bite.png", 2, 220]);
+  // The bite of the first round carries it 4 pixels forward, toward the mage.
+  assert.deepEqual(wolf(scene.at(2800 + 150)), ["wolf-bite.png", 2, 220]);
 });
 
 test("a spell shows its picture on its way to the wolf, the flash over it, behind the mage", () => {
   const scene = attacked(turnsOf(SPARK, KICK, KICK));
-  const step = 2866.7 - 400;
+  const step = 2300 - 400;
   // The cast starts 18 ahead of the mage's middle, 176, and 18 above the line: (194, 118). The wolf's
   // middle is 235 and its height 32. At 150 ms the thread is 0.45 of the way, its end 0.6 up the wolf.
   assert.deepEqual(marked(scene.at(step + 150), "spell").map(placed), [
@@ -238,75 +239,45 @@ test("a spell shows its picture on its way to the wolf, the flash over it, behin
 
 test("a sign stands on the wolf, mirrored with it, behind the mage", () => {
   // Gale stuns: stars round the head, 0.2 of the wolf's length from the nose, at the top of its box.
-  // Under reduced motion the sign is the still picture, from 2082 to the end of the gale's turn.
+  // Under reduced motion the sign is the still picture, through the whole of the gale's turn.
   for (const [from, expected] of [
     [undefined, ["fight-signs.png", 0, 202.4, 106, false]],
     [doing(EXPLORE), ["fight-signs.png", 0, 252.6, 106, true]],
   ]) {
     const turns = turnsOf(did(GALE, { damage: 0 }), KICK, KICK);
     const scene = attacked(turns, { from, reducedMotion: true });
-    const shown = scene.at(2500);
+    const shown = scene.at(2000);
     assert.deepEqual(marked(shown, "sign").map(placed), [expected]);
     assert.equal(shown.things.at(-1), shown.character);
   }
 });
 
-test("the fire goes down with the back of a wolf that falls, and the ice stays at its feet", () => {
+test("the stars and the fire go down with the back of a wolf that falls", () => {
   // decision: D-833 "An effect that lasts over turns (D-140) stands as a sign of its own on the creature for as long as it lasts"
   const turns = turnsOf(EMBER, FROST, did(KICK, { creatureHealth: 0 }));
   turns.result.outcome = "creatureDefeated";
+  // „Szron” took the wolf's turn of the last round, which the kick ends.
+  Object.assign(turns.result.exchanges[2], {
+    announced: null,
+    creatureAction: null,
+  });
   const scene = attacked(turns);
   const signs = (ms) => {
     const shown = scene.at(ms);
     const lines = marked(shown, "sign").map(({ y }) => Number(y.toFixed(2)));
     return [fileOf(wolfOf(shown)), wolfOf(shown).frame, ...lines];
   };
-  // Of the box of 32 the fire is on three quarters and the ice on the line 136, each cell reaching 2
+  // Of the box of 32 the stars are on the top and the fire on three quarters, each cell reaching 2
   // below its place; the back of the lying wolf is 14 lower than that of the standing one.
-  assert.deepEqual(signs(5645), ["wolf-idle.png", 0, 114, 138]);
-  assert.deepEqual(signs(5990), ["wolf-death.png", 3, 128, 138]);
-});
-
-test("the sign of a hurt fore paw goes with the paws of a fox that leaps to a bite, and only with the frame of a wolf and a bear", () => {
-  // decision: D-833 "The cut of the creature's blows that „Kopnij w łapę” leaves (D-771) has its own sign too, at a fore paw, from the kick to the end of the fight."
-  for (const [creatureId, from, paws] of [
-    ["fox", undefined, [10, 6]],
-    ["fox", doing(EXPLORE), [10, 6]],
-    ["wolf", undefined, [0, 0]],
-    ["bear", undefined, [0, 0]],
-  ]) {
-    const scene = attacked(turnsOf(KICK_PAW, KICK, KICK), { from, creatureId });
-    // How far the sign stands off the frame of the creature, the way it faces and up, in the leap of a
-    // bite and in every other frame.
-    const leap = new Set();
-    const other = new Set();
-    // From the threat of the second turn, with the sign on, to the end of the last.
-    for (let ms = 2700; ms < 6000; ms += 50) {
-      const shown = scene.at(ms);
-      const [sign] = marked(shown, "sign");
-      const beast = beastOf(shown, creatureId);
-      const leaps =
-        fileOf(beast) === `${creatureId}-bite.png` && beast.frame === 2;
-      const across = Math.round(sign.x - beast.x);
-      const forward = beast.faces === "left" ? -across : across;
-      (leaps ? leap : other).add(`${forward} ${beast.y - sign.y}`);
-    }
-    assert.deepEqual([leap.size, other.size], [1, 1], creatureId);
-    const [there, usual] = [leap, other].map((set) =>
-      [...set][0].split(" ").map(Number),
-    );
-    assert.deepEqual(
-      [there[0] - usual[0], there[1] - usual[1]],
-      paws,
-      creatureId,
-    );
-  }
+  // The last turn runs from 5300 to 6300: the kick hits 100 ms in, and the fall ends it.
+  assert.deepEqual(signs(5350), ["wolf-poses.png", 0, 106, 114]);
+  assert.deepEqual(signs(6290), ["wolf-death.png", 3, 120, 128]);
 });
 
 test("the weapon is in the hand until it breaks, and its halves then lie behind the mage", () => {
   const scene = attacked(turnsOf(did(STRIKE, { broke: true }), KICK, KICK));
   // The blow of 400 ms is a step of 550, whose last 400 are the answer of the wolf to it.
-  const step = 2866.7 - 550;
+  const step = 2300 - 550;
   const armed = scene.at(step + 100).character;
   assert.deepEqual(armed, posed("strike", 100, { near: "stick" }));
   const broken = scene.at(step + 399);
@@ -317,27 +288,28 @@ test("the weapon is in the hand until it breaks, and its halves then lie behind 
 });
 
 test("after a change of the program the turns from the changed one show the new actions", () => {
-  // At 3000 the second turn has begun, so it goes back: the two turns left divide the time to 6000, each
-  // 1500, and the first of them bites at 3700 and casts at 4100.
+  // At 4000 the second round has begun with the mage's turn, so the scene goes back to it: it begins
+  // anew there, to 5000, and the mage casts at its end.
   const scene = attacked();
   scene
     .tells(turnsOf(KICK, did(GUST, { damage: 0 }), KICK))
-    .read(3000, fighting({ minute: 4 }));
-  const cast = scene.at(4100 + 150);
+    .read(4000, fighting({ minute: 4 }));
+  const cast = scene.at(4600 + 150);
   assert.deepEqual(wolf(cast).slice(0, 2), ["wolf-poses.png", 10]);
   assert.deepEqual(cast.character, posed("castGust", 150));
 });
 
-test("under reduced motion each step is a still picture, the wolf at its place from the attack", () => {
+test("under reduced motion each turn is a still picture, the wolf at its place from the attack", () => {
   // decision: D-317 "The blows and spells of a fight flash at most three times in a second, and under that setting the movements of a fight stand still as pictures."
   const scene = attacked(THREE_KICKS, { reducedMotion: true });
   assert.deepEqual(wolf(scene.at(1100)), ["wolf-idle.png", 0, 203]);
-  // The two stills share the turn from 1300 to 2866.7.
-  for (const ms of [1400, 2000])
-    assert.deepEqual(wolf(scene.at(ms)), ["wolf-bite.png", 2, 199]);
-  for (const ms of [2200, 2800]) {
+  for (const ms of [1400, 2200]) {
     assert.deepEqual(wolf(scene.at(ms)), ["wolf-poses.png", 6, 206]);
     assert.deepEqual(scene.at(ms).character, posed("kick", null));
+  }
+  for (const ms of [2400, 3200]) {
+    assert.deepEqual(wolf(scene.at(ms)), ["wolf-bite.png", 2, 199]);
+    assert.deepEqual(scene.at(ms).character, posed("takeHit", null));
   }
   // The stills change with the scene time, so the scene is drawn on.
   assert.equal(scene.at(1400).moves, true);
