@@ -1,6 +1,6 @@
 // What stands in the scene of both sides of a fight at an instant (D-831). Every turn here is written
-// out by hand, a step of it is 400 ms long, and one turn at 1× runs in until 300 and ends at 5000, so
-// its two steps begin at 4200 and 4600.
+// out by hand, a step of it is 400 ms long where the case does not say otherwise, and one turn at 1× runs
+// in until 300 and ends at 1300, so its two steps begin at 500 and 900.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ARCHETYPE_FIGURES } from "../../dist/browser/sim/data/figures.js";
@@ -77,7 +77,9 @@ test("a fight runs in, stands and then both sides threaten", () => {
   assert.deepEqual(beast(standing), ["wolf-idle.png", 0, 0, 0]);
   assert.equal(standing.runIn, null);
   assert.deepEqual(mage(standing).slice(0, 2), ["stand", {}]);
-  const threat = frameAt(plan, 500);
+  // Steps of 300 ms leave the threat 400 ms, from 300 to 700.
+  const brief = { ...turnOf(BITE, KICK), stepsMs: [300, 300] };
+  const threat = frameAt(planOf([brief]), 500);
   assert.deepEqual(beast(threat), ["wolf-poses.png", 1, 1, 0]);
   assert.deepEqual(mage(threat), ["standReady", {}, 200]);
 });
@@ -107,7 +109,7 @@ test("each step shows the acting side and the answer on one clock", () => {
   ];
   // The character takes a bite from where it lands, 100 ms in, so it is 50 ms into its hit.
   for (const [step, beastThen, movement, gone = 150] of cases) {
-    const frame = frameAt(planOf([turnOf(step)]), 4600 + 150);
+    const frame = frameAt(planOf([turnOf(step)]), 900 + 150);
     assert.deepEqual(
       [beast(frame), mage(frame)[0], mage(frame)[2]],
       [beastThen, movement, gone],
@@ -119,20 +121,19 @@ test("each step shows the acting side and the answer on one clock", () => {
 test("the wolf stands until a blow, a kick and a throw hit it and flinches from then on, in a turn as long as before", () => {
   // decision: D-831 "The answer of a creature to a blow, a kick and a throw begins when they hit, and the length of the turn stays the same for it."
   // The weapon of a blow is down on the wolf after 150 ms, the leg of a kick stretched after 100 and a
-  // thrown club at the wolf after 350; the flinch is 400 ms long and ends with the turn at 5000.
+  // thrown club at the wolf after 350; the flinch is 400 ms long and ends with the turn at 1300. The blow
+  // stands alone in its turn, which has the time for all of the flinch.
   for (const [action, thing, hitAfter] of [
     ["strike", "stick", 150],
     ["kick", null, 100],
     ["throwWeapon", "club", 350],
   ]) {
-    const looks = [turnOf(BITE, character(action, "hurt", { thing })).look];
+    const looks = [turnOf(character(action, "hurt", { thing })).look];
     const plan = planOf(fightTurns(looks, "wolf"));
-    const [bite, blow] = plan.turns[0].steps;
-    assert.deepEqual([blow.begins, blow.ends], [4600 - hitAfter, 5000], action);
-    // The character takes the bite 100 ms in, for 400 ms.
-    assert.equal(bite.ends - bite.begins, 500, action);
+    const [blow] = plan.turns[0].steps;
+    assert.deepEqual([blow.begins, blow.ends], [900 - hitAfter, 1300], action);
     assert.deepEqual(
-      [4600 - hitAfter, 4599, 4600, 4700, 4999].map((at) =>
+      [900 - hitAfter, 899, 900, 1000, 1299].map((at) =>
         beast(frameAt(plan, at)),
       ),
       [
@@ -144,15 +145,16 @@ test("the wolf stands until a blow, a kick and a throw hit it and flinches from 
       ],
       action,
     );
-    assert.deepEqual(beast(stillAt(plan, 4900)), ["wolf-poses.png", 6, -3, 0]);
+    assert.deepEqual(beast(stillAt(plan, 1200)), ["wolf-poses.png", 6, -3, 0]);
   }
 });
 
 test("a flinch with less time than its length plays all its images in what it has, and the fall comes after it", () => {
   // decision: D-831 "The time the answer needs comes first from the announcement at the start of the turn; where that is not enough the answer is shorter, and where that is not enough either, it begins together with that movement."
   const looks = [turnOf(KICK, { side: "fall", signs: [] }).look];
-  // The turn of 800 ms gives the kick 450 of its 500 beside the 350 of the fall, so the flinch has 350.
-  const plan = planOf(fightTurns(looks, "wolf"), { leftMs: 1100 });
+  // A fall of 550 ms leaves the kick 450 of its 500 in the turn of 1000, so the flinch has 350.
+  const [turn] = fightTurns(looks, "wolf");
+  const plan = planOf([{ ...turn, stepsMs: [400, 550] }]);
   const { begins, ends } = plan.turns[0].steps[0];
   assert.deepEqual([begins, ends], [300, 750]);
   assert.deepEqual(
@@ -184,9 +186,9 @@ test("„Odskocz” with „Kontra” hurts the wolf from its start, in a step n
   const [turn] = fightTurns([turnOf(character("dodge", "hurt")).look], "wolf");
   const plan = planOf([turn]);
   const [{ begins, ends }] = plan.turns[0].steps;
-  assert.deepEqual([begins, ends], [4600, 5000]);
+  assert.deepEqual([begins, ends], [900, 1300]);
   assert.deepEqual(
-    [4600, 4700, 4999].map((at) => beast(frameAt(plan, at))),
+    [900, 1000, 1299].map((at) => beast(frameAt(plan, at))),
     [
       ["wolf-poses.png", 6, -3, 0],
       ["wolf-poses.png", 6, -4, 0],
@@ -197,7 +199,7 @@ test("„Odskocz” with „Kontra” hurts the wolf from its start, in a step n
 
 test("the creature falls in the last step while the character stands", () => {
   const plan = planOf([turnOf(KICK, { side: "fall", signs: [] })]);
-  const frame = frameAt(plan, 4600 + 150);
+  const frame = frameAt(plan, 900 + 150);
   assert.deepEqual(beast(frame), ["wolf-death.png", 2, 0, 0]);
   assert.deepEqual(mage(frame).slice(0, 2), ["stand", {}]);
 });
@@ -205,21 +207,21 @@ test("the creature falls in the last step while the character stands", () => {
 test("the free time of a lost turn shows the creature losing it and the character ready", () => {
   const lost = creature("lost", false, "readiness");
   const acted = planOf([turnOf(lost, character("kick", "losingTurn"))]);
-  const waiting = frameAt(acted, 4000);
+  const waiting = frameAt(acted, 400);
   assert.equal(waiting.creature.picture.href, "/sprites/wolf-poses.png");
   assert.ok([7, 8].includes(waiting.creature.frame));
   assert.equal(mage(waiting)[0], "standReady");
   const idle = planOf([turnOf(creature("lost", false, "stands"))]);
-  assert.equal(mage(frameAt(idle, 4000))[0], "stand");
+  assert.equal(mage(frameAt(idle, 400))[0], "stand");
 });
 
 test("before the spell that takes the turn the creature stands still, and after it loses it", () => {
   const plan = planOf([
     turnOf(character("gale", "stands"), creature("lost", false, "readiness")),
   ]);
-  assert.deepEqual(beast(frameAt(plan, 4000)), ["wolf-idle.png", 0, 0, 0]);
+  assert.deepEqual(beast(frameAt(plan, 400)), ["wolf-idle.png", 0, 0, 0]);
   assert.equal(
-    frameAt(plan, 4200).creature.picture.href,
+    frameAt(plan, 500).creature.picture.href,
     "/sprites/wolf-poses.png",
   );
 });
@@ -227,12 +229,12 @@ test("before the spell that takes the turn the creature stands still, and after 
 test("the hand holds the weapon until the end of the blow that breaks it, and two halves of it then drop", () => {
   // decision: D-832 "A weapon that breaks in the blow falls apart at the end of the blow into two pieces of its own picture, which drop, and the hand stays empty until another weapon comes into it."
   const plan = planOf([turnOf(BITE, BREAKS)]);
-  const before = frameAt(plan, 4300);
+  const before = frameAt(plan, 600);
   assert.deepEqual([mage(before)[1], before.pieces], [{}, []]);
-  const inBlow = frameAt(plan, 4600 + 299);
+  const inBlow = frameAt(plan, 900 + 299);
   assert.deepEqual([mage(inBlow)[1], inBlow.pieces], [{ near: "stick" }, []]);
 
-  const broke = frameAt(plan, 4600 + 300);
+  const broke = frameAt(plan, 900 + 300);
   assert.deepEqual(mage(broke)[1], {});
   assert.deepEqual(
     broke.pieces.map(({ picture, cell, part }) => [picture.file, cell, part]),
@@ -244,7 +246,7 @@ test("the hand holds the weapon until the end of the blow that breaks it, and tw
   const [upper, lower] = broke.pieces;
   assert.deepEqual([upper.x, upper.y], [lower.x, lower.y]);
 
-  const fallen = frameAt(plan, 4999);
+  const fallen = frameAt(plan, 1299);
   assert.deepEqual(mage(fallen)[1], {});
   const [upperDown, lowerDown] = fallen.pieces;
   assert.ok(upperDown.y > upper.y && lowerDown.y > lower.y);
@@ -254,19 +256,17 @@ test("the hand holds the weapon until the end of the blow that breaks it, and tw
 });
 
 test("the halves lie through the rest of the turn and are gone in the next one", () => {
-  const plan = planOf([turnOf(BREAKS, BITE), turnOf(BITE, KICK)], {
-    leftMs: 10300,
-  });
-  // Two turns of 5000 ms from 300: the steps of the first begin at 4500 and 4900.
-  const answered = frameAt(plan, 5000);
+  const plan = planOf([turnOf(BREAKS, BITE), turnOf(BITE, KICK)]);
+  // Two turns of 1000 ms from 300: the steps of the first begin at 500 and 900.
+  const answered = frameAt(plan, 1000);
   assert.deepEqual([mage(answered)[1], answered.pieces.length], [{}, 2]);
-  assert.deepEqual(answered.pieces, frameAt(plan, 4899).pieces);
-  assert.deepEqual(frameAt(plan, 5400).pieces, []);
-  assert.deepEqual(frameAt(plan, 9600).pieces, []);
+  assert.deepEqual(answered.pieces, frameAt(plan, 899).pieces);
+  assert.deepEqual(frameAt(plan, 1400).pieces, []);
+  assert.deepEqual(frameAt(plan, 2200).pieces, []);
 });
 
 test("a weapon that holds stays in the hand to the end of the turn", () => {
-  const frame = frameAt(planOf([turnOf(BITE, STRIKE)]), 4999);
+  const frame = frameAt(planOf([turnOf(BITE, STRIKE)]), 1299);
   assert.deepEqual([mage(frame)[1], frame.pieces], [{ near: "stick" }, []]);
 });
 
@@ -335,7 +335,7 @@ test("a blow at which a power of the weapon acts shows its sign and no picture o
     ["frost", "stun"],
   ]) {
     const plan = poweredTurn(power, bitten);
-    for (let at = 301; at < 5000; at += 50)
+    for (let at = 301; at < 1300; at += 50)
       assert.equal(frameAt(plan, at).spell, null, `${power} ${at}`);
     // The blow lands 150 ms into the character's turn, the first of the two of the round.
     const [turn] = plan.turns;
@@ -397,8 +397,8 @@ test("no sign stands on the last image of a fight", () => {
       signs: ["burn"],
     }),
   ]);
-  assert.equal(frameAt(plan, 4999).signs.length, 1);
-  assert.deepEqual(frameAt(plan, 5000).signs, []);
+  assert.equal(frameAt(plan, 1299).signs.length, 1);
+  assert.deepEqual(frameAt(plan, 1300).signs, []);
 });
 
 const SPARK = turnOf(BITE, character("spark", "hurt"));
@@ -410,23 +410,23 @@ const cells = ({ spell }) => [
 
 test("a spell shows its picture that does not flash, and its flash over it where the plan kept it", () => {
   const plan = planOf([spark]);
-  assert.deepEqual(cells(frameAt(plan, 4600 + 150)), [1, null]);
-  assert.deepEqual(cells(frameAt(plan, 4600 + 320)), [3, 4]);
-  assert.equal(frameAt(plan, 4300).spell, null);
-  const late = planOf([spark], { flashed: [4000, 4100, 4200] });
-  assert.deepEqual(cells(frameAt(late, 4600 + 320)), [3, null]);
+  assert.deepEqual(cells(frameAt(plan, 900 + 150)), [1, null]);
+  assert.deepEqual(cells(frameAt(plan, 900 + 320)), [3, 4]);
+  assert.equal(frameAt(plan, 600).spell, null);
+  const late = planOf([spark], { flashed: [300, 400, 500] });
+  assert.deepEqual(cells(frameAt(late, 900 + 320)), [3, null]);
 });
 
 test("„Ucisk” presses with the thing of its picture, and with an empty hand where it has none", () => {
   const plan = planOf([
     turnOf(BITE, character("pressure", "stands", { thing: "bandage" })),
   ]);
-  assert.deepEqual(mage(frameAt(plan, 4650)).slice(0, 2), [
+  assert.deepEqual(mage(frameAt(plan, 950)).slice(0, 2), [
     "pressWound",
     { near: "bandage" },
   ]);
   const bare = { ...SIDES, data: { ...GAME_MOVEMENTS, things: {} } };
-  assert.deepEqual(mage(frameAt(plan, 4650, bare)).slice(0, 2), [
+  assert.deepEqual(mage(frameAt(plan, 950, bare)).slice(0, 2), [
     "pressWound",
     {},
   ]);
@@ -435,7 +435,7 @@ test("„Ucisk” presses with the thing of its picture, and with an empty hand 
 test("a character that lacks a drawing of a movement stands as with none, and its weapon breaks unseen", () => {
   const armless = { ...MAGE, parts: { ...MAGE.parts, nearArm: {} } };
   const plan = planOf([turnOf(BITE, BREAKS)]);
-  const frame = frameAt(plan, 4999, { ...SIDES, figure: armless });
+  const frame = frameAt(plan, 1299, { ...SIDES, figure: armless });
   assert.deepEqual(
     [...mage(frame).slice(0, 2), frame.pieces],
     ["stand", {}, []],
@@ -448,28 +448,28 @@ test("under reduced motion each step shows one still picture of both sides and n
   const first = stillAt(plan, 400);
   assert.deepEqual(beast(first), ["wolf-bite.png", 2, 4, 0]);
   assert.deepEqual(mage(first), ["takeHit", {}, null]);
-  const second = stillAt(plan, 3000);
+  const second = stillAt(plan, 1100);
   assert.deepEqual(beast(second), ["wolf-poses.png", 6, -3, 0]);
   assert.deepEqual(mage(second), ["castSpark", {}, null]);
   assert.deepEqual(cells(second), [1, null]);
 });
 
 test("under reduced motion a weapon that breaks shows its halves down and the hand empty", () => {
-  const frame = stillAt(planOf([turnOf(BITE, BREAKS)]), 3000);
+  const frame = stillAt(planOf([turnOf(BITE, BREAKS)]), 1100);
   assert.deepEqual([mage(frame)[1], frame.pieces.length], [{}, 2]);
 });
 
 test("the same plan and instant give the same answer", () => {
   const plan = planOf([turnOf(BITE, BREAKS)]);
-  assert.deepEqual(frameAt(plan, 4950), frameAt(plan, 4950));
+  assert.deepEqual(frameAt(plan, 1250), frameAt(plan, 1250));
 });
 
 test("a sign the turn before ended does not stand before the cast that leaves it anew", () => {
   const ember = character("ember", "hurt", { signs: ["burn"] });
   const turn = turnOf(ember, creature("strike", true, "hitTaken", ["burn"]));
-  const plan = planOf([turn, turn], { leftMs: 10300 });
-  // The second turn begins at 5300 with nothing left of the first, its steps at 9500.
-  assert.deepEqual(frameAt(plan, 6000).signs, []);
+  const plan = planOf([turn, turn]);
+  // The second turn begins at 1300 with nothing left of the first, its steps at 1500.
+  assert.deepEqual(frameAt(plan, 1400).signs, []);
 });
 
 test("a step lasts as long as the longer of its two movements, and a spell flashes at its own time in it", () => {
@@ -522,10 +522,10 @@ const BARE = {};
 const CAPPED = { head: "fiberCap" };
 
 test("the character wears what the turn begins with before its steps and what they leave after them", () => {
-  // The turn of 4700 ms from 300: the two steps of 400 ms begin at 4200.
+  // The turn of 1000 ms from 300: the two steps of 400 ms begin at 500.
   const plan = planOf([dressed(BARE, [BARE, CAPPED], turnOf(BITE, KICK))]);
   assert.deepEqual(
-    [200, 2000, 4200, 4999, 5000].map((at) => frameAt(plan, at).worn),
+    [200, 400, 500, 1299, 1300].map((at) => frameAt(plan, at).worn),
     [null, BARE, BARE, BARE, CAPPED],
   );
 });
@@ -537,7 +537,7 @@ test("a figure that lacks the movement of a step changes its clothes at the end 
   };
   const sides = { ...SIDES, data };
   // The bite lands 100 ms into the step and the blow of the hurt ends 300 ms later; a step of 600 ms
-  // goes on after it, to 4600.
+  // goes on after it, to 900.
   const both = planOf([
     {
       ...dressed(CAPPED, [BARE, BARE], turnOf(BITE, KICK)),
@@ -545,11 +545,11 @@ test("a figure that lacks the movement of a step changes its clothes at the end 
     },
   ]);
   assert.deepEqual(
-    [4599, 4601].map((at) => frameAt(both, at, sides).worn),
+    [899, 901].map((at) => frameAt(both, at, sides).worn),
     [CAPPED, BARE],
   );
   assert.deepEqual(
-    [4399, 4401].map((at) => frameAt(both, at).worn),
+    [699, 701].map((at) => frameAt(both, at).worn),
     [CAPPED, BARE],
   );
 });
@@ -585,7 +585,7 @@ test("the pose of the announced blow and its signs stand from the start of the r
     [false, [13]],
   ]) {
     const plan = planOf([announcing(1, defends, turnOf(KICK))]);
-    for (const at of [300, 2000]) {
+    for (const at of [300, 600]) {
       const frame = frameAt(plan, at);
       assert.deepEqual(beast(frame), ["wolf-poses.png", 4, 0, 0], `${at}`);
       assert.deepEqual(announcedCells(frame), cells, `${at}`);
