@@ -1,0 +1,13 @@
+{
+ "about": "Icons of the cook's first map, in the form of ikony_loop2_rysunki.json beside this file.",
+ "plates": {
+  "Ruch i zbieranie": "#3b754e",
+  "Ogień i jedzenie": "#8a5a1c"
+ },
+ "icons": [
+  {"number": 96, "id": "feed", "name": "Nakarm", "type": "action", "plate": "Ogień i jedzenie", "palette": {"F": "#38241a", "H": "#b87a50", "K": "#17110d", "S": "#8d98a8", "h": "#f0bd92", "k": "#241a16", "q": "#ff9aa8", "r": "#d8405c", "s": "#d3dbe4", "u": "#3f6fae", "x": "#ffffff"}, "rows": [".KFFFFFKK.......", "KFFFFFFFFK......", "FFFFFFFFFFK.....", "FFFFhhhhhFK.....", "FFFhhhhhhK......", "FFhhhhkhhK......", "FFhhhhkhhhK.KKK.", "FhHhhhhhhhhKrrrK", "KhHhhhhhhhKrqrrr", "KhhhhhhkkKsssssS", ".KhhhhkkkKxssssS", ".KhhhhhkkKKsssSS", ".KHhhhhhHK.KKKSS", "..KHHhhHK....KSS", ".KuuHHHK.....KSS", "KuuuuuK......KSS"]},
+  {"number": 97, "id": "walkToWanderers", "name": "Idź — wędrowcy", "type": "action", "plate": "Ruch i zbieranie", "palette": {"B": "#6b4121", "C": "#b3541e", "K": "#17110d", "b": "#a86c38", "c": "#e8853a", "h": "#f0bd92", "k": "#241a16", "w": "#f0e6cc", "x": "#ffffff"}, "rows": ["...KKKKKK......x", ".xKccccccK..x...", ".KccwwwwccK.....", "..xwhhhhwcK...x.", "xKcwkhhkwcK...xx", ".KcwhhhhwcK.xxxx", ".KccwwwwccK.xxxx", "KccccccccccK..xx", "cCcccwwcccCcK.x.", "cCcccwwcccCcK...", "cCcccwwcccCcK.x.", "hCcccwwcccChK...", "KKCCCCCCCCKKx...", ".KbbbKKbbbK.....", ".KBBBKKBBBK..x..", "..KKK..KKK......"]},
+  {"number": 98, "id": "wanderers", "name": "wędrowcy", "type": "thing", "palette": {"B": "#6b4121", "C": "#b3541e", "b": "#a86c38", "c": "#e8853a", "h": "#f0bd92", "k": "#241a16", "w": "#f0e6cc", "x": "#ffffff"}, "rows": ["................", ".....cccccc.....", ".x..ccwwwwcc..x.", "xxx.cwhhhhwc.xxx", ".x..cwkhhkwc..x.", "....cwhhhhwc....", "....ccwwwwcc....", "...cccccccccc...", "..cCcccwwcccCc..", "x.cCcccwwcccCc..", "..cCcccwwcccCc.x", "..hCcccwwcccCh..", "....CCCCCCCC....", ".x..bbb..bbb..x.", "xxx.BBB..BBB.xxx", ".x............x."]},
+  {"number": 99, "id": "mushroomsWithBerries", "name": "grzyby z jagodami", "type": "thing", "palette": {"C": "#b3541e", "G": "#47702a", "R": "#8f2440", "c": "#e8853a", "e": "#d9a066", "q": "#ff9aa8", "r": "#d8405c", "t": "#c4ad82", "w": "#f0e6cc"}, "rows": ["....ccccc.......", "..ccecccccc.....", ".cceeccccccc....", ".cecccccccccc...", "ccccccccccccc...", "ccccccccccccc.GG", "cCcccccccccCC.G.", ".CCCCCCCCCCC.rrr", "...tttttttt.rqrr", "....wwwwt...rrrR", "....wwwwt.G..RR.", "....wwwtt.GG....", "....wwwt.rrrr...", "....wwtt.qrrrR..", ".....tt..rrrRR..", "..........RRR..."]}
+ ]
+}
