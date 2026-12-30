@@ -48,7 +48,13 @@ function aRun() {
   }).run;
 }
 
-const turn = (announced) => ({ health: 100, opponentHealth: 20, announced });
+/** A turn of a round in which the creature announced the kind `announced`, or that it `defends`. */
+const turn = (announced, defends = false) => ({
+  health: 100,
+  opponentHealth: 20,
+  announced,
+  defends,
+});
 
 test("the pick names the kinds of a move in order, and a new condition asks for an ordinary blow", () => {
   assert.deepEqual(
@@ -59,21 +65,23 @@ test("the pick names the kinds of a move in order, and a new condition asks for 
     [
       ["blow", "zwykły cios"],
       ["strongBlow", "mocny cios"],
-      ["guard", "osłonę"],
+      ["guard", "obronę"],
     ],
   );
   assert.deepEqual(newCondition("opponentPrepares", [], []), prepares("blow"));
 });
 
-test("the condition holds in a turn for the announced kind alone", () => {
+test("the condition holds in a turn for the announced blow and for a creature that can defend", () => {
   // decision: D-1242 "The condition „Przeciwnik szykuje” asks for the kind of the blow the creature announced in the round, an ordinary blow or a strong blow, or for „obronę”, which holds while the creature has the stamina to defend, and not for a particular move or creature."
   const run = aRun();
-  for (const announced of KINDS)
-    assert.deepEqual(
-      KINDS.map((move) => conditionHolds(run, prepares(move), turn(announced))),
-      KINDS.map((move) => move === announced),
-      `announced ${announced}`,
+  const holding = (announced, defends) =>
+    KINDS.filter((move) =>
+      conditionHolds(run, prepares(move), turn(announced, defends)),
     );
+  assert.deepEqual(holding("blow", false), ["blow"]);
+  assert.deepEqual(holding("strongBlow", false), ["strongBlow"]);
+  assert.deepEqual(holding("blow", true), ["blow", "guard"]);
+  assert.deepEqual(holding("strongBlow", true), ["strongBlow", "guard"]);
 });
 
 test("the condition holds for no kind outside a fight and in a turn with no announced move", () => {
@@ -93,18 +101,19 @@ test("the condition holds for no kind outside a fight and in a turn with no anno
   assert.deepEqual(chooseActivity(run, program), { kind: "wait" });
 });
 
-test("the pick of a turn takes the rule of the announced kind, and none of it where no move is announced", () => {
+test("each turn takes the rule of the announced kind that works in it, and none where no move is announced", () => {
   const run = aRun();
   const program = programWithRules([
     rule(prepares("strongBlow"), DODGE),
     rule(prepares("guard"), KICK),
     rule(ALWAYS, { kind: "gale" }),
   ]);
-  const picked = (announced) =>
-    chooseCombatRule(run, program, 100, 20, announced)?.id;
+  const picked = (announced, more) =>
+    chooseCombatRule(run, program, 100, 20, announced, more)?.id;
   const withEnergy = { ...run, natureEnergy: 100, hasNatureEnergy: true };
-  assert.equal(picked("strongBlow"), 1);
-  assert.equal(picked("guard"), 2);
+  assert.equal(picked("strongBlow", { turn: "creature" }), 1);
+  assert.equal(picked("strongBlow", { defends: true }), 2);
+  assert.equal(picked("blow", { turn: "creature" }), undefined);
   assert.equal(
     chooseCombatRule(withEnergy, program, 100, 20)?.id,
     3,
@@ -132,10 +141,11 @@ test("the condition stands in a function and is judged where the function is use
     DODGING.rules,
   );
   const expanded = expandedProgram(checked, [DODGING]);
-  const action = (announced) =>
-    chooseCombatRule(aRun(), expanded, 100, 20, announced)?.action;
-  assert.deepEqual(action("strongBlow"), DODGE);
-  assert.deepEqual(action("blow"), KICK);
+  const action = (announced, turn) =>
+    chooseCombatRule(aRun(), expanded, 100, 20, announced, { turn })?.action;
+  assert.deepEqual(action("strongBlow", "creature"), DODGE);
+  assert.equal(action("blow", "creature"), undefined);
+  assert.deepEqual(action("strongBlow", "character"), KICK);
 });
 
 // invariant: saved-game-reader

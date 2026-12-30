@@ -82,6 +82,7 @@ import type {
   Program,
   ProgramCopy,
   ProgramId,
+  RuleId,
   RunCharacter,
   RunRecord,
   Team,
@@ -118,6 +119,20 @@ function requireRun(state: GameState, name: string): GameMapRun {
   return state.run;
 }
 
+/** The rules whose action started in `event`: in a round of a fight the acting one and the defending one. */
+function startedRules(event: GameEvent): readonly RuleId[] {
+  if (event.kind === "activityStarted")
+    return event.activity.kind === "rule" ? [event.activity.ruleId] : [];
+  if (event.kind !== "combatExchange") return [];
+  const { characterAction, creatureAction } = event.exchange;
+  const defence =
+    creatureAction?.kind === "strike" ? creatureAction.defence : null;
+  return [
+    ...(characterAction ? [characterAction.ruleId] : []),
+    ...(defence?.kind === "dodge" ? [defence.ruleId] : []),
+  ];
+}
+
 /** Consume starts once; waits and finishes have no firing to count. Inputs stay unchanged. */
 function countStarts(
   counts: GameState["ruleCounts"],
@@ -125,14 +140,7 @@ function countStarts(
 ): GameState["ruleCounts"] {
   if (counts === null) return null;
   let next = counts;
-  for (const event of events) {
-    const id =
-      event.kind === "combatExchange"
-        ? event.exchange.characterAction?.ruleId
-        : event.kind === "activityStarted" && event.activity.kind === "rule"
-          ? event.activity.ruleId
-          : undefined;
-    if (id === undefined) continue;
+  for (const id of events.flatMap(startedRules)) {
     if (!Object.hasOwn(next, id)) continue;
     if (next === counts) next = { ...counts };
     next[id] += 1;

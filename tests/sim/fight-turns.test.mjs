@@ -18,6 +18,7 @@ import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { BRANCHES } from "../../dist/browser/sim/data/skills.js";
+import { advanceMinutes } from "../../dist/browser/sim/game.js";
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import { judgeProgram } from "../../dist/browser/sim/program.js";
 import { dodgeDraw } from "../../dist/browser/sim/random.js";
@@ -760,4 +761,21 @@ test("the signs of the rules at an attack know the announcement of the first rou
   assert.deepEqual(judgement.winner.action, does("kick"));
   assert.notEqual(judgement.winner.id, 1);
   assert.equal(judgement.rules[1].bar, "unmet");
+});
+
+test("the counts of a map run hold the starts of a rule that defends as of one that acts", () => {
+  // decision: D-92 "One firing of a program rule is the start of its action, so an action lasting many game minutes counts once, and in combat each turn in which the program rule starts a combat action adds one firing to that rule's count"
+  const attacked = attackedRun(
+    programFromRules(
+      rule(does("dodge")),
+      rule(does("kick")),
+      rule(does("kick")),
+    ),
+  );
+  const { state } = advanceMinutes(attacked, 5);
+  const { exchanges, outcome } = state.run.lastCombat.result;
+  assert.equal(outcome, "creatureDefeated", "precondition");
+  // The wolf falls to the kick of the last round, so it has no turn there and the character no defence.
+  assert.equal(exchanges.length, 11, "precondition");
+  assert.deepEqual(state.ruleCounts, { 1: 10, 2: 11, 3: 0 });
 });
