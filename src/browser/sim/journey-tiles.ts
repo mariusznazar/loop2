@@ -103,7 +103,7 @@ function turnOf(seed: number): [cos: number, sin: number] {
 /**
  * The patch that holds a tile. The patches are the hexagons of a lattice `patchWidth` tiles wide, the
  * camp in the middle of one and the lattice turned around it by an angle of the world's seed, so that
- * patches lie elsewhere in every world. The tile is looked up at a point moved by the stray of the
+ * patches lie elsewhere in every world (D-1169). The tile is looked up at a point moved by the stray of the
  * seed, which is what makes their borders irregular.
  */
 export function journeyPatch(seed: number, at: Hex): Patch {

@@ -16638,9 +16638,10 @@ The world of a journey is made of hexagonal tiles as a game map is, has no bound
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** none
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with that part:
-  - complies: a tile of a journey's world made when it is first asked for, at any distance from the camp
-  - violates: a journey's world with a width and a height, or one laid out whole before the first game minute
+- **Verification:** No invariant and no test checks that the tiles are hexagonal and that the rules
+  of the world are ones the player can foresee. An agent compares a change with that part:
+  - complies: a journey's world of hexagonal tiles whose lands keep the same rules in every world
+  - violates: a journey's world of square tiles, or a tile that takes a rule of its own, drawn at random
 - **Origin:** none
 
 *Rationale:* The player is to see how a program copes with a world it cannot foresee, so no way through it can be learnt by heart.
@@ -16655,9 +16656,10 @@ The lands of a journey are Las, in which it starts, Pustkowie and Martwa strefa,
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-1160
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks that the tiles of a journey and the maps take the
+  bounds of a land from one pattern in the game's data. An agent compares a change with that part:
   - complies: a resource's stock raised on a map of Las together with the bounds of Las in the lands' data
-  - violates: a map of Las given a temperature outside the bounds of Las; a journey with numbers of Martwa strefa of its own beside the land's
+  - violates: a journey with numbers of Martwa strefa of its own beside the land's
 - **Origin:** none
 
 *Rationale:* The lands are to be consistent wherever the player meets them, and bounds let the tiles of one land differ. The maps keep the numbers they are balanced with.
@@ -16670,8 +16672,9 @@ The farther from the camp, the nearer to the hard end of the bounds of its land 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-1161
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with that part:
-  - complies: a tile far from the camp drawing a lower temperature and a smaller stock of its land than one near it
+- **Verification:** No invariant and no test checks that the skills a land suppresses stay the same
+  at every distance. An agent compares a change with that part:
+  - complies: a tile of a land far from the camp and one near it suppressing the same skills
   - violates: a land that suppresses one more skill far from the camp than near it
 - **Origin:** none
 
@@ -16685,9 +16688,7 @@ Two touching tiles of different patches of a journey's world are always of diffe
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-1161
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with that part:
-  - complies: the land of a patch drawn from the lands that none of the patches it touches has
-  - violates: the land of each patch drawn from all the lands, so that two patches of Pustkowie touch
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* A journey is to meet all three lands: by a one-off model of the product's own outside the game, whose record is not open to a reader of the repository, patches about 8 tiles wide with no land repeated beside itself show all three to about 85 % of the journeys that turn back at the 26th tile.
@@ -16700,9 +16701,7 @@ A game map of a land keeps within the bounds of the land in the numbers it gives
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-1161
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with that part:
-  - complies: a map of Las whose sticks do not renew, its other numbers within the bounds of Las
-  - violates: a tile of a journey whose sticks never renew
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The game maps keep the numbers they are balanced with, a resource that does not renew among them, and on a journey a field does not run out for good.
@@ -16715,9 +16714,7 @@ A tile of a journey draws each of its numbers from a half of the bounds of its l
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-1162
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with that part:
-  - complies: a tile 20 tiles from the camp drawing each number from the middle half of the bounds of its land
-  - violates: a tile 60 tiles from the camp with a temperature below the bounds of its land
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The hardness is to grow gently, all the numbers of the bounds together and evenly, and the bounds of a land hold for every tile of it.
@@ -16730,9 +16727,7 @@ The distance between two tiles of a journey's world is the fewest steps between 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-1160
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with that part:
-  - complies: the way to the camp taking the fewest steps, straight over tiles never revealed
-  - violates: a way to the camp that goes round over revealed tiles alone
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* In a world with no obstacles the distance in a straight line and the steps of the way are one, and the way leads over unrevealed tiles as it does on a game map.
@@ -16745,9 +16740,7 @@ Nothing to gather lies on the camp tile of a journey.
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-1160
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with that part:
-  - complies: the camp tile with no resource, on a seed on which the tiles beside it hold sticks
-  - violates: the camp tile drawing its resources as any tile of Las
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The camp is the place that is to end a journey, not a place of gathering.
@@ -16760,13 +16753,24 @@ The saved form of a journey's world holds its seed, its revealed tiles and the s
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-104 · derives from D-1160
-- **Verification:** invariants: journey-tiles · simulation-randomness. No invariant and no test checks what the saved form holds. An agent compares a change with that part:
-  - complies: a revealed tile from which nothing is missing saved by its place alone
-  - violates: every revealed tile saved with its temperature and resources
+- **Verification:** invariants: journey-tiles · simulation-randomness.
 - **Origin:** none
 
 *Rationale:* The saved game state of a player has a limit of size (D-104), and what the seed makes again takes no room in it.
 *Rejected:* whole tiles, as a game map is saved today — by a one-off model of the product's own outside the game, whose record is not open to a reader of the repository, they take 97 to 136 KB in the worst case of a journey of 1800 game minutes, so the server refuses the save.
+
+### D-1169 — Where do the lands lie from one world of a journey to another?
+
+The patches of a journey's world are turned around the camp by an angle drawn from its seed, one of many more than the six that turn their lattice onto itself, so that the lands lie elsewhere from one world to another.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-1163
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* A journey is to go through a world that is surely new, while patches at the same places in every world give two layouts alone, and a player who has seen one side of the camp knows the rest. By a one-off run of the product's own outside the game, whose record is not open to a reader of the repository, on one straight walk for each of 20 000 seeds all three lands are seen by about 82 % of the walks that turn back at the 26th tile, against about 84 % with the patches not turned.
+*Rejected:* unknown
 
 ## Withdrawn identifiers
 

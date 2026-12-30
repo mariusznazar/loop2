@@ -159,6 +159,7 @@ test("nothing lies on the camp tile, though sticks lie beside it", () => {
 });
 
 test("the land of the start lies within 3 steps of the camp", () => {
+  // decision: D-1163 "Two touching tiles of different patches of a journey's world are always of different lands, and the camp lies in the middle of a patch of Las."
   // decision: D-1161 "The lands of a journey are Las, in which it starts, Pustkowie and Martwa strefa, and they alternate on the way."
   for (let seed = 0; seed < 300; seed += 1)
     for (const at of disc(3))
@@ -166,6 +167,7 @@ test("the land of the start lies within 3 steps of the camp", () => {
 });
 
 test("two touching tiles of different patches are of different lands", () => {
+  // decision: D-1161 "The lands of a journey are Las, in which it starts, Pustkowie and Martwa strefa, and they alternate on the way."
   // decision: D-1163 "Two touching tiles of different patches of a journey's world are always of different lands, and the camp lies in the middle of a patch of Las."
   const places = disc(30);
   let borders = 0;
@@ -210,6 +212,7 @@ test("a patch is about 8 tiles wide", () => {
 });
 
 test("in one direction from the camp different worlds have other lands and borders", () => {
+  // decision: D-1169 "The patches of a journey's world are turned around the camp by an angle drawn from its seed, one of many more than the six that turn their lattice onto itself, so that the lands lie elsewhere from one world to another."
   // 14 steps along the first axis: the camp's own land stands 8√3, about 14, tiles from the camp, in
   // other directions than this one when the patches are not turned.
   const at = { q: 14, r: 0 };
@@ -291,6 +294,8 @@ function half([easy, hard], steps) {
 }
 
 test("each number is drawn from the half of the bounds that the distance gives", () => {
+  // decision: D-1160 "The world of a journey is made of hexagonal tiles as a game map is, has no bounds and comes into being as the character goes, by rules the player can foresee and with chances of what lies there that change on the way."
+  // decision: D-1161 "A tile of a journey draws its numbers within the bounds of its land, and the numbers of each game map of a land keep within them, so a change of the land holds for the maps and the journeys alike."
   // decision: D-1165 "A tile of a journey draws each of its numbers from a half of the bounds of its land that moves evenly with the distance from the camp, from the easier half at the camp to the harder half at 40 tiles and beyond, and no number ever leaves the bounds."
   // decision: D-1162 "The farther from the camp, the nearer to the hard end of the bounds of its land the numbers of a tile are drawn, while the rules of the land stay the same."
   const seen = new Set();

@@ -156,6 +156,7 @@ test("the saved form holds the seed, the revealed tiles and what is missing alon
 });
 
 test("a world written as JSON and read back is the same and renews on alike", () => {
+  // decision: D-1168 "The saved form of a journey's world holds its seed, its revealed tiles and the state of those alone from which something is missing, and the rest is made again from the seed."
   const at = placeWith(11, ["stick", "berry"]);
   let world = revealJourneyTile(newJourneyWorld(11), at);
   world = takeJourneyPieces(world, at, "stick", 3).world;
