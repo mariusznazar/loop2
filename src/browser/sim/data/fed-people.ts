@@ -29,9 +29,11 @@ export const FED_PEOPLE = {
 
 export type FedPersonId = keyof typeof FED_PEOPLE;
 
-/** The words for all of those fed on a map together. */
+/** The words and the picture for all of those fed on a map together. */
 export const FED_GROUP = {
   name: "wędrowcy",
+  /** The file name in `assets/icons` of their picture on the drawing of the map (D-19). */
+  icon: "wanderers",
   /** The noun after a count of them, as `countedName` picks it. */
   counted: { one: "wędrowiec", few: "wędrowców", many: "wędrowców" },
   absent: "nie ma tu wędrowców",

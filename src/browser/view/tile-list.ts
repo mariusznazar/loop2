@@ -1,9 +1,11 @@
 import { CAMPFIRE } from "../sim/data/campfire.js";
+import { FED_GROUP } from "../sim/data/fed-people.js";
 import { FURNACE } from "../sim/data/furnace.js";
 import { ITEMS } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import type { ResourceId } from "../sim/data/resources.js";
+import { fedTile } from "../sim/fed.js";
 import { sameHex, tileLabel } from "../sim/hex.js";
 import type { GameState, MapRun, Tile } from "../sim/types.js";
 
@@ -35,6 +37,11 @@ export type TileListRow = {
    * nothing stands there.
    */
   fire: string[];
+  /**
+   * „wędrowcy” when those fed on the map stand on this tile, else null: the row is of a revealed tile, so
+   * the name shows only once the tile is revealed (D-19, D-1090).
+   */
+  fed: string | null;
 };
 
 export type TileList = { columns: TileListColumn[]; rows: TileListRow[] };
@@ -67,6 +74,12 @@ function fireOn(run: MapRun, tile: Tile): string[] {
   return [...furnaces, ...campfires, ...items];
 }
 
+/** The name of those fed where they stand on `tile`, or null. */
+function fedHereOn(run: MapRun, tile: Tile): string | null {
+  const at = fedTile(run);
+  return at !== null && sameHex(at, tile.at) ? FED_GROUP.name : null;
+}
+
 /**
  * The list of revealed tiles beside the terrain drawing: one column per resource of the map run's
  * map, in the map's order, and one row per revealed tile, in tile-list order. Pure, no DOM.
@@ -90,6 +103,7 @@ export function tileList(state: GameState): TileList {
         return stock === undefined ? ABSENT : String(stock);
       }),
       fire: fireOn(run, tile),
+      fed: fedHereOn(run, tile),
     }));
   return { columns, rows };
 }
