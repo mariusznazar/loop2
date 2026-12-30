@@ -165,6 +165,7 @@ test("the reason of each rule is the one the map run of the same character, prog
     NOT_BOUGHT,
     "jeszcze nieodkryte",
     "nie działa w tej wersji",
+    "robi to kucharz",
     MAGE_DOES,
     "robi to rzemieślnik",
     SUPPRESSED,
