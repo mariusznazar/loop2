@@ -5516,7 +5516,7 @@ The name of a variable of a function, in `text-strong`, has a contrast ratio of 
 - **Scope:** browser-view
 - **Based on:** wcag-text-contrast · wcag-non-text-contrast · wcag-three-flashes · wcag-focus-visible
 - **Relations:** none
-- **Verification:** invariants: design-token-contrast · browser-view-focus-outline. No invariant and no test checks the pairs of `variable-field` and `variable-place`. An agent compares a change with the part no invariant holds:
+- **Verification:** invariants: design-token-contrast · browser-view-focus-outline. An agent compares a change with the part no invariant holds:
   - complies: a review that judges a new screen's contrast, flashing and focus by the four criteria and nothing more of WCAG; a scene whose effects change a part of its area, or a layer over all of it that blends by `color` and keeps the picture's brightness, with no light or dark flash of the whole area; „Objaśnienia” off, told as a control by its frame, with its track below 3:1 against `panel`; the text of the screen dimmed under a step of the tutorial below 4.5:1 while the step stands; `variable-place` at 3:1 or more against `highlight`;
   - violates: a review that holds a change back for a success criterion of WCAG other than the four, without a change of this decision; an effect that lights and darkens the whole area of the scene, or a large part of it, more than three times in a second; a switch of a setting with no frame, so that its track alone shows that it is a control; the text of a window of the tutorial below 4.5:1 on its `panel`; `variable-place` below 3:1 against `highlight`.
 - **Origin:** none
@@ -10890,8 +10890,8 @@ In the rules of a function on its page, and in the rules on which variables are 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-1200 · narrows D-40
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
+- **Verification:** invariants: design-token-contrast. No invariant and no test checks where a
+  screen uses the two roles and in what meaning. An agent compares a change with that part:
   - complies: „Zbierz —” followed by the name „surowiec” on `variable-field`
   - violates: the name of a variable on `plate-function`, or `variable-place` under a value of a use
 - **Origin:** none

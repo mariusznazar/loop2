@@ -18,9 +18,11 @@ Przed zmianą dowolnego pliku części `browser-view`; jej pliki wymienia
 | `rule-winning` | background | Ta reguła programu wygrywa teraz. | `text` | D-40 |
 | `rule-running` | background | Czynność tej reguły programu trwa teraz. | `text` | D-40 |
 | `bracket` | background | Ta lista to nawias wstawiony w warunek edycji reguły albo grupy, jaśniejszy niż ramka całego warunku. | `text` | D-40 · D-42 · D-288 |
+| `variable-field` | background | Tu stoi nazwa zmiennej funkcji. | `text-strong` | D-1208 · D-42 |
 | `divider` | other | Tu kończy się jedna sekcja, a zaczyna następna. | — | D-40 · D-149 |
 | `control-border` | other | To da się kliknąć albo wpisać. | — | D-40 |
 | `bracket-border` | other | W nawiasie warunku to samo co `control-border` poza nim: to da się kliknąć albo wpisać. | — | D-40 · D-42 · D-288 |
+| `variable-place` | other | Tę rzecz albo liczbę reguł można zrobić zmienną; turkusowe podkreślenie przerywane. | — | D-1208 · D-42 |
 | `accent` | other | Tu działa gracz albo gra prowadzi tu jego wzrok. | — | D-499 · D-288 · D-274 · D-325 · D-329 · D-331 · D-533 |
 | `on-accent` | other | Tekst głównego przycisku na jego wypełnieniu w `accent` i napis na wypełnieniu `selected`. | — | D-499 · D-40 · D-42 |
 | `selected` | other | To jest wartość wybrana w ustawieniu. | — | D-40 · D-499 · D-288 |
@@ -63,7 +65,7 @@ Where in code.
 
 ### Each role in its meaning
 
-- **Decision:** D-39 · D-40 · D-41 · D-42 · D-43 · D-133 · D-149 · D-246 · D-272 · D-276 · D-277 · D-291 · D-320 · D-322 · D-325 · D-331 · D-365 · D-447 · D-499 · D-500 · D-509 · D-510 · D-512 · D-513 · D-334 · D-308 · D-501 · D-288
+- **Decision:** D-39 · D-40 · D-41 · D-42 · D-43 · D-133 · D-149 · D-246 · D-272 · D-276 · D-277 · D-291 · D-320 · D-322 · D-325 · D-331 · D-365 · D-447 · D-499 · D-500 · D-509 · D-510 · D-512 · D-513 · D-334 · D-308 · D-501 · D-288 · D-1208
 - **Invariant:** none
 - **Good:** Komunikat o błędnym wpisie pod polem liczby napisany w `warning`.
 - **Bad:** Komunikat o błędnym wpisie w polu napisany w `danger`, bo wygląda groźniej.
@@ -76,7 +78,7 @@ zmiany plików `browser-view` czyta użyte role wobec ich decyzji.
 
 ### Every background with its text
 
-- **Decision:** D-38 · D-274 · D-499 · D-40 · D-42 · D-534 · D-535
+- **Decision:** D-38 · D-274 · D-499 · D-40 · D-42 · D-534 · D-535 · D-1208
 - **Invariant:** none
 - **Good:** Reguła panelu ustawia tło `var(--panel)` i kolor tekstu `var(--text)`, a reguła głównego przycisku tło `var(--accent)` i tekst `var(--on-accent)`.
 - **Bad:** Element dostaje tło `var(--highlight)`, a żadna jego reguła nie ustawia mu koloru tekstu z roli; wypełnienie `var(--accent)` z tekstem w `text-strong`.
@@ -194,7 +196,7 @@ wyłączoną w nietypowy sposób łapie dopiero przegląd.
 
 ### Contrast of every pair
 
-- **Decision:** D-39 · D-40 · D-41 · D-42 · D-43 · D-133 · D-149 · D-246 · D-272 · D-276 · D-277 · D-320 · D-322 · D-325 · D-331 · D-365 · D-447 · D-499 · D-500 · D-509 · D-510 · D-512 · D-513 · D-334 · D-501 · D-288 · D-416 · D-534 · D-535
+- **Decision:** D-39 · D-40 · D-41 · D-42 · D-43 · D-133 · D-149 · D-246 · D-272 · D-276 · D-277 · D-320 · D-322 · D-325 · D-331 · D-365 · D-447 · D-499 · D-500 · D-509 · D-510 · D-512 · D-513 · D-334 · D-501 · D-288 · D-416 · D-534 · D-535 · D-1208
 - **Invariant:** design-token-contrast
 - **Good:** Nowa wartość `text-label` w pliku tokenów ma co najmniej 4,5:1 na `page`, `panel`, `highlight`, `rule-winning` i `rule-running`.
 - **Bad:** Jaśniejsza wartość `tile-hidden`, przy której `tile-revealed` ma wobec niej mniej niż 3:1.
@@ -806,7 +808,7 @@ Odnośnik w nagłówku:
 
 ### A line at a text takes the colour of that text
 
-- **Decision:** D-279 · D-39 · D-40 · D-274 · D-499 · D-149 · D-510 · D-331 · D-288
+- **Decision:** D-279 · D-39 · D-40 · D-274 · D-499 · D-149 · D-510 · D-331 · D-288 · D-1208
 - **Invariant:** none
 - **Good:** Ramka akcji sekcji w `currentColor` obok jej tekstu w `accent`; belka zdania po prośbie o odnośnik w kolorze tego zdania.
 - **Bad:** Belka zdania po prośbie o odnośnik w `text-secondary` obok zdania w `text` albo ramka akcji sekcji w `control-border` obok tekstu w `accent`; linia wybranej zakładki w `selected`.
@@ -818,8 +820,10 @@ belką nie są belka po lewej nagłówka sekcji ani ramka bloku, który leży na
 ekranem, jak ramka kroku i okna samouczka: obejmuje blok, a nie tekst w nim,
 i stoi w `accent` (D-499, D-40). Nie jest nią też ramka kółka mapy (D-331,
 D-149) ani karty „Wyślij na wyprawę” (D-329): obejmuje kółko albo kartę, nie
-tekst obok. Przegląd zmiany czyta kolor każdej takiej ramki i belki wobec
-tekstu, przy którym stoi.
+tekst obok. Nie jest nią także przerywane podkreślenie miejsca do wyboru
+w `variable-place` (D-1208): mówi, że tę rzecz albo liczbę można zrobić
+zmienną, więc ma swoją rolę, nie kolor tekstu pod sobą. Przegląd zmiany czyta
+kolor każdej takiej ramki i belki wobec tekstu, przy którym stoi.
 
 ### Bars of the game
 
