@@ -15,6 +15,7 @@ import {
 import {
   editFunction,
   editFunctionInCopy,
+  makeFunctionInCopy,
 } from "../../dist/browser/sim/function-acts.js";
 import { deleteProgram } from "../../dist/browser/sim/programs.js";
 import { EndQuestion } from "../../dist/browser/view/end-question.js";
@@ -92,6 +93,17 @@ test("a fix of a function the program no longer uses is said to be lost, and no 
     "Poprawka funkcji Zdobądź przepadnie przy zapisie: program już jej nie używa.",
   ]);
   assert.deepEqual(warnings(state), [true]);
+});
+
+test("a function made in the map run and no longer used is said to be lost as a whole", () => {
+  const plain = gameWith([
+    saved(1, "A", programOf([rule(1, ALWAYS, EXPLORE)])),
+  ]);
+  const run = send(plain, { mapId: "forest", characterId: 1 }, 0).state;
+  const made = makeFunctionInCopy(run, 1);
+  assert.deepEqual(texts(withoutUse(made.state)), [
+    "Funkcja Grupa przepadnie przy zapisie: program jej nie używa.",
+  ]);
 });
 
 test("a function changed outside the map run is named, with the promise to replace only where the run changed it too", () => {
