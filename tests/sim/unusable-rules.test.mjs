@@ -34,6 +34,7 @@ import {
   spark,
   temperatureBelow,
   wrap,
+  lanternFire,
 } from "./reference-programs.mjs";
 import { completedByAll, fullUnderstanding } from "./understanding-fixture.mjs";
 
@@ -41,7 +42,6 @@ const REAL_MS = 1_760_000_000_000;
 const MAGE = "elementalMage";
 const CRAFTSMAN = "craftsman";
 const COOK = "cook";
-const lanternFire = { kind: "lanternCampfire" };
 const flintItem = { kind: "flintItem", item: "stick" };
 const patrol = { kind: "patrol", resource: "stick" };
 const GONE_ACTION = { gone: "Rzuć kamieniem" };

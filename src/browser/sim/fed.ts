@@ -29,7 +29,8 @@ export type FedPortionEvent = {
   item: ItemId;
 };
 
-const isHungry = ({ satiety }: FedState): boolean =>
+/** Whether one of those fed is hungry (D-1090). */
+export const isHungry = ({ satiety }: FedState): boolean =>
   satiety < BALANCE.body.starvingBelow;
 
 /** Those fed at the start of a map run on `map`, each full and with no dish; null without them. */

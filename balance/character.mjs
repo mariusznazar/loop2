@@ -3,10 +3,11 @@
 // passive branches it names, and the gear it names, put on from the stock brought out for it (D-438,
 // D-477). The functions take the archetype of the measured character, the mage where none is given:
 // a craftsman holds no practice of a skill it lacks and is given the stone for its flint where D-438
-// gives it, and a cook its first lantern (D-1098). The craftsman's things the program names are made from that stock first, on the maps where
-// they stand for that archetype, which for the craftsman are all of them save for a thing made at a
-// place of work (`balance/craftwork.mjs`, D-982, D-1001), and a worn one the program names an enchantment for is enchanted with a fang of the stock
-// (D-794). What a program names is read by
+// gives it, and a cook its first lantern (D-1098). The craftsman's things the program names are made
+// from that stock first, on the maps where they stand for that archetype, which for the craftsman are
+// all of them save for a thing made at a place of work (`balance/craftwork.mjs`, D-982, D-1001), and
+// a worn one the program names an enchantment for is enchanted with a fang of the stock (D-794). What
+// a program names is read by
 // `balance/program-needs.mjs`. The ranks are bought with the game's `buyBranch` and the gear is put on
 // with `putOnPiece`, the game's act of the screen Postać, so the character holds what a player's
 // would after the same acts, and its map runs end as they end in the game (invariant
