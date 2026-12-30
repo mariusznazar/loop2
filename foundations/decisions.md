@@ -6899,11 +6899,13 @@ A new map stands in the order of the game maps' data right after the last map th
 
 The catalog of the screen Mapy, within the groups each of its views makes and after the place each view gives the solved maps among them (D-325, D-331, and for „Co daje” the rule of the screen Mapy in `guidelines/styleguide-browser-view.md`), and the end-of-run window show the maps in the order of the game maps' data, the buttons „Otwarte: {mapa} →” after a completion included.
 
-Zbocze — stary piec, which Zbocze — żleb opens, stands right after Zbocze — żleb II, the rung that Zbocze — żleb opened before it, and before Las — matecznik.
+Zbocze — stary piec, which Zbocze — żleb opens, stands after Zbocze — żleb II, the rung that Zbocze — żleb opened before it, right after Zbocze — hala, and before Las — matecznik.
 
 Las — rozstaje, which Las — głębiej opens, stands right after Zbocze III, the last of the line of rungs that grows from Zbocze, the map Las — głębiej opened before it, and before Las — polana.
 
 Las — młodnik, which Las — polana opens, stands right after Las — polana II, the rung that Las — polana opened before it, and before Zbocze — rumowisko.
+
+Zbocze — hala, which Zbocze opens, stands right after Zbocze — żleb II, the rung that grows from Zbocze — żleb, the last map that Zbocze opened before it, and before Zbocze — stary piec.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
@@ -6913,8 +6915,8 @@ Las — młodnik, which Las — polana opens, stands right after Las — polana 
   - violates: a rung put right after the map that opens it, before a map that map already opened; a new map put at the end of the maps of its region
 - **Origin:** none
 
-*Rationale:* after a completion of Las — głębiej the strip of Las in the tab „Krainy” and the end-of-run window show Las — wataha first and Las — głębiej II after it, and after a completion of the wolf pack the strip shows the rung in progress before the lair. Accepted with it: the rule is longer than putting a map at the end, since whoever adds a map looks for the last map its opener opens and for the end of that map's line of rungs; every way puts some map far from the map that opens it, here the lair, with the line of rungs between it and the wolf pack in „Postęp”, and each rung added to that line widens the gap; a line of rungs that the wolf pack opened would stand after the maps the pack opens. The identifiers of the maps and the saved games do not change with their order. The place of Las — młodnik is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
-*Rejected:* a rung right after the map that opens it and every other new map at the end of the maps of its region — two rules, a rung placed otherwise than the other maps; the wolf pack, the next map of the main line, stands after the rung on the strip of Las and under it in the end-of-run window, and in „Postęp” the line of rungs parts it from Las — głębiej; with rungs added after several maps, the maps of the main line spread over the list, parted by lines of rungs; every new map at the end of the maps of its region in the order of adding, a rung as any other — the one simplest rule; after a completion of the wolf pack the strip of Las shows the lair, which no program solves until the change that sets its numbers (D-438), before the rung in progress; in „Postęp” the rungs stand parted from Las — głębiej by the pack and the lair; a rung that lengthens the line of Las — głębiej later stands at the end of the region, after the maps added since, so the line breaks; for the place of Zbocze — żleb, what was weighed is unknown; for the place of Zbocze — stary piec, what was weighed is unknown; for the place of Las — rozstaje, what was weighed is unknown; for the place of Las — młodnik, with the product's own trial, whose record is not open to a reader of the repository: the map opened by Zbocze — żleb, with ore to extract on it — the soup helps less there, in the best trial 28 % of the map runs solved without a dish and 52 % with it; the map opened by Las — rozstaje, with ropes to make on it — that opener is measured with the cook, so it needs a program of the craftsman and a new measurement.
+*Rationale:* after a completion of Las — głębiej the strip of Las in the tab „Krainy” and the end-of-run window show Las — wataha first and Las — głębiej II after it, and after a completion of the wolf pack the strip shows the rung in progress before the lair. Accepted with it: the rule is longer than putting a map at the end, since whoever adds a map looks for the last map its opener opens and for the end of that map's line of rungs; every way puts some map far from the map that opens it, here the lair, with the line of rungs between it and the wolf pack in „Postęp”, and each rung added to that line widens the gap; a line of rungs that the wolf pack opened would stand after the maps the pack opens. The identifiers of the maps and the saved games do not change with their order. Accepted with the place of Zbocze — hala: Zbocze opens many maps already, and this is one more. The places of Las — młodnik and of Zbocze — hala are answers of the agent that advises the author of the game, given in his name, which he has not confirmed.
+*Rejected:* a rung right after the map that opens it and every other new map at the end of the maps of its region — two rules, a rung placed otherwise than the other maps; the wolf pack, the next map of the main line, stands after the rung on the strip of Las and under it in the end-of-run window, and in „Postęp” the line of rungs parts it from Las — głębiej; with rungs added after several maps, the maps of the main line spread over the list, parted by lines of rungs; every new map at the end of the maps of its region in the order of adding, a rung as any other — the one simplest rule; after a completion of the wolf pack the strip of Las shows the lair, which no program solves until the change that sets its numbers (D-438), before the rung in progress; in „Postęp” the rungs stand parted from Las — głębiej by the pack and the lair; a rung that lengthens the line of Las — głębiej later stands at the end of the region, after the maps added since, so the line breaks; for the place of Zbocze — żleb, what was weighed is unknown; for the place of Zbocze — stary piec, what was weighed is unknown; for the place of Las — rozstaje, what was weighed is unknown; for the place of Las — młodnik, with the product's own trial, whose record is not open to a reader of the repository: the map opened by Zbocze — żleb, with ore to extract on it — the soup helps less there, in the best trial 28 % of the map runs solved without a dish and 52 % with it; the map opened by Las — rozstaje, with ropes to make on it — that opener is measured with the cook, so it needs a program of the craftsman and a new measurement; for the place of Zbocze — hala, the map opened by Las — rozstaje — that map is measured with the cook, so a program of the mage would have to be written for it.
 
 ### D-485 — How many rungs does a line of rungs have that grows from a wall or from a map with a new rule?
 
@@ -7005,7 +7007,7 @@ The texts of a map that asks for a dish (D-1023) name the trouble the player mee
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-327 · derives from D-1023
-- **Verification:** No invariant and no test checks a map other than Las — młodnik that asks for a dish. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks a map other than Las — młodnik and Zbocze — hala that asks for a dish. An agent compares a change with that part:
   - complies: a sentence of the demand that says the fuel does not grow back on the map
   - violates: a sentence that tells the player to take something cooked along
 - **Origin:** none
@@ -9679,7 +9681,7 @@ An archetype whose work is the thing a wall asks for is met on a map that stands
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-541
-- **Verification:** No invariant and no test checks this order for a wall other than Zbocze — grań and Las — młodnik or for an archetype other than the craftsman and the cook. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks this order for a wall other than Zbocze — grań, Las — młodnik and Zbocze — hala or for an archetype other than the craftsman and the cook. An agent compares a change with that part:
   - complies: a new archetype whose work a wall asks for, met on a map whose row stands before that wall
   - violates: a new archetype whose work a wall asks for, met on a map whose row stands after that wall; a new wall that asks for the craftsman's work, standing before Zbocze in the order of the rows
 - **Origin:** none
@@ -11242,9 +11244,9 @@ Of all food, only dishes go from the chest into a map run on a map that asks for
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-187 · derives from D-448 · derives from D-1023
-- **Verification:** No invariant and no test checks a map other than Las — młodnik that asks for a dish. An agent compares a change with that part:
-  - complies: a second map that asks for a dish keeping out the berry, the dried berry and the mushroom, and letting the soup in
-  - violates: a second such map that lets the dried berry in; a new food that is no dish left out of the list of one such map
+- **Verification:** No invariant and no test checks a map other than Las — młodnik and Zbocze — hala that asks for a dish. An agent compares a change with that part:
+  - complies: a third map that asks for a dish keeping out the berry, the dried berry and the mushroom, and letting the soup in
+  - violates: a third such map that lets the dried berry in; a new food that is no dish left out of the list of one such map
 - **Origin:** none
 
 *Rationale:* Such a map is to be the one where the work of the cook pays, and a dried berry fills almost as a soup does, so with it in the backpack the player has no need of a dish. The map itself still gives berries, so it can be solved without a dish, as a wall has to be (D-448). Accepted with it: a ban given from above, and each later food that is no dish has to be written on the list of each such map. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.

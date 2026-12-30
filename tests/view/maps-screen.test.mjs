@@ -87,7 +87,7 @@ test("with no map named the screen holds the catalog alone: its title, its tabs 
     // Las holds twenty-one maps of the game's data, the rungs counted in the region of their opener (D-464, D-466).
     assert.deepEqual(texts(page.root, ".region-count"), [
       "0 z 21",
-      "0 z 15",
+      "0 z 16",
       "0 z 8",
     ]);
     assert.equal(page.root.querySelector(".map-page"), null);

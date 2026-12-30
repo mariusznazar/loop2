@@ -216,6 +216,11 @@ const MAP_RESOURCES = {
     { id: "stick", stock: 8 },
     { id: "berry", stock: 6 },
   ],
+  slopeAlp: [
+    { id: "stick", stock: 8 },
+    { id: "berry", stock: 4 },
+    { id: "fiber", stock: 6 },
+  ],
   slopeFurnace: [
     { id: "ore", stock: 3 },
     { id: "stick", stock: 8 },

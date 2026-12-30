@@ -200,12 +200,13 @@ function dishesIn(...values) {
   return DISHES.filter((dish) => named.includes(dish));
 }
 
-test("beside the cook's programs only the one written for Las — młodnik holds a dish, and it alone asks the stock for one", () => {
+test("beside the cook's programs only one written for Las — młodnik and one for Zbocze — hala hold a dish, and they alone ask the stock for one", () => {
   // Catches a dish in the trip plan, the gear or the rules of another program, and a program that lost
   // its dish.
+  const takesSoups = ["forestSaplingsSoups", "slopeAlpSoups"];
   for (const [id, each] of Object.entries(REFERENCE_PROGRAMS)) {
     const holds =
-      REFERENCE_PROGRAM_ARCHETYPES[id] === COOK || id === "forestSaplingsSoups";
+      REFERENCE_PROGRAM_ARCHETYPES[id] === COOK || takesSoups.includes(id);
     assert.deepEqual(
       dishesIn(each, needsOf(id)),
       holds ? ["berrySoup"] : [],
@@ -213,7 +214,7 @@ test("beside the cook's programs only the one written for Las — młodnik holds
     );
     assert.deepEqual(
       dishesIn(each.tripPlan.take, needsOf(id)),
-      id === "forestSaplingsSoups" ? ["berrySoup"] : [],
+      takesSoups.includes(id) ? ["berrySoup"] : [],
       id,
     );
   }

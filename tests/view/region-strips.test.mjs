@@ -178,7 +178,7 @@ test("the counter of a region is its solved maps over all its maps of the data, 
     });
     assert.deepEqual(
       all(computer.host, ".region-count").map((count) => count.textContent),
-      ["3 z 21 rozwiązanych", "0 z 15 rozwiązanych", "0 z 8 rozwiązanych"],
+      ["3 z 21 rozwiązanych", "0 z 16 rozwiązanych", "0 z 8 rozwiązanych"],
       "Las holds eighteen maps the player has not solved, and they count",
     );
     const phone = await mount(page, {
@@ -188,7 +188,7 @@ test("the counter of a region is its solved maps over all its maps of the data, 
     });
     assert.deepEqual(
       all(phone.host, ".region-count").map((count) => count.textContent),
-      ["3 z 21", "0 z 15", "0 z 8"],
+      ["3 z 21", "0 z 16", "0 z 8"],
     );
     const count = phone.host.querySelector(".region-count");
     assert.equal(
@@ -378,16 +378,16 @@ test("the circles stand in the order of the data on a path through their centres
     );
     assert.equal(las.querySelector(".region-track").style.minWidth, "2960px");
     const zbocze = regionOf(computer.host, "Zbocze");
-    assert.equal(zbocze.querySelector("svg").getAttribute("width"), "2120");
+    assert.equal(zbocze.querySelector("svg").getAttribute("width"), "2260");
     // Zbocze — długi stok and Zbocze — kuźnia pod granią, which Zbocze — stary piec opens, stand last,
-    // after the thirteen maps before them (D-466).
+    // after the fourteen maps before them (D-466).
     assert.deepEqual(
       circlesOf(zbocze)
         .slice(-2)
         .map((circle) => [circle.style.left, circle.style.top]),
       [
-        ["1900px", "124px"],
         ["2040px", "72px"],
+        ["2180px", "124px"],
       ],
     );
 
@@ -738,7 +738,7 @@ test("the strip of a region whose every map is a padlock stands under a darker l
         "its condition in full colour",
       );
     }
-    assert.equal(zbocze.querySelectorAll(".region-circle.padlock").length, 15);
+    assert.equal(zbocze.querySelectorAll(".region-circle.padlock").length, 16);
 
     const opened = await mount(page, {
       solvedMaps: LAS_START,
