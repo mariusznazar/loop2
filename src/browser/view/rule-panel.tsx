@@ -41,52 +41,30 @@ import {
 } from "react";
 import type { MoveHint } from "./chronicle-entries.js";
 import type { ActionId } from "../sim/data/actions.js";
-import type { GearPlace } from "../sim/data/gear.js";
 import { MAPS } from "../sim/data/maps.js";
-import { isGonePart } from "../sim/gone-parts.js";
-import { isFunctionUse, ownMark } from "../sim/program-functions.js";
+import { ownMark } from "../sim/program-functions.js";
 import { ruleSigns } from "../sim/run-readouts.js";
 import type {
-  Action,
-  Condition,
   FunctionId,
   GameState,
-  GonePart,
   GroupId,
   JoinedCondition,
   Program,
   ProgramRule,
-  ProgramKind,
-  RuleAction,
 } from "../sim/types.js";
-import type { ItemId } from "../sim/data/items.js";
-import type { ResourceId } from "../sim/data/resources.js";
-import {
-  type ConditionPath,
-  withConditionDirection,
-  withConditionItem,
-  withConditionKind,
-  withConditionPlace,
-  withConditionResource,
-  withConditionValue,
-} from "./condition-edits.js";
+import type { ConditionPath } from "./condition-edits.js";
 import { useActionSuggestion } from "./action-suggestion.js";
 import { ConditionField, openRowOf, rowAt } from "./condition-field.js";
 import { ReactTextField } from "./controls/react-text-field.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
 import type { FunctionView } from "./function-editing.js";
-import { editedFunctions, withFunctionUse } from "./function-picks.js";
-import { namesItem } from "./item-target-pick.js";
+import { editedFunctions } from "./function-picks.js";
+import { type RuleField, renameGroup } from "./program-editor.js";
 import {
-  offeredItems,
-  offeredResources,
-  renameGroup,
-  switchItems,
-  withActionItem,
-  withActionKind,
-  withActionResource,
-  type RuleField,
-} from "./program-editor.js";
+  changedProgram,
+  committedNumberProgram,
+  pickedFunctionProgram,
+} from "./rule-panel-edits.js";
 import { useProgramKind } from "./program-kind.js";
 import type { PanelActions } from "./program-panel-parts.js";
 import {
@@ -151,95 +129,6 @@ export type RulePanelHandlers = {
   /** „Zrób z tego funkcję” and „Rozwiń na reguły” of the program shown (D-1142, D-1143). */
   functionActs: Pick<PanelActions, "makeFunction" | "unfoldUse">;
 };
-
-/**
- * The rule or group a change addresses: its group, its place in the group (null for the group's own
- * condition), the address of its open row and that row's condition, and its action, null for a group.
- */
-type RuleTarget = {
-  groupId: GroupId;
-  index: number | null;
-  row: ConditionPath;
-  condition: Condition | GonePart | null;
-  action: RuleAction | null;
-};
-
-/** The program after `value` is picked in `field` of `target`; null where it changes nothing. */
-function changedProgram(
-  state: GameState,
-  program: Program,
-  target: RuleTarget,
-  field: RuleField,
-  value: string,
-  programKind: ProgramKind,
-): Program | null {
-  const { groupId, index, row, condition, action } = target;
-  switch (field) {
-    case "condition":
-      return withConditionKind(
-        program,
-        groupId,
-        index,
-        value as Condition["kind"],
-        offeredResources(state),
-        offeredItems(state),
-        row,
-      );
-    case "conditionDirection":
-      return withConditionDirection(
-        program,
-        groupId,
-        index,
-        value === "opposite",
-        row,
-      );
-    case "conditionTarget": {
-      // A gone condition has no target to pick (D-547).
-      if (condition !== null && isGonePart(condition)) return null;
-      const kind =
-        condition !== null && "kind" in condition ? condition.kind : null;
-      if (kind === "emptyPlace")
-        return withConditionPlace(
-          program,
-          groupId,
-          index,
-          value as GearPlace,
-          row,
-        );
-      return kind === "hereBelow"
-        ? withConditionResource(
-            program,
-            groupId,
-            index,
-            value as ResourceId,
-            row,
-          )
-        : withConditionItem(program, groupId, index, value as ItemId, row);
-    }
-    case "action":
-      return index === null
-        ? null
-        : withActionKind(
-            program,
-            groupId,
-            index,
-            value as Action["kind"],
-            offeredResources(state),
-            switchItems(state, value as Action["kind"], programKind),
-          );
-    case "actionTarget":
-      if (index === null) return null;
-      // An item verb takes an item of its own targets, any other verb a resource.
-      return action !== null &&
-        !isGonePart(action) &&
-        !isFunctionUse(action) &&
-        namesItem(action)
-        ? withActionItem(program, groupId, index, value as ItemId)
-        : withActionResource(program, groupId, index, value as ResourceId);
-    case "number":
-      return null;
-  }
-}
 
 /** The field of a rule group's name; the name typed waits in `name` until the field loses the focus or Enter is pressed. */
 function GroupNameField({
@@ -657,12 +546,12 @@ export function RulePanelView({
     if (index === null) return;
     pickedAction(null);
     suggestion.end(opened.openKey);
-    const next = withFunctionUse(program, groupId, index, id);
+    const next = pickedFunctionProgram(program, groupId, index, id);
     if (next !== null) onCommit(next);
   }
 
   function commitNumber(value: number): void {
-    const next = withConditionValue(program, groupId, index, value, row);
+    const next = committedNumberProgram(program, groupId, index, value, row);
     if (next !== null) onCommit(next);
   }
 
