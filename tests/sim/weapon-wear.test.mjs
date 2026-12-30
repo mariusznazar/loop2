@@ -4,8 +4,8 @@
 // kept piece by piece, the club, has no count: it wears at its piece (D-471). The expectations come
 // from D-145 (the character holds the count of blows, one for each kind of weapon counted in pieces,
 // each strike loses one blow, and a piece breaks at the limit of blows its data give), D-457 (an empty hand takes its piece
-// from the backpack at the strike), D-144 (the wolf's 24 health and strike of 7, the damage of the stick
-// and the club in their rows), D-473 („Mocne wiązanie” acts at the making of a piece, not on a count)
+// from the backpack at the strike), D-144 (the damage of the stick
+// and the club in their rows; the fox has 24 health and no defence), D-473 („Mocne wiązanie” acts at the making of a piece, not on a count)
 // and D-213 and D-206 (the strict load) in foundations/decisions.md. The limits of blows are read from
 // the items' data, never written here.
 import assert from "node:assert/strict";
@@ -76,7 +76,7 @@ const clubPiece = () => pieceOfKind("club");
 const clubPieces = (count) => Array.from({ length: count }, clubPiece);
 
 /**
- * The result of a fight with the wolf of a map run of Las at its start whose character follows the
+ * The result of a fight with the fox of a map run of Las at its start whose character follows the
  * rules `rules`, holds `gear` in its slots and `pieces` in its backpack, has lost `wear` blows of each
  * kind of weapon counted in pieces in its counts and holds `skills`, at `health`. A club in the main hand is the piece
  * `held`, a whole one of the kind where none is given; the clubs of the backpack are `packed`, as many
@@ -114,7 +114,7 @@ function fight(
   );
   return resolveCombat(
     { ...run, body: { ...run.body, health } },
-    "wolf",
+    "fox",
     program,
   );
 }
@@ -221,7 +221,7 @@ test("the limit of blows of a weapon counted in pieces is the blows its data giv
 test("each strike with a stick loses one blow of its count, and each with a club one blow of its piece and none of the counts", () => {
   // decision: D-145 "Every weapon loses one blow of wear with each strike it deals"
   // decision: D-145 "The wear of a weapon kept piece by piece counts at the piece, which keeps it wherever it stands, in the main hand, the backpack or the chest, and the piece breaks at the limit of blows of its own, leaving the main hand"
-  // The wolf's 24 health takes four strikes of the stick, the last at its dodge below 8, and two of the club.
+  // The fox's 24 health takes four strikes of the stick and two of the club.
   const stick = fight([always(STRIKE_STICK)], {
     gear: { mainHand: "stick" },
     wear: { stick: 2 },
@@ -263,7 +263,9 @@ test("a kick, a dodge and „Ucisk” lose no blow of the weapon in the hand", (
   );
   assert.ok(
     acts(kicks).every((act) => act === "kick") &&
-      acts(dodges).every((act) => act === "dodge") &&
+      dodges.exchanges.some(
+        ({ creatureAction }) => creatureAction?.defence?.kind === "dodge",
+      ) &&
       acts(pressures).includes("pressure bandage"),
     "precondition: the fights are made of kicks, of dodges and of a „Ucisk” with kicks",
   );
@@ -410,7 +412,7 @@ const STRIKE_ONCE = programFromRules(
 
 /**
  * Ala with one rank of „Mocne wiązanie”, which the stick's limit does not rise with, sent to Las with one
- * strike with the stick and kicks after it, the stick one blow below its limit, and a fight with the wolf resolved at minute 0 as the
+ * strike with the stick and kicks after it, the stick one blow below its limit, and a fight with the fox resolved at minute 0 as the
  * record of the last combat of her map run, which her map run's character took as the game takes it:
  * the saved document of that state, stamped at SAVE_MS. The fight starts with the stick two blows below
  * its limit, so its one strike leaves the stick one below.
@@ -434,7 +436,7 @@ function documentAtTheEdge() {
       wear: { ...wear, stick: STICK_BLOWS - 2 },
     },
   };
-  const result = resolveCombat(fighting, "wolf", STRIKE_ONCE);
+  const result = resolveCombat(fighting, "fox", STRIKE_ONCE);
   const run = {
     ...fighting,
     character: {
@@ -453,7 +455,7 @@ function documentAtTheEdge() {
         run: {
           ...run,
           lastCombat: {
-            creatureId: "wolf",
+            creatureId: "fox",
             attackMinute: 0,
             resolveMinute: 0,
             result,

@@ -115,10 +115,10 @@ function runOf(
   ).run;
 }
 
-/** The result of a fight with the wolf, whose 24 health the character's blows are to take. */
+/** The result of a fight with the fox, whose 24 health the character's blows are to take. */
 function fight(rules, options) {
   const program = programFromRules(...rules);
-  return resolveCombat(runOf(program, options), "wolf", program);
+  return resolveCombat(runOf(program, options), "fox", program);
 }
 
 /** The damage of each exchange of a result, 0 where the character gave up its turn. */
@@ -139,7 +139,7 @@ test("two clubs of different numbers deal their own damage and break at their ow
   // decision: D-145 "The wear of a weapon kept piece by piece counts at the piece, which keeps it wherever it stands, in the main hand, the backpack or the chest, and the piece breaks at the limit of blows of its own, leaving the main hand"
   // decision: D-451 "An action that uses a piece of a kind kept piece by piece uses the piece the gear holds."
   // decision: D-473 "A branch of combat acts at the blow, from the character that strikes (D-144)."
-  // The wolf's 24 health: a club of 14 takes it in two strikes, a club of 9 in three.
+  // The fox's 24 health: a club of 14 takes it in two strikes, a club of 9 in three.
   const strong = club(14, 20);
   const weak = club(9, 2);
   const first = fight([always(STRIKE_CLUB), always(KICK)], {
@@ -233,7 +233,7 @@ test("a club taken off and put on again keeps its wear, while another club of th
       ...runOf(program, { hand: worn, sticks: 1 }),
       character: { ...start, ...back },
     },
-    "wolf",
+    "fox",
     program,
   );
   assert.deepEqual(struck.gearPieces.mainHand, club(14, 20, 8));

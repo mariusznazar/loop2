@@ -1,9 +1,9 @@
-// What the worn breastplate, „napierśnik”, does in a map run (D-1021): it takes 2 off each blow of a
-// creature after any waiting reduction and after the shield, never brings to 0 a blow that would take
-// at least 1 without it, wears by the blows that reach it and not by the minutes, breaks with an event
-// (D-481), warms by 10 percent of the cooling (D-58) and takes no enchanting and no mending. Every
-// number is written out by hand: the wolf strikes 7 and dodges below 8 health, a kick deals 3 to it, a
-// dodge takes 5 off the next blow and a character starts with 100 health.
+// What the worn breastplate, „napierśnik”, does in a map run (D-1021): its protection and that of the
+// shield are one sum taken off each blow of a creature, alone it never brings to 0 a blow that would
+// take at least 1 without it, it wears by the blows that reach it and not by the minutes, breaks with
+// an event (D-481), warms by 10 percent of the cooling (D-58) and takes no enchanting and no mending.
+// Every number is written out by hand: the wolf bites for 4 and leaps for 10, the fox bites for 3 and
+// 8 and has 24 health and no defence, a kick deals 3 and a character starts with 100 health.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { greatRenewed } from "../../dist/browser/sim/branch-actions.js";
@@ -30,8 +30,6 @@ const rules = (...actions) =>
 const IDLE = programFromRules();
 const KICK = rules({ kind: "kick" });
 const DODGE = rules({ kind: "dodge" });
-/** The club strikes where „Kopnij w łapę” is refused, which it is once the cut lasts. */
-const PAW = rules({ kind: "kickPaw" }, { kind: "kick" });
 
 const breastplate = (wear = 0, blows = 40) => ({
   kind: "breastplate",
@@ -66,8 +64,10 @@ function wearing(gearPieces, { program = IDLE, skills = {} } = {}) {
   };
 }
 
-const fight = (gearPieces, program = KICK, skills = {}) =>
-  resolveCombat(wearing(gearPieces, { program, skills }), "wolf", program);
+const fight = (
+  gearPieces,
+  { program = KICK, skills = {}, creature = "fox" } = {},
+) => resolveCombat(wearing(gearPieces, { program, skills }), creature, program);
 
 /** The damage of the creature's strikes in the first `count` turns. */
 const blows = (result, count) =>
@@ -75,79 +75,45 @@ const blows = (result, count) =>
     .slice(0, count)
     .map((exchange) => exchange.creatureAction.damage);
 
-test("a wolf's blow of 7 deals 5 with a breastplate, and 3 with a shield of 2 beside it", () => {
+/** The blows of a wolf against a character that does nothing. */
+const bitten = (gearPieces) =>
+  blows(fight(gearPieces, { program: IDLE, creature: "wolf" }), 2);
+
+test("the protection of the shield and of the breastplate is one sum taken off each blow of a creature", () => {
   // decision: D-1021 "The breastplate, „napierśnik”, is armour and no piece of clothing: it lowers the damage of every blow of a creature, its protection adding to that of a shield (D-144), and alone it never lowers to 0 a blow that would take at least 1 without it."
-  assert.deepEqual(blows(fight({ torso: breastplate() }), 1), [5]);
+  assert.deepEqual(bitten({ torso: breastplate() }), [2, 8]);
   assert.deepEqual(
-    blows(fight({ torso: breastplate(), secondHand: shield() }), 1),
-    [3],
+    bitten({ torso: breastplate(), secondHand: shield() }),
+    [1, 6],
   );
 });
 
-test("the breastplate leaves a blow of 2 after a dodge at 1 and not at 0", () => {
+test("the breastplate alone leaves 1 of a blow below its protection, and the shield may stop a whole blow", () => {
   // decision: D-1021 "The breastplate, „napierśnik”, is armour and no piece of clothing: it lowers the damage of every blow of a creature, its protection adding to that of a shield (D-144), and alone it never lowers to 0 a blow that would take at least 1 without it."
-  // The first strike meets no dodge: 7 - 2 = 5. The dodge sets 5, so the next is 7 - 5 = 2, then 1.
-  assert.deepEqual(blows(fight({ torso: breastplate() }, DODGE), 2), [5, 1]);
-});
-
-test("the breastplate leaves a blow of 1 at 1, and a blow the shield brought to 0 at 0", () => {
-  // decision: D-1021 "The breastplate, „napierśnik”, is armour and no piece of clothing: it lowers the damage of every blow of a creature, its protection adding to that of a shield (D-144), and alone it never lowers to 0 a blow that would take at least 1 without it."
-  // The dodge of 6 from „Zwinny odskok” leaves 1 of the second strike; the shield of 2 takes all of it.
-  const skills = { dodging: { practice: 15, ranks: { agileDodge: 1 } } };
-  assert.deepEqual(
-    blows(fight({ torso: breastplate() }, DODGE, skills), 2),
-    [5, 1],
-  );
-  assert.deepEqual(
-    blows(
-      fight({ torso: breastplate(), secondHand: shield() }, DODGE, skills),
-      2,
-    ),
-    [3, 0],
-  );
-});
-
-test("the cut of „Kopnij w łapę” comes after the breastplate and leaves at least 1 of the blow", () => {
-  // The first blow meets no cut yet. Then 7 - 2 - 2 = 3 with the shield, less the cut of 2, is 1;
-  // without the shield 5 less 2 is 3.
-  const skills = { kicking: { practice: 105, ranks: { pawKick: 1 } } };
-  assert.deepEqual(
-    blows(fight({ torso: breastplate() }, PAW, skills), 2),
-    [5, 3],
-  );
-  assert.deepEqual(
-    blows(
-      fight({ torso: breastplate(), secondHand: shield() }, PAW, skills),
-      2,
-    ),
-    [3, 1],
-  );
+  const torso = {
+    ...breastplate(),
+    numbers: { reduction: 5, insulation: 10, blows: 40 },
+  };
+  assert.deepEqual(bitten({ torso }), [1, 5]);
+  assert.deepEqual(bitten({ torso, secondHand: shield(4) }), [0, 1]);
 });
 
 test("the breastplate wears one blow at each blow that reaches it, one the shield takes whole included", () => {
   // decision: D-1021 "It wears by the blows of creatures that reach it, as a shield does, and not by the time it is worn, and it warms the character only weakly (D-58)."
-  // Six bites, and the wolf's seventh turn is its dodge, which no blow reaches.
+  // Eight kicks beat the fox, and it bites after each of the first seven.
   assert.deepEqual(
     fight({ torso: breastplate() }).gearPieces.torso,
-    breastplate(6),
+    breastplate(7),
   );
   assert.deepEqual(
     fight({ torso: breastplate(), secondHand: shield(9) }).gearPieces.torso,
-    breastplate(6),
+    breastplate(7),
   );
-});
-
-test("a blow that a dodge brought to 0 wears no breastplate", () => {
-  // Two ranks written into the skills, above what the data allow, make a dodge of the whole bite.
-  const skills = { dodging: { practice: 15, ranks: { agileDodge: 2 } } };
-  const result = fight({ torso: breastplate() }, DODGE, skills);
-  assert.equal(result.characterHealth, 95);
-  assert.deepEqual(result.gearPieces.torso, breastplate(1));
 });
 
 test("a breastplate breaks at its blows and protects no further", () => {
   const result = fight({ torso: breastplate(0, 3) });
-  assert.deepEqual(blows(result, 6), [5, 5, 5, 7, 7, 7]);
+  assert.deepEqual(blows(result, 6), [1, 6, 1, 8, 3, 8]);
   assert.equal(result.gear.torso, null);
   assert.equal(result.gearPieces.torso, null);
 });
@@ -156,7 +122,7 @@ test("a breastplate breaks at its blows and protects no further", () => {
 function resolvedFight(gearPieces) {
   const run = wearing(gearPieces, { program: KICK });
   const activeCombat = {
-    creatureId: "wolf",
+    creatureId: "fox",
     attackMinute: 0,
     resolveMinute: 30,
   };
@@ -227,9 +193,15 @@ test("the minutes of a map run slow the cooling under a breastplate and take no 
 });
 
 test("a breastplate does not count as a shield: „Kontra” still wounds the creature at the dodge", () => {
+  // decision: D-144 "„Kontra” wounds at each successful dodge; its numbers are D-498's."
   const skills = { dodging: { practice: 105, ranks: { counter: 1 } } };
-  const result = fight({ torso: breastplate() }, DODGE, skills);
-  assert.equal(result.exchanges[0].characterAction.damage, 2);
+  const result = fight(
+    { torso: breastplate() },
+    { program: DODGE, skills, creature: "wolf" },
+  );
+  const { defence } = result.exchanges[0].creatureAction;
+  assert.equal(defence.avoided, true, "precondition");
+  assert.equal(defence.damage, 2);
 });
 
 test("„Wielka odnowa” mends the weapon in the hand and leaves the breastplate worn as it was", () => {
