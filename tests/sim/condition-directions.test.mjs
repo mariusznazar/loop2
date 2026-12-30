@@ -8,6 +8,7 @@ import { neighbours, offsetToAxial } from "../../dist/browser/sim/hex.js";
 import { conditionHolds } from "../../dist/browser/sim/program.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import { programFromRules } from "./program-fixture.mjs";
+import "./rare-attack-fixture.mjs";
 
 const forest = MAPS.forest;
 const entrance = offsetToAxial(forest.entrance.col, forest.entrance.row);

@@ -16,6 +16,7 @@ import { editProgram } from "../../dist/browser/sim/programs.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
 import { frozen } from "./frozen.mjs";
+import "./rare-attack-fixture.mjs";
 
 const entry = (item, count) => ({ item, count });
 const ALWAYS = { kind: "always" };

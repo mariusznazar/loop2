@@ -19,6 +19,7 @@ import {
   program,
   walkTo,
 } from "../sim/reference-programs.mjs";
+import "../sim/rare-attack-fixture.mjs";
 
 // The trace mode of the instrument, checked against the engine on the same seed: the trace ends in
 // the outcome the engine gives, a death it names is the death the engine gives, and the actions it

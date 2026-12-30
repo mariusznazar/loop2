@@ -27,6 +27,7 @@ import {
   itemBelow,
   program,
 } from "../sim/reference-programs.mjs";
+import "../sim/rare-attack-fixture.mjs";
 
 // The data an overlay may change, each as the game holds it: the tables the instrument lays an
 // overlay on. They are the objects the game's own modules read, so a change here is a change of
