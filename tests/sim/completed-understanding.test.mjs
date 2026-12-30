@@ -153,12 +153,11 @@ test("an entry revealed by an attack of any creature enters with any held creatu
 
 // The set of combat (D-143) with the two spells of the bear (D-150), their trees, and „Zawierucha”,
 // which the tree of „Podmuch” reveals; with the branches of its trees that open an action or a
-// condition (D-771, D-772, D-774), which enter with the trees.
+// condition (D-772, D-774), which enter with the trees.
 const SET_OF_COMBAT = {
   actions: [
     "strike",
     "kick",
-    "kickPaw",
     "throwWeapon",
     "dodge",
     "spark",
@@ -172,6 +171,7 @@ const SET_OF_COMBAT = {
   conditions: [
     "healthBelow",
     "opponentHealthBelow",
+    "opponentPrepares",
     "emptyPlace",
     "attackPossibleWithin",
   ],
@@ -231,7 +231,6 @@ test("a held tree brings what its branch opens when the game is carried, and a t
   // The branches of today's trees that open an action (D-772): the tree, then the action its branch opens.
   const OPENED_BY_BRANCH = [
     ["campfireCrafting", "dismantleCampfire"],
-    ["kicking", "kickPaw"],
     ["oneHandedCombat", "throwWeapon"],
     ["senseSpell", "summon"],
     ["renewSpell", "greatRenewal"],

@@ -645,7 +645,6 @@ test("„Załóż” ends the group „Walka” of the pick", () => {
     "strike",
     "throwWeapon",
     "kick",
-    "kickPaw",
     "dodge",
     "spark",
     "gust",

@@ -83,6 +83,19 @@ const NO_FORMER_NAMES = Object.fromEntries(
   Object.keys(TODAY).map((catalogue) => [catalogue, {}]),
 );
 
+/**
+ * The tree of Ala that each document of these versions holds with a branch since taken out of the data:
+ * „Zwinny odskok” of the dodging in version 31, „Kop w łapę” of the kicking from version 32 on (D-545).
+ */
+const emptiedTreesOf = (version) => {
+  const trees = [];
+  const emptied = (skill, skillName) =>
+    trees.push({ characterId: 1, characterName: "Ala", skill, skillName });
+  if (version === 31) emptied("dodging", "Unik przed ciosem");
+  if (version >= 32) emptied("kicking", "Kopanie");
+  return trees;
+};
+
 /** Former names made up beside today's data: `rows` name the identifiers gone, by catalogue. */
 const formerly = (rows) => ({
   today: TODAY,
@@ -505,7 +518,7 @@ for (const older of [
     assert.equal(report.rescued, false);
     assert.equal(report.outingEnded, true);
     assert.deepEqual(report.lost, []);
-    assert.deepEqual(report.emptiedTrees, []);
+    assert.deepEqual(report.emptiedTrees, emptiedTreesOf(older.version));
     // The programs that hold a gone part (D-547) are named as such, not as lost.
     assert.deepEqual(report.programsWithGone, [
       "Las nocą",
@@ -536,8 +549,12 @@ for (const older of [
         ...character.skills,
         ...(character.name === "Ola" ? fromTheLoop : {}),
       };
+      const emptied = emptiedTreesOf(older.version)
+        .filter(({ characterName }) => characterName === character.name)
+        .map(({ skill }) => skill);
       for (const [id, skill] of Object.entries(skills)) {
-        assert.deepEqual(kept.skills[id], skill, `${character.name} ${id}`);
+        const expected = emptied.includes(id) ? { ...skill, ranks: {} } : skill;
+        assert.deepEqual(kept.skills[id], expected, `${character.name} ${id}`);
       }
     });
     const [ala, , ewa] = state.team.characters;
@@ -585,7 +602,7 @@ for (const older of [
       assert.deepEqual(ewa.skills[id], skill, id);
       assert.ok(state.understanding.trees.includes(id), id);
     }
-    assert.deepEqual(report.emptiedTrees, []);
+    assert.deepEqual(report.emptiedTrees, emptiedTreesOf(older.version));
     assert.deepEqual(report.lost, []);
   });
 
@@ -620,13 +637,13 @@ const SEVEN_TREES = {
   },
   eating: { practice: 40, ranks: { quickMeal: 2 } },
   kicking: { practice: 30, ranks: { heavierKick: 2 } },
-  dodging: { practice: 35, ranks: { agileDodge: 1 } },
+  dodging: { practice: 35, ranks: {} },
   oneHandedCombat: { practice: 31, ranks: { strongerStrike: 1 } },
   senseSpell: { practice: 30, ranks: { furtherSense: 1 } },
   renewSpell: { practice: 15, ranks: { deeperRenew: 2 } },
 };
 
-test("a mage of version 31 keeps the practice and the bought ranks of the seven trees of the branches that are no number", () => {
+test("a mage of version 31 keeps the practice and the bought ranks of the seven trees of the branches that are no number, but the tree of a branch since taken out", () => {
   // decision: D-545 "In every other case, a change of a number of the tree or a new branch among them, the tree stays bought whole."
   const { state, report } = carried(DOCUMENT_OF_31);
   assert.equal(report.rescued, false);
@@ -636,7 +653,8 @@ test("a mage of version 31 keeps the practice and the bought ranks of the seven 
     assert.deepEqual(ala.skills[id], skill, id);
     assert.ok(state.understanding.trees.includes(id), id);
   }
-  assert.deepEqual(report.emptiedTrees, []);
+  // „Zwinny odskok” is in the data no more, so the tree of „Unik przed ciosem” comes back empty.
+  assert.deepEqual(report.emptiedTrees, emptiedTreesOf(31));
   assert.deepEqual(report.lost, []);
 });
 
@@ -679,7 +697,7 @@ function assertAddedUnseen(document, state, list, ids) {
  * The actions the branches that are no number open in the trees each document knows, in the order of
  * the data: the documents of versions 24 to 30 know no tree of „Wyczucie” and of „Odnowa”.
  */
-const OPENED_IN_OLDER = ["dismantleCampfire", "throwWeapon", "kickPaw"];
+const OPENED_IN_OLDER = ["dismantleCampfire", "throwWeapon"];
 const OPENED_ACTIONS = [
   [DOCUMENT_OF_24, OPENED_IN_OLDER],
   [DOCUMENT_OF_25, OPENED_IN_OLDER],
@@ -1147,13 +1165,16 @@ test("the document of version 43 is carried with its programs as they stood, no 
     "Obóz",
     "Program 2 (z wyprawy)",
   ]);
-  // Every program of the list with its content, and the one kept from the copy with the copy's own.
+  // Every program of the list with its content, and the one kept from the copy with the copy's own,
+  // each rule with „Kopnij w łapę” holding „Kopnij” (D-1244).
+  const held = [
+    ...DOCUMENT_OF_43.game.programs.map(({ program }) => program),
+    DOCUMENT_OF_43.game.run.copy.program,
+  ];
+  assert.match(JSON.stringify(held), /"kickPaw"/, "precondition");
   assert.deepEqual(
     state.programs.map(({ program }) => program),
-    [
-      ...DOCUMENT_OF_43.game.programs.map(({ program }) => program),
-      DOCUMENT_OF_43.game.run.copy.program,
-    ],
+    JSON.parse(JSON.stringify(held).replaceAll('"kickPaw"', '"kick"')),
   );
   assert.equal("functions" in state, false);
   assert.equal("nextFunctionId" in state, false);

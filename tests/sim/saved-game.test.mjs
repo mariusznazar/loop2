@@ -246,8 +246,9 @@ test("a document of the current version loads into the state it describes", () =
         ),
     "precondition: the Understanding holds „Zapas” and a rule „Zapas co najmniej”",
   );
-  // The seven branches that are no number (D-772), the actions and the condition they open in a
-  // program, and „Kopnij w łapę” and „Rzuć” in a fight, so the load below has them to give back.
+  // The six branches that are no number (D-772), the actions and the condition they open in a
+  // program, a branch with ranks of „Kopanie”, and „Zawierucha” and „Rzuć” in a fight, so the load below
+  // has them to give back.
   const [alaOfDocument] = DOCUMENT.game.team.characters;
   const bought = Object.values(alaOfDocument.skills).flatMap((skill) =>
     Object.keys(skill.ranks),
@@ -255,11 +256,11 @@ test("a document of the current version loads into the state it describes", () =
   for (const branch of [
     "dismantling",
     "warmMeal",
-    "pawKick",
     "vigilance",
     "weaponThrow",
     "summoning",
     "greatRenewing",
+    "heavierKick",
   ])
     assert.ok(bought.includes(branch), `precondition: ${branch} is bought`);
   const rules = DOCUMENT.game.programs.flatMap((entry) =>
@@ -267,7 +268,7 @@ test("a document of the current version loads into the state it describes", () =
   );
   for (const kind of [
     "dismantleCampfire",
-    "kickPaw",
+    "gale",
     "throwWeapon",
     "summon",
     "greatRenewal",
@@ -283,7 +284,7 @@ test("a document of the current version loads into the state it describes", () =
   const fought = DOCUMENT.game.run.lastCombat.result.exchanges.map(
     (turn) => turn.characterAction?.action.kind,
   );
-  assert.ok(fought.includes("kickPaw") && fought.includes("throwWeapon"));
+  assert.ok(fought.includes("gale") && fought.includes("throwWeapon"));
   const second = DOCUMENT.game.programs.find((entry) => entry.id === 3);
   const [, night] = second.program.groups;
   assert.ok(
@@ -3938,7 +3939,7 @@ test("the document of the current version holds counts of blows, a strike that b
       ["strike", true, true],
       ["pressure", false, false],
       ["pressure", true, false],
-      ["kickPaw", false, false],
+      ["gale", false, false],
       ["throwWeapon", true, false],
     ],
   );
