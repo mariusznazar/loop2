@@ -58,13 +58,19 @@ the port at which its server is reached.
 
 ## program rule
 
-A program rule is a pair held by a program: a condition, which may join several conditions by AND and OR, and an action of a character.
+A program rule is a pair held by a program or a function: a condition, which may join several conditions by AND and OR, and an action of a character or, in a program, a use of a function.
 
 - **Not:** none
 
 ## rule group
 
 A rule group is a named set of program rules under a condition of its own.
+
+- **Not:** none
+
+## function
+
+A function is a group of program rules written once under a name and used in programs as an action.
 
 - **Not:** none
 
@@ -327,7 +333,7 @@ A loop record is the largest number of map runs of one earning loop completed in
 
 ## content revision
 
-A content revision is the count a program of the player's list carries, 0 when the program is made and one higher at each save after which its rules, rule groups or trip plan differ, a rename leaving it as it is, which the game state keeps and the server neither gives nor reads, unlike the revision the server gives each save it accepts (D-209).
+A content revision is the count a program of the player's list carries, 0 when the program is made and one higher at each save after which its rules, rule groups or trip plan differ and at each save after which the rules of a function it uses differ, a rename leaving it as it is, which the game state keeps and the server neither gives nor reads, unlike the revision the server gives each save it accepts (D-209).
 
 - **Not:** none
 
