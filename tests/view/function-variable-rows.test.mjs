@@ -152,6 +152,7 @@ test("the rules of an unfolded function stand with the values of the use written
       "Jagoda",
     ]);
     assert.equal(row.querySelector(".rule-variable-name"), null);
+    assert.notEqual(textOf(rowOf(root, inner(2)), ".rule-time"), null);
   }));
 
 test("on the page of a function the names of the variables stand on their field, the unit outside it", async () =>
@@ -198,6 +199,12 @@ test("on the page of a function the names of the variables stand on their field,
     ]);
     assert.equal(textOf(row, ".rule-action"), "Zbierz — surowiec");
     assert.equal(row.querySelector(".rule-variable-value"), null);
+    // decision: D-293 "At a rule whose action is a use of a function no time stands, and each rule of the function shows the time of its action."
+    assert.equal(textOf(row, ".rule-time"), "10 min");
+    // The recipe of the thing gives the time of a making, and each use holds another thing.
+    const making = rowOf(root, innerRuleId({ user: 0, inner: 2 }));
+    assert.equal(textOf(making, ".rule-action"), "Wytwórz — wyrób");
+    assert.equal(making.querySelector(".rule-time"), null);
   }));
 
 test("a thing that does not fit gives its reason on the folded row, also while the group does not hold", async () =>

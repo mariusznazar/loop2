@@ -19,14 +19,16 @@ import { actionPrice } from "../sim/action-price.js";
 import { onStep, type ConditionNumber } from "../sim/program.js";
 import { freeName } from "../sim/programs.js";
 import { sameData } from "../sim/program-lookup.js";
-import { actionMinutes, skillsOn } from "../sim/skills.js";
+import { actionMinutes, actionTarget, skillsOn } from "../sim/skills.js";
 import { editorRepertoire } from "../sim/understanding.js";
+import { markIn } from "../sim/variable-edits.js";
 import type {
   Action,
   GameState,
   GroupId,
   Program,
   ProgramRule,
+  RuleAction,
   RuleGroup,
   ProgramKind,
 } from "../sim/types.js";
@@ -475,6 +477,24 @@ export function actionTime(
       )
     : base;
   return `${minutes} min`;
+}
+
+/**
+ * The time beside the action of a rule (D-293), that of its target where the target gives it. A variable in
+ * place of the target has another thing in each use, so the time is that of the bare verb there, and none
+ * where the target gives it. A gone action has no time (D-547), and neither has a use of a function.
+ */
+export function ruleActionTime(
+  state: GameState,
+  action: RuleAction,
+): string | null {
+  if (isGonePart(action) || isFunctionUse(action)) return null;
+  const varied = markIn(action, "thing") !== undefined;
+  return actionTime(
+    state,
+    action.kind,
+    varied ? undefined : actionTarget(action),
+  );
 }
 
 /**

@@ -31,7 +31,6 @@ import type { ConditionBar } from "../sim/program.js";
 import type { RuleSigns } from "../sim/run-readouts.js";
 import type { PickRow } from "../sim/pick-reading.js";
 import type { RuleFault } from "../sim/rule-faults.js";
-import { actionTarget } from "../sim/skills.js";
 import type {
   FunctionId,
   GameState,
@@ -48,8 +47,8 @@ import type { FunctionContent } from "../sim/program-check.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
 import {
-  actionTime,
   groupNumber,
+  ruleActionTime,
   ruleNumber,
   type RuleField,
 } from "./program-editor.js";
@@ -684,12 +683,8 @@ export function RuleRow({ parts, groupId, rule, id, number }: RuleRowProps) {
     fault === undefined
       ? null
       : faultWords(parts.expanded, id, fault, parts.name);
-  // The time of an action whose target gives it is that of the target, and no price stands in the row;
-  // a gone action has no time (D-547), and a use of a function none of its own.
-  const time =
-    isGonePart(filled.action) || isFunctionUse(filled.action)
-      ? null
-      : actionTime(state, filled.action.kind, actionTarget(filled.action));
+  // No price stands in the row, and a use of a function has no time of its own.
+  const time = ruleActionTime(state, filled.action);
   const judged = signs?.judgement.rules[id];
   // The words of a gone part already stand in the line, so the reason they give is not repeated (D-547).
   // The rule whose action goes on names no reason, so it does not say at once that it runs and cannot

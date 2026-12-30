@@ -9,6 +9,7 @@ import { useLayoutEffect, useRef } from "react";
 import { programConditionDef } from "../sim/camp-programs.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { targetName } from "../sim/element-words.js";
+import { valueInUse } from "../sim/function-variables.js";
 import { goneWords, isGonePart } from "../sim/gone-parts.js";
 import { isFunctionUse } from "../sim/program-functions.js";
 import { conditionNumber } from "../sim/program.js";
@@ -162,7 +163,7 @@ export function VariableValues({
     <RuleEditingSection heading="Zmienne">
       <div className="variable-values">
         {variables.map((variable) => {
-          const value = action.values?.[variable.id] ?? variable.initial;
+          const value = valueInUse(variable, action);
           const pick = `variable:${variable.id}` as const;
           return (
             <div className="variable-row" key={variable.id}>

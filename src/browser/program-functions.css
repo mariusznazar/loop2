@@ -290,6 +290,11 @@
   overflow-wrap: anywhere;
 }
 
+/* The game has no heavier weight than this, and the browser would smear the letters to its own (D-43). */
+.variable-choice-label > strong {
+  font-weight: var(--font-weight-emphasis);
+}
+
 /*
  * The phone layout (D-396): the row of a use holds its collapser beside its text, as the header of a
  * group does, the text a box over the rest of the row; the rules inside are set in by a smaller step,
@@ -300,6 +305,33 @@
     flex: 1 1 0;
     align-self: stretch;
     align-content: center;
+  }
+
+  /*
+   * A name with no spaces that is wider than the room beside the column at the right puts that column
+   * under the sentence, which then takes the width of the row up to „⠿” and the number: broken into the
+   * room beside the column, such a name stands there a few letters to a line. The sentence is held to
+   * that width, so that a longer name still breaks in its row.
+   */
+  .rule-list-row.rule-use .rule-list-body {
+    flex-wrap: wrap;
+  }
+
+  .rule-list-row.rule-use .rule-sentence {
+    min-width: auto;
+    max-width: calc(100% - 2 * var(--space-xl) - var(--space-xs));
+  }
+
+  .rule-list-row.rule-use .rule-side {
+    margin-left: auto;
+  }
+
+  .rule-list-row.rule-use .rule-action {
+    min-width: 0;
+  }
+
+  .rule-list-row.rule-use .rule-action-words {
+    overflow-wrap: break-word;
   }
 
   .rule-inner-list,

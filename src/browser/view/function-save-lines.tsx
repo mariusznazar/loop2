@@ -61,7 +61,8 @@ export function functionSaveLines(state: GameState): SaveLine[] {
     run.copy,
     state.programs,
     state.functions,
-    { items: state.understanding.items, run },
+    // As the save itself reads them: what it writes stands in no map run, so no map narrows it.
+    { items: state.understanding.items },
   );
   const unfitLine = unfitText(unfit);
   const owned = programById(state.programs, run.copy.programId) !== undefined;

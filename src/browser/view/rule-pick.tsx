@@ -15,7 +15,6 @@ import { programActionDef, programConditionDef } from "../sim/camp-programs.js";
 import { isGonePart, passedOverPart } from "../sim/gone-parts.js";
 import { isFunctionUse } from "../sim/program-functions.js";
 import { isOpposite } from "../sim/rule-conditions.js";
-import { actionTarget } from "../sim/skills.js";
 import type {
   Action,
   Condition,
@@ -32,7 +31,7 @@ import { ReactNumberField } from "./controls/react-number-field.js";
 import {
   actionFieldValue,
   actionPriceText,
-  actionTime,
+  ruleActionTime,
   readNumberField,
   type RuleField,
 } from "./program-editor.js";
@@ -417,9 +416,7 @@ export function ActionRow({
   // A gone action and a use of a function have no time or description to draw: neither has a kind
   // (D-547, D-293). A use has the icon of the functions, a gone action none.
   const kindless = isGonePart(action) || isFunctionUse(action);
-  const time = kindless
-    ? null
-    : actionTime(state, action.kind, actionTarget(action));
+  const time = ruleActionTime(state, action);
   return (
     <div className="rule-panel-action">
       <div className="rule-panel-action-row condition-row-place">

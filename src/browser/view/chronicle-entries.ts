@@ -332,8 +332,9 @@ function functionPlaces(
 
 /**
  * The entries of the changes of the rules of the functions of the copy (D-1148): one for each change,
- * however many rules use the function, under the number of the first of them, whose values fill the
- * rules before the change and after it, so that a change after which they read as before gives none.
+ * however many rules use the function, read as the first of them in which it shows: under its number,
+ * the rules before the change and after it filled with its values. A change after which every use reads
+ * as before gives none.
  * A function the copy did not hold before, or no longer uses, gives none, since the entry of the
  * program's rule names it.
  */
@@ -346,20 +347,21 @@ function functionChangeTexts(
   const moved = move?.kind === "rule" ? innerRuleOf(move.ruleId) : null;
   return (after.functions ?? []).flatMap((is) => {
     const was = before.functions?.find((each) => each.id === is.id);
-    const first = places.find(
-      ([, { rule }]) => isFunctionUse(rule.action) && rule.action.use === is.id,
-    );
-    if (was === undefined || first === undefined) return [];
-    const { number, rule } = first[1];
-    const use = rule.action as FunctionUse;
-    return ruleChangeTexts(
-      functionPlaces(filledFunction(was, use), number),
-      functionPlaces(filledFunction(is, use), number),
-      () => false,
-      moved === null ? null : { kind: "rule", ruleId: moved.inner },
-      // The rules of a function use none.
-      { before: [], now: [] },
-    );
+    if (was === undefined) return [];
+    for (const [, { number, rule }] of places) {
+      const { action } = rule;
+      if (!isFunctionUse(action) || action.use !== is.id) continue;
+      const texts = ruleChangeTexts(
+        functionPlaces(filledFunction(was, action), number),
+        functionPlaces(filledFunction(is, action), number),
+        () => false,
+        moved === null ? null : { kind: "rule", ruleId: moved.inner },
+        // The rules of a function use none.
+        { before: [], now: [] },
+      );
+      if (texts.length > 0) return texts;
+    }
+    return [];
   });
 }
 

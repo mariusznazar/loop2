@@ -17,7 +17,10 @@ import {
   editFunctionInCopy,
   makeFunctionInCopy,
 } from "../../dist/browser/sim/function-acts.js";
-import { deleteProgram } from "../../dist/browser/sim/programs.js";
+import {
+  deleteProgram,
+  saveCopyIntoProgram,
+} from "../../dist/browser/sim/programs.js";
 import { EndQuestion } from "../../dist/browser/view/end-question.js";
 import { functionSaveLines } from "../../dist/browser/view/function-save-lines.js";
 import { createProgramPanel } from "../../dist/browser/view/program-panel.js";
@@ -254,4 +257,36 @@ test("a save says where a rule of the changed function will not work in another 
     "Nie zadziała: reguła 1 w programie B (reguła 1.1) — patyk tu nie pasuje.",
   ]);
   assert.deepEqual(warnings(state), [false, true]);
+});
+
+// Catches a sentence that narrows the values by the map of the run, which the save does not.
+test("a save foretells the values it writes, also where the map lacks the thing", () => {
+  const plain = saved(2, "B", programOf([rule(1, ALWAYS, use(5))]));
+  const start = send(
+    gameWith(
+      [saved(1, "A", programOf([rule(1, ALWAYS, use(5))])), plain],
+      [GATHER],
+    ),
+    { mapId: "forest", characterId: 1 },
+    1760000000000,
+  ).state;
+  // Of the things that can be both gathered and eaten the player knows the mushroom, which the forest lacks.
+  const known = {
+    ...start,
+    understanding: { ...start.understanding, items: ["stick", "mushroom"] },
+  };
+  const state = editFunctionInCopy(known, 5, {
+    rules: [
+      rule(1, ALWAYS, thing(1, { kind: "gather", resource: "berry" })),
+      rule(2, ALWAYS, thing(1, { kind: "eat", item: "berry" })),
+    ],
+    nextRuleId: 3,
+    variables: [thingVariable(1, "stick")],
+    nextVariableId: 2,
+  }).state;
+  assert.deepEqual(texts(state), ["Zapis w programie zmieni też program B."]);
+  const kept = saveCopyIntoProgram(state).state;
+  assert.deepEqual(kept.programs[1].program.groups[0].rules[0].action.values, {
+    1: "mushroom",
+  });
 });

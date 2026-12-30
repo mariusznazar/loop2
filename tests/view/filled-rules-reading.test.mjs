@@ -119,6 +119,26 @@ test("a changed rule of a function is read as the first use of it fills it", () 
   ]);
 });
 
+// Catches a change compared with the values of the first use alone, which reads there as before.
+test("a change of a function that shows only in its second use is read as that use fills it", () => {
+  // decision: D-292 "A change of a rule of a function that the program uses several times stands in the chronicle as one entry"
+  const uses = (...things) =>
+    things.map((each, at) => rule(at + 1, ALWAYS, useWith(each)));
+  const plain = { ...VARIED, rules: [rule(1, FEW_STICKS, GATHER_BERRY)] };
+  const changedIn = (...things) => {
+    const before = edited(sent(VARIED, useWith("berry")), uses(...things), [
+      VARIED,
+    ]);
+    return entries(before, edited(before, uses(...things), [plain]));
+  };
+  const read = (number) => [
+    `Zmieniono regułę ${number}: „Tu leży mniej niż 2 szt. · Patyk → Zbierz — Patyk” na „Tu leży mniej niż 2 szt. · Patyk → Zbierz — Jagoda”`,
+  ];
+  assert.deepEqual(changedIn("berry", "stick"), read("1.2.1"));
+  assert.deepEqual(changedIn("stick", "stick"), read("1.1.1"));
+  assert.deepEqual(changedIn("berry", "berry"), []);
+});
+
 // Catches a removed use named from the functions of the copy after the act, which no longer hold it.
 test("a removed rule with a function gives its name and values", () => {
   const before = sent(VARIED, useWith("stick"));
