@@ -1,8 +1,9 @@
 /**
  * The words of the variables of a function in the rows of a program, on the page of the function and in the
  * sentence of the editing (D-1147, D-1208): the value a use puts in the place of a variable, or the name of
- * the variable. The list of the rules of a function says through `ShownVariablesContext` which of the two its
- * rows show, so no sentence elsewhere changes. Nothing draws here.
+ * the variable. The list of the rules of a function, and the editing of one of them, say through
+ * `ShownVariablesContext` which of the two their rows show, so no sentence elsewhere changes. Nothing draws
+ * here.
  */
 import { createContext, useContext } from "react";
 import { programConditionDef } from "../sim/camp-programs.js";
