@@ -33,19 +33,13 @@ import {
   type ComponentProps,
   type ReactNode,
   type RefObject,
-  useEffect,
   useId,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import type { MoveHint } from "./chronicle-entries.js";
-import type { ActionId } from "../sim/data/actions.js";
-import { MAPS } from "../sim/data/maps.js";
-import { ownMark } from "../sim/program-functions.js";
-import { ruleSigns } from "../sim/run-readouts.js";
 import type {
-  FunctionId,
   GameState,
   GroupId,
   JoinedCondition,
@@ -53,17 +47,17 @@ import type {
   ProgramRule,
 } from "../sim/types.js";
 import type { ConditionPath } from "./condition-edits.js";
-import { useActionSuggestion } from "./action-suggestion.js";
 import { ConditionField, openRowOf, rowAt } from "./condition-field.js";
 import { ReactTextField } from "./controls/react-text-field.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
 import type { FunctionView } from "./function-editing.js";
-import { editedFunctions } from "./function-picks.js";
-import { type RuleField, renameGroup } from "./program-editor.js";
+import type { RuleField } from "./program-editor.js";
 import {
-  changedProgram,
-  committedNumberProgram,
-  pickedFunctionProgram,
+  type OpenPick,
+  editingKeyDown,
+  editingReadings,
+  pickTargetOf,
+  usePickEdits,
 } from "./rule-panel-edits.js";
 import { useProgramKind } from "./program-kind.js";
 import type { PanelActions } from "./program-panel-parts.js";
@@ -186,9 +180,6 @@ function wantedTarget(
     ? root.querySelector<HTMLElement>(".rule-panel-top > .button")
     : focusTarget(root, wanted, row);
 }
-
-/** The pick that stands open under a row: that of the open row's condition, or that of the action. */
-type OpenPick = "condition" | "action";
 
 /**
  * What stands open in the editing: the row of the condition, null for the first in the order the
@@ -351,28 +342,6 @@ type RulePanelViewProps = RulePanelHandlers &
   };
 
 /**
- * The action the player picked in the editing `openKey` stands open on, null for none: an editing opened on a rule that
- * holds the action has picked none, and another rule, another group or a closed editing starts with none. It is told to the
- * tracker of the hints while it holds, and taken back when the editing goes (D-482). Gives the call that records a pick.
- */
-function usePickedAction(
-  openKey: string,
-  hints: Pick<TutorialTracker, "report"> | undefined,
-) {
-  const [picked, setPicked] = useState<{
-    key: string;
-    action: ActionId;
-  } | null>(null);
-  const action = picked?.key === openKey ? picked.action : null;
-  useEffect(() => {
-    hints?.report({ pickedAction: action });
-  }, [hints, action]);
-  useEffect(() => () => hints?.report({ pickedAction: null }), [hints]);
-  return (value: ActionId | null): void =>
-    setPicked(value === null ? null : { key: openKey, action: value });
-}
-
-/**
  * What `open` names in `program`: the group with its place, the rule, the rule's place in its group for
  * the edits, null for the group's own condition, and the condition and the action the editing changes.
  */
@@ -481,93 +450,40 @@ export function RulePanelView({
     open,
   );
   const opened = useOpenField(open, condition, rule);
-  const { row, single, active, show } = opened;
-  // The name typed into the group's name field while it has the focus; null while it has none.
-  const [name, setName] = useState<string | null>(null);
+  const { row, single, active } = opened;
 
   const programKind = useProgramKind();
   const own = useRef<HTMLElement>(null);
   const crumbId = useId();
   const described = useDescribed(descriptions);
   const pendingFocus = usePendingFocus(own, opened);
-  const pickedAction = usePickedAction(opened.openKey, hints);
+  const pick = usePickEdits({
+    state,
+    program,
+    programKind,
+    opened,
+    target: pickTargetOf(open, group, index, action),
+    onCommit,
+    hints,
+  });
   const bracketMark = useBracketWindow(condition, hints);
-  const suggestion = useActionSuggestion();
 
   if (open === null || group === undefined || condition === undefined)
     return null;
   if (open.ruleId !== null && rule === undefined) return null;
   const groupId = group.id;
-  const justAdded = open.justAdded === true;
-  // The marks beside the conditions stand in the editing of the copy of a map run alone (D-300), as
-  // the function that picks the rule gives them; a rule or group it passed over has none.
-  const judged = copy ? ruleSigns(state)?.judgement.marks : undefined;
-  const held =
-    judged === undefined
-      ? undefined
-      : rule === undefined
-        ? judged.groups[groupId]
-        : judged.rules[rule.id];
-  // A rule of a function is judged under the condition of the use joined with its own.
-  const marks =
-    within === undefined || rule === undefined || held === undefined
-      ? held
-      : ownMark(within.using, rule.condition, held);
-  // What the map of the run asks for, whose count the note of its copy names (D-302).
-  const solving =
-    state.run === null ? undefined : MAPS[state.run.mapId].solving;
-  const functions = editedFunctions(state, copy, programKind, action, within);
+  const { marks, solving, functions } = editingReadings(
+    state,
+    copy,
+    programKind,
+    groupId,
+    rule,
+    action,
+    within,
+  );
+  const edits = { ...pick.edits, described };
 
   const { openRow, openAction, fold } = pickToggles(opened, pendingFocus);
-
-  /** A pick in `field`: the change goes to the page, and no other field opens. */
-  function choose(field: RuleField, value: string): void {
-    if (field === "action") pickedAction(value as ActionId);
-    const changed = changedProgram(
-      state,
-      program,
-      { groupId, index, row, condition: single, action },
-      field,
-      value,
-      programKind,
-    );
-    const next = suggestion.after(
-      { key: opened.openKey, justAdded, state, groupId, index, row },
-      field,
-      value,
-      program,
-      changed,
-    );
-    if (next !== null) onCommit(next);
-  }
-
-  /** A pick of a function: no action is picked, and no condition writes over it (D-988). */
-  function chooseFunction(id: FunctionId): void {
-    if (index === null) return;
-    pickedAction(null);
-    suggestion.end(opened.openKey);
-    const next = pickedFunctionProgram(program, groupId, index, id);
-    if (next !== null) onCommit(next);
-  }
-
-  function commitNumber(value: number): void {
-    const next = committedNumberProgram(program, groupId, index, value, row);
-    if (next !== null) onCommit(next);
-  }
-
-  const edits = {
-    described,
-    group: opened.group,
-    onGroup: (id: string) => show(active, row, id),
-    onChoose: choose,
-  };
-
-  function commitName(): void {
-    if (name === null) return;
-    setName(null);
-    const next = renameGroup(program, groupId, name);
-    if (next !== null) onCommit(next);
-  }
 
   const close = () => closeConfirmingTyped(own, onClose);
 
@@ -590,7 +506,7 @@ export function RulePanelView({
           {...edits}
           state={state}
           condition={single}
-          onCommitNumber={commitNumber}
+          onCommitNumber={pick.commitNumber}
           onDone={() => fold("condition")}
         />
       ) : null}
@@ -603,13 +519,7 @@ export function RulePanelView({
       ref={own}
       aria-labelledby={crumbId}
       {...bracketMark}
-      onKeyDown={(event) => {
-        if (event.key !== "Escape") return;
-        // A menu „⋯” that stands open closes itself on this Escape, and the editing stays (D-501).
-        if (own.current?.querySelector(".more-menu-block") != null) return;
-        event.preventDefault();
-        close();
-      }}
+      onKeyDown={editingKeyDown(own, close)}
     >
       <RuleEditingBar
         crumbId={crumbId}
@@ -626,9 +536,9 @@ export function RulePanelView({
         <>
           <GroupNameField
             groupName={group.name}
-            name={name}
-            setName={setName}
-            commitName={commitName}
+            name={pick.name}
+            setName={pick.setName}
+            commitName={pick.commitName}
             onEnter={() => {
               pendingFocus.current = "conditionRow";
             }}
@@ -653,12 +563,12 @@ export function RulePanelView({
           {active === "action" ? (
             <ActionPickView
               {...edits}
-              group={opened.group ?? suggestion.groupOf(opened.openKey)}
+              group={opened.group ?? pick.groupOf(opened.openKey)}
               state={state}
               action={action}
               onDone={() => fold("action")}
               functions={functions.offered}
-              onChooseFunction={chooseFunction}
+              onChooseFunction={pick.chooseFunction}
             />
           ) : null}
         </ActionSection>
