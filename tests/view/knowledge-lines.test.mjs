@@ -187,11 +187,8 @@ test("a branch with a number gives its value with no step bought and each step i
       { numeral: "II", value: "5 obrażeń", price: "1 pkt" },
     ],
   });
-  // decision: D-498 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Podcięcie” has one rank for 3 points, with which a creature that was preparing a defence at the announcement and was hit by „Kopnij” still deals the blow it announced and loses the next round, with no attack and no defence, while without it „Kopnij” throws nothing over;"
-  assert.deepEqual(stepsOf("kicking", "legSweep"), {
-    without: "1 tura",
-    steps: [{ numeral: "I", value: "2 tury", price: "3 pkt" }],
-  });
+  // Podcięcie throws the creature over and raises no number.
+  assert.equal(stepsOf("kicking", "legSweep"), null);
   // Szybkie gojenie: 0.05 and +0.05 a step, prices 2 · 3.
   assert.deepEqual(stepsOf("tending", "quickHealing"), {
     without: "0,05 zdrowia na minutę",

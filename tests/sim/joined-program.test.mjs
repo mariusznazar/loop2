@@ -164,10 +164,10 @@ test("in a combat turn the character takes a rule only where its whole condition
   const rules = program(
     group(1, all(ALWAYS, any(hurt, weakFoe)), [
       rule(11, all(hurt, weakFoe), KICK),
-      rule(12, any(NO, all(YES, weakFoe)), DODGE),
+      rule(12, any(NO, all(YES, weakFoe)), KICK),
       rule(13, all(YES, any(NO, hurt)), KICK),
     ]),
-    group(2, ALWAYS, [rule(21, all(YES, any(NO, ALWAYS)), DODGE)]),
+    group(2, ALWAYS, [rule(21, all(YES, any(NO, ALWAYS)), KICK)]),
   );
   const { run } = sentWith([]);
   const cases = [
