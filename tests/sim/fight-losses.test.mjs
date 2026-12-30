@@ -1,85 +1,121 @@
-// What the fight with announced moves costs a good program: for each creature apart, with the same
-// gear and no healing, the best reference program loses no more health than the best one did in the
-// fight before the moves were announced.
-//
-// Each number of CASES was counted with this file's own fixture on the game and the reference
-// programs of commit 3d32afc5d: the least health lost by a reference program that beat the creature.
-// A fight that ends in the creature's leaving or in „Podmuch” beats nothing and is not counted. A set
-// of gear with which no program beat a creature then, as the bear with sticks alone, has no case.
+// What the choice of a program costs in a fight, the acceptance criteria of the fight in turns: each
+// program plays 1000 fights against a creature, each with its own seed and attack minute, so its own
+// draws of the dodges, from 100 health, with a character that fights with stamina, no shield and no
+// healing.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
-import { REFERENCE_PROGRAMS } from "./reference-programs.mjs";
+import {
+  always,
+  dodge,
+  kick,
+  prepares,
+  program,
+  staminaAtLeast,
+  strike,
+  strikeWith,
+} from "./reference-programs.mjs";
 
-/** What the character goes into the fight with: what it holds, beside ten sticks, and its energy. */
-const GEAR = {
-  sticks: { held: {}, natureEnergy: 0 },
-  "nature energy": { held: {}, natureEnergy: 100 },
-  "a club": { held: { mainHand: "club" }, natureEnergy: 0 },
-  "a club and a shield": {
-    held: { mainHand: "club", secondHand: "hideShield" },
-    natureEnergy: 100,
-  },
-  "a fang knife": { held: { mainHand: "fangKnife" }, natureEnergy: 0 },
+const FIGHTS = 1000;
+
+const fight = (...rules) =>
+  program({ groups: [{ name: "Walka", rules: [...rules] }] });
+
+/** What holds the weapon: a club in the main hand, or a stick taken from the backpack into it. */
+const WEAPONS = {
+  club: { held: "club", blow: strikeWith("club") },
+  stick: { held: null, blow: strike },
 };
 
-/** The creature, the gear and the health the best program of 3d32afc5d lost. */
-const CASES = [
-  ["wolf", "sticks", 21],
-  ["wolf", "nature energy", 21],
-  ["wolf", "a club", 14],
-  ["wolf", "a club and a shield", 10],
-  ["wolf", "a fang knife", 14],
-  ["bear", "a club", 72],
-  ["bear", "a club and a shield", 60],
-  ["bear", "a fang knife", 84],
-  ["fox", "sticks", 48],
-  ["fox", "nature energy", 40],
-  ["fox", "a club", 24],
-  ["fox", "a club and a shield", 18],
-  ["fox", "a fang knife", 32],
-];
-
-/** The health `program` loses in a fight it wins against `creature`; Infinity where it wins none. */
-function lossOf(program, creature, { held, natureEnergy }) {
-  const { run } = newMapRun(
-    MAPS.forest,
-    1,
-    program,
-    { mapId: "forest", characterId: 1 },
-    { hasNatureEnergy: true },
-  );
-  const gear = { ...run.character.gear };
-  const gearPieces = { ...run.character.gearPieces };
-  for (const [slot, item] of Object.entries(held)) {
-    gear[slot] = item;
-    gearPieces[slot] = pieceOfKind(item);
-  }
-  const character = {
-    ...run.character,
-    gear,
-    gearPieces,
-    backpack: { ...run.character.backpack, stick: 10 },
-  };
-  const result = resolveCombat(
-    { ...run, character, natureEnergy },
-    creature,
-    program,
-  );
-  return result.outcome === "creatureDefeated"
-    ? run.body.health - result.characterHealth
-    : Infinity;
+/** The health the character has lost and whether it died, in each of the fights. */
+function fights(creature, { held }, played) {
+  return Array.from({ length: FIGHTS }, (_, index) => {
+    const { run } = newMapRun(
+      MAPS.forest,
+      index + 1,
+      played,
+      { mapId: "forest", characterId: 1 },
+      { hasNatureEnergy: false },
+    );
+    const character = {
+      ...run.character,
+      gear: { ...run.character.gear, mainHand: held },
+      gearPieces: {
+        ...run.character.gearPieces,
+        mainHand: held && pieceOfKind(held),
+      },
+      backpack: { ...run.character.backpack, stick: 10 },
+    };
+    const result = resolveCombat(
+      {
+        ...run,
+        character,
+        minute: 7 * index,
+        body: { ...run.body, health: 100 },
+      },
+      creature,
+      played,
+    );
+    return {
+      lost: 100 - result.characterHealth,
+      died: result.outcome === "characterDied",
+    };
+  });
 }
 
-for (const [creature, gear, before] of CASES)
-  test(`the best reference program loses to the ${creature} with ${gear} no more than ${before}`, () => {
-    const best = Math.min(
-      ...Object.values(REFERENCE_PROGRAMS).map((program) =>
-        lossOf(program, creature, GEAR[gear]),
-      ),
-    );
-    assert.ok(best <= before, `the best program loses ${best}`);
-  });
+const deaths = (results) => results.filter(({ died }) => died).length;
+
+const meanLost = (results) =>
+  results.reduce((sum, { lost }) => sum + lost, 0) / results.length;
+
+const kicking = (blow) =>
+  fight(
+    [always, dodge],
+    [prepares("guard"), kick],
+    [always, blow],
+    [always, kick],
+  );
+
+test("the program that kicks into the defence dies to the bear in at most 5 % of fights", () => {
+  const { club } = WEAPONS;
+  const died = deaths(fights("bear", club, kicking(club.blow)));
+  assert.ok(died <= 50, `it died in ${died} of ${FIGHTS}`);
+});
+
+test("the program of strikes alone always dies to the bear", () => {
+  const { club } = WEAPONS;
+  assert.equal(
+    deaths(fights("bear", club, fight([always, club.blow]))),
+    FIGHTS,
+  );
+});
+
+test("on the wolf the program that kicks into the defence loses at least one and a half times what the program with a reserve of stamina loses", () => {
+  const { club } = WEAPONS;
+  const reserve = fight(
+    [always, dodge],
+    [staminaAtLeast(50), club.blow],
+    [always, kick],
+  );
+  const kicked = meanLost(fights("wolf", club, kicking(club.blow)));
+  const reserved = meanLost(fights("wolf", club, reserve));
+  assert.ok(
+    kicked >= 1.5 * reserved,
+    `kicking loses ${kicked}, the reserve ${reserved}`,
+  );
+});
+
+test("with a stick the program of strikes alone never dies to the fox and loses less on it than on the wolf", () => {
+  const { stick } = WEAPONS;
+  const strikes = fight([always, stick.blow]);
+  const fox = fights("fox", stick, strikes);
+  assert.equal(deaths(fox), 0);
+  const wolf = meanLost(fights("wolf", stick, strikes));
+  assert.ok(
+    meanLost(fox) < wolf,
+    `the fox takes ${meanLost(fox)}, the wolf ${wolf}`,
+  );
+});
