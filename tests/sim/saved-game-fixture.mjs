@@ -557,10 +557,8 @@ export const DOCUMENT = {
       5: 0,
       6: 0,
       "-469762049": 2,
-      "-469762050": 0,
       "-469762051": 0,
       "-536870913": 0,
-      "-536870914": 0,
       "-536870915": 0,
     },
     countsProgram: null,
@@ -1611,15 +1609,6 @@ export const DOCUMENT = {
                 action: { kind: "eat", item: "berry", thingVariable: 1 },
               },
               {
-                id: 2,
-                condition: {
-                  kind: "satietyBelow",
-                  value: 20,
-                  numberVariable: 2,
-                },
-                action: { kind: "explore" },
-              },
-              {
                 id: 3,
                 condition: { gone: "Stary warunek" },
                 action: { gone: "Wytwórz — tłuk" },
@@ -1662,15 +1651,6 @@ export const DOCUMENT = {
                   ],
                 },
                 action: { kind: "eat", item: "berry", thingVariable: 1 },
-              },
-              {
-                id: 2,
-                condition: {
-                  kind: "satietyBelow",
-                  value: 30,
-                  numberVariable: 2,
-                },
-                action: { kind: "explore" },
               },
               {
                 id: 3,
