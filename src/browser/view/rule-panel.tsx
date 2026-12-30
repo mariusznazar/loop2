@@ -28,8 +28,11 @@
  * in the order of Tab, so Tab leaves the grid. The button back of the bar, „Gotowe” and Escape, the last read in the
  * editing and left to an open menu „⋯” while one stands, ask the page to close it through `onClose`, after
  * the field that holds the focus has confirmed what was typed into it; opening another rule is the
- * page's, by `open`. The focus goes to the button back of the bar when the editing opens. Nothing runs when
- * the module is imported.
+ * page's, by `open`. The focus goes to the button back of the bar when the editing opens.
+ *
+ * „Zrób z tego funkcję” of a group puts the choice of the variables of the new function
+ * (`variable-choice.tsx`) in the place of its editing; giving it up gives the editing back, with the
+ * focus on that button (D-1142). Nothing runs when the module is imported.
  */
 import {
   type ComponentProps,
@@ -40,6 +43,9 @@ import {
   useRef,
   useState,
 } from "react";
+import { takenNames, UNNAMED_FUNCTION } from "../sim/function-copy.js";
+import type { FunctionContent } from "../sim/program-check.js";
+import { freeName } from "../sim/programs.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import type {
   GameState,
@@ -47,7 +53,9 @@ import type {
   JoinedCondition,
   Program,
   ProgramRule,
+  RuleGroup,
 } from "../sim/types.js";
+import { choiceRefusal, groupContent } from "../sim/variable-edits.js";
 import type { ConditionPath } from "./condition-edits.js";
 import { ConditionField, openRowOf, rowAt } from "./condition-field.js";
 import { ReactTextField } from "./controls/react-text-field.js";
@@ -72,6 +80,7 @@ import {
 } from "./rule-pick.js";
 import {
   GROUP_CONDITION_SENTENCE,
+  MAKE_FUNCTION_TEXT,
   RuleEditingBar,
   RuleEditingBottom,
   RuleEditingSection,
@@ -83,6 +92,7 @@ import {
 } from "./rule-editing.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import type { TutorialTracker } from "./tutorial-tracker.js";
+import { VariableChoice } from "./variable-choice.js";
 import { VariableValues } from "./variable-values.js";
 
 /**
@@ -170,8 +180,11 @@ function GroupNameField({
   );
 }
 
-/** Where the focus goes once it stands drawn: a place of `focusTarget`, or the button back of the bar. */
-type Wanted = PanelFocus | "back";
+/**
+ * Where the focus goes once it stands drawn: a place of `focusTarget`, the button back of the bar, or
+ * „Zrób z tego funkcję”.
+ */
+type Wanted = PanelFocus | "back" | "make";
 
 /** The element `wanted` names in the editing `root`; null while it stands not. */
 function wantedTarget(
@@ -179,9 +192,15 @@ function wantedTarget(
   wanted: Wanted,
   row: readonly number[],
 ): HTMLElement | null {
-  return wanted === "back"
-    ? root.querySelector<HTMLElement>(".rule-panel-top > .button")
-    : focusTarget(root, wanted, row);
+  if (wanted === "back")
+    return root.querySelector<HTMLElement>(".rule-panel-top > .button");
+  if (wanted !== "make") return focusTarget(root, wanted, row);
+  const bottom = root.querySelectorAll<HTMLElement>(
+    ".rule-panel-bottom > .button",
+  );
+  return (
+    [...bottom].find((each) => each.textContent === MAKE_FUNCTION_TEXT) ?? null
+  );
 }
 
 /**
@@ -405,6 +424,57 @@ function pickToggles(
   };
 }
 
+/**
+ * „Zrób z tego funkcję” of the group `group` (D-1142): `start` answers the button, and `choice` is what
+ * stands in the place of the editing while the player chooses the variables, null otherwise. A group with
+ * no thing and no number makes the function at once.
+ */
+function useFunctionMaking({
+  state,
+  copy,
+  openKey,
+  group,
+  pendingFocus,
+  functionActs,
+  onCopied,
+}: Pick<RulePanelViewProps, "state" | "copy" | "functionActs" | "onCopied"> & {
+  openKey: string;
+  group: RuleGroup | undefined;
+  pendingFocus: RefObject<Wanted | null>;
+}) {
+  const [choosingFor, setChoosingFor] = useState<string | null>(null);
+  if (group === undefined) return { start: () => {}, choice: null };
+  const make = (chosen?: FunctionContent): void => {
+    functionActs.makeFunction(group.id, chosen);
+    onCopied({ groupId: group.id, ruleId: null });
+  };
+  const start = (): void => {
+    if (choiceRefusal(groupContent(group)) === "nothing") make();
+    else setChoosingFor(openKey);
+  };
+  if (choosingFor !== openKey) return { start, choice: null };
+  // The name the function will bear, as `function-acts.ts` gives it.
+  const taken = takenNames([
+    ...(state.functions ?? []),
+    ...((copy ? state.run?.copy.functions : undefined) ?? []),
+  ]);
+  const name = freeName(taken, group.name.trim() || UNNAMED_FUNCTION);
+  const choice = (
+    <VariableChoice
+      before={groupContent(group)}
+      back="Grupa"
+      title={`Nowa funkcja „${name}”`}
+      make="Utwórz funkcję"
+      onMake={make}
+      onGiveUp={() => {
+        pendingFocus.current = "make";
+        setChoosingFor(null);
+      }}
+    />
+  );
+  return { start, choice };
+}
+
 /** The section „Co robi” of a rule: the row of its action and, under it, the pick given as `children`. */
 function ActionSection({
   state,
@@ -469,11 +539,25 @@ export function RulePanelView({
     onCommit,
     hints,
   });
-  const bracketMark = useBracketWindow(condition, hints);
+  const making = useFunctionMaking({
+    state,
+    copy,
+    openKey: opened.openKey,
+    group,
+    pendingFocus,
+    functionActs,
+    onCopied,
+  });
+  // The choice draws nothing of the condition, so no window of a bracket stands over it.
+  const bracketMark = useBracketWindow(
+    making.choice === null ? condition : undefined,
+    hints,
+  );
 
   if (open === null || group === undefined || condition === undefined)
     return null;
   if (open.ruleId !== null && rule === undefined) return null;
+  if (making.choice !== null) return making.choice;
   const groupId = group.id;
   const { marks, solving, functions } = editingReadings(
     state,
@@ -599,6 +683,7 @@ export function RulePanelView({
         onCopied={onCopied}
         onDone={close}
         functions={functions.held}
+        onMakeFunction={making.start}
         functionActs={functionActs}
       />
     </section>

@@ -76,6 +76,9 @@ const FED_COPY_NOTE = "Zmiana zeruje passę i czas najedzonych wędrowców.";
 const GONE_NOTE =
   "Żeby skopiować, najpierw wymień albo usuń element, który nie działa w tej wersji.";
 
+/** The words of the button that makes a function of a group, by which the panel finds it (D-1142). */
+export const MAKE_FUNCTION_TEXT = "Zrób z tego funkcję";
+
 /** Why „Zrób z tego funkcję” stands off (D-1142). */
 const MAKE_NOTES: Record<MakeRefusal, string> = {
   empty: "Grupa nie ma reguł.",
@@ -301,8 +304,10 @@ type BottomProps = {
   onDone: () => void;
   /** The functions the uses of the program name. */
   functions: readonly ProgramFunction[] | undefined;
-  /** „Zrób z tego funkcję” and „Rozwiń na reguły” of the program shown. */
-  functionActs: Pick<PanelActions, "makeFunction" | "unfoldUse">;
+  /** „Zrób z tego funkcję”, at the editing of a group. */
+  onMakeFunction: () => void;
+  /** „Rozwiń na reguły” of the program shown. */
+  functionActs: Pick<PanelActions, "unfoldUse">;
 };
 
 /**
@@ -349,7 +354,7 @@ export function focusAfterDeletion(
  * the map asks for one (D-302), the destructive „Usuń regułę” or „Usuń z regułami”, which deletes the rule
  * or the group at once (D-303, D-507), the editing closing with it, beside it „Kopiuj regułę” or „Kopiuj z
  * regułami” (D-987), disabled with a sentence where the rule or the group holds an element the game no
- * longer has (D-547), at a group „Zrób z tego funkcję”, after which the group stands on the list, and at a
+ * longer has (D-547), at a group „Zrób z tego funkcję”, which asks the panel to make one, and at a
  * rule with a function „Rozwiń na reguły”, each disabled with a sentence that says why (D-1142, D-1143),
  * and the main button „Gotowe” (D-274).
  */
@@ -363,6 +368,7 @@ export function RuleEditingBottom({
   onCopied,
   onDone,
   functions,
+  onMakeFunction,
   functionActs,
 }: BottomProps) {
   const groupAt = program.groups.findIndex((each) => each.id === groupId);
@@ -378,11 +384,6 @@ export function RuleEditingBottom({
   const unmade = isRule ? null : makeRefusal(group);
   const uses = isRule && isFunctionUse(group.rules[ruleAt].action);
   const kept = uses ? unfoldRefusal(program, ruleId, functions) : null;
-
-  function make(): void {
-    functionActs.makeFunction(groupId);
-    onCopied({ groupId, ruleId: null });
-  }
 
   function remove(): void {
     const next = isRule
@@ -429,10 +430,10 @@ export function RuleEditingBottom({
       />
       {isRule ? null : (
         <ReactButton
-          text="Zrób z tego funkcję"
+          text={MAKE_FUNCTION_TEXT}
           variant="small"
           disabled={unmade !== null}
-          onClick={make}
+          onClick={onMakeFunction}
         />
       )}
       {uses ? (
