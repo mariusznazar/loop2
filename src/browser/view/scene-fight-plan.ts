@@ -7,13 +7,8 @@
  * when the module is imported.
  */
 import { BALANCE } from "../sim/data/balance.js";
+import { runInMs, turnEntered, turnMs } from "./fight-time.js";
 import { sameTurnLook, type TurnLook } from "./scene-turn-looks.js";
-
-/** How long the creature that attacks runs in, in milliseconds at the pace 1. */
-const RUN_IN_MS = 300;
-
-/** The shortest time left at an attack: no result can come before the clock's next reading. */
-const SHORTEST_LEFT_MS = 200;
 
 /** The shortest turn whose actions a player can tell, in milliseconds of real time, however many steps it has. */
 const SHORTEST_TURN_MS = 160;
@@ -271,18 +266,18 @@ function losesIn(
 }
 
 /**
- * The turns of a fight dividing the scene time from `from` to `ends` equally, planned at `now`. The
- * threat that stands at `from` began at `threatFrom` and runs on into the first of them.
+ * The turns of a fight one after another from the scene time `from` on, each at its full length at `pace`,
+ * planned at `now`. The threat that stands at `from` began at `threatFrom` and runs on into the first of them.
  */
-function dividedTurns(
+function laidTurns(
   turns: readonly FightTurn[],
-  { begins: from, ends }: Span,
-  now: number,
+  from: number,
+  { pace, now }: { pace: number; now: number },
   threatFrom = from,
 ): PlannedTurn[] {
-  const slotMs = (ends - from) / turns.length;
+  const slotMs = turnMs(pace);
   const shown = slotMs >= SHORTEST_TURN_MS;
-  const edge = (index: number) => from + ((ends - from) * index) / turns.length;
+  const edge = (index: number) => from + slotMs * index;
   return turns.map(({ look, stepsMs, hits, flashesAtMs }, index) => {
     const turn = { begins: edge(index), ends: edge(index + 1) };
     const timings = stepsMs.map((movementsMs, step) => ({
@@ -351,11 +346,15 @@ export function planFight(
   madeAt: PlanMadeAt,
   flashed: readonly number[] = [],
 ): FightPlan {
-  const planOf = (runIn: Span | null, slots: Span): FightPlan => ({
+  const planOf = (runIn: Span | null, turnsFrom: number): FightPlan => ({
     runIn,
-    turnsFrom: slots.begins,
-    turns: withinFlashLimit(dividedTurns(turns, slots, now), flashed, now),
-    threatFrom: slots.begins,
+    turnsFrom,
+    turns: withinFlashLimit(
+      laidTurns(turns, turnsFrom, { pace, now }),
+      flashed,
+      now,
+    ),
+    threatFrom: turnsFrom,
     pace,
     flashed,
   });
@@ -366,15 +365,16 @@ export function planFight(
       turns.length === 0 ? minutes : Math.min(minutes, BALANCE.combatMinutes);
     const wholeMs =
       (counted * 1000) / (BALANCE.gameMinutesPerRealSecond * pace);
-    const ends = now + leftMs;
-    const begins = ends - wholeMs + Math.min(RUN_IN_MS / pace, wholeMs);
-    return planOf(null, { begins, ends });
+    if (turns.length === 0) {
+      const runInEnds = Math.min(runInMs(pace), wholeMs);
+      return planOf(null, now + leftMs - wholeMs + runInEnds);
+    }
+    const { turn, share } = turnEntered(1 - leftMs / wholeMs, turns.length);
+    return planOf(null, now - (turn + share) * turnMs(pace));
   }
-  const sceneMs = Math.max(leftMs, SHORTEST_LEFT_MS);
-  const runInMs = madeAt === "attack" ? Math.min(RUN_IN_MS / pace, sceneMs) : 0;
-  const begins = now + runInMs;
-  const runIn = runInMs === 0 ? null : { begins: now, ends: begins };
-  return planOf(runIn, { begins, ends: now + sceneMs });
+  if (madeAt === "attackStop") return planOf(null, now);
+  const arrives = now + runInMs(pace);
+  return planOf({ begins: now, ends: arrives }, arrives);
 }
 
 /** How much of a step has played at an instant, counted in its own length. */
@@ -488,7 +488,7 @@ function firstChanged(
   return null;
 }
 
-/** The turns a new plan keeps, and from when the rest of the turns divide the time. */
+/** The turns a new plan keeps, and from when the rest of the turns follow. */
 type Kept = { turns: PlannedTurn[]; from: number; threatFrom: number };
 
 /**
@@ -498,11 +498,7 @@ type Kept = { turns: PlannedTurn[]; from: number; threatFrom: number };
 function keptTurns(
   before: FightPlan,
   changed: number | null,
-  {
-    pace,
-    fightEnds,
-    turnsFrom,
-  }: Record<"pace" | "fightEnds" | "turnsFrom", number>,
+  { pace, turnsFrom }: Record<"pace" | "turnsFrom", number>,
   now: number,
 ): Kept {
   const begun = before.turns.filter(({ begins }) => begins < now);
@@ -517,12 +513,11 @@ function keptTurns(
       threatFrom: standing.kind === "threat" ? now - (standing.ms ?? 0) : from,
     };
   }
-  const planEnds = before.turns[before.turns.length - 1].ends;
-  const share = (fightEnds - now) / (planEnds - now);
+  // What is left of the turn under way takes as much more or less time as the new pace gives a turn.
   const underWay =
     pace === before.pace
       ? last
-      : pacedTurn(last, now + (last.ends - now) * share, now);
+      : pacedTurn(last, now + ((last.ends - now) * before.pace) / pace, now);
   return {
     turns: [...begun.slice(0, -1), underWay],
     from: underWay.ends,
@@ -538,7 +533,7 @@ function keptTurns(
  */
 export function planFightAnew(
   before: FightPlan,
-  { turns, leftMs, pace }: Omit<FightRead, "minutes">,
+  { turns, pace }: Pick<FightRead, "turns" | "pace">,
   now: number,
 ): FightPlan {
   const changed = firstChanged(before.turns, turns);
@@ -552,13 +547,11 @@ export function planFightAnew(
       ? { begins: atPace(before.runIn.begins), ends: turnsFrom }
       : before.runIn;
 
-  const fightEnds = now + Math.max(0, leftMs);
-  const times = { pace, fightEnds, turnsFrom };
-  const kept = keptTurns(before, changed, times, now);
-  const later = dividedTurns(
+  const kept = keptTurns(before, changed, { pace, turnsFrom }, now);
+  const later = laidTurns(
     turns.slice(kept.turns.length),
-    { begins: kept.from, ends: Math.max(kept.from, fightEnds) },
-    now,
+    kept.from,
+    { pace, now },
     kept.threatFrom,
   );
   const flashed = flashesShown(before, now);

@@ -1,5 +1,6 @@
 // The plan of a fight made anew from the one before it (D-830, D-831), and the limit of its flashes
-// (D-317). Every step here is 400 ms long, a fight stands at the stop of its attack where the case does
+// (D-317). Every step here is 400 ms long where the case does not say otherwise, a turn lasts 1000 ms at
+// 1×, a fight stands at the stop of its attack where the case does
 // not say otherwise, so it has no run-in, and every time is written out by hand.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -41,6 +42,8 @@ const turnOf = (steps, more = {}) => ({
   ...more,
 });
 const KICKED = turnOf([BITE, acts("kick", "hurt")]);
+/** The same with steps of 200 ms, so that a threat stands before them also in a turn of 500 ms. */
+const BRIEF = { ...KICKED, stepsMs: [200, 200] };
 const DODGED = turnOf([BITE, acts("dodge", "stands")]);
 const LOST_TURN = turnOf([LOST, acts("kick", "hurt")]);
 /** A spell alone, which flashes 300 ms after its start. */
@@ -68,19 +71,19 @@ const step = (turn, index, ms, losingMs = null) => ({
 const wait = (turn, ms, losingMs) => ({ kind: "wait", turn, ms, losingMs });
 
 test("a pace changed in the threat changes only the time before the blows of that turn", () => {
-  const turns = [KICKED, KICKED];
+  const turns = [BRIEF, BRIEF];
   const faster = planFightAnew(
     planned(turns, 4000),
     { turns, leftMs: 1900, pace: 2 },
-    200,
+    100,
   );
   assert.deepEqual(times(faster), [
-    [0, 1100],
-    [1100, 2100],
+    [0, 550],
+    [550, 1050],
   ]);
-  assert.deepEqual(instants(faster, 200, 299, 300, 700, 1100), [
-    threat(0, 200),
-    threat(0, 299),
+  assert.deepEqual(instants(faster, 100, 149, 150, 350, 550), [
+    threat(0, 100),
+    threat(0, 149),
     step(0, 0, 0),
     step(0, 1, 0),
     threat(1, 0),
@@ -92,18 +95,18 @@ test("a pace changed in the threat changes only the time before the blows of tha
     100,
   );
   assert.deepEqual(times(slower), [
-    [0, 1900],
-    [1900, 3900],
+    [0, 900],
+    [900, 1900],
   ]);
-  assert.deepEqual(instants(slower, 1099, 1100, 1899), [
-    threat(0, 1099),
+  assert.deepEqual(instants(slower, 499, 500, 899), [
+    threat(0, 499),
     step(0, 0, 0),
-    step(0, 1, 399),
+    step(0, 1, 199),
   ]);
 });
 
 test("a change of the pace gives the answer to a hit its time anew before the blows, and takes it as it is once they have begun", () => {
-  // decision: D-831 "The time the answer needs comes first from the threat at the start of the turn; where that is not enough the answer is shorter, and where that is not enough either, it begins together with that movement."
+  // decision: D-831 "The time the answer needs comes first from the announcement at the start of the turn; where that is not enough the answer is shorter, and where that is not enough either, it begins together with that movement."
   const turns = [{ ...KICKED, hits: [null, { atMs: 100, answerMs: 400 }] }];
   // The threat of 100 ms, the bite to 500 and the kick, 100 ms longer for the answer, to 1000.
   const before = planned(turns, 1000);
@@ -127,19 +130,19 @@ test("a blow under way when the pace grows goes on from where it is and ends wit
   const plan = planFightAnew(
     planned(turns, 4000),
     { turns, leftMs: 1300, pace: 2 },
-    1400,
+    400,
   );
   assert.deepEqual(times(plan), [
-    [0, 1700],
-    [1700, 2700],
+    [0, 700],
+    [700, 1200],
   ]);
-  assert.deepEqual(instants(plan, 1400, 1450, 1500, 1600, 1700, 1900), [
+  assert.deepEqual(instants(plan, 400, 450, 500, 600, 700, 825), [
     step(0, 0, 200),
     step(0, 0, 300),
     step(0, 1, 0),
     step(0, 1, 200),
-    threat(1, 0),
     step(1, 0, 0),
+    step(1, 0, 200),
   ]);
 });
 
@@ -148,37 +151,37 @@ test("a blow under way when the pace falls ends at its own length, and the threa
   const plan = planFightAnew(
     planned(turns, 2000, { pace: 2 }),
     { turns, leftMs: 3200, pace: 1 },
-    400,
+    125,
   );
   assert.deepEqual(times(plan), [
-    [0, 1600],
-    [1600, 3600],
+    [0, 875],
+    [875, 1875],
   ]);
   assert.deepEqual(
-    instants(plan, 400, 599, 600, 999, 1000, 1599, 1600, 2799, 2800),
+    instants(plan, 125, 324, 325, 724, 725, 874, 875, 1074, 1075),
     [
       step(0, 0, 200),
       step(0, 0, 399),
       step(0, 1, 0),
       step(0, 1, 399),
       threat(0, 0),
-      threat(0, 599),
-      threat(1, 600),
-      threat(1, 1799),
+      threat(0, 149),
+      threat(1, 150),
+      threat(1, 349),
       step(1, 0, 0),
     ],
   );
 });
 
 test("blows shortened by a fast pace go on at their own length once it falls", () => {
-  // At 4× the turn has 400 ms for 800 ms of blows.
+  // At 4× the turn has 250 ms for 800 ms of blows.
   const turns = [KICKED, KICKED];
   const plan = planFightAnew(
     planned(turns, 800, { pace: 4 }),
     { turns, leftMs: 2800, pace: 1 },
-    100,
+    62.5,
   );
-  assert.deepEqual(instants(plan, 100, 300, 699, 700), [
+  assert.deepEqual(instants(plan, 62.5, 262.5, 661.5, 662.5), [
     step(0, 0, 200),
     step(0, 1, 0),
     step(0, 1, 399),
@@ -191,10 +194,10 @@ test("in the last turn the last image stands from the end of its blows to the re
   const plan = planFightAnew(
     planned(turns, 1000, { pace: 2 }),
     { turns, leftMs: 1200, pace: 1 },
-    400,
+    125,
   );
-  assert.deepEqual(times(plan), [[0, 1600]]);
-  assert.deepEqual(instants(plan, 999, 1000, 1300, 1700), [
+  assert.deepEqual(times(plan), [[0, 875]]);
+  assert.deepEqual(instants(plan, 724, 725, 800, 1700), [
     step(0, 1, 399),
     step(0, 1, 400),
     step(0, 1, 400),
@@ -207,13 +210,13 @@ test("a creature goes on losing its turn after the blows a slower pace left time
   const plan = planFightAnew(
     planned(first, 2000, { pace: 2 }),
     { turns: first, leftMs: 3200, pace: 1 },
-    400,
+    125,
   );
-  assert.deepEqual(instants(plan, 450, 1000, 1100, 1599, 1600), [
-    step(0, 0, 250, 50),
-    wait(0, 0, 200),
-    wait(0, 100, 300),
-    wait(0, 599, 399),
+  assert.deepEqual(instants(plan, 150, 725, 775, 874, 875), [
+    step(0, 0, 225, 150),
+    wait(0, 0, 325),
+    wait(0, 50, 375),
+    wait(0, 149, 74),
     threat(1, 0),
   ]);
 
@@ -221,25 +224,26 @@ test("a creature goes on losing its turn after the blows a slower pace left time
   const last = planFightAnew(
     planned(only, 1000, { pace: 2 }),
     { turns: only, leftMs: 1200, pace: 1 },
-    400,
+    125,
   );
-  assert.deepEqual(instants(last, 1000, 1500), [
-    step(0, 1, 400, 200),
-    step(0, 1, 400, 200),
+  assert.deepEqual(instants(last, 725, 1500), [
+    step(0, 1, 400, 325),
+    step(0, 1, 400, 325),
   ]);
 });
 
 test("a creature that begins to lose its turn at the spell begins it at the spell after a change of the pace too", () => {
-  const turns = [turnOf([acts("gale", "stands"), LOST]), KICKED];
+  const spell = turnOf([acts("gale", "stands"), LOST], { stepsMs: [200, 200] });
+  const turns = [spell, KICKED];
   const plan = planFightAnew(
     planned(turns, 4000),
     { turns, leftMs: 1900, pace: 2 },
-    200,
+    100,
   );
-  assert.deepEqual(instants(plan, 250, 300, 500), [
-    wait(0, 250, null),
+  assert.deepEqual(instants(plan, 149, 150, 250), [
+    wait(0, 149, null),
     step(0, 0, 0, 0),
-    step(0, 0, 200, 200),
+    step(0, 0, 100, 100),
   ]);
 });
 
@@ -248,18 +252,18 @@ test("a creature whose turn a blow takes begins to lose it once the blow is over
     ...acts("strike", "hurt"),
     power: { signsBefore: [], takesTurn: true },
   };
-  const turns = [turnOf([blow, LOST]), KICKED];
+  const turns = [turnOf([blow, LOST], { stepsMs: [200, 200] }), KICKED];
   const plan = planFightAnew(
     planned(turns, 4000),
     { turns, leftMs: 1900, pace: 2 },
-    200,
+    100,
   );
-  assert.deepEqual(instants(plan, 250, 300, 500, 700, 900), [
-    wait(0, 250, null),
+  assert.deepEqual(instants(plan, 149, 150, 250, 350, 450), [
+    wait(0, 149, null),
     step(0, 0, 0),
-    step(0, 0, 200),
+    step(0, 0, 100),
     step(0, 1, 0, 0),
-    step(0, 1, 200, 200),
+    step(0, 1, 100, 100),
   ]);
 });
 
@@ -286,7 +290,7 @@ test("a blow under way ends also where its turn would now be too short to show",
     { turns, leftMs: 218.75, pace: 16 },
     500,
   );
-  // 300 ms of the bite have passed, and the rest of the turn has 31.25 ms for 500.
+  // 300 ms of the bite have passed, and the rest of the turn has 31.25 ms for its 500.
   assert.deepEqual(shown(plan), [true, false, false, false]);
   assert.deepEqual(instants(plan, 500, 506.25, 518.75, 531.25), [
     step(0, 0, 300),
@@ -300,16 +304,16 @@ test("a slower pace shows the turns not begun, and the turn passed over that is 
   // decision: D-831 "A turn too short for a player to tell its actions is passed over and never made up for"
   const turns = [KICKED, KICKED, KICKED, KICKED];
   const fast = planned(turns, 400, { pace: 16 });
-  const plan = planFightAnew(fast, { turns, leftMs: 4000, pace: 1 }, 150);
+  const plan = planFightAnew(fast, { turns, leftMs: 4000, pace: 1 }, 100);
   assert.deepEqual(shown(plan), [false, false, true, true]);
   assert.deepEqual(times(plan).slice(1), [
-    [100, 950],
-    [950, 2550],
-    [2550, 4150],
+    [62.5, 500],
+    [500, 1500],
+    [1500, 2500],
   ]);
-  assert.deepEqual(instants(plan, 900, 1000, 1750, 2600), [
-    threat(1, 900),
-    threat(2, 1000),
+  assert.deepEqual(instants(plan, 400, 600, 700, 1550), [
+    threat(1, 400),
+    threat(2, 600),
     step(2, 0, 0),
     threat(3, 50),
   ]);
@@ -325,7 +329,7 @@ test("a pace changed in the run-in shortens what is left of it from where the cr
     { turns, leftMs: 1212.5, pace: 4 },
     150,
   );
-  assert.deepEqual(times(plan), [[187.5, 1362.5]]);
+  assert.deepEqual(times(plan), [[187.5, 437.5]]);
   assert.deepEqual(instants(plan, 150, 168.75), [
     { kind: "runIn", share: 0.5 },
     { kind: "runIn", share: 0.75 },
@@ -336,10 +340,10 @@ test("a pace changed again and again plays each blow once and to its end", () =>
   // decision: D-831 "A change of the pace takes back no turn and plays none twice: a movement that has begun ends at the new pace, no slower than its own length, and only the free time before the movements still to come changes."
   const turns = [KICKED, KICKED];
   let plan = planned(turns, 4000);
-  plan = planFightAnew(plan, { turns, leftMs: 1300, pace: 2 }, 1400);
+  plan = planFightAnew(plan, { turns, leftMs: 1300, pace: 2 }, 400);
   // 100 ms at 2× took the bite from 200 to its end.
-  plan = planFightAnew(plan, { turns, leftMs: 2400, pace: 1 }, 1500);
-  assert.deepEqual(instants(plan, 1500, 1700, 1899, 1900, 2000), [
+  plan = planFightAnew(plan, { turns, leftMs: 2400, pace: 1 }, 500);
+  assert.deepEqual(instants(plan, 500, 700, 899, 900, 1000), [
     step(0, 1, 0),
     step(0, 1, 200),
     step(0, 1, 399),
@@ -353,10 +357,10 @@ test("under reduced motion a new pace moves the pictures still to come and takes
   const plan = planFightAnew(
     planned(turns, 4000),
     { turns, leftMs: 212.5, pace: 16 },
-    600,
+    100,
   );
-  // The first turn has 87.5 ms left: too little for its blows in motion, which had not begun.
-  assert.deepEqual(stills(plan, 600, 624, 625, 687, 700), [
+  // The first turn has 56.25 ms left: too little for its blows in motion, which had not begun.
+  assert.deepEqual(stills(plan, 100, 124, 125, 156, 157), [
     step(0, 0, null),
     step(0, 0, null),
     step(0, 1, null),
@@ -365,8 +369,8 @@ test("under reduced motion a new pace moves the pictures still to come and takes
   ]);
 });
 
-test("a change of the program that changes a turn already shown goes back to it and divides the time left", () => {
-  // decision: D-830 "When time goes on after a change of the program in a fight, the scene goes back to the first turn that changed and shows the rest from it, or goes on without going back where that turn's time has not yet begun, and the turns still to be shown divide the time that is left."
+test("a change of the program that changes a turn already shown goes back to it and shows the rest at full length", () => {
+  // decision: D-830 "When time goes on after a change of the program in a fight, the scene goes back to the first turn that changed and shows the rest from it, or goes on without going back where that turn's time has not yet begun, and it shows the turns still to come at their full length."
   const plan = planFightAnew(
     planned([KICKED, KICKED, KICKED, KICKED], 4000),
     { turns: [KICKED, DODGED, KICKED, KICKED], leftMs: 1500, pace: 1 },
@@ -374,12 +378,13 @@ test("a change of the program that changes a turn already shown goes back to it 
   );
   assert.deepEqual(times(plan), [
     [0, 1000],
-    [2500, 3000],
-    [3000, 3500],
-    [3500, 4000],
+    [2500, 3500],
+    [3500, 4500],
+    [4500, 5500],
   ]);
   assert.deepEqual(plan.turns[1].look, DODGED.look);
-  assert.deepEqual(instants(plan, 2500, 2625, 2750), [
+  assert.deepEqual(instants(plan, 2500, 2700, 2900, 3100), [
+    threat(1, 0),
     step(1, 0, 0),
     step(1, 0, 200),
     step(1, 1, 0),
@@ -392,9 +397,9 @@ test("a change of the program that changes a turn passed over goes back to it to
     { turns: [KICKED, DODGED], leftMs: 280, pace: 16 },
     220,
   );
-  assert.deepEqual(shown(plan), [false, true]);
-  assert.deepEqual(times(plan)[1], [220, 500]);
-  assert.deepEqual(instants(plan, 290), [step(1, 0, 200)]);
+  assert.deepEqual(shown(plan), [false, false]);
+  assert.deepEqual(times(plan)[1], [220, 282.5]);
+  assert.deepEqual(instants(plan, 230), [threat(1, 230)]);
 });
 
 test("a change of the program that changes the turn under way starts that turn anew", () => {
@@ -404,24 +409,24 @@ test("a change of the program that changes the turn under way starts that turn a
     1600,
   );
   assert.deepEqual(times(plan).slice(1), [
-    [1600, 2400],
-    [2400, 3200],
-    [3200, 4000],
+    [1600, 2600],
+    [2600, 3600],
+    [3600, 4600],
   ]);
-  assert.deepEqual(instants(plan, 1600), [step(1, 0, 0)]);
+  assert.deepEqual(instants(plan, 1600, 1800), [threat(1, 0), step(1, 0, 0)]);
 });
 
-test("a change of the program that changes a later turn lets the one under way end and divides what is left after it", () => {
+test("a change of the program that changes a later turn lets the one under way end and lays the rest after it", () => {
   const before = planned([KICKED, KICKED, KICKED, KICKED], 4000);
   const turns = [KICKED, KICKED, KICKED, DODGED, KICKED, KICKED];
   const plan = planFightAnew(before, { turns, leftMs: 2500, pace: 1 }, 1500);
   assert.deepEqual(times(plan), [
     [0, 1000],
     [1000, 2000],
-    [2000, 2500],
-    [2500, 3000],
-    [3000, 3500],
-    [3500, 4000],
+    [2000, 3000],
+    [3000, 4000],
+    [4000, 5000],
+    [5000, 6000],
   ]);
   assert.deepEqual(instants(plan, 1500, 1999), instants(before, 1500, 1999));
 });
@@ -430,15 +435,15 @@ test("a change of the pace and of a later turn at once ends the blow under way a
   const plan = planFightAnew(
     planned([KICKED, KICKED, KICKED, KICKED], 4000),
     { turns: [KICKED, KICKED, KICKED, DODGED], leftMs: 1250, pace: 2 },
-    1500,
+    1400,
   );
   assert.deepEqual(times(plan).slice(1), [
-    [1000, 1750],
-    [1750, 2250],
-    [2250, 2750],
+    [1000, 1700],
+    [1700, 2200],
+    [2200, 2700],
   ]);
-  assert.deepEqual(instants(plan, 1500, 1550), [
-    step(1, 0, 300),
+  assert.deepEqual(instants(plan, 1400, 1500), [
+    step(1, 0, 200),
     step(1, 1, 0),
   ]);
 });
@@ -510,7 +515,7 @@ test("a map solved first during the threat goes on with that threat", () => {
   const plan = planFightAnew(
     planned([KICKED, KICKED], 4000),
     { turns: [], leftMs: 3400, pace: 1 },
-    600,
+    100,
   );
   assert.deepEqual(instants(plan, 700), [threat(null, 700)]);
 });
@@ -520,54 +525,55 @@ const spells = (count) => Array.from({ length: count }, () => SPELL);
 
 test("of fifteen spells the plan keeps the flashes that at most three begin in any second, and plays every spell", () => {
   // decision: D-317 "The blows and spells of a fight flash at most three times in a second"
-  const plan = planned(spells(15), 4500);
+  // At 4× a turn takes 250 ms, so the flashes would begin 250 ms apart from 187.5 on.
+  const plan = planned(spells(15), 4500, { pace: 4 });
   assert.deepEqual(flashes(plan), [
-    225,
-    525,
-    825,
+    187.5,
+    437.5,
+    687.5,
     null,
-    1425,
-    1725,
-    2025,
     null,
-    2625,
-    2925,
-    3225,
+    1437.5,
+    1687.5,
+    1937.5,
     null,
-    3825,
-    4125,
-    4425,
+    null,
+    2687.5,
+    2937.5,
+    3187.5,
+    null,
+    null,
   ]);
-  assert.deepEqual(instants(plan, 1050), [step(3, 0, 200)]);
+  assert.deepEqual(instants(plan, 875), [step(3, 0, 200)]);
 });
 
 test("a flash that begins exactly a second after the third before it is left out", () => {
-  // Turns of 250 ms: the flashes would begin 250 ms apart from 187.5 on.
-  const plan = planned(spells(6), 1500);
+  // The fifth flash would begin at 1187.5, a second after the first.
+  const plan = planned(spells(6), 1500, { pace: 4 });
   assert.deepEqual(flashes(plan), [187.5, 437.5, 687.5, null, null, 1437.5]);
 });
 
 test("the flashes of the fight before count against those of the next one", () => {
-  const first = planned(spells(15), 4500);
-  const flashed = flashesShown(first, 4500);
-  assert.deepEqual(flashed, [3825, 4125, 4425]);
-  const second = planned(spells(3), 900, { now: 4500, flashed });
-  assert.deepEqual(flashes(second), [null, 5025, 5325]);
+  const first = planned(spells(15), 4500, { pace: 4 });
+  const flashed = flashesShown(first, 3500);
+  assert.deepEqual(flashed, [2687.5, 2937.5, 3187.5]);
+  const second = planned(spells(3), 900, { pace: 4, now: 3500, flashed });
+  assert.deepEqual(flashes(second), [null, 3937.5, 4187.5]);
 });
 
 test("the flashes shown before a change of the program count, and those it takes away do not", () => {
   const plan = planFightAnew(
-    planned(spells(15), 4500),
+    planned(spells(15), 4500, { pace: 4 }),
     {
       turns: [KICKED, SPELL, SPELL, SPELL, SPELL],
       leftMs: 1500,
-      pace: 1,
+      pace: 4,
     },
-    600,
+    500,
   );
-  // Of the plan before 225 and 525 were shown and 825 was not.
-  assert.deepEqual(flashes(plan).slice(2), [1125, 1425, 1725, null]);
-  assert.deepEqual(flashesShown(plan, 1200), [225, 525, 1125]);
+  // Of the plan before 187.5 and 437.5 were shown.
+  assert.deepEqual(flashes(plan).slice(2), [937.5, null, 1437.5, 1687.5]);
+  assert.deepEqual(flashesShown(plan, 1150), [187.5, 437.5, 937.5]);
 });
 
 test("a flash shown stands through a change of the pace and one still to come moves with its spell", () => {
@@ -581,12 +587,12 @@ test("a flash shown stands through a change of the pace and one still to come mo
 });
 
 test("a turn passed over and a spell that is half over when its plan is made have no flash", () => {
-  assert.deepEqual(flashes(planned(spells(2), 200)), [null, null]);
+  assert.deepEqual(flashes(planned(spells(2), 200, { pace: 8 })), [null, null]);
   const met = planFight(
-    { turns: spells(2), leftMs: 2400, minutes: 5, pace: 1 },
+    { turns: spells(2), leftMs: 2625, minutes: 5, pace: 1 },
     0,
     "fightUnderWay",
   );
   // The first turn ends at 50 and its spell would have flashed at -50.
-  assert.deepEqual(flashes(met), [null, 2300]);
+  assert.deepEqual(flashes(met), [null, 950]);
 });
