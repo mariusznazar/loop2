@@ -63,7 +63,7 @@ function usesWords(piece: Piece): string {
 
 /**
  * The words of each power in a piece (D-467), with the number the piece keeps: „szron” says none, its
- * number being the turns of the slowing.
+ * number being the turns the creature loses.
  */
 const ENCHANTMENT_WORDS: Record<EnchantmentKind, (value: number) => string> = {
   flame: (value) => `płomyk ${value}`,
