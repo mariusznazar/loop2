@@ -24,6 +24,7 @@ import type {
   ProgramFunction,
   RuleId,
 } from "../sim/types.js";
+import { drawnMarks, type ChangeMarks } from "./change-marks.js";
 import { countedName } from "./counted-name.js";
 import type { DescriptionsSetting } from "./descriptions-setting.js";
 import {
@@ -270,6 +271,7 @@ function ownParts(
   view: FunctionView,
   editFunction: ListParts["editFunction"],
   onOpen: ListParts["onOpen"],
+  marks: ChangeMarks | null,
 ): Omit<ListParts, "drag"> {
   return {
     state,
@@ -288,6 +290,7 @@ function ownParts(
     openUseFault: NOTHING,
     UseRow,
     amber: null,
+    changes: drawnMarks(marks, view.program),
     faults: {},
     name: "",
     openFault: null,
@@ -324,7 +327,7 @@ export function FunctionPanelView({
 }) {
   const editing = useRef<HTMLDivElement>(null);
   const view = ownFunctionView(held);
-  const { followed, openRule, closeRule } = useOpenRule({
+  const { followed, marks, noteList, openRule, closeRule } = useOpenRule({
     key: `function:${held.id}`,
     programOf: () => view.program,
     question: null,
@@ -338,6 +341,7 @@ export function FunctionPanelView({
     view,
     actions.editFunction,
     openRule,
+    marks,
   ) as ListParts;
 
   return (
@@ -349,7 +353,12 @@ export function FunctionPanelView({
         descriptions={descriptions}
         editFunction={actions.editFunction}
       />
-      <div className="program-editing function-editing" ref={editing}>
+      <div
+        className="program-editing function-editing"
+        ref={editing}
+        onClickCapture={noteList}
+        onKeyDownCapture={noteList}
+      >
         {followed === null ? (
           <div className="rule-list">
             <FunctionList parts={parts} view={view} />

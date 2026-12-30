@@ -2526,6 +2526,91 @@ export const forestCrossroadsSoups = program({
   ],
 });
 
+/**
+ * For „Zbocze — hala”, which asks for five lanterns, keeps out every food but dishes and grows no berry
+ * back: the mage in no clothes, warm by „Otul” alone, makes each lantern as soon as he holds its six
+ * sticks and two pieces of fiber. Without a dish he keeps a store of berries. With four soups, `dish`,
+ * he eats one below 50 satiety and seeks no berry while one is left, so the search goes to the lanterns.
+ */
+function lanternsProgram(dish = null) {
+  const making = itemBelow("lantern", 5);
+  const lacksFiber = itemBelow("fiber", 2);
+  const lacksSticks = itemBelow("stick", 6);
+  const noDish = dish ? [itemBelow(dish, 1)] : [];
+  const lacksStore = dish
+    ? all(itemBelow("berry", 6), ...noDish)
+    : itemBelow("berry", 6);
+  return program({
+    take: dish ? [[dish, 4]] : [],
+    groups: [
+      {
+        name: "Jedzenie",
+        rules: [
+          ...(dish ? [[satietyBelow(50), eatItem(dish)]] : []),
+          [satietyBelow(75), eat],
+        ],
+      },
+      {
+        name: "Otul",
+        when: temperatureBelow(36.5),
+        rules: [[always, wrap]],
+      },
+      {
+        name: "Latarenki",
+        when: making,
+        rules: [[always, craft("lantern")]],
+      },
+      {
+        name: "Głód",
+        when: all(satietyBelow(75), itemBelow("berry", 1), ...noDish),
+        rules: [
+          [always, gather("berry")],
+          [always, walkTo("berry")],
+          [always, explore],
+          [always, wander],
+        ],
+      },
+      {
+        name: "Materiał",
+        when: making,
+        rules: [
+          [lacksFiber, gather("fiber")],
+          [lacksSticks, gather("stick")],
+        ],
+      },
+      {
+        name: "Zapasy",
+        rules: [
+          [always, explore],
+          [lacksStore, gather("berry")],
+        ],
+      },
+      {
+        name: "Droga",
+        when: making,
+        rules: [
+          [lacksFiber, walkTo("fiber")],
+          [lacksSticks, walkTo("stick")],
+          [any(lacksFiber, lacksSticks), wander],
+        ],
+      },
+      {
+        name: "Jagody",
+        rules: [
+          [lacksStore, walkTo("berry")],
+          [lacksStore, wander],
+        ],
+      },
+    ],
+  });
+}
+
+/** For „Zbocze — hala” with nothing from the chest. */
+export const slopeAlpLanterns = lanternsProgram();
+
+/** For „Zbocze — hala” with four berry soups. */
+export const slopeAlpSoups = lanternsProgram("berrySoup");
+
 /** Every reference program by its identifier. */
 export const REFERENCE_PROGRAMS = {
   forestOldAcceptance,
@@ -2595,6 +2680,8 @@ export const REFERENCE_PROGRAMS = {
   forestCrossroadsSoups,
   forestSaplingsRopes,
   forestSaplingsSoups,
+  slopeAlpLanterns,
+  slopeAlpSoups,
 };
 
 /**
@@ -2672,6 +2759,8 @@ export const REFERENCE_PROGRAM_MAPS = {
   forestCrossroadsSoups: "forestCrossroads",
   forestSaplingsRopes: "forestSaplings",
   forestSaplingsSoups: "forestSaplings",
+  slopeAlpLanterns: "slopeAlp",
+  slopeAlpSoups: "slopeAlp",
 };
 
 /**
@@ -2746,6 +2835,8 @@ export const REFERENCE_PROGRAM_ARCHETYPES = {
   forestCrossroadsSoups: "cook",
   forestSaplingsRopes: "craftsman",
   forestSaplingsSoups: "craftsman",
+  slopeAlpLanterns: "elementalMage",
+  slopeAlpSoups: "elementalMage",
 };
 
 /** What both programs of „Zbocze — długi stok” need, with the pickaxe each holds. */
@@ -2761,6 +2852,17 @@ const longSlopeNeeds = (pickaxe) => ({
   ],
   gear: [pickaxe, "hideCarrier", "leatherTunic", "fiberCap", "fiberLeggings"],
 });
+
+/** The branches both programs of „Zbocze — hala” need. */
+const LANTERN_BRANCHES = [
+  "secondSkin",
+  "keenEye",
+  "fullHand",
+  "quickMeal",
+  "nourishingMeal",
+  "practicedStep",
+  "longStep",
+];
 
 /**
  * What a reference program needs beside its rules and its trip plan, by its identifier (D-438):
@@ -2870,4 +2972,6 @@ export const REFERENCE_PROGRAM_NEEDS = {
   },
   forestSaplingsRopes: { branches: ["keenEye", "quickMeal", "quickFlint"] },
   forestSaplingsSoups: { branches: ["keenEye", "quickMeal", "quickFlint"] },
+  slopeAlpLanterns: { branches: LANTERN_BRANCHES },
+  slopeAlpSoups: { branches: LANTERN_BRANCHES },
 };

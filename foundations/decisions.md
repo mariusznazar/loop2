@@ -6018,7 +6018,7 @@ A fault of the phone layout is fixed where a window of its width that is taller 
 
 In the browser view the role `accent`, amber, means that here the player acts or the game leads the player's eye, and it stands only in the uses this decision names. As text it stands on `page`, `panel` and `highlight`, as the text and the frame of an action within a section, as the counter under the name of a tab or the chip beside a heading while it invites the player to act, such as „3 pkt do wydania”, and as the small heading of a window of the tutorial; as a fill it stands in the main button (D-274), whose text stands in the role `on-accent`, dark, in the track of a switch of a setting that is on, and as the dot of the option chosen in the round mark of a pick cell in the look of a tile, the cell itself framed in `selected` (D-40).
 
-As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading, around or at the left of the thing whose details stand open beside its list or over it, such as a tile of Wiedza or of the chest or a row of a list, and around each block that lies over the screen beneath it on `panel`, a step and a window of the tutorial (D-482), the details of an item and a sheet that slides in from the bottom among them. Each such line and frame is no line or frame at a text in the sense of D-279 and takes no colour from the text beside it.
+As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading, around or at the left of the thing whose details stand open beside its list or over it, such as a tile of Wiedza or of the chest or a row of a list, and around each block that lies over the screen beneath it on `panel`, a step and a window of the tutorial (D-482), the details of an item and a sheet that slides in from the bottom among them, and, for a moment, inside the edge of what the player has just changed in a program and in the place of what the player has just deleted from it (D-1221). Each such line and frame is no line or frame at a text in the sense of D-279 and takes no colour from the text beside it.
 
 `discovery` and `character` stand on no button and no frame of a block over the screen, and on a tab only as the dot beside its name that says something new waits in it, so that the amber of the accent and the yellow of a discovery never mark one kind of thing.
 
@@ -6030,8 +6030,8 @@ As a line or a frame that is no text, `accent` stands under the chosen tab and u
   - violates: the chosen cell of a picker framed in `accent`; the dot of the round mark of a pick cell in the look of a tile in `selected`; the heading of a screen or of a section, or a note, written in `accent`; the small heading of a window of the tutorial in `text-label`, as that of a step stands; an entry of the chronicle in `accent`; the plaque „nowe” in `accent`; a button of the switch of the pace filled with `accent`; a button or the frame of a block over the screen in `discovery`
 - **Origin:** none
 
-*Rationale:* The game was grey and gloomy to a new player, and its main actions — „Wybierz mapę” on the screen Postać, „Wejdź” on the card of a map — merged with everything around them, so one warm colour marks where the player acts and where the game leads the eye, and the eye finds the next step on every screen. The meaning is wide enough to hold the frame of a block over the screen, the chosen tab and what stands open, which lead the eye with no action of their own, and the list of uses keeps it from spreading until amber stands everywhere and marks nothing. The list names kinds of uses, never one screen or one other place, so a use that one place alone makes beyond them stands in the decision of that place, which narrows this one, and a new kind of use takes a change of this decision. The tab the player is on and what stands open take the accent, while a value chosen in a setting keeps `selected` (D-40), but for the track of a switch of a setting that is on, which its mockup fills with amber, so that the accent leads to where the player is and not to every choice on the screen. The amber is close to the yellow of `discovery` and of the character's outline; both keep their values and part by their uses, the accent at actions, tabs and frames and the yellow at the chronicle, the plaques of a discovery and the drawing of the map. Accepted with it: the plaque „nowe” in `discovery` stands beside a tile of Wiedza framed in `accent`, the nearest the two colours come, and whether they tell apart there shows only in the game; the frame of a window and the main button share a colour; `accent` is a role of text and of parts that are no text at once, so a change of its value moves both; the uses of the accent that one screen alone makes stand in the decisions of that screen, so this decision alone does not show every place the amber stands.
-*Rejected:* the accent meaning only that here is an action, with the bar of a section heading, the frames of windows, the chosen tab and what stands open named as exceptions — more exceptions than uses, so no rule can be read from it; the accent taken away from every place with no action — no cost to the product known; the accent for every chosen thing, a value chosen in a setting included — amber on every chosen button of a switch of joined buttons and on every chosen cell, so it stops standing out; which chosen thing takes which colour left to later work — each new chosen thing guessed; `discovery` moved to a colour farther from the amber — the chronicle and the plaques of a discovery depart from loop; another accent than amber — against the palette chosen; the uses that one screen alone makes, such as the circle of a map that waits and the card „Wyślij na wyprawę”, named in this decision — a decision for the whole browser view would say how one screen applies its answer.
+*Rationale:* The game was grey and gloomy to a new player, and its main actions — „Wybierz mapę” on the screen Postać, „Wejdź” on the card of a map — merged with everything around them, so one warm colour marks where the player acts and where the game leads the eye, and the eye finds the next step on every screen. The meaning is wide enough to hold the frame of a block over the screen, the chosen tab, what stands open and what the player has just changed, which lead the eye with no action of their own, and the list of uses keeps it from spreading until amber stands everywhere and marks nothing. The list names kinds of uses, never one screen or one other place, so a use that one place alone makes beyond them stands in the decision of that place, which narrows this one, and a new kind of use takes a change of this decision. The tab the player is on and what stands open take the accent, while a value chosen in a setting keeps `selected` (D-40), but for the track of a switch of a setting that is on, which its mockup fills with amber, so that the accent leads to where the player is and not to every choice on the screen. The amber is close to the yellow of `discovery` and of the character's outline; both keep their values and part by their uses, the accent at actions, tabs and frames and the yellow at the chronicle, the plaques of a discovery and the drawing of the map. Accepted with it: the plaque „nowe” in `discovery` stands beside a tile of Wiedza framed in `accent`, the nearest the two colours come, and whether they tell apart there shows only in the game; the frame of a window and the main button share a colour; `accent` is a role of text and of parts that are no text at once, so a change of its value moves both; the uses of the accent that one screen alone makes stand in the decisions of that screen, so this decision alone does not show every place the amber stands.
+*Rejected:* the accent meaning only that here is an action, with the bar of a section heading, the frames of windows, the chosen tab and what stands open named as exceptions — more exceptions than uses, so no rule can be read from it; the accent taken away from every place with no action — no cost to the product known; the accent for every chosen thing, a value chosen in a setting included — amber on every chosen button of a switch of joined buttons and on every chosen cell, so it stops standing out; which chosen thing takes which colour left to later work — each new chosen thing guessed; `discovery` moved to a colour farther from the amber — the chronicle and the plaques of a discovery depart from loop; another accent than amber — against the palette chosen; the uses that one screen alone makes, such as the circle of a map that waits and the card „Wyślij na wyprawę”, named in this decision — a decision for the whole browser view would say how one screen applies its answer; for the mark of what the player has just changed: the ways D-1221 rejects.
 
 ### D-500 — What folds and unfolds a part of a screen of the browser view?
 
@@ -6898,11 +6898,13 @@ A new map stands in the order of the game maps' data right after the last map th
 
 The catalog of the screen Mapy, within the groups each of its views makes and after the place each view gives the solved maps among them (D-325, D-331, and for „Co daje” the rule of the screen Mapy in `guidelines/styleguide-browser-view.md`), and the end-of-run window show the maps in the order of the game maps' data, the buttons „Otwarte: {mapa} →” after a completion included.
 
-Zbocze — stary piec, which Zbocze — żleb opens, stands right after Zbocze — żleb II, the rung that Zbocze — żleb opened before it, and before Las — matecznik.
+Zbocze — stary piec, which Zbocze — żleb opens, stands after Zbocze — żleb II, the rung that Zbocze — żleb opened before it, right after Zbocze — hala, and before Las — matecznik.
 
 Las — rozstaje, which Las — głębiej opens, stands right after Zbocze III, the last of the line of rungs that grows from Zbocze, the map Las — głębiej opened before it, and before Las — polana.
 
 Las — młodnik, which Las — polana opens, stands right after Las — polana II, the rung that Las — polana opened before it, and before Zbocze — rumowisko.
+
+Zbocze — hala, which Zbocze opens, stands right after Zbocze — żleb II, the rung that grows from Zbocze — żleb, the last map that Zbocze opened before it, and before Zbocze — stary piec.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
@@ -6912,8 +6914,8 @@ Las — młodnik, which Las — polana opens, stands right after Las — polana 
   - violates: a rung put right after the map that opens it, before a map that map already opened; a new map put at the end of the maps of its region
 - **Origin:** none
 
-*Rationale:* after a completion of Las — głębiej the strip of Las in the tab „Krainy” and the end-of-run window show Las — wataha first and Las — głębiej II after it, and after a completion of the wolf pack the strip shows the rung in progress before the lair. Accepted with it: the rule is longer than putting a map at the end, since whoever adds a map looks for the last map its opener opens and for the end of that map's line of rungs; every way puts some map far from the map that opens it, here the lair, with the line of rungs between it and the wolf pack in „Postęp”, and each rung added to that line widens the gap; a line of rungs that the wolf pack opened would stand after the maps the pack opens. The identifiers of the maps and the saved games do not change with their order. The place of Las — młodnik is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
-*Rejected:* a rung right after the map that opens it and every other new map at the end of the maps of its region — two rules, a rung placed otherwise than the other maps; the wolf pack, the next map of the main line, stands after the rung on the strip of Las and under it in the end-of-run window, and in „Postęp” the line of rungs parts it from Las — głębiej; with rungs added after several maps, the maps of the main line spread over the list, parted by lines of rungs; every new map at the end of the maps of its region in the order of adding, a rung as any other — the one simplest rule; after a completion of the wolf pack the strip of Las shows the lair, which no program solves until the change that sets its numbers (D-438), before the rung in progress; in „Postęp” the rungs stand parted from Las — głębiej by the pack and the lair; a rung that lengthens the line of Las — głębiej later stands at the end of the region, after the maps added since, so the line breaks; for the place of Zbocze — żleb, what was weighed is unknown; for the place of Zbocze — stary piec, what was weighed is unknown; for the place of Las — rozstaje, what was weighed is unknown; for the place of Las — młodnik, with the product's own trial, whose record is not open to a reader of the repository: the map opened by Zbocze — żleb, with ore to extract on it — the soup helps less there, in the best trial 28 % of the map runs solved without a dish and 52 % with it; the map opened by Las — rozstaje, with ropes to make on it — that opener is measured with the cook, so it needs a program of the craftsman and a new measurement.
+*Rationale:* after a completion of Las — głębiej the strip of Las in the tab „Krainy” and the end-of-run window show Las — wataha first and Las — głębiej II after it, and after a completion of the wolf pack the strip shows the rung in progress before the lair. Accepted with it: the rule is longer than putting a map at the end, since whoever adds a map looks for the last map its opener opens and for the end of that map's line of rungs; every way puts some map far from the map that opens it, here the lair, with the line of rungs between it and the wolf pack in „Postęp”, and each rung added to that line widens the gap; a line of rungs that the wolf pack opened would stand after the maps the pack opens. The identifiers of the maps and the saved games do not change with their order. Accepted with the place of Zbocze — hala: Zbocze opens many maps already, and this is one more. The places of Las — młodnik and of Zbocze — hala are answers of the agent that advises the author of the game, given in his name, which he has not confirmed.
+*Rejected:* a rung right after the map that opens it and every other new map at the end of the maps of its region — two rules, a rung placed otherwise than the other maps; the wolf pack, the next map of the main line, stands after the rung on the strip of Las and under it in the end-of-run window, and in „Postęp” the line of rungs parts it from Las — głębiej; with rungs added after several maps, the maps of the main line spread over the list, parted by lines of rungs; every new map at the end of the maps of its region in the order of adding, a rung as any other — the one simplest rule; after a completion of the wolf pack the strip of Las shows the lair, which no program solves until the change that sets its numbers (D-438), before the rung in progress; in „Postęp” the rungs stand parted from Las — głębiej by the pack and the lair; a rung that lengthens the line of Las — głębiej later stands at the end of the region, after the maps added since, so the line breaks; for the place of Zbocze — żleb, what was weighed is unknown; for the place of Zbocze — stary piec, what was weighed is unknown; for the place of Las — rozstaje, what was weighed is unknown; for the place of Las — młodnik, with the product's own trial, whose record is not open to a reader of the repository: the map opened by Zbocze — żleb, with ore to extract on it — the soup helps less there, in the best trial 28 % of the map runs solved without a dish and 52 % with it; the map opened by Las — rozstaje, with ropes to make on it — that opener is measured with the cook, so it needs a program of the craftsman and a new measurement; for the place of Zbocze — hala, the map opened by Las — rozstaje — that map is measured with the cook, so a program of the mage would have to be written for it.
 
 ### D-485 — How many rungs does a line of rungs have that grows from a wall or from a map with a new rule?
 
@@ -7003,7 +7005,7 @@ The texts of a map that asks for a dish (D-1023) name the trouble the player mee
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-327 · derives from D-1023
-- **Verification:** No invariant and no test checks a map other than Las — młodnik that asks for a dish. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks a map other than Las — młodnik and Zbocze — hala that asks for a dish. An agent compares a change with that part:
   - complies: a sentence of the demand that says the fuel does not grow back on the map
   - violates: a sentence that tells the player to take something cooked along
 - **Origin:** none
@@ -9767,7 +9769,7 @@ An archetype whose work is the thing a wall asks for is met on a map that stands
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-541
-- **Verification:** No invariant and no test checks this order for a wall other than Zbocze — grań and Las — młodnik or for an archetype other than the craftsman and the cook. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks this order for a wall other than Zbocze — grań, Las — młodnik and Zbocze — hala or for an archetype other than the craftsman and the cook. An agent compares a change with that part:
   - complies: a new archetype whose work a wall asks for, met on a map whose row stands before that wall
   - violates: a new archetype whose work a wall asks for, met on a map whose row stands after that wall; a new wall that asks for the craftsman's work, standing before Zbocze in the order of the rows
 - **Origin:** none
@@ -11332,9 +11334,9 @@ Of all food, only dishes go from the chest into a map run on a map that asks for
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-187 · derives from D-448 · derives from D-1023
-- **Verification:** No invariant and no test checks a map other than Las — młodnik that asks for a dish. An agent compares a change with that part:
-  - complies: a second map that asks for a dish keeping out the berry, the dried berry and the mushroom, and letting the soup in
-  - violates: a second such map that lets the dried berry in; a new food that is no dish left out of the list of one such map
+- **Verification:** No invariant and no test checks a map other than Las — młodnik and Zbocze — hala that asks for a dish. An agent compares a change with that part:
+  - complies: a third map that asks for a dish keeping out the berry, the dried berry and the mushroom, and letting the soup in
+  - violates: a third such map that lets the dried berry in; a new food that is no dish left out of the list of one such map
 - **Origin:** none
 
 *Rationale:* Such a map is to be the one where the work of the cook pays, and a dried berry fills almost as a soup does, so with it in the backpack the player has no need of a dish. The map itself still gives berries, so it can be solved without a dish, as a wall has to be (D-448). Accepted with it: a ban given from above, and each later food that is no dish has to be written on the list of each such map. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -12800,19 +12802,15 @@ of the reasons of a rule outside the repertoire, unknown; for an action the arch
 
 ### D-350 — How does the editing of a rule meet the folding of the rule group of its rule?
 
-The editing of a rule takes the place of the list whether or not the rule group of its rule is folded, and folding, which stands on the list alone, changes nothing of an open editing. Once the editing closes, the list stands with the rule groups folded as they were when it opened, scrolled so that the row of the rule, or the header of its group where the group is folded, stands in sight.
+The editing of a rule takes the place of the list whether or not the rule group of its rule is folded, and folding, which stands on the list alone, changes nothing of an open editing. Once the editing closes, the list stands with the rule groups folded as they were when it opened.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-288 · derives from D-295
-- **Verification:** tests: the editing of a rule taking the place of the list whether or not the
-  rule group of its rule is folded, folding that group on the other screen changing nothing in it;
-  the list coming back after „Gotowe” or „← Program” with the rule groups folded as they were,
-  scrolled so that the row of the rule, or the header of its folded group, is in sight, the focus
-  going to that header where the group was folded meanwhile.
+- **Verification:** none
 - **Origin:** none
 
-*Rationale:* folding arranges the player's view of a program and changes nothing the player is writing (D-294), so the editing of a rule leaves the foldings as they are, and the list comes back with the rule just written in sight, so that the player reads it among the rules around it without looking for it. A folded group keeps the list where it stood under the pointer (D-295), so the editing does not unfold it.
+*Rationale:* folding arranges the player's view of a program and changes nothing the player is writing (D-294), so the editing of a rule leaves the foldings as they are. A folded group keeps the list where it stood under the pointer (D-295), so the editing does not unfold it.
 *Rejected:* unfolding the group of the rule for the editing — the group the player folded opens again and the list runs from under the pointer.
 
 ### D-363 — Where does the player read what an action costs?
@@ -17275,6 +17273,36 @@ The patches of a journey's world are turned around the camp by an angle drawn fr
 
 *Rationale:* A journey is to go through a world that is surely new, while patches at the same places in every world give two layouts alone, and a player who has seen one side of the camp knows the rest. By a one-off run of the product's own outside the game, whose record is not open to a reader of the repository, on one straight walk for each of 20 000 seeds all three lands are seen by about 82 % of the walks that turn back at the 26th tile, against about 84 % with the patches not turned.
 *Rejected:* unknown
+
+### D-1220 — Where does the list of rules stand in the window once the editing of a rule or a rule group closes?
+
+Once the player closes an editing, the list stands in the window where the player last saw it, that is, where it stood as the editing opened, and after „Kopiuj regułę”, which opens the editing of the copy at once, where it stood as the first of these editings opened. Where the row or the header that takes the focus, or the place of a deleted rule or rule group, does not stand there whole under the bars held at the top of the window, the list scrolls so that it stands in the middle of the window, the part those bars cover left out. It is so at every way the player closes the editing, a deletion, „Kopiuj z regułami”, „Zrób z tego funkcję” and „Rozwiń na reguły” among them, on Programy and on the screen of a map run, in the rules of a function and in both layouts.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-288
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* The editing takes the place of the list, so the player leaves the list at every rule written. A list that comes back scrolled another way leaves the player not knowing whether their place in a longer program is above or below, and looking for it anew after every change. The list where the player left it needs no search, and what the player has just changed stands in the middle only where it would be out of sight.
+*Rejected:* unknown
+
+### D-1221 — How does the list of rules show what the editing has just changed?
+
+As the player closes an editing, the rule or the rule group created or changed in it has for about a second a frame in `accent` inside its edge, two pixels thick, which fades, moves nothing in the list and leaves the background and the bar of the state in sight. The frame stands in the row of a rule and in the header of a rule group, and for a rule in a folded group in the header of that group. A rule added, a copy and a group made a function have it with no other change too, the original of a copy only where it was changed, and after „Rozwiń na reguły” every rule that took the place of the one unfolded.
+
+Where the player deleted the rule or the rule group in its editing, a line of the same colour, thickness and time stands in its place, thicker than the line between two rows, at the start and the end of the list too, above „Pusta grupa — przepuszcza dalej.” in a group left empty and under the header of a folded group, and the rows beside it have no frame.
+
+An editing that closes with the rule or the group as it was as it opened marks nothing, one with a change made and undone among them. Under the system's setting for reduced motion the frame and the line stand as long and go at once, with no fading.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-288
+- **Verification:** No invariant and no test checks that the background and the bar of the state stay in sight under the frame as the browser draws it.
+- **Origin:** none
+
+*Rationale:* The list comes back with the rows it had, so a new or a changed rule looks like any other, and after a deletion nothing says where the rule stood. A mark that comes only with a real change tells the player that the editing left something behind. A frame inside the edge covers neither the background that says the rule wins nor the bar of its state, as the line of a pair of rules set apart does (D-811).
+*Rejected:* an amber background of the row — for a second it covers the background that says the rule wins; at an opacity of 20 % the grey text on it has a contrast of 3.9:1 where 4.5:1 is required, and at 12 % it hardly parts from the panel, 1.24:1; the background a row has under the pointer — hardly seen, 1.13:1, and not told from a row the pointer stands on; after a deletion, a frame on the row that moved into the place — it looks as if the player had changed the rule beside it; a mark after every change, an undone one too, and only on the row the player comes back from — it shows a change that is not there and hides a change of the original of a copy.
 
 ## Withdrawn identifiers
 

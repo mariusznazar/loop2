@@ -190,15 +190,6 @@ const openField = (root) =>
     ?.querySelector(".rule-panel-pick")
     ?.getAttribute("aria-label");
 
-/** A recorder of what the page scrolls: jsdom has no `scrollIntoView`, so the page gets one that notes it. */
-function recordScrolls(window) {
-  const scrolls = [];
-  window.Element.prototype.scrollIntoView = function scrollIntoView(options) {
-    scrolls.push({ element: this, options });
-  };
-  return scrolls;
-}
-
 /** Picks `value` on the list „Program:”, as a player does. */
 function pick(root, value) {
   const list = programList(root);
@@ -407,12 +398,11 @@ async function twoScreens(page, state) {
 
 // D-350. Folding stands on the list alone, and the other screen's list is where a group is folded
 // while the editing of the one stands. Catches the editing that the fold closes or changes, and a list
-// that comes back with the group unfolded, or with its header out of sight.
-test("a group folded on the other screen while its rule stands in the editing changes nothing of the editing, and the list comes back with the group folded and its header in sight", async () => {
+// that comes back with the group unfolded, or with the focus elsewhere than on its header.
+test("a group folded on the other screen while its rule stands in the editing changes nothing of the editing, and the list comes back with the group folded and the focus on its header", async () => {
   // decision: D-350 "The editing of a rule takes the place of the list whether or not the rule group of its rule is folded, and folding, which stands on the list alone, changes nothing of an open editing."
-  // decision: D-350 "Once the editing closes, the list stands with the rule groups folded as they were when it opened, scrolled so that the row of the rule, or the header of its group where the group is folded, stands in sight."
+  // decision: D-350 "Once the editing closes, the list stands with the rule groups folded as they were when it opened."
   await withPage(async (page) => {
-    const scrolls = recordScrolls(page.window);
     const { programs, run } = await twoScreens(page, gameWithRule());
     await click(rowOf(programs.root, 1).querySelector(".rule-condition"));
     await click(actionRowOf(programs.root));
@@ -424,13 +414,8 @@ test("a group folded on the other screen while its rule stands in the editing ch
     assert.equal(openField(programs.root), "Czynność", "on its field");
     assert.equal(listOf(programs.root), null, "still no list");
 
-    scrolls.length = 0;
     await click(buttonNamed(editing, "Gotowe"));
     assert.equal(rowOf(programs.root, 1), null, "the group stays folded");
-    assert.ok(
-      scrolls.some((scroll) => scroll.element === headerOf(programs.root, 1)),
-      "its header is in sight",
-    );
     assert.equal(page.document.activeElement, headerOf(programs.root, 1));
     assert.deepEqual(programs.acts, [], "the program was not touched");
   });
@@ -447,7 +432,7 @@ for (const [way, close] of [
   ],
 ]) {
   test(`${way} on the editing of a rule whose group was folded meanwhile gives the focus to the header of that group`, async () => {
-    // decision: D-350 "Once the editing closes, the list stands with the rule groups folded as they were when it opened, scrolled so that the row of the rule, or the header of its group where the group is folded, stands in sight."
+    // decision: D-350 "Once the editing closes, the list stands with the rule groups folded as they were when it opened."
     // decision: D-306 "„Gotowe”, „← Program” and Escape close the editing and bring back the list of the program, as „Usuń regułę” does once it has deleted the rule, and closing confirms a number typed as leaving its field does."
     await withPage(async (page) => {
       const { programs, run } = await twoScreens(page, gameWithRule());
