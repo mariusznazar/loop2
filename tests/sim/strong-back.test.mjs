@@ -10,11 +10,13 @@ import {
 import { backpackCap, newGear } from "../../dist/browser/sim/character.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
+  advanceMinutes,
   createCharacter,
   restart,
   send,
   setPaused,
   setProgram,
+  settleDeath,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
 import { extractionRefusal } from "../../dist/browser/sim/extraction.js";
@@ -213,6 +215,30 @@ test("a rank bought in the pause of a map run waits for the next one, and „Res
   const again = restart(paused);
   assert.equal(again.events[0]?.kind, "mapRunEnded", "Restart works");
   assert.equal(backpackCap(again.state.run.character, "forest"), 15);
+});
+
+test("„Restart” after a death that took the ranks asks for the whole set of the backpack the character was left with", () => {
+  // decision: D-200 "The player buys so also while a manual map run waits in a pause, or has ended and waits for „Restart” or „Zakończ”, and „Restart” then starts with the skills of the map run it replaces, or, after a death that took the character's practice and ranks, with what the character was left with"
+  // The send takes 16 berries at 17 places and leaves 15: a whole set at 15 places, not at 17.
+  const take = [{ item: "berry", count: 16 }];
+  const two = game({ ranks: { strongBack: 2 }, take, chest: { berry: 31 } });
+  // No use of the resurrection is left, so the death takes the practice and the ranks.
+  const spent = {
+    ...two,
+    team: {
+      ...two.team,
+      resurrectionUsesSpent: 3,
+      resurrectionNextReturnAtMs: T0 + 1,
+    },
+  };
+  const sent = send(spent, FOREST, T0).state;
+  assert.equal(sent.run.character.backpack.berry, 16);
+  const dead = advanceMinutes(sent, 10_000).state;
+  const settled = settleDeath(dead, T0).state;
+  assert.equal(settled.run.deathSettlement.kind, "progressLost");
+  const again = restart(settled);
+  assert.equal(again.events[0]?.kind, "mapRunEnded", "Restart works");
+  assert.equal(again.state.run.character.backpack.berry, 15);
 });
 
 test("at a character waiting for the whole set a rank bought or taken back changes the set at once", () => {
