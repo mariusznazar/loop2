@@ -27,6 +27,8 @@ import { isHungry, standsOnFedTile } from "../sim/fed.js";
 import { furnaceHere } from "../sim/furnace.js";
 import { stockHere } from "../sim/program.js";
 import type { Action, GameMapRun, GameState } from "../sim/types.js";
+import { namesInRow } from "../sim/element-words.js";
+import { namedResources } from "../sim/walk-things.js";
 import { namesItem } from "./item-target-pick.js";
 import { namesResource } from "./rule-sentence.js";
 import { goalOf } from "./scene-actions.js";
@@ -151,14 +153,18 @@ function metOf(
 }
 
 /**
- * The words of an action over the mage's head: its name and, after „ · ”, its target in small letters,
- * from the parts the sentence of a rule's row joins as „Zbierz — Patyk”; the name alone where the action
+ * The words of an action over the mage's head: its name and, after „ · ”, its targets in small letters,
+ * from the parts the sentence of a rule's row joins as „Idź — Patyk i Jagoda”; the name alone where the action
  * has no target. An action whose name in the data carries its target, „Idź — ognisko”, stands by it.
  */
 function badgeWords(action: Action): string {
   const label = ACTIONS[action.kind].label;
   if (namesResource(action))
-    return `${label} · ${RESOURCES[action.resource].name.toLocaleLowerCase("pl")}`;
+    return `${label} · ${namesInRow(
+      namedResources(action).map((id) =>
+        RESOURCES[id].name.toLocaleLowerCase("pl"),
+      ),
+    )}`;
   if (namesItem(action))
     return `${label} · ${ITEMS[action.item].name.toLocaleLowerCase("pl")}`;
   return label;

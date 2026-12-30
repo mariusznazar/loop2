@@ -121,7 +121,7 @@ const focused = (root) => root.ownerDocument.activeElement;
 // written into the rule before a thing is picked.
 test("„Idź” of one thing has a field with no „✕”, and the thing picked in the empty field is added while the empty field alone changes no rule", async () =>
   withPage(async (page) => {
-    // decision: D-1232 "a click on the list changes the marked field, and „+ jeszcze jedna rzecz” adds the next"
+    // decision: D-1232 "The things of „Idź” (D-1230) are picked in fields over the list of its second step (D-306): a click on the list changes the marked field, and „+ jeszcze jedna rzecz” adds the next"
     const at = await editing(page, walk("stick"));
     assert.deepEqual(at.read(), ["[Patyk]"]);
     assert.equal(at.crosses().length, 0);
@@ -245,7 +245,7 @@ test("a thing of another field stands greyed „już na liście”, over „nie 
   }));
 
 test("„robi to {archetyp}” stands over „już na liście”", () => {
-  // decision: D-1232 "a reason that yields to „robi to {archetyp}” alone (D-289)"
+  // decision: D-1232 "A thing that stands in another field of the same „Idź” stands greyed on the list with „już na liście”, a reason that yields to „robi to {archetyp}” alone (D-289)"
   const { state } = send(
     createCharacter(withEdgeSolved(newKnowingGame()), "Ala").state,
     { mapId: "forest", characterId: 1 },

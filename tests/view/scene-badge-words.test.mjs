@@ -69,6 +69,14 @@ test("the badge holds the name of the action and its target in small letters, th
     [{ kind: "gather", resource: "stick" }, "Zbierz · patyk"],
     [{ kind: "gather", resource: "berry" }, "Zbierz · jagoda"],
     [{ kind: "walkTo", resource: "moss" }, "Idź · mech"],
+    [
+      {
+        kind: "walkTo",
+        resource: "stick",
+        besides: [{ resource: "berry" }],
+      },
+      "Idź · patyk i jagoda",
+    ],
     [{ kind: "patrol", resource: "stick" }, "Obchód · patyk"],
     [{ kind: "sense", resource: "fiber" }, "Wyczuj · włókno"],
     [{ kind: "eat", item: "berry" }, "Zjedz · jagoda"],
