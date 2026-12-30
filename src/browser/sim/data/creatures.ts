@@ -9,13 +9,14 @@ export type CreatureRule = {
 
 /**
  * The kinds of a move a creature announces, in the order of the pick of „Przeciwnik szykuje” (D-1242);
- * a new condition asks for the first. Each label stands after „szykuje”, hence its case.
+ * a new condition asks for the first. Each label stands after „szykuje”, hence its case. The icon is
+ * the sign of the kind, a file name in assets/icons without the extension (D-1243).
  */
 export const MOVE_KINDS = {
-  blow: { label: "zwykły cios" },
-  strongBlow: { label: "mocny cios" },
-  guard: { label: "osłonę" },
-} as const satisfies Record<string, { label: string }>;
+  blow: { label: "zwykły cios", icon: "blow-sign" },
+  strongBlow: { label: "mocny cios", icon: "strong-blow-sign" },
+  guard: { label: "osłonę", icon: "guard-sign" },
+} as const satisfies Record<string, { label: string; icon: string }>;
 
 export type MoveKind = keyof typeof MOVE_KINDS;
 

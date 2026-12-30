@@ -1,11 +1,13 @@
 /**
- * The pictures of the spells of a fight and the signs of the effects that last over turns or to the end of the fight (D-833), by
- * the identifiers of the data. A place is told as a share of the way to the creature and of its body, so
- * that one row serves a creature of any size and a new one needs no line here (D-18). Every row is drawn
- * with the caster on the left; with the caster on the right it is mirrored.
+ * The pictures of the spells of a fight, the signs of the effects that last over turns or to the end of
+ * the fight (D-833) and the signs of the moves a creature announces (D-1243), by the identifiers of the
+ * data. A place is told as a share of the way to the creature and of its body, so that one row serves a
+ * creature of any size and a new one needs no line here (D-18). Every row is drawn with the caster on
+ * the left; with the caster on the right it is mirrored.
  */
 import type { WeaponPower } from "../types.js";
 import type { ActionId, LastingEffect } from "./actions.js";
+import type { MoveKind } from "./creatures.js";
 import type { CellPixel } from "./figures.js";
 import type { TimedMovement } from "./movements.js";
 import type { ScenePicture } from "./scene.js";
@@ -62,7 +64,7 @@ const SIGNS = {
   file: "fight-signs.png",
   width: 28,
   height: 16,
-  frames: 12,
+  frames: 15,
 } as const satisfies ScenePicture;
 
 const MIDDLE: CellPixel = { x: 24, y: 20 };
@@ -199,6 +201,24 @@ export const EFFECT_SIGNS: Readonly<
   slow: sign({ along: 0.5, up: 0 }, 300, 7, 8, 9),
   blowCut: sign({ along: 0.33, up: 0 }, 300, 10, 11),
 };
+
+/**
+ * Above the head and ahead of the nose: the one place that clears the stars of a lost turn and the fire
+ * of the back on the smallest creature as on the largest, since signs on a creature do not cover each
+ * other (D-833).
+ */
+const OVER_THE_HEAD: SignPlace = { along: -0.2, up: 1.25 };
+
+/**
+ * The sign of each kind of an announced move, the same drawing as the icon the kind names (D-1243). It
+ * stands still, so its beat is never seen.
+ */
+export const MOVE_SIGNS: Readonly<Record<MoveKind, EffectPicture<SignPlace>>> =
+  {
+    blow: sign(OVER_THE_HEAD, 300, 12),
+    strongBlow: sign(OVER_THE_HEAD, 300, 13),
+    guard: sign(OVER_THE_HEAD, 300, 14),
+  };
 
 /**
  * The sign each power of a weapon leaves on the creature from its blow on (D-833): that of the spell

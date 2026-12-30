@@ -21,7 +21,10 @@ import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { CAMPFIRE } from "../../dist/browser/sim/data/campfire.js";
 import { FURNACE } from "../../dist/browser/sim/data/furnace.js";
 import { FED_GROUP } from "../../dist/browser/sim/data/fed-people.js";
-import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
+import {
+  CREATURES,
+  MOVE_KINDS,
+} from "../../dist/browser/sim/data/creatures.js";
 import { SCENE_KINDS } from "../../dist/browser/sim/data/scene-landscape.js";
 import { CreditsSection } from "../../dist/browser/view/credits-section.js";
 
@@ -244,6 +247,7 @@ const MEANINGS = [
     `creature ${id}`,
     creature.icon,
   ]),
+  ...Object.entries(MOVE_KINDS).map(([id, kind]) => [`move ${id}`, kind.icon]),
   ...Object.entries(ARCHETYPES).map(([id, archetype]) => [
     `archetype ${id}`,
     archetype.icon,
@@ -421,6 +425,103 @@ test("each icon the data and the interface name exists as a file, and each file 
   assert.deepEqual(named.sort(), [...stems].sort());
 });
 
+/** The signs of the announced moves as the task draws them, `#` a pixel of the sign. */
+const MOVE_SIGN_PATTERNS = {
+  blow: {
+    colours: ["#fff3b0", "#ffd84f", "#ff8f1f"],
+    rows: [
+      ".....#####......",
+      ".....#####......",
+      ".....#####......",
+      ".....#####......",
+      ".....#####......",
+      "......###.......",
+      "......###.......",
+      "......###.......",
+      "................",
+      "......###.......",
+      ".....#####......",
+      ".....#####......",
+      "......###.......",
+    ],
+  },
+  strongBlow: {
+    colours: ["#ff9aa8", "#d8405c", "#8f2440"],
+    rows: [
+      ".#####...#####..",
+      ".#####...#####..",
+      ".#####...#####..",
+      ".#####...#####..",
+      ".#####...#####..",
+      "..###.....###...",
+      "..###.....###...",
+      "..###.....###...",
+      "................",
+      "..###.....###...",
+      ".#####...#####..",
+      ".#####...#####..",
+      "..###.....###...",
+    ],
+  },
+  guard: {
+    colours: ["#d6efff", "#6ec4ff", "#2f74b5"],
+    rows: [
+      ".......##.......",
+      ".....######.....",
+      ".##############.",
+      ".##############.",
+      ".##############.",
+      ".##############.",
+      ".##############.",
+      "..############..",
+      "..############..",
+      "...##########...",
+      "....########....",
+      ".....######.....",
+      "......####......",
+      ".......##.......",
+    ],
+  },
+};
+
+// Breaks: another shape, a plate or a dark edge round the sign, another colour, light from another side.
+test("the icon of each kind of a move is its sign in three colours of its own, light from the top left, with no dark edge and no plate", () => {
+  // decision: D-1243 "Each kind of move has a coloured sign of its own"
+  assert.deepEqual(
+    Object.keys(MOVE_KINDS).sort(),
+    Object.keys(MOVE_SIGN_PATTERNS).sort(),
+  );
+  for (const [kind, { colours, rows }] of Object.entries(MOVE_SIGN_PATTERNS)) {
+    const grid = gridOf(svgOf(MOVE_KINDS[kind].icon));
+    const drawn = grid.map((row) =>
+      row.map((square) => (square === null ? "." : "#")).join(""),
+    );
+    const blank = ".".repeat(GRID);
+    // The pattern stands whole, one row below the top of the grid.
+    assert.deepEqual(
+      drawn,
+      [blank, ...rows, ...Array(GRID - 1 - rows.length).fill(blank)],
+      kind,
+    );
+    const [light, middle, dark] = colours;
+    assert.deepEqual(
+      [...new Set(grid.flat().filter(Boolean))].sort(),
+      [...colours].sort(),
+      kind,
+    );
+    const empty = (x, y) => (grid[y]?.[x] ?? null) === null;
+    grid.forEach((row, y) =>
+      row.forEach((square, x) => {
+        if (square === null) return;
+        const lit = empty(x, y - 1) || empty(x - 1, y);
+        const shaded = empty(x, y + 1) || empty(x + 1, y);
+        const expected = lit === shaded ? middle : lit ? light : dark;
+        assert.equal(square, expected, `${kind} at ${x},${y}`);
+      }),
+    );
+  }
+});
+
 /** The kind of plate of each action, by the table of the kinds; written by hand, not read from the data. */
 const PLATE_OF = {
   move: [
@@ -457,7 +558,6 @@ const PLATE_OF = {
     "strike",
     "throwWeapon",
     "kick",
-    "kickPaw",
     "dodge",
     "pressure",
     "tend",
