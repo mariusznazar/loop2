@@ -3,7 +3,7 @@ import type { BALANCE } from "./data/balance.js";
 import type { CAMPFIRE } from "./data/campfire.js";
 import type { FURNACE } from "./data/furnace.js";
 import type { ConnectiveId } from "./data/conditions.js";
-import type { CreatureId, MoveKind } from "./data/creatures.js";
+import type { BlowKind, CreatureId, MoveKind } from "./data/creatures.js";
 import type { GearPlace, GearSlot } from "./data/gear.js";
 import type { HintId } from "./data/hints.js";
 import type { CountedWeaponId, ItemId } from "./data/items.js";
@@ -81,12 +81,21 @@ export type ConditionList = {
  */
 export type JoinedCondition = Condition | ConditionList | GonePart;
 
-/** The health of the character whose rule is being checked and of its opponent, when present. */
+/** Whose turn of a round of a fight it is (D-140). */
+export type FightTurn = "character" | "creature";
+
+/** What a turn of a fight is judged by, beside the map run. */
 export type ConditionContext = {
   health: number;
   opponentHealth?: number;
-  /** The kind of the move the opponent announced; absent where it announces none. */
-  announced?: MoveKind;
+  /** The kind of the blow the opponent announced; absent where it announces none. */
+  announced?: BlowKind;
+  /** Whether the opponent announced that it can defend; it holds to the end of the round (D-1242). */
+  defends?: boolean;
+  /** Whose turn it is, which tells the rules that work in it (D-1263); the character's where absent. */
+  turn?: FightTurn;
+  /** The stamina of the character; absent for one that fights with nature energy (D-1260). */
+  stamina?: number;
 };
 
 export type Action =
@@ -307,9 +316,33 @@ export type CombatOutcome =
   "creatureDefeated" | "characterDied" | "creatureDeparted" | "characterFled";
 
 /**
- * The creature's part of a turn: the blow it announced, its guard, or its lost turn, an entry of its own
- * among the turns (D-140). `missed` is true of a blow that a dodge avoided, whose damage is 0. No fight
- * gives a `dodge` any more; only a record of the old form holds one.
+ * The character's defence against the blow of the creature's turn: the rule with „Odskocz” that acted,
+ * whether the blow missed, and what „Kontra” dealt with the creature's health after it; or that such a
+ * rule held and the character's resource did not reach its cost.
+ */
+export type CombatDefence =
+  | {
+      kind: "dodge";
+      ruleId: RuleId;
+      avoided: boolean;
+      damage: number;
+      creatureHealth: number;
+    }
+  | { kind: "noStrength" };
+
+/**
+ * What the creature did at once in the character's turn (D-1262): a dodge, a counterattack with the
+ * character's health after it, or a defence that the action provoked and that only took its stamina.
+ */
+export type CombatReaction =
+  | { kind: "dodge"; avoided: boolean }
+  | { kind: "counterattack"; damage: number; characterHealth: number }
+  | { kind: "drained" };
+
+/**
+ * The creature's turn: the blow it announced, or its lost turn, an entry of its own among the turns
+ * (D-140). `missed` is true of a blow that a dodge avoided, whose damage is 0. No fight gives a `guard` or
+ * a `dodge` any more; only a record of an old form holds one.
  */
 export type CombatCreatureAction =
   | {
@@ -317,6 +350,8 @@ export type CombatCreatureAction =
       damage: number;
       characterHealth: number;
       missed?: boolean;
+      /** Null where no rule with „Odskocz” held. */
+      defence?: CombatDefence | null;
     }
   | { kind: "guard" }
   | { kind: "dodge" }
@@ -364,12 +399,12 @@ export type CombatCharacterAction = {
    */
   refill: boolean;
   /**
-   * The damage the action dealt: 0 for one that deals none, „Ucisk” and „Załóż”, for one that bounced
-   * off a guard, and for „Odskocz” unless it avoided a strong blow and the character bought „Kontra” and
-   * holds no shield in the second hand (D-144).
+   * The damage the action dealt: 0 for one that deals none, „Ucisk” and „Załóż”, and for one the
+   * creature dodged.
    */
   damage: number;
   creatureHealth: number;
+  /** The character's health after the action and before a counterattack, whose reaction holds the next. */
   characterHealth: number;
   /**
    * Whether the strike of the turn broke its weapon, the blow that reached the weapon's limit (D-145);
@@ -381,9 +416,12 @@ export type CombatCharacterAction = {
    * left the creature alive.
    */
   power?: WeaponPower;
-  /** Whether the action missed the creature because of its guard (D-1241). */
+  /** Whether the creature dodged the action, which then did nothing but take its cost (D-1262). */
+  missed?: boolean;
+  /** Null where the creature did not react. */
+  reaction?: CombatReaction | null;
+  /** No fight gives these two any more; only a record of an old form holds them. */
   bounced?: boolean;
-  /** Whether the kick threw the creature over in its guard, so that it loses turns (D-1241). */
   toppled?: boolean;
 };
 
@@ -399,14 +437,31 @@ export type CombatCreatureEffects = {
 };
 
 /**
- * A combat turn: the creature's announcement, the character's action and the creature's move, each side
- * acting at most once (D-140, D-146). The creature's part is none only in the last turn of an encounter,
- * where the character beat the creature or fled by „Podmuch” before its move, or where the fire beat it
- * then.
+ * What each side has to pay with (D-1260): the character its stamina or its nature energy, the creature
+ * its stamina, null for one without a defence.
+ */
+export type CombatStrength = { character: number; creature: number | null };
+
+/**
+ * A round of a fight: the creature's announcement, the character's turn and the creature's turn, each with
+ * the other side's reaction (D-140, D-146). The creature's turn is none only in the last round of an
+ * encounter, where the character's turn ended the fight or where the fire beat the creature before its
+ * blow.
  */
 export type CombatExchange = {
-  /** The place of the announced move in the creature's sequence, counted from 0; null in a lost turn. */
+  /** The place of the announced blow in the creature's sequence, counted from 0; null in a lost turn. */
   announced?: number | null;
+  /** Whether the creature had the stamina for a defence at the announcement; false in a lost turn. */
+  defends?: boolean;
+  /**
+   * The strength after the character's turn, after the creature's and after the return at the end of the
+   * round, which a round that ended the fight does not give.
+   */
+  strengths?: {
+    afterCharacter: CombatStrength;
+    afterCreature: CombatStrength;
+    afterReturn: CombatStrength;
+  };
   creatureAction: CombatCreatureAction | null;
   characterAction: CombatCharacterAction | null;
   /** Present only for a turn in which burning acted on the creature. */

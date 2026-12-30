@@ -16,8 +16,8 @@ import type {
 } from "./types.js";
 
 /**
- * What the turns of an encounter carry from one to the next: the health of both sides, the place of the
- * creature's next move in its sequence (D-1240), the damage a waiting „płomyk” takes off the creature's
+ * What the turns of an encounter carry from one to the next: the health of both sides, the stamina of
+ * both (D-1260), the place of the creature's next move in its sequence (D-1240), the damage a waiting „płomyk” takes off the creature's
  * next blow that hits and whether the one power of an enchanted weapon has acted (D-791), the practice
  * gathered, the character as its gear and backpack stand, its nature energy and its Otulina, the lasting
  * effects on the creature (D-140), and whether „Podmuch” ended the encounter in flight (D-146).
@@ -25,6 +25,10 @@ import type {
 export type Fight = {
   characterHealth: number;
   creatureHealth: number;
+  /** Null for a character that fights with nature energy. */
+  stamina: number | null;
+  /** Null for a creature without a defence. */
+  creatureStamina: number | null;
   nextMove: number;
   /** 0 where no „płomyk” waits. */
   flame: number;
@@ -57,21 +61,19 @@ export function isCombatSpell(kind: Action["kind"]): boolean {
  * to 0; „Podmuch” the flight that ends the encounter (D-146); „Zawierucha”, „Żar” and „Szron” nothing
  * at once, their effect being the one `leftOn` leaves. „Iskra” also deals the damage of „Kruchy lód” to
  * a creature that loses turns, and with „Podsycenie” adds a turn to the burning of a creature it does not
- * beat (D-581). A spell that `bounced` off a guard takes its energy and does nothing else (D-1241). The
- * caller picked the spell, so the energy reaches its price. Inputs stay unchanged.
+ * beat (D-581). The creature does not defend against a spell (D-1262). The caller picked the spell, so the
+ * energy reaches its price. Inputs stay unchanged.
  */
 export function castInCombat(
   fight: Fight,
   action: Action,
   skills: CharacterSkills,
-  bounced: boolean,
 ): { fight: Fight; damage: number } {
   const effect = (ACTIONS[action.kind] as ActionDef).combat;
   const natureEnergy = paidNatureEnergy(
     fight.natureEnergy,
     natureEnergyCost(action, skills),
   );
-  if (bounced) return { fight: { ...fight, natureEnergy }, damage: 0 };
   const paid: Fight = {
     ...fight,
     natureEnergy,

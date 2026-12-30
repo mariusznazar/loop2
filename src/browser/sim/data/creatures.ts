@@ -8,19 +8,23 @@ export type CreatureRule = {
 };
 
 /**
- * The kinds of a move a creature announces, in the order of the pick of „Przeciwnik szykuje” (D-1242);
- * a new condition asks for the first. Each label stands after „szykuje”, hence its case. The icon is
- * the sign of the kind, a file name in assets/icons without the extension (D-1243).
+ * What a creature announces, in the order of the pick of „Przeciwnik szykuje” (D-1242): the two kinds of
+ * its blow, and `guard`, that it can defend; a new condition asks for the first. Each label stands after
+ * „szykuje”, hence its case. The icon is its sign, a file name in assets/icons without the extension
+ * (D-1243).
  */
 export const MOVE_KINDS = {
   blow: { label: "zwykły cios", icon: "blow-sign" },
   strongBlow: { label: "mocny cios", icon: "strong-blow-sign" },
-  guard: { label: "osłonę", icon: "guard-sign" },
+  guard: { label: "obronę", icon: "guard-sign" },
 } as const satisfies Record<string, { label: string; icon: string }>;
 
 export type MoveKind = keyof typeof MOVE_KINDS;
 
-/** One move of the fixed sequence of a creature (D-1240); only a blow wounds. */
+/** The kinds of a blow a creature announces. */
+export type BlowKind = Exclude<MoveKind, "guard">;
+
+/** One blow of the fixed sequence of a creature (D-1240). */
 export type CreatureMove = {
   /** Names the move; a move that stands twice in a sequence keeps one name. */
   id: string;
@@ -29,7 +33,9 @@ export type CreatureMove = {
   /** The words the chronicle puts after the name of the creature: at the announcement and at the move. */
   announced: string;
   carriedOut: string;
-} & ({ kind: Exclude<MoveKind, "guard">; damage: number } | { kind: "guard" });
+  kind: BlowKind;
+  damage: number;
+};
 
 /**
  * What a creature does in the character's turn against the actions of `against` (D-1262): a dodge
@@ -78,8 +84,8 @@ export const CREATURES = {
     icon: "wolf",
     description: "Zwinny drapieżnik, który napada postać.",
     revealedBy: { kind: "attacked", creature: "wolf" },
-    health: 36,
-    strikeDamage: 16,
+    health: 24,
+    strikeDamage: 10,
     rules: [
       {
         condition: { kind: "healthBelow", value: 8 },
@@ -91,7 +97,7 @@ export const CREATURES = {
       {
         id: "bite",
         kind: "blow",
-        damage: 6,
+        damage: 4,
         frame: 0,
         announced: "szykuje się do ugryzienia",
         carriedOut: "gryzie",
@@ -99,17 +105,10 @@ export const CREATURES = {
       {
         id: "leap",
         kind: "strongBlow",
-        damage: 16,
+        damage: 10,
         frame: 4,
         announced: "szykuje się do skoku",
         carriedOut: "skacze",
-      },
-      {
-        id: "circle",
-        kind: "guard",
-        frame: 3,
-        announced: "szykuje się do krążenia",
-        carriedOut: "krąży",
       },
     ],
     defence: {
@@ -132,14 +131,14 @@ export const CREATURES = {
     revealedBy: { kind: "attacked", creature: "bear" },
     // Las — matecznik has to be solved with what the maps before it gave (D-438), and the same bear is the
     // attacker of Pustkowie — legowisko.
-    health: 90,
-    strikeDamage: 30,
+    health: 66,
+    strikeDamage: 24,
     rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
     moves: [
       {
         id: "paw",
         kind: "blow",
-        damage: 9,
+        damage: 7,
         frame: 0,
         announced: "szykuje się do ciosu łapą",
         carriedOut: "bije łapą",
@@ -147,7 +146,7 @@ export const CREATURES = {
       {
         id: "paw",
         kind: "blow",
-        damage: 9,
+        damage: 7,
         frame: 0,
         announced: "szykuje się do ciosu łapą",
         carriedOut: "bije łapą",
@@ -155,7 +154,7 @@ export const CREATURES = {
       {
         id: "crush",
         kind: "strongBlow",
-        damage: 30,
+        damage: 24,
         frame: 5,
         announced: "szykuje się do przygniecenia",
         carriedOut: "przygniata",
@@ -176,24 +175,25 @@ export const CREATURES = {
     icon: "fox",
     description: "Chytry drapieżnik, który napada postać.",
     revealedBy: { kind: "attacked", creature: "fox" },
-    health: 48,
-    strikeDamage: 9,
+    health: 24,
+    strikeDamage: 8,
     rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
     moves: [
       {
         id: "bite",
         kind: "blow",
-        damage: 9,
+        damage: 3,
         frame: 0,
         announced: "szykuje się do ukąszenia",
         carriedOut: "kąsa",
       },
       {
-        id: "dodgeAside",
-        kind: "guard",
-        frame: 3,
-        announced: "szykuje się do uskoku",
-        carriedOut: "uskakuje",
+        id: "strongBite",
+        kind: "strongBlow",
+        damage: 8,
+        frame: 0,
+        announced: "szykuje się do mocnego ukąszenia",
+        carriedOut: "mocno kąsa",
       },
     ],
     loot: [],

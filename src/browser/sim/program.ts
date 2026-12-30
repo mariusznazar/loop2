@@ -21,7 +21,6 @@ import {
 import { programConditionDef } from "./camp-programs.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
-import type { MoveKind } from "./data/creatures.js";
 import { FURNACE } from "./data/furnace.js";
 import { ACTIONS, type ActionDef, type LastingEffect } from "./data/actions.js";
 import { WIELDING_SLOT } from "./data/gear.js";
@@ -79,6 +78,7 @@ import {
   reforgeRefusal,
 } from "./furnace.js";
 import { extractionRefusal } from "./extraction.js";
+import { fightCost } from "./fight-resources.js";
 import { feedRefusal, lowestFedSatiety, walkToFedRefusal } from "./fed.js";
 import type {
   Action,
@@ -86,6 +86,7 @@ import type {
   CharacterSkills,
   Condition,
   ConditionContext,
+  FightTurn,
   GroupId,
   JoinedCondition,
   MapRun,
@@ -222,8 +223,9 @@ function kindHolds(
         ? null
         : context.opponentHealth < condition.value;
     case "opponentPrepares":
-      return context?.announced === undefined
-        ? null
+      if (context === undefined) return null;
+      return condition.move === "guard"
+        ? context.defends === true
         : context.announced === condition.move;
     case "itemBelow":
       return run.character.backpack[condition.item] < condition.value;
@@ -385,10 +387,37 @@ export function actionRefusal(run: RunView, action: Action): string | null {
 
 /** The refusal of an action whose price the nature energy does not reach (D-177); null where it does. */
 function energyRefusal(run: RunView, action: Action): string | null {
-  const cost = natureEnergyCost(action, run.character.skills);
-  return run.natureEnergy < cost
-    ? `brak energii natury: ${Math.floor(run.natureEnergy)} z ${cost}`
-    : null;
+  return shortOfStrength(
+    "energii natury",
+    run.natureEnergy,
+    natureEnergyCost(action, run.character.skills),
+  );
+}
+
+/** „brak {zasób}: {ma} z {trzeba}” where what the character has does not reach the cost; else null. */
+function shortOfStrength(
+  resource: "energii natury" | "wytrzymałości",
+  has: number,
+  cost: number,
+): string | null {
+  return has < cost ? `brak ${resource}: ${Math.floor(has)} z ${cost}` : null;
+}
+
+/**
+ * The refusal of an action of a fight whose cost the character's resource does not reach (D-177, D-1260):
+ * the nature energy of a mage, the stamina of another; null where it does.
+ */
+function strengthRefusal(
+  run: RunView,
+  action: Action,
+  stamina: number | undefined,
+): string | null {
+  const cost = fightCost(action, run.hasNatureEnergy, run.character.skills);
+  if (run.hasNatureEnergy)
+    return shortOfStrength("energii natury", run.natureEnergy, cost);
+  return stamina === undefined
+    ? null
+    : shortOfStrength("wytrzymałości", stamina, cost);
 }
 
 /**
@@ -595,20 +624,19 @@ export function combatDamage(
 }
 
 /**
- * Why a rule's action cannot be carried out in a combat turn at `health`, the health of the side that
- * picks in that turn: null where it can. Only an action of combat can, and one the data mark as also
- * carried out in combat, „Załóż”, which is refused as it is outside it (D-140, D-458); one whose
+ * Why a rule's action cannot be carried out in the turn of a fight with this context: null where it can.
+ * Only an action of combat can, and one the data mark as also carried out in combat, „Załóż”, which is refused as it is outside it (D-140, D-458); one whose
  * effect is not cast again while it lasts is refused first, as long as it lasts (D-582, D-309); one that
  * heals is refused at full health (D-144, D-380); an action of combat that uses an item needs a
  * piece of it in one of its slots or, where one of them is empty, in the backpack (D-457), and a
  * strike or a throw with another weapon in the hand names that weapon before it names its own lack; a healing one
- * whose pockets are full and whose item lies in the backpack names the full pockets (D-380); a spell of
- * combat needs the nature energy of its price as the turns before left it (D-141, D-177).
+ * whose pockets are full and whose item lies in the backpack names the full pockets (D-380); and each
+ * needs its cost in the character's resource as the turns before left it (D-141, D-177).
  */
 function combatRefusal(
   run: RunView,
   action: Action,
-  health: number,
+  { health, stamina }: ConditionContext,
 ): string | null {
   const def = ACTIONS[action.kind] as ActionDef;
   if (def.alsoInCombat) return actionRefusal(run, action);
@@ -624,7 +652,8 @@ function combatRefusal(
       otherInHand(run.character, action) ??
       missingInCombat(run.character, action, item)
     );
-  return energyRefusal(run, action);
+  // A character without nature energy has no spell (D-175), so the cost of one is asked of the energy.
+  return energyRefusal(run, action) ?? strengthRefusal(run, action, stamina);
 }
 
 /**
@@ -661,13 +690,23 @@ export type JudgeOptions = {
    * is already reduced to the repertoire.
    */
   reach?: Reach;
-  /** The health of the side that picks and of its opponent: judges as a combat turn does. */
+  /** What a turn of a fight is judged by: judges as that turn does. */
   combat?: ConditionContext;
   /** Stops after the winner: the rules and groups below it are not judged. */
   throughWinner?: boolean;
 };
 
-/** What one rule of a group that holds shows. */
+/** Whether an action works in this turn of a round: „Odskocz” in the creature's alone (D-1263). */
+function worksInTurn(action: Action, turn: FightTurn = "character"): boolean {
+  const effect = (ACTIONS[action.kind] as ActionDef).combat;
+  const defends = effect !== undefined && "avoids" in effect;
+  return defends === (turn === "creature");
+}
+
+/**
+ * What one rule of a group that holds shows. A rule that works in the other turn of a round is passed
+ * over, `blocked` with no reason.
+ */
 function judgeRule(
   run: RunView,
   rule: ProgramRule,
@@ -684,8 +723,10 @@ function judgeRule(
   }
   if (!joinedConditionHolds(run, rule.condition, combat))
     return { bar: "unmet", reason: null };
+  if (combat && !worksInTurn(rule.action, combat.turn))
+    return { bar: "blocked", reason: null };
   const reason = combat
-    ? combatRefusal(run, rule.action, combat.health)
+    ? combatRefusal(run, rule.action, combat)
     : actionRefusal(run, rule.action);
   return reason === null
     ? { bar: "go", reason: null }
@@ -757,19 +798,39 @@ export function chooseActivity(run: RunView, program: Program): Activity {
 }
 
 /**
- * The first feasible combat rule at the actor's current health and the kind of the move announced,
- * where one is, or no action this exchange.
+ * The first feasible rule of a turn of a fight, or none: in the character's turn, which a call that names
+ * no turn asks about, one with an action other than „Odskocz”, in the creature's one with „Odskocz”
+ * (D-1263). `announced` is the kind of the blow announced, where one is.
  */
 export function chooseCombatRule(
   run: RunView,
   program: Program,
   health: number,
   opponentHealth: number,
-  announced?: MoveKind,
+  announced?: ConditionContext["announced"],
+  more: Pick<ConditionContext, "turn" | "defends" | "stamina"> = {},
 ): ProgramJudgement["winner"] {
   const { winner } = judgeProgram(run, program, {
-    combat: { health, opponentHealth, announced },
+    combat: { ...more, health, opponentHealth, announced },
     throughWinner: true,
   });
   return winner;
+}
+
+/**
+ * Whether a rule with „Odskocz” would defend in the creature's turn that `combat` describes but for the
+ * cost, which the character's resource does not reach.
+ */
+export function dodgeOutOfStrength(
+  run: RunView,
+  program: Program,
+  combat: ConditionContext,
+): boolean {
+  const short = strengthRefusal(run, { kind: "dodge" }, combat.stamina);
+  if (short === null) return false;
+  // Every rule judged in the creature's turn but one with „Odskocz” is passed over with no reason.
+  const { rules } = judgeProgram(run, program, {
+    combat: { ...combat, turn: "creature" },
+  });
+  return Object.values(rules).some(({ reason }) => reason === short);
 }
