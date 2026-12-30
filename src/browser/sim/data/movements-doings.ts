@@ -807,6 +807,7 @@ export const DOING_PLAYS = {
   walkTo: { movements: { way: "run", place: "run" } },
   walkToCampfire: { movements: { way: "run", place: "run" } },
   walkToFurnace: { movements: { way: "run", place: "run" } },
+  walkToWanderers: { movements: { way: "run", place: "run" } },
   drop: { movements: "emptySack" },
   craftCampfire: { movements: "layHearth" },
   lightCampfire: { movements: "lightHearth" },
@@ -822,6 +823,8 @@ export const DOING_PLAYS = {
   lightItem: { movements: "lightBranch" },
   flintItem: { movements: "strikeOnBranch" },
   eat: { movements: "eat" },
+  // The stoop of „Zasil” hands a portion down to them; its one prop stands for every food (D-720).
+  feed: { movements: "feedFire", things: { near: "berryBite" } },
   tend: {
     movements: "tend",
     targets: { poultice: { things: { far: "poultice" } } },

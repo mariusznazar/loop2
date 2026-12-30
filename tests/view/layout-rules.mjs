@@ -2,6 +2,7 @@
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
   SCENE,
+  SCENE_FED,
   SCENE_FIGHT,
   SCENE_FIRE,
   SCENE_FURNACE,
@@ -59,6 +60,24 @@ const FURNACE_PLACE = {
   top: SCENE_FURNACE.place.y - SCENE_FURNACE.picture.height,
   bottom: SCENE_FURNACE.place.y,
 };
+
+/**
+ * The columns and rows of its frame that any standing character fills, the cook the widest and the
+ * same facing either way.
+ */
+const STANDING = { from: 16, to: 48, height: 34 };
+
+/** Where the scene draws those fed with their log, and the character beside them. */
+const FED_PLACE = (() => {
+  const spots = [SCENE_FED.log, ...Object.values(SCENE_FED.people)];
+  const tall = spots.map(({ picture }) => picture.height);
+  return {
+    left: SCENE_FED.mageAt + STANDING.from,
+    right: Math.max(...spots.map(placed).map(({ right }) => right)),
+    top: SCENE.groundLine - Math.max(STANDING.height, ...tall),
+    bottom: SCENE.groundLine,
+  };
+})();
 
 /** A figure's columns in its frame where it faces left, and its width. */
 const FIGURE = { left: 19, width: 25 };
@@ -209,14 +228,14 @@ function roomFaults({ things, walls, strips }, exception) {
 }
 
 /**
- * What stands over the place of the furnace, in the layout of a map that has one. A far strip is left
- * out: it is the backdrop at the horizon, drawn behind everything that stands, and the slope behind
- * Zbocze reaches below the top of the furnace from edge to edge.
+ * What stands over a place the layout of a map keeps clear, of the furnace or of those fed. A far
+ * strip is left out: it is the backdrop at the horizon, drawn behind everything that stands, and the
+ * slope behind Zbocze reaches below the top of the furnace from edge to edge.
  */
-function furnaceFaults({ things, walls }) {
+function placeFaults({ things, walls }, place, of) {
   return [...things, ...walls]
-    .filter((standing) => columnsInside(standing, FURNACE_PLACE).length > 0)
-    .map(({ name }) => `${name} stands over the place of the furnace`);
+    .filter((standing) => columnsInside(standing, place).length > 0)
+    .map(({ name }) => `${name} stands over the place of ${of}`);
 }
 
 /** `resources` are those the map of the layout holds, so those whose props may stand in its scene. */
@@ -372,8 +391,8 @@ function pictureFaults(layout, kind) {
 /**
  * What a layout of the kind breaks, each fault with the number of its rule: 1 the room for props, 2 the
  * order of what stands, 3 the paths of the specks, 4 the sources of plaques, 5 whole things, 6 things in
- * sight, 7 the pictures of its own kind, 8 the place of the furnace. `furnace` says that the map of the
- * layout has one. `exception` is the layout's entry in the list of exceptions,
+ * sight, 7 the pictures of its own kind, 8 the place of the furnace, 9 that of those fed with the
+ * character beside them. `furnace` and `fed` say that the map of the layout has them. `exception` is the layout's entry in the list of exceptions,
  * `resources` are those its map holds, every one of the data where it is left out, and `pixelsOf` gives
  * the rows of pixels of a picture by its file.
  */
@@ -384,6 +403,7 @@ export function layoutFaults(
     exception,
     resources = Object.keys(SCENE_PROPS),
     furnace = false,
+    fed = false,
     pixelsOf = spritePixels,
   } = {},
 ) {
@@ -405,7 +425,8 @@ export function layoutFaults(
       wholeFaults(standing, layout, kind, farScale),
       sightFaults(standing, layout.groundEnd),
       pictureFaults(layout, kind),
-      furnace ? furnaceFaults(standing) : [],
+      furnace ? placeFaults(standing, FURNACE_PLACE, "the furnace") : [],
+      fed ? placeFaults(standing, FED_PLACE, "those fed") : [],
     ].flatMap((texts, at) =>
       texts.map((text) => ({ rule: at + 1, farScale, text })),
     );
@@ -436,6 +457,7 @@ export function landscapeFaults(
       exception: exceptions[of],
       resources: resourcesOf(of, maps),
       furnace: mapsOf(of, maps).some(({ furnace }) => furnace !== undefined),
+      fed: mapsOf(of, maps).some(({ fed }) => fed !== undefined),
       pixelsOf,
     }).map((fault) => ({ of, ...fault })),
   );

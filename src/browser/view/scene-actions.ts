@@ -89,6 +89,7 @@ export function goalOf(run: GameMapRun): MageGoal {
     case "walkTo":
     case "walkToCampfire":
     case "walkToFurnace":
+    case "walkToWanderers":
       return at(SCENE.rightEdgeX, SCENE.rightEdgeFaces);
     default:
       return besideFed ?? STAYS;

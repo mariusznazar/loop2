@@ -6,6 +6,7 @@ import { ARCHETYPE_FIGURES } from "../../dist/browser/sim/data/figures.js";
 import { MOVEMENTS, PLAYS } from "../../dist/browser/sim/data/movements.js";
 import {
   SCENE,
+  SCENE_FED,
   SCENE_FIRE,
   SCENE_FURNACE,
   SCENE_MAGES,
@@ -141,8 +142,15 @@ test("a character at the furnace reaches it and is whole in the frame", () => {
   assert.ok(figure.left >= 0 && figure.right <= SCENE.width);
 });
 
-/** The faults of the furnace's place in a layout with one rock standing with its foot at `x` and `line`. */
-function furnaceFaults(x, line, { furnace, part = "things", width = 4 }) {
+/**
+ * The faults of the rule `rule`, 8 the place of the furnace and 9 that of those fed, in a layout with
+ * one rock standing with its foot at `x` and `line`.
+ */
+function placeFaults(
+  x,
+  line,
+  { furnace, fed, part = "things", width = 4, rule = 8 },
+) {
   const rock = { file: "rock.png", width, height: 4, frames: 1 };
   const layout = {
     kind: "crag",
@@ -158,7 +166,12 @@ function furnaceFaults(x, line, { furnace, part = "things", width = 4 }) {
         : { picture: rock, x, y: line, mirrored: false },
     ],
   };
-  const map = { layout: "a", resources: [], ...(furnace && { furnace }) };
+  const map = {
+    layout: "a",
+    resources: [],
+    ...(furnace && { furnace }),
+    ...(fed && { fed }),
+  };
   return landscapeFaults(
     { crag: { pictures: {}, mayLeave: {} } },
     { a: layout },
@@ -166,7 +179,7 @@ function furnaceFaults(x, line, { furnace, part = "things", width = 4 }) {
       maps: { m: map },
       pixelsOf: () => Array(4).fill(Array(width).fill([0, 0, 0, 255])),
     },
-  ).filter(({ rule }) => rule === 8);
+  ).filter((fault) => fault.rule === rule);
 }
 
 test("the layout of a map with a furnace keeps its place clear of what stands, and no other layout has to", () => {
@@ -175,13 +188,25 @@ test("the layout of a map with a furnace keeps its place clear of what stands, a
   const { x, y } = SCENE_FURNACE.place;
   const middle = x + SCENE_FURNACE.picture.width / 2;
   const behind = y - 20;
-  assert.ok(furnaceFaults(middle, behind, { furnace: tile }).length > 0);
+  assert.ok(placeFaults(middle, behind, { furnace: tile }).length > 0);
   const wall = { furnace: tile, part: "walls" };
-  assert.ok(furnaceFaults(0, behind, { ...wall, width: 40 }).length > 0);
+  assert.ok(placeFaults(0, behind, { ...wall, width: 40 }).length > 0);
   // A wall of four columns at the right edge stands beside the furnace.
-  assert.deepEqual(furnaceFaults(0, behind, wall), []);
-  assert.deepEqual(furnaceFaults(middle, behind, {}), []);
-  assert.deepEqual(furnaceFaults(60, behind, { furnace: tile }), []);
+  assert.deepEqual(placeFaults(0, behind, wall), []);
+  assert.deepEqual(placeFaults(middle, behind, {}), []);
+  assert.deepEqual(placeFaults(60, behind, { furnace: tile }), []);
+});
+
+test("the layout of a map with those fed keeps their place and the character's beside them clear, and no other layout has to", () => {
+  // decision: D-622 "The layout of a map with those fed (D-1090) also keeps clear the place where the scene draws them and the place of the character beside them"
+  const fed = { at: { col: 0, row: 0 }, people: ["oldMan", "girl"] };
+  const faults = (x, map) => placeFaults(x, 116, { ...map, rule: 9 });
+  const among = SCENE_FED.people.girl.place.x + 10;
+  const character = SCENE_FED.mageAt + 24;
+  assert.ok(faults(among, { fed }).length > 0, "among those fed");
+  assert.ok(faults(character, { fed }).length > 0, "the character");
+  assert.deepEqual(faults(among, {}), []);
+  assert.deepEqual(faults(60, { fed }), []);
 });
 
 test("every prop stands between the line of the berry bush and the mage's line, clear of the frost at the sides", () => {

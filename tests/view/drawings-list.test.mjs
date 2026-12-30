@@ -385,6 +385,7 @@ test("the names of the present data label the groups and their motions", () => {
       "Zapal",
       "Skrzesaj",
       "Zjedz",
+      "Nakarm",
       "Opatrz",
       "Opatrz · okład z ziół",
       "Załóż",
