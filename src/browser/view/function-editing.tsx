@@ -12,6 +12,7 @@
  * not work (D-1148). Nothing runs when the module is imported.
  */
 import {
+  Fragment,
   useId,
   useLayoutEffect,
   useRef,
@@ -37,6 +38,7 @@ import type {
 import { choiceRefusal, type ChoiceRefusal } from "../sim/variable-edits.js";
 import { unfitUses } from "../sim/function-uses.js";
 import type { MoveHint } from "./chronicle-entries.js";
+import { DeletionLine } from "./change-marks.js";
 import { ReactButton } from "./controls/react-button.js";
 import { unfitText } from "./function-save-lines.js";
 import { addRule, ruleNumber } from "./program-editor.js";
@@ -371,19 +373,32 @@ function FunctionRuleList({
       <ShownVariablesContext value={{ held: view.held, use: view.use }}>
         <ol className="rule-list-rules">
           {group.rules.map((own, index) => (
-            <RuleRow
-              key={own.id}
-              parts={inList}
-              groupId={group.id}
-              rule={own}
-              id={own.id}
-              number={
-                view.number === ""
-                  ? String(index + 1)
-                  : `${view.number}.${index + 1}`
-              }
-            />
+            <Fragment key={own.id}>
+              <DeletionLine
+                marks={parts.changes}
+                within={`group:${group.id}`}
+                at={index}
+                as="li"
+              />
+              <RuleRow
+                parts={inList}
+                groupId={group.id}
+                rule={own}
+                id={own.id}
+                number={
+                  view.number === ""
+                    ? String(index + 1)
+                    : `${view.number}.${index + 1}`
+                }
+              />
+            </Fragment>
           ))}
+          <DeletionLine
+            marks={parts.changes}
+            within={`group:${group.id}`}
+            at={group.rules.length}
+            as="li"
+          />
         </ol>
       </ShownVariablesContext>
       {/* Drawn empty: the drag puts the lifted copy of a row in it (`rule-drag.ts`). */}

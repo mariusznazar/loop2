@@ -579,6 +579,54 @@
 }
 
 /*
+ * The marks of what the player has just changed in the editing (D-1221; `change-marks.tsx`), in `accent`
+ * (D-499), each drawn over the list so that nothing in it moves. The frame of a created or changed row or
+ * header stands inside its edge, at the right of the bar of its state, and leaves its background as it is.
+ * The line of a deletion stands on the middle of the edge between two rows, in an element of no height among
+ * them. A mark fades over the whole time it stands, which `change-marks.tsx` gives; the setting for reduced
+ * motion is read here alone (D-04), and under it the mark stands that long and goes at once.
+ */
+:is(.rule-list-header, .rule-list-row):has(> .change-frame) {
+  position: relative;
+}
+
+.change-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 var(--bar-width) var(--accent);
+}
+
+.change-line {
+  position: relative;
+  height: 0;
+  list-style: none;
+}
+
+.change-line::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  translate: 0 -50%;
+  border-top: var(--bar-width) solid var(--accent);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .change-frame,
+  .change-line {
+    animation: change-mark var(--change-mark-time) ease-in forwards;
+  }
+}
+
+@keyframes change-mark {
+  to {
+    opacity: 0%;
+  }
+}
+
+/*
  * The animation of the pick (D-518; `PickLight` and `PickWords` in `rule-row.tsx`): the rows the pick
  * reads light one after another from the top, and each stays marked with what the pick found. Row n
  * (its `--scan-step`, counted over the rows drawn) lights at n times the time of a row and the mark
@@ -752,6 +800,7 @@
 }
 
 .rule-list-rules,
+.rule-list-group > .change-line:has(+ .rule-list-empty),
 .rule-list-group > .rule-list-empty,
 .rule-list-group > .rule-list-actions {
   margin-left: var(--space-m);
@@ -1388,6 +1437,7 @@
   }
 
   .rule-list-rules,
+  .rule-list-group > .change-line:has(+ .rule-list-empty),
   .rule-list-group > .rule-list-empty,
   .rule-list-group > .rule-list-actions {
     margin-left: var(--space-s);
@@ -1406,8 +1456,8 @@
     top: var(--tab-bar-height);
   }
 
-  /* So is what the page scrolls to once the editing closes: a row, a header or a copied group (D-350, D-987). */
-  .run-program-place :is(.rule-list-group, .rule-list-header, .rule-list-row) {
+  /* So is what the page scrolls to: the row or the header a click on „Teraz” or „Potem” names (D-336). */
+  .run-program-place :is(.rule-list-header, .rule-list-row) {
     scroll-margin-top: var(--tab-bar-height);
   }
 

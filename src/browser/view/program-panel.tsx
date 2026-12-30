@@ -408,7 +408,7 @@ export function ProgramPanelView({
   const functions = copyShown ? run.copy.functions : state.functions;
   const viewAt = (ruleId: RuleId | null) =>
     functionViewAt(content.program, functions, ruleId);
-  const { followed, openRule, closeRule } = useOpenRule({
+  const { followed, marks, noteList, openRule, closeRule } = useOpenRule({
     key,
     programOf: (ruleId) => viewAt(ruleId)?.program ?? content.program,
     question,
@@ -549,6 +549,8 @@ export function ProgramPanelView({
       <div
         className="program-editing"
         ref={editing}
+        onClickCapture={noteList}
+        onKeyDownCapture={noteList}
         {...(mode === "run"
           ? { [TUTORIAL_MARKS.element]: "runEmptyProgram" }
           : {})}
@@ -575,6 +577,7 @@ export function ProgramPanelView({
             pick={copyShown ? pick : null}
             copyOfRun={mode === "run" && copyShown}
             faults={standingMarks(state, shown)}
+            changes={marks}
             name={markedName(state)}
             onCommit={actions.edit}
             onOpen={openRule}

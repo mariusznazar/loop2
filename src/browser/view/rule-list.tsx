@@ -33,6 +33,7 @@
  * setting for reduced motion are the stylesheet's (`program-panel.css`), so the list reads no setting.
  */
 import {
+  Fragment,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -54,7 +55,14 @@ import type {
 } from "../sim/types.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import { ReactButton } from "./controls/react-button.js";
+import {
+  DeletionLine,
+  drawnMarks,
+  GROUPS,
+  type ChangeMarks,
+} from "./change-marks.js";
 import { UseRow } from "./function-rows.js";
+import { stuckBarBottom, toMiddle } from "./list-place.js";
 import { causeOf } from "./rule-fault.js";
 import { waitsInPause } from "./now-lines.js";
 import { addGroup, addRule } from "./program-editor.js";
@@ -125,6 +133,8 @@ export type RuleListProps = {
    * D-305). Left out or empty, no row carries a mark.
    */
   faults?: Record<RuleId, RuleFault>;
+  /** The marks of what the editing closed last changed (D-1221); null or left out, none. */
+  changes?: ChangeMarks | null;
   /** The name of the character the explanations of the faults give. */
   name?: string;
 };
@@ -132,19 +142,6 @@ export type RuleListProps = {
 const NO_FAULTS: Record<RuleId, RuleFault> = {};
 const NO_APART: RuleId[] = [];
 const NO_USES: readonly RuleId[] = [];
-
-/**
- * The bottom of the lowest bar of tabs that sticks to the top of the window and so hides what lies under it
- * (`.tab-bar`, sticky at the top in the phone layout); 0 where no bar sticks there.
- */
-function stuckBarBottom(): number {
-  let bottom = 0;
-  for (const bar of document.querySelectorAll<HTMLElement>(".tab-bar")) {
-    const box = bar.getBoundingClientRect();
-    if (box.top <= 1 && box.bottom > bottom) bottom = box.bottom;
-  }
-  return bottom;
-}
 
 /** The groups that hold one of the rules `ids`, a rule of a function standing in that of its use. */
 function groupsHolding(program: Program, ids: RuleId[]): GroupId[] {
@@ -324,11 +321,8 @@ function useOpened({
     const rows = [of, cause].map((row) => row.getBoundingClientRect());
     const top = Math.min(...rows.map((box) => box.top));
     const bottom = Math.max(...rows.map((box) => box.bottom));
-    const barBottom = stuckBarBottom();
-    if (bottom - top <= window.innerHeight - barBottom)
-      window.scrollBy({
-        top: (top + bottom) / 2 - (barBottom + window.innerHeight) / 2,
-      });
+    if (bottom - top <= window.innerHeight - stuckBarBottom())
+      window.scrollBy({ top: toMiddle({ top, bottom }) });
     else cause.scrollIntoView({ block: "center" });
   }, [folded, unfolded, apartPair]);
 
@@ -416,6 +410,7 @@ export function RuleListView({
   pick = null,
   copyOfRun = false,
   faults = NO_FAULTS,
+  changes = null,
   name = "",
   onCommit,
   onOpen,
@@ -500,6 +495,7 @@ export function RuleListView({
     commit(next, [`group:${program.nextGroupId}:open`]);
   }
 
+  const marks = drawnMarks(changes, program, folded, unfolded);
   const parts: ListParts = {
     state,
     counts,
@@ -516,6 +512,7 @@ export function RuleListView({
     editFunction: onEditFunction,
     UseRow,
     faults,
+    changes: marks,
     name,
     ...opened,
     drag,
@@ -542,13 +539,12 @@ export function RuleListView({
         <p className="rule-list-hold">Przytrzymaj regułę, żeby ją przenieść.</p>
       ) : null}
       {program.groups.map((group, index) => (
-        <GroupSection
-          key={group.id}
-          parts={parts}
-          group={group}
-          groupIndex={index}
-        />
+        <Fragment key={group.id}>
+          <DeletionLine marks={marks} within={GROUPS} at={index} />
+          <GroupSection parts={parts} group={group} groupIndex={index} />
+        </Fragment>
       ))}
+      <DeletionLine marks={marks} within={GROUPS} at={program.groups.length} />
       {/* Drawn empty: the drag puts the lifted copy of a row or a header in it (`rule-drag.ts`). */}
       <div className="rule-drag-layer" ref={drag.layer} />
       {drag.line === null ? null : <DropLine top={drag.line.top} />}

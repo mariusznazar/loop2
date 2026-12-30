@@ -11,8 +11,8 @@
 //     bar of the copy; the list of programs, the sentence `.program-run-note` and the section
 //     `.trip-plan` stand as they do beside the list;
 //   - once the editing closes the list stands again and the row it opened from, or the header of its
-//     group where that group is folded, is scrolled into sight with `scrollIntoView` and takes the
-//     focus.
+//     group where that group is folded, takes the focus; where the list stands in the window is
+//     rule-return.test.mjs's.
 // How the editing looks in the phone layout and on a real screen is the browser check's (D-88).
 import { assert, inAct, press, typeInto, withPage } from "./page-document.mjs";
 import { test } from "node:test";
@@ -392,22 +392,18 @@ test("on Programy another program shown closes the editing and the list of that 
 });
 
 // Breaks: a list that comes back with a group unfolded or folded that the editing found otherwise,
-// a row, or a header of a folded group, left out of sight, and a focus left on the page.
+// and a focus left on the page.
 for (const mode of SCREENS) {
-  test(`once the editing closes the list stands with its groups folded as at opening, scrolled so that the row, or the header of its folded group, is in sight (${mode})`, async () => {
+  test(`once the editing closes the list stands with its groups folded as at opening, with the focus on the row or on the header of its folded group (${mode})`, async () => {
     // decision: D-350 "The editing of a rule takes the place of the list whether or not the rule group of its rule is folded, and folding, which stands on the list alone, changes nothing of an open editing."
-    // decision: D-350 "Once the editing closes, the list stands with the rule groups folded as they were when it opened, scrolled so that the row of the rule, or the header of its group where the group is folded, stands in sight."
+    // decision: D-350 "Once the editing closes, the list stands with the rule groups folded as they were when it opened."
     await withPage(async (page) => {
-      const scrolls = recordScrolls(page.window);
       const game = await wiredPanel(page, startFor(mode), mode);
-      const scrolled = (element) =>
-        scrolls.some((scroll) => scroll.element === element);
       await press(foldButton(game.root, 2, "Zwiń grupę"));
       assert.equal(rowOf(game.root, 3), null, "precondition: group 2 folded");
 
       await press(rowOf(game.root, 1).querySelector(".rule-condition"));
       assert.equal(rowOf(game.root, 3), null, "the editing unfolds nothing");
-      scrolls.length = 0;
       await press(buttonNamed(editingOf(game.root), "Gotowe"));
       assert.ok(rowOf(game.root, 1), "group 1 stands unfolded");
       assert.equal(rowOf(game.root, 3), null, "group 2 stands folded still");
@@ -415,15 +411,12 @@ for (const mode of SCREENS) {
         foldButton(game.root, 2, "Rozwiń grupę").getAttribute("aria-expanded"),
         "false",
       );
-      assert.ok(scrolled(rowOf(game.root, 1)), "the row is in sight");
       assert.equal(page.document.activeElement, rowOf(game.root, 1));
 
       await press(headerOf(game.root, 2));
       assert.equal(crumbOf(game.root), "Grupa 2 „Druga”");
-      scrolls.length = 0;
       await press(buttonNamed(editingOf(game.root), "← Program"));
       assert.equal(rowOf(game.root, 3), null, "group 2 stands folded still");
-      assert.ok(scrolled(headerOf(game.root, 2)), "the header is in sight");
       assert.equal(page.document.activeElement, headerOf(game.root, 2));
     });
   });

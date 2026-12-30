@@ -12,6 +12,7 @@ import {
 } from "../sim/program-functions.js";
 import { judgedRow } from "../sim/run-readouts.js";
 import type { FunctionUse, ProgramFunction, RuleId } from "../sim/types.js";
+import { DeletionLine } from "./change-marks.js";
 import { GameIcon } from "./controls/react-game-icon.js";
 import { FunctionRules } from "./function-editing.js";
 import { functionLook } from "./icon-look.js";
@@ -141,6 +142,12 @@ export function UseRow({ parts, groupId, rule, number }: UseRowProps) {
             <ActingLines parts={parts} user={user} held={held} use={use} />
           )
         }
+      />
+      <DeletionLine
+        marks={parts.changes}
+        within={`rule:${user}`}
+        at={null}
+        as="li"
       />
       {expanded && held !== undefined ? (
         <FunctionRules parts={parts} user={user} />
