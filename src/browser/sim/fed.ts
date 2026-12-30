@@ -3,7 +3,7 @@
 // whom a portion of „Nakarm” goes to and what it does (D-1091).
 // Cold does not act on them and they lose no health, so a hungry one only ends the count (D-136).
 import { eatenBody, satietyAfterMinute, satietyFallOf } from "./body.js";
-import { shortOfOne } from "./character.js";
+import { shortOfOne, using } from "./character.js";
 import { dishEaten } from "./cooking.js";
 import { BALANCE } from "./data/balance.js";
 import { FED_GROUP, type FedPersonId } from "./data/fed-people.js";
@@ -11,7 +11,7 @@ import { ITEMS, type ItemId } from "./data/items.js";
 import type { MapDef } from "./data/map-defs.js";
 import { MAPS } from "./data/maps.js";
 import { offsetToAxial, sameHex } from "./hex.js";
-import type { FedState, Hex, MapRun } from "./types.js";
+import type { Action, FedState, Hex, MapRun } from "./types.js";
 import { dishMinute } from "./worn.js";
 
 /** One of those fed fell below the threshold of hunger in this game minute. */
@@ -143,7 +143,7 @@ export function fedPortion(fed: FedState[], item: ItemId): FedState[] {
  * The event of a portion `item` given on `map` in `minute`, read from `fed` as the portion finds it: the
  * one of the lowest satiety gets it, as `fedPortion` gives it. Null where nobody is fed on the map.
  */
-export function fedPortionEvent(
+function fedPortionEvent(
   fed: MapRun["fed"],
   map: MapDef,
   item: ItemId,
@@ -156,4 +156,38 @@ export function fedPortionEvent(
     person: map.fed!.people[hungriestIndex(fed)],
     item,
   };
+}
+
+/**
+ * The run after „Nakarm — {jedzenie}” ends: a portion of `item` leaves the backpack and goes to those fed
+ * (`fedPortion`). The run given is returned as it is where nobody is fed on the map or the backpack holds
+ * no piece of `item` (D-1091). Inputs are not changed.
+ */
+export function feedLanded<T extends Pick<MapRun, "character" | "fed">>(
+  state: T,
+  item: ItemId,
+): T {
+  if (!state.fed || state.character.backpack[item] < 1) return state;
+  return {
+    ...state,
+    character: using(state.character, item, 1),
+    fed: fedPortion(state.fed, item),
+  };
+}
+
+/**
+ * The event of the portion that the action `action` gave when it landed `landed` from `before`: a portion
+ * to the one of the lowest satiety of those fed, where `action` is „Nakarm” and the run changed; null for
+ * any other action and for a „Nakarm” that found nobody to feed or no portion in the backpack (D-479,
+ * D-1091).
+ */
+export function portionGivenEvent<T extends Pick<MapRun, "fed">>(
+  before: T,
+  landed: T,
+  action: Action,
+  map: MapDef,
+  minute: number,
+): FedPortionEvent | null {
+  if (action.kind !== "feed" || landed === before) return null;
+  return fedPortionEvent(before.fed, map, action.item, minute);
 }
