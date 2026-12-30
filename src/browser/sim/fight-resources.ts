@@ -14,6 +14,11 @@ import type { Action, CharacterSkills } from "./types.js";
 /** A resource through a fight: its cap, what the fight starts with and what a round gives back. */
 export type FightPool = { max: number; start: number; regain: number };
 
+/** The cap of the nature energy of a character, in a fight and outside it. */
+export function natureEnergyMax(): number {
+  return BALANCE.natureEnergy.max;
+}
+
 /**
  * The resource of a character in a fight. It is told by `hasNatureEnergy`, which a map run holds in
  * place of the archetype; `natureEnergy` is what the character has as the fight starts.
@@ -23,10 +28,10 @@ export function characterFightPool(
   natureEnergy: number,
 ): FightPool & { resource: FightResource } {
   if (hasNatureEnergy) {
-    const { max, regainPerRound } = BALANCE.natureEnergy;
+    const { regainPerRound } = BALANCE.natureEnergy;
     return {
       resource: "natureEnergy",
-      max,
+      max: natureEnergyMax(),
       start: natureEnergy,
       regain: regainPerRound,
     };
