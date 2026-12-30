@@ -4,6 +4,7 @@
 import { newBackpack, newGear } from "./character.js";
 import { BALANCE } from "./data/balance.js";
 import type { MapId } from "./data/maps.js";
+import { expandedProgram } from "./program-functions.js";
 import { programById, sameData } from "./program-lookup.js";
 import {
   faultInSight,
@@ -64,11 +65,12 @@ function reachFor(
 /**
  * What the faults of the game state are judged with: the program the counts stand beside, with the
  * skills of the map run while it goes on and then those of the character in the team; the backpack is
- * empty where no map run is left. Null where the counts stand beside no program.
+ * empty where no map run is left. Null where the counts stand beside no program. The program has the
+ * rules of its functions in their places, as the game minutes judge it (D-1141).
  */
 function judgedNow(state: GameState): FaultInputs | null {
   const { run, ruleFaults: held } = state;
-  const program = run
+  const written = run
     ? run.copy.program
     : programById(state.programs, state.countsProgram)?.program;
   const mapId = run?.mapId ?? held.outing?.map;
@@ -76,11 +78,14 @@ function judgedNow(state: GameState): FaultInputs | null {
   const character = state.team.characters.find(
     (listed) => listed.id === characterId,
   );
-  if (!program || !mapId || !character) return null;
+  if (!written || !mapId || !character) return null;
   const skills =
     run && !mapRunEnded(run) ? run.character.skills : character.skills;
   return {
-    program,
+    program: expandedProgram(
+      written,
+      run ? run.copy.functions : state.functions,
+    ),
     reach: reachFor(state, mapId, character.id, skills),
     skills: skillsOn(skills, mapId),
     mapId,
@@ -184,7 +189,8 @@ export function faultsAtRunEnd(entries: Entries, run: MapRun): RuleFaults {
 /** The entries of a manual map run at its minute 0, which begins with none. */
 export function startedFaults(state: GameState): GameState {
   const run = state.run!;
-  const search = faultSearch(state, run, run.copy.program);
+  const { program, functions } = run.copy;
+  const search = faultSearch(state, run, expandedProgram(program, functions));
   const rules = withBegun(state, run, search, {});
   return { ...state, ruleFaults: { rules, outing: null } };
 }

@@ -169,6 +169,15 @@ export const SKIPPED = [
   ),
   ...skip("the counts it names start anew", "game.countsProgram"),
   ...skip(
+    "a map run takes functions of the kind of a map program alone",
+    "game.run.copy.functions.*.kind",
+    "game.run.copy.baseFunctions.*.kind",
+  ),
+  ...skip(
+    "a kept function takes its name from the list or from the copy, never from the base",
+    "game.run.copy.baseFunctions.*.name",
+  ),
+  ...skip(
     NEW_GAME,
     "game.lastSeed",
     "game.paused",

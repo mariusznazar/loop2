@@ -132,7 +132,8 @@ const CONDITION_FIELDS: readonly RuleField[] = [
  * one before it and `changed` the one the pick alone makes, null where it changes nothing. A pick of an
  * action or of its thing, the one the rule holds included, ends the writing and the opening; the thing
  * of the condition changed last goes on until the editing closes. In any other rule and in a group
- * `after` gives `changed` back.
+ * `after` gives `changed` back. `end` ends the writing and the opening at a pick of a function, which
+ * a condition never suggests (D-988).
  */
 export function useActionSuggestion() {
   const [held, setHeld] = useState<Held | null>(null);
@@ -194,5 +195,9 @@ export function useActionSuggestion() {
       : changed;
   }
 
-  return { groupOf: (key: string) => current(key).group, after };
+  function end(key: string): void {
+    setHeld({ ...current(key), suggesting: false, group: null });
+  }
+
+  return { groupOf: (key: string) => current(key).group, after, end };
 }

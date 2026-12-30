@@ -34,6 +34,7 @@ import {
 } from "./skills.js";
 import { happened, sameRevelation } from "./revealing-events.js";
 import { numberedGroup } from "./numbered-group.js";
+import { expandedProgram, isFunctionUse } from "./program-functions.js";
 import type { GameEvent } from "./run.js";
 import type {
   Action,
@@ -44,6 +45,7 @@ import type {
   JoinedCondition,
   MapRun,
   Program,
+  ProgramCopy,
   ProgramRule,
   Understanding,
 } from "./types.js";
@@ -633,7 +635,8 @@ export type OutsideRule = Outside & { part: OutsidePart };
  * is given; of one cause that both have, the condition's stands, save that a reason the two share
  * concerns the action. `reach` holds the three repertoires these are judged by (`characterReach`);
  * `skills` are the character's own, bought branches included, and `mapId` the map of the map run,
- * outside a run none.
+ * outside a run none. Of a rule that uses a function its condition alone is judged here, and the rules of
+ * the function each by itself.
  */
 export function outsideRule(
   reach: Reach,
@@ -644,6 +647,7 @@ export function outsideRule(
   if (ruleInRepertoire(reach.repertoire, rule)) return null;
   const condition = outsideCondition(reach, rule.condition, skills);
   const { action } = rule;
+  if (isFunctionUse(action)) return condition;
   const judged: Outside | null = isGonePart(action)
     ? { cause: "gone", reason: goneWords(action.gone) }
     : outsideAction(reach, action, skills, mapId);
@@ -1020,9 +1024,15 @@ export function withFirstChillRule(program: Program): Program {
   };
 }
 
-/** Whether a rule of the program, in any of its groups and under any condition, has the action `kind`. */
-export function holdsRuleWith(program: Program, kind: Action["kind"]): boolean {
-  return program.groups.some((group) =>
+/**
+ * Whether a rule of the copy, in any of its groups or of the functions it uses and under any condition,
+ * has the action `kind`.
+ */
+export function holdsRuleWith(
+  { program, functions }: Pick<ProgramCopy, "program" | "functions">,
+  kind: Action["kind"],
+): boolean {
+  return expandedProgram(program, functions).groups.some((group) =>
     group.rules.some(
       (rule) => holdsActionOfToday(rule) && rule.action.kind === kind,
     ),

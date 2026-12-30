@@ -118,15 +118,20 @@ type Place = { y: number; landing: Landing };
 /**
  * The places a rule lands at, read from the rows drawn: before each other rule and at the end of each
  * group — under its last other row, or under its header where it draws none, folded or empty. The
- * dragged row stays in its place, dimmed, so it is no place of its own.
+ * dragged row stays in its place, dimmed, so it is no place of its own. The rows of a function are a
+ * list of their own (`function-editing.tsx`), whose root is its only group, so a drag stays within the
+ * list it started in; the end of a group whose last row stands unfolded lies under its function.
  */
 function rulePlaces(root: HTMLElement, ruleId: number): Place[] {
   const places: Place[] = [];
-  for (const section of root.querySelectorAll<HTMLElement>("[data-group]")) {
-    const groupId = Number(section.dataset.group);
+  const sections = root.matches("[data-rules-of]")
+    ? [root]
+    : root.querySelectorAll<HTMLElement>("[data-group]");
+  for (const section of sections) {
+    const groupId = Number(section.dataset.group ?? section.dataset.rulesOf);
     const rows = [
       ...section.querySelectorAll<HTMLElement>(
-        ".rule-list-rules > [data-rule]",
+        ":scope > .rule-list-rules > [data-rule]",
       ),
     ].filter((row) => Number(row.dataset.rule) !== ruleId);
     for (const row of rows)
@@ -134,8 +139,11 @@ function rulePlaces(root: HTMLElement, ruleId: number): Place[] {
         y: row.getBoundingClientRect().top,
         landing: { kind: "rule", groupId, beforeId: Number(row.dataset.rule) },
       });
-    const last =
-      rows.at(-1) ?? section.querySelector(":scope > .rule-list-header");
+    const row = rows.at(-1);
+    const under = row?.nextElementSibling;
+    const last = under?.matches(".rule-inner")
+      ? under
+      : (row ?? section.querySelector(":scope > .rule-list-header"));
     if (last !== null)
       places.push({
         y: last.getBoundingClientRect().bottom,

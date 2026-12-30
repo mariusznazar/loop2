@@ -8,11 +8,12 @@ import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
 import { type MapDef } from "../sim/data/map-defs.js";
 import {
-  goneInCondition,
   goneRuleReason,
+  groupHoldsGone,
   isGonePart,
 } from "../sim/gone-parts.js";
 import { programMayHold } from "../sim/camp-programs.js";
+import { isFunctionUse } from "../sim/program-functions.js";
 import { numberedGroup } from "../sim/numbered-group.js";
 import { actionPrice } from "../sim/action-price.js";
 import { onStep, type ConditionNumber } from "../sim/program.js";
@@ -74,14 +75,6 @@ export function renameGroup(
 /** Whether a rule holds an element the game no longer has, which no edit may double (D-547). */
 export function ruleHoldsGone(rule: ProgramRule): boolean {
   return goneRuleReason(rule) !== null;
-}
-
-/** Whether a rule group holds such an element, in its own condition or in one of its rules (D-547). */
-export function groupHoldsGone(group: RuleGroup): boolean {
-  return (
-    goneInCondition(group.condition).length > 0 ||
-    group.rules.some(ruleHoldsGone)
-  );
 }
 
 /**
@@ -311,7 +304,7 @@ export function removeRule(
 /**
  * The rule's action switched to `kind`; an action that names a resource takes the first of
  * `resources` its kind may target, and one that names an item the first of the action's targets that `items` holds, in
- * the data's order. A gone action is replaced by the kind (D-547). Null when the kind is already
+ * the data's order. A gone action is replaced by the kind (D-547), as a use of a function is. Null when the kind is already
  * chosen, and where an action that names a target has none offered.
  */
 export function withActionKind(
@@ -325,7 +318,12 @@ export function withActionKind(
   const rule = program.groups.find((group) => group.id === groupId)?.rules[
     index
   ];
-  if (!rule || (!isGonePart(rule.action) && rule.action.kind === kind))
+  if (
+    !rule ||
+    (!isGonePart(rule.action) &&
+      !isFunctionUse(rule.action) &&
+      rule.action.kind === kind)
+  )
     return null;
   if (takesItem(kind)) {
     const item = itemTargets(kind).find((id) => items.includes(id));
@@ -391,6 +389,7 @@ export function withActionResource(
   if (
     !rule ||
     isGonePart(rule.action) ||
+    isFunctionUse(rule.action) ||
     !namesResource(rule.action) ||
     rule.action.resource === resource
   )
@@ -417,6 +416,7 @@ export function withActionItem(
   if (
     !rule ||
     isGonePart(rule.action) ||
+    isFunctionUse(rule.action) ||
     !namesItem(rule.action) ||
     rule.action.item === item ||
     !itemTargets(rule.action.kind).includes(item)

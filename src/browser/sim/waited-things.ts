@@ -11,7 +11,7 @@ import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { MAPS } from "./data/maps.js";
-import { isGonePart, workingEntries } from "./gone-parts.js";
+import { workingEntries } from "./gone-parts.js";
 import { isAtCamp, mapOfLoop, runOfLoop } from "./loop-state.js";
 import { campfireSticks } from "./action-price.js";
 import { backpackToolKind } from "./tools.js";
@@ -49,7 +49,7 @@ function atCamp(state: GameState): AtCamp[] {
         program &&
         program.groups.flatMap(({ rules }) =>
           rules.flatMap(({ action }) =>
-            !isGonePart(action) &&
+            "kind" in action &&
             campMayHold(action) &&
             // The cut to the repertoire keeps a cooking the character still passes over (D-126).
             (!cooksDish(action) || cooksAt(character, action))

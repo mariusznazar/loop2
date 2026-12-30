@@ -1,12 +1,13 @@
 /**
  * What makes the rule panel the editing of a rule or of a rule group (D-288, D-296, D-302, D-306,
- * D-482): the bar at its top with „← Program” and the breadcrumb, the sentence of the rule, the
- * section under its small heading, the bottom with the sentence of the copy, the deletion, the copying
- * and „Gotowe”, and the confirmation of a field typed into before the editing closes. The editing stands
- * in the area of the program in place of the list of rules (`program-panel.tsx`, `program-panel.css`).
- * The rule panel (`rule-panel.tsx`) draws these parts. The editing in whose condition a bracket stands carries the mark
- * of the window of the first bracket, which the layer of the tutorial reads (D-524). Nothing runs when the module is
- * imported.
+ * D-482): the bar at its top with „← Program” or „← Funkcja” and the breadcrumb, the sentence of the
+ * rule, the section under its small heading, the bottom with the sentence of the copy, the deletion, the
+ * copying, „Zrób z tego funkcję” or „Rozwiń na reguły” (D-1142, D-1143) and „Gotowe”, and the
+ * confirmation of a field typed into before the editing closes. The editing stands in the area of the
+ * program in place of the list of rules (`program-panel.tsx`, `program-panel.css`). The rule panel
+ * (`rule-panel.tsx`) draws these parts. The editing in whose condition a bracket stands carries the mark
+ * of the window of the first bracket, which the layer of the tutorial reads (D-524). Nothing runs when
+ * the module is imported.
  */
 import {
   type ReactNode,
@@ -16,11 +17,19 @@ import {
 } from "react";
 import type { HintId } from "../sim/data/hints.js";
 import type { SolvingDef } from "../sim/data/map-defs.js";
-import { isGonePart } from "../sim/gone-parts.js";
+import {
+  makeRefusal,
+  unfoldRefusal,
+  type MakeRefusal,
+  type UnfoldRefusal,
+} from "../sim/function-acts.js";
+import { groupHoldsGone, isGonePart } from "../sim/gone-parts.js";
+import { isFunctionUse } from "../sim/program-functions.js";
 import type {
   GroupId,
   JoinedCondition,
   Program,
+  ProgramFunction,
   ProgramKind,
   ProgramRule,
 } from "../sim/types.js";
@@ -30,13 +39,13 @@ import type { DescriptionsSetting } from "./descriptions-setting.js";
 import {
   copyGroup,
   copyRule,
-  groupHoldsGone,
   groupNumber,
   removeGroup,
   removeRule,
   ruleHoldsGone,
   ruleNumber,
 } from "./program-editor.js";
+import type { PanelActions } from "./program-panel-parts.js";
 import { SentenceParts } from "./rule-row.js";
 import {
   actionParts,
@@ -63,6 +72,21 @@ const EXTRACTION_COPY_NOTE = "Zmiana zeruje passę i licznik wydobycia.";
 const GONE_NOTE =
   "Żeby skopiować, najpierw wymień albo usuń element, który nie działa w tej wersji.";
 
+/** Why „Zrób z tego funkcję” stands off (D-1142). */
+const MAKE_NOTES: Record<MakeRefusal, string> = {
+  empty: "Grupa nie ma reguł.",
+  usesFunction: "Grupa używa już funkcji, a funkcja nie może używać innej.",
+  goneElement: "Grupa ma element, który nie działa w tej wersji gry.",
+};
+
+/** Why „Rozwiń na reguły” stands off (D-1143). */
+const UNFOLD_NOTES: Record<UnfoldRefusal, string> = {
+  goneCondition:
+    "Warunek reguły ma element, który nie działa w tej wersji gry.",
+  goneFunction: "Funkcja ma element, który nie działa w tej wersji gry.",
+  tooDeep: "Połączony warunek byłby zbyt złożony.",
+};
+
 /** The sentence of the copy on a map whose solving condition is `solving`. */
 function copyNote(solving: SolvingDef | undefined): string {
   if (solving?.extractedHere !== undefined) return EXTRACTION_COPY_NOTE;
@@ -72,13 +96,21 @@ function copyNote(solving: SolvingDef | undefined): string {
 /**
  * The breadcrumb of the editing: „Grupa {n} „{nazwa}”” for a group and „Grupa {n} „{nazwa}” › Reguła
  * {n.m}” for a rule, the place of a rule `ruleIndex` and null for the group's own editing. The name is
- * the one the program holds; a name of spaces alone, or none, leaves the part with the name out. Pure.
+ * the one the program holds; a name of spaces alone, or none, leaves the part with the name out. In the
+ * editing of a rule of a function, `useNumber` is the number of the rule that uses it: the breadcrumb
+ * then names the function, `groupName`, and the composed number of the rule (D-292). Pure.
  */
 export function editingCrumb(
   groupIndex: number,
   groupName: string,
   ruleIndex: number | null,
+  useNumber?: string,
 ): string {
+  if (useNumber !== undefined && ruleIndex !== null) {
+    // A function opened on its own has no number of a use before those of its rules.
+    const within = useNumber === "" ? "" : `${useNumber}.`;
+    return `Funkcja „${groupName}” › Reguła ${within}${ruleIndex + 1}`;
+  }
   const group =
     groupName.trim() === ""
       ? `Grupa ${groupNumber(groupIndex)}`
@@ -99,12 +131,14 @@ function inSentence(pieces: SentencePiece[]): SentencePiece[] {
 /**
  * The rule as one sentence, „Gdy {warunek}, postać robi: {czynność}.” (D-288): its condition in the
  * form of the row of the rule, a condition of several with the word of its connective and a bracket in
- * round brackets, and its action with its target; an element the game no longer has stands in its
- * place in the warning role (D-547). Pure apart from the element it returns.
+ * round brackets, and its action with its target, or for a use of a function its name
+ * `functionName` as the player wrote it; an element the game no longer has stands in its place in the
+ * warning role (D-547). Pure apart from the element it returns.
  */
 export function ruleAsSentence(
   rule: ProgramRule,
   programKind: ProgramKind = "map",
+  functionName: string | null = null,
 ): ReactNode {
   return (
     <>
@@ -113,7 +147,13 @@ export function ruleAsSentence(
         pieces={inSentence(conditionParts(rule.condition, programKind))}
       />
       {", postać robi: "}
-      <SentenceParts pieces={inSentence(actionParts(rule.action))} />
+      <SentenceParts
+        pieces={
+          functionName === null
+            ? inSentence(actionParts(rule.action))
+            : [{ text: functionName, gone: false }]
+        }
+      />
       {"."}
     </>
   );
@@ -169,7 +209,7 @@ export function useDescribed(
 }
 
 /**
- * „← Program”, „Gotowe” and Escape: the field typed into that holds the focus in the editing `own` —
+ * The button back of the bar, „Gotowe” and Escape: the field typed into that holds the focus in the editing `own` —
  * the number or the group's name — first confirms what was typed into it, as leaving it does (D-306),
  * and then `onClose` asks the page to close the editing.
  */
@@ -188,22 +228,25 @@ export function closeConfirmingTyped(
 }
 
 /**
- * The top of the editing: „← Program”, which asks the editing to close, and the breadcrumb, which is
- * text and no control. The stylesheet holds the bar at the top of the column as the column scrolls.
- * The switch „Objaśnienia” (D-486) stands in the header of the program, not here (`program-head.tsx`).
+ * The top of the editing: „← Program”, or „← Funkcja” over a function opened on its own (D-1148),
+ * which asks the editing to close, and the breadcrumb, which is text and no control. The stylesheet
+ * holds the bar at the top of the column as the column scrolls. The switch „Objaśnienia” (D-486) stands
+ * in the header of the program, not here (`program-head.tsx`).
  */
 export function RuleEditingBar({
   crumbId,
   crumb,
+  back = "Program",
   onBack,
 }: {
   crumbId: string;
   crumb: string;
+  back?: "Program" | "Funkcja";
   onBack: () => void;
 }) {
   return (
     <div className="rule-panel-top">
-      <ReactButton text="← Program" variant="small" onClick={onBack} />
+      <ReactButton text={`← ${back}`} variant="small" onClick={onBack} />
       <span className="rule-panel-crumb" id={crumbId}>
         {crumb}
       </span>
@@ -245,6 +288,10 @@ type BottomProps = {
   onCopied: (copy: { groupId: GroupId; ruleId: number | null }) => void;
   /** „Gotowe”: asks the editing to close. */
   onDone: () => void;
+  /** The functions the uses of the program name. */
+  functions: readonly ProgramFunction[] | undefined;
+  /** „Zrób z tego funkcję” and „Rozwiń na reguły” of the program shown. */
+  functionActs: Pick<PanelActions, "makeFunction" | "unfoldUse">;
 };
 
 /**
@@ -265,7 +312,8 @@ export function focusAfterDeletion(
     id === undefined
       ? null
       : list.querySelector<HTMLElement>(
-          `[data-group="${id}"] .rule-list-header`,
+          // The rules of a function have no header: their „+ reguła” takes the focus.
+          `[data-group="${id}"] .rule-list-header, [data-rules-of="${id}"] .rule-list-actions button`,
         );
   if (rule) {
     const rules = next.groups.find((each) => each.id === groupId)?.rules ?? [];
@@ -289,7 +337,9 @@ export function focusAfterDeletion(
  * is the copy, which names the count of an order or of extraction too where the map asks for one (D-302), the
  * destructive „Usuń regułę” or „Usuń z regułami”, which deletes the rule or the group at once (D-303, D-507),
  * the editing closing with it, beside it „Kopiuj regułę” or „Kopiuj z regułami” (D-987), disabled with a
- * sentence where the rule or the group holds an element the game no longer has (D-547), and the main button
+ * sentence where the rule or the group holds an element the game no longer has (D-547), at a group
+ * „Zrób z tego funkcję”, after which the group stands on the list, and at a rule with a function
+ * „Rozwiń na reguły”, each disabled with a sentence that says why (D-1142, D-1143), and the main button
  * „Gotowe” (D-274).
  */
 export function RuleEditingBottom({
@@ -301,6 +351,8 @@ export function RuleEditingBottom({
   onCommit,
   onCopied,
   onDone,
+  functions,
+  functionActs,
 }: BottomProps) {
   const groupAt = program.groups.findIndex((each) => each.id === groupId);
   const group = program.groups[groupAt];
@@ -312,6 +364,14 @@ export function RuleEditingBottom({
   const gone = isRule
     ? ruleHoldsGone(group.rules[ruleAt])
     : groupHoldsGone(group);
+  const unmade = isRule ? null : makeRefusal(group);
+  const uses = isRule && isFunctionUse(group.rules[ruleAt].action);
+  const kept = uses ? unfoldRefusal(program, ruleId, functions) : null;
+
+  function make(): void {
+    functionActs.makeFunction(groupId);
+    onCopied({ groupId, ruleId: null });
+  }
 
   function remove(): void {
     const next = isRule
@@ -338,6 +398,12 @@ export function RuleEditingBottom({
     <div className="rule-panel-bottom">
       {copy ? <p className="rule-panel-note">{copyNote(solving)}</p> : null}
       {gone ? <p className="rule-panel-note">{GONE_NOTE}</p> : null}
+      {unmade === null ? null : (
+        <p className="rule-panel-note">{MAKE_NOTES[unmade]}</p>
+      )}
+      {kept === null ? null : (
+        <p className="rule-panel-note">{UNFOLD_NOTES[kept]}</p>
+      )}
       <ReactButton
         text={isRule ? "Usuń regułę" : "Usuń z regułami"}
         kind="destructive"
@@ -350,6 +416,22 @@ export function RuleEditingBottom({
         disabled={gone}
         onClick={duplicate}
       />
+      {isRule ? null : (
+        <ReactButton
+          text="Zrób z tego funkcję"
+          variant="small"
+          disabled={unmade !== null}
+          onClick={make}
+        />
+      )}
+      {uses ? (
+        <ReactButton
+          text="Rozwiń na reguły"
+          variant="small"
+          disabled={kept !== null}
+          onClick={() => functionActs.unfoldUse(ruleId)}
+        />
+      ) : null}
       <ReactButton text="Gotowe" kind="main" onClick={onDone} />
     </div>
   );

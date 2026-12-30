@@ -14,6 +14,7 @@
  * Nothing here runs when the module is imported.
  */
 import { useId } from "react";
+import { expandedProgram } from "../sim/program-functions.js";
 import { rowProgram } from "../sim/programs.js";
 import type { CharacterId, GameState, ProgramId } from "../sim/types.js";
 import type { MapId } from "../sim/data/maps.js";
@@ -59,7 +60,12 @@ export function MapsPhoneBar({
   const unusable =
     character === undefined || program === null
       ? null
-      : unusableRules(state.understanding, character, program.program, mapId);
+      : unusableRules(
+          state.understanding,
+          character,
+          expandedProgram(program.program, state.functions),
+          mapId,
+        );
   const missingId = useId();
   const missing =
     character === undefined || program === null

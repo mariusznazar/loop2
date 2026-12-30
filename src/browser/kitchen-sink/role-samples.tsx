@@ -10,7 +10,7 @@ import { GameIcon } from "../view/controls/react-game-icon.js";
 /** The kinds of the table Roles, by their names on the page. */
 type Kind = "tło" | "tekst" | "inne";
 
-/** The 42 roles of the styleguide's table Roles, in its order, with their kinds. */
+/** The 43 roles of the styleguide's table Roles, in its order, with their kinds. */
 const ROLES: readonly (readonly [string, Kind])[] = [
   ["page", "tło"],
   ["panel", "tło"],
@@ -54,6 +54,7 @@ const ROLES: readonly (readonly [string, Kind])[] = [
   ["plate-crafting", "inne"],
   ["plate-spells", "inne"],
   ["plate-unavailable", "inne"],
+  ["plate-function", "inne"],
 ];
 
 /** The six roles of the kind background, on which every role of the kind text stands. */

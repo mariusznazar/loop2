@@ -1,12 +1,14 @@
 /**
  * The mark of a rule that surely will not start in a manual map run, and the explanation that a click on
  * it unfolds under the row (D-305, D-308). The mark is the shared button of the variant `square` with „!”
- * in `warning`; it is the only button of its row and it opens no editing. The explanation is a row of its
+ * in `warning`; it is the only button of a plain row, the row of a use of a function holding its
+ * collapser beside it (D-1147), and it opens no editing. The explanation is a row of its
  * own under the rule's row, so a click on its words does not open the rule. The faults come from the
  * simulation (`standingMarks`) and their words from `rule-fault-words.ts`; this file only draws them.
  */
 import type { KeyboardEvent, MouseEvent, PointerEvent } from "react";
 import { isGonePart } from "../sim/gone-parts.js";
+import { isFunctionUse } from "../sim/program-functions.js";
 import type { RuleFault } from "../sim/rule-faults.js";
 import type { GameState, Program, RuleId } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
@@ -41,7 +43,12 @@ function findRule(program: Program, id: RuleId) {
 /** The row of the rule that covers rule `id`, as the explanation quotes it; null where the program holds none. */
 function coveringRow(program: Program, id: RuleId): CoveringRow | null {
   const found = findRule(program, id);
-  if (found === null || isGonePart(found.rule.action)) return null;
+  if (
+    found === null ||
+    isGonePart(found.rule.action) ||
+    isFunctionUse(found.rule.action)
+  )
+    return null;
   return {
     condition: found.rule.condition,
     groupCondition: found.group.condition,
@@ -60,7 +67,13 @@ export function faultWords(
   name: string,
 ): string | null {
   const found = findRule(program, id);
-  if (found === null || isGonePart(found.rule.action)) return null;
+  // A gone action and a use of a function have no fault of their own to word.
+  if (
+    found === null ||
+    isGonePart(found.rule.action) ||
+    isFunctionUse(found.rule.action)
+  )
+    return null;
   const covering =
     fault.kind === "covered"
       ? (coveringRow(program, fault.by) ?? undefined)

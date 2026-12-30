@@ -5,15 +5,47 @@
 import { attackContext, type TurnGear } from "./combat.js";
 import { advanceMinutes } from "./game.js";
 import { nowLine, type NextLine, type NowAndNext } from "./now-next.js";
-import { judgeProgram, type ProgramJudgement } from "./program.js";
+import { goneRuleReason } from "./gone-parts.js";
+import {
+  judgeProgram,
+  type ProgramJudgement,
+  type RuleJudgement,
+} from "./program.js";
+import { expandedProgram, useJudgement } from "./program-functions.js";
 import { mapRunEnded } from "./run-end.js";
 import { reachOf } from "./understanding.js";
 import { BALANCE } from "./data/balance.js";
-import type { CombatResult, GameMapRun, GameState, RuleId } from "./types.js";
+import type {
+  CombatResult,
+  GameMapRun,
+  GameState,
+  GroupId,
+  Program,
+  ProgramRule,
+  RuleId,
+} from "./types.js";
+
+/**
+ * What the row of the rule `rule` of the group `groupId`, a use of a function, shows in `judgement`,
+ * the judging of `expanded` (D-1147). A use whose own condition holds a gone part is judged by its rules
+ * as not met, so it takes first what a plain rule with a gone part takes: the amber bar, and no reason,
+ * since the words stand in the line (D-547).
+ */
+export function judgedRow(
+  rule: ProgramRule,
+  groupId: GroupId,
+  expanded: Program,
+  judgement: ProgramJudgement,
+): RuleJudgement {
+  if (goneRuleReason(rule) !== null && judgement.groups[groupId] !== "unmet")
+    return { bar: "blocked", reason: null };
+  return useJudgement(rule.id, expanded, judgement);
+}
 
 /**
  * What the copy of the map run shows beside its rules: the judgement of every rule and rule group
- * and the rule whose action is being carried out.
+ * and the rule whose action is being carried out. The rules of a function stand in the place of its
+ * use, under the composed numbers of `expandedProgram`.
  */
 export type RuleSigns = {
   judgement: ProgramJudgement;
@@ -33,7 +65,8 @@ export type RuleSigns = {
 export function ruleSigns(state: GameState): RuleSigns | null {
   const run = state.run;
   if (!run) return null;
-  const judgement = judgeProgram(run, run.copy.program, {
+  const { program, functions } = run.copy;
+  const judgement = judgeProgram(run, expandedProgram(program, functions), {
     reach: reachOf(state),
     combat: attackContext(run),
   });

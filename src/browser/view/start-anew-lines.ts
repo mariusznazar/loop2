@@ -46,7 +46,7 @@ export const START_ANEW_FIELDS: readonly StartAnewField[] = [
     key: "programs",
     label: "Programy",
     explanation:
-      "Zostaje jeden pusty program na start. Trwająca wyprawa i pętle idą dalej ze swoją kopią programu.",
+      "Zostaje jeden pusty program na start, a funkcje znikają razem z programami. Trwająca wyprawa i pętle idą dalej ze swoją kopią programu i funkcji.",
   },
 ];
 

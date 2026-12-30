@@ -30,9 +30,16 @@ import { hexDistance, offsetToAxial, sameHex } from "./hex.js";
 import {
   allowedResources,
   checkAction,
+  checkStoredFunctionContent,
+  checkStoredLoopProgram,
   checkStoredProgram,
   ProgramCheckError,
 } from "./program-check.js";
+import {
+  COMPOSED_NUMBER_BOUND,
+  expandedProgram,
+  innerRuleOf,
+} from "./program-functions.js";
 import {
   pieceNumberNames,
   takesEnchantment,
@@ -76,6 +83,7 @@ import type {
   DeathCause,
   DeathSettlement,
   EarningLoop,
+  FunctionId,
   Furnace,
   GameMapRun,
   GameState,
@@ -94,6 +102,7 @@ import type {
   Practice,
   Program,
   ProgramCopy,
+  ProgramFunction,
   ProgramId,
   ProgramKind,
   KeptRuleFault,
@@ -125,7 +134,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 43;
+export const SAVED_GAME_VERSION = 44;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -259,6 +268,26 @@ function identityKey(key: string): number {
   return identity(number);
 }
 
+/**
+ * The number of a rule: an identity, or the negative number a rule of a function has inside one use of
+ * it, composed of two identities each below its bound (`innerRuleId`).
+ */
+function ruleNumber(value: unknown): RuleId {
+  const number = integer(value);
+  const composed = innerRuleOf(number);
+  if (composed === null) return identity(number);
+  for (const part of [composed.user, composed.inner])
+    if (part < 1 || part >= COMPOSED_NUMBER_BOUND) refuse();
+  return number;
+}
+
+/** The number of a rule written as an object's key, in its one canonical form. */
+function ruleKey(key: string): RuleId {
+  const number = Number(key);
+  if (String(number) !== key) refuse();
+  return ruleNumber(number);
+}
+
 /** A key of a closed list of the data or of a type: an own key of `closed`. */
 function oneOf<K extends string>(
   value: unknown,
@@ -305,15 +334,12 @@ function matches(value: unknown, canonical: unknown): void {
 const RESOURCES_OF_ANY_MAP = allowedResources(null);
 
 /**
- * A program the program check admits as it stands, its conditions read as stored, by type and
- * identifier and not against today's range, step and fitting of the data (D-213), with its trip
- * counts safe integers from 1 up (D-181) and no key besides those the check builds. A well-formed
- * gone part (D-547) is admitted here and nowhere else in the document. A camp program holds nothing
- * outside the camp's closed lists and an empty trip plan.
+ * What `check`, one of the program check, builds of a value it admits as it stands; `matches` refuses
+ * the key the check would drop.
  */
-function program(value: unknown, kind: ProgramKind = "map"): Program {
+function admitted<T>(value: unknown, check: (value: unknown) => T): T {
   try {
-    const checked = checkStoredProgram(value, kind);
+    const checked = check(value);
     matches(value, checked);
     return checked;
   } catch (error) {
@@ -323,18 +349,24 @@ function program(value: unknown, kind: ProgramKind = "map"): Program {
 }
 
 /**
- * An action of the closed list, read by the program check as an action of a program rule; `matches`
- * refuses the key the check would drop.
+ * A program the program check admits as it stands, its conditions read as stored, by type and
+ * identifier and not against today's range, step and fitting of the data (D-213), with its trip
+ * counts safe integers from 1 up (D-181) and no key besides those the check builds. A well-formed
+ * gone part (D-547) is admitted in a program and a function and nowhere else in the document. A camp
+ * program holds nothing outside the camp's closed lists and an empty trip plan. A rule may use those of
+ * `functions` that are of the program's kind (D-1146).
  */
+function program(
+  value: unknown,
+  kind: ProgramKind,
+  functions: readonly ProgramFunction[] | undefined,
+): Program {
+  return admitted(value, (held) => checkStoredProgram(held, kind, functions));
+}
+
+/** An action of the closed list, read by the program check as an action of a program rule. */
 function action(value: unknown): Action {
-  try {
-    const checked = checkAction(value, RESOURCES_OF_ANY_MAP);
-    matches(value, checked);
-    return checked;
-  } catch (error) {
-    if (error instanceof ProgramCheckError) refuse();
-    throw error;
-  }
+  return admitted(value, (held) => checkAction(held, RESOURCES_OF_ANY_MAP));
 }
 
 /** A trip list: items of the data, each at most once, each count a safe integer from 1 up (D-181). */
@@ -477,11 +509,11 @@ function archetypeOf(
   return archetype;
 }
 
-/** Counts by rule identity. */
+/** Counts by the number of a rule. */
 function ruleCounts(value: unknown): Record<RuleId, number> {
   const counts: Record<RuleId, number> = {};
   for (const [key, ruleCount] of entries(value))
-    counts[identityKey(key)] = count(ruleCount);
+    counts[ruleKey(key)] = count(ruleCount);
   return counts;
 }
 
@@ -520,7 +552,7 @@ function ruleFaults(
   const running = run !== null && !mapRunEnded(run);
   const rules: Record<RuleId, KeptRuleFault> = {};
   for (const [key, entry] of entries(read.rules)) {
-    const rule = identityKey(key);
+    const rule = ruleKey(key);
     if (counts === null || !Object.hasOwn(counts, rule)) refuse();
     const fault = fields(entry, ["reason", "waitedMs"]);
     const waitedMs = finite(fault.waitedMs, 0);
@@ -554,6 +586,8 @@ function hex(value: unknown): Hex {
  * by their numbers, and the skill trees the Understanding holds.
  */
 type Records = {
+  /** The number of the next function; null in a game that never had one. */
+  nextFunctionId: FunctionId | null;
   nextProgramId: ProgramId;
   /** The kind of each program of the list. */
   listed: ReadonlyMap<ProgramId, ProgramKind>;
@@ -606,8 +640,52 @@ const PROGRAM_KINDS = { map: true, camp: true } as const satisfies Record<
   true
 >;
 
+/**
+ * Functions, their numbers each once and below `nextFunctionId`, their rules read by the program check
+ * as those of a program of their kind that uses no function (D-1140). Whether two share a name is not
+ * compared here, since a copy may hold a name the list has given to another function meanwhile.
+ */
+function functionList(
+  value: unknown,
+  nextFunctionId: FunctionId,
+): ProgramFunction[] {
+  const ids = new Set<FunctionId>();
+  return list(value).map((item): ProgramFunction => {
+    const read = fields(item, ["id", "name", "kind", "rules", "nextRuleId"]);
+    const id = identity(read.id);
+    if (id >= nextFunctionId || ids.has(id)) refuse();
+    ids.add(id);
+    const kind = oneOf(read.kind, PROGRAM_KINDS);
+    const content = { rules: read.rules, nextRuleId: read.nextRuleId };
+    return {
+      id,
+      name: givenName(read.name),
+      kind,
+      ...admitted(content, (held) => checkStoredFunctionContent(held, kind)),
+    };
+  });
+}
+
+/** The keys of a game that has had a function; the two stand together, or neither does. */
+const FUNCTION_KEYS = ["functions", "nextFunctionId"] as const;
+
+/** The player's functions, their names each once, letter case aside, and the number of the next one. */
+function playerFunctions(
+  read: Record<(typeof FUNCTION_KEYS)[number], unknown>,
+): Required<Pick<GameState, (typeof FUNCTION_KEYS)[number]>> {
+  const nextFunctionId = identity(read.nextFunctionId);
+  const functions = functionList(read.functions, nextFunctionId);
+  const names = new Set(functions.map(({ name }) => name.toLowerCase()));
+  if (names.size !== functions.length) refuse();
+  return { functions, nextFunctionId };
+}
+
 /** The player's list of programs: at least one a map program, numbers and names each once, letter case aside. */
-function programList(value: unknown, nextProgramId: ProgramId): SavedProgram[] {
+function programList(
+  value: unknown,
+  nextProgramId: ProgramId,
+  functions: readonly ProgramFunction[] | undefined,
+): SavedProgram[] {
   const ids = new Set<ProgramId>();
   const names = new Set<string>();
   const programs = list(value).map((item): SavedProgram => {
@@ -629,7 +707,7 @@ function programList(value: unknown, nextProgramId: ProgramId): SavedProgram[] {
       id,
       name: named,
       kind,
-      program: program(read.program, kind),
+      program: program(read.program, kind, functions),
       // Compared with nothing at the load: the count only rises from 0 (D-442, D-386).
       contentRevision: count(read.contentRevision),
     };
@@ -1021,7 +1099,7 @@ const ACTIVITIES: { [K in Activity["kind"]]: (value: unknown) => Activity } = {
     const read = fields(value, ["kind", "ruleId", "action"]);
     return {
       kind: "rule",
-      ruleId: identity(read.ruleId),
+      ruleId: ruleNumber(read.ruleId),
       action: action(read.action),
     };
   },
@@ -1144,7 +1222,7 @@ function characterAction(value: unknown): CombatCharacterAction {
   const strikes = acted.kind === "strike" || acted.kind === "throwWeapon";
   if (power && (!strikes || creatureHealth === 0)) refuse();
   return {
-    ruleId: identity(read.ruleId),
+    ruleId: ruleNumber(read.ruleId),
     action: acted,
     refill: flag(read.refill),
     damage,
@@ -1334,24 +1412,52 @@ function completion(value: unknown, minute: number): Completion {
   return { minute };
 }
 
-/** The copy: its map program on the list, or none with the name the deleted program had (D-168). */
+/** The functions of a copy, each of them for maps, in a game that has had a function. */
+function copyFunctions(value: unknown, records: Records): ProgramFunction[] {
+  if (records.nextFunctionId === null) refuse();
+  const functions = functionList(value, records.nextFunctionId);
+  if (functions.some(({ kind }) => kind !== "map")) refuse();
+  return functions;
+}
+
+/** The keys of a copy; one with functions holds its own and those of its base beside them. */
+const COPY_KEYS = ["program", "programId", "deletedName", "base"] as const;
+
+/**
+ * The copy: its map program on the list, or none with the name the deleted program had (D-168). Its
+ * program and its base use the functions it holds for each, which may differ from the player's (D-164).
+ */
 function copy(value: unknown, records: Records): ProgramCopy {
-  const read = fields(value, ["program", "programId", "deletedName", "base"]);
-  const content = program(read.program);
-  const base = program(read.base);
+  const object = plainObject(value);
+  const withFunctions = Object.hasOwn(object, "functions");
+  const read = fields(
+    object,
+    withFunctions
+      ? [...COPY_KEYS, "functions" as const, "baseFunctions" as const]
+      : COPY_KEYS,
+  );
+  const held = withFunctions
+    ? {
+        functions: copyFunctions(read.functions, records),
+        baseFunctions: copyFunctions(read.baseFunctions, records),
+      }
+    : {};
+  const contents = {
+    program: program(read.program, "map", held.functions),
+    base: program(read.base, "map", held.baseFunctions),
+    ...held,
+  };
   if (read.programId === null)
     return {
-      program: content,
+      ...contents,
       programId: null,
       deletedName: givenName(read.deletedName),
-      base,
     };
   if (read.deletedName !== null) refuse();
   return {
-    program: content,
+    ...contents,
     programId: listedMapProgram(read.programId, records),
     deletedName: null,
-    base,
   };
 }
 
@@ -1729,6 +1835,21 @@ function plainMapRun(
 }
 
 /**
+ * Whether the map run names a rule of a function in its action under way or its last fight. That the
+ * copy still holds the rule is not compared, since both stay as they are when the player deletes the
+ * rule, its use or the function there, discards the changes or switches the program (D-386).
+ */
+function namesInnerRule({ current, lastCombat }: MapRun): boolean {
+  const numbers: RuleId[] = [];
+  if (current?.activity.kind === "rule") numbers.push(current.activity.ruleId);
+  const fight = lastCombat?.result;
+  for (const { characterAction } of fight?.exchanges ?? [])
+    if (characterAction) numbers.push(characterAction.ruleId);
+  numbers.push(...Object.keys(fight?.ruleStarts ?? {}).map(Number));
+  return numbers.some((id) => innerRuleOf(id) !== null);
+}
+
+/**
  * What a manual map run keeps for its end: the longest streak and the longest stretch of those fed,
  * each no lower than the one going on and no higher than the game minute; a count of game minutes for
  * each kind of the closed list, summing to the game minute, since each minute counts once; and the
@@ -1777,6 +1898,7 @@ function record(
 function mapRun(value: unknown, records: Records): GameMapRun {
   const read = fields(value, GAME_MAP_RUN_KEYS);
   const run = plainMapRun(read, records);
+  if (records.nextFunctionId === null && namesInnerRule(run)) refuse();
   const bringPlan = tripList(read.bringPlan);
   const solvedMapRun = flag(read.solvedMapRun);
   const characterCompletedMap = flag(read.characterCompletedMap);
@@ -1828,7 +1950,7 @@ function characterKey(
 /**
  * The map run of the earning loop of `characterId`: a `MapRun` of that character that goes on, as the
  * loop's map run does (D-241), and stands on a map it has completed (D-490), since no earning loop's
- * map run adds to those.
+ * map run adds to those. It names no rule of a function, since the program of a loop uses none.
  */
 function loopRun(
   value: unknown,
@@ -1839,6 +1961,7 @@ function loopRun(
   if (
     run.character.id !== characterId ||
     mapRunEnded(run) ||
+    namesInnerRule(run) ||
     !records.characters.get(characterId)!.completedMaps.includes(run.mapId)
   )
     refuse();
@@ -1899,7 +2022,7 @@ function earningLoop(
   const inARow = count(read.inARow);
   const loopRecord = count(read.loopRecord);
   if (inARow > loopRecord || loopRecord > completed) refuse();
-  const content = program(read.program);
+  const content = admitted(read.program, checkStoredLoopProgram);
   if (waits && !content.tripPlan.waitForAll) refuse();
   return {
     program: content,
@@ -2238,7 +2361,12 @@ function knowledgeSeen(value: unknown, known: Understanding): KnowledgeSeen {
  * These are the states the load refuses because the game cannot go on (D-213).
  */
 function game(value: unknown): GameState {
-  const read = fields(value, GAME_KEYS);
+  const object = plainObject(value);
+  const hadFunction = Object.hasOwn(object, "functions");
+  const read = fields(
+    object,
+    hadFunction ? [...GAME_KEYS, ...FUNCTION_KEYS] : GAME_KEYS,
+  );
   const known = understanding(read.understanding);
   const atStart = newUnderstanding();
   if (
@@ -2247,8 +2375,11 @@ function game(value: unknown): GameState {
     known.archetypes.length === 0
   )
     refuse();
+  const held: Pick<GameState, (typeof FUNCTION_KEYS)[number]> = hadFunction
+    ? playerFunctions(read)
+    : {};
   const nextProgramId = identity(read.nextProgramId);
-  const programs = programList(read.programs, nextProgramId);
+  const programs = programList(read.programs, nextProgramId, held.functions);
   const nextCharacterId = identity(read.nextCharacterId);
   const theTeam = team(read.team, nextCharacterId, known);
   const solvedMaps = uniqueOf(read.solvedMaps, MAPS);
@@ -2261,6 +2392,7 @@ function game(value: unknown): GameState {
     refuse();
   const records: Records = {
     solved: solvedMaps,
+    nextFunctionId: held.nextFunctionId ?? null,
     nextProgramId,
     listed: new Map(programs.map((saved) => [saved.id, saved.kind])),
     characters: new Map(
@@ -2276,9 +2408,12 @@ function game(value: unknown): GameState {
       ? null
       : listedMapProgram(read.countsProgram, records);
   if (run && countsProgram !== null) refuse();
-  const counted =
+  const written =
     run?.copy.program ??
     programs.find((saved) => saved.id === countsProgram)?.program;
+  const counted =
+    written &&
+    expandedProgram(written, run ? run.copy.functions : held.functions);
   if ((counts === null) !== (counted === undefined)) refuse();
   if (counts && counted) {
     const ruleIds = counted.groups.flatMap((group) =>
@@ -2318,6 +2453,7 @@ function game(value: unknown): GameState {
 
   return {
     programs,
+    ...held,
     nextProgramId,
     mapPrograms: programsByCharacter(read.mapPrograms, records, "map"),
     campPrograms: programsByCharacter(read.campPrograms, records, "camp"),

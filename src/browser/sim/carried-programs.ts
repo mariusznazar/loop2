@@ -1,6 +1,7 @@
-// The reader of the list of programs of an old saved document (D-206): an element the game no longer
-// has is translated by its former name or becomes a gone part (D-547), and a program that cannot be
-// kept is lost by its name. It reads own data properties alone and throws for no value of a document.
+// The reader of the lists of programs and of functions of an old saved document (D-206): an element the
+// game no longer has is translated by its former name or becomes a gone part (D-547), and so does the use
+// of a function that cannot be read; a program that cannot be kept is lost by its name. It reads own data
+// properties alone and throws for no value of a document.
 import { itemTargets } from "./action-targets.js";
 import { programConditionDef, programMayHold } from "./camp-programs.js";
 import { addedUpTo, carriedNumbers } from "./carried-numbers.js";
@@ -30,14 +31,22 @@ import {
   type FormerAnswer,
   type FormerSource,
 } from "./former-names-lookup.js";
+import {
+  UNNAMED_FUNCTION,
+  type FreeName,
+  type FunctionList,
+} from "./function-copy.js";
 import { goneParts, holdsActionOfToday } from "./gone-parts.js";
 import {
   allowedResources,
   checkAction,
+  checkStoredFunctionContent,
   checkStoredProgram,
   CONDITION_DEPTH_BOUND,
+  GONE_NAME_BOUND,
   ProgramCheckError,
 } from "./program-check.js";
+import { expandedProgram } from "./program-functions.js";
 import {
   emptyProgram,
   FIRST_PROGRAM_NAME,
@@ -50,7 +59,10 @@ import { skillsGrowing, targetItem } from "./skills.js";
 import type {
   Action,
   Condition,
+  GonePart,
   Program,
+  FunctionId,
+  ProgramFunction,
   ProgramId,
   ProgramKind,
   SavedProgram,
@@ -109,6 +121,8 @@ export type CarriedPrograms = {
   nextProgramId: ProgramId;
   /** The names of the programs that could not be kept. */
   lost: string[];
+  /** The next number the player's list of functions hands out; absent where the game has none. */
+  nextFunctionId: FunctionId | undefined;
   /** The numbers the document gave that a program still holds; every other number is new. */
   documentNumbers: ReadonlySet<ProgramId>;
   /** False where the document holds no list of programs to read. */
@@ -289,13 +303,86 @@ function conditionWords(
   });
 }
 
-/** What the reader of a program's parts reads them by: the kind of the program and the former names. */
-type Reading = { kind: ProgramKind; source: FormerSource | undefined };
+/** What the reader gives of a list of functions. */
+export type CarriedFunctions = {
+  /** The functions kept and the number of the next one; without its fields where the game never had one. */
+  list: FunctionList;
+  /**
+   * What a use in the document stands for, by the number it names: a function kept, whose own number may
+   * be another, or the name of one that cannot be read.
+   */
+  byDocumentNumber: ReadonlyMap<unknown, ProgramFunction | string>;
+  /** The names of the functions that could not be read. */
+  lost: string[];
+  /** Whether the document's list could be read, or it holds none, as before the functions. */
+  listRead: boolean;
+};
 
-/** An action of the program, or a gone part where the data or the program's kind do not take it. */
-function carriedAction(value: unknown, { kind, source }: Reading): unknown {
+const NO_FUNCTIONS: CarriedFunctions = {
+  list: {},
+  byDocumentNumber: new Map(),
+  lost: [],
+  listRead: true,
+};
+
+/** What the reader of a program's parts reads them by: the program's kind and functions and the former names. */
+type Reading = {
+  kind: ProgramKind;
+  source: FormerSource | undefined;
+  functions: CarriedFunctions;
+};
+
+/**
+ * The gone part of a function. A name of a function has no limit and that of a gone part has one, over
+ * which the check would refuse the whole program, so a longer one is cut.
+ */
+function goneFunction(name: string): GonePart {
+  if (name.length <= GONE_NAME_BOUND) return { gone: name };
+  // The cut may fall between the two halves of one character, of which the first is dropped too.
+  const cut = name
+    .slice(0, GONE_NAME_BOUND - 1)
+    .replace(/[\uD800-\uDBFF]$/, "");
+  return { gone: `${cut}…` };
+}
+
+/**
+ * The use of a function by the rule numbered `ruleId`, under the number the function has now, or a gone
+ * part under its name where the function cannot be read or the check does not let the rule use it.
+ */
+function carriedUse(
+  use: unknown,
+  ruleId: unknown,
+  { kind, functions }: Reading,
+): unknown {
+  const held = functions.byDocumentNumber.get(use) ?? UNNAMED_FUNCTION;
+  if (typeof held === "string") return goneFunction(held);
+  const now = { use: held.id };
+  const rule = { id: ruleId, condition: { kind: "always" }, action: now };
+  return admitted(() =>
+    checkStoredProgram(
+      probe({ kind: "always" }, [rule]),
+      kind,
+      functions.list.functions,
+    ),
+  )
+    ? now
+    : goneFunction(held.name);
+}
+
+/**
+ * The action of the rule numbered `ruleId`, or a gone part where the data or the program's kind do not
+ * take it.
+ */
+function carriedAction(
+  value: unknown,
+  ruleId: unknown,
+  reading: Reading,
+): unknown {
+  const { kind, source } = reading;
   if (isPlainObject(value) && ownData(value, "gone"))
     return { gone: ownField(value, "gone") };
+  if (isPlainObject(value) && ownData(value, "use"))
+    return carriedUse(ownField(value, "use"), ruleId, reading);
   const read = element(value, "actions", source);
   const now = translated(read);
   return admitted(() => checkAction(now, allowedResources(null))) &&
@@ -304,13 +391,13 @@ function carriedAction(value: unknown, { kind, source }: Reading): unknown {
     : { gone: actionWords(read) };
 }
 
-/** A program that holds `condition` alone, for the check of a stored condition. */
-function probe(condition: unknown): object {
+/** A program that holds `condition` and `rules` alone, for the check of one stored part. */
+function probe(condition: unknown, rules: object[] = []): object {
   return {
     tripPlan: { take: [], bring: [] },
-    groups: [{ id: 1, name: "", condition, rules: [] }],
+    groups: [{ id: 1, name: "", condition, rules }],
     nextGroupId: 2,
-    nextRuleId: 1,
+    nextRuleId: Number.MAX_SAFE_INTEGER,
   };
 }
 
@@ -403,6 +490,18 @@ function carriedTripPlan(
   };
 }
 
+/** The rules of a rule group or of a function built anew from what the document holds. */
+function rebuiltRules(value: unknown, reading: Reading): object[] {
+  return listOf(value).map((rule) => {
+    const id = ownField(rule, "id");
+    return {
+      id,
+      condition: carriedCondition(ownField(rule, "condition"), 1, reading),
+      action: carriedAction(ownField(rule, "action"), id, reading),
+    };
+  });
+}
+
 /**
  * The content of one program built anew from what the document holds, for the check to read. A camp
  * program has no trip plan, so its lists come out empty, without the switch, whatever the document
@@ -410,8 +509,6 @@ function carriedTripPlan(
  */
 function rebuilt(value: unknown, reading: Reading): object {
   const plan = ownField(value, "tripPlan");
-  const condition = (held: unknown) =>
-    carriedCondition(ownField(held, "condition"), 1, reading);
   return {
     nextGroupId: ownField(value, "nextGroupId"),
     nextRuleId: ownField(value, "nextRuleId"),
@@ -422,20 +519,16 @@ function rebuilt(value: unknown, reading: Reading): object {
     groups: listOf(ownField(value, "groups")).map((group) => ({
       id: ownField(group, "id"),
       name: ownField(group, "name"),
-      condition: condition(group),
-      rules: listOf(ownField(group, "rules")).map((rule) => ({
-        id: ownField(rule, "id"),
-        condition: condition(rule),
-        action: carriedAction(ownField(rule, "action"), reading),
-      })),
+      condition: carriedCondition(ownField(group, "condition"), 1, reading),
+      rules: rebuiltRules(ownField(group, "rules"), reading),
     })),
   };
 }
 
-/** One program's content as the check of a stored program gives it, or nothing where it is lost. */
-function carriedProgram(value: unknown, reading: Reading): Program | undefined {
+/** What `read` gives, or nothing where the reader or a check of a program stops it. */
+function unlessLost<T>(read: () => T): T | undefined {
   try {
-    return checkStoredProgram(rebuilt(value, reading), reading.kind);
+    return read();
   } catch (error) {
     if (error instanceof Unkept || error instanceof ProgramCheckError)
       return undefined;
@@ -443,11 +536,88 @@ function carriedProgram(value: unknown, reading: Reading): Program | undefined {
   }
 }
 
-/** The names of the programs that hold a gone part, the trip plan included (D-547). */
-export function namesWithGone(programs: readonly SavedProgram[]): string[] {
+/** One program's content as the check of a stored program gives it, or nothing where it is lost. */
+function carriedProgram(value: unknown, reading: Reading): Program | undefined {
+  const { kind, functions } = reading;
+  return unlessLost(() =>
+    checkStoredProgram(rebuilt(value, reading), kind, functions.list.functions),
+  );
+}
+
+/**
+ * The functions of an old document from their list and the counter of their numbers, which the player's
+ * list has and the copy of a map run has not. A number no function can keep changes, and the uses follow
+ * it by `byDocumentNumber`; `named` gives a name where one before it bears it. A function whose rules or
+ * counter cannot be read is lost whole; an element of a rule the game no longer has costs only its place
+ * (D-547). A use of another function inside a function finds none and becomes a gone part.
+ */
+export function carriedFunctions(
+  list: unknown,
+  counter: unknown,
+  source: FormerSource | undefined,
+  named: FreeName,
+): CarriedFunctions {
+  if (list === undefined && counter === undefined) return NO_FUNCTIONS;
+  const items = listWithoutHoles(list);
+  const kept: Omit<ProgramFunction, "id">[] = [];
+  const held: unknown[] = [];
+  const lost: [documentNumber: unknown, name: string][] = [];
+  const taken = new Set<string>();
+  for (const item of items ?? []) {
+    const kind = ownField(item, "kind") === "camp" ? "camp" : "map";
+    const name =
+      orNothing(() => givenName(ownField(item, "name"))) ?? UNNAMED_FUNCTION;
+    const reading = { kind, source, functions: NO_FUNCTIONS } as const;
+    const content = unlessLost(() =>
+      checkStoredFunctionContent(
+        {
+          rules: rebuiltRules(ownField(item, "rules"), reading),
+          nextRuleId: ownField(item, "nextRuleId"),
+        },
+        kind,
+      ),
+    );
+    if (!content) {
+      lost.push([ownField(item, "id"), name]);
+      continue;
+    }
+    const free = named(taken, name);
+    taken.add(free.toLowerCase());
+    held.push(ownField(item, "id"));
+    kept.push({ name: free, kind, ...content });
+  }
+  const { numbers, next } = carriedNumbers(held, counter);
+  const functions = kept.map((each, at) => ({ id: numbers[at], ...each }));
+  const byDocumentNumber = new Map<unknown, ProgramFunction | string>();
+  // Of several under one number the first kept stands for it, and one kept before one that is lost.
+  for (const [number, found] of [
+    ...functions.map((each, at) => [held[at], each] as const),
+    ...lost,
+  ])
+    if (!byDocumentNumber.has(number)) byDocumentNumber.set(number, found);
+  return {
+    list: { functions, nextFunctionId: next },
+    byDocumentNumber,
+    lost: lost.map(([, name]) => name),
+    listRead: items !== undefined,
+  };
+}
+
+/**
+ * The names of the programs that hold a gone part, in their trip plan or in one of the `functions` they
+ * use included (D-547).
+ */
+export function namesWithGone(
+  programs: readonly SavedProgram[],
+  functions?: readonly ProgramFunction[],
+): string[] {
+  const holdsGone = (program: Program) =>
+    Object.values(goneParts(program)).some((names) => names.length > 0);
   return programs
-    .filter((saved) =>
-      Object.values(goneParts(saved.program)).some((names) => names.length),
+    .filter(
+      ({ program }) =>
+        // The using rule is asked for itself, as an empty function leaves nothing of it in the expansion.
+        holdsGone(program) || holdsGone(expandedProgram(program, functions)),
     )
     .map((saved) => saved.name);
 }
@@ -470,12 +640,13 @@ export function namesPassedOver(programs: readonly SavedProgram[]): string[] {
  * borne by a program carried before is numbered, and an unreadable one gives way to the name of a
  * new program (D-169); each program starts at content revision 0 (D-442). A program whose `kind` is
  * not `camp`, as every program of a version before the kinds, is a map program. `source` gives the former
- * names, the game's own where none is given.
+ * names, the game's own where none is given, and `functions` those the programs may use.
  */
 export function carriedPrograms(
   list: unknown,
   counter: unknown,
   source?: FormerSource,
+  functions: CarriedFunctions = NO_FUNCTIONS,
 ): CarriedPrograms {
   const items = listWithoutHoles(list);
   const kept: SavedProgram[] = [];
@@ -498,7 +669,11 @@ export function carriedPrograms(
     const name =
       orNothing(() => givenName(ownField(item, "name"))) ??
       suggestedProgramName(kept, kind);
-    const program = carriedProgram(ownField(item, "program"), { kind, source });
+    const program = carriedProgram(ownField(item, "program"), {
+      kind,
+      source,
+      functions,
+    });
     if (program) keep(ownField(item, "id"), name, kind, program);
     else lost.push(name);
   }
@@ -510,6 +685,7 @@ export function carriedPrograms(
     programs,
     nextProgramId: next,
     lost,
+    nextFunctionId: functions.list.nextFunctionId,
     documentNumbers: stayed,
     listRead: items !== undefined,
   };

@@ -1,12 +1,12 @@
-// The carried versions: one full document each of versions 24 to 42 carried into a new game,
+// The carried versions: one full document each of versions 24 to 43 carried into a new game,
 // what stayed of each and what was named as lost, the identifiers of the version 24 document found in
 // today's data, and the numbers at their edge and the former names made up beside it (D-206, D-213,
 // D-549). The documents of versions 24 to 29 stand in `carried-documents.mjs`, and those of
-// versions 30 to 42 in `carried-document-30.mjs`, `carried-document-31.mjs`,
+// versions 30 to 43 in `carried-document-30.mjs`, `carried-document-31.mjs`,
 // `carried-document-32.mjs`, `carried-document-33.mjs`, `carried-document-34.mjs`,
 // `carried-document-35.mjs`, `carried-document-36.mjs`, `carried-document-37.mjs`,
 // `carried-document-38.mjs`, `carried-document-39.mjs`, `carried-document-40.mjs`,
-// `carried-document-41.mjs` and `carried-document-42.mjs`.
+// `carried-document-41.mjs`, `carried-document-42.mjs` and `carried-document-43.mjs`.
 // invariant: save-version
 // invariant: saved-game-reader
 import assert from "node:assert/strict";
@@ -38,6 +38,7 @@ import {
 import { DOCUMENT } from "./saved-game-fixture.mjs";
 import { DOCUMENT_OF_41 } from "./carried-document-41.mjs";
 import { DOCUMENT_OF_42 } from "./carried-document-42.mjs";
+import { DOCUMENT_OF_43 } from "./carried-document-43.mjs";
 import { DOCUMENT_OF_30 } from "./carried-document-30.mjs";
 import { DOCUMENT_OF_31 } from "./carried-document-31.mjs";
 import { DOCUMENT_OF_32 } from "./carried-document-32.mjs";
@@ -1120,6 +1121,45 @@ test("the document of version 42 is carried with its characters, its lantern, it
       { kind: "lantern", numbers: { uses: 20 }, wear: 17 },
     ],
   );
+  assert.deepEqual(state.toolsLeftBy, ["cook", "craftsman"]);
+  assert.equal(report.outingEnded, true);
+  assert.equal(state.run, null);
+  assert.deepEqual(state.loops, {});
+});
+
+test("the document of version 43 is carried with its programs as they stood, no function and nothing lost, its map run ended, and the strict load refuses it as of another version", () => {
+  // invariant: save-version
+  // invariant: saved-game-reader
+  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  // decision: D-206 "Carried are the characters with their gear, practice, branches and completed maps, the chest, the spent uses of the resurrection, the Understanding, the opened maps, the programs with their kinds and trip plans"
+  assert.deepEqual(loadSavedGame(structuredClone(DOCUMENT_OF_43)), {
+    ok: false,
+    reason: "version",
+  });
+  const { state, report } = carried(DOCUMENT_OF_43);
+  assert.equal(report.rescued, false);
+  assert.deepEqual(report.lost, []);
+  assert.deepEqual(characterNames(state), ["Ala", "Ola", "Ewa", "Ula"]);
+  assert.deepEqual(programNames(state), [
+    "Program",
+    "Las nocą",
+    "Trzy czasowniki",
+    "Obóz",
+    "Program 2 (z wyprawy)",
+  ]);
+  // Every program of the list with its content, and the one kept from the copy with the copy's own.
+  assert.deepEqual(
+    state.programs.map(({ program }) => program),
+    [
+      ...DOCUMENT_OF_43.game.programs.map(({ program }) => program),
+      DOCUMENT_OF_43.game.run.copy.program,
+    ],
+  );
+  assert.equal("functions" in state, false);
+  assert.equal("nextFunctionId" in state, false);
+  assert.deepEqual(state.solvedMaps, ["forestEdge", "forest"]);
+  assert.equal(state.team.resurrectionUsesSpent, 2);
+  assert.equal(state.camp.campfireMinutes, 95);
   assert.deepEqual(state.toolsLeftBy, ["cook", "craftsman"]);
   assert.equal(report.outingEnded, true);
   assert.equal(state.run, null);

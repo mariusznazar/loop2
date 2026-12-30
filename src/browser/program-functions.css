@@ -1,0 +1,117 @@
+/*
+ * The functions of programs, a shared part of the screens that show a program. The plate under the icon
+ * of a use of a function (D-291, D-40), which `GameIcon` draws as it draws the plate of an action
+ * (styles.css `.game-icon.plate`).
+ */
+.plate-function {
+  --plate-fill: var(--plate-function);
+}
+
+/*
+ * The sentence of the rule in the editing names the picked function, whose name the player typed, so
+ * it breaks in the sentence (styleguide rule "A name typed by the player breaks in its row").
+ */
+.rule-panel-sentence {
+  overflow-wrap: break-word;
+}
+
+/*
+ * The row of a rule with a function (D-1147; `function-rows.tsx`): the number of its rules beside its
+ * name, and under the line of the action the rule that acts now and the next one, at the size of a
+ * label.
+ */
+.rule-use-size,
+.rule-use-line {
+  font-size: var(--font-size-label);
+  color: var(--text-secondary);
+}
+
+.rule-use-line {
+  margin-top: var(--space-2xs);
+  overflow-wrap: break-word;
+}
+
+/*
+ * The rules of an unfolded function stand set in under the row of their use, each parted from the row
+ * above like the rows of a group, in a list of their own, which holds the line „tu wyląduje” of their
+ * drag over its rows. On Programy the sentence of the programs that use the function stands over them.
+ */
+.rule-inner {
+  list-style: none;
+}
+
+.rule-inner-list {
+  position: relative;
+  margin-left: var(--space-l);
+}
+
+.rule-inner-list > .rule-list-rules {
+  margin-left: 0;
+}
+
+.rule-inner-list > .rule-list-rules > .rule-list-row {
+  border-top: var(--frame-width) solid var(--divider);
+}
+
+.rule-function-users {
+  margin: 0 0 var(--space-2xs) var(--space-l);
+  font-size: var(--font-size-label);
+  color: var(--text-secondary);
+  overflow-wrap: break-word;
+}
+
+/*
+ * The list „Funkcje” stands under the list of programs in the same card, apart from the programs'
+ * acts; its links are those of the list of programs (programs-screen.css).
+ */
+.function-list {
+  margin-top: var(--space-l);
+}
+
+.function-list > .program-list-items {
+  margin-bottom: 0;
+}
+
+/*
+ * A function opened on the right (D-1148): its mark „obóz” under its name, why „Usuń” stands off, and
+ * its sentence of users and its rules at the edge of the panel, not set in, as no use stands above them.
+ */
+.function-kind,
+.function-refusal {
+  margin: 0 0 var(--space-s);
+  font-size: var(--font-size-label);
+  color: var(--text-secondary);
+}
+
+.program-panel > .rule-function-users,
+.function-editing .rule-inner-list {
+  margin-left: 0;
+}
+
+/*
+ * Which other programs a save of the copy changes too (D-164), among the lines beside its save buttons
+ * and in the question of „Zakończ”: an explanation, so `text-secondary`, not the `warning` of the lines
+ * about what will be lost.
+ */
+.copy-line.copy-note,
+.end-question-note.end-question-info {
+  color: var(--text-secondary);
+}
+
+/*
+ * The phone layout (D-396): the row of a use holds its collapser beside its text, as the header of a
+ * group does, the text a box over the rest of the row; the rules inside are set in by a smaller step,
+ * to keep the width of their text.
+ */
+@media (width < 1280px) {
+  .rule-list-row.rule-use .rule-list-body {
+    flex: 1 1 0;
+    align-self: stretch;
+    align-content: center;
+  }
+
+  .rule-inner-list,
+  .rule-function-users {
+    margin-left: var(--space-s);
+  }
+}

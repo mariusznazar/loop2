@@ -7,7 +7,14 @@
 import type { MoveHint } from "./chronicle-entries.js";
 import type { EndQuestionControls } from "./end-question.js";
 import type { RunScreenReading } from "./run-screen-reading.js";
-import type { ProgramId, Program } from "../sim/types.js";
+import type { FunctionContent } from "../sim/program-check.js";
+import type {
+  FunctionId,
+  GroupId,
+  Program,
+  ProgramId,
+  RuleId,
+} from "../sim/types.js";
 
 /** What the panel shows: the copy of the map run, or a saved program by its number (D-165). */
 export type ShownProgram =
@@ -39,6 +46,16 @@ export type PanelActions = {
   show: (next: ShownProgram) => void;
   /** An edit of the program shown, a whole new program, with the hint of a move where it is one. */
   edit: (program: Program, move?: MoveHint) => void;
+  /** An edit of the rules of a function the program shown uses (D-1148). */
+  editFunction: (
+    functionId: FunctionId,
+    content: FunctionContent,
+    move?: MoveHint,
+  ) => void;
+  /** „Zrób z tego funkcję” of a rule group of the program shown (D-1142). */
+  makeFunction: (groupId: GroupId) => void;
+  /** „Rozwiń na reguły” of a use of a function in the program shown (D-1143). */
+  unfoldUse: (ruleId: RuleId) => void;
   createProgram: () => void;
   renameProgram: (programId: ProgramId, name: string) => void;
   deleteProgram: (programId: ProgramId) => void;

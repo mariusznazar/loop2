@@ -95,7 +95,7 @@ const explanationAfter = (element, id) => {
   return next?.classList.contains("rule-fault-explain") ? next : null;
 };
 
-test("a rule with a fault shows its mark as the only button of its row", async () =>
+test("a plain rule with a fault shows its mark as the only button of its row", async () =>
   // decision: D-288 "The mark of D-305, a row's only button, unfolds its explanation under the row, opening no editing."
   withPage(async (page) => {
     const { element } = await mount(page, { 2: COVERED_BY_1 });

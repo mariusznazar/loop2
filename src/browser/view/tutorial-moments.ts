@@ -12,10 +12,22 @@
 import { BALANCE } from "../sim/data/balance.js";
 import type { HintMoment } from "../sim/data/hints.js";
 import { mapRunEnded } from "../sim/run-end.js";
-import { ruleSigns } from "../sim/run-readouts.js";
+import { ruleSigns, judgedRow, type RuleSigns } from "../sim/run-readouts.js";
+import {
+  expandedProgram,
+  innerRuleOf,
+  isFunctionUse,
+} from "../sim/program-functions.js";
 import { copyHasUnsavedChanges } from "../sim/programs.js";
 import { programById } from "../sim/program-lookup.js";
-import type { GameMapRun, GameState, RuleId } from "../sim/types.js";
+import type {
+  GameMapRun,
+  GameState,
+  GroupId,
+  Program,
+  ProgramRule,
+  RuleId,
+} from "../sim/types.js";
 
 /** The manual map run of `state` while it has not ended; null otherwise. */
 function runGoingOn(state: GameState): GameMapRun | null {
@@ -38,23 +50,38 @@ export function rulesInCopy(state: GameState): number {
 }
 
 /**
+ * Whether the bar of the row of `rule`, of the group `groupId`, stands amber. A use of a function is
+ * judged as its row is (`judgedRow`).
+ */
+function standsAmber(
+  signs: RuleSigns,
+  expanded: Program,
+  groupId: GroupId,
+  rule: ProgramRule,
+): boolean {
+  const { judgement, running } = signs;
+  if (!isFunctionUse(rule.action))
+    return judgement.rules[rule.id]?.bar === "blocked" && rule.id !== running;
+  if (running !== null && innerRuleOf(running)?.user === rule.id) return false;
+  return judgedRow(rule, groupId, expanded, judgement).bar === "blocked";
+}
+
+/**
  * The program rules of the copy whose bar stands amber in a map run that goes on, from the top: those
  * the judging of the pick finds unable to start (D-308), a rule outside the repertoire included, save
  * the rule whose action is being carried out while another wins, whose bar stands in `running` (D-527).
  * A rule of a rule group whose condition does not hold is judged as one whose condition does not hold,
- * so it is never among them.
+ * so it is never among them. A use of a function is one rule of the copy.
  */
 export function amberRules(state: GameState): RuleId[] {
   const run = runGoingOn(state);
   const signs = ruleSigns(state);
   if (run === null || signs === null) return [];
-  const judged = signs.judgement.rules;
-  return run.copy.program.groups.flatMap((group) =>
+  const { program, functions } = run.copy;
+  const expanded = expandedProgram(program, functions);
+  return program.groups.flatMap((group) =>
     group.rules
-      .filter(
-        (rule) =>
-          judged[rule.id]?.bar === "blocked" && rule.id !== signs.running,
-      )
+      .filter((rule) => standsAmber(signs, expanded, group.id, rule))
       .map((rule) => rule.id),
   );
 }

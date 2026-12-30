@@ -1,9 +1,10 @@
 /**
  * The entry of the screen Programy in the registry of screens (D-166, D-280, D-281, D-402):
- * the list of programs beside a program panel that shows the saved program the address names, never
- * the copy (D-166), and with no number the program the copy belonged to after „Zakończ” (D-173).
- * Built once and hidden while another screen shows. The entry holds the memory of the screen's reset
- * of the game (`programs-reset.ts`). Nothing here runs when the module is imported.
+ * the list of programs, with the list „Funkcje” under it, beside a program panel that shows the saved
+ * program or the function the address names, never the copy (D-166), and with no number the program the
+ * copy belonged to after „Zakończ” (D-173). Built once and hidden while another screen shows. The entry
+ * holds the memory of the screen's reset of the game (`programs-reset.ts`). Nothing here runs when the
+ * module is imported.
  */
 import {
   copyHasUnsavedChanges,
@@ -16,7 +17,8 @@ import { programById } from "../sim/program-lookup.js";
 import { knowsCampAction } from "../sim/camp-programs.js";
 import type { GameResult } from "../sim/game.js";
 import type { ResetScope } from "../sim/reset-scope.js";
-import type { GameState, ProgramId } from "../sim/types.js";
+import type { FunctionId, GameState, ProgramId } from "../sim/types.js";
+import { createFunctionActs } from "./function-list.js";
 import { createProgramList } from "./program-list.js";
 import {
   createProgramPanel,
@@ -57,7 +59,7 @@ export function createProgramsEntry(
   let setRestore: ProgramsEntry["setRestore"] = () => undefined;
 
   return {
-    kinds: ["programs", "program"],
+    kinds: ["programs", "program", "function"],
     lives: "always",
     setReset: (next) => setReset(next),
     setRestore: (next) => setRestore(next),
@@ -68,7 +70,9 @@ export function createProgramsEntry(
       /** What the list was last drawn from, so a game minute that changes no program redraws nothing. */
       let drawn: {
         programs: GameState["programs"];
-        chosenId: ProgramId;
+        chosenId: ProgramId | null;
+        functions: GameState["functions"];
+        chosenFunction: FunctionId | null;
         reset: ResetState;
         restore: RestoreState;
         copyUnsaved: boolean;
@@ -92,6 +96,24 @@ export function createProgramsEntry(
           : state.programs[0].id;
       }
 
+      /** The function `screen` names, or null where it names none that is on the list. */
+      function functionShownOn(screen: Screen): FunctionId | null {
+        if (screen.kind !== "function") return null;
+        const { functionId } = screen;
+        const held = store.get().functions;
+        return held?.some(({ id }) => id === functionId) ? functionId : null;
+      }
+
+      /** After a deletion: what is shown may be gone, and the nearest screen opens in its place (D-281). */
+      function leaveGone(): void {
+        const here = port.current();
+        // The screen shown is one of Programy: none names the list of accounts, so no role is asked.
+        const nearest = resolveScreen(here, store.get(), false);
+        if (screenAddress(nearest) !== screenAddress(here))
+          port.show(nearest, "replace");
+        port.focusIfLost();
+      }
+
       /**
        * Appends a program by `make` and opens its address, as „Nowy program” and „Kopiuj” do: the program
        * made takes the number the game state held next (D-165).
@@ -110,8 +132,13 @@ export function createProgramsEntry(
       /** Gives the program panel and the list of Programy the program they show. */
       function drawPrograms(): void {
         const state = store.get();
-        const chosenId = programShownOn(port.current());
-        panel.showProgram(chosenId);
+        const screen = port.current();
+        const chosenFunction = functionShownOn(screen);
+        let chosenId: ProgramId | null = null;
+        if (chosenFunction === null) {
+          chosenId = programShownOn(screen);
+          panel.showProgram(chosenId);
+        } else panel.showFunction(chosenFunction);
         const resetState = reset.state();
         const restoreState = restore.state();
         const copyUnsaved = copyHasUnsavedChanges(state);
@@ -119,6 +146,8 @@ export function createProgramsEntry(
         if (
           drawn?.programs === state.programs &&
           drawn.chosenId === chosenId &&
+          drawn.functions === state.functions &&
+          drawn.chosenFunction === chosenFunction &&
           drawn.reset === resetState &&
           drawn.restore === restoreState &&
           drawn.copyUnsaved === copyUnsaved &&
@@ -128,6 +157,8 @@ export function createProgramsEntry(
         drawn = {
           programs: state.programs,
           chosenId,
+          functions: state.functions,
+          chosenFunction,
           reset: resetState,
           restore: restoreState,
           copyUnsaved,
@@ -136,6 +167,8 @@ export function createProgramsEntry(
         list.update({
           programs: state.programs,
           chosenId,
+          functions: state.functions,
+          chosenFunction,
           offersCamp,
           reset: reset.view(copyUnsaved, restoreState.waiting),
           restore: restore.view(resetState.waiting),
@@ -168,6 +201,8 @@ export function createProgramsEntry(
         options.acts,
         "programs",
         options.folding,
+        null,
+        createFunctionActs(store, leaveGone, section),
       );
       panel.element.classList.add("screen-area", "card");
       // The list of programs on Programy. A pick is a link to the program's address, which the
@@ -201,13 +236,7 @@ export function createProgramsEntry(
         },
         onDelete(programId) {
           store.act((take) => take(deleteProgram(store.get(), programId)));
-          // The program shown may be the one gone: the nearest screen opens in its place (D-281).
-          const here = port.current();
-          // The screen shown is a program or the list of programs: neither names the list of accounts, so no role is asked.
-          const nearest = resolveScreen(here, store.get(), false);
-          if (screenAddress(nearest) !== screenAddress(here))
-            port.show(nearest, "replace");
-          port.focusIfLost();
+          leaveGone();
         },
         props: {
           programs: store.get().programs,
@@ -236,7 +265,9 @@ export function createProgramsEntry(
         // The confirmations close when the player leaves Programy, not at a change of program on it.
         placed(screen) {
           const onPrograms =
-            screen.kind === "programs" || screen.kind === "program";
+            screen.kind === "programs" ||
+            screen.kind === "program" ||
+            screen.kind === "function";
           // The player left Programy: the confirmation of the reset closes (D-402).
           if (!onPrograms && onProgramsScreen) {
             reset.leave();

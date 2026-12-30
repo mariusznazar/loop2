@@ -62,6 +62,8 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/first-rule.ts` | copy | — |
 | `src/browser/sim/first-tools.ts` | copy | — |
 | `src/browser/sim/former-names-lookup.ts` | copy | — |
+| `src/browser/sim/function-acts.ts` | copy | — |
+| `src/browser/sim/function-copy.ts` | copy | — |
 | `src/browser/sim/furnace.ts` | copy | — |
 | `src/browser/sim/game.ts` | exemplar | D-35 |
 | `src/browser/sim/gathering.ts` | copy | — |
@@ -90,6 +92,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/piece-keeping.ts` | copy | — |
 | `src/browser/sim/pieces.ts` | copy | — |
 | `src/browser/sim/program-check.ts` | copy | — |
+| `src/browser/sim/program-functions.ts` | copy | — |
 | `src/browser/sim/program-lookup.ts` | copy | — |
 | `src/browser/sim/program.ts` | copy | — |
 | `src/browser/sim/programs.ts` | copy | — |
