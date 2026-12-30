@@ -46,6 +46,7 @@ The part computes the game: the game state, the map run, the world of a journey,
 - **Depends on:** none
 - **Trust boundary:** src/browser/sim/saved-game.ts
   src/browser/sim/carried-closing.ts
+  src/browser/sim/carried-elements.ts
   src/browser/sim/carried-numbers.ts
   src/browser/sim/carried-outings.ts
   src/browser/sim/carried-programs.ts
