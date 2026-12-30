@@ -254,6 +254,32 @@ test("the shape of the patches and the side of the other lands depend on the see
   assert.deepEqual([...sides].sort(), ["deadZone", "wasteland"]);
 });
 
+/** Whether some line of tiles leaves a patch and comes back to it, looked for along the three axes. */
+function comesBack(seed, places) {
+  const names = new Map(
+    places.map((at) => [`${at.q},${at.r}`, patchName(journeyPatch(seed, at))]),
+  );
+  return STEPS.slice(0, 3).some(([dq, dr]) =>
+    places.some(({ q, r }) => {
+      const first = names.get(`${q},${r}`);
+      let left = false;
+      for (let step = 1; ; step += 1) {
+        const name = names.get(`${q + dq * step},${r + dr * step}`);
+        if (name === undefined) return false;
+        if (name !== first) left = true;
+        else if (left) return true;
+      }
+    }),
+  );
+}
+
+test("the borders of the patches are irregular", () => {
+  // A straight line crosses a regular hexagon once, so only a strayed border lets it come back.
+  const places = disc(16);
+  const irregular = SEEDS.filter((seed) => comesBack(seed, places)).length;
+  assert.ok(irregular > 5, `irregular in ${irregular} worlds`);
+});
+
 /**
  * The two ends of what a number at this distance may be: the half of the bounds that moves evenly from
  * the easier one at the camp to the harder one at 40 tiles and beyond.

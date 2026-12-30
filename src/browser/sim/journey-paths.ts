@@ -1,12 +1,11 @@
 import { JOURNEY } from "./data/lands.js";
 import type { ResourceId } from "./data/resources.js";
 import { hexDistance } from "./hex.js";
+import { CAMP } from "./journey-tiles.js";
 import { revealedTile, type JourneyWorld } from "./journey-world.js";
 import type { Hex } from "./types.js";
 
 export type JourneyWay = { tile: Hex; minutes: number; next: Hex };
-
-const CAMP: Hex = { q: 0, r: 0 };
 
 /** The six tiles beside a tile, as steps from it, in the order that settles ties: row, then column. */
 const BESIDE: readonly Hex[] = [

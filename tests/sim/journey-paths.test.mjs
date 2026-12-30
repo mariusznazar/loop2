@@ -53,6 +53,21 @@ test("the way to the camp takes the fewest steps over tiles never revealed", () 
   });
 });
 
+test("along a straight line the first step is the one nearer neighbour, on each of six sides", () => {
+  for (const [q, r] of [
+    [0, -1],
+    [1, -1],
+    [-1, 0],
+    [1, 0],
+    [-1, 1],
+    [0, 1],
+  ]) {
+    // Four steps from the camp, so that this step alone leads nearer.
+    const from = { q: -4 * q, r: -4 * r };
+    assert.deepEqual(wayToCamp(from).next, { q: from.q + q, r: from.r + r });
+  }
+});
+
 test("of two first steps to the camp the smaller row wins, then the smaller column", () => {
   // From 2, 1 the neighbours 2, 0 and 1, 1 are both nearer: the row decides.
   assert.deepEqual(wayToCamp({ q: 2, r: 1 }).next, { q: 2, r: 0 });
@@ -71,6 +86,11 @@ test("the way leads to the nearest revealed tile with a piece of the resource", 
   const far = ring(6).find((at) => holds(seed, at, "stick"));
   // Nothing revealed but the camp: no goal, though sticks lie nearer.
   assert.equal(wayToResource(newJourneyWorld(seed), CAMP, "stick"), null);
+
+  // Precondition: the farther tile would win a tie by its row, were the distances equal.
+  assert.ok(far.r < near.r);
+  const nearerFirst = revealAll(seed, [near, far]);
+  assert.deepEqual(wayToResource(nearerFirst, CAMP, "stick").tile, near);
 
   const world = revealAll(seed, [far, near]);
   const way = wayToResource(world, CAMP, "stick");

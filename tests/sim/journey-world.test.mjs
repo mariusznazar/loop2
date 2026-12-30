@@ -82,6 +82,18 @@ test("pieces are taken from a revealed tile, at most those that are there", () =
   assert.equal(takeJourneyPieces(world, CAMP, "stick", 1).taken, 0);
 });
 
+test("taking a resource counts its own stock, not the stock of one before it", () => {
+  const at = placeWith(11, ["stick", "moss"]);
+  // Moss comes in sixes, sticks before it in at least eight.
+  const world = revealJourneyTile(newJourneyWorld(11), at);
+  const sticks = stockOf(world, at, "stick");
+  assert.ok(sticks > 6, "precondition: more sticks than moss");
+  const taken = takeJourneyPieces(world, at, "moss", 99);
+  assert.equal(taken.taken, 6);
+  assert.equal(stockOf(taken.world, at, "moss"), 0);
+  assert.equal(stockOf(taken.world, at, "stick"), sticks);
+});
+
 test("a piece renews in each minute that is a whole multiple of the time of its tile", () => {
   const at = placeWith(11, ["stick"]);
   const { stock, renewMinutes } = made(11, at, "stick");
@@ -124,6 +136,14 @@ test("the saved form holds the seed, the revealed tiles and what is missing alon
     revealed: [0, 0, at.q, at.r, -4, 2],
     missing: [],
   });
+  // Nothing taken, of a resource that lies there or of one that does not, gives a tile no state.
+  for (const [where, count] of [
+    [at, 0],
+    [CAMP, 1],
+  ]) {
+    const none = takeJourneyPieces(world, where, "berry", count).world;
+    assert.deepEqual(saveJourneyWorld(none).missing, []);
+  }
 
   world = takeJourneyPieces(world, at, "berry", 2).world;
   const pieces = journeyTile(11, at).resources.map(({ id }) =>

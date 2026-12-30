@@ -37,7 +37,9 @@ const TURN_DRAW = 0x5455524e;
 
 /** The height of a row of tiles, the steps between two tiles of a row being 1. */
 const ROW_HEIGHT = Math.sqrt(3) / 2;
-const CAMP: Hex = { q: 0, r: 0 };
+
+/** The place of the camp in every world of a journey. */
+export const CAMP: Hex = { q: 0, r: 0 };
 
 /** The generator state that a state and one more value give. */
 function derive(state: number, value: number): number {

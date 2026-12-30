@@ -1,4 +1,4 @@
-import { journeyTile, type JourneyTile } from "./journey-tiles.js";
+import { CAMP, journeyTile, type JourneyTile } from "./journey-tiles.js";
 import type { ResourceId } from "./data/resources.js";
 import type { Hex } from "./types.js";
 
@@ -24,8 +24,6 @@ export type SavedJourneyWorld = {
   /** For each tile that misses a piece: q, r and the pieces missing of each resource lying on it. */
   missing: number[][];
 };
-
-const CAMP: Hex = { q: 0, r: 0 };
 
 const placeKey = ({ q, r }: Hex): string => `${q},${r}`;
 

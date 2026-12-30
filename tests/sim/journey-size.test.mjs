@@ -12,7 +12,6 @@ import {
 const JOURNEY_MINUTES = 1800;
 const LIMIT = 16384;
 const SEEDS = [1, 2654435761, 918273645];
-// The six straight directions: a walk that never turns back meets the longest coordinates.
 const STEPS = [
   [1, 0],
   [0, 1],
@@ -21,23 +20,36 @@ const STEPS = [
   [0, -1],
   [1, -1],
 ];
+// Each walk repeats its steps: the six straight directions, and a walk that steps in turn by -q and
+// -r, so that both coordinates of its tiles carry a minus sign and soon three digits.
+const WALKS = [
+  ...STEPS.map((step) => [step]),
+  [
+    [-1, 0],
+    [0, -1],
+  ],
+];
 
 /**
  * The largest size in bytes of the saved form after any stop of a journey that walks on, stopping
  * every `stride` tiles of `step` minutes each.
  */
-function largest(seed, [dq, dr], { stride, step, explore, around, gather }) {
+function largest(seed, walk, { stride, step, explore, around, gather }) {
   let world = newJourneyWorld(seed);
   let minute = 0;
   let size = 0;
   let at = { q: 0, r: 0 };
+  let walked = 0;
   const pass = (count) => {
     for (let i = 0; i < count; i += 1)
       world = journeyWorldMinute(world, (minute += 1));
   };
   while (minute + stride * step + explore <= JOURNEY_MINUTES) {
     pass(stride * step);
-    at = { q: at.q + dq * stride, r: at.r + dr * stride };
+    for (let i = 0; i < stride; i += 1) {
+      const [dq, dr] = walk[walked++ % walk.length];
+      at = { q: at.q + dq, r: at.r + dr };
+    }
     pass(explore);
     world = revealJourneyTile(world, at);
     if (around)
@@ -58,7 +70,7 @@ function largest(seed, [dq, dr], { stride, step, explore, around, gather }) {
 const worstOf = (journey) =>
   Math.max(
     ...SEEDS.flatMap((seed) =>
-      STEPS.map((direction) => largest(seed, direction, journey)),
+      WALKS.map((walk) => largest(seed, walk, journey)),
     ),
   );
 
