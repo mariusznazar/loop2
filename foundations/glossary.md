@@ -439,3 +439,15 @@ Those fed are the people whom the data of a game map name for the character to f
 or not any food has reached them yet and whether they are hungry or not.
 
 - **Not:** none
+
+## journey
+
+A journey is one going out of one character from the camp into a world without bounds, drawn anew for it, from its start until the player closes it with „Restart” or „Zakończ”, going, paused or ended by the return to the camp or by the character's death.
+
+- **Not:** the whole path of a player through the screens of the game that a test in a browser follows — "player journey"
+
+## land
+
+A land is a pattern in the game's data from which the tiles of a journey are made.
+
+- **Not:** a group of game maps that the tab „Krainy” of the screen Mapy shows under one name — "region"

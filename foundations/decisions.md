@@ -16627,6 +16627,147 @@ A press on a step or a window of the tutorial, on its buttons or on any other pl
 *Rationale:* a step or a window of the tutorial lies over what the player has opened and speaks by itself, so pressing it is an answer to the hint and not the player pointing at a place beside the block or the menu. Discoveries and hints are frequent in a new game, and the player would otherwise open the large map again after each one.
 *Rejected:* unknown
 
+## Journeys
+
+The world of a journey, its lands and what its tiles hold.
+
+### D-1160 — What world does a journey go through?
+
+The world of a journey is made of hexagonal tiles as a game map is, has no bounds and comes into being as the character goes, by rules the player can foresee and with chances of what lies there that change on the way.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** none
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with that part:
+  - complies: a tile of a journey's world made when it is first asked for, at any distance from the camp
+  - violates: a journey's world with a width and a height, or one laid out whole before the first game minute
+- **Origin:** none
+
+*Rationale:* The player is to see how a program copes with a world it cannot foresee, so no way through it can be learnt by heart.
+*Rejected:* unknown
+
+### D-1161 — Whose are the lands of a journey?
+
+A land is a pattern in the game's data: the bounds of the ambient temperature, of the chance, the stock and the time of renewal of each resource, together with the skills it suppresses. A tile of a journey draws its numbers within the bounds of its land, and the numbers of each game map of a land keep within them, so a change of the land holds for the maps and the journeys alike.
+
+The lands of a journey are Las, in which it starts, Pustkowie and Martwa strefa, and they alternate on the way.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-18 · derives from D-1160
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with that part:
+  - complies: a resource's stock raised on a map of Las together with the bounds of Las in the lands' data
+  - violates: a map of Las given a temperature outside the bounds of Las; a journey with numbers of Martwa strefa of its own beside the land's
+- **Origin:** none
+
+*Rationale:* The lands are to be consistent wherever the player meets them, and bounds let the tiles of one land differ. The maps keep the numbers they are balanced with.
+*Rejected:* one game map as the model of each land — no bounds, and a change of another map of the land would not reach the journey; a Martwa strefa of a journey with a chill or a frost of its own — it keeps the care for warmth there, but the map of that name would teach another land.
+
+### D-1162 — What grows harder with the distance from the camp?
+
+The farther from the camp, the nearer to the hard end of the bounds of its land the numbers of a tile are drawn, while the rules of the land stay the same.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-1161
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with that part:
+  - complies: a tile far from the camp drawing a lower temperature and a smaller stock of its land than one near it
+  - violates: a land that suppresses one more skill far from the camp than near it
+- **Origin:** none
+
+*Rationale:* Numbers that grow gently set a bound to how far a character gets. The human takes this for the beginning and means many more changes to come later.
+*Rejected:* none considered
+
+### D-1163 — Which lands lie beside each other in the world of a journey?
+
+Two touching tiles of different patches of a journey's world are always of different lands, and the camp lies in the middle of a patch of Las.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-1161
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with that part:
+  - complies: the land of a patch drawn from the lands that none of the patches it touches has
+  - violates: the land of each patch drawn from all the lands, so that two patches of Pustkowie touch
+- **Origin:** none
+
+*Rationale:* A journey is to meet all three lands: by a one-off model of the product's own outside the game, whose record is not open to a reader of the repository, patches about 8 tiles wide with no land repeated beside itself show all three to about 85 % of the journeys that turn back at the 26th tile.
+*Rejected:* patches about 12 tiles wide — the lands feel larger, but by a one-off model of the product's own outside the game, whose record is not open to a reader of the repository, all three are seen by 66 % of the journeys that turn back at the 26th tile in place of 85 %; patches 8 tiles wide with the land drawn with no ban on repeating — all three are seen by about 60 % of the journeys at the 24th tile, by the same model.
+
+### D-1164 — What of a game map keeps within the bounds of its land, and what renews on a journey?
+
+A game map of a land keeps within the bounds of the land in the numbers it gives alone, so a resource that does not renew on a map is allowed there, while on a journey every resource renews.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-1161
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with that part:
+  - complies: a map of Las whose sticks do not renew, its other numbers within the bounds of Las
+  - violates: a tile of a journey whose sticks never renew
+- **Origin:** none
+
+*Rationale:* The game maps keep the numbers they are balanced with, a resource that does not renew among them, and on a journey a field does not run out for good.
+*Rejected:* „does not renew” as the hard end of the bound of renewal in Las — far from the camp the fields run out for good.
+
+### D-1165 — From which part of its land's bounds does a tile of a journey draw its numbers?
+
+A tile of a journey draws each of its numbers from a half of the bounds of its land that moves evenly with the distance from the camp, from the easier half at the camp to the harder half at 40 tiles and beyond, and no number ever leaves the bounds.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-1162
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with that part:
+  - complies: a tile 20 tiles from the camp drawing each number from the middle half of the bounds of its land
+  - violates: a tile 60 tiles from the camp with a temperature below the bounds of its land
+- **Origin:** none
+
+*Rationale:* The hardness is to grow gently, all the numbers of the bounds together and evenly, and the bounds of a land hold for every tile of it.
+*Rejected:* full hardness from the 25th tile — a typical journey reaches it, while the hardness is to grow gently.
+
+### D-1166 — How are distance and the way counted in the world of a journey?
+
+The distance between two tiles of a journey's world is the fewest steps between them, and a way on a journey leads over unrevealed tiles too.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-1160
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with that part:
+  - complies: the way to the camp taking the fewest steps, straight over tiles never revealed
+  - violates: a way to the camp that goes round over revealed tiles alone
+- **Origin:** none
+
+*Rationale:* In a world with no obstacles the distance in a straight line and the steps of the way are one, and the way leads over unrevealed tiles as it does on a game map.
+*Rejected:* a way over revealed tiles alone — the return goes by the very same route, but it is longer after circling, and „Idź” works otherwise than on a game map.
+
+### D-1167 — What lies on the camp tile of a journey?
+
+Nothing to gather lies on the camp tile of a journey.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-1160
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with that part:
+  - complies: the camp tile with no resource, on a seed on which the tiles beside it hold sticks
+  - violates: the camp tile drawing its resources as any tile of Las
+- **Origin:** none
+
+*Rationale:* The camp is the place that is to end a journey, not a place of gathering.
+*Rejected:* an ordinary tile of Las — the place that is to end a journey would be a place of gathering too.
+
+### D-1168 — What does the saved form of a journey's world hold?
+
+The saved form of a journey's world holds its seed, its revealed tiles and the state of those alone from which something is missing, and the rest is made again from the seed.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-104 · derives from D-1160
+- **Verification:** invariants: journey-tiles · simulation-randomness. No invariant and no test checks what the saved form holds. An agent compares a change with that part:
+  - complies: a revealed tile from which nothing is missing saved by its place alone
+  - violates: every revealed tile saved with its temperature and resources
+- **Origin:** none
+
+*Rationale:* The saved game state of a player has a limit of size (D-104), and what the seed makes again takes no room in it.
+*Rejected:* whole tiles, as a game map is saved today — by a one-off model of the product's own outside the game, whose record is not open to a reader of the repository, they take 97 to 136 KB in the worst case of a journey of 1800 game minutes, so the server refuses the save.
+
 ## Withdrawn identifiers
 
 | Identifier | Why | Successors |
