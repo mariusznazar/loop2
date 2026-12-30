@@ -109,12 +109,13 @@ test("Zbocze — stary piec asks for a sword made at its furnace and a streak of
   });
 });
 
-test("Zbocze — stary piec stands right after Zbocze — żleb II and before Las — matecznik", () => {
-  // decision: D-466 "Zbocze — stary piec, which Zbocze — żleb opens, stands right after Zbocze — żleb II, the rung that Zbocze — żleb opened before it, and before Las — matecznik."
+test("Zbocze — stary piec stands after Zbocze — żleb II, right after Zbocze — hala, and before Las — matecznik", () => {
+  // decision: D-466 "Zbocze — stary piec, which Zbocze — żleb opens, stands after Zbocze — żleb II, the rung that Zbocze — żleb opened before it, right after Zbocze — hala, and before Las — matecznik."
   const ids = Object.keys(MAPS);
   const at = ids.indexOf("slopeFurnace");
   assert.ok(at >= 0, "precondition: the map stands in the data");
-  assert.equal(ids[at - 1], "slopeGully2");
+  assert.equal(ids[at - 1], "slopeAlp");
+  assert.equal(ids[at - 2], "slopeGully2");
   assert.ok(ids.indexOf("forestLair") > at);
 });
 

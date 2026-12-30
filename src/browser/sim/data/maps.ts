@@ -307,7 +307,7 @@ export const ROWS = {
     goalText: "Dziewięć godzin bez zmiany programu i dwa pokonane wilki.",
     completionText: "Las — głębiej rozwiązany",
     opensAfter: "forest",
-    // The wall of the dishes, Las — młodnik, stands after this map (D-542).
+    // The walls of the dishes, Las — młodnik and Zbocze — hala, stand after this map (D-542).
     figure: { archetype: "cook", at: "entrance" },
   },
   forestPack: {
@@ -657,7 +657,7 @@ export const ROWS = {
   // The maps that ask for work done on them; Zbocze, where the craftsman is met, opens each (D-542) but
   // Las — młodnik, which Las — polana opens.
   ...ORDER_ROWS,
-  // The maps that ask for ore extracted on them.
+  // The maps that ask for ore extracted on them, and Zbocze — hala, which Zbocze opens (D-466).
   ...ORE_ROWS,
   // The maps with a furnace; Zbocze — żleb opens the first of them (D-466).
   ...FURNACE_ROWS,

@@ -37,7 +37,7 @@ const contrast = (a, b) => ratio(luminance(a), luminance(b));
 // fixed literals, measured on 2026-12-24, those of the eight order maps on 2026-12-25, those of the two
 // maps of Zbocze — żleb on 2026-12-27 and those of the three maps with a furnace, Zbocze — stary piec,
 // długi stok and kuźnia pod granią, with the furnace cold and burning, on 2026-12-28, and those of
-// Las — rozstaje and of Las — młodnik on 2026-12-30, in screenshots of
+// Las — rozstaje, of Las — młodnik and of Zbocze — hala on 2026-12-30, in screenshots of
 // the built game at density 1, the clock held, at both sizes of the scene,
 // with the drawing of the frost taken out of the page so that the ground under it is seen. For each map
 // that can have frost and each state stands the
@@ -85,6 +85,7 @@ const WORST_GROUND = {
   slopePass2: ["#8590a1", "#a08a8b", "#b3883d", "#6e8fd0"],
   slopeGully: ["#898ea9", "#a18990", "#b38840", "#7a8ec8"],
   slopeGully2: ["#ac8497", "#be7f79", "#be833b", "#878ac8"],
+  slopeAlp: ["#998f6c", "#a98970", "#b18937", "#848eb3"],
   slopeFurnace: ["#8a8ea0", "#a28888", "#b3873d", "#758ecf"],
   slopeLong: ["#8f8da0", "#a68889", "#b5873d", "#6f8fcb"],
   slopeForge: ["#ab83a2", "#bf7e7e", "#bc843c", "#868aca"],

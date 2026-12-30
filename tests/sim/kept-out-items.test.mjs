@@ -232,6 +232,12 @@ const DATA_LISTS = [
     letIn: ["berrySoup", "mossBrew", "mushroomsWithBerries", "stick", "flint"],
     worn: null,
   },
+  {
+    id: "slopeAlp",
+    listed: ["stick", "fiber", "berry", "driedBerry", "mushroom"],
+    letIn: ["berrySoup", "mossBrew", "mushroomsWithBerries", "lantern"],
+    worn: null,
+  },
   // Las — rozstaje lists only what can be eaten (D-1092), so no piece in the hand is listed: no worn one.
   {
     id: "forestCrossroads",
@@ -282,23 +288,28 @@ for (const { id, listed, letIn, worn: held } of DATA_LISTS) {
     });
 }
 
-// Catches a food added to the data later, such as meat, that nobody put on the list.
-test("Las — młodnik keeps out every food of the data that is no dish, and lets every dish in", () => {
-  // decision: D-1290 "Of all food, only dishes go from the chest into a map run on a map that asks for a dish (D-1023), and the list of items such a map keeps out (D-187) names every other food of the game's data."
-  const foods = Object.keys(ITEMS).filter((id) => ITEMS[id].food);
-  const dishes = foods.filter((id) => ITEMS[id].dish);
-  assert.ok(dishes.length > 0, "precondition: the data hold a dish");
-  const keptOut = MAPS.forestSaplings.keepsOut.filter((id) => ITEMS[id].food);
-  assert.deepEqual(
-    keptOut.toSorted(),
-    foods.filter((id) => !dishes.includes(id)).toSorted(),
-  );
-});
+/** The maps that ask for a dish. */
+const DISH_MAPS = ["forestSaplings", "slopeAlp"];
 
-// Catches a sentence of the map that gives the answer away.
-test("no text of Las — młodnik names a dish, cooking or the cook", () => {
-  // decision: D-1291 "The texts of a map that asks for a dish (D-1023) name the trouble the player meets on it and not the dish as its solution."
-  const { name, goalText, solvingText, completionText } = MAPS.forestSaplings;
-  for (const text of [name, goalText, solvingText, completionText])
-    assert.doesNotMatch(text, /potraw|zup|wywar|grzyb|gotow|kuchar|danie/i);
-});
+for (const mapId of DISH_MAPS) {
+  // Catches a food added to the data later, such as meat, that nobody put on the list.
+  test(`${MAPS[mapId].name} keeps out every food of the data that is no dish, and lets every dish in`, () => {
+    // decision: D-1290 "Of all food, only dishes go from the chest into a map run on a map that asks for a dish (D-1023), and the list of items such a map keeps out (D-187) names every other food of the game's data."
+    const foods = Object.keys(ITEMS).filter((id) => ITEMS[id].food);
+    const dishes = foods.filter((id) => ITEMS[id].dish);
+    assert.ok(dishes.length > 0, "precondition: the data hold a dish");
+    const keptOut = MAPS[mapId].keepsOut.filter((id) => ITEMS[id].food);
+    assert.deepEqual(
+      keptOut.toSorted(),
+      foods.filter((id) => !dishes.includes(id)).toSorted(),
+    );
+  });
+
+  // Catches a sentence of the map that gives the answer away.
+  test(`no text of ${MAPS[mapId].name} names a dish, cooking or the cook`, () => {
+    // decision: D-1291 "The texts of a map that asks for a dish (D-1023) name the trouble the player meets on it and not the dish as its solution."
+    const { name, goalText, solvingText, completionText } = MAPS[mapId];
+    for (const text of [name, goalText, solvingText, completionText])
+      assert.doesNotMatch(text, /potraw|zup|wywar|grzyb|gotow|kuchar|danie/i);
+  });
+}

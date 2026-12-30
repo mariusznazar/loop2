@@ -452,8 +452,8 @@ test("the way-on buttons after a completion of Las name the maps it opens, and n
     [{ mapId: "forestClearcut", text: "Otwarte: Las — wyręb →" }],
   );
   // Pustkowie opens Pustkowie — legowisko and then Pustkowie II, and Zbocze opens Zbocze — grań and then Zbocze II
-  // (their opensAfter in the maps' data, D-466), and after those Zbocze opens its four order maps and then
-  // Zbocze — żleb, the last of those it opens.
+  // (their opensAfter in the maps' data, D-466), and after those Zbocze opens its four order maps, then
+  // Zbocze — żleb and at the end Zbocze — hala.
   assert.deepEqual(
     wayOnButtons(runOf({ mapId: "wasteland", completion: { minute: 480 } })),
     [
@@ -471,6 +471,7 @@ test("the way-on buttons after a completion of Las name the maps it opens, and n
       { mapId: "slopePass", text: "Otwarte: Zbocze — przełęcz →" },
       { mapId: "forestWolfTrail", text: "Otwarte: Las — wilczy trop →" },
       { mapId: "slopeGully", text: "Otwarte: Zbocze — żleb →" },
+      { mapId: "slopeAlp", text: "Otwarte: Zbocze — hala →" },
     ],
   );
   // Zbocze — żleb opens its rung and then Zbocze — stary piec (their opensAfter in the maps' data, D-466).
@@ -519,6 +520,7 @@ test("the way-on buttons after a completion of Las name the maps it opens, and n
     "forestSaplings",
     "deadZone3",
     "slopeGully2",
+    "slopeAlp",
     "slopeLong",
     "slopeForge",
   ])

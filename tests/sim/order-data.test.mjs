@@ -210,8 +210,8 @@ test("the check of well-formedness finds each fault of a laid order map and list
   ]);
 });
 
-// The craftsman's order maps and their rungs. Their lists keep out the whole material of what they
-// ask for; a map of another kind of work may leave a part of it out on purpose, so the maps are named
+// The craftsman's order maps and their rungs, and Zbocze — hala, where the mage makes lanterns. Their
+// lists keep out the whole material of what they ask for; a map of another kind of work may leave a part of it out on purpose, so the maps are named
 // one by one.
 const ORDER_MAP_IDS = [
   "forestGlade",
@@ -223,6 +223,7 @@ const ORDER_MAP_IDS = [
   "slopePass2",
   "forestWolfTrail",
   "forestWolfTrail2",
+  "slopeAlp",
 ];
 
 /** Every item the recipes of `item` take, the half-made ones and those they take in turn. */
@@ -262,7 +263,8 @@ function orderMaps() {
   return found;
 }
 
-test("no thing a map orders is one a skill of the mage makes", () => {
+// A map the mage measures may order a thing the mage makes, as Zbocze — hala orders lanterns (D-136, D-1016).
+test("no thing a map measured with the craftsman orders is one a skill of the mage makes", () => {
   // decision: D-479 "The making and the use of an item grow the character skill of its kind — food „Jedzenie”, healing „Opatrywanie małych ran”, fuel „Wytwarzanie ogniska” and the use of a weapon „Walka bronią jednoręczną” — and the making of weapons, of tools and of clothing grows three character skills, one for each of these kinds, which stand among the predispositions of the craftsman and not of the mage."
   const madeByTheMage = ARCHETYPES.elementalMage.predispositions.flatMap(
     (skill) =>
@@ -270,7 +272,11 @@ test("no thing a map orders is one a skill of the mage makes", () => {
         .filter(({ action }) => action === "craft")
         .map(({ item }) => item),
   );
-  for (const [id, map] of orderMaps())
+  const measured = orderMaps().filter(
+    ([, map]) => map.measuredBy === "craftsman",
+  );
+  assert.ok(measured.length > 0, "precondition: the craftsman has order maps");
+  for (const [id, map] of measured)
     for (const { item } of map.solving.madeHere.items)
       assert.ok(!madeByTheMage.includes(item), `${id} orders ${item}`);
 });

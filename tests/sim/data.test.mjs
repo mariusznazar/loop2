@@ -164,6 +164,7 @@ test("each map's data name its region, and the region stands in the list of regi
     forestWolfTrail2: "Las",
     slopeGully: "Zbocze",
     slopeGully2: "Zbocze",
+    slopeAlp: "Zbocze",
     slopeFurnace: "Zbocze",
     slopeLong: "Zbocze",
     slopeForge: "Zbocze",
@@ -187,7 +188,8 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
   // decision: D-466 "A new map stands in the order of the game maps' data right after the last map that the map opening it already opens and after the line of rungs (D-465) that grows from that last map"
   // decision: D-466 "The maps that one map opens stand in the order in which they were added, and the line of rungs that grows from a map stands after the maps that map opened before the line began and after their lines of rungs, so a line of rungs may stand apart from the map it grows from: the maps of Las stand as Skraj lasu, Las, Las — głębiej, Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Las — wyręb, Las — wyręb II, Las — rozstaje, Las — polana, Las — polana II, Las — młodnik, Las — wilczy trop, Las — wilczy trop II, Las — matecznik, Las — jar, Las — jar II, Las — jar III, Las — wataha II and Las — wataha III, the rungs of Las — głębiej standing after Las — wataha, which it opened before them, and those of Las — wataha after Las — jar, the last map that Las — wataha opens, and the maps behind it; and Zbocze, of the region „Zbocze”, which Las — głębiej opens, stands in the data after Pustkowie III and before Las — matecznik."
   // decision: D-466 "Las — młodnik, which Las — polana opens, stands right after Las — polana II, the rung that Las — polana opened before it, and before Zbocze — rumowisko."
-  // decision: D-466 "Zbocze — stary piec, which Zbocze — żleb opens, stands right after Zbocze — żleb II, the rung that Zbocze — żleb opened before it, and before Las — matecznik."
+  // decision: D-466 "Zbocze — hala, which Zbocze opens, stands right after Zbocze — żleb II, the rung that grows from Zbocze — żleb, the last map that Zbocze opened before it, and before Zbocze — stary piec."
+  // decision: D-466 "Zbocze — stary piec, which Zbocze — żleb opens, stands after Zbocze — żleb II, the rung that Zbocze — żleb opened before it, right after Zbocze — hala, and before Las — matecznik."
   const ids = Object.keys(MAPS);
   assert.deepEqual(ids, [
     "forestEdge",
@@ -222,6 +224,7 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
     "forestWolfTrail2",
     "slopeGully",
     "slopeGully2",
+    "slopeAlp",
     "slopeFurnace",
     "slopeLong",
     "slopeForge",
@@ -242,7 +245,7 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
   }
 });
 
-test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań, its own line of rungs, the four order maps and Zbocze — żleb, which opens its rung and Zbocze — stary piec, which opens Zbocze — długi stok and Zbocze — kuźnia pod granią, each order map opens its rung, and Las — polana also Las — młodnik, which opens nothing, each line of rungs growing by one rung after another, the wolf pack opens the lair, Las — jar and its own line of rungs, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its", () => {
+test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań, its own line of rungs, the four order maps, Zbocze — hala, which opens nothing, and Zbocze — żleb, which opens its rung and Zbocze — stary piec, which opens Zbocze — długi stok and Zbocze — kuźnia pod granią, each order map opens its rung, and Las — polana also Las — młodnik, which opens nothing, each line of rungs growing by one rung after another, the wolf pack opens the lair, Las — jar and its own line of rungs, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its", () => {
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it"
   const openedBy = (opener) =>
@@ -279,7 +282,9 @@ test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each run
     "slopePass",
     "forestWolfTrail",
     "slopeGully",
+    "slopeAlp",
   ]);
+  assert.deepEqual(openedBy("slopeAlp"), []);
   assert.deepEqual(openedBy("slopeGully"), ["slopeGully2", "slopeFurnace"]);
   assert.deepEqual(openedBy("slopeGully2"), []);
   assert.deepEqual(openedBy("slopeFurnace"), ["slopeLong", "slopeForge"]);
@@ -652,6 +657,7 @@ test("the order maps of the game carry their names and completion texts", () => 
     slopeScree: ["Zbocze — rumowisko", "Zbocze — rumowisko rozwiązane"],
     slopePass: ["Zbocze — przełęcz", "Zbocze — przełęcz rozwiązane"],
     forestWolfTrail: ["Las — wilczy trop", "Las — wilczy trop rozwiązany"],
+    slopeAlp: ["Zbocze — hala", "Zbocze — hala rozwiązana"],
   };
   for (const [id, [name, completionText]] of Object.entries(written)) {
     assert.ok(id in MAPS, `precondition: ${id} stands in the data`);
