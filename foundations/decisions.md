@@ -12496,7 +12496,7 @@ A rule with an element that does not work in this version (D-547) in its action 
 
 A condition that a branch opens gives its rule the same reasons as such an action does, „gałąź niewykupiona” and „wygaszone na tej mapie” (D-120).
 
-A folded row of a rule with a function none of whose rules can start names the reason of the first of its rules from the top whose condition holds (D-1147), and names none while one of them is being carried out (D-308).
+A folded row of a rule with a function none of whose rules can start names the reason of the first of its rules from the top whose condition holds (D-1147). While one of its rules is being carried out, the folded row names no reason (D-308).
 
 - **Scope:** simulation, browser-view
 - **Based on:** none
