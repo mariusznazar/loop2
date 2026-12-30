@@ -176,11 +176,12 @@ game minute by game minute, when they receive the same real-time inputs.
 ## simulation-randomness
 
 No file of the simulation draws a random number from any source other than a generator seeded from
-the map run's state or from the camp seed the game state keeps for a character.
+the map run's state, from the camp seed the game state keeps for a character or from the seed of a
+journey's world.
 
 - **Method:** test
 - **Rests on:** none
-- **Derives from:** D-22
+- **Derives from:** D-22 · D-1168
 - **Part:** every
 - **Violated:** no
 
@@ -1622,6 +1623,16 @@ A new kind of action or of program condition without its case fails the type che
 - **Rests on:** none
 - **Derives from:** D-1070
 - **Part:** simulation · agent-workflow · build-tools
+- **Violated:** no
+
+## journey-tiles
+
+One seed of a journey's world gives the same tile at one place in any order in which tiles are discovered.
+
+- **Method:** test
+- **Rests on:** none
+- **Derives from:** D-1168
+- **Part:** simulation
 - **Violated:** no
 
 ## Withdrawn identifiers

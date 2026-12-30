@@ -70,6 +70,9 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/gone-parts.ts` | copy | — |
 | `src/browser/sim/hex.ts` | copy | — |
 | `src/browser/sim/hints.ts` | copy | — |
+| `src/browser/sim/journey-paths.ts` | copy | — |
+| `src/browser/sim/journey-tiles.ts` | copy | — |
+| `src/browser/sim/journey-world.ts` | copy | — |
 | `src/browser/sim/judging-record.ts` | copy | — |
 | `src/browser/sim/judging.ts` | copy | — |
 | `src/browser/sim/kept-copy.ts` | copy | — |

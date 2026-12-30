@@ -1,6 +1,6 @@
-// Invariant simulation-randomness: No file of the simulation draws a random number from any
-// source other than a generator seeded from the map run's state or from the camp seed the game
-// state keeps for a character.
+// Invariant simulation-randomness: No file of the simulation draws a random number from any source
+// other than a generator seeded from the map run's state, from the camp seed the game state keeps for
+// a character or from the seed of a journey's world.
 //
 // The files of the simulation are the files under `src/browser/sim/` (the part `simulation`'s
 // source) and, for the run, the modules `npm run build` places under `dist/browser/sim/`.
@@ -40,10 +40,12 @@
 //   ones; the generator of extraction of a map run starts alike at two sends with the same real
 //   time, and at a state none of the map run's other generators starts from; the work at the camp
 //   draws the same again from the same camp seed and otherwise from another one, and a map run
-//   draws beside it what it draws without it.
+//   draws beside it what it draws without it; the tiles of a journey's world, asked of
+//   `journey-tiles.js` with the replacements in place, call no replaced function, are the same for
+//   one seed of a world and other for another one.
 //
-// Does NOT cover: a home-made generator seeded from something other than the map run's state or
-// a camp seed that uses none of the names above and not the mulberry32 constant; randomness reached through names
+// Does NOT cover: a home-made generator seeded from something other than the map run's state,
+// a camp seed or a world's seed that uses none of the names above and not the mulberry32 constant; randomness reached through names
 // built at run time; the view.
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -540,6 +542,26 @@ async function drive(steps) {
   return result;
 }
 
+/** The tiles of a journey's world asked for with every other source of random numbers replaced. */
+async function driveJourney(seed) {
+  const guard = replaceSources();
+  const result = { proofs: guard.proofs, tiles: [], error: null, calls: 0 };
+  try {
+    loaded ??= await loadSimulation();
+    const { journeyTile } = await import(
+      pathToFileURL(join(BUILT_DIRECTORY, "journey-tiles.js")).href
+    );
+    for (let q = -12; q <= 12; q += 1)
+      for (let r = -12; r <= 12; r += 1)
+        result.tiles.push(journeyTile(seed, { q, r }));
+  } catch (error) {
+    result.error = String((error && error.stack) || error);
+  }
+  result.calls = guard.calls();
+  guard.restore();
+  return result;
+}
+
 function wanderPath(result) {
   return result.records.slice(3).map((record) => canonical(record.at));
 }
@@ -770,4 +792,16 @@ test("control: a map run draws beside the work at the camp what it draws without
     }));
   assert.ok(mapRun(beside).at(-1).minute > 0, "precondition: a map run");
   assert.deepEqual(mapRun(beside), mapRun(alone));
+});
+
+// Catches a draw of a journey's world taken from anything but the seed of the world.
+test("the tiles of a journey's world are drawn from the seed of the world alone", async () => {
+  // invariant: simulation-randomness
+  const first = await driveJourney(12345);
+  const again = await driveJourney(12345);
+  const other = await driveJourney(54321);
+  for (const result of [first, again, other]) assertCleanRun(result);
+  assert.equal(first.tiles.length, 625);
+  assert.deepEqual(again.tiles, first.tiles);
+  assert.notDeepEqual(other.tiles, first.tiles);
 });
