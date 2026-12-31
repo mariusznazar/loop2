@@ -6,8 +6,8 @@
  * The moments of the visits, of the first map run, of the entry to Postać with the tab „Umiejętności”
  * and of a bracket in an editing are not the game state's: the tracker (`tutorial-tracker.ts`) takes
  * the visits from the registry of the screens, the first map run from the store, and the entry and the
- * editing from what the screens report; the advice of a common condition (D-810) comes from the program
- * panel the same way. Pure; nothing runs when the module is imported.
+ * editing from what the screens report; the advices about a program (D-810, D-1190, D-1191) come from the
+ * program panel the same way. Pure; nothing runs when the module is imported.
  */
 import { BALANCE } from "../sim/data/balance.js";
 import type { HintMoment } from "../sim/data/hints.js";
@@ -103,6 +103,8 @@ export function stateMomentLasts(
     case "skillsTab":
     case "firstBracket":
     case "sharedCondition":
+    case "sameRules":
+    case "longGroup":
       return null;
     case "discoveryBand":
       return run !== null && state.discovery !== null;

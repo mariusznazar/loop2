@@ -18,15 +18,9 @@
  * panel and its list of rules carry the marks of two steps of the first map run (D-482). Nothing runs
  * when the module is imported.
  */
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useSyncExternalStore,
-} from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import type { HintElement } from "../sim/data/hints.js";
 import { standingMarks } from "../sim/fault-marks.js";
 import type { FunctionContent } from "../sim/program-check.js";
 import { innerRuleOf } from "../sim/program-functions.js";
@@ -55,6 +49,7 @@ import { editorOf, functionViewAt } from "./function-editing.js";
 import { FunctionPanelView, type FunctionActs } from "./function-list.js";
 import { offeredItems } from "./program-editor.js";
 import { useOpenRule } from "./open-rule.js";
+import { useAdviceReport } from "./program-advice-report.js";
 import { ProgramsHead, RunHead } from "./program-head.js";
 import { ProgramKindContext } from "./program-kind.js";
 import { useNaming } from "./program-naming.js";
@@ -224,9 +219,6 @@ const NO_GROUPS: readonly GroupId[] = [];
 function usesKey(key: string): string {
   return `uses:${key}`;
 }
-
-/** The mark of the sentence of the rule that the advice of a common condition speaks of first (D-810). */
-const SHARED_RULE_MARK: HintElement = "sharedRule";
 
 /** The reading of a panel given no question of „Zakończ”: it holds none, and never changes. */
 const NO_QUESTION: RunScreenReading = {
@@ -488,31 +480,23 @@ export function ProgramPanelView({
       />
     ) : null;
 
-  // The advice of a common condition (D-810) goes to the tracker with the closing of an editing, and the sentence
-  // of its first rule carries the mark the step lights up; a panel that leaves the screen takes its advice away.
-  // The sentence, not the row: the row carries the mark of its amber bar in the same attribute (D-527).
+  // The advices about the program the panel shows (D-810, D-1190, D-1191), reported to the tracker by the hook.
   const advice = advisedGroup(content.program, folded, programKind);
-  const wasEditing = useRef(false);
-  useEffect(() => {
-    const closed = wasEditing.current && !editingStands;
-    wasEditing.current = editingStands;
-    hints?.report({ shared: { owner: mode, advice, closed } });
-  }, [hints, mode, advice, editingStands]);
-  useEffect(
-    () => () => hints?.report({ shared: { owner: mode, advice: null } }),
-    [hints, mode],
-  );
-  useLayoutEffect(() => {
-    const sentence =
-      advice === null
-        ? null
-        : editing.current?.querySelector<HTMLElement>(
-            `[data-rule="${advice.firstRuleId}"] .rule-sentence`,
-          );
-    if (!sentence) return undefined;
-    sentence.setAttribute(TUTORIAL_MARKS.element, SHARED_RULE_MARK);
-    return () => sentence.removeAttribute(TUTORIAL_MARKS.element);
-  }, [advice, editingStands, content.program]);
+  useAdviceReport({
+    mode,
+    hints,
+    advice,
+    editingStands,
+    editing,
+    program: content.program,
+    programKind,
+    programs: state.programs,
+    shownId:
+      shown.kind === "saved"
+        ? shown.programId
+        : (run?.copy.programId ?? undefined),
+    copy: copyShown,
+  });
 
   const head =
     mode === "run" ? (

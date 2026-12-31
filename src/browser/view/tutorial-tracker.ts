@@ -35,11 +35,12 @@ import {
   stateMomentLasts,
 } from "./tutorial-moments.js";
 import {
-  nextShared,
+  adviceKind,
+  nextLayoutAdvice,
   sameAdvice,
-  type SharedHeld,
-  type SharedReport,
-  type ProgramAdvice,
+  type LayoutHeld,
+  type LayoutReport,
+  type HeldAdvice,
 } from "./tutorial-shared.js";
 
 /** The hint that stands now. */
@@ -49,8 +50,8 @@ export type StandingHint = {
   readonly step?: number;
   /** For a step of a later moment and the animation of the pick, the element it stands at. */
   readonly element?: HintElement;
-  /** For the step of the advice of a common condition, the advice it speaks of (D-810). */
-  readonly advice?: ProgramAdvice;
+  /** For the step of an advice of a program's layout or of a common condition, the advice it speaks of (D-810). */
+  readonly advice?: HeldAdvice;
 };
 
 /** What the screens and the layer of the tutorial see, as far as the moments of the hints need it. */
@@ -72,8 +73,8 @@ export type TutorialFacts = {
 /** A report of a screen or of the layer: the facts it changes, and the elements it shows or hides. */
 export type TutorialReport = Partial<TutorialFacts> & {
   readonly elements?: Partial<Record<HintElement, boolean>>;
-  /** The advice of a common condition the program panel holds now (D-810). */
-  readonly shared?: SharedReport;
+  /** The advices about the program the program panel shows now (D-810, D-1192). */
+  readonly layout?: LayoutReport;
 };
 
 export type TutorialTracker = {
@@ -218,12 +219,14 @@ function stepPlaces(path: HintPath, state: GameState): number[] {
 }
 
 /**
- * The hint of a moment that is no path, as it stands: the element it stands at, and for the advice of a common
- * condition the advice the program panel holds (D-810).
+ * The hint of a moment that is no path, as it stands: the element it stands at, and for an advice about a program
+ * the advice the tracker holds (D-810, D-1192).
  */
-function standingOf(occasion: Occasion, held: SharedHeld | null): StandingHint {
+function standingOf(occasion: Occasion, held: LayoutHeld | null): StandingHint {
   const element = elementOf(occasion);
-  const advice = occasion.def.kind === "advice" ? held?.advice : undefined;
+  const { kind } = occasion.def;
+  const advice =
+    kind === "advice" || kind === "programAdvice" ? held?.advice : undefined;
   return {
     id: occasion.id,
     ...(element === undefined ? {} : { element }),
@@ -260,6 +263,21 @@ function nextPlace(
 ): number | undefined {
   const now = stepPlaces(path, state);
   return going.plan.find((place) => place > going.at && now.includes(place));
+}
+
+/**
+ * Where the path of `path` stands after the act `act` on its step: the place of the step it goes on at, or
+ * null where the path is over, by a skip or after its last step that stands for the copy (D-482). Pure.
+ */
+function pathAfter(
+  going: Going | undefined,
+  path: HintPath,
+  act: HintAct,
+  state: GameState,
+): Going | null {
+  const next = going && nextPlace(going, path, state);
+  if (act === "skip" || going === undefined || next === undefined) return null;
+  return { ...going, at: next };
 }
 
 /**
@@ -379,7 +397,7 @@ type Memory = {
   /** The occasions whose moment has begun. */
   readonly begun: ReadonlyMap<string, number>;
   readonly firstRun: boolean;
-  readonly shared: SharedHeld | null;
+  readonly layout: LayoutHeld | null;
 };
 
 /** Whether the moment of `occasion` lasts in `state` with what the tracker remembers. */
@@ -411,11 +429,25 @@ function momentLasts(
     case "skillsTab":
       return facts.skillsEntry;
     case "sharedCondition":
-      return memory.shared !== null;
+    case "sameRules":
+    case "longGroup":
+      return (
+        memory.layout !== null &&
+        adviceKind(memory.layout.advice) === moment.kind
+      );
     case "firstBracket":
       return facts.bracketEditing;
-    default:
+    case "firstMapRun":
       return memory.firstRun && mapRunGoesOn(state);
+    // The kinds the game state holds have returned above.
+    case "discoveryBand":
+    case "discoveryNames":
+    case "archetypeMet":
+    case "chilled":
+    case "copyChanged":
+    case "ruleCannotStart":
+    case "copyTwoRules":
+      return false;
   }
 }
 
@@ -533,6 +565,22 @@ function counter(game: Pick<StateStore, "get" | "act" | "halted">) {
   };
 }
 
+/**
+ * The advice held after a report of a panel, with what the player has seen: the hints shown, and whether the
+ * hint of the advice held has stood, which the occasions that stood tell.
+ */
+function heldAfter(
+  held: LayoutHeld | null,
+  report: LayoutReport,
+  shown: readonly HintId[],
+  stood: ReadonlySet<string>,
+): LayoutHeld | null {
+  return nextLayoutAdvice(held, report, {
+    shown,
+    stood: held !== null && stood.has(`${adviceKind(held.advice)} first`),
+  });
+}
+
 /** Makes the tracker of the hints of the game that `game` holds; the memory starts empty. */
 export function createTutorialTracker(
   game: Pick<StateStore, "get" | "act" | "halted">,
@@ -553,8 +601,8 @@ export function createTutorialTracker(
   const progress = new Map<HintId, Going>();
   /** The first map run goes on: one „Wejdź” started, with no stop since, or one a reload left. */
   let firstRun = leftByReload(game.get());
-  /** The advice of a common condition the program panel holds, and the panel that holds it (D-810). */
-  let held: SharedHeld | null = null;
+  /** The one advice about a program held, and the panel that reported it (D-810, D-1192). */
+  let held: LayoutHeld | null = null;
   /** Where the registry last told the player is; null before it has told. */
   let place: Place | null = null;
   let holder: Occasion | null = null;
@@ -568,7 +616,7 @@ export function createTutorialTracker(
       place,
       begun,
       firstRun,
-      shared: held,
+      layout: held,
     });
 
   /** The moment of `occasion` is over: a hint that stood there counts, and a path left halfway goes. */
@@ -668,10 +716,9 @@ export function createTutorialTracker(
 
   /** The path at `occasion` goes on from its step, and counts once the player goes past the last. */
   function goOn(occasion: Occasion, path: HintPath, act: HintAct): void {
-    const going = progress.get(occasion.id);
-    const next = going && nextPlace(going, path, game.get());
-    if (act !== "skip" && going !== undefined && next !== undefined) {
-      progress.set(occasion.id, { ...going, at: next });
+    const going = pathAfter(progress.get(occasion.id), path, act, game.get());
+    if (going !== null) {
+      progress.set(occasion.id, going);
       return;
     }
     due.add(occasion.id);
@@ -687,8 +734,9 @@ export function createTutorialTracker(
     subscribe,
     standing: () => snapshot,
     report(report) {
-      const { elements, shared, ...changes } = report;
-      if (shared !== undefined) held = nextShared(held, shared);
+      const { elements, layout, ...changes } = report;
+      if (layout !== undefined)
+        held = heldAfter(held, layout, game.get().hints.shown, stood);
       const before = facts.pickedAction;
       facts = { ...facts, ...changes };
       for (const [element, shown] of Object.entries(elements ?? {}))

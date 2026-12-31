@@ -14,6 +14,7 @@ import {
   windowScroll,
   windowSpot,
 } from "../../dist/browser/view/controls/react-tutorial-window.js";
+import { hintScrolls } from "../../dist/browser/view/controls/tutorial-reach.js";
 
 /**
  * A page as the game builds it: the header with an item of the menu bar and the row of warnings under it, and `main`
@@ -173,7 +174,7 @@ test("the points stand numbered, in an ordered list, in the order of the data", 
 // Catches a window that draws its dimming or itself inside a screen or the header, where a screen's re-drawing would
 // take it away or the menu bar would lie over it.
 test("the dimming and the window stand in the body of the page, outside the screens and the header", async () => {
-  // decision: D-482 "A step or a window lies over the screen (D-40) and moves nothing."
+  // decision: D-482 "A step or a window lies over the screen (D-40) and moves nothing, save that in the phone layout (D-396) the end of the page holds, from the moment a step of a later moment stands until that hint is gone, as much blank room as lets everything at the end of the page be scrolled above the frame of the step."
   await withPage(async ({ document }) => {
     const page = buildPage(document);
     await drawWindow(document, page);
@@ -373,7 +374,7 @@ test("the wheel still reaches the screen under the window", async () => {
 // Catches a window that lets the focus fall to the page when it closes, which sends a reader of the keyboard back to
 // the top of the page, or one that does not take the focus when it stands.
 test("the window takes the focus when it stands, and the focus goes back to the screen when it closes", async () => {
-  // decision: D-482 "A step or a window lies over the screen (D-40) and moves nothing."
+  // decision: D-482 "A step or a window lies over the screen (D-40) and moves nothing, save that in the phone layout (D-396) the end of the page holds, from the moment a step of a later moment stands until that hint is gone, as much blank room as lets everything at the end of the page be scrolled above the frame of the step."
   await withPage(async ({ document }) => {
     const page = buildPage(document);
     const { root } = await drawWindow(document, page);
@@ -446,6 +447,35 @@ test("a button of the window that takes the focus from the keyboard scrolls the 
     assert.equal(document.activeElement.textContent, "Dalej");
     // 740 - 600 - 16 = 124 px of room hold a button of 48 px.
     assert.deepEqual(scrolls, [350]);
+  });
+});
+
+// Catches a window whose scroll for a button with no room is taken as the player's: an open bottom sheet closes at a
+// scroll of the player (`over-screen.tsx`), so the scroll must be marked as a hint's, as a step's scroll is.
+test("the scroll that gives a button of the window its room is a scroll of the hint, not of the player", async () => {
+  // The rule is the styleguide's: a scroll of the player closes a sheet, a scroll a hint makes does not.
+  await withPage(async ({ window, document }) => {
+    Object.defineProperty(window.HTMLElement.prototype, "offsetHeight", {
+      configurable: true,
+      get() {
+        if (this.classList.contains("tutorial-window")) return 30;
+        return this.matches("button") ? 48 : 0;
+      },
+    });
+    Object.defineProperty(window.HTMLElement.prototype, "scrollHeight", {
+      configurable: true,
+      get: () => 330,
+    });
+    window.innerHeight = 740;
+    const scrolls = [];
+    window.scrollTo = ({ top }) => scrolls.push([top, hintScrolls(document)]);
+    const page = buildPage(document);
+    const { block } = await drawLoss(page);
+    block.getBoundingClientRect = () => ({ top: 0, bottom: 714 });
+    await drawWindow(document, page);
+    await inAct(() => key(document.activeElement, "Tab"));
+    assert.equal(document.activeElement.textContent, "Pomiń");
+    assert.deepEqual(scrolls, [[350, true]], "the scroll is one a hint makes");
   });
 });
 

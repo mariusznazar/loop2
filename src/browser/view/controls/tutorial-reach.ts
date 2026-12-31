@@ -1,7 +1,7 @@
 /**
  * The reach, the keys and the focus of a hint of the tutorial, which both its shared controls, the step and the
  * window, take (D-529, D-482, D-501), what tells a press on a hint from a click outside what the player opened
- * (D-1130), and the scroll of the page a step makes, which is told apart from a scroll by the player. Nothing runs
+ * (D-1130), and the scroll of the page a hint makes, which is told apart from a scroll by the player. Nothing runs
  * when the module is imported.
  *
  * A step of a first visit or of the first map run and a window are modal: while one stands, the parts of the page it
@@ -87,9 +87,13 @@ const scrolledByHint = new WeakSet<Document>();
 /**
  * Scrolls the page of `window` down by `by` for a hint, and marks the page as scrolled by a hint until that scroll
  * ends or the player acts. The mark lasts that long, not for one `scroll` event, since the scroll is smooth while a
- * step stands.
+ * step stands; `behavior` "instant" scrolls before anything else changes the page.
  */
-export function scrollPageForHint(window: Window, by: number): void {
+export function scrollPageForHint(
+  window: Window,
+  by: number,
+  behavior?: ScrollBehavior,
+): void {
   const { document } = window;
   function over(): void {
     scrolledByHint.delete(document);
@@ -100,7 +104,10 @@ export function scrollPageForHint(window: Window, by: number): void {
   scrolledByHint.add(document);
   window.addEventListener("scrollend", over);
   for (const type of PLAYER_ACTS) window.addEventListener(type, over, true);
-  window.scrollTo({ top: window.scrollY + by });
+  window.scrollTo({
+    top: window.scrollY + by,
+    ...(behavior === undefined ? {} : { behavior }),
+  });
 }
 
 /** Whether a scroll of `document` at this moment is one a hint makes, not one by the player. */

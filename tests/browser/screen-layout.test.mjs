@@ -368,3 +368,36 @@ test("a long program name fits the screens of a map run and of Programy in the p
     measured(found);
   });
 });
+
+// Catches a header of a group that takes one line more at one count of its rules than at another on a phone, so the rows
+// under it jump: the count of the rules and the count of the actions stand under the name, which holds one line.
+test("the header of a group keeps its height on a phone whatever its count of rules and of actions says", async () => {
+  await game.onPage({ layout: "phone", player: owner }, async ({ page }) => {
+    await openGame(page, game.origin(), SCREENS.run);
+    await settled(page);
+    const header = page.locator(`${OPEN_SCREEN} .rule-list-header`).first();
+    const counts = [
+      ["1 reguła", "Wykonano 0×"],
+      ["4 reguły", "Wykonano 0×"],
+      ["5 reguł", "Wykonano 0×"],
+      ["21 reguł", "Wykonano 1234×"],
+      ["22 reguły", "Wykonano 1234×"],
+    ];
+    const heights = [];
+    for (const [rules, actions] of counts) {
+      await header.evaluate(
+        (each, [size, count]) => {
+          each.querySelector(".rule-list-size").textContent = size;
+          each.querySelector(".rule-list-count").textContent = count;
+        },
+        [rules, actions],
+      );
+      heights.push((await header.boundingBox()).height);
+    }
+    assert.deepEqual(
+      heights,
+      heights.map(() => heights[0]),
+      `the height of the header at each count, from the first: ${heights.join(", ")} px`,
+    );
+  });
+});
