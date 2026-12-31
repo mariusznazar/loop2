@@ -159,8 +159,12 @@ test("the way for a thing passes the camp by where a way as short does so", () =
   assert.equal(way.length, 5, "no step longer");
   assert.ok(way.every((at) => distance(at, CAMP) > 0));
 
-  // The first step decides: from (0, 2) to (1, -2) the way by (0, 1) leads on through the camp alone.
-  const turned = wayWalked(world, { q: 0, r: 2 });
+  // The first step decides: from (1, 1) to (-2, 0) the step by rows and columns is onto (1, 0), from
+  // which the only shortest way leads through the camp.
+  const west = { q: -2, r: 0 };
+  const lit = revealAll(seedWithBerries(west), [west]);
+  const turned = wayWalked(lit, { q: 1, r: 1 });
+  assert.deepEqual(turned[1], { q: 0, r: 1 });
   assert.equal(turned.length, 5);
   assert.ok(turned.every((at) => distance(at, CAMP) > 0));
 });

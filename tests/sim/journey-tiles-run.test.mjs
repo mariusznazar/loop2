@@ -94,7 +94,6 @@ test("„Eksploruj” reveals the tile of the character, with „Zwiad” those 
 });
 
 test("„Wyczuj” reveals the nearest tile with the thing, of equally near ones that of the smaller row", () => {
-  // decision: D-1166 "since a journey has no list of tiles"
   const cast = ending(
     { kind: "sense", resource: "berry" },
     { revealed: [HERE] },

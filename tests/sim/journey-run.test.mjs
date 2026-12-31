@@ -254,7 +254,7 @@ test("precondition: the tiles at the borders lie in the lands and the cold the t
 // the minute of the step.
 test("in the minute of the entry the body cools by the tile left, and from the next one by the tile entered", () => {
   // decision: D-58 "On a journey the body is cooled by the temperature of the tile on which the character stands."
-  // decision: D-387 "in a game minute outside combat it cools, with no clothing worn (D-58), by 0.0004 × d + 0.00004 × d² °C, where d is the degrees by which the ambient temperature of its map, or on a journey of the tile on which it stands, lies below 20 °C (D-58)"
+  // decision: D-387 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect: the body starts at 37.0 °C, 100 satiety and 100 health, which are also its caps; in a game minute outside combat it cools, with no clothing worn (D-58), by 0.0004 × d + 0.00004 × d² °C, where d is the degrees by which the ambient temperature of its map, or on a journey of the tile on which it stands, lies below 20 °C (D-58)"
   const gone = setOff(atCamp(tripProgram({}, always(WANDER))));
   const before = withJourney(aboutToEnter(gone, SEED, COLD_FOREST, WASTELAND), {
     body: { temperature: 37, satiety: 90, health: 100 },
@@ -511,7 +511,7 @@ test("real time passes to a journey in parts as in one, by the pace of the game"
 });
 
 test("„Wędruj” goes to a tile not yet revealed beside it, and nobody attacks on the way", () => {
-  // decision: D-375 "onto one of the neighbours not yet revealed where the character's tile has any, and onto any neighbour otherwise"
+  // decision: D-375 "„Wędruj” takes the character onto a neighbouring tile of the map: onto one of the neighbours not yet revealed where the character's tile has any, and onto any neighbour otherwise"
   const gone = setOff(atCamp(tripProgram({}, always(EXPLORE), always(WANDER))));
   const { states, events } = toItsEnd(gone);
   const steps = events.filter(({ kind }) => kind === "moved").length;
