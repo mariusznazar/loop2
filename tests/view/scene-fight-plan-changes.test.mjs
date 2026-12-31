@@ -432,6 +432,8 @@ test("a change of the pace and of a later turn at once ends the blow under way a
 const recorded = (ruleId, damage) =>
   turnLooks({
     exchanges: [3, damage, 3].map((taken, index) => ({
+      announced: 0,
+      defends: false,
       creatureAction: { kind: "strike", damage: 7, characterHealth: 50 },
       characterAction: {
         ruleId: index === 1 ? ruleId : 1,

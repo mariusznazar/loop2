@@ -31,6 +31,8 @@ const turnsOf = (...actions) => ({
   kind: "turns",
   result: {
     exchanges: actions.map((action) => ({
+      announced: 0,
+      defends: false,
       creatureAction: bite,
       characterAction: did(action),
     })),

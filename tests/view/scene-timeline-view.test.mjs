@@ -22,6 +22,8 @@ const near = (actual, expected, message) =>
   );
 
 const exchange = {
+  announced: 0,
+  defends: false,
   creatureAction: { kind: "strike", damage: 3, characterHealth: 50 },
   characterAction: {
     ruleId: 1,
