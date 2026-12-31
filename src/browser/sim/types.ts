@@ -1218,7 +1218,10 @@ export type Camp = {
   report: CampReportLine[];
 };
 
-/** Why a rule shows a fault: its own condition and that of its group contradict, another rule always covers it, no list brings the carcass it dresses, or its stock threshold is too low. */
+/**
+ * Why a rule shows a fault: its own condition and that of its group contradict, another rule always
+ * covers it, no list brings the carcass it dresses, or its stock threshold is too low.
+ */
 export type RuleFaultReason =
   "contradictory" | "covered" | "notBrought" | "threshold";
 

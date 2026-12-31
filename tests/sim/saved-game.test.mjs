@@ -110,7 +110,7 @@ const withCarrierCount = (backpack) => ({
 // discovery held, counts beside the copy's rules, and a character with an empty gear; a flight and a
 // lost turn in a combat record, an Otulina of minutes and one of blows, hints of the tutorial counted
 // as shown and brought back, and counts of the screen Wiedza; a working dish in the manual map run and
-// at the camp, the stream of cooking of each, the three dishes counted at none in each backpack, and the embers of a
+// at the camp, the streams of cooking and of dressing of each, the three dishes counted at none in each backpack, and the embers of a
 // campfire and of the camp (D-1024). `HEADQUARTERS` holds the counts beside a
 // program of the list, which a game state holds only outside a map run, and an earning loop in a combat
 // going on, with no manual map run, no hint shown and none brought back. Their map runs are written

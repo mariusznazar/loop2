@@ -1,5 +1,11 @@
 // What the tests of the camp share: its chest and campfire, a character and its entry of the camp, the
 // camp programs of a team.
+import {
+  campCharacterMinute,
+  campFrame,
+  campFrameState,
+  campMinuteStarts,
+} from "../../dist/browser/sim/camp-minutes.js";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { createCharacter } from "../../dist/browser/sim/game.js";
 import { newSkills } from "../../dist/browser/sim/skills.js";
@@ -84,4 +90,53 @@ export function campProgramsOf(people) {
     campPrograms[id] = 20 + id;
   }
   return { programs, campPrograms };
+}
+
+/**
+ * A new game whose team is `people` in their order, numbered from 1: each of its `archetype`, or else
+ * of the one given for all, with the camp program of its `rules` and what its `entry` of the camp has
+ * otherwise than full and idle. The chest holds `pieces`, and `camp` is what the camp has otherwise
+ * than an extinguished campfire with no reserve and no report.
+ */
+export function campGame(
+  people,
+  { archetype = "craftsman", pieces = {}, chestPieces = [], ...camp } = {},
+) {
+  let state = newKnowingGame();
+  for (const [index, person] of people.entries()) {
+    const name = `Postać ${index + 1}`;
+    const made = person.archetype ?? archetype;
+    state = createCharacter(state, name, made).state;
+  }
+  const { programs, campPrograms } = campProgramsOf(people);
+  const characters = {};
+  for (const [index, { entry = {} }] of people.entries())
+    characters[state.team.characters[index].id] = campEntry(entry);
+  return {
+    ...state,
+    programs: [...state.programs, ...programs],
+    nextProgramId: 40,
+    campPrograms,
+    team: { ...state.team, chest: { pieces }, chestPieces },
+    camp: {
+      campfireMinutes: 0,
+      emberMinutesLeft: 0,
+      embersUsed: false,
+      leaveAtLeast: {},
+      characters,
+      report: [],
+      ...camp,
+    },
+  };
+}
+
+/** `minutes` of the camp in one pass, every character of the team passing each. */
+export function campPassed(state, minutes, counted) {
+  let frame = campFrame(state);
+  for (let minute = 0; minute < minutes; minute += 1) {
+    frame = campMinuteStarts(frame);
+    for (const index of state.team.characters.keys())
+      frame = campCharacterMinute(frame, index, counted);
+  }
+  return campFrameState(frame);
 }

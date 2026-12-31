@@ -17,7 +17,7 @@ import { withEdgeSolved } from "./understanding-fixture.mjs";
 
 // „Zbierz — <zasób mapy>” (D-25, D-64 to D-66, D-71). The numbers below are written
 // out by hand: a gathering lasts 10 game minutes and succeeds in 7 tries of 10, the backpack holds
-// 15 pieces of all items together. The gathering's one draw is worked out here apart from the
+// 15 places for all items together. The gathering's one draw is worked out here apart from the
 // simulation: one mulberry32 step over the map run's gathering state, written out below from the
 // published algorithm, and the gathering hits where the value lies below 0.7.
 

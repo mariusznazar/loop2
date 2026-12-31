@@ -131,7 +131,7 @@ for (const [place, source, pick] of PLACES) {
     }
   });
 
-  test(`a dish or a stream of cooking badly formed or missing is refused in ${place}`, () => {
+  test(`a dish or a stream of cooking or dressing badly formed or missing is refused in ${place}`, () => {
     for (const dish of WRONG_DISHES)
       refused(
         edited(source, pick, (holder) => {
@@ -139,14 +139,15 @@ for (const [place, source, pick] of PLACES) {
         }),
         JSON.stringify(dish),
       );
-    for (const cookingRandom of WRONG_STREAMS)
-      refused(
-        edited(source, pick, (holder) => {
-          holder.cookingRandom = cookingRandom;
-        }),
-        String(cookingRandom),
-      );
-    for (const field of ["dish", "cookingRandom"])
+    for (const field of ["cookingRandom", "dressingRandom"])
+      for (const stream of WRONG_STREAMS)
+        refused(
+          edited(source, pick, (holder) => {
+            holder[field] = stream;
+          }),
+          `${field} ${stream}`,
+        );
+    for (const field of ["dish", "cookingRandom", "dressingRandom"])
       refused(
         edited(source, pick, (holder) => {
           delete holder[field];

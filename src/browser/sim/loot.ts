@@ -72,6 +72,6 @@ function wantedOf(
 }
 
 /** A carcass is what the data give something to dress into. */
-function isCarcass(item: ItemId): boolean {
+export function isCarcass(item: ItemId): boolean {
   return "dressing" in ITEMS[item];
 }

@@ -47,6 +47,19 @@ export function nextRandom(state: number): { value: number; state: number } {
   return { value: ((t ^ (t >>> 14)) >>> 0) / 4294967296, state: next };
 }
 
+/**
+ * The draw of a chance from the generator at `state`, made only where the chance is above 0 (D-22):
+ * whether it falls under the chance, and the state after it, `state` itself where nothing is drawn.
+ */
+export function drawnUnder(
+  chance: number,
+  state: number,
+): { hit: boolean; state: number } {
+  if (chance <= 0) return { hit: false, state };
+  const draw = nextRandom(state);
+  return { hit: draw.value < chance, state: draw.state };
+}
+
 /** Initial state of a stream of the map run with this seed. */
 export function streamState(seed: number, stream: Stream): number {
   return fmix32(seed ^ STREAM_CONSTANT[stream]);

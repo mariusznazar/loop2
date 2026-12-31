@@ -14,7 +14,7 @@ import { equipped } from "./equipping.js";
 import { campfireSticks, natureEnergyCost } from "./action-price.js";
 import { countsAfterPiecesWent, madeOnOrder } from "./made-here.js";
 import { madeInBackpack } from "./pieces.js";
-import { nextRandom } from "./random.js";
+import { drawnUnder } from "./random.js";
 import { backpackTool, backpackToolKind } from "./tools.js";
 import { backpackPieceUsed, patched, repaired, sharpened } from "./mending.js";
 import { campfireHere, dismantled, greatRenewed } from "./branch-actions.js";
@@ -92,11 +92,10 @@ function lightingToolUsed(
   const flintLighting =
     action.kind === "flintCampfire" || action.kind === "flintItem";
   const chance = flintLighting ? skillBonus(skills, "flintSpare") : 0;
-  if (chance === 0) return { character: used, flintRandom };
-  const draw = nextRandom(flintRandom);
+  const spared = drawnUnder(chance, flintRandom);
   return {
-    character: draw.value < chance ? character : used,
-    flintRandom: draw.state,
+    character: spared.hit ? character : used,
+    flintRandom: spared.state,
   };
 }
 

@@ -3,6 +3,8 @@
 import {
   campCharacter,
   campEntry,
+  campGame,
+  campPassed,
   campProgramsOf,
   campStore,
   rule,
@@ -11,14 +13,7 @@ import {
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { campLanded } from "../../dist/browser/sim/camp-landing.js";
-import {
-  campCharacterMinute,
-  campFrame,
-  campFrameState,
-  campMinuteStarts,
-} from "../../dist/browser/sim/camp-minutes.js";
 import { campPick, campProgramFor } from "../../dist/browser/sim/camp-pick.js";
-import { createCharacter } from "../../dist/browser/sim/game.js";
 import { newKnowingGame } from "./understanding-fixture.mjs";
 
 const LANTERN = { kind: "craft", item: "lantern" };
@@ -96,33 +91,15 @@ test("a making of a lantern takes its pieces and 40 nature energy at its end", (
 });
 
 /** A mage at the camp with `entry`, whose program makes lanterns, beside a burning campfire. */
-function game(entry) {
-  const made = createCharacter(newKnowingGame(), "Ala").state;
-  const { id } = made.team.characters[0];
-  const { programs, campPrograms } = campProgramsOf([
-    { rules: [rule(LANTERN)] },
-  ]);
-  return {
-    ...made,
-    programs: [...made.programs, ...programs],
-    campPrograms: { [id]: campPrograms[1] },
-    team: { ...made.team, chest: { pieces: NOTHING_IN_CHEST } },
-    camp: {
-      campfireMinutes: 500,
-      leaveAtLeast: {},
-      characters: { [id]: campEntry(entry) },
-      report: [],
-    },
-  };
-}
+const game = (entry) =>
+  campGame([{ rules: [rule(LANTERN)], entry }], {
+    archetype: "elementalMage",
+    pieces: NOTHING_IN_CHEST,
+    campfireMinutes: 500,
+  });
 
 /** `minutes` of an absence at the camp of the one character of `state`. */
-function passed(state, minutes) {
-  let frame = campFrame(state);
-  for (let minute = 0; minute < minutes; minute += 1)
-    frame = campCharacterMinute(campMinuteStarts(frame), 0, true);
-  return campFrameState(frame);
-}
+const passed = (state, minutes) => campPassed(state, minutes, true);
 
 const campOf = (state) => state.camp.characters[state.team.characters[0].id];
 

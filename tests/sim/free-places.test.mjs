@@ -1,6 +1,6 @@
-// The condition „Wolne miejsca w plecaku” (D-376, D-64, D-121): how many more pieces the backpack
-// takes, in both directions, what the program check refuses of it and the minute that brings it.
-// Every number below is written out by hand: a new character carries 15 pieces, and the hide carrier
+// The condition „Wolne miejsca w plecaku” (D-376, D-64, D-121): how many places of the backpack are
+// free, in both directions, what the program check refuses of it and the minute that brings it.
+// Every number below is written out by hand: a new character carries 15 places, and the hide carrier
 // worn on „Plecy” adds 5.
 import assert from "node:assert/strict";
 import { test } from "node:test";

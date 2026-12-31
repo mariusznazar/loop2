@@ -1,7 +1,7 @@
 // The loot of a beaten attack (D-480): a beaten wolf leaves its skin, its fang and its carcass, a beaten bear
 // its fur and its carcass, and a fox nothing. A carcass comes only as far as the list „Wynieś” asks. The pieces come into the backpack in the minute the turns of the encounter resolve, in the
-// order of the creature's row, each while the backpack has room under its height, the cap of all pieces
-// together (D-64), which the item worn on „Plecy” raises; what has no room is lost (D-460). No attack that
+// order of the creature's row, each while the backpack has room under its height, the cap of the places all items
+// take together (D-64), which the item worn on „Plecy” raises; what has no room is lost (D-460). No attack that
 // is not beaten leaves loot, and the event of the loot follows the events of the turns (D-340). Expected
 // values are written out here from the rows of the data and the decision's examples: a backpack of 15
 // pieces, a wolf of 8 kicks and a bear of 6 blows of a club.

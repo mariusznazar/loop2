@@ -196,10 +196,11 @@ function romanNumeral(place: number): string {
 }
 
 /**
- * The maps of the data from their rows, in the rows' order (D-466). A row that is a whole map stands
- * as it is, save that one with the mark `foodFromChest` gets the food it keeps out; a rung's row is composed with the map that opens it, which must stand before it in the
- * rows, and is named after the first map of its line of rungs that is no rung with the Roman numeral
- * of its place in the line, the first rung taking II (D-465).
+ * The maps of the data from their rows, in the rows' order (D-466). A row that is a whole map
+ * stands as it is, save that one with the mark `foodFromChest` gets the food it keeps out; a rung's
+ * row is composed with the map that opens it, which must stand before it in the rows, and is named
+ * after the first map of its line of rungs that is no rung with the Roman numeral of its place in
+ * the line, the first rung taking II (D-465).
  */
 export function composeMaps<T extends Record<string, MapRow>>(
   rows: T,

@@ -21,7 +21,7 @@ import { programFromRules } from "./program-fixture.mjs";
 import { withEdgeSolved } from "./understanding-fixture.mjs";
 
 // The numbers below are written out by hand: a new character carries carrying capacity 15 (D-64),
-// and the backpack's cap counts the pieces of all items together.
+// and the backpack's cap counts the places all items take together.
 
 const mapId = "forest";
 const forest = MAPS[mapId];

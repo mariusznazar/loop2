@@ -418,7 +418,8 @@ function runWith(backpack = {}, change = {}) {
 
 /** Whether the fault of the rule `ruleId` of `program` is in sight in `run`. */
 function inSight(program, ruleId, run) {
-  return faultInSight(run, program, reachOf(newKnowingGame()), ruleId);
+  const reach = reachOf(newKnowingGame());
+  return faultInSight(run, program, reach, ruleId) !== null;
 }
 
 test("contradicting conditions are in sight at once, and a rule with no fault never", () => {
@@ -564,4 +565,12 @@ test("a dressing whose carcass no list names and the backpack lacks has a fault"
       });
       assert.deepEqual(faults[1], expected);
     });
+  await t.test("no creature of the map leaves that carcass", () => {
+    const bear = oneGroup(rule(ALWAYS, { kind: "dress", item: "bearCarcass" }));
+    const faults = faultsOf(bear, {
+      mapId: "forestPack",
+      archetypeId: "cook",
+    });
+    assert.equal(faults[1], undefined);
+  });
 });

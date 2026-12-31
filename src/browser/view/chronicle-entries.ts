@@ -13,7 +13,7 @@ import { MAPS } from "../sim/data/maps.js";
 import type { Gender } from "../sim/data/resources.js";
 import { sameVariable } from "../sim/function-uses.js";
 import { filledRule } from "../sim/function-variables.js";
-import type { LootEvent } from "../sim/loot.js";
+import { isCarcass, type LootEvent } from "../sim/loot.js";
 import { innerRuleOf, isFunctionUse } from "../sim/program-functions.js";
 import { sameData } from "../sim/program-lookup.js";
 import type { GameEvent, StreakLossCause } from "../sim/run.js";
@@ -656,7 +656,7 @@ function lootList(pieces: TripEntry[]): string {
  * carcass as lost only where the list „Wynieś” asked for it. Pure.
  */
 function lossReason({ lost }: LootEvent): string {
-  return lost.some(({ item }) => ITEMS[item].dressing !== undefined)
+  return lost.some(({ item }) => isCarcass(item))
     ? "za mało miejsca w plecaku"
     : "plecak pełny";
 }

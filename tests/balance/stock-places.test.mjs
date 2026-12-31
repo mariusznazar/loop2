@@ -1,6 +1,6 @@
 // The stock of a take list against the room of the chest of the instrument (D-477, D-64): the chest counts
-// places, so a list of few pieces can take more than it has. No thing of the data takes more than one
-// place, so the case lays 5 places on one.
+// places, so a list of few pieces can take more than it has. Only the carcasses of the data take more
+// than one place, so the case lays 5 places on another thing.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { stockFor } from "../../balance/stock.mjs";

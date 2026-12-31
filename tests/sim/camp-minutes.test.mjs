@@ -1,6 +1,6 @@
 // One game minute of the camp: the campfire, the body, the action under way, the next one, and what
 // of it the report of an absence counts (D-1004, D-1007).
-import { campEntry, campProgramsOf, rule, under } from "./camp-fixture.mjs";
+import { campGame, campPassed, rule, under } from "./camp-fixture.mjs";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -9,9 +9,8 @@ import {
   campFrameState,
   campMinuteStarts,
 } from "../../dist/browser/sim/camp-minutes.js";
-import { createCharacter, withSaveTime } from "../../dist/browser/sim/game.js";
+import { withSaveTime } from "../../dist/browser/sim/game.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
-import { newKnowingGame } from "./understanding-fixture.mjs";
 import { frozen } from "./frozen.mjs";
 
 const EAT_BERRY = { kind: "eat", item: "berry" };
@@ -25,52 +24,23 @@ const FIRE = (noEnergy) => ({ kind: "fire", noEnergy });
 const HUNGER = (cause) => ({ kind: "hunger", cause });
 
 /**
- * A game whose team is `people` in their order, numbered from 1, each with an archetype, the rules of
- * its camp program (none assigned without them) and what its camp entry has otherwise than full and
- * idle; the chest holds `pieces`.
+ * A game whose team is `people` in their order, each with an archetype, the rules of its camp program
+ * (none assigned without them) and what its camp entry has otherwise than full and idle; the chest
+ * holds `pieces`.
  */
-function game(
-  people,
-  { pieces = {}, chestPieces = [], fire = 0, leave = {}, report = [] } = {},
-) {
-  let state = newKnowingGame();
-  for (const [index, { archetype = "craftsman" }] of people.entries())
-    state = createCharacter(state, `Postać ${index + 1}`, archetype).state;
-  const { programs, campPrograms } = campProgramsOf(people);
-  const characters = {};
-  for (const [index, person] of people.entries()) {
-    const entry = { ...person };
-    delete entry.rules;
-    delete entry.archetype;
-    characters[state.team.characters[index].id] = campEntry(entry);
-  }
-  return {
-    ...state,
-    programs: [...state.programs, ...programs],
-    nextProgramId: 40,
-    campPrograms,
-    team: { ...state.team, chest: { pieces }, chestPieces },
-    camp: {
-      campfireMinutes: fire,
-      emberMinutesLeft: 0,
-      embersUsed: false,
-      leaveAtLeast: leave,
-      characters,
-      report,
-    },
-  };
+function game(people, { fire = 0, leave = {}, ...shared } = {}) {
+  return campGame(
+    people.map(({ archetype, rules, ...entry }) => ({
+      archetype,
+      rules,
+      entry,
+    })),
+    { ...shared, campfireMinutes: fire, leaveAtLeast: leave },
+  );
 }
 
-/** `minutes` of the camp in one pass, every character of the team passing each. */
-function passed(state, minutes, counted = true) {
-  let frame = campFrame(state);
-  for (let minute = 0; minute < minutes; minute += 1) {
-    frame = campMinuteStarts(frame);
-    for (const index of state.team.characters.keys())
-      frame = campCharacterMinute(frame, index, counted);
-  }
-  return campFrameState(frame);
-}
+const passed = (state, minutes, counted = true) =>
+  campPassed(state, minutes, counted);
 
 const campOf = (state, index = 0) =>
   state.camp.characters[state.team.characters[index].id];

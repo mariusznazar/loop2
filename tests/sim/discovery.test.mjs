@@ -972,6 +972,7 @@ const WOLF_ITEMS = [
 ];
 
 test("a wolf beaten with room in the backpack brings „Wytwórz” with its skin and fang, and one whose loot is lost for want of room brings the skin and the fang but not „Wytwórz”", () => {
+  // decision: D-121 "A first beaten wolf or bear brings its carcass, meat and dried meat."
   // decision: D-121 "„Wytwórz” comes with the first piece of any item that some recipe uses to enter a character's backpack, by „Zbierz”, by „Obchód” or as the loot of a beaten creature, and loot lost for want of room (D-480) brings nothing."
   // decision: D-128 "The first beaten attack of a creature is such a kind too, read in the game minute in which the turns of its encounter resolve, whether or not the backpack had room for what the attack leaves (D-480)"
   const rooms = beatenWolfMinute({});

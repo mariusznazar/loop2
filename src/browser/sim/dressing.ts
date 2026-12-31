@@ -9,7 +9,7 @@ import { cooksDish } from "./cooking.js";
 import { ACTIONS } from "./data/actions.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { piecesFitting } from "./places.js";
-import { nextRandom } from "./random.js";
+import { drawnUnder } from "./random.js";
 import { skillBonus } from "./skills.js";
 import type { Action, CharacterSkills, MapRun, RunCharacter } from "./types.js";
 
@@ -66,13 +66,9 @@ export function dressingLanded<T extends DressingLanding>(
     backpack: { ...taken.backpack, [item]: taken.backpack[item] + held },
   });
   const chance = skillBonus(skills, "extraPiece");
-  let { dressingRandom } = state;
+  const extra = drawnUnder(chance, state.dressingRandom);
   let made = withMeat(count);
-  if (chance > 0) {
-    const draw = nextRandom(dressingRandom);
-    dressingRandom = draw.state;
-    if (draw.value < chance && piecesFitting(item, roomFor(made)) >= 1)
-      made = withMeat(count + 1);
-  }
-  return { ...state, character: made, dressingRandom };
+  if (extra.hit && piecesFitting(item, roomFor(made)) >= 1)
+    made = withMeat(count + 1);
+  return { ...state, character: made, dressingRandom: extra.state };
 }

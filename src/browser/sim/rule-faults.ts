@@ -333,7 +333,10 @@ function judgeRuleFault(
   return { fault, lacks };
 }
 
-/** The fault of each rule of the program that has one: contradictory, covered, not brought or a threshold. */
+/**
+ * The fault of each rule of the program that has one: contradictory, covered, not brought or a
+ * threshold.
+ */
 export function ruleFaults(inputs: FaultInputs): Record<RuleId, RuleFault> {
   const inPlay = candidates(inputs);
   const faults: Record<RuleId, RuleFault> = {};
@@ -427,16 +430,17 @@ function wouldStart(
 }
 
 /**
- * Whether the fault of the rule `ruleId` of `program` shows in `run` as it stands: a contradiction
- * and a carcass not brought always; a covered rule while it could start and the covering one wins; a threshold once no live
- * gathering rule gathers a lacking item any more and the rule would start with those pieces.
+ * The reason of the fault of the rule `ruleId` of `program` that shows in `run` as it stands, null
+ * where none shows: a contradiction and a carcass not brought always; a covered rule while it could
+ * start and the covering one wins; a threshold once no live gathering rule gathers a lacking item any
+ * more and the rule would start with those pieces.
  */
 export function faultInSight(
   run: MapRun,
   program: Program,
   reach: Reach,
   ruleId: RuleId,
-): boolean {
+): RuleFault["kind"] | null {
   const { mapId, character } = run;
   const inputs: FaultInputs = {
     program,
@@ -448,21 +452,24 @@ export function faultInSight(
   };
   const inPlay = candidates(inputs);
   const { fault, lacks } = judgeRuleFault(inputs, inPlay, ruleId);
-  if (fault === null) return false;
-  if (fault.kind === "contradictory" || fault.kind === "notBrought")
-    return true;
-  if (fault.kind === "covered") {
+  if (fault === null) return null;
+  const { kind } = fault;
+  if (kind === "contradictory" || kind === "notBrought") return kind;
+  if (kind === "covered") {
     const judgement = judgeProgram(run, program, {
       reach,
       combat: attackContext(run),
     });
-    return (
-      judgement.rules[ruleId]?.bar === "go" && judgement.winner?.id === fault.by
-    );
+    const wins =
+      judgement.rules[ruleId]?.bar === "go" &&
+      judgement.winner?.id === fault.by;
+    return wins ? kind : null;
   }
   const stopped = lacks!.all.every(
     ({ item }) =>
       character.backpack[item] >= lacks!.supplies.get(item)!.stopsAt,
   );
-  return stopped && wouldStart(run, program, reach, ruleId, lacks!.all);
+  return stopped && wouldStart(run, program, reach, ruleId, lacks!.all)
+    ? kind
+    : null;
 }

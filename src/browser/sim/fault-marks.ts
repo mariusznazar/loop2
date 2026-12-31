@@ -160,7 +160,10 @@ function stillFaulty(
   return kept;
 }
 
-/** `entries` with one at 0 added for each rule whose fault is first in sight in the map run. */
+/**
+ * `entries` with one at 0 added for each rule whose fault is first in sight in the map run, with the
+ * reason in sight: the search, judging with an empty backpack, may name another.
+ */
 function withBegun(
   state: GameState,
   run: MapRun,
@@ -168,11 +171,11 @@ function withBegun(
   entries: Entries,
 ): Entries {
   const next = { ...entries };
-  for (const [key, fault] of Object.entries(search.faults)) {
+  for (const key of Object.keys(search.faults)) {
     const id = Number(key);
     if (next[id] || hasStarted(state, id)) continue;
-    if (faultInSight(run, search.program, search.reach, id))
-      next[id] = { reason: fault.kind, waitedMs: 0 };
+    const reason = faultInSight(run, search.program, search.reach, id);
+    if (reason !== null) next[id] = { reason, waitedMs: 0 };
   }
   return next;
 }

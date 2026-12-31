@@ -115,7 +115,10 @@ export function campfireOrigins(): string[] {
   return [`${ORIGIN_LEAD}${price === null ? action : `${action} (${price})`}`];
 }
 
-/** The parts of the base values of what the item gives as food, fuel, a thing to light and a healing, and of the room it takes and gives. */
+/**
+ * The parts of the base values of what the item gives as food, fuel, a thing to light and a
+ * healing, and of the room it takes and gives.
+ */
 function useParts(row: ItemDef): string[] {
   const parts: string[] = [];
   if (row.food !== undefined)

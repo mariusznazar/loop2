@@ -5,7 +5,8 @@
 import {
   campCharacter,
   campEntry,
-  campProgramsOf,
+  campGame,
+  campPassed,
   campStore,
   rule,
   under,
@@ -13,19 +14,12 @@ import {
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { campLanded } from "../../dist/browser/sim/camp-landing.js";
-import {
-  campCharacterMinute,
-  campFrame,
-  campFrameState,
-  campMinuteStarts,
-} from "../../dist/browser/sim/camp-minutes.js";
 import { campPick } from "../../dist/browser/sim/camp-pick.js";
-import { createCharacter, withSaveTime } from "../../dist/browser/sim/game.js";
+import { withSaveTime } from "../../dist/browser/sim/game.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { waitedThings } from "../../dist/browser/sim/waited-things.js";
 import { frozen } from "./frozen.mjs";
 import { programFromRules, programWithRules } from "./program-fixture.mjs";
-import { newKnowingGame } from "./understanding-fixture.mjs";
 
 const DRESS_WOLF = { kind: "dress", item: "wolfCarcass" };
 const DRY = { kind: "craft", item: "driedMeat" };
@@ -44,40 +38,10 @@ const cook = (ranks = {}) => campCharacter("cook", { dressing: ranks });
 const ending = (action, rest = {}) =>
   campEntry({ current: under(action, 20, 1), ...rest });
 
-/** A team numbered from 1, each member with an archetype and the rules of a camp program. */
-function team(people, { pieces = {}, fire = 0 } = {}) {
-  let game = newKnowingGame();
-  for (const { archetype } of people)
-    game = createCharacter(game, "Ala", archetype).state;
-  const { characters } = game.team;
-  const { programs, campPrograms } = campProgramsOf(people);
-  const entries = {};
-  for (const [index, { entry = {} }] of people.entries())
-    entries[characters[index].id] = campEntry(entry);
-  return {
-    ...game,
-    programs: [...game.programs, ...programs],
-    nextProgramId: 40,
-    campPrograms,
-    team: { ...game.team, chest: { pieces } },
-    camp: {
-      ...game.camp,
-      campfireMinutes: fire,
-      leaveAtLeast: {},
-      characters: entries,
-    },
-  };
-}
+const team = (people, { pieces, fire: campfireMinutes = 0 } = {}) =>
+  campGame(people, { pieces, campfireMinutes });
 
-function passed(state, minutes) {
-  let frame = campFrame(state);
-  for (let minute = 0; minute < minutes; minute += 1) {
-    frame = campMinuteStarts(frame);
-    for (const index of state.team.characters.keys())
-      frame = campCharacterMinute(frame, index, false);
-  }
-  return campFrameState(frame);
-}
+const passed = (state, minutes) => campPassed(state, minutes, false);
 
 test("a hungry cook starts a dressing beside a campfire that does not burn, with no knife", () => {
   // decision: D-1004 "A campfire that does not burn does not stop the dressing, stops the drying as it stops every making, and stops a cooking only as far as the cooking itself asks for the fire (D-1024)."
@@ -128,6 +92,7 @@ test("a dressing takes the carcass from the chest and puts its meat into it, hun
 });
 
 test("the piece more of „Dokładne cięcie” finds its place in the chest, not in a backpack", () => {
+  // decision: D-1312 "The chance of „Dokładne cięcie” is drawn once for a dressing, whatever the number of its pieces, from a random generator of its own (D-22), and the piece more with no room is lost with no entry of the chronicle."
   // The generator of seed 19 draws 0.06, under the chance of 0.15; 60 pieces fit in the chest.
   const who = cook({ carefulCutting: 1 });
   const landed = (moss) =>

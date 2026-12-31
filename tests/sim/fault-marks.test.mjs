@@ -17,6 +17,7 @@ import {
   CONTRADICTORY,
   COVERED,
   EXPLORE,
+  gatherBelow,
   marks,
   programOf,
   ready,
@@ -245,4 +246,41 @@ test("a dressing with no carcass on a list begins at once, and its entry goes wi
   const unlisted = setProgram(paused, program).state;
   assert.deepEqual(marks(unlisted), { 1: notBrought(0) });
   assertLoads(unlisted);
+});
+
+// Catches the reason taken from the search of a span, which judges with an empty backpack and so takes
+// a dressing whose carcass is held off both lists for one not brought.
+test("an entry begins with the reason in sight where a carcass is held off both lists", () => {
+  const program = programOf(
+    gatherBelow(1, 4),
+    rule(
+      2,
+      { kind: "dress", item: "wolfCarcass" },
+      { kind: "itemBelow", item: "stick", value: 6, opposite: true },
+    ),
+    rule(3, WANDER),
+  );
+  const start = toWolves(program);
+  const { character } = start.run;
+  const held = {
+    ...start,
+    ruleFaults: { rules: {}, outing: null },
+    run: {
+      ...start.run,
+      character: {
+        ...character,
+        backpack: { ...character.backpack, wolfCarcass: 1, stick: 4 },
+      },
+    },
+  };
+  const begun = advanceMinutes(held, 1).state;
+  assert.deepEqual(marks(begun), { 2: threshold(0) });
+  const later = advanceMinutes(begun, 6).state;
+  assert.deepEqual(marks(later), { 2: threshold(6000) });
+  const renamed = { ...program.groups[0], name: "Inna" };
+  const edited = setProgram(setPaused(later, true).state, {
+    ...program,
+    groups: [renamed],
+  }).state;
+  assert.deepEqual(marks(edited), { 2: threshold(6000) });
 });

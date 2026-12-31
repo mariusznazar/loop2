@@ -317,9 +317,9 @@ export function materialsRefusal(
 }
 
 /**
- * Why the chest does not give the `pieces` of a making or a cooking above what the player leaves, or take
- * the places of the `made` pieces once they left (D-1008). An entry the player leaves is named before the room, and the
- * room before the first entry that is missing.
+ * Why the chest does not give the `pieces` of a making or a cooking above what the player leaves,
+ * or take the places of the `made` pieces once they left (D-1008). An entry the player leaves is
+ * named before the room, and the room before the first entry that is missing.
  */
 export function chestRefusal(
   store: Pick<CampStore, "chest" | "leaveAtLeast">,

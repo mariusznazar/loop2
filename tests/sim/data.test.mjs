@@ -1885,6 +1885,7 @@ test("each item stands under its one kind", () => {
 // can eat, dried meat with another price, and a making that hunger stops as it stops that of the
 // dried berry.
 test("the carcasses, the meat and the dried meat hold their data", () => {
+  // decision: D-121 "A first beaten wolf or bear brings its carcass, meat and dried meat."
   // decision: D-1311 "There is one „mięso” and one „suszone mięso”, the same from a wolf and from a bear, and the carcass of a bear gives more pieces of meat than that of a wolf."
   // decision: D-1311 "How many each gives stands in the game's data (D-18), so that with no branch bought the meat fits in the places its carcass leaves (D-64)."
   // decision: D-1310 "No character eats raw meat, on a map or at the camp."

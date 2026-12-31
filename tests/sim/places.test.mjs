@@ -1,7 +1,7 @@
 // The room things take (D-64): a thing of several places goes in whole or not at all, in the backpack,
-// in the chest and on the lists of a trip, and „Zapas” goes on counting pieces. No thing of the data
-// takes more than one place, so each case lays 5 places on a thing through the data of the test. Every
-// number below is written out by hand: a new character carries 15 places and the chest holds 60.
+// in the chest and on the lists of a trip, and „Zapas” goes on counting pieces. Only the carcasses of
+// the data take more than one place, so each case lays 5 places on a thing through the data of the test.
+// Every number below is written out by hand: a new character carries 15 places and the chest holds 60.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
