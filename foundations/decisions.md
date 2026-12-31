@@ -734,12 +734,10 @@ A document of the current version that the load refuses goes, unless D-206 disca
 - **Relations:** derives from D-28 · derives from D-04 · derives from D-206
 - **Verification:** invariants: save-version · saved-game-reader. No invariant and no test checks the exemplar, its kind guidelines, the load standing inside the simulation, or that a further refusal of a well-formed game state takes a change of this decision. An agent compares a change with that part:
   - complies: saved-game guidelines identify the first implementation as exemplar and draw the
-    kind's boundary with simulation modules as the content-data guidelines draw theirs; a document
-    whose minutes of the actions of a map run do not sum to the minute of that map run refused as of
-    a shape the game does not admit
+    kind's boundary with simulation modules as the content-data guidelines draw theirs
   - violates: the load of a saved game state written in the browser view; a second exemplar for the
     kind; a new refusal of a well-formed game state that the load gains with no change of this
-    decision; the load filling a missing key so that the reader need not
+    decision
 - **Origin:** none
 
 *Rationale:* the first file that reads data from outside the simulation into the game state gives
