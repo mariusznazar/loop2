@@ -169,6 +169,8 @@ export type Action = Markable<
   | { kind: "cookDish"; item: ItemId }
   /** „Ugotuj w garnku — {potrawa}”: cooks three portions of the dish in the big pot, which the branch „Duży garnek” opens (D-1026). */
   | { kind: "cookPot"; item: ItemId }
+  /** „Opraw — {tusza}”: takes a carcass out of the backpack and puts its meat in (D-1311). */
+  | { kind: "dress"; item: ItemId }
   | { kind: "tend"; item: ItemId }
   /** „Uderz — {rzecz}”: in a combat turn strikes with the weapon, taken from the main hand (D-144). */
   | { kind: "strike"; item: ItemId }

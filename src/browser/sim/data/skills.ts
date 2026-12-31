@@ -247,6 +247,12 @@ const skills = {
     grownBy: [{ action: "cookDish" }, { action: "cookPot" }],
     thresholds: [3, 8, 15, 25, 40, 60, 85, 115],
   },
+  // The cook's alone (D-479, D-1312). Every finished dressing grows it, whatever its pieces of meat.
+  dressing: {
+    name: "Oprawianie",
+    grownBy: [{ action: "dress" }],
+    thresholds: [2, 5, 10, 17],
+  },
 } as const;
 
 export type SkillId = keyof typeof skills;

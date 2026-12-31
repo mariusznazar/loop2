@@ -77,13 +77,14 @@ test("the cook's icon is the file named after the cook", () => {
   assert.equal(ARCHETYPES.cook.icon, "cook");
 });
 
-test("the cook's predispositions are the eight skills of survival and the cooking, with no spell and no striking of a fire", () => {
+test("the cook's predispositions are the eight skills of survival, the cooking and the dressing, with no spell and no striking of a fire", () => {
   // decision: D-479 "„Gotowanie” stands among the predispositions of the cook"
   assert.ok(ARCHETYPES.cook, "the cook is in the data");
   assert.deepEqual([...ARCHETYPES.cook.predispositions].sort(), [
     "campfireCrafting",
     "cooking",
     "dodging",
+    "dressing",
     "eating",
     "exploration",
     "kicking",

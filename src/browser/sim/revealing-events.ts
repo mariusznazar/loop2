@@ -184,6 +184,7 @@ function revealedByEnd(
     case "feed":
     case "cookDish":
     case "cookPot":
+    case "dress":
     case "tend":
     case "equip":
     case "repair":

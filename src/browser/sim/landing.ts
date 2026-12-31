@@ -19,6 +19,7 @@ import { backpackTool, backpackToolKind } from "./tools.js";
 import { backpackPieceUsed, patched, repaired, sharpened } from "./mending.js";
 import { campfireHere, dismantled, greatRenewed } from "./branch-actions.js";
 import { cookingLanded, dishEaten } from "./cooking.js";
+import { dressingLanded } from "./dressing.js";
 import { feedLanded } from "./fed.js";
 import { enchanted } from "./enchanting.js";
 import { castWrap, renewed } from "./spells.js";
@@ -475,6 +476,10 @@ function landUse<T extends Landing>(
         backpackRoom(taken, state.mapId),
       );
       return cooked === null ? state : cooked;
+    }
+    case "dress": {
+      const dressed = dressingLanded(character, action.item);
+      return dressed === null ? state : { ...state, character: dressed };
     }
     case "reforge": {
       const kept = reforged(state, action.item);
