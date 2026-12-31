@@ -4,8 +4,8 @@
 // the game's functions: a character created, the ranks bought with `buyBranch`, the map run sent, the earning
 // loop started and the encounter resolved by `resolveCombat`; the crafted documents change one number of a
 // saved copy. The expectations come from the data: the dodging thresholds 4, 15, 35 and 65 give the levels 2 to
-// 5, „Kontra” sits in the tier of level 4 and costs 2 for each of its two ranks (D-496, D-498), and the wolf of Las lets
-// a dodge take 5 off its strike (D-144).
+// 5, and „Kontra” sits in the tier of level 4 and costs 2 for each of its two ranks (D-496, D-498). A turn of
+// „Odskocz” is the character's defence in the creature's turn, where „Kontra” deals damage after an avoided blow.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
@@ -118,11 +118,11 @@ function dodgingRun({ practice, counter, encounter }) {
   };
 }
 
-/** The turns of the last encounter of a document's map run in which the character dodged. */
-const dodgeTurns = (game) =>
-  game.run.lastCombat.result.exchanges.filter(
-    ({ characterAction }) => characterAction?.action.kind === "dodge",
-  );
+/** The defences by „Odskocz” in the turns of the last encounter of a document's map run. */
+const dodges = (game) =>
+  game.run.lastCombat.result.exchanges
+    .map(({ creatureAction }) => creatureAction?.defence)
+    .filter((defence) => defence?.kind === "dodge");
 
 // invariant: save-version
 // Catches a load that refuses or changes a rank of the dodging branch whose practice in its record does not
@@ -194,9 +194,8 @@ test("a map run's character whose ranks differ from the team's is admitted where
 // not, and the load keeps the state as it stands (D-213, D-386).
 test("a dodge that deals damage loads back where the map run's character bought no „Kontra”", () => {
   const state = dodgingRun({ practice: 65, counter: true, encounter: true });
-  const dealt = dodgeTurns(documentOf(state).game);
   assert.ok(
-    dealt.some(({ characterAction }) => characterAction.damage > 0),
+    dodges(documentOf(state).game).some(({ damage }) => damage > 0),
     "precondition: the dodges of the encounter deal damage",
   );
   assertLoads("the encounter with „Kontra” bought", documentOf(state));
@@ -213,24 +212,24 @@ test("a dodge that deals damage loads back where the map run's character bought 
 // rank of „Kontra” is bought: a dodge that deals nothing is what the game gives there.
 test("a dodge that deals no damage is admitted where no „Kontra” is bought", () => {
   const state = dodgingRun({ practice: 65, counter: false, encounter: true });
+  const held = dodges(documentOf(state).game);
   assert.ok(
-    dodgeTurns(documentOf(state).game).every(
-      ({ characterAction }) => characterAction.damage === 0,
-    ),
+    held.some(({ avoided }) => avoided) &&
+      held.every(({ damage }) => damage === 0),
     "precondition: the dodges of the encounter deal no damage",
   );
   assertLoads("the encounter with no „Kontra”", documentOf(state));
 });
 
 // Catches a load that compares the damage of a dodge with the ranks bought, or refuses an amount the game
-// would not give: any damage from 0 is admitted where „Kontra” is bought, with a shield or without.
+// would not give: any damage from 0 after an avoided blow is admitted where „Kontra” is bought, with a shield or without.
 test("a dodge's damage is admitted for any amount where „Kontra” is bought, with a shield or without", () => {
   const state = dodgingRun({ practice: 65, counter: true, encounter: true });
   const document = documentOf(state);
   const withDamage = (amount) =>
     changed(document, (game) => {
-      for (const { characterAction } of dodgeTurns(game))
-        characterAction.damage = amount;
+      for (const defence of dodges(game))
+        if (defence.avoided) defence.damage = amount;
     });
   assertLoads("the damage of one „Kontra” rank, 2", withDamage(2));
   assertLoads("a damage that no rank gives, 1", withDamage(1));

@@ -327,8 +327,12 @@ test("the server's save of the current version loads into the game it holds, its
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 46 is the current version since the raise, so 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27,
+  // D-206: 47 is the current version since the raise, so 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27,
   // 26, 25, 24, 23, 22, 21, 20, 19 and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 46 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 45 }), {
     ok: false,
     reason: "version",
@@ -841,11 +845,11 @@ test("a game with no map run and no faults loads, a fault with no map run and no
 
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 46 is the current version, so 45 and the earlier ones stand in for another one.
+  // D-206: 47 is the current version, so 46 and the earlier ones stand in for another one.
   for (const version of [
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
     21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
-    40, 41, 42, 43, 44, 45, -1,
+    40, 41, 42, 43, 44, 45, 46, -1,
   ]) {
     assertRefused(
       `version ${version}`,
@@ -1009,6 +1013,10 @@ const DOCUMENT_OF_VERSION = {
     version: 45,
     game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
   },
+  46: {
+    version: 46,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
 };
 
 // invariant: save-version
@@ -1092,16 +1100,15 @@ test("the document of the current version holds an Otulina of minutes and one of
     kind: "timed",
     minutesLeft: 57,
   });
-  assert.equal(state.run.lastCombat.result.natureEnergy, 72);
+  assert.equal(state.run.lastCombat.result.natureEnergy, 0.5);
   const ola = state.loops[2].run;
   assert.deepEqual(ola.wrap, { kind: "lasting", blowsLeft: 2 });
   assert.equal(ola.lastCombat.result.outcome, "characterFled");
-  assert.equal(ola.lastCombat.result.characterFirst, true);
   assert.deepEqual(
     ola.lastCombat.result.exchanges.map(
       (turn) => turn.creatureAction?.kind ?? null,
     ),
-    ["strike", "lost", null],
+    ["strike", "strike", "strike", "strike", "lost", null],
   );
   assert.deepEqual(
     ola.lastCombat.result.exchanges.at(-1).characterAction.action,
@@ -3934,7 +3941,7 @@ test("the document of the current version holds the tree of „Opatrywanie mały
       turn.characterHealth,
     ]),
     [
-      ["bandage", false, 0, 95],
+      ["bandage", false, 0, 100],
       ["bandage", true, 0, 100],
     ],
   );
@@ -3954,17 +3961,20 @@ test("the document of the current version holds counts of blows, a strike that b
   assert.deepEqual(state.loops[2].run.character.wear, { stick: 3 });
   const { result } = state.run.lastCombat;
   assert.deepEqual(result.wear, { stick: 0 });
-  // Both strikes broke their stick, so the throw took a club from the backpack into the empty hand.
+  // The first strike broke its stick, and the throw took a club from the backpack into the empty hand.
+  // In the turn the creature lost, the character did nothing.
   assert.deepEqual(
-    result.exchanges.map(({ characterAction }) => [
-      characterAction.action.kind,
-      characterAction.refill,
-      characterAction.broke,
-    ]),
+    result.exchanges
+      .filter(({ characterAction }) => characterAction !== null)
+      .map(({ characterAction }) => [
+        characterAction.action.kind,
+        characterAction.refill,
+        characterAction.broke,
+      ]),
     [
       ["strike", true, true],
       ["equip", false, false],
-      ["strike", true, true],
+      ["strike", true, false],
       ["pressure", false, false],
       ["pressure", true, false],
       ["gale", false, false],
@@ -4020,8 +4030,18 @@ test("the branches of „Opatrywanie małych ran” load at their edges: „Ucis
         }),
     "a skill with practice and no rank": (document) =>
       (ola(document).skills.tending = { practice: 9, ranks: {} }),
-    "a turn in which the wolf dodges beside the turns of „Ucisk”": (document) =>
-      (fought(document).exchanges[4].creatureAction = { kind: "dodge" }),
+    "a turn in which the wolf dodges beside the turns of „Ucisk”": (
+      document,
+    ) => {
+      const turn = fought(document).exchanges[0].characterAction;
+      delete turn.power;
+      Object.assign(turn, {
+        damage: 0,
+        broke: false,
+        missed: true,
+        reaction: { kind: "dodge", avoided: true },
+      });
+    },
   };
   for (const [name, change] of Object.entries(edges)) {
     const document = changed(change);
@@ -4607,8 +4627,9 @@ const FIGHTING = programFromRules(
   { condition: ALWAYS, action: { kind: "gather", resource: "stick" } },
   { condition: ALWAYS, action: { kind: "wander" } },
 );
-// On this real time the wolf attacks in Las — głębiej and the kicking mage dies in that combat.
 const REAL_MS = 1760000000008;
+// Sent at this real time to Las — głębiej, the kicking mage dies there in combat.
+const DEEP_MS = 1760000000002;
 // D-248: a saved document carries the moment of its save, so the state is stamped first.
 const SAVE_MS = 1760000060000;
 
@@ -4632,7 +4653,7 @@ function deeper(until) {
     FIGHTING,
   ).state;
   state = createCharacter(state, "Ala").state;
-  state = send(state, { mapId: "forestDeep", characterId: 1 }, REAL_MS).state;
+  state = send(state, { mapId: "forestDeep", characterId: 1 }, DEEP_MS).state;
   for (let minute = 0; minute < 600 && !until(state.run); minute += 1)
     state = advanceMinutes(state, 1).state;
   return state;

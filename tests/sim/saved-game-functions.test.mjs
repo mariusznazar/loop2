@@ -33,8 +33,11 @@ import {
   switchProgram,
 } from "../../dist/browser/sim/programs.js";
 import { resetByScope } from "../../dist/browser/sim/reset-scope.js";
-import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
-import { DOCUMENT_OF_43 } from "./carried-document-43.mjs";
+import {
+  loadSavedGame,
+  SAVED_GAME_VERSION,
+  savedGame,
+} from "../../dist/browser/sim/saved-game.js";
 import {
   all,
   ALWAYS,
@@ -130,12 +133,27 @@ test("the document with functions, two uses of one and a copy with its own versi
   assert.deepEqual(savedGame(loaded.state), DOCUMENT);
 });
 
-test("a game that never had a function has the document of version 43 but for its number", () => {
+/** The saved document of a map run of a game that never had a function. */
+function documentWithoutFunctions() {
+  const state = playing(3, gameWith([saved(1, "Spacer", PLAIN)]));
+  const stamped = withSaveTime(setPaused(state, true).state, T);
+  return JSON.parse(JSON.stringify(savedGame(stamped)));
+}
+
+test("a game that never had a function has a document with no key of functions", () => {
   // invariant: save-version
-  const document = { ...structuredClone(DOCUMENT_OF_43), version: 46 };
-  assert.deepEqual(loadSavedGame(document), {
+  const document = documentWithoutFunctions();
+  const { game } = document;
+  for (const [holder, key] of [
+    [game, "functions"],
+    [game, "nextFunctionId"],
+    [game.run.copy, "functions"],
+    [game.run.copy, "baseFunctions"],
+  ])
+    assert.equal(Object.hasOwn(holder, key), false, `precondition: ${key}`);
+  assert.deepEqual(loadSavedGame(structuredClone(document)), {
     ok: true,
-    state: DOCUMENT_OF_43.game,
+    state: game,
   });
   // A copy holds functions, be they none, only in a game that has had one.
   Object.assign(document.game.run.copy, { functions: [], baseFunctions: [] });
@@ -363,12 +381,33 @@ test("a composed number is refused in the map run of an earning loop and in a ga
     const composed = structuredClone(inLoop.state);
     put(composed.loops[2].run, inUse(7, 1));
     assert.deepEqual(
-      loadSavedGame({ version: 46, game: composed }),
+      loadSavedGame({ version: SAVED_GAME_VERSION, game: composed }),
       SHAPE,
       place,
     );
 
-    const without = { ...structuredClone(DOCUMENT_OF_43), version: 46 };
+    const without = documentWithoutFunctions();
+    const { run } = without.game;
+    const { activity } = structuredClone(DOCUMENT.game.run.current);
+    run.activeCombat = null;
+    run.current = {
+      ...run.current,
+      activity,
+      startMinute: run.minute,
+      endMinute: run.minute + 10,
+      stepTo: null,
+    };
+    run.lastCombat = {
+      ...structuredClone(DOCUMENT.game.run.lastCombat),
+      attackMinute: 1,
+      resolveMinute: 2,
+    };
+    put(without.game.run, 4);
+    assert.equal(
+      loadSavedGame(structuredClone(without)).ok,
+      true,
+      `precondition: ${place} by a plain number, with no function`,
+    );
     put(without.game.run, inUse(7, 1));
     assert.deepEqual(loadSavedGame(without), SHAPE, place);
   }
