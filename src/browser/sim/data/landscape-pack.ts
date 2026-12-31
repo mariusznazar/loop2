@@ -260,4 +260,53 @@ export const PACK_GROUND_LAYOUTS = {
     groundEnd: null,
     plaques: { left: { x: 38, y: 70 }, right: { x: 270, y: 50 } },
   },
+  /** The drive: paw tracks run in from both sides and meet on snow trodden bare, the boulder stands on the left behind the clearing and the two dead trees at the edges. */
+  packGround6: {
+    kind: "packGround",
+    strips: [{ picture: PICTURES.wall, x: 168, y: 80, mirrored: false }],
+    marks: [
+      {
+        picture: PICTURES.troddenSmall,
+        x: 214,
+        near: 113,
+        far: 104,
+        mirrored: true,
+      },
+      {
+        picture: PICTURES.troddenBroad,
+        x: 172,
+        near: 142,
+        far: 117,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.tracksAcross,
+        x: 86,
+        near: 146,
+        far: 130,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.tracksAcross,
+        x: 250,
+        near: 151,
+        far: 136,
+        mirrored: false,
+      },
+      { picture: PICTURES.tracks, x: 236, near: 136, far: 108, mirrored: true },
+    ],
+    things: [
+      { picture: PICTURES.spruce, x: 146, y: 102, mirrored: false },
+      { picture: PICTURES.spruce, x: 276, y: 104, mirrored: false },
+      { picture: PICTURES.spruce, x: 60, y: 106, mirrored: false },
+      { picture: PICTURES.skull, x: 196, y: 110, mirrored: false },
+      { picture: PICTURES.boulder, x: 104, y: 111, mirrored: false },
+      { picture: PICTURES.bones, x: 238, y: 112, mirrored: false },
+      { picture: PICTURES.snag, x: 304, y: 113, mirrored: false },
+      { picture: PICTURES.snag, x: 28, y: 116, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: null,
+    plaques: { left: { x: 104, y: 64 }, right: { x: 304, y: 50 } },
+  },
 } as const satisfies Record<string, SceneLayout>;

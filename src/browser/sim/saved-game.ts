@@ -3,7 +3,7 @@ import { ACTIONS } from "./data/actions.js";
 import { ARCHETYPES, type ArchetypeId } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
 import { CONDITIONS } from "./data/conditions.js";
-import { CREATURES } from "./data/creatures.js";
+import { type CreatureDef, CREATURES } from "./data/creatures.js";
 import { ENCHANTMENTS } from "./data/enchanting.js";
 import { ITEMS, type PieceNumberName, type ItemId } from "./data/items.js";
 import { MAPS, type MapId } from "./data/maps.js";
@@ -40,6 +40,8 @@ import {
   expandedProgram,
   innerRuleOf,
 } from "./program-functions.js";
+import { rulesOfRound } from "./combat-rules.js";
+import { actionsOfEffect } from "./skills.js";
 import {
   pieceNumberNames,
   takesEnchantment,
@@ -79,7 +81,6 @@ import type {
   CombatReaction,
   CombatResult,
   CombatStrength,
-  CombatVerbKind,
   Completion,
   CompletionSettlement,
   CurrentActivity,
@@ -1282,12 +1283,18 @@ const REACTIONS: {
   },
 };
 
-/** The actions the creature's reaction may follow (D-1262). */
-const ANSWERED_ACTIONS: readonly string[] = [
-  "strike",
-  "kick",
-  "spark",
-] satisfies CombatVerbKind[];
+/**
+ * The actions the creature's reaction may follow (D-1262): those a creature defends against and those of
+ * a branch that takes its defence. Read from the data, so an action they gain needs no second list here.
+ */
+function answeredActions(): readonly string[] {
+  return [
+    ...Object.values(CREATURES).flatMap(
+      ({ defence }: CreatureDef) => defence?.against ?? [],
+    ),
+    ...actionsOfEffect("drainsDefence"),
+  ];
+}
 
 /** The part of a combat record read by the reader of its `kind`. */
 function byKind<K extends string, T>(
@@ -1315,7 +1322,7 @@ function agreeAction(turn: CombatCharacterAction): void {
   if (missed && (damage !== 0 || broke || power || turn.creatureHealth === 0))
     refuse();
   if (reaction === null) return;
-  if (!ANSWERED_ACTIONS.includes(acted.kind)) refuse();
+  if (!answeredActions().includes(acted.kind)) refuse();
   // A dodge comes before the action lands, any other reaction after it.
   if (reaction.kind !== "dodge" && turn.creatureHealth === 0) refuse();
   if (
@@ -2028,12 +2035,7 @@ function namesInnerRule({ current, lastCombat }: MapRun): boolean {
   const numbers: RuleId[] = [];
   if (current?.activity.kind === "rule") numbers.push(current.activity.ruleId);
   const fight = lastCombat?.result;
-  for (const { characterAction, creatureAction } of fight?.exchanges ?? []) {
-    if (characterAction) numbers.push(characterAction.ruleId);
-    if (creatureAction?.kind !== "strike") continue;
-    const { defence } = creatureAction;
-    if (defence?.kind === "dodge") numbers.push(defence.ruleId);
-  }
+  numbers.push(...(fight?.exchanges ?? []).flatMap(rulesOfRound));
   numbers.push(...Object.keys(fight?.ruleStarts ?? {}).map(Number));
   return numbers.some((id) => innerRuleOf(id) !== null);
 }

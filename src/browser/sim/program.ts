@@ -53,7 +53,7 @@ import {
   holdsActionOfToday,
   isGonePart,
 } from "./gone-parts.js";
-import { isFunctionUse } from "./program-functions.js";
+import { turnOfRule } from "./combat-rules.js";
 import { isOpposite } from "./rule-conditions.js";
 import {
   campfireTarget,
@@ -81,7 +81,7 @@ import {
   reforgeRefusal,
 } from "./furnace.js";
 import { extractionRefusal } from "./extraction.js";
-import { fightCost } from "./fight-resources.js";
+import { fightStrengthRefusal, shortOfStrength } from "./fight-resources.js";
 import { feedRefusal, lowestFedSatiety, walkToFedRefusal } from "./fed.js";
 import type {
   Action,
@@ -89,7 +89,6 @@ import type {
   CharacterSkills,
   Condition,
   ConditionContext,
-  FightTurn,
   GroupId,
   JoinedCondition,
   MapRun,
@@ -403,32 +402,6 @@ function energyRefusal(run: RunView, action: Action): string | null {
   );
 }
 
-/** „brak {zasób}: {ma} z {trzeba}” where what the character has does not reach the cost; else null. */
-function shortOfStrength(
-  resource: "energii natury" | "wytrzymałości",
-  has: number,
-  cost: number,
-): string | null {
-  return has < cost ? `brak ${resource}: ${Math.floor(has)} z ${cost}` : null;
-}
-
-/**
- * The refusal of an action of a fight whose cost the character's resource does not reach (D-177, D-1260):
- * the nature energy of a mage, the stamina of another; null where it does.
- */
-function strengthRefusal(
-  run: RunView,
-  action: Action,
-  stamina: number | undefined,
-): string | null {
-  const cost = fightCost(action, run.hasNatureEnergy, run.character.skills);
-  if (run.hasNatureEnergy)
-    return shortOfStrength("energii natury", run.natureEnergy, cost);
-  return stamina === undefined
-    ? null
-    : shortOfStrength("wytrzymałości", stamina, cost);
-}
-
 /**
  * Why the furnace refuses the making of `item`, which lasts the minutes of its recipe; null for a
  * thing made anywhere.
@@ -646,6 +619,7 @@ function combatRefusal(
   run: RunView,
   action: Action,
   { health, stamina }: ConditionContext,
+  strengthAside: boolean,
 ): string | null {
   const def = ACTIONS[action.kind] as ActionDef;
   if (def.alsoInCombat) return actionRefusal(run, action);
@@ -661,8 +635,7 @@ function combatRefusal(
       otherInHand(run.character, action) ??
       missingInCombat(run.character, action, item)
     );
-  // A character without nature energy has no spell (D-175), so the cost of one is asked of the energy.
-  return energyRefusal(run, action) ?? strengthRefusal(run, action, stamina);
+  return strengthAside ? null : fightStrengthRefusal(run, action, stamina);
 }
 
 /**
@@ -701,23 +674,11 @@ export type JudgeOptions = {
   reach?: Reach;
   /** What a turn of a fight is judged by: judges as that turn does. */
   combat?: ConditionContext;
+  /** Judges a turn of a fight as though the character's resource reached every cost. */
+  strengthAside?: boolean;
   /** Stops after the winner: the rules and groups below it are not judged. */
   throughWinner?: boolean;
 };
-
-/**
- * Whose turn of a round a rule works in: „Odskocz” in the creature's, every other action of combat in
- * the character's (D-1263). Null for a rule whose action is carried out outside a fight, whether it
- * works in one too, as „Załóż”, or not, and for a use of a function.
- */
-export function turnOfRule({
-  action,
-}: Pick<ProgramRule, "action">): FightTurn | null {
-  if (isGonePart(action) || isFunctionUse(action)) return null;
-  const effect = (ACTIONS[action.kind] as ActionDef).combat;
-  if (effect === undefined) return null;
-  return "avoids" in effect ? "creature" : "character";
-}
 
 /**
  * What one rule of a group that holds shows. A rule that works in the other turn of a round is passed
@@ -728,7 +689,7 @@ function judgeRule(
   rule: ProgramRule,
   options: JudgeOptions,
 ): RuleJudgement {
-  const { reach, combat } = options;
+  const { reach, combat, strengthAside = false } = options;
   // A gone part comes before every other reason, with a reach or without one, and after it a thing of a
   // use that does not fit the rule of the function (D-310, D-547, D-1202).
   const gone = goneRuleReason(rule);
@@ -747,7 +708,7 @@ function judgeRule(
   )
     return { bar: "blocked", reason: null };
   const reason = combat
-    ? combatRefusal(run, rule.action, combat)
+    ? combatRefusal(run, rule.action, combat, strengthAside)
     : actionRefusal(run, rule.action);
   return reason === null
     ? { bar: "go", reason: null }
@@ -847,11 +808,13 @@ export function dodgeOutOfStrength(
   program: Program,
   combat: ConditionContext,
 ): boolean {
-  const short = strengthRefusal(run, { kind: "dodge" }, combat.stamina);
-  if (short === null) return false;
-  // Every rule judged in the creature's turn but one with „Odskocz” is passed over with no reason.
-  const { rules } = judgeProgram(run, program, {
+  if (fightStrengthRefusal(run, { kind: "dodge" }, combat.stamina) === null)
+    return false;
+  // Only a rule with „Odskocz” can win the creature's turn.
+  const { winner } = judgeProgram(run, program, {
     combat: { ...combat, turn: "creature" },
+    throughWinner: true,
+    strengthAside: true,
   });
-  return Object.values(rules).some(({ reason }) => reason === short);
+  return winner !== null;
 }

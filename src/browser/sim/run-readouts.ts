@@ -3,12 +3,12 @@
 // nothing, so they change with the screen and not with the commands of `game.ts`, from which they
 // take only the span of the game, to read ahead.
 import { attackContext, firstDefenceTurn, type TurnGear } from "./combat.js";
+import { turnOfRule } from "./combat-rules.js";
 import { advanceMinutes, programOf } from "./game.js";
 import { nowLine, type NextLine, type NowAndNext } from "./now-next.js";
 import { goneRuleReason } from "./gone-parts.js";
 import {
   judgeProgram,
-  turnOfRule,
   type ProgramJudgement,
   type RuleJudgement,
 } from "./program.js";

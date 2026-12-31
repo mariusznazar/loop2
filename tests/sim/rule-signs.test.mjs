@@ -23,8 +23,8 @@ import {
   actionRefusal,
   chooseActivity,
   judgeProgram,
-  turnOfRule,
 } from "../../dist/browser/sim/program.js";
+import { turnOfRule } from "../../dist/browser/sim/combat-rules.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import {
   editorRepertoire,

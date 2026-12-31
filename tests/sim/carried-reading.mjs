@@ -151,8 +151,10 @@ function oneOfEachHolderAndField(paths, nameOf) {
  * included. One carrying takes the places of many fields out at once: a place the reader still looked
  * at is done with, and one that another absence kept it from waits for a later carrying. What stays
  * unseen is a throw at one place that the absence of another field, taken out beside it, prevents.
+ * Gives each document it carried, with the places taken out of it.
  */
 export function carriesWithoutEach(document, paths, nameOf) {
+  const carried = [];
   let waiting = [...paths];
   while (waiting.length > 0) {
     const { taken, rest } = oneOfEachHolderAndField(waiting, nameOf);
@@ -167,6 +169,7 @@ export function carriesWithoutEach(document, paths, nameOf) {
         cause: error,
       });
     }
+    carried.push({ document: copy, taken });
     const missed = taken.filter(
       (path, at) => !looksAt(holders[at], path.at(-1)),
     );
@@ -179,6 +182,7 @@ export function carriesWithoutEach(document, paths, nameOf) {
         );
     waiting = missed.length === taken.length ? rest : [...missed, ...rest];
   }
+  return carried;
 }
 
 function throwsWithout(document, path) {

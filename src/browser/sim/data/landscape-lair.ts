@@ -1,6 +1,6 @@
 /**
  * The lair: fallen trees and great root plates with a dark hollow under one of them, on snow and dark litter
- * before a tangle of storm-broken forest, and the layout of its one map (D-314, D-622).
+ * before a tangle of storm-broken forest, and the layouts of its two maps (D-314, D-622).
  */
 import type { ScenePicture } from "./scene.js";
 import type { SceneKind, SceneLayout } from "./scene-landscape.js";
@@ -78,5 +78,53 @@ export const LAIR_LAYOUTS = {
     walls: [],
     groundEnd: null,
     plaques: { left: { x: 70, y: 50 }, right: { x: 227, y: 56 } },
+  },
+  /**
+   * The hollow in the left corner, the smaller root plate right of the middle, fallen trunks behind it and a
+   * snapped trunk at the right edge. The root plates stand clear of the places where a sign over the bear's
+   * head comes most: its colours are lost on them (D-1243).
+   */
+  lair2: {
+    kind: "lair",
+    strips: [{ picture: PICTURES.wall, x: 168, y: 80, mirrored: false }],
+    marks: [
+      {
+        picture: PICTURES.litterSmall,
+        x: 262,
+        near: 121,
+        far: 112,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.litterBroad,
+        x: 96,
+        near: 131,
+        far: 116,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.litterBroad,
+        x: 226,
+        near: 148,
+        far: 131,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.litterSmall,
+        x: 66,
+        near: 150,
+        far: 140,
+        mirrored: true,
+      },
+    ],
+    things: [
+      { picture: PICTURES.fallen, x: 240, y: 106, mirrored: false },
+      { picture: PICTURES.snapped, x: 303, y: 109, mirrored: false },
+      { picture: PICTURES.uprooted, x: 216, y: 113, mirrored: false },
+      { picture: PICTURES.den, x: 73, y: 109, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: null,
+    plaques: { left: { x: 40, y: 50 }, right: { x: 309, y: 50 } },
   },
 } as const satisfies Record<string, SceneLayout>;

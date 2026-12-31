@@ -300,6 +300,29 @@ const MAP_RESOURCES = {
     { id: "mushroom", stock: 6 },
     { id: "herb", stock: 6 },
   ],
+  forestHunt: [
+    { id: "stick", stock: 12 },
+    { id: "berry", stock: 8 },
+    { id: "moss", stock: 6 },
+    { id: "fiber", stock: 6 },
+  ],
+  forestThreeBears: [
+    { id: "stick", stock: 12 },
+    { id: "berry", stock: 8 },
+    { id: "moss", stock: 6 },
+    { id: "fiber", stock: 6 },
+  ],
+  wastelandHush: [{ id: "berry", stock: 6 }],
+  forestHides: [
+    { id: "stick", stock: 12 },
+    { id: "berry", stock: 8 },
+    { id: "moss", stock: 6 },
+    { id: "fiber", stock: 6 },
+  ],
+  slopeBlizzard: [
+    { id: "stick", stock: 6 },
+    { id: "berry", stock: 6 },
+  ],
 };
 // The game maps whose resources lie on every tile: the density of each resource is 1 in the data.
 const ON_EVERY_TILE = ["forestEdge"];
@@ -334,6 +357,9 @@ const SOLVED_MAPS = [
   "deadZone2",
   "forestRavine2",
   "forestPack2",
+  "forestPack3",
+  "forestHunt",
+  "forestHides",
 ];
 // Real times of a send from a new game whose map run of Las holds a resource on one tile alone —
 // the outcome a layout gives where the draw left the resource on no tile and it is placed on one

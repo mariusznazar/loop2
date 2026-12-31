@@ -478,6 +478,7 @@ test("the names of the present data label the groups and their motions", () => {
     "Zbocze — stary piec",
     "Zbocze — długi stok",
     "Zbocze — kuźnia pod granią",
+    "Zbocze — zamieć",
   ]);
   assert.deepEqual(backgrounds("ridge"), [
     "Zbocze — grań",
@@ -492,6 +493,7 @@ test("the names of the present data label the groups and their motions", () => {
     "Las — wilczy trop II",
     "Las — wataha II",
     "Las — wataha III",
+    "Las — naganka",
   ]);
   const fire = groupOf(list, "things", "campfire");
   assert.equal(fire.label, "ognisko");

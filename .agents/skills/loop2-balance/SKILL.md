@@ -75,7 +75,11 @@ names a map of another archetype, with a sentence that names the map.
   then `forestLair` (Las — matecznik), `forestRavine`
   (Las — jar, which Las — wataha opens, as it opens Las — matecznik), `deadZone` (Martwa strefa, which
   Las — jar opens), `deadZone2` and `deadZone3` (Martwa strefa II and III), `forestRavine2` and
-  `forestRavine3` (Las — jar II and III), `forestPack2` and `forestPack3` (Las — wataha II and III),
+  `forestRavine3` (Las — jar II and III), `forestPack2` and `forestPack3` (Las — wataha II and III);
+  last the five maps for a mage with the things of the craftsman: `forestHunt` (Las — naganka, which
+  Las — wataha III opens), `forestThreeBears` (Las — trzy niedźwiedzie) and `wastelandHush`
+  (Pustkowie — głusza), both of which Las — naganka opens, `forestHides` (Las — łowisko, which
+  Las — wataha III opens too) and `slopeBlizzard` (Zbocze — zamieć, which Las — łowisko opens),
   named as the game shows them. An identifier that ends in a number is a rung, opened by the map of the
   same identifier with the number before it (`forestDeep2` by `forestDeep`, `forestDeep3` by
   `forestDeep2`); the game composes its name from the first map of its line, a space and the Roman
@@ -160,7 +164,7 @@ Every map goes through this check before a package is defined.
    npm run --silent balance -- check-map --overlay .runs/<name>.json
    ```
 
-   It prints one row for each map the overlay adds and each reference program (69 programs; about 1
+   It prints one row for each map the overlay adds and each reference program (74 programs; about 1
    minute 20 seconds for one map on 19 threads was taken with the older set of 42). Narrow it with
    `--maps <id>` and `--programs <id,id>`, or write the table with `--out <path>` outside the tracked
    files.
@@ -438,7 +442,9 @@ a supplier that the same archetype alone measures. The stock keeps of the first 
 alone, up to the count the list asks; it is complete where both parts are, its runs are the sum of
 both, and the sentence under the first table names the maps of both. A known limit: where a map of
 the mage is a candidate in a later map's stock and its best program takes a thing of ore, its stock
-runs go without that thing. No reference program of the mage names ore today.
+runs go without that thing. The mage's reference programs that take things of ore are the four that fight
+with the sword and the breastplate: `forestHuntSword`, `forestThreeBearsSword`, `wastelandHushSword` and
+`forestHidesCarrier`.
 
 The first table is the map check's without the earning loop's columns: the map, the program's label
 (`P1`, `P2`..., the key to it is `programs`), the share solved, the median game minutes of the solved
@@ -472,7 +478,7 @@ second table the command always prints one line with its result, the maps checke
 failed, named, and no branch or skill:
 
 ```
-Every rule of the best program usable by the character built for its map: 45 maps checked, none failed.
+Every rule of the best program usable by the character built for its map: 50 maps checked, none failed.
 ```
 
 A failure names the maps, as `1 failed: Las — matecznik`. Every map named there is a failure, as a
@@ -895,8 +901,9 @@ plays the program with the mage, who can neither strike a fire nor light a lante
 npm run --silent balance -- sweep --overlay .runs/craftsman-slope.json --map slope --program slopeFlintCamp --seeds 1-500 --chest stone=1,stick=9,berry=5 --out .runs/<side>/slopeFlintCamp.json
 ```
 
-`sweep` plays no enchanted thing, so the two programs that wear one, `slopeRidgeWarmTunic` and
-`forestLairFlameClub`, play in it without their enchantment. Where the rebuild touches the code of
+`sweep` plays no enchanted thing, so the seven programs that wear one, `slopeRidgeWarmTunic`,
+`forestLairFlameClub`, the four of the sword named above under "The ore brought from home" and
+`slopeBlizzardCamp`, play in it without their enchantment. Where the rebuild touches the code of
 enchanted things, its proof is two full measurements (`--full`) instead, one before it and one after
 it, every map, seed and reference program as by default, whose results are identical in everything
 above the two fingerprint lines. Both are counted on GitHub; for the one before, push a temporary
@@ -973,7 +980,7 @@ included, and the run of the workflow from its start to its end 60 min 19 s: mea
 of the workflow. The quick measurement was not measured there.
 
 The times below were taken on an older set of the game, 29 maps and at most 47 reference programs; the
-game now has 45 maps and 69 programs, so expect more. `progression` over every map of that set, on
+game now has 50 maps and 74 programs, so expect more. `progression` over every map of that set, on
 seeds 1-500 and `--jobs 8`, measured once each on the commit `0af24ea2` on 2026-12-24, one after another, on this
 computer: 20 logical processors (6 performance cores of two threads each and 8 efficiency cores) and
 32 GB of memory, 10 to 19 GB of it free at the lowest, beside other agent sessions whose load was not
