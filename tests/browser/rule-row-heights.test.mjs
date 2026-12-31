@@ -79,6 +79,12 @@ const readRows = (page) =>
         height: Math.round(box(each).height * 10) / 10,
         plaques: all(".rule-plaque").map((part) => part.textContent),
         reason: each.querySelector(".rule-reason")?.textContent ?? null,
+        lost: all(".rule-reason")
+          .filter(
+            (part) =>
+              part.scrollWidth > part.clientWidth && part.clientWidth < 48,
+          )
+          .map((part) => `${each.textContent}: ${part.clientWidth} px`),
         wrong,
       };
     }),
@@ -88,6 +94,7 @@ for (const layout of Object.keys(LAYOUTS)) {
   // Catches a reason, a plaque or a caption that gives its row a line or a wider column of its own.
   test(`every row of a map run is as high before, in and after a fight in the ${layout} layout`, async () => {
     // decision: D-1370 "In the program of the screen of a map run the row of a rule is as high while the rule names a reason it cannot start (D-308), while it carries the plaque „teraz” or „potem” (D-334, D-335) and while a fight goes on as it is without them, in both layouts, whether the row is that of a plain rule, of a folded function or of a rule of an unfolded one."
+    // decision: D-1371 "In the computer layout the reason stands after the action, on its line, and a long action breaks early enough to leave room for the first letters of a reason, in a map run also where the rule names none."
     // decision: D-1372 "In the computer layout every row of the program of a map run is therefore at least 62 px high."
     const read = {};
     for (const name of Object.keys(MOMENTS))
@@ -112,6 +119,11 @@ for (const layout of Object.keys(LAYOUTS)) {
     assert.deepEqual(
       rows.filter(({ wrong }) => wrong.length > 0),
       [],
+    );
+    assert.deepEqual(
+      rows.flatMap(({ lost }) => lost),
+      [],
+      "a cut reason keeps the room of its first letters and „…”",
     );
     if (layout === "computer")
       assert.ok(Math.min(...rows.map(({ height }) => height)) >= 62);
@@ -167,6 +179,64 @@ test("the name of every action is read whole in the line of a folded function in
       names,
     );
     assert.deepEqual(cut, []);
+  });
+});
+
+// Catches a time, a caption or a count that leaves its place at the end of a line, or „tura” beside the caption.
+test("the time or the caption ends the line of the action and the count the line of the reason in the phone layout", async () => {
+  // decision: D-1371 "In the phone layout the row of a rule has no column at the right: at the end of the line of the action stands its time or the caption of its turn (D-293), and on the line under it the reason of D-308 and at its end „Wykonano {n}×” (D-93), a line that stands in the program of a map run with no reason too."
+  // decision: D-293 "In the phone layout the row of a rule of a fight shows the caption of its turn (D-1263) in the place of „tura”."
+  const phone = { layout: "phone", player: players.after };
+  await game.onPage(phone, async ({ page }) => {
+    await openProgram(page);
+    const rows = await page
+      .locator(`${OPEN_SCREEN} .rule-list-row:not(.rule-use)`)
+      .evaluateAll((each) =>
+        each.map((one) => {
+          const box = (selector) => {
+            const part = one.querySelector(selector);
+            if (part === null || !part.checkVisibility()) return null;
+            const { left, right, top, bottom } = part.getBoundingClientRect();
+            return { left, right, top, bottom };
+          };
+          return {
+            name: one.textContent,
+            whole: box(".rule-content"),
+            condition: box(".rule-condition"),
+            action: box(".rule-line"),
+            time: box(".rule-time"),
+            turn: box(".rule-turn"),
+            reason: box(".rule-reason"),
+            count: box(".rule-count"),
+          };
+        }),
+      );
+    const misplaced = rows.filter(
+      ({ whole, condition, action, time, turn, reason, count }) => {
+        const end = turn ?? time;
+        const ends = (part) => Math.abs(part.right - whole.right) <= 1;
+        return !(
+          (time === null || turn === null) &&
+          ends(end) &&
+          end.left >= action.right &&
+          end.top >= condition.bottom &&
+          end.bottom <= action.bottom + 1 &&
+          ends(count) &&
+          count.top >= action.bottom - 1 &&
+          (reason === null ||
+            (reason.right <= count.left &&
+              Math.abs(reason.left - whole.left) <= 1 &&
+              reason.top < count.bottom &&
+              count.top < reason.bottom))
+        );
+      },
+    );
+    assert.deepEqual(misplaced, []);
+    for (const part of ["time", "turn", "reason"])
+      assert.ok(
+        rows.some((each) => each[part] !== null),
+        `a row with ${part}`,
+      );
   });
 });
 

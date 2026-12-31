@@ -94,7 +94,6 @@ function rowIn(document) {
 // its parts under the action, and that column left in the phone layout, where it takes the width of the
 // sentence and stands the caption of the turn beside the word „tura”.
 test("the time, the count and the caption stand in a column at the right in the computer layout and in the lines of the sentence in the phone layout", async () => {
-  // decision: D-1371 "In the phone layout the row of a rule has no column at the right: at the end of the line of the action stands its time or the caption of its turn (D-293), and on the line under it the reason of D-308 and at its end „Wykonano {n}×” (D-93), a line that stands in the program of a map run with no reason too."
   // decision: D-293 "In the phone layout the row of a rule of a fight shows the caption of its turn (D-1263) in the place of „tura”."
   await withPage(({ document }) => {
     const part = rowIn(document);
@@ -144,6 +143,15 @@ test("a reason that does not fit its line is cut with three dots", async () => {
       ["nowrap", "hidden", "ellipsis"],
     );
   });
+});
+
+// Catches the whole reason of the open rule in the colour of plain text, which says of no obstacle.
+test("the reason in the editing of a rule stands in warning", async () => {
+  // decision: D-1371 "The editing of a rule of the copy shows the whole reason in `warning` under the sentence of the rule (D-288), in a place that has room for the longest reason of the game and stays, empty, where the rule names none."
+  assert.equal(
+    await declared("p", "rule-panel-reason", "color"),
+    "var(--warning)",
+  );
 });
 
 // Catches a plaque in the colour of the other word, or a frame that does not follow its word: the

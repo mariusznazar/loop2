@@ -353,10 +353,10 @@
 /*
  * „⠿” with the number, the sentence and, in the computer layout, the column at the right of a row stand on
  * one line, the sentence taking the room that is left and breaking inside it, so the column keeps its place
- * at the right. The
- * whole line drags, as the mockup draws it (`program.html`, line 147): its text is not selected under a
- * pressed mouse, a held finger brings up no menu of the browser, and a finger scrolls the page up and
- * down and zooms it, while the drag that a hold starts keeps the page still itself (`rule-drag.ts`).
+ * at the right. The whole line drags, as the mockup draws it (`program.html`, line 147): its text is not
+ * selected under a pressed mouse, a held finger brings up no menu of the browser, and a finger scrolls the
+ * page up and down and zooms it, while the drag that a hold starts keeps the page still itself
+ * (`rule-drag.ts`).
  */
 .rule-list-header,
 .rule-list-row {
@@ -791,6 +791,16 @@
 .rule-act > .rule-line {
   flex: 0 0 auto;
   max-width: 100%;
+}
+
+/*
+ * A long action breaks before the end of its line, which keeps the room of the first letters of a reason and
+ * „…” (D-1371). In a map run the room is kept with no reason too, so that one that comes breaks no action
+ * anew (D-1370); the program outside a run keeps it only beside a reason.
+ */
+.rule-act:where(.in-run .rule-list-row:not(.rule-use) *) > .rule-line,
+.rule-act:where(:has(> .rule-reason)) > .rule-line {
+  max-width: calc(100% - 48px - var(--space-s));
 }
 
 /* The words of the pick stand after the reason while its animation plays, under it where they have no room. */
@@ -1558,6 +1568,7 @@
     order: 2;
     flex: 1 1 0;
     min-width: 0;
+    max-width: none;
     margin-top: var(--space-2xs);
   }
 

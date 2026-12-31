@@ -10780,7 +10780,7 @@ In the program of the screen of a map run the row of a rule is as high while the
 
 ### D-1371 — Where does the reason a rule cannot start stand?
 
-In the phone layout the row of a rule has no column at the right: at the end of the line of the action stands its time or the caption of its turn (D-293), and on the line under it the reason of D-308 and at its end „Wykonano {n}×” (D-93), a line that stands in the program of a map run with no reason too. In the computer layout the reason stands after the action, on its line. In both a reason that does not fit is cut with „…” and never goes to a new line, and the count, the time and the caption are never cut.
+In the phone layout the row of a rule has no column at the right: at the end of the line of the action stands its time or the caption of its turn (D-293), and on the line under it the reason of D-308 and at its end „Wykonano {n}×” (D-93), a line that stands in the program of a map run with no reason too. In the computer layout the reason stands after the action, on its line, and a long action breaks early enough to leave room for the first letters of a reason, in a map run also where the rule names none. In both a reason that does not fit is cut with „…” and never goes to a new line, and the count, the time and the caption are never cut.
 
 The editing of a rule of the copy shows the whole reason in `warning` under the sentence of the rule (D-288), in a place that has room for the longest reason of the game and stays, empty, where the rule names none.
 
@@ -10789,10 +10789,11 @@ In the phone layout the mark of D-305 stands at the right beside the whole sente
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-1370 · derives from D-308 · derives from D-288
-- **Verification:** No invariant and no test checks that the place in the editing has room for the longest
-  reason once a new thing or place joins the game. An agent compares a change with that part:
-  - complies: a new reason of two lines at a page area 360 px wide
-  - violates: a new reason of three lines there with the place of two lines left as it was
+- **Verification:** No invariant and no test checks that the place in the editing has room for a new kind of
+  reason longer than the one of a walk to things whose place is not known. An agent compares a change with that
+  part:
+  - complies: a new kind of reason of two lines at a page area 360 px wide
+  - violates: a new kind of reason of three lines there with the place of two lines left as it was
 - **Origin:** none
 
 *Rationale:* the count stands at every rule of a map run, so its line has a place for the reason that costs no height, and without the column at the right the sentence of a rule on a phone has the whole width of the row. A reason that names three things is longer than any line of a row, so it is read whole where the rule is open. Accepted with it: a cut reason takes one tap more to read, and in a row with the mark of D-305 the caption of the turn may go to a line of its own and more of the reason is cut.
