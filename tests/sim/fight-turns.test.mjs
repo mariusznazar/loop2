@@ -254,6 +254,7 @@ test("an action out of reach names the strength it lacks", () => {
 });
 
 test("„Odskocz” answers in the creature's turn, misses any blow whole or fails, and costs both times", () => {
+  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon"
   // decision: D-193 "Eating has its effect when the food is eaten, even at full satiety; a dodge has its effect when any blow of a creature missed by it, counted in the turn of that blow."
   const dodged = (character) =>
     fight([rule(CLUB), rule(does("dodge"))], {
@@ -397,6 +398,7 @@ test("a wolf that dodges a strike or a kick takes nothing of it, and the strike 
 });
 
 test("a spell and a throw hit a wolf that would dodge, and take none of its stamina", () => {
+  // decision: D-1262 "A creature whose data give it a defence defends in the character's turn against „Uderz” and „Kopnij” while its stamina reaches the cost of the defence, and it pays that cost for a failed dodge too, while spells and „Rzuć” always hit."
   // decision: D-774 "A throw always hits: the creature does not defend against it (D-1262)."
   const seed = seedWhere({ creature: [true] });
   const more = { creature: "wolf", seed, pieces: { mainHand: club(10) } };
@@ -413,6 +415,7 @@ test("a spell and a throw hit a wolf that would dodge, and take none of its stam
 });
 
 test("a bear strikes back at a strike at once, at most every other round", () => {
+  // decision: D-1262 "A creature whose data give it a defence defends in the character's turn against „Uderz” and „Kopnij” while its stamina reaches the cost of the defence, and it pays that cost for a failed dodge too, while spells and „Rzuć” always hit."
   // decision: D-140 "In each turn the other side reacts at once, and the reaction takes no turn of its own."
   // decision: D-1240 "Its blows cost the creature no stamina, so an announced blow takes nothing to carry out."
   const result = fight([rule(CLUB)], {
@@ -510,6 +513,7 @@ test("a character the counterattack beats ends the fight, and a beaten bear give
 });
 
 test("a creature that loses its turn neither defends nor strikes, and gets its stamina back", () => {
+  // decision: D-1260 "The resources come back at the end of a round, after both turns, also in a round in which the creature loses its turn."
   // decision: D-140 "A creature that loses its turn neither attacks nor defends in that round."
   const frozen = fight([rule(CLUB)], {
     creature: "bear",

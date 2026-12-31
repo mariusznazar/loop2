@@ -84,6 +84,7 @@ const turnIs = ({ turn, share }, expectedTurn, expectedShare) => {
 };
 
 test("a fight whose turns need more time than is left passes slower, and the turns at their own pace", () => {
+  // decision: D-21 "In a fight the clock of a map run may pass slower than one game minute per real second times the pace, as D-830 gives."
   onClock(fighting(), ({ store, pass }) => {
     pass(2700);
     // 2700 ms of the 27000 the turns need are a tenth, so a tenth of the 5 game minutes passes.
