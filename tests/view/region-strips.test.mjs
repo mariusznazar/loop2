@@ -5,8 +5,8 @@
 // scrolling of a strip (D-331, D-396): where it opens, the arrows, the fades and the counter beyond the right
 // edge, which jsdom lays out by tests/view/strip-layout.mjs. The places the screen keeps are in maps-scroll.test.mjs. The
 // lines the strips draw are tested apart in strip-lines.test.mjs; this file holds what the component
-// adds. The expected values are written out by hand from the data of Las, Zbocze and Pustkowie and
-// from the geometry of the decisions. The look is read from the rules of the game's stylesheets, since
+// adds. The expected values are written out by hand from the data of Las, Zbocze, Pustkowie and
+// Martwa strefa and from the geometry of the decisions. The look is read from the rules of the game's stylesheets, since
 // jsdom draws nothing; the real drawing is the browser check's (D-88).
 import { assert, fire, inAct, press, withPage } from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
