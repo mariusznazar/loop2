@@ -1,7 +1,0 @@
-**N1. The new clause of D-1371 „in a map run also where the rule names none” has no test that holds it, though a test quotes it (WAY-419).**
-
-- **Place:** `foundations/decisions.md`, D-1371, first paragraph; `src/browser/program-panel.css`, the selector `.rule-act:where(.in-run .rule-list-row:not(.rule-use) *) > .rule-line`; `tests/browser/rule-row-heights.test.mjs`, the test „every row of a map run is as high before, in and after a fight”, which carries the new `decision:` line.
-- **What is wrong:** with that selector deleted, so that the room is kept only beside a reason, all tests of `rule-row-heights` and `rule-plaques-look` pass (18 pass, 0 fail). The *Verification* of D-1371 does not name the clause as unchecked.
-- **Why it matters:** this selector is what keeps the central promise of the task, one height with a reason and without it, for long actions. With it deleted, 11 rows of the probe grow from 62 to 74 px as a reason comes, among them the plain rules „Zaklnij płomykiem — Kamienny nóż” and „Zaklnij ciepłem — Nogawice z włókna”. The test compares three moments of a run, and evidently none of its rows whose action the reason breaks anew stands in one moment with a reason and in another without; I did not trace which reasons its rows carry.
-- **Way out, for example:** in the browser test compare the height of each plain row with its reason taken out of the page and with it, as the editing test there does with its place.
-
