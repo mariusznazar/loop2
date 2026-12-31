@@ -16875,7 +16875,7 @@ The numbers of the powers stand in the game's data (D-18).
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-140 · derives from D-144 · derives from D-469 · derives from D-580 · derives from D-790 · derives from D-1262
-- **Verification:** No invariant and no test checks the turns that „szron” takes, „Podsycenie” on the burning of a weapon, or a weakening that waits at the end of an encounter. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks „Podsycenie” on the burning of a weapon, or a weakening that waits at the end of an encounter. An agent compares a change with that part:
   - complies: „Iskra” with „Podsycenie” adding a turn to a burning that a weapon set
   - violates: a weakening of „płomyk” carried into the next encounter
 - **Origin:** none

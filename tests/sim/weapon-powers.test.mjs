@@ -242,6 +242,7 @@ test("the spell „Żar” is refused while the burning of a weapon lasts", () =
 });
 
 test("„szron” takes the creature's next turn, whatever the branches of „Szron”", () => {
+  // decision: D-791 "„Żar” and „szron” are the effects over turns of D-140 with numbers of their own, a burning of 5 damage a turn for 4 of the creature's turns and one lost turn, which the branches of the spells „Żar” and „Szron” do not change"
   const result = fight({
     held: piece("club", 2, "frost", 1),
     rules: [rule(CLUB)],

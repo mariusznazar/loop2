@@ -233,8 +233,8 @@ function closedConditionReason(state: GameState, kind: ConditionKind): string {
 /**
  * The cells of the actions the Understanding holds, and the held action's kind where they do not hold
  * it, in the order of the data. An action that cannot be picked stands greyed with its reason (D-289):
- * a branch action not bought, an action with no target to name, or an action of a skill the map of the
- * map run suppresses. The actions of combat stand picked outside combat too. Pure.
+ * a branch action not bought, an action with no target to name, or an action of a skill suppressed
+ * where the character stands. The actions of combat stand picked outside combat too. Pure.
  */
 function actionCells(
   state: GameState,

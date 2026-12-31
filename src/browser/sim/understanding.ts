@@ -573,7 +573,7 @@ export function reachOf(state: GameState): Reach {
 /** The reason a program rule shows for an action of a branch the character did not buy. */
 export const BRANCH_NOT_BOUGHT = "gałąź niewykupiona";
 
-/** The reason a program rule shows for an action of a skill the map of the map run suppresses (D-120). */
+/** The reason a program rule shows for an action of a skill suppressed where the character stands (D-120). */
 export const SUPPRESSED_ON_MAP = "wygaszone na tej mapie";
 
 /**
@@ -601,8 +601,8 @@ function undiscoveredActionPart(
  * that holds is given (D-310): a gone part, „nie działa w tej wersji: {name}”, a thing of a use that
  * does not fit the rule of the function, „{rzecz} tu nie pasuje”, a thing the Understanding does not
  * hold yet, „jeszcze nieodkryte: {name}”, an action the archetype of the character does not teach,
- * „robi to {archetyp}”, a branch the character did not buy, „gałąź niewykupiona”, and a skill the map
- * of the map run suppresses, „wygaszone na tej mapie”.
+ * „robi to {archetyp}”, a branch the character did not buy, „gałąź niewykupiona”, and a skill
+ * suppressed where the character stands, „wygaszone na tej mapie”.
  */
 const CAUSES = [
   "gone",
