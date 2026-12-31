@@ -13,12 +13,11 @@ import {
 import { addsBy } from "./action-kinds.js";
 import { campMayHold, type CampAction } from "./camp-programs.js";
 import { cookingLanded } from "./cooking.js";
-import { BALANCE } from "./data/balance.js";
 import { CAMP } from "./data/camp.js";
 import type { ItemId } from "./data/items.js";
 import { finishUse, type Landing } from "./landing.js";
 import { paidPractice, practiced, targetItem } from "./skills.js";
-import { pieceCount } from "./trip.js";
+import { chestRoom } from "./trip.js";
 import type {
   Backpack,
   CampCharacter,
@@ -120,8 +119,7 @@ function landedUse(
           landing,
           action,
           character.skills,
-          ({ backpack }) =>
-            Math.max(0, BALANCE.chestCapacity - pieceCount(backpack)),
+          ({ backpack }) => chestRoom({ pieces: backpack }),
         )!,
         campfireMinutes,
       };

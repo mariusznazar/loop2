@@ -4,7 +4,7 @@ import type { MapId } from "../sim/data/maps.js";
 import type { RunCharacter } from "../sim/types.js";
 import type { ItemBadge } from "./controls/react-item-badge.js";
 
-/** The heading of the backpack, „Plecak {pieces}/{cap}”, the cap being its height (D-64). */
+/** The heading of the backpack, „Plecak {places}/{cap}”, the cap being its height (D-64). */
 function backpackHeading(character: RunCharacter, mapId: MapId): string {
   return `Plecak ${backpackCount(character.backpack)}/${backpackCap(character, mapId)}`;
 }
@@ -20,7 +20,7 @@ function heldItems(character: RunCharacter): ItemId[] {
 export type BackpackBadges = { heading: string; badges: ItemBadge[] };
 
 /**
- * The backpack as the screen of a map run shows it (D-311): the heading „Plecak {pieces}/{cap}” and
+ * The backpack as the screen of a map run shows it (D-311): the heading „Plecak {places}/{cap}” and
  * a badge for each kind it holds a piece of, in the items' order in the data, „{n} × {nazwa}” with
  * the icon of the item, „1 × patyk” too. The pieces of a kind kept piece by piece count as one kind.
  * The gear is no part of it (D-455). Pure.

@@ -214,7 +214,6 @@ albo tabeli w nim:
 - `camp-pick.ts`, `refusalOf` — odmowa startu czynności w obozie
 - `camp-landing.ts`, `endRefusal` — odmowa końca czynności w obozie
 - `camp-landing.ts`, `landedUse` — skutek czynności w obozie
-- `waited-things.ts`, `takenBy` — rzeczy, które czynność zabiera ze skrzynki
 - `program.ts`, `kindHolds` — kiedy warunek jest spełniony
 - `program-check.ts`, `checkKind` — sprawdzenie warunku w regule
 - `rule-conditions.ts`, `LOWEST_READ` — najmniejsza liczba, którą warunek czyta

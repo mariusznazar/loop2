@@ -205,12 +205,12 @@ export type RunScreenPanel = Pick<
 /**
  * The tabs of the phone layout with their words and their counters (D-515): under „Program” the rule
  * groups of the copy, declined by their count; under „Kronika” „+{n}”, the entries the chronicle gained
- * while it was not shown, and nothing at zero; under „Plecak” the pieces and the cap of the backpack, as
- * its heading „Plecak {pieces}/{cap}” gives them. Pure.
+ * while it was not shown, and nothing at zero; under „Plecak” the places its things take and the cap
+ * of the backpack, as its heading „Plecak {places}/{cap}” gives them. Pure.
  */
 function phoneTabs(run: GameMapRun, newEntries: number): Tab<PhoneTab>[] {
   const groups = run.copy.program.groups.length;
-  const pieces = backpackCount(run.character.backpack);
+  const places = backpackCount(run.character.backpack);
   return [
     {
       key: "program",
@@ -225,7 +225,7 @@ function phoneTabs(run: GameMapRun, newEntries: number): Tab<PhoneTab>[] {
     {
       key: "backpack",
       text: "Plecak",
-      counter: { text: `${pieces}/${backpackCap(run.character, run.mapId)}` },
+      counter: { text: `${places}/${backpackCap(run.character, run.mapId)}` },
     },
   ];
 }

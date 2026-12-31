@@ -37,7 +37,7 @@ import {
   skillsGrowing,
 } from "./skills.js";
 import { backpackToolKind } from "./tools.js";
-import { pieceCount } from "./trip.js";
+import { chestRoom } from "./trip.js";
 import {
   programInRepertoire,
   repertoireOf,
@@ -301,9 +301,11 @@ export function chestRefusal(
   const lacks = pieces.map(({ item, count }) => lackOf(store, item, count));
   const left = lacks.find((lack) => lack?.kind === "leave");
   if (left) return left;
-  const used = pieces.reduce((sum, { count }) => sum + count, 0);
-  if (pieceCount(store.chest.pieces) - used + made > BALANCE.chestCapacity)
-    return { kind: "full" };
+  // The room once all the pieces leave, those the chest lacks among them, as for a complete making.
+  const after = { ...store.chest.pieces };
+  for (const { item, count } of pieces)
+    after[item] = (after[item] ?? 0) - count;
+  if (made > chestRoom({ pieces: after })) return { kind: "full" };
   return lacks.find((lack) => lack !== null) ?? null;
 }
 
