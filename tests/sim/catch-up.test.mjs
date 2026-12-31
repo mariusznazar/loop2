@@ -58,7 +58,7 @@ const EXPLORE = { kind: "explore" };
 const entry = (item, count) => ({ item, count });
 const EMPTY = programFromRules();
 /** Explores, and in a combat, where only a combat verb can be carried out, kicks. */
-const WOLF_PROGRAM = programFromRules(
+const KICK_PROGRAM = programFromRules(
   { condition: { kind: "always" }, action: EXPLORE },
   { condition: { kind: "always" }, action: { kind: "kick" } },
 );
@@ -154,11 +154,11 @@ function dyingNext(state, id) {
 }
 
 /**
- * The game with the earning loop of Ala alone started on Las — głębiej, the map of the wolf, and saved at
+ * The game with the earning loop of Ala alone started on Las — głębiej, the map of the fox, and saved at
  * `S`, her map run in game minute 180 with `body`, an exploration under way and the attack generator
  * at `FOX_DRAW`: the attack comes in the next game minute.
  */
-function wolfNext(body = HEALTHY) {
+function foxNext(body = HEALTHY) {
   const solved = completedByAll({
     ...game(),
     solvedMaps: ["forestEdge", "forest", "forestDeep"],
@@ -176,7 +176,7 @@ function wolfNext(body = HEALTHY) {
       stepTo: null,
     },
   });
-  return withProgram(prepared, 1, WOLF_PROGRAM);
+  return withProgram(prepared, 1, KICK_PROGRAM);
 }
 
 /**
@@ -526,12 +526,12 @@ test("a character alone in an earning loop ends the catch-up as the open game do
 
 // invariant: catch-up-state
 // D-240: a relation, so no value comes from today's run.
-test("a character whose map run meets a wolf's attack ends the catch-up as the open game does, with the combat under way at the end of the span, resolved in it and ending in a covered death", () => {
+test("a character whose map run meets a fox's attack ends the catch-up as the open game does, with the combat under way at the end of the span, resolved in it and ending in a covered death", () => {
   // decision: D-140 "A creature acts by its fixed sequence of moves (D-1240), and an attack interrupts the action under way, which is lost."
   // decision: D-190 "The death of a character with practice uses up one use while any is left, and a death of a character with practice with none left stops its earning loop"
   // decision: D-240 "The catch-up takes place when the player returns and advances the missed game minutes of all the characters together, one game minute after another, within each game minute the characters in the order of the player's list, as in the open game (D-242)"
-  const state = wolfNext();
-  // Preconditions: the wolf attacks in game minute 181 and the combat is resolved in minute 186.
+  const state = foxNext();
+  // Preconditions: the fox attacks in game minute 181 and the combat is resolved in minute 186.
   const underWay = openGame(state, S, 3).state.loops[1].run;
   assert.equal(underWay.activeCombat?.attackMinute, 181);
   const resolved = openGame(state, S, 20).state.loops[1].run;
@@ -541,7 +541,7 @@ test("a character whose map run meets a wolf's attack ends the catch-up as the o
   assertRelation(state, 3, "the combat under way");
   assertRelation(state, 20, "the combat resolved");
   // The character's health low enough for the combat to end in its death, which the resurrection covers.
-  const dying = wolfNext({ ...HEALTHY, health: 30 });
+  const dying = foxNext({ ...HEALTHY, health: 30 });
   const opened = openGame(dying, S, 20).state;
   assert.equal(
     opened.loops[1].runNumber,

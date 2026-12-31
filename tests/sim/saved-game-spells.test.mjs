@@ -103,10 +103,11 @@ function documentWithFight() {
  * a fight with the wolf resolved in its game minute 0 as her map run's last combat — with what the
  * spells leave written into it by hand: Ala's map run character holds „Druga skóra” and „Zawierucha”
  * bought, the map run an Otulina of 40 minutes, and the result of its last encounter an Otulina of 2
- * blows, 62.5 nature energy, the leaving of the creature as its result and, in place of the turn that ended the fight, a
- * turn of „Zawierucha” and a turn the wolf lost. The load reads these against the skills of the map run's character and not
- * against the turns, so the state is one no turn above leads to, and the load takes it all the same. The
- * map run goes on, so the document holds it paused, as the load gives it back.
+ * blows, 62.5 nature energy, the leaving of the creature as its result and, in place of the turn
+ * that ended the fight, a turn of „Zawierucha” and a turn the wolf lost. The load reads these against
+ * the skills of the map run's character and not against the turns, so the state is one no turn above
+ * leads to, and the load takes it all the same. The map run goes on, so the document holds it paused,
+ * as the load gives it back.
  */
 function documentWithSpells() {
   const document = documentWithFight();
