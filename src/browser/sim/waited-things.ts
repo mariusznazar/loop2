@@ -2,12 +2,12 @@
 // uses it (D-244). All of it is read from programs, never from what a character does at the moment,
 // which changes all the time. It changes nothing given.
 import { campProgramFor } from "./camp-pick.js";
-import { addsBy } from "./action-kinds.js";
 import { campMayHold, type CampAction } from "./camp-programs.js";
 import { campCharacterOf } from "./camp-state.js";
 import { backpackCap } from "./character.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { ITEMS, type ItemId } from "./data/items.js";
+import { madeBy } from "./dressing.js";
 import { MAPS } from "./data/maps.js";
 import { workingEntries } from "./gone-parts.js";
 import { isAtCamp, mapOfLoop, runOfLoop } from "./loop-state.js";
@@ -22,7 +22,7 @@ export type WaitedThing = {
   /** How many the chest holds, fewer than `needed`. */
   held: number;
   needed: number;
-  /** Characters at the camp whose camp program makes or cooks it, the waiting one included; team order. */
+  /** Characters at the camp whose camp program makes, cooks or dresses it, the waiting one included; team order. */
   makers: { characterId: CharacterId; stands: boolean }[];
   /** Other characters in an earning loop that brings it and who are no makers; team order. */
   bringers: { characterId: CharacterId; waits: boolean }[];
@@ -85,9 +85,7 @@ function makersOf(
 ): WaitedThing["makers"] {
   return camp
     .filter(({ actions }) =>
-      actions?.some(
-        (action) => addsBy(action, "makes") && action.item === item,
-      ),
+      actions?.some((action) => madeBy(action)?.item === item),
     )
     .map(({ character: { id } }) => ({
       characterId: id,

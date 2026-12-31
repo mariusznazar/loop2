@@ -1192,6 +1192,7 @@ test("the wolf has its icon, 24 health, a bite and a leap, and dodges with its s
     loot: [
       { item: "wolfHide", count: 1 },
       { item: "wolfFang", count: 1 },
+      { item: "wolfCarcass", count: 1 },
     ],
   });
 });
@@ -1235,8 +1236,11 @@ test("the bear has its icon, 66 health, two paw blows and a crush, and counterat
       stamina: { max: 100, cost: 100, regain: 50 },
     },
     defenceWords: "na cios bronią odpowiada ciosem",
-    // The loot a beaten bear leaves: one fur (D-480).
-    loot: [{ item: "bearFur", count: 1 }],
+    // The loot a beaten bear leaves: one fur (D-480) and its carcass.
+    loot: [
+      { item: "bearFur", count: 1 },
+      { item: "bearCarcass", count: 1 },
+    ],
   });
 });
 
@@ -1357,6 +1361,7 @@ test("each action names its group and each condition its group in the pick", () 
       ["eat", "food"],
       ["cookDish", "food"],
       ["cookPot", "food"],
+      ["dress", "food"],
       ["feed", "food"],
       ["strike", "combat"],
       ["throwWeapon", "combat"],
@@ -2613,6 +2618,7 @@ test("the character skills grow the listed pairs of verb and target, and the wal
         ],
       ],
       ["Gotowanie", [{ action: "cookDish" }, { action: "cookPot" }]],
+      ["Oprawianie", [{ action: "dress" }]],
     ],
   );
   // A verb with several targets may be grown by several skills, each by its own pair (D-120).
@@ -2690,10 +2696,10 @@ test("the trees stand in four groups read from the archetypes: the shared, the c
       "furnaceWork",
     ],
   );
-  // The cook's alone, „Gotowanie” (D-1026), at the end of the data.
+  // The cook's alone, „Gotowanie” (D-1026) and „Oprawianie” (D-1312), at the end of the data.
   assert.deepEqual(
     Object.keys(SKILLS).filter((id) => groupOf(id) === 3),
-    ["cooking"],
+    ["cooking", "dressing"],
   );
 });
 
@@ -2719,7 +2725,7 @@ test("the elemental mage holds the shared trees and the eight spell trees", () =
     "tending",
     "wrapSpell",
   ]);
-  assert.equal(Object.keys(SKILLS).length, 24);
+  assert.equal(Object.keys(SKILLS).length, 25);
 });
 
 test("the three trees of making give a level at the practice D-495 sets", () => {
@@ -3178,9 +3184,10 @@ const ROWS = [
   },
   {
     // D-1017: the meeting of the cook brings the lantern and „Rozpal latarenką — ognisko”, the two dishes,
-    // the two cookings „Ugotuj” and „Ugotuj w garnku” (D-1024) and the condition „Działanie potrawy”.
+    // the two cookings „Ugotuj” and „Ugotuj w garnku” (D-1024) and the condition „Działanie potrawy”,
+    // and „Opraw” (D-1313).
     event: { kind: "met", archetype: "cook" },
-    actions: ["lanternCampfire", "cookDish", "cookPot"],
+    actions: ["lanternCampfire", "cookDish", "cookPot", "dress"],
     conditions: ["dishBelow"],
     items: ["berrySoup", "mossBrew", "lantern"],
   },

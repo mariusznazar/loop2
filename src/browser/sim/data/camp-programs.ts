@@ -43,6 +43,10 @@ export const CAMP_ACTIONS = {
     description:
       "Gotuje trzy porcje potrawy w dużym garnku przy ognisku w obozie ze składników ze skrzynki; porcje trafiają do skrzynki.",
   },
+  dress: {
+    description:
+      "Oprawia tuszę ze skrzynki na mięso, które trafia do skrzynki.",
+  },
 } as const satisfies Partial<Record<ActionId, CampAction>>;
 
 /**

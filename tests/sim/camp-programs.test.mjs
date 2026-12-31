@@ -174,16 +174,19 @@ test("a copy has the kind of its original", () => {
   );
 });
 
-test("the cooking actions close the camp's action list after „Wytwórz”, and „Działanie potrawy” joins the body group", () => {
+test("the cookings and „Opraw” close the camp's action list after „Wytwórz”, and „Działanie potrawy” joins the body group", () => {
+  // decision: D-992 "It holds „Opraw — {tusza}” with every carcass too, last on that list, after the cookings; the program check takes it, the load counts it among these lists, and its description in this pick names the chest."
   // decision: D-992 "Besides the actions and conditions above, a camp program holds „Ugotuj — {potrawa}” and „Ugotuj w garnku — {potrawa}” with every dish, on its list of actions after „Wytwórz”, and the condition „Działanie potrawy” in the group „Ciało”; the program check takes them, and the load counts them among these lists."
   // decision: D-992 "The descriptions of the two actions in this pick name the chest and the campfire of the camp."
   // The cooking actions of a camp program come from D-992 (the closed lists) and D-196; the words of
   // the descriptions name the chest and the campfire of the camp.
-  assert.deepEqual(Object.keys(CAMP_ACTIONS).slice(-3), [
+  assert.deepEqual(Object.keys(CAMP_ACTIONS).slice(-4), [
     "craft",
     "cookDish",
     "cookPot",
+    "dress",
   ]);
+  assert.match(programActionDef("camp", "dress").description, /skrzyn/);
   for (const kind of ["cookDish", "cookPot"]) {
     const { description } = programActionDef("camp", kind);
     assert.match(description, /skrzyn/, kind);
@@ -203,6 +206,7 @@ test("a camp program takes each action and condition of the camp and refuses eve
     { kind: "flintCampfire" },
     { kind: "feedCampfire", item: "stick" },
     { kind: "craft", item: "rope" },
+    { kind: "dress", item: "bearCarcass" },
   ])
     assert.deepEqual(
       written(state, ALWAYS, action).programs[1].program.groups[0].rules[0]
