@@ -60,6 +60,7 @@ function targetOf(step, value) {
 test("the conditions stand in four named groups, in the order of the data", () => {
   // decision: D-290 "The pick of a condition sets the conditions in four named groups:"
   // decision: D-290 "„Idź — piec” stands right after „Idź — ognisko” in Ruch, „Rozpal — piec”, „Dołóż do pieca” and „Rozdmuchaj — piec” in this order right after „Zasil” in Ogień, „Przekuj” in Wytwarzanie, and the conditions „Czas palenia pieca” and „Piec tutaj” right after those of the campfire in Teren."
+  // decision: D-290 "„Przeciwnik szykuje” stands right after „Zdrowie przeciwnika” in Inne. „Wytrzymałość” stands right after „Energia natury” in Ciało."
   const groups = conditionPickGroups(newKnowingGame(), { kind: "always" });
   assert.deepEqual(
     groups.map((group) => [group.id, group.label]),
@@ -76,6 +77,7 @@ test("the conditions stand in four named groups, in the order of the data", () =
     "fedSatietyBelow",
     "healthBelow",
     "natureEnergyBelow",
+    "staminaBelow",
     "emptyPlace",
     "dishBelow",
   ]);
@@ -93,6 +95,7 @@ test("the conditions stand in four named groups, in the order of the data", () =
   assert.deepEqual(valuesOf(groups, "other"), [
     "always",
     "opponentHealthBelow",
+    "opponentPrepares",
     "attackPossibleWithin",
   ]);
 });
@@ -165,7 +168,6 @@ test("the actions stand in seven named groups, in the order of the data", () => 
     "strike",
     "throwWeapon",
     "kick",
-    "kickPaw",
     "dodge",
     "spark",
     "gust",
