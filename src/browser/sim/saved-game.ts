@@ -73,9 +73,13 @@ import type {
   CombatCharacterAction,
   CombatCreatureAction,
   CombatCreatureEffects,
+  CombatDefence,
   CombatExchange,
   CombatOutcome,
+  CombatReaction,
   CombatResult,
+  CombatStrength,
+  CombatVerbKind,
   Completion,
   CompletionSettlement,
   CurrentActivity,
@@ -134,7 +138,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 46;
+export const SAVED_GAME_VERSION = 47;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -1193,24 +1197,63 @@ function attack(read: Record<keyof ActiveCombat, unknown>, minute: number) {
 
 const COMBAT_KEYS = ["creatureId", "attackMinute", "resolveMinute"] as const;
 
+/**
+ * The character's defence against a blow. A dodge that did not avoid it dealt nothing, since „Kontra”
+ * answers only an avoided blow (D-144).
+ */
+const DEFENCES: {
+  [K in CombatDefence["kind"]]: (value: unknown) => CombatDefence;
+} = {
+  dodge: (value) => {
+    const read = fields(value, [
+      "kind",
+      "ruleId",
+      "avoided",
+      "damage",
+      "creatureHealth",
+    ]);
+    const avoided = flag(read.avoided);
+    const damage = finite(read.damage, 0);
+    if (!avoided && damage !== 0) refuse();
+    return {
+      kind: "dodge",
+      ruleId: ruleNumber(read.ruleId),
+      avoided,
+      damage,
+      creatureHealth: finite(read.creatureHealth, 0),
+    };
+  },
+  noStrength: (value) => {
+    fields(value, ["kind"]);
+    return { kind: "noStrength" };
+  },
+};
+
+/** The creature's turn. A blow missed exactly where a dodge avoided it, and then dealt nothing. */
 const CREATURE_ACTIONS: {
   [K in CombatCreatureAction["kind"]]: (value: unknown) => CombatCreatureAction;
 } = {
   strike: (value) => {
-    const read = fields(value, ["kind", "damage", "characterHealth"]);
+    const read = fields(value, [
+      "kind",
+      "damage",
+      "characterHealth",
+      "missed",
+      "defence",
+    ]);
+    const damage = finite(read.damage, 0);
+    const missed = flag(read.missed);
+    const defence =
+      read.defence === null ? null : byKind(read.defence, DEFENCES);
+    if (missed !== (defence?.kind === "dodge" && defence.avoided)) refuse();
+    if (missed && damage !== 0) refuse();
     return {
       kind: "strike",
-      damage: finite(read.damage, 0),
+      damage,
       characterHealth: finite(read.characterHealth, 0),
+      missed,
+      defence,
     };
-  },
-  guard: (value) => {
-    fields(value, ["kind"]);
-    return { kind: "guard" };
-  },
-  dodge: (value) => {
-    fields(value, ["kind"]);
-    return { kind: "dodge" };
   },
   lost: (value) => {
     fields(value, ["kind"]);
@@ -1218,14 +1261,75 @@ const CREATURE_ACTIONS: {
   },
 };
 
+const REACTIONS: {
+  [K in CombatReaction["kind"]]: (value: unknown) => CombatReaction;
+} = {
+  dodge: (value) => {
+    const read = fields(value, ["kind", "avoided"]);
+    return { kind: "dodge", avoided: flag(read.avoided) };
+  },
+  counterattack: (value) => {
+    const read = fields(value, ["kind", "damage", "characterHealth"]);
+    return {
+      kind: "counterattack",
+      damage: finite(read.damage, 0),
+      characterHealth: finite(read.characterHealth, 0),
+    };
+  },
+  drained: (value) => {
+    fields(value, ["kind"]);
+    return { kind: "drained" };
+  },
+};
+
+/** The actions the creature's reaction may follow (D-1262). */
+const ANSWERED_ACTIONS: readonly string[] = [
+  "strike",
+  "kick",
+  "spark",
+] satisfies CombatVerbKind[];
+
+/** The part of a combat record read by the reader of its `kind`. */
+function byKind<K extends string, T>(
+  value: unknown,
+  readers: Readonly<Record<K, (value: unknown) => T>>,
+): T {
+  return readers[oneOf(own(plainObject(value), "kind"), readers)](value);
+}
+
+/**
+ * Refuses a character's action whose fields disagree with each other (D-213): „Załóż” deals none
+ * (D-144), only a strike breaks a weapon (D-145), only a strike or a throw that left the creature alive
+ * holds the power of a weapon (D-791, D-774), an action the creature dodged did nothing, and a side that
+ * was beaten does nothing more. A counterattack may deal more than the health it found, which it then
+ * leaves at 0, so its damage is not held to that health.
+ */
+function agreeAction(turn: CombatCharacterAction): void {
+  const { action: acted, damage, broke, power, missed, reaction } = turn;
+  if (acted.kind === "equip" && damage !== 0) refuse();
+  if (broke && acted.kind !== "strike") refuse();
+  const strikes = acted.kind === "strike" || acted.kind === "throwWeapon";
+  if (power && (!strikes || turn.creatureHealth === 0)) refuse();
+  if (turn.characterHealth === 0) refuse();
+  if (missed !== (reaction?.kind === "dodge" && reaction.avoided)) refuse();
+  if (missed && (damage !== 0 || broke || power || turn.creatureHealth === 0))
+    refuse();
+  if (reaction === null) return;
+  if (!ANSWERED_ACTIONS.includes(acted.kind)) refuse();
+  // A dodge comes before the action lands, any other reaction after it.
+  if (reaction.kind !== "dodge" && turn.creatureHealth === 0) refuse();
+  if (
+    reaction.kind === "counterattack" &&
+    reaction.characterHealth > turn.characterHealth
+  )
+    refuse();
+}
+
 /**
  * A character's action of a combat record: an action of combat or „Załóż”, the actions a turn of the
- * character holds. Its damage and marks agree with its own kind, as fields of one record that read
- * no game data (D-213): „Załóż” deals none (D-144), only a strike breaks a weapon (D-145), and only a
- * strike or a throw that left the creature alive holds the power of a weapon (D-791, D-774). What
- * the data say an action deals, uses and needs — the damage of the other actions, a refill, a branch
- * or a map that lets it act — is not compared, since a change of the data would otherwise refuse a
- * save the game itself wrote (D-213).
+ * character holds, with what the creature did at once. What the data say an action deals, uses and
+ * needs — the damage of the other actions, a refill, a branch or a map that lets it act — is not
+ * compared, since a change of the data would otherwise refuse a save the game itself wrote (D-213).
  */
 function characterAction(value: unknown): CombatCharacterAction {
   const object = plainObject(value);
@@ -1238,85 +1342,94 @@ function characterAction(value: unknown): CombatCharacterAction {
     "creatureHealth",
     "characterHealth",
     "broke",
+    "missed",
+    "reaction",
   ] as const;
   const read = fields(object, powered ? [...keys, "power" as const] : keys);
   const acted = action(read.action);
   if (!isTurnAction(acted)) refuse();
-  const damage = finite(read.damage, 0);
-  if (acted.kind === "equip" && damage !== 0) refuse();
-  const broke = flag(read.broke);
-  if (broke && acted.kind !== "strike") refuse();
-  const creatureHealth = finite(read.creatureHealth, 0);
-  const power = powered ? oneOf(read.power, WEAPON_POWERS) : undefined;
-  const strikes = acted.kind === "strike" || acted.kind === "throwWeapon";
-  if (power && (!strikes || creatureHealth === 0)) refuse();
-  return {
+  const turn: CombatCharacterAction = {
     ruleId: ruleNumber(read.ruleId),
     action: acted,
     refill: flag(read.refill),
-    damage,
-    creatureHealth,
-    characterHealth: finite(read.characterHealth, 0),
-    broke,
-    ...(power && { power }),
-  };
-}
-
-/** What the fire did in a turn of a combat record. */
-function burnEffect(
-  value: unknown,
-): NonNullable<CombatCreatureEffects["burn"]> {
-  const read = fields(value, ["damage", "creatureHealth", "ends"]);
-  return {
     damage: finite(read.damage, 0),
     creatureHealth: finite(read.creatureHealth, 0),
-    ends: flag(read.ends),
+    characterHealth: finite(read.characterHealth, 0),
+    broke: flag(read.broke),
+    ...(powered && { power: oneOf(read.power, WEAPON_POWERS) }),
+    missed: flag(read.missed),
+    reaction: read.reaction === null ? null : byKind(read.reaction, REACTIONS),
   };
+  agreeAction(turn);
+  return turn;
 }
 
-/** What slowing did in a turn of a combat record. */
-function slowEffect(
-  value: unknown,
-): NonNullable<CombatCreatureEffects["slow"]> {
-  const read = fields(value, ["takesTurn", "ends"]);
-  return { takesTurn: flag(read.takesTurn), ends: flag(read.ends) };
-}
-
-/** What burning and slowing did in a turn: one of them at least, each present where it acted. */
+/** What the fire did in a round of a combat record. */
 function creatureEffects(value: unknown): CombatCreatureEffects {
-  const object = plainObject(value);
-  const acted = (["burn", "slow"] as const).filter((key) =>
-    Object.hasOwn(object, key),
-  );
-  if (acted.length === 0) refuse();
-  const read = fields(object, acted);
+  const { burn } = fields(value, ["burn"]);
+  const read = fields(burn, ["damage", "creatureHealth", "ends"]);
   return {
-    ...(acted.includes("burn") && { burn: burnEffect(read.burn) }),
-    ...(acted.includes("slow") && { slow: slowEffect(read.slow) }),
+    burn: {
+      damage: finite(read.damage, 0),
+      creatureHealth: finite(read.creatureHealth, 0),
+      ends: flag(read.ends),
+    },
   };
+}
+
+function strength(value: unknown): CombatStrength {
+  const read = fields(value, ["character", "creature"]);
+  return {
+    character: finite(read.character, 0),
+    creature: read.creature === null ? null : finite(read.creature, 0),
+  };
+}
+
+/** The strength of both sides in a round. A creature without a defence has none at any of its moments. */
+function strengths(value: unknown): CombatExchange["strengths"] {
+  const read = fields(value, [
+    "afterCharacter",
+    "afterCreature",
+    "afterReturn",
+  ]);
+  const held = {
+    afterCharacter: strength(read.afterCharacter),
+    afterCreature: strength(read.afterCreature),
+    afterReturn: strength(read.afterReturn),
+  };
+  const none = held.afterCharacter.creature === null;
+  if ((held.afterCreature.creature === null) !== none) refuse();
+  if ((held.afterReturn.creature === null) !== none) refuse();
+  return held;
 }
 
 /**
- * A turn of a combat record: the creature's part, or none, the character's action, or none, and what
- * burning and slowing did, where they acted. A turn slowing took is a lost turn, and a creature the
- * fire left with no health has no part in the turn (D-213).
+ * A round of a combat record. The creature strikes exactly the blow it announced and loses exactly the
+ * turn for which it announced none; it reacts only where it announced that it can defend, which a creature
+ * without stamina and one that loses its turn cannot (D-213, D-1262).
  */
 function exchange(value: unknown): CombatExchange {
   const object = plainObject(value);
   const affected = Object.hasOwn(object, "creatureEffects");
-  const keys = ["creatureAction", "characterAction"] as const;
+  const keys = [
+    "announced",
+    "defends",
+    "strengths",
+    "creatureAction",
+    "characterAction",
+  ] as const;
   const read = fields(
     object,
     affected ? [...keys, "creatureEffects" as const] : keys,
   );
-  const creature = read.creatureAction;
-  const turn: CombatExchange = {
+  const round: CombatExchange = {
+    announced: read.announced === null ? null : count(read.announced),
+    defends: flag(read.defends),
+    strengths: strengths(read.strengths),
     creatureAction:
-      creature === null
+      read.creatureAction === null
         ? null
-        : CREATURE_ACTIONS[
-            oneOf(own(plainObject(creature), "kind"), CREATURE_ACTIONS)
-          ](creature),
+        : byKind(read.creatureAction, CREATURE_ACTIONS),
     characterAction:
       read.characterAction === null
         ? null
@@ -1325,57 +1438,100 @@ function exchange(value: unknown): CombatExchange {
       creatureEffects: creatureEffects(read.creatureEffects),
     }),
   };
-  const { burn, slow } = turn.creatureEffects ?? {};
-  if (slow?.takesTurn === true && turn.creatureAction?.kind !== "lost")
+  const loses = round.announced === null;
+  const part = round.creatureAction?.kind;
+  if (part !== undefined && (part === "lost") !== loses) refuse();
+  if (round.defends && loses) refuse();
+  if (round.defends && round.strengths.afterCharacter.creature === null)
     refuse();
-  if (burn?.creatureHealth === 0 && turn.creatureAction !== null) refuse();
-  return turn;
+  if (round.characterAction?.reaction && !round.defends) refuse();
+  return round;
 }
 
-/**
- * Whether the fire beat the creature before its action in this turn: it left 0 health, slowing did not
- * act, no effect ended, and a character that acts after the creature did not act.
- */
-function burnedDown(turn: CombatExchange, first: boolean): boolean {
-  const { burn, slow } = turn.creatureEffects ?? {};
+/** The character's health after its own turn of the round, where the round holds an action of it. */
+function healthAfterAction({
+  characterAction: turn,
+}: CombatExchange): number | undefined {
+  return turn?.reaction?.kind === "counterattack"
+    ? turn.reaction.characterHealth
+    : turn?.characterHealth;
+}
+
+/** How the character's action ended the fight, or undefined where both sides stand after it. */
+function endedByAction(round: CombatExchange): CombatOutcome | undefined {
+  if (healthAfterAction(round) === 0) return "characterDied";
+  return round.characterAction?.creatureHealth === 0
+    ? "creatureDefeated"
+    : undefined;
+}
+
+/** Whether a side was beaten in the creature's turn: by the fire, the blow or „Kontra”. */
+function endedByCreatureTurn({
+  creatureAction,
+  creatureEffects: effects,
+}: CombatExchange): boolean {
+  if (effects?.burn?.creatureHealth === 0) return true;
+  if (creatureAction?.kind !== "strike") return false;
+  const { characterHealth, defence } = creatureAction;
   return (
-    burn?.creatureHealth === 0 &&
-    !burn.ends &&
-    slow === undefined &&
-    (first || turn.characterAction === null)
+    characterHealth === 0 ||
+    (defence?.kind === "dodge" && defence.creatureHealth === 0)
   );
 }
 
 /**
- * The turns of an encounter. A turn holds no action of the creature only as the last turn: where the
- * character acted first and its own action ended the encounter, beating the creature or fleeing, or
- * where the fire beat the creature before its action (D-140, D-146). The turns agree with the record's
- * own `first` and `outcome`, reading no game data (D-213).
+ * Refuses a round that disagrees with the end of the fight (D-140, D-146), `last` where it is the last
+ * one. A side that was beaten does nothing more, so the fight ends there. The creature has no part only in
+ * the last round: where the character's action beat it, brought a counterattack that beat the character or
+ * was a flight, and then no fire started its turn, or where the fire beat it before its blow, which leaves
+ * no effect that `ends`.
  */
-function exchanges(
-  value: unknown,
-  first: boolean,
+function agreeEnd(
+  round: CombatExchange,
+  last: boolean,
   outcome: CombatOutcome,
-): CombatExchange[] {
-  const turns = list(value).map(exchange);
-  const endedByCharacter =
-    first && (outcome === "creatureDefeated" || outcome === "characterFled");
-  turns.forEach((turn, index) => {
-    if (turn.creatureAction !== null) return;
-    if (index !== turns.length - 1) refuse();
-    // Where the character's action ended the encounter, no effect started the creature's turn.
-    const unstarted = turn.creatureEffects === undefined;
-    if (unstarted && endedByCharacter && turn.characterAction !== null) return;
-    if (outcome !== "creatureDefeated" || !burnedDown(turn, first)) refuse();
+): void {
+  const byAction = endedByAction(round);
+  if (!last && (byAction || endedByCreatureTurn(round))) refuse();
+  const burn = round.creatureEffects?.burn;
+  if (round.creatureAction !== null) {
+    if (byAction || burn?.creatureHealth === 0) refuse();
+    return;
+  }
+  if (!last) refuse();
+  if (burn !== undefined) {
+    const beaten = burn.creatureHealth === 0 && !burn.ends;
+    if (byAction || !beaten || outcome !== "creatureDefeated") refuse();
+    return;
+  }
+  if (round.characterAction === null) refuse();
+  if (outcome !== (byAction ?? "characterFled")) refuse();
+}
+
+/**
+ * The rounds of an encounter, agreeing with each other and with the record's own `outcome`, reading no game
+ * data (D-213). A dodge that avoided a blow left the character the health it had before that blow, which
+ * the character's action of the round gives, or else the blow of the round before.
+ */
+function exchanges(value: unknown, outcome: CombatOutcome): CombatExchange[] {
+  const rounds = list(value).map(exchange);
+  let health: number | undefined;
+  rounds.forEach((round, index) => {
+    agreeEnd(round, index === rounds.length - 1, outcome);
+    health = healthAfterAction(round) ?? health;
+    if (round.creatureAction?.kind !== "strike") return;
+    const { missed, characterHealth } = round.creatureAction;
+    if (missed && health !== undefined && characterHealth !== health) refuse();
+    health = characterHealth;
   });
-  return turns;
+  return rounds;
 }
 
 /**
  * The result of an encounter of a map run: its gear, backpack, practice, energy and Otulina, read as
- * a map run's are, and its turns. Who may act first, which turns the creature may lose and which
- * outcomes the map allows are not compared with the skills, the actions' data or the map, since a
- * change of the data would otherwise refuse a save the game itself wrote (D-213).
+ * a map run's are, and its rounds. Which turns the creature may lose and which outcomes the map allows
+ * are not compared with the skills, the actions' data or the map, since a change of the data would
+ * otherwise refuse a save the game itself wrote (D-213).
  */
 function combatResult(value: unknown): CombatResult {
   const read = fields(value, [
@@ -1383,7 +1539,6 @@ function combatResult(value: unknown): CombatResult {
     "characterHealth",
     "creatureHealth",
     "outcome",
-    "characterFirst",
     "exchanges",
     "ruleStarts",
     "gear",
@@ -1401,14 +1556,12 @@ function combatResult(value: unknown): CombatResult {
   const heldPieces = gearPieces(read.gearPieces, runPiece);
   agreeGearWithPieces(held, heldPieces);
   const outcome = oneOf(read.outcome, COMBAT_OUTCOMES);
-  const first = flag(read.characterFirst);
   return {
     practice: practice(read.practice),
     characterHealth: finite(read.characterHealth, 0),
     creatureHealth: finite(read.creatureHealth, 0),
     outcome,
-    characterFirst: first,
-    exchanges: exchanges(read.exchanges, first, outcome),
+    exchanges: exchanges(read.exchanges, outcome),
     ruleStarts: ruleCounts(read.ruleStarts),
     gear: held,
     backpack: left,
@@ -1872,8 +2025,12 @@ function namesInnerRule({ current, lastCombat }: MapRun): boolean {
   const numbers: RuleId[] = [];
   if (current?.activity.kind === "rule") numbers.push(current.activity.ruleId);
   const fight = lastCombat?.result;
-  for (const { characterAction } of fight?.exchanges ?? [])
+  for (const { characterAction, creatureAction } of fight?.exchanges ?? []) {
     if (characterAction) numbers.push(characterAction.ruleId);
+    if (creatureAction?.kind !== "strike") continue;
+    const { defence } = creatureAction;
+    if (defence?.kind === "dodge") numbers.push(defence.ruleId);
+  }
   numbers.push(...Object.keys(fight?.ruleStarts ?? {}).map(Number));
   return numbers.some((id) => innerRuleOf(id) !== null);
 }

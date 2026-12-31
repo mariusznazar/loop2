@@ -399,20 +399,17 @@ export type CombatReaction =
 
 /**
  * The creature's turn: the blow it announced, or its lost turn, an entry of its own among the turns
- * (D-140). `missed` is true of a blow that a dodge avoided, whose damage is 0. No fight gives a `guard` or
- * a `dodge` any more; only a record of an old form holds one.
+ * (D-140). `missed` is true of a blow that a dodge avoided, whose damage is 0.
  */
 export type CombatCreatureAction =
   | {
       kind: "strike";
       damage: number;
       characterHealth: number;
-      missed?: boolean;
+      missed: boolean;
       /** Null where no rule with „Odskocz” held. */
-      defence?: CombatDefence | null;
+      defence: CombatDefence | null;
     }
-  | { kind: "guard" }
-  | { kind: "dodge" }
   | { kind: "lost" };
 
 /**
@@ -475,23 +472,18 @@ export type CombatCharacterAction = {
    */
   power?: WeaponPower;
   /** Whether the creature dodged the action, which then did nothing but take its cost (D-1262). */
-  missed?: boolean;
+  missed: boolean;
   /** Null where the creature did not react. */
-  reaction?: CombatReaction | null;
-  /** No fight gives these two any more; only a record of an old form holds them. */
-  bounced?: boolean;
-  toppled?: boolean;
+  reaction: CombatReaction | null;
 };
 
 /**
- * What burning did to the creature in a turn. No fight gives a `slow` any more; only a record of the old
- * form holds one. `ends` is true in the effect's last turn, and never where that part of the creature ended the fight.
+ * What burning did to the creature in a turn. `ends` is true in the effect's last turn, and never where
+ * that part of the creature ended the fight.
  */
 export type CombatCreatureEffects = {
   /** The health the fire took and the creature's health after it. */
   burn?: { damage: number; creatureHealth: number; ends: boolean };
-  /** `takesTurn` is true where slowing alone took the turn: one a stun took too is the stun's. */
-  slow?: { takesTurn: boolean; ends: boolean };
 };
 
 /**
@@ -508,14 +500,14 @@ export type CombatStrength = { character: number; creature: number | null };
  */
 export type CombatExchange = {
   /** The place of the announced blow in the creature's sequence, counted from 0; null in a lost turn. */
-  announced?: number | null;
+  announced: number | null;
   /** Whether the creature had the stamina for a defence at the announcement; false in a lost turn. */
-  defends?: boolean;
+  defends: boolean;
   /**
    * The strength after the character's turn, after the creature's and after the return at the end of the
    * round, which a round that ended the fight does not give.
    */
-  strengths?: {
+  strengths: {
     afterCharacter: CombatStrength;
     afterCreature: CombatStrength;
     afterReturn: CombatStrength;
@@ -529,16 +521,13 @@ export type CombatExchange = {
 /**
  * What an encounter gave: besides the health of both sides, the exchanges and the starts of rules,
  * the gear, backpack, pieces, blows lost, nature energy and Otulina of the character as its turns
- * left them, which the map run takes when the turns resolve (D-141). `characterFirst` is true of every
- * fight, since the character acts before the creature's move (D-140); only a record of the old form can
- * hold false.
+ * left them, which the map run takes when the turns resolve (D-141).
  */
 export type CombatResult = {
   practice: Practice;
   characterHealth: number;
   creatureHealth: number;
   outcome: CombatOutcome;
-  characterFirst: boolean;
   exchanges: CombatExchange[];
   ruleStarts: Record<RuleId, number>;
   gear: Gear;

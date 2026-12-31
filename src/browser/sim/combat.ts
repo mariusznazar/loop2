@@ -825,7 +825,6 @@ export function resolveTurns(
     characterHealth: fight.characterHealth,
     creatureHealth: fight.creatureHealth,
     outcome: outcomeOf(fight),
-    characterFirst: true,
     exchanges,
     ruleStarts,
     practice: fight.practice,

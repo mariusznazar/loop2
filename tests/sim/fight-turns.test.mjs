@@ -169,7 +169,6 @@ test("each creature repeats its own sequence of blows from its first one", () =>
   assert.deepEqual(moves(idle("wolf"), 5), [4, 10, 4, 10, 4]);
   assert.deepEqual(moves(idle("bear"), 5), [7, 7, 24, 7, 7]);
   assert.deepEqual(moves(idle("fox"), 4), [3, 8, 3, 8]);
-  assert.equal(idle("wolf").characterFirst, true);
 });
 
 test("the character's turn comes first, and a creature its action beats strikes no blow", () => {

@@ -93,12 +93,6 @@ test("each step shows the acting side and the answer on one clock", () => {
       "holdOffHit",
       50,
     ],
-    [
-      creature("dodge", false, "readiness"),
-      ["wolf-poses.png", 3, -7, 0],
-      "standReady",
-    ],
-    [creature("dodge", false, "stands"), ["wolf-poses.png", 3, -7, 0], "stand"],
     [KICK, ["wolf-poses.png", 6, -4, 0], "kick"],
     [
       character("gust", "balanceLost"),

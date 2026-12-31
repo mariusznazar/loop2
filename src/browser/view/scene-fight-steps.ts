@@ -36,7 +36,6 @@ export function creatureDoing(
   if (step.side === "fall") return "fall";
   if (step.side === "creature") {
     if (step.action === "lost") return "lostTurn";
-    if (step.action === "dodge") return "dodge";
     // A blow the character's dodge avoided goes past it, and nothing throws the creature back.
     return step.tookHealth || step.dodge === "avoided" ? "bite" : "biteHeldOff";
   }

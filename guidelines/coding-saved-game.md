@@ -100,7 +100,7 @@ brakowało (D-246),
 `waiting` w pętli, czyli czekanie na komplet, obecny dokładnie wtedy, gdy `run`
 tej pętli jest `null` (D-241),
 `enchantment` na egzemplarzu, `madeHere` na egzemplarzu przebiegu mapy,
-`creatureEffects` w turze walki, `power` w działaniu postaci w walce, `functions`
+`creatureEffects` w rundzie walki, `power` w działaniu postaci w walce, `functions`
 razem z `nextFunctionId` w grze, `functions` razem z `baseFunctions` w kopii przebiegu,
 `variables` razem z `nextVariableId` w funkcji, `values` w użyciu funkcji i znaki
 `thingVariable` i `numberVariable` w regułach funkcji, niżej, `besides` w „Idź”, czyli
@@ -229,14 +229,34 @@ zrobionych albo wydobytych na tej mapie (sznur, ruda), a każda jest od 1
 i najwyżej taka, ile sztuk tego przedmiotu trzyma plecak przebiegu. Czy mapa
 o przedmiot prosi, wczytanie nie sprawdza (D-213).
 
-Tura walki w zapisie wyniku walki (`exchange`) może nieść `creatureEffects`, czyli
-to, co podpalenie i spowolnienie zrobiły w tej turze. Klucz jest nieobecny, gdy
-żaden z nich nie działał; gdy jest, ma co najmniej jeden z kluczy `burn` i `slow`,
-a każdy obecny tam, gdzie działał, i żadnego innego. Działanie postaci w walce
-może nieść `power` (D-791): klucz nieobecny albo jedna z mocy `flame`, `ember`,
-`frost`, i tylko przy ciosie (`strike`) albo rzucie (`throwWeapon`), który zostawił
-stworzenie przy zdrowiu. Cios albo rzut, który stworzenie zabił, i każde inne działanie
-nie niosą `power`.
+Rundę walki w zapisie wyniku walki czyta `exchange`: miejsce zapowiedzianego ciosu
+(`announced`, `null` w turze, którą stworzenie traci), to, czy stworzenie miało siły na
+obronę (`defends`), działanie postaci z odpowiedzią stworzenia (`reaction`), turę
+stworzenia z obroną postaci (`defence`) i siły obu stron po turze postaci, po turze
+stworzenia i na końcu rundy (`strengths`). Wczytanie porównuje pola tego zapisu tylko
+między sobą i niczego z danymi gry (D-213):
+
+- tura stracona nie ma zapowiedzi ani obrony stworzenia, a cios stoi tylko tam, gdzie
+  stworzenie go zapowiedziało; miejsca zapowiedzianego ciosu wczytanie nie porównuje
+  z kolejnością ciosów w danych;
+- odpowiedź stworzenia (`reaction`) stoi tylko w rundzie, w której miało ono siły na
+  obronę, i tylko przy „Uderz”, „Kopnij” i „Iskra”;
+- działanie chybione (`missed`) ma unik stworzenia z `avoided` równym `true`, a nie ma
+  obrażeń, `power` ani pękniętej broni;
+- kontratak nie dodaje postaci zdrowia; jego obrażenia mogą być większe niż zdrowie, które
+  zastał, i zostawia wtedy 0;
+- cios chybiony ma unik postaci z `avoided` równym `true`, nie ma obrażeń i zostawia zdrowie
+  postaci takie, jakie było; unik nieudany nie zadaje obrażeń z „Kontry”;
+- żadna liczba w `strengths` nie jest mniejsza od 0, a siły stworzenia są `null` w każdej
+  z trzech chwil albo w żadnej;
+- strona pokonana nie robi już nic: tury stworzenia (`creatureAction`) brakuje tylko
+  w ostatniej rundzie, a powód zgadza się z wynikiem walki.
+
+Runda może nieść `creatureEffects`, czyli to, co w niej zrobiło podpalenie. Klucz jest
+nieobecny, gdy stworzenie nie płonęło, a gdy jest, ma dokładnie klucz `burn`. Działanie
+postaci w walce może nieść `power` (D-791): klucz nieobecny albo jedna z mocy `flame`,
+`ember`, `frost`, i tylko przy ciosie (`strike`) albo rzucie (`throwWeapon`), który
+trafił i zostawił stworzenie przy zdrowiu.
 
 Czynności i warunki programu obozowego `checkStoredProgram` porównuje z listami
 obozu z `src/browser/sim/data/camp-programs.ts` i odmawia programu, który trzyma

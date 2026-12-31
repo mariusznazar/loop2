@@ -127,6 +127,24 @@ test("„Zawierucha” and the rounds the creature loses after it read that it l
   );
 });
 
+/** A round the wolf loses, whole as the saved game holds it, with one strength of both sides throughout. */
+const stored = (creatureAction, characterAction) => {
+  const strength = { character: 50, creature: 30 };
+  return {
+    ...turn(creatureAction, {
+      ...characterAction,
+      missed: false,
+      reaction: null,
+    }),
+    announced: null,
+    strengths: {
+      afterCharacter: strength,
+      afterCreature: strength,
+      afterReturn: strength,
+    },
+  };
+};
+
 // Catches a result that a load gives back with its lost turn or its flight worded
 // as before the save: the words of a loaded encounter are those of the same encounter as it was played.
 test("an encounter loaded from a saved game reads the same words, the lost turn kept", () => {
@@ -156,11 +174,10 @@ test("an encounter loaded from a saved game reads the same words, the lost turn 
   const written = {
     ...resolveCombat({ ...sent.run, character }, "wolf", KICKING),
     outcome: "creatureDefeated",
-    // The saved game takes no announcement of a round yet, so these rounds hold none.
     exchanges: [
-      { creatureAction: LOST, characterAction: cast("gale", 24) },
-      { creatureAction: LOST, characterAction: cast("spark", 18, 6) },
-      { creatureAction: null, characterAction: cast("spark", 0, 6) },
+      stored(LOST, cast("gale", 24)),
+      stored(LOST, cast("spark", 18, 6)),
+      stored(null, cast("spark", 0, 6)),
     ],
   };
   const document = JSON.parse(

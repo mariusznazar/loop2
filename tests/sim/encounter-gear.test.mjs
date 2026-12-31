@@ -150,7 +150,6 @@ test("a fight that broke a shield leaves the saved game, the events and the reco
   assert.deepEqual(Object.keys(state.run.lastCombat.result).sort(), [
     "backpack",
     "backpackPieces",
-    "characterFirst",
     "characterHealth",
     "creatureHealth",
     "exchanges",
