@@ -5,7 +5,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
-import { composeRung, MAPS } from "../../dist/browser/sim/data/maps.js";
+import {
+  composeMaps,
+  composeRung,
+  MAPS,
+  ROWS,
+} from "../../dist/browser/sim/data/maps.js";
 import {
   createCharacter,
   restart,
@@ -313,3 +318,37 @@ for (const mapId of DISH_MAPS) {
       assert.doesNotMatch(text, /potraw|zup|wywar|grzyb|gotow|kuchar|danie/i);
   });
 }
+
+// Catches a food that a marked map lets in because nobody wrote it on the map's list.
+test("a food added to the data, and what it is made of, stay out of the maps that keep food in the chest with no list touched", () => {
+  // decision: D-1092 "The list of items such a map keeps out (D-187) names every such thing the game's data hold, and the game works that part of the list out from the data of the things, with none of them written by hand at the map."
+  // decision: D-1290 "The game works that part of the list out from the data of the things, with none of them written by hand at the map."
+  // A food that is no dish, made of moss, which nothing else keeps out.
+  ITEMS.trialFood = {
+    ...ITEMS.mushroom,
+    recipe: { uses: [{ item: "moss", count: 1 }], minutes: 5 },
+  };
+  try {
+    const maps = composeMaps(ROWS);
+    assert.deepEqual(maps.forestSaplings.keepsOut, [
+      "fiber",
+      "berry",
+      "moss",
+      "driedBerry",
+      "mushroom",
+      "trialFood",
+    ]);
+    assert.deepEqual(maps.forestCrossroads.keepsOut, [
+      "berry",
+      "moss",
+      "driedBerry",
+      "mushroom",
+      "berrySoup",
+      "mossBrew",
+      "mushroomsWithBerries",
+      "trialFood",
+    ]);
+  } finally {
+    delete ITEMS.trialFood;
+  }
+});

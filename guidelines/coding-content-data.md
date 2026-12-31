@@ -59,6 +59,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/landscape-words.ts` | copy | — |
 | `src/browser/sim/data/map-checks.ts` | copy | — |
 | `src/browser/sim/data/map-defs.ts` | copy | — |
+| `src/browser/sim/data/map-food.ts` | copy | — |
 | `src/browser/sim/data/map-rows-cook.ts` | copy | — |
 | `src/browser/sim/data/map-rows-furnace.ts` | copy | — |
 | `src/browser/sim/data/map-rows-mage.ts` | copy | — |

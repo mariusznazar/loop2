@@ -43,7 +43,8 @@ function checkFurnace(id: string, map: MapDef): void {
 
 /**
  * Refuses those fed of an empty list or on a tile outside the map, and a count of the minutes they
- * stay fed that is asked without them or is no whole number above zero (D-136).
+ * stay fed that is asked without them or is no whole number above zero (D-136), or on a map that
+ * lets food come from the chest (D-1092).
  */
 function checkFed(id: string, map: MapDef): void {
   const { fed, solving } = map;
@@ -62,6 +63,10 @@ function checkFed(id: string, map: MapDef): void {
   if (!Number.isInteger(fedStreak) || fedStreak <= 0)
     throw new Error(
       `the map ${id} asks for those fed for ${fedStreak} minutes, no whole number above 0`,
+    );
+  if (map.foodFromChest !== "none")
+    throw new Error(
+      `the map ${id} asks for those fed and lets food come from the chest`,
     );
 }
 

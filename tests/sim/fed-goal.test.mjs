@@ -18,6 +18,7 @@ const IDLE = programFromRules();
 const row = (fields = {}) => ({
   ...MAPS.forest,
   fed: FED,
+  foodFromChest: "none",
   solving: { streak: 240, fedStreak: 240 },
   ...fields,
 });
