@@ -1,0 +1,27 @@
+top stands {"y":968,"max":1457,"room":"229px","pad":"229px","frame":"523-732","amber":"414-510","sheet":null}
+top button /Wzn/ 48x48
+top paces paused with hint pace 1×:48x48 2×:48x48 4×:48x48 8×:48x48 16×:48x48 | under 48: button collapser own-touch-field:40x40
+top player to top {"y":0,"max":1457,"room":"229px","pad":"229px","frame":"523-732","amber":"1382-1478","sheet":null}
+top player to end {"y":1457,"max":1457,"room":"229px","pad":"229px","frame":"523-732","amber":"-75-21","sheet":null}
+top paces running pace 1×:48x48 2×:48x48 4×:48x48 8×:48x48 16×:48x48 | under 48: button collapser own-touch-field:40x40 {"y":0,"max":1476,"room":"229px","pad":"229px","frame":"523-732","amber":"1382-1478","sheet":null}
+top at end before Rozumiem {"y":1457,"max":1457,"room":"229px","pad":"229px","frame":"523-732","amber":"-75-21","sheet":null}
+top after Rozumiem {"y":1228,"max":1228,"room":"","pad":"0px","frame":null,"amber":"154-250","sheet":null}
+top paces paused no hint pace 1×:48x48 2×:48x48 4×:48x48 8×:48x48 16×:48x48 | under 48: button collapser own-touch-field:40x40
+low stands {"y":1325,"max":1457,"room":"229px","pad":"229px","frame":"523-732","amber":"413-510","sheet":null}
+low button /Wzn/ 48x48
+low paces paused with hint pace 1×:48x48 2×:48x48 4×:48x48 8×:48x48 16×:48x48 | under 48: button collapser own-touch-field:40x40
+low player to top {"y":0,"max":1457,"room":"229px","pad":"229px","frame":"523-732","amber":"1738-1835","sheet":null}
+low player to end {"y":1457,"max":1457,"room":"229px","pad":"229px","frame":"523-732","amber":"281-378","sheet":null}
+low paces running pace 1×:48x48 2×:48x48 4×:48x48 8×:48x48 16×:48x48 | under 48: button collapser own-touch-field:40x40 {"y":0,"max":1476,"room":"229px","pad":"229px","frame":"523-732","amber":"1757-1854","sheet":null}
+low at end before Rozumiem {"y":1457,"max":1457,"room":"229px","pad":"229px","frame":"523-732","amber":"281-378","sheet":null}
+low after Rozumiem {"y":1228,"max":1228,"room":"","pad":"0px","frame":null,"amber":"510-607","sheet":null}
+low paces paused no hint pace 1×:48x48 2×:48x48 4×:48x48 8×:48x48 16×:48x48 | under 48: button collapser own-touch-field:40x40
+computer {"y":0,"max":324,"room":"","pad":"0px","frame":null,"amber":"491-568","sheet":null}
+computer resized to 360 {"y":0,"max":1228,"room":"","pad":"0px","frame":null,"amber":"1382-1478","sheet":null}
+back to 1280 {"y":0,"max":324,"room":"","pad":"0px","frame":null,"amber":"491-568","sheet":null}
+sheet case stands {"y":968,"max":1457,"room":"229px","pad":"229px","frame":"523-732","amber":"414-510","sheet":null}
+high sheet: waits {"y":968,"max":1457,"room":"229px","pad":"229px","frame":"hidden","amber":"414-510","sheet":"100-736"}
+high sheet gone {"y":968,"max":1457,"room":"229px","pad":"229px","frame":"523-732","amber":"414-510","sheet":null}
+low sheet at the end {"y":1457,"max":1457,"room":"229px","pad":"229px","frame":"283-492","amber":"-75-21","sheet":"500-740"}
+low sheet after Rozumiem {"y":1228,"max":1228,"room":"","pad":"0px","frame":null,"amber":"154-250","sheet":"500-740"}
+first visit {"y":0,"max":0,"room":"","pad":"0px","frame":null,"amber":null,"sheet":null}
