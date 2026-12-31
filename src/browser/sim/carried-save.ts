@@ -80,6 +80,9 @@ export const FIRST_CARRIED_VERSION = 24;
 /** The first version in which the mage passes over the rules of making and repair that a craftsman does (D-563). */
 const MAGE_PASSES_OVER_FROM = 27;
 
+/** The first version of the fight with announced moves, which a program of an older game does not answer (D-1244). */
+const ANNOUNCED_MOVES_FROM = 47;
+
 /** A part of the document that could not be read, by the name the player reads for it. */
 const PART_NAMES: Record<
   | UnreadPart
@@ -141,6 +144,8 @@ export type CarryingReport = {
   passedOverWords: { mageWord: string; makerWord: string };
   /** The name of the program made from the copy of the manual map run, or null where none was (D-546). */
   keptProgram: string | null;
+  /** Whether the game is older than the fight with announced moves and its player knows a creature (D-1244). */
+  fightChanged: boolean;
 };
 
 /** What the reader answers for a document. */
@@ -650,6 +655,9 @@ function carriedGame(
         version < MAGE_PASSES_OVER_FROM ? namesPassedOver(kept.programs) : [],
       passedOverWords: passedOverWords(),
       keptProgram: kept.name,
+      fightChanged:
+        version < ANNOUNCED_MOVES_FROM &&
+        state.understanding.creatures.length > 0,
     },
   };
 }

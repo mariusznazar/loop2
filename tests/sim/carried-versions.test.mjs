@@ -1,13 +1,13 @@
-// The carried versions: one full document each of versions 24 to 45 carried into a new game,
+// The carried versions: one full document each of versions 24 to 46 carried into a new game,
 // what stayed of each and what was named as lost, the identifiers of the version 24 document found in
 // today's data, and the numbers at their edge and the former names made up beside it (D-206, D-213,
 // D-549). The documents of versions 24 to 29 stand in `carried-documents.mjs`, and those of
-// versions 30 to 45 in `carried-document-30.mjs`, `carried-document-31.mjs`,
+// versions 30 to 46 in `carried-document-30.mjs`, `carried-document-31.mjs`,
 // `carried-document-32.mjs`, `carried-document-33.mjs`, `carried-document-34.mjs`,
 // `carried-document-35.mjs`, `carried-document-36.mjs`, `carried-document-37.mjs`,
 // `carried-document-38.mjs`, `carried-document-39.mjs`, `carried-document-40.mjs`,
 // `carried-document-41.mjs`, `carried-document-42.mjs`, `carried-document-43.mjs`,
-// `carried-document-44.mjs` and `carried-document-45.mjs`.
+// `carried-document-44.mjs`, `carried-document-45.mjs` and `carried-document-46.mjs`.
 // invariant: save-version
 // invariant: saved-game-reader
 import assert from "node:assert/strict";
@@ -42,6 +42,7 @@ import { DOCUMENT_OF_42 } from "./carried-document-42.mjs";
 import { DOCUMENT_OF_43 } from "./carried-document-43.mjs";
 import { DOCUMENT_OF_44 } from "./carried-document-44.mjs";
 import { DOCUMENT_OF_45 } from "./carried-document-45.mjs";
+import { DOCUMENT_OF_46 } from "./carried-document-46.mjs";
 import { DOCUMENT_OF_30 } from "./carried-document-30.mjs";
 import { DOCUMENT_OF_31 } from "./carried-document-31.mjs";
 import { DOCUMENT_OF_32 } from "./carried-document-32.mjs";
@@ -1260,6 +1261,106 @@ test("the document of version 45 is carried with each „Idź” as it stood, wi
   for (const walk of walks)
     assert.deepEqual(Object.keys(walk).sort(), ["kind", "resource"]);
 });
+
+test("the document of version 46 is carried with each „Idź” and all its things, its functions, their variables and the values of their uses as they stood, and the strict load refuses it as of another version", () => {
+  // invariant: save-version
+  // invariant: saved-game-reader
+  // decision: D-1230 "The saved game state holds all the things of „Idź”, and an „Idź” from an older one enters with its one thing."
+  assert.deepEqual(loadSavedGame(structuredClone(DOCUMENT_OF_46)), {
+    ok: false,
+    reason: "version",
+  });
+  const { game } = DOCUMENT_OF_46;
+  const { state, report } = carried(DOCUMENT_OF_46);
+  assert.equal(report.rescued, false);
+  assert.deepEqual(report.lost, []);
+  assert.deepEqual(report.emptiedTrees, emptiedTreesOf(46));
+  assert.deepEqual(characterNames(state), ["Ala", "Ola", "Ewa", "Ula"]);
+  // Every program of the list with its content, each rule with „Kopnij w łapę” holding „Kopnij” (D-1244).
+  const held = game.programs.map(({ program }) => program);
+  assert.match(JSON.stringify(held), /"kickPaw"/, "precondition");
+  assert.deepEqual(
+    state.programs.slice(0, -1).map(({ program }) => program),
+    JSON.parse(JSON.stringify(held).replaceAll('"kickPaw"', '"kick"')),
+  );
+  const [changed] = game.run.copy.functions;
+  assert.deepEqual(state.functions, [
+    ...game.functions,
+    { ...changed, id: 8, name: "Jedzenie (2)" },
+  ]);
+  const walks = state.programs
+    .flatMap(({ program }) => program.groups.flatMap(({ rules }) => rules))
+    .map(({ action }) => action)
+    .filter(({ besides }) => besides !== undefined);
+  assert.deepEqual(walks[0], {
+    kind: "walkTo",
+    resource: "berry",
+    besides: [{ resource: "stick" }, { resource: "moss" }],
+  });
+  assert.equal(report.outingEnded, true);
+  assert.equal(state.run, null);
+  assert.deepEqual(state.loops, {});
+});
+
+for (const older of [DOCUMENT_OF_44, DOCUMENT_OF_45, DOCUMENT_OF_46]) {
+  test(`„Kopnij w łapę” of version ${older.version} is carried as „Kopnij” in a function and in the copy of the map run, and a loop whose program holds it ends as any other`, () => {
+    // invariant: saved-game-reader
+    // decision: D-1244 "A game carried from before that fight holds „Kopnij” wherever its programs held „Kopnij w łapę”."
+    const withAction = (kind) =>
+      edited(older, (game) => {
+        const { copy } = game.run;
+        for (const { rules } of [
+          game.functions[0],
+          copy.functions[0],
+          copy.program.groups[0],
+          game.loops[2].program.groups[0],
+        ])
+          rules[0].action = { kind };
+      });
+    const answer = carried(withAction("kickPaw"));
+    const { state, report } = answer;
+    assert.deepEqual(report.lost, []);
+    const kick = { kind: "kick" };
+    assert.deepEqual(state.functions[0].rules[0].action, kick);
+    // The function the map run changed stands last, as the kept program does.
+    assert.deepEqual(state.functions.at(-1).rules[0].action, kick);
+    const { groups } = state.programs.at(-1).program;
+    assert.deepEqual(groups[0].rules[0].action, kick);
+    assert.deepEqual(answer, carried(withAction("kick")));
+  });
+
+  test(`a map run of version ${older.version} in a fight ends as one with no fight`, () => {
+    // invariant: saved-game-reader
+    // decision: D-546 "The manual map run and the earning loops of a carried game (D-206) end: every character gets its gear back as at the end of a map run"
+    const document = edited(older, (game) => {
+      const fight = game.run.lastCombat;
+      assert.ok(fight.result.exchanges.length > 0, "precondition");
+      game.run.activeCombat = { ...fight, resolveMinute: game.run.minute + 5 };
+    });
+    const answer = carried(document);
+    assert.equal(answer.report.outingEnded, true);
+    assert.equal(answer.state.run, null);
+    assert.deepEqual(answer, carried(older));
+  });
+
+  test(`a player of version ${older.version} who knows a creature knows „Przeciwnik szykuje” and „Wytrzymałość” after the carrying, and one who knows none does not`, () => {
+    // invariant: saved-game-reader
+    // decision: D-548 "An attack of any creature (D-128) is such an event of an entry too, and any creature the Understanding holds proves it."
+    // decision: D-143 "The first attack of any creature brings the condition „Wytrzymałość” (D-151) into the Understanding too, to every character."
+    const ofFight = ["opponentPrepares", "staminaBelow"];
+    const knownWith = (creatures) => {
+      const document = edited(older, (game) => {
+        game.understanding.creatures = creatures;
+        for (const id of ofFight)
+          assert.ok(!game.understanding.conditions.includes(id), id);
+      });
+      const { conditions } = carried(document).state.understanding;
+      return ofFight.filter((id) => conditions.includes(id));
+    };
+    assert.deepEqual(knownWith(["wolf"]), ofFight);
+    assert.deepEqual(knownWith([]), []);
+  });
+}
 
 test("the variables of the functions, their marks and the values of the uses stay in the game carried from the current version", () => {
   // invariant: saved-game-reader

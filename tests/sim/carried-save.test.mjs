@@ -174,7 +174,25 @@ test("the full document of the current version, carried, keeps the characters an
     programsPassedOver: [],
     passedOverWords: { mageWord: "mag", makerWord: "rzemieślnik" },
     keptProgram: "Program 2 (z wyprawy)",
+    fightChanged: false,
   });
+});
+
+test("the report says that the fight changed only for a document older than the fight with announced moves whose player knows a creature", () => {
+  // decision: D-1244 "It is true for a player who knows a creature and whose game is older than the fight with announced moves"
+  const fightChanged = (version, creatures) => {
+    const document = structuredClone(DOCUMENT);
+    document.version = version;
+    document.game.understanding.creatures = creatures;
+    return carried(document).report.fightChanged;
+  };
+  for (const version of [24, 26, 44, 46]) {
+    assert.equal(fightChanged(version, ["wolf"]), true, `version ${version}`);
+    assert.equal(fightChanged(version, []), false, `version ${version}, none`);
+    // A list nobody can read proves no creature.
+    assert.equal(fightChanged(version, 5), false, `version ${version}, unread`);
+  }
+  assert.equal(fightChanged(47, ["wolf"]), false);
 });
 
 test("the same rule of making a club is named only in a document from before version 27", () => {
