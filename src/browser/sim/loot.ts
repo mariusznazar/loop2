@@ -1,6 +1,7 @@
 import { backpackRoom } from "./character.js";
 import type { MapId } from "./data/maps.js";
 import { CREATURES, type CreatureId } from "./data/creatures.js";
+import { piecesFitting, placesOf } from "./places.js";
 import type { Backpack, RunCharacter, TripEntry } from "./types.js";
 
 /**
@@ -20,7 +21,7 @@ export type Looting = { character: RunCharacter; event: LootEvent | null };
 
 /**
  * The loot of a beaten `creature` in `minute` into the backpack of `character` (D-480): each piece goes in
- * in the order of the creature's row while the backpack, all its items together, has room under its
+ * in the order of the creature's row where it fits whole into the free places of the backpack under its
  * height, the character's carrying capacity raised by the item worn on „Plecy” where one is worn
  * (D-64); the pieces with no room are lost (D-460). No action and no time is spent.
  * The character and the creature's data are not changed.
@@ -38,8 +39,8 @@ export function lootBeaten(
   const taken: TripEntry[] = [];
   const lost: TripEntry[] = [];
   for (const { item, count } of row) {
-    const kept = Math.min(count, room);
-    room -= kept;
+    const kept = Math.min(count, piecesFitting(item, room));
+    room -= kept * placesOf(item);
     backpack[item] += kept;
     if (kept > 0) taken.push({ item, count: kept });
     if (count > kept) lost.push({ item, count: count - kept });

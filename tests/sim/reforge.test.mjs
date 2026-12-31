@@ -261,3 +261,15 @@ test("a rule asking for ore that „Przekuj” gives back has no fault of its th
   };
   assert.equal(faultOfForge(gatherFiber, rope, reforge), "threshold");
 });
+
+test("the room for the ore is counted in the places of the ore", (t) => {
+  // decision: D-64 "A piece takes the places its item's data give"
+  ITEMS.ore.places = 5;
+  t.after(() => delete ITEMS.ore.places);
+  const cap = backpackCap(at({}).character);
+  // 5 free places once the sword is gone: one piece of ore of the 3.
+  assert.equal(
+    actionRefusal(at({ items: { stick: cap - 5 } }), REFORGE),
+    "za mało miejsca w plecaku: 1 z 3",
+  );
+});

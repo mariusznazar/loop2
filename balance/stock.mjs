@@ -28,6 +28,7 @@ import {
   setProgram,
 } from "../dist/browser/sim/game.js";
 import { keptPieceByPiece } from "../dist/browser/sim/piece-keeping.js";
+import { placesTaken } from "../dist/browser/sim/places.js";
 import { chestRoom, clipTrip } from "../dist/browser/sim/trip.js";
 import { skillsFor, withGiven, withThings } from "./character.mjs";
 import { DEFAULT_CAP_MINUTES, makeState, prerequisitesOf } from "./engine.mjs";
@@ -381,7 +382,7 @@ export function bestAttempt(attempts, take) {
 
 /**
  * The stock of a take list that needs no run, or null where the list needs the runs of the candidates:
- * an empty list is complete with no run; one that is more than the chest holds, or that no candidate
+ * an empty list is complete with no run; one that takes more places than the chest has, or that no candidate
  * can give, is not complete.
  */
 function stockWithoutRuns(take, candidates) {
@@ -393,7 +394,7 @@ function stockWithoutRuns(take, candidates) {
     mapId: null,
   };
   if (take.length === 0) return { ...none, complete: true };
-  if (total(take) > BALANCE.chestCapacity) return none;
+  if (placesTaken(needOf(take)) > BALANCE.chestCapacity) return none;
   if (candidates.length === 0) return none;
   return null;
 }
@@ -555,7 +556,7 @@ export function stocksFor(options) {
  * chest standing first (D-477, D-952). Gives `{ runs, complete, chest, chestPieces, mapId }`, and
  * `feederMapId` where the stock came from a fed attempt; the chest's counts and, beside them, the pieces
  * of the kinds kept piece by piece as those runs made and brought them out, their numbers and wear as
- * they stand. A list that is empty needs no run; one that is more than the chest holds, or that no map
+ * they stand. A list that is empty needs no run; one that takes more places than the chest has, or that no map
  * gives, is not complete.
  */
 export function stockFor({ take, ...options }) {

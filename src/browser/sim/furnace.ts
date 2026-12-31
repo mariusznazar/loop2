@@ -3,6 +3,7 @@
 // paid where the other actions pay theirs, in `landing.ts`; only „Przekuj” (D-995), which takes a
 // piece by its wear and gives pieces back, says here what it leaves in the backpack.
 import { backpackRoom, shortOfOne } from "./character.js";
+import { piecesFitting } from "./places.js";
 import { ACTIONS } from "./data/actions.js";
 import { FURNACE } from "./data/furnace.js";
 import { ITEMS, type ItemId } from "./data/items.js";
@@ -158,14 +159,15 @@ function reforgePieceRefusal(
     const unit = ITEMS[item].tool === undefined ? "ciosów" : "użyć";
     return `za małe zużycie: ${worst.wear} z ${wearToReforge(worst)} ${unit}`;
   }
-  const { count } = ITEMS[item].reforge!.returns;
-  const room = backpackRoom(
+  const { item: returned, count } = ITEMS[item].reforge!.returns;
+  const free = backpackRoom(
     {
       ...character,
       backpack: { ...character.backpack, [item]: character.backpack[item] - 1 },
     },
     mapId,
   );
+  const room = piecesFitting(returned, free);
   return room < count ? `za mało miejsca w plecaku: ${room} z ${count}` : null;
 }
 

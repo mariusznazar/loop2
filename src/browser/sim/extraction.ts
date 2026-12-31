@@ -9,6 +9,7 @@ import { tileAt } from "./hex.js";
 import { madeOnOrder } from "./made-here.js";
 import { handRefusal } from "./mending.js";
 import { wearLimit, type Piece } from "./pieces.js";
+import { piecesFitting } from "./places.js";
 import { nextRandom } from "./random.js";
 import { skillBonus } from "./skills.js";
 import type { Action, CharacterSkills, MapRun, RunCharacter } from "./types.js";
@@ -66,7 +67,7 @@ export function extractionRefusal(
   if (stock <= 0) return `tu nie leży ${itemName(resource)}`;
   if (split && stock < splitPieces)
     return `za mało ${RESOURCES[resource].genitive}`;
-  const room = backpackRoom(character, mapId);
+  const room = piecesFitting(resource, backpackRoom(character, mapId));
   if (room <= 0) return "plecak pełny";
   if (split && room < splitPieces)
     return `za mało miejsca w plecaku: ${room} z ${splitPieces}`;
@@ -128,7 +129,7 @@ export function finishExtraction(
   const taken = hit
     ? Math.min(
         stock,
-        backpackRoom(character, state.mapId),
+        piecesFitting(resource, backpackRoom(character, state.mapId)),
         extractionAmount(action, skills),
       )
     : 0;

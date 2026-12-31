@@ -37,6 +37,7 @@ import {
   skillsGrowing,
 } from "./skills.js";
 import { backpackToolKind } from "./tools.js";
+import { placesTaken } from "./places.js";
 import { chestRoom } from "./trip.js";
 import {
   programInRepertoire,
@@ -240,7 +241,8 @@ export function cookingMaterialsRefusal(
 ): Refusal {
   if (!cooksAt(character, action)) return "passed";
   const { portions } = (ACTIONS[action.kind] as ActionDef).cooks!;
-  return chestRefusal(store, cookingPieces(action.kind, action.item), portions);
+  const made = { [action.item]: portions };
+  return chestRefusal(store, cookingPieces(action.kind, action.item), made);
 }
 
 /**
@@ -285,18 +287,19 @@ export function materialsRefusal(
 ): Refusal {
   if (camp.natureEnergy < natureEnergyCost(action, character.skills))
     return { kind: "energy" };
-  return chestRefusal(store, ITEMS[action.item].recipe!.uses, 1);
+  const made = { [action.item]: 1 };
+  return chestRefusal(store, ITEMS[action.item].recipe!.uses, made);
 }
 
 /**
  * Why the chest does not give the `pieces` of a making or a cooking above what the player leaves, or take
- * the `made` pieces once they left (D-1008). An entry the player leaves is named before the room, and the
+ * the places of the `made` pieces once they left (D-1008). An entry the player leaves is named before the room, and the
  * room before the first entry that is missing.
  */
 export function chestRefusal(
   store: Pick<CampStore, "chest" | "leaveAtLeast">,
   pieces: readonly { item: ItemId; count: number }[],
-  made: number,
+  made: Partial<Record<ItemId, number>>,
 ): Refusal {
   const lacks = pieces.map(({ item, count }) => lackOf(store, item, count));
   const left = lacks.find((lack) => lack?.kind === "leave");
@@ -305,7 +308,7 @@ export function chestRefusal(
   const after = { ...store.chest.pieces };
   for (const { item, count } of pieces)
     after[item] = (after[item] ?? 0) - count;
-  if (made > chestRoom({ pieces: after })) return { kind: "full" };
+  if (placesTaken(made) > chestRoom({ pieces: after })) return { kind: "full" };
   return lacks.find((lack) => lack !== null) ?? null;
 }
 

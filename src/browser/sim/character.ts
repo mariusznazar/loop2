@@ -4,6 +4,7 @@ import { RESOURCES, type ResourceId } from "./data/resources.js";
 import type { MapId } from "./data/maps.js";
 import { TRAITS, type Traits } from "./data/traits.js";
 import { namesInRow } from "./element-words.js";
+import { placesTaken } from "./places.js";
 import type { Backpack, Gear, GearPieces, RunCharacter } from "./types.js";
 import type { Piece } from "./pieces.js";
 import { skillBonus, skillsOn } from "./skills.js";
@@ -20,9 +21,9 @@ export function newBackpack(): Backpack {
   ) as Backpack;
 }
 
-/** Pieces in the backpack, all items together. */
+/** The places the things of the backpack take together. */
 export function backpackCount(backpack: Backpack): number {
-  return Object.values(backpack).reduce((sum, pieces) => sum + pieces, 0);
+  return placesTaken(backpack);
 }
 
 /** Whether the backpack holds `count` pieces of `item`. */
@@ -133,7 +134,7 @@ export function backpackCap(
 }
 
 /**
- * The pieces the backpack has room for: its height less the pieces it holds, and 0 for a backpack at or
+ * The free places of the backpack: its height less the places its things take, and 0 for a backpack at or
  * above its height, which a loaded document leaves and which reads as full (D-386).
  */
 export function backpackRoom(

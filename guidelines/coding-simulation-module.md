@@ -97,6 +97,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/pick-reading.ts` | copy | — |
 | `src/browser/sim/piece-keeping.ts` | copy | — |
 | `src/browser/sim/pieces.ts` | copy | — |
+| `src/browser/sim/places.ts` | copy | — |
 | `src/browser/sim/program-check.ts` | copy | — |
 | `src/browser/sim/program-functions.ts` | copy | — |
 | `src/browser/sim/program-lookup.ts` | copy | — |

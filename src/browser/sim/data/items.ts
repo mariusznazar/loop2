@@ -111,6 +111,11 @@ export type ItemDef = {
    * itself.
    */
   drawn?: Partial<Record<PieceNumberName, NumberRule>>;
+  /**
+   * The places one piece takes in the backpack and in the chest, where it takes more than one (D-64).
+   * A row without it takes 1.
+   */
+  places?: number;
   /** Present for an item that can be fed to a burning campfire. */
   fuel?: {
     /** Minutes of burning one piece adds to the campfire. */
