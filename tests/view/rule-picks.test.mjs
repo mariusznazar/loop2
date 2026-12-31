@@ -3,6 +3,7 @@
 // run, and the first target a kind of action picks. Tested without a browser, on the game's data.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { createCharacter, send } from "../../dist/browser/sim/game.js";
 import { withConditionKind } from "../../dist/browser/view/condition-edits.js";
 import {
@@ -10,7 +11,9 @@ import {
   actionTargetStep,
   conditionPickGroups,
   PICK_REASONS,
+  takesTargetFromBackpack,
 } from "../../dist/browser/view/rule-picks.js";
+import { usesBackpack } from "../../dist/browser/view/scene-gathering.js";
 import {
   newKnowingGame,
   withEdgeSolved,
@@ -545,4 +548,59 @@ test("a condition freshly picked as „Sytość wędrowców” holds 50", () => 
     kind: "fedSatietyBelow",
     value: 50,
   });
+});
+
+/** The kinds of action of the data that `holds` accepts, in alphabetical order. */
+function kindsThat(holds) {
+  return Object.keys(ACTIONS)
+    .filter((kind) => holds(kind))
+    .sort();
+}
+
+test("the actions that take their target from the backpack are read from their prices and data", () => {
+  // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód”, „Odłup”, „Rozłup” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Dołóż do pieca”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”, „Ucisk”, „Wytwórz” and „Przekuj” count as neither."
+  // decision: D-306 "„Nakarm” and „Opraw” count as „Zjedz”."
+  assert.deepEqual(kindsThat(takesTargetFromBackpack), [
+    "drop",
+    "eat",
+    "equip",
+    "feed",
+    "feedCampfire",
+    "feedFurnace",
+    "flintItem",
+    "lightItem",
+    "tend",
+  ]);
+});
+
+test("the scene keeps the backpack for every action that takes from it or adds to it, a gathering aside", () => {
+  assert.deepEqual(kindsThat(usesBackpack), [
+    "cookDish",
+    "cookPot",
+    "craft",
+    "craftCampfire",
+    "dismantleCampfire",
+    "drop",
+    "eat",
+    "enchantEmber",
+    "enchantFlame",
+    "enchantFrost",
+    "enchantWarmth",
+    "equip",
+    "feed",
+    "feedCampfire",
+    "feedFurnace",
+    "flintCampfire",
+    "flintItem",
+    "lanternCampfire",
+    "lightCampfire",
+    "lightFurnace",
+    "lightItem",
+    "patch",
+    "reforge",
+    "rekindleFurnace",
+    "repair",
+    "sharpen",
+    "tend",
+  ]);
 });
