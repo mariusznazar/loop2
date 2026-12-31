@@ -220,7 +220,7 @@ export type CountForms = { one: string; few: string; many: string };
  * rules they are. Its text holds `{liczba}` and `{reguły}`, the number of the rules (a word where `numberWords`
  * gives one, else digits) and the form of `ruleWords` that the number takes; and the name of the place:
  * `{program}` the saved program, `{grupa}` the group's name, `{numer}` the number of a group without one.
- * `copyProgram` stands where the copy is changed and is saved after the advice (the transit), `program`
+ * `copyProgram` stands where the copy is changed and is saved after the advice (the map run), `program`
  * where the changes go in at once.
  */
 export type HintSameRulesAdvice = {
@@ -752,7 +752,7 @@ export const HINTS = {
     },
     playButton: "▶ Jak {imię} wybiera",
   },
-  // The advice of a program's layout (D-1190, D-1191): the words of the task's points 7 to 9, with their places.
+  // The advice of a program's layout (D-1190, D-1191): the words of the two hints and of the places they name.
   sameRules: {
     kind: "programAdvice",
     moment: { kind: "sameRules" },

@@ -20,7 +20,7 @@ export type ProgramAdvice = SharedCondition & {
 
 /**
  * The advice that the same rules stand in a second place (D-1191), as the tracker holds it: whether the panel shows the
- * copy of a map run, which the words of the saved program's place take (P-9).
+ * copy of a map run, which the words of the saved program's place take.
  */
 export type SameRulesHeld = SameRulesAdvice & { readonly copy: boolean };
 
@@ -59,7 +59,7 @@ export function adviceKind(advice: HeldAdvice): AdviceKind {
  * `closed` says that the editing of a rule or of a group has just closed, which is the only moment an advice
  * begins (D-810, D-1190, D-1191).
  */
-export type SharedReport = {
+export type LayoutReport = {
   readonly owner: string;
   readonly advice: ProgramAdvice | null;
   readonly sameRules?: SameRulesHeld | null;
@@ -68,7 +68,7 @@ export type SharedReport = {
 };
 
 /** The one advice held, and the panel that reported it. */
-export type SharedHeld = {
+export type LayoutHeld = {
   readonly owner: string;
   readonly advice: HeldAdvice;
 };
@@ -86,11 +86,11 @@ export type AdviceSeen = {
  * report that closes nothing, the advice of the panel that holds it moves to what its kind speaks of now, or ends
  * where it fits nowhere; the advice of another panel stays.
  */
-export function nextShared(
-  held: SharedHeld | null,
-  report: SharedReport,
+export function nextLayoutAdvice(
+  held: LayoutHeld | null,
+  report: LayoutReport,
   seen: AdviceSeen = {},
-): SharedHeld | null {
+): LayoutHeld | null {
   const { owner } = report;
   const readings: Record<AdviceKind, HeldAdvice | null> = {
     sharedCondition: report.advice,

@@ -350,7 +350,7 @@ test("a name the player typed stands as typed, a place of the game's own words i
   );
 });
 
-// Catches one header carrying only one of the two hints' marks (P-8).
+// Catches one header carrying only one of the two hints' marks.
 test("a header that both hints speak of carries both marks", () => {
   const held = program([1, "Obie", rules(10, EIGHT)]);
   return onPanel(

@@ -23,7 +23,7 @@ export type LongGroupAdvice = { groupId: GroupId; count: number };
 
 /**
  * The second place of the same rules: a saved program of the list, or another group of the program shown. A group
- * is named by its name, and by its number in the program where it has none (task point 9).
+ * is named by its name, and by its number in the program where it has none.
  */
 export type SamePlace =
   | { kind: "program"; programId: ProgramId; name: string }

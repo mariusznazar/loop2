@@ -23,7 +23,7 @@ function fill(text: string, values: Readonly<Record<string, string>>): string {
 
 /**
  * The text of the advice that the same rules stand in a second place (D-1191): the text of the place the advice names,
- * the copy of a map run taking the sentence that says to save the program first (P-9).
+ * the copy of a map run taking the sentence that says to save the program first.
  */
 export function sameRulesText(
   advice: SameRulesHeld,
@@ -39,7 +39,7 @@ export function sameRulesText(
       ...values,
       program: place.name,
     });
-  // A group without a name is named by its number in the program (task point 9).
+  // A group without a name is named by its number in the program.
   if (place.name === "")
     return fill(words.texts.numberedGroup, {
       ...values,

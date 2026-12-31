@@ -1,7 +1,7 @@
 // The advice of a program's layout as the words of the tutorial (D-1190, D-1191, D-482): the sentences of the two hints
 // with their numbers in Polish, and the layer that draws each at the header it stands at. The words are checked against
 // sentences written out here word for word; the layer runs on jsdom through tests/view/page-document.mjs (D-264) with
-// the tracker stood in by a case, since the tracker raises these hints only from a later slice, and no test here reads
+// the tracker stood in by a case, which names the hint that stands, and no test here reads
 // the layout, which jsdom does not lay out (D-88).
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { test } from "node:test";
@@ -52,7 +52,7 @@ test("the same rules in a saved program name the count in words or digits, with 
   );
 });
 
-// Catches the copy of a map run taking the sentence that says to save the program first (P-9), while a saved program
+// Catches the copy of a map run taking the sentence that says to save the program first, while a saved program
 // shown on the screen Programy keeps the sentence without it.
 test("the same rules in the copy of a map run say to save the program first", () => {
   const program = { kind: "program", ...PROGRAM };
@@ -62,7 +62,7 @@ test("the same rules in the copy of a map run say to save the program first", ()
   );
 });
 
-// Catches the group named by its name, and a group without one named by its number in the program (task point 9).
+// Catches the group named by its name, and a group without one named by its number in the program.
 test("the same rules in another group name the group by its name, or by its number without one", () => {
   assert.equal(
     sameRulesText(
@@ -210,7 +210,7 @@ test("the long-group hint stands at its header with the count in digits and „R
   );
 });
 
-// Catches a header that carries two names not finding the hint, since the mark may hold several names (P-8).
+// Catches a header that carries two names not finding the hint, since the mark may hold several names.
 test("a header whose mark names two hints stands the one that stands", async () => {
   await onLayer(
     {

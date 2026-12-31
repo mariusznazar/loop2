@@ -55,7 +55,7 @@ test("a report of the advice that does not close an editing begins no step", () 
   onTracker((store) => {
     store.hints.report({ elements: { sharedRule: true } });
     store.hints.report({
-      shared: { owner: "programs", advice: ADVICE, closed: false },
+      layout: { owner: "programs", advice: ADVICE, closed: false },
     });
     assert.equal(store.hints.standing(), null);
   }));
@@ -65,7 +65,7 @@ test("a report of the advice that does not close an editing begins no step", () 
 test("a closed editing with a fitting group makes the step stand at its element once the element is on the screen", () =>
   onTracker((store) => {
     store.hints.report({
-      shared: { owner: "programs", advice: ADVICE, closed: true },
+      layout: { owner: "programs", advice: ADVICE, closed: true },
     });
     assert.equal(
       store.hints.standing(),
@@ -85,9 +85,9 @@ test("a report of another panel that holds no advice does not take the advice aw
   onTracker((store) => {
     store.hints.report({ elements: { sharedRule: true } });
     store.hints.report({
-      shared: { owner: "programs", advice: ADVICE, closed: true },
+      layout: { owner: "programs", advice: ADVICE, closed: true },
     });
-    store.hints.report({ shared: { owner: "run", advice: null } });
+    store.hints.report({ layout: { owner: "run", advice: null } });
     assert.equal(store.hints.standing()?.id, "sharedCondition");
   }));
 
@@ -96,9 +96,9 @@ test("the panel that holds the advice reporting none ends the step", () =>
   onTracker((store) => {
     store.hints.report({ elements: { sharedRule: true } });
     store.hints.report({
-      shared: { owner: "programs", advice: ADVICE, closed: true },
+      layout: { owner: "programs", advice: ADVICE, closed: true },
     });
-    store.hints.report({ shared: { owner: "programs", advice: null } });
+    store.hints.report({ layout: { owner: "programs", advice: null } });
     assert.equal(store.hints.standing(), null);
   }));
 
@@ -107,7 +107,7 @@ test("the step counts as shown once the player closes it with „Rozumiem”", (
   onTracker((store) => {
     store.hints.report({ elements: { sharedRule: true } });
     store.hints.report({
-      shared: { owner: "programs", advice: ADVICE, closed: true },
+      layout: { owner: "programs", advice: ADVICE, closed: true },
     });
     store.hints.stood("sharedCondition");
     store.hints.press("sharedCondition", "understood");
@@ -120,7 +120,7 @@ test("stopping a map run leaves the step standing while the group holds", () =>
   onTracker((store) => {
     store.hints.report({ elements: { sharedRule: true } });
     store.hints.report({
-      shared: { owner: "programs", advice: ADVICE, closed: true },
+      layout: { owner: "programs", advice: ADVICE, closed: true },
     });
     store.hints.runStopped();
     assert.equal(store.hints.standing()?.id, "sharedCondition");
@@ -131,7 +131,7 @@ test("bringing the hints back shows the step again at once while the group still
   onTracker((store) => {
     store.hints.report({ elements: { sharedRule: true } });
     store.hints.report({
-      shared: { owner: "programs", advice: ADVICE, closed: true },
+      layout: { owner: "programs", advice: ADVICE, closed: true },
     });
     store.hints.stood("sharedCondition");
     store.hints.press("sharedCondition", "understood");

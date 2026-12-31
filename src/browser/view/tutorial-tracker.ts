@@ -36,10 +36,10 @@ import {
 } from "./tutorial-moments.js";
 import {
   adviceKind,
-  nextShared,
+  nextLayoutAdvice,
   sameAdvice,
-  type SharedHeld,
-  type SharedReport,
+  type LayoutHeld,
+  type LayoutReport,
   type HeldAdvice,
 } from "./tutorial-shared.js";
 
@@ -74,7 +74,7 @@ export type TutorialFacts = {
 export type TutorialReport = Partial<TutorialFacts> & {
   readonly elements?: Partial<Record<HintElement, boolean>>;
   /** The advices about the program the program panel shows now (D-810, D-1192). */
-  readonly shared?: SharedReport;
+  readonly layout?: LayoutReport;
 };
 
 export type TutorialTracker = {
@@ -222,7 +222,7 @@ function stepPlaces(path: HintPath, state: GameState): number[] {
  * The hint of a moment that is no path, as it stands: the element it stands at, and for an advice about a program
  * the advice the tracker holds (D-810, D-1192).
  */
-function standingOf(occasion: Occasion, held: SharedHeld | null): StandingHint {
+function standingOf(occasion: Occasion, held: LayoutHeld | null): StandingHint {
   const element = elementOf(occasion);
   const { kind } = occasion.def;
   const advice =
@@ -397,7 +397,7 @@ type Memory = {
   /** The occasions whose moment has begun. */
   readonly begun: ReadonlyMap<string, number>;
   readonly firstRun: boolean;
-  readonly shared: SharedHeld | null;
+  readonly layout: LayoutHeld | null;
 };
 
 /** Whether the moment of `occasion` lasts in `state` with what the tracker remembers. */
@@ -432,16 +432,21 @@ function momentLasts(
     case "sameRules":
     case "longGroup":
       return (
-        memory.shared !== null &&
-        adviceKind(memory.shared.advice) === moment.kind
+        memory.layout !== null &&
+        adviceKind(memory.layout.advice) === moment.kind
       );
     case "firstBracket":
       return facts.bracketEditing;
     case "firstMapRun":
       return memory.firstRun && mapRunGoesOn(state);
-    // A moment of a kind the tracker has no case for never lasts, so a kind added to the data before its case is
-    // read passes over the view (P-11).
-    default:
+    // The kinds the game state holds have returned above.
+    case "discoveryBand":
+    case "discoveryNames":
+    case "archetypeMet":
+    case "chilled":
+    case "copyChanged":
+    case "ruleCannotStart":
+    case "copyTwoRules":
       return false;
   }
 }
@@ -565,12 +570,12 @@ function counter(game: Pick<StateStore, "get" | "act" | "halted">) {
  * hint of the advice held has stood, which the occasions that stood tell.
  */
 function heldAfter(
-  held: SharedHeld | null,
-  report: SharedReport,
+  held: LayoutHeld | null,
+  report: LayoutReport,
   shown: readonly HintId[],
   stood: ReadonlySet<string>,
-): SharedHeld | null {
-  return nextShared(held, report, {
+): LayoutHeld | null {
+  return nextLayoutAdvice(held, report, {
     shown,
     stood: held !== null && stood.has(`${adviceKind(held.advice)} first`),
   });
@@ -597,7 +602,7 @@ export function createTutorialTracker(
   /** The first map run goes on: one „Wejdź” started, with no stop since, or one a reload left. */
   let firstRun = leftByReload(game.get());
   /** The one advice about a program held, and the panel that reported it (D-810, D-1192). */
-  let held: SharedHeld | null = null;
+  let held: LayoutHeld | null = null;
   /** Where the registry last told the player is; null before it has told. */
   let place: Place | null = null;
   let holder: Occasion | null = null;
@@ -611,7 +616,7 @@ export function createTutorialTracker(
       place,
       begun,
       firstRun,
-      shared: held,
+      layout: held,
     });
 
   /** The moment of `occasion` is over: a hint that stood there counts, and a path left halfway goes. */
@@ -729,9 +734,9 @@ export function createTutorialTracker(
     subscribe,
     standing: () => snapshot,
     report(report) {
-      const { elements, shared, ...changes } = report;
-      if (shared !== undefined)
-        held = heldAfter(held, shared, game.get().hints.shown, stood);
+      const { elements, layout, ...changes } = report;
+      if (layout !== undefined)
+        held = heldAfter(held, layout, game.get().hints.shown, stood);
       const before = facts.pickedAction;
       facts = { ...facts, ...changes };
       for (const [element, shown] of Object.entries(elements ?? {}))

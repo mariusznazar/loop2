@@ -15,7 +15,7 @@ import type {
   SavedProgram,
 } from "../sim/types.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
-import type { ProgramAdvice, SharedReport } from "./tutorial-shared.js";
+import type { ProgramAdvice, LayoutReport } from "./tutorial-shared.js";
 
 /** The mark of the sentence of the rule that the advice of a common condition speaks of first (D-810). */
 const SHARED_RULE_MARK: HintElement = "sharedRule";
@@ -26,7 +26,7 @@ export type AdviceReportInput = {
   readonly mode: string;
   /** The tracker of the hints; a panel given none reports nothing. */
   readonly hints:
-    { report(report: { shared: SharedReport }): void } | undefined;
+    { report(report: { layout: LayoutReport }): void } | undefined;
   /** The advice of a common condition the panel shows now, or null where the program holds none. */
   readonly advice: ProgramAdvice | null;
   /** Whether the editing of a rule or of a group stands in place of the list. */
@@ -73,16 +73,16 @@ export function useAdviceReport({
     const closed = wasEditing.current && !editingStands;
     wasEditing.current = editingStands;
     hints?.report({
-      shared: { owner: mode, advice, sameRules, longGroup, closed },
+      layout: { owner: mode, advice, sameRules, longGroup, closed },
     });
   }, [hints, mode, advice, sameRules, longGroup, editingStands]);
   useEffect(
-    () => () => hints?.report({ shared: { owner: mode, advice: null } }),
+    () => () => hints?.report({ layout: { owner: mode, advice: null } }),
     [hints, mode],
   );
   useLayoutEffect(() => {
     // The sentence, not the row, carries the mark of a common condition, since the row carries the mark of its
-    // amber bar in the same attribute (D-527). One header may carry the marks of both layout hints (P-8).
+    // amber bar in the same attribute (D-527). One header may carry the marks of both layout hints.
     const wanted: [string, HintElement][] = [];
     if (advice !== null)
       wanted.push([

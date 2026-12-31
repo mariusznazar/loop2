@@ -197,20 +197,6 @@ function besidePlace(
 }
 
 /**
- * The place of the frame of a step, which never lies on its element nor on a zone kept clear: under its element
- * where the window holds it there; else, in the phone layout, stuck to the bottom of the window; else above the
- * element; a step of a later moment on a phone takes the bottom of the window first, above what stands at that edge,
- * and then those under and above; else beside it, at its right or its left, where an element too tall for the frame under or above it
- * leaves room at its side; each only where the frame lies in the window and on neither its element nor a zone kept
- * clear. Where no place holds it in the window, the frame stands under its element, or above it, wholly or partly out of the window,
- * where it lies on neither, so the player reaches it by scrolling, and a lit element taller than the window can be
- * read to its end (D-529). Where both would lie on a zone, it stands under its element past each zone it would lie
- * on, out of the window where such a zone reaches the window's bottom, until a scroll gives it room: a step never
- * covers the element it lights up (`standingScroll` scrolls so that it stands in the window when the step stands).
- * It stands at least 8 px from the left and the right edge of the window, level with its element where that leaves it
- * room, so it never makes the page scroll to the side.
- */
-/**
  * The first place of the frame that holds it whole in the window and on neither its element nor a zone kept clear, of
  * the places under, above or stuck to the bottom, and beside the element; none where no place holds it.
  */
@@ -224,6 +210,20 @@ function fittingPlace(input: StepPlaceInput): StepPlace | undefined {
   return besidePlace(input, clear, inWindow);
 }
 
+/**
+ * The place of the frame of a step, which never lies on its element nor on a zone kept clear: under its element
+ * where the window holds it there; else, in the phone layout, stuck to the bottom of the window; else above the
+ * element; a step of a later moment on a phone takes the bottom of the window first, above what stands at that edge,
+ * and then those under and above; else beside it, at its right or its left, where an element too tall for the frame under or above it
+ * leaves room at its side; each only where the frame lies in the window and on neither its element nor a zone kept
+ * clear. Where no place holds it in the window, the frame stands under its element, or above it, wholly or partly out of the window,
+ * where it lies on neither, so the player reaches it by scrolling, and a lit element taller than the window can be
+ * read to its end (D-529). Where both would lie on a zone, it stands under its element past each zone it would lie
+ * on, out of the window where such a zone reaches the window's bottom, until a scroll gives it room: a step never
+ * covers the element it lights up (`standingScroll` scrolls so that it stands in the window when the step stands).
+ * It stands at least 8 px from the left and the right edge of the window, level with its element where that leaves it
+ * room, so it never makes the page scroll to the side.
+ */
 export function stepPlace(input: StepPlaceInput): StepPlace {
   const { keepClear } = input;
   const fit = fittingPlace(input);

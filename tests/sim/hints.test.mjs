@@ -697,8 +697,8 @@ test("the name enters a text only as {imię}, in the nominative, the advice of a
   }
 });
 
-// The advice of a program's layout (D-1190, D-1191): the words of the task's points 7, 8 and 9, written out word
-// for word, with their places. The forms of a count are the Polish ones of the game's data, not computed here.
+// The advice of a program's layout (D-1190, D-1191): the words of the two hints, written out word for word, with
+// the places they name. The forms of a count are the Polish ones of the game's data, not computed here.
 test("the long-group advice holds its heading, its title, its text with the forms of the count, and „Rozumiem”", () => {
   // decision: D-1190 "The step stands at the header of the first such group from the top, a folded one too, and says how many rules the group holds."
   const hint = HINTS.longGroup;
