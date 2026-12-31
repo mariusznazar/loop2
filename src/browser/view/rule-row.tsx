@@ -19,13 +19,7 @@ import type {
 } from "react";
 import { HINTS, type HintElement } from "../sim/data/hints.js";
 import { filledRule } from "../sim/function-variables.js";
-import {
-  goneInCondition,
-  goneRuleReason,
-  holdsMisfit,
-  isGonePart,
-  passedOverPart,
-} from "../sim/gone-parts.js";
+import { holdsMisfit, isGonePart } from "../sim/gone-parts.js";
 import { innerRuleOf, isFunctionUse } from "../sim/program-functions.js";
 import { turnOfRule, type ConditionBar } from "../sim/program.js";
 import type { RuleSigns } from "../sim/run-readouts.js";
@@ -70,6 +64,7 @@ import {
   faultWords,
   GroupFaultMark,
 } from "./rule-fault.js";
+import { ruleReason } from "./rule-reasons.js";
 import { amberRules } from "./tutorial-moments.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import { GameIcon } from "./controls/react-game-icon.js";
@@ -442,20 +437,18 @@ const TURN_CAPTIONS = {
 } as const;
 
 /**
- * The column at the right of a row: the plaques „teraz” and „potem” where the row carries them, over its
- * time, its count and the caption of its turn, one under the other, set to the right (D-334, D-335, D-93,
- * D-293, D-1263). It stands beside the sentence, not in it, so a sentence that breaks or an action with a
- * long name never takes this column under it, and a reader of the screen reads it after the sentence.
- * Nothing is drawn where the row has none of these.
+ * What a row says beside its sentence: the mark of its fault, the time of one carrying out, the count and
+ * the caption of its turn (D-93, D-293, D-305, D-1263). In the computer layout they stand in a column at
+ * the right of the row, one under the other; in the phone layout the stylesheet puts each at the end of a
+ * line of the sentence, the caption in the place of the time (D-1371). A reader of the screen reads them
+ * after the sentence. Nothing is drawn where the row has none of these.
  */
 function RuleSide({
-  plaqueWords,
   mark,
   time,
   count,
   turn,
 }: {
-  plaqueWords: string[];
   /** The mark of the rule's fault, or null where it stands none (D-305). */
   mark: ReactNode;
   time: string | null;
@@ -463,28 +456,10 @@ function RuleSide({
   /** Whose turn of a fight the rule works in, or null for a rule that bears no caption. */
   turn: ReturnType<typeof turnOfRule>;
 }) {
-  if (
-    plaqueWords.length === 0 &&
-    mark === null &&
-    time === null &&
-    count === null &&
-    turn === null
-  )
+  if (mark === null && time === null && count === null && turn === null)
     return null;
   return (
     <span className="rule-side">
-      {plaqueWords.length === 0 ? null : (
-        <span className="rule-plaques">
-          {plaqueWords.map((word) => (
-            <span
-              className={`rule-plaque rule-plaque-${word === "teraz" ? "now" : "next"}`}
-              key={word}
-            >
-              {word}
-            </span>
-          ))}
-        </span>
-      )}
       {mark}
       {time === null ? null : <span className="rule-time">{time}</span>}
       {count === null ? null : (
@@ -497,15 +472,48 @@ function RuleSide({
   );
 }
 
+/**
+ * „⠿” and the number of a row with the plaques „teraz” and „potem” under them, one under the other
+ * (D-334, D-335, D-1372). The stylesheet gives the plaques no room of their own, so that one that comes or
+ * goes moves nothing.
+ */
+function RuleHead({
+  number,
+  plaqueWords,
+}: {
+  number: string;
+  plaqueWords: string[];
+}) {
+  return (
+    <span className="rule-head">
+      <Grip />
+      <span className="rule-number">{number}</span>
+      {plaqueWords.length === 0 ? null : (
+        <span className="rule-plaques">
+          {plaqueWords.map((word) => (
+            <span
+              className={`rule-plaque rule-plaque-${word === "teraz" ? "now" : "next"}`}
+              key={word}
+            >
+              {word}
+            </span>
+          ))}
+        </span>
+      )}
+    </span>
+  );
+}
+
 type FrameProps = {
   parts: ListParts;
   /** The number the row stands under in the marks, the signs and the counts: a rule's, or a composed one. */
   id: RuleId;
   number: string;
   condition: JoinedCondition;
-  /** What stands after „→” before the reason. */
+  /** What stands after „→”. */
   action: ReactNode;
-  reason: string | null | undefined;
+  /** Why the rule cannot start; left out on the row of a use, whose reason stands in `below`. */
+  reason?: string | null;
   /** The bar of the row and the class of the background it stands on; none without signs. */
   bar: ConditionBar | undefined;
   standing: "" | " winning" | " running";
@@ -537,9 +545,10 @@ export function DropLine({ top }: { top: number }) {
 }
 
 /**
- * The frame of a row of a rule: its number in a column of its own, its sentence — the condition as one
- * text that breaks with the width, and „→” with the action under it, the reason the rule cannot start
- * after the action — and at the right its column (`RuleSide`). The bar at the left edge and the
+ * The frame of a row of a rule: its number in a column of its own (`RuleHead`), its sentence — the
+ * condition as one text that breaks with the width, „→” with the action under it and the reason the rule
+ * cannot start, which is cut and never breaks (D-1371) — and what stands beside it (`RuleSide`). Nothing a
+ * map run brings and takes away changes the height of the row (D-1370). The bar at the left edge and the
  * background say the state of the rule (D-308). The row of a use of a function also holds its
  * collapser (D-1147), with a cover behind it that opens as its text does, as in a header (D-296).
  */
@@ -549,7 +558,7 @@ export function RuleFrame({
   number,
   condition,
   action,
-  reason,
+  reason = null,
   bar,
   standing,
   plaqueWords,
@@ -605,35 +614,30 @@ export function RuleFrame({
         </span>
       )}
       <RowText onOpen={open}>
-        <Grip />
-        <span className="rule-number">{number}</span>
-        <span className="rule-sentence">
-          <span className="rule-condition">
-            <SentenceParts
-              pieces={conditionParts(condition, programKind, show)}
-            />
-          </span>
-          <span className="rule-line">
-            <span className="rule-arrow">→</span>
-            <span className="rule-line-text rule-line-flow">
-              {action}
-              {reason == null ? null : (
+        <RuleHead number={number} plaqueWords={plaqueWords} />
+        <span className="rule-content">
+          <span className="rule-sentence">
+            <span className="rule-condition">
+              <SentenceParts
+                pieces={conditionParts(condition, programKind, show)}
+              />
+            </span>
+            <span className="rule-act">
+              <span className="rule-line">
+                <span className="rule-arrow">→</span>
+                <span className="rule-line-text rule-line-flow">{action}</span>
+              </span>
+              {reason === null ? null : (
                 <span className="rule-reason">{reason}</span>
               )}
               {pick === null || scanned === undefined ? null : (
                 <PickWords key={pick.round} mark={scanned} />
               )}
             </span>
+            {below}
           </span>
-          {below}
+          <RuleSide mark={mark} time={time} count={count} turn={turn} />
         </span>
-        <RuleSide
-          plaqueWords={plaqueWords}
-          mark={mark}
-          time={time}
-          count={count}
-          turn={turn}
-        />
       </RowText>
     </li>
   );
@@ -719,18 +723,6 @@ export function RuleRow({ parts, groupId, rule, id, number }: RuleRowProps) {
   // No price stands in the row, and a use of a function has no time of its own.
   const time = ruleActionTime(state, filled.action);
   const judged = signs?.judgement.rules[id];
-  // The words of a gone part already stand in the line, so the reason they give is not repeated (D-547).
-  // The rule whose action goes on names no reason, so it does not say at once that it runs and cannot
-  // start; the reason stands again once the action has ended (D-308). The judging keeps the reason.
-  // A thing of the use that does not fit leaves no words in the line, so its reason stands always (D-310).
-  const passed = goneRuleReason(filled);
-  const gone =
-    goneInCondition(filled.condition).length > 0 ||
-    (isGonePart(filled.action) &&
-      passedOverPart(filled.action).cause === "gone");
-  let reason: string | null | undefined =
-    signs?.running === id ? null : judged?.reason;
-  if (passed !== null) reason = gone ? null : passed;
   return (
     <Fragment>
       <RuleFrame
@@ -759,7 +751,7 @@ export function RuleRow({ parts, groupId, rule, id, number }: RuleRowProps) {
             )}
           </span>
         }
-        reason={reason}
+        reason={ruleReason(signs, id, filled)}
         bar={judged?.bar}
         standing={standingOf(signs, (each) => each === id)}
         plaqueWords={plaqueWordsOf(parts.plaques, (each) => each === id)}

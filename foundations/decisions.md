@@ -10740,13 +10740,13 @@ A function is of the kind „na mapę” or „obóz”, that of the program fro
 
 ### D-1147 — How does a rule with a function show during a map run?
 
-During a manual map run and on its screen after its end, until „Restart” or „Zakończ”, a rule of the copy with a function is one folded row, under which stand the rule of the function that acts now and the one that is next, each only where that rule belongs to this use. The player unfolds the row into all rules of the function, numbered as D-292 gives, with the signs and the mark of D-305 of a plain rule, judged with the condition of the rule that uses the function, and it stays unfolded until the player folds it, a change of the action folding nothing. The bar of the row is green when a rule of the function can start and amber when the condition holds and none can, and the mark of D-305 of a rule of the function stands on the folded row too.
+During a manual map run and on its screen after its end, until „Restart” or „Zakończ”, a rule of the copy with a function is one folded row, with one line under the name of the function that says why it cannot start or which of its rules acts (D-1373). The player unfolds the row into all rules of the function, numbered as D-292 gives, with the signs and the mark of D-305 of a plain rule, judged with the condition of the rule that uses the function, and it stays unfolded until the player folds it, a change of the action folding nothing. The bar of the row is green when a rule of the function can start and amber when the condition holds and none can, and the mark of D-305 of a rule of the function stands on the folded row too.
 
 The row of a rule with a function holds what unfolds and folds it, an exception to D-288, by which the mark of D-305 is a row's only button. A click on the mark of D-305 on the folded row opens no editing and unfolds the row, with the explanation of the first rule from the top that has the mark; otherwise only the collapser folds and unfolds that row, and a click elsewhere on it opens the editing of the rule (D-288), an exception to D-500, by which the whole row of a collapser folds and unfolds.
 
 Where the condition of the rule that uses the function holds and no rule of the function has a condition that holds, as in an empty function, the folded row shows as that of a plain rule whose condition does not hold, with no reason.
 
-The lines under the folded row number a rule by its place in the function alone, such as „potem: 4.”. The plaques „teraz” (D-334) and „potem” (D-335) of a rule of a function stand on the folded row, and once the function is unfolded on the row of that rule.
+The line under the name numbers a rule by its place in the function alone, such as „4. Eksploruj”. The plaques „teraz” (D-334) and „potem” (D-335) of a rule of a function stand on the folded row, save „potem” where another rule of the function acts now (D-1373), and once the function is unfolded on the row of that rule.
 
 On Programy as in a map run, the row of a rule with a function shows the values of the use right after the name, in the order of the variables, a number with its unit, such as „Przerób — Patyk · Szczapa · 3 szt.”. Where the variables are more than three, the folded row gives the first three values and „+ {n} więcej”, and the unfolded row and the editing of the rule give all, with the names of the variables. The rules of the unfolded function stand with the values of that use written in and underlined.
 
@@ -10761,6 +10761,68 @@ On Programy as in a map run, the row of a rule with a function shows the values 
 
 *Rationale:* folded, the program stays short, and unfolded, the player sees which rule of the function acts and why another does not. The values read as the target of any other action does. Accepted with it: the row does not say what a bare number means, and the player opens the rule to learn it.
 *Rejected:* the acting function unfolding by itself — the list jumps at every change of the action; for the row with nothing to hold, the numbers in its lines, its plaques and the click beside its collapser, what was weighed is unknown; for the values in the row, a line of its own with the names, „surowiec: Patyk · wyrób: Szczapa · ile naraz: 3 szt.” — a longer text at every use, and more lines still on a phone; for the three values of the folded row and the underline, what was weighed is unknown.
+
+### D-1370 — Does what happens in a map run change the height of a rule's row?
+
+In the program of the screen of a map run the row of a rule is as high while the rule names a reason it cannot start (D-308), while it carries the plaque „teraz” or „potem” (D-334, D-335) and while a fight goes on as it is without them, in both layouts, whether the row is that of a plain rule, of a folded function or of a rule of an unfolded one. A row that carries the mark of D-305 may be higher, and so may one the player unfolds or changes.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-308 · derives from D-396
+- **Verification:** No invariant and no test checks the height of a row on the screen after the end of a map run. An
+  agent compares a change with that part:
+  - complies: the reason of a rule standing after a death on the line it has during the map run
+  - violates: a line added to the row of the winning rule once the map run has ended
+- **Origin:** none
+
+*Rationale:* the player watches the program while the run goes on, and a row that grows moves every row under it, away from the eye and from the finger. At the start of a fight almost every rule took the reason „trwa walka” at once, so the whole list jumped: at a page area 360 px wide the row of „Zawsze → Wędruj” went from 51 to 76 px, as the product's own agents measured in the game, a measurement whose record is not open to a reader of the repository. Accepted with it: a row keeps room it does not always fill.
+*Rejected:* unknown
+
+### D-1371 — Where does the reason a rule cannot start stand?
+
+In the phone layout the row of a rule has no column at the right: at the end of the line of the action stands its time or the caption of its turn (D-293), and on the line under it the reason of D-308 and at its end „Wykonano {n}×” (D-93), a line that stands in the program of a map run with no reason too. In the computer layout the reason stands after the action, on its line. In both a reason that does not fit is cut with „…” and never goes to a new line, and the count, the time and the caption are never cut.
+
+The editing of a rule of the copy shows the whole reason in `warning` under the sentence of the rule (D-288), in a place that has room for the longest reason of the game and stays, empty, where the rule names none.
+
+In the phone layout the mark of D-305 stands at the right beside the whole sentence, which is narrower for it in a row with the mark alone.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-1370 · derives from D-308 · derives from D-288
+- **Verification:** No invariant and no test checks that the place in the editing has room for the longest
+  reason once a new thing or place joins the game. An agent compares a change with that part:
+  - complies: a new reason of two lines at a page area 360 px wide
+  - violates: a new reason of three lines there with the place of two lines left as it was
+- **Origin:** none
+
+*Rationale:* the count stands at every rule of a map run, so its line has a place for the reason that costs no height, and without the column at the right the sentence of a rule on a phone has the whole width of the row. A reason that names three things is longer than any line of a row, so it is read whole where the rule is open. Accepted with it: a cut reason takes one tap more to read, and in a row with the mark of D-305 the caption of the turn may go to a line of its own and more of the reason is cut.
+*Rejected:* a line always kept under every rule — the list longer by about 110–130 px on a phone and 230–270 px on a computer, with many empty places; the reason at the right in place of the time and the count — a blocked rule does not say how many times it fired, long reasons are cut, and on a phone more actions break into two lines; shorter words in the game, such as „nieznane miejsce: patyk” — a reason with several things does not fit all the same, and says less clearly what it means; the whole reason nowhere — the player does not learn what is missing where the end of the sentence is cut; for the mark, the line under the action, after the count — the reason is cut as well, and the row grows more, to 101 px in place of 95 px.
+
+### D-1372 — Where in the row of a rule do the plaques „teraz” and „potem” stand?
+
+The plaques „teraz” (D-334) and „potem” (D-335) stand at the left of the row, under the number of the rule, one under the other where a row carries both, and one that comes or goes moves nothing. In the computer layout every row of the program of a map run is therefore at least 62 px high.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-1370 · derives from D-334 · derives from D-335
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* under the number the row has a place that nothing else takes, so the plaques need no line of their own, and they stand beside the bar of the row, which speaks of the same state. Accepted with it: in the computer layout the lowest rows grow from 52–53 to 62 px, and a plaque stands farther from the right edge.
+*Rejected:* the plaques left in the column at the right — the rules move by about 20 px at every change of the action.
+
+### D-1373 — What does the folded row of a function say of its rules during a map run?
+
+Under the name of a folded function (D-1147) the program of a map run keeps one line, which gives the reason of the row (D-310), and where the row names none, the number and the action of the rule of the function that acts now, such as „4. Eksploruj”, or of the next one where none of them acts now; where there is none of these the line stands empty. Where the rule that acts now and the next one are two rules of that function, the folded row carries the plaque „teraz” alone. In the phone layout „Wykonano {n}×” (D-93) of the row stands at the end of the line of its condition.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-1147 · derives from D-1370 · narrows D-335
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* one line that always stands keeps the height of the row, and the action with its number says enough to follow the run: the condition and the next rule are read by unfolding the function. The count stands beside the condition so that on a phone the name of the function, which the player gives, and the line under it have the whole width. Accepted with it: where now and next are two rules of the function, only the one that acts now is in sight.
+*Rejected:* two lines always kept, for the rule that acts now and for the next one — every folded row is higher by one line that is mostly empty; no change — a program with functions goes on jumping by about 90 px.
 
 ### D-1148 — Where does the player see and change the functions?
 
@@ -11943,9 +12005,9 @@ How the player writes, groups, folds, moves and deletes program rules in the pro
 
 ### D-288 — How does the player write a program rule?
 
-One program editor stands on Programy and on the screen of a map run. A rule's row reads as a sentence, and a click on it or on the header of a rule group puts the editing of that rule or group in place of the list of rules, in the area of the program on both screens and in both layouts, and where another entry names the rule panel or the window of a rule or rule group, it is this editing. The editing of a rule, on `panel` framed in `accent`, holds at its top „← Program” and the breadcrumb „Grupa {n} „{nazwa}” › Reguła {n.m}”, under them the rule as one sentence on `highlight`, „Gdy {warunek}, postać robi: {czynność}.”, then the sections „Kiedy”, holding the condition, and „Co robi”, holding the action, each under a small `accent` heading, and at its bottom „Usuń regułę”, „Kopiuj regułę” (D-987) and the main button „Gotowe” (D-306); that of a rule group holds its name and condition in the same form (D-296).
+One program editor stands on Programy and on the screen of a map run. A rule's row reads as a sentence, and a click on it or on the header of a rule group puts the editing of that rule or group in place of the list of rules, in the area of the program on both screens and in both layouts, and where another entry names the rule panel or the window of a rule or rule group, it is this editing. The editing of a rule, on `panel` framed in `accent`, holds at its top „← Program” and the breadcrumb „Grupa {n} „{nazwa}” › Reguła {n.m}”, under them the rule as one sentence on `highlight`, „Gdy {warunek}, postać robi: {czynność}.”, under it, in the copy, what stops it (D-1371), then the sections „Kiedy”, holding the condition, and „Co robi”, holding the action, each under a small `accent` heading, and at its bottom „Usuń regułę”, „Kopiuj regułę” (D-987) and the main button „Gotowe” (D-306); that of a rule group holds its name and condition in the same form (D-296).
 
-In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over a list of two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”, and a list within it, a bracket, as a frame set in, on `bracket`, with a dashed edge in `bracket-border` (D-40), its own switch and line and „Usuń nawias”. Under „⋯” of a row of a condition stand its moves one place up and down within its list, „W nawias” and „Usuń warunek”, so that a row, or a list of two parts or more, goes into a new bracket, and a row moves or is deleted, without picking a condition again, and „Usuń nawias” of a bracket holding the whole condition takes off only its parentheses. From the fifth list on, the whole condition counting as the first, the indent grows no more: such a list stands at the indent of the list it is in, with „poziom {n}” at its top.
+In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”, and a list within it, a bracket, as a frame set in, on `bracket`, with a dashed edge in `bracket-border` (D-40), its own switch and line and „Usuń nawias”. Under „⋯” of a row of a condition stand its moves one place up and down within its list, „W nawias” and „Usuń warunek”, so that a row, or a list of two parts or more, goes into a new bracket, and a row moves or is deleted, without picking a condition again, and „Usuń nawias” of a bracket holding the whole condition takes off only its parentheses. From the fifth list on, the whole condition counting as the first, a list stands at the indent of the list it is in, with „poziom {n}” at its top.
 
 A condition’s open row, holding its direction’s switch (D-306), the line left of its pick and the chosen group name and cell of a pick stand in `selected`. The frames of the editing, a condition and a bracket set no text apart (D-279).
 
@@ -12032,7 +12094,8 @@ beside „Teraz”, the row under the scene of a map run.
 
 Beside a program rule's action, in its row and in the rule panel, stands the time one carrying out
 of the action takes, such as „10 min”, „tura” for an action of combat, for a movement during a map
-run the time of a step on that map, and nothing for a movement outside a map run.
+run the time of a step on that map, and nothing for a movement outside a map run. In the phone layout
+the row of a rule of a fight shows the caption of its turn (D-1263) in the place of „tura”.
 
 The cell „Wytwórz” of the pick of actions shows no time, since the recipe of its target gives the time, and the cell „Opatrz” shows its own; an action whose time its target gives shows that time at each target of the pick of its target, beside the price, such as „Opatrunek (2 mchy)” and „10 min” beside it.
 
@@ -12052,12 +12115,14 @@ Where a variable stands in the place of the target, the row of the rule on the p
 *Rationale:* with the time the player compares actions without playing them, also in the panel,
 where the action is picked. Outside a map run no map gives a movement its step. Where the time of
 an action comes from its target, the player compares the targets at the pick of the target, before
-choosing one. Accepted with it: the cell of a target in the narrow grid of the pick grows longer,
-and while a verb has a single target that gives the player nothing.
+choosing one. On a phone the line of the action ends in one short word, and whose turn it is says also
+that the action takes a turn. Accepted with it: the cell of a target in the narrow grid of the pick
+grows longer, and while a verb has a single target that gives the player nothing.
 *Rejected:* no time — the player cannot compare actions without playing; the time in the row alone
 — the time is not seen where the action is picked; the price alone at a target, the time only at
 the chosen action and in the row of the rule — the player sees the time of a target only after
-choosing it; for the sentences on functions, what was weighed is unknown.
+choosing it; for the sentences on functions and for the caption in the place of „tura” in the phone
+layout, what was weighed is unknown.
 
 ### D-294 — Where does the program editor keep which rule groups are folded?
 

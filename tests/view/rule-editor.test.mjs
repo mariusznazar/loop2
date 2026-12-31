@@ -254,11 +254,10 @@ test("on a phone, and only there, „Przytrzymaj regułę, żeby ją przenieść
   });
 });
 
-// Breaks: a row whose number stands inside its sentence or after it, or that puts the plaques, the time
-// and the count in another order than the plaques over the time and the count, to the right of the
-// sentence and its action. The markup this holds is the one of tests/view/condition-lines.test.mjs
+// Breaks: a row whose number stands inside its sentence or after it, or whose parts are read in another
+// order than the number with its plaques, the sentence with its action, the time and the count. The markup this holds is the one of tests/view/condition-lines.test.mjs
 // (`.rule-condition`, `.rule-action`), and the plaques, the time and the count in their own elements.
-test("a row stands as its number, its sentence with the action under it and, to the right of them, the plaques over the time and the count", async () => {
+test("a row stands as its number with its plaques, its sentence with the action under it and, after them, the time and the count", async () => {
   // decision: D-288 "The row of a rule and the header of a rule group show a condition of several as one sentence that wraps with the width, such as „A i (B lub C)”, the word of the connective, „i” or „lub”, between its parts and a bracket in round brackets in the text, and in the row of a rule the action „→ …” under the condition."
   await withPage(async (page) => {
     const game = await wiredRun(page, twoGroups());
@@ -267,9 +266,9 @@ test("a row stands as its number, its sentence with the action under it and, to 
     const row = plaques.closest("[data-rule]");
     const names = [
       ".rule-number",
+      ".rule-plaques",
       ".rule-condition",
       ".rule-action",
-      ".rule-plaques",
       ".rule-time",
       ".rule-count",
     ];
@@ -281,7 +280,7 @@ test("a row stands as its number, its sentence with the action under it and, to 
         `${names[at - 1]} before ${names[at]}`,
       );
     assert.equal(
-      parts[1].contains(parts[0]) || parts[0].contains(parts[1]),
+      parts[2].contains(parts[0]) || parts[0].contains(parts[2]),
       false,
       "the number stands in a column of its own",
     );

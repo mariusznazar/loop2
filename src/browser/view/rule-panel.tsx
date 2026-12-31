@@ -362,6 +362,11 @@ type RulePanelViewProps = RulePanelHandlers &
      * campfire. Left out, the editing tells nothing.
      */
     hints?: Pick<TutorialTracker, "report">;
+    /**
+     * Why the open rule cannot start now in the map run, null where nothing stops it (D-1371); left out
+     * where the program shown is not the copy, and then no room is kept for it.
+     */
+    reason?: string | null;
   };
 
 /**
@@ -527,6 +532,7 @@ function RuleEditing({
   within,
   descriptions,
   hints,
+  reason,
 }: RulePanelViewProps) {
   const { groupIndex, group, rule, index, condition, action } = openedPart(
     program,
@@ -631,6 +637,9 @@ function RuleEditing({
         <p className="rule-panel-sentence">
           {ruleAsSentence(rule, programKind, functions.used, show)}
         </p>
+      )}
+      {rule === undefined || reason === undefined ? null : (
+        <p className="rule-panel-reason">{reason}</p>
       )}
       {index === null ? (
         <>

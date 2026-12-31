@@ -131,11 +131,15 @@ test("the folded row counts its rules in that use alone, and the header counts t
     assert.equal(textOf(root, ".rule-list-count"), "Wykonano 1×");
   }));
 
-test("the folded row of the running use shows the rule that acts, only in that use", async () =>
+// Breaks: the condition or the word „teraz” back in the line; a plaque „potem” beside a line that tells of
+// another rule; the line left out at the use that does not act, so that its row grows once it does.
+test("the folded row of the running use names the rule that acts in one line, and the line of another use stands empty", async () =>
   withPage(async (page) => {
-    // decision: D-1147 "During a manual map run and on its screen after its end, until „Restart” or „Zakończ”, a rule of the copy with a function is one folded row, under which stand the rule of the function that acts now and the one that is next, each only where that rule belongs to this use."
-    // decision: D-1147 "The lines under the folded row number a rule by its place in the function alone, such as „potem: 4.”."
-    // decision: D-1147 "The plaques „teraz” (D-334) and „potem” (D-335) of a rule of a function stand on the folded row, and once the function is unfolded on the row of that rule."
+    // decision: D-1147 "During a manual map run and on its screen after its end, until „Restart” or „Zakończ”, a rule of the copy with a function is one folded row, with one line under the name of the function that says why it cannot start or which of its rules acts (D-1373)."
+    // decision: D-1147 "The line under the name numbers a rule by its place in the function alone, such as „4. Eksploruj”."
+    // decision: D-1147 "The plaques „teraz” (D-334) and „potem” (D-335) of a rule of a function stand on the folded row, save „potem” where another rule of the function acts now (D-1373), and once the function is unfolded on the row of that rule."
+    // decision: D-1373 "Under the name of a folded function (D-1147) the program of a map run keeps one line, which gives the reason of the row (D-310), and where the row names none, the number and the action of the rule of the function that acts now, such as „4. Eksploruj”, or of the next one where none of them acts now; where there is none of these the line stands empty."
+    // decision: D-1373 "Where the rule that acts now and the next one are two rules of that function, the folded row carries the plaque „teraz” alone."
     const { root } = await wired(
       page,
       sentWith([ROAM], rule(1, ALWAYS, use(5)), rule(2, ALWAYS, use(5))),
@@ -143,19 +147,39 @@ test("the folded row of the running use shows the rule that acts, only in that u
     const row = rowOf(root, 1);
     assert.ok(row.classList.contains("winning"), "the use that wins");
     assert.deepEqual(barOf(row), ["bar-go"]);
-    assert.deepEqual(textsOf(row, ".rule-plaque"), ["teraz", "potem"]);
-    assert.equal(
-      textsOf(row, ".rule-use-line")[1],
-      "potem: 4. Zawsze → Wędruj",
-    );
-    assert.equal(
-      textsOf(row, ".rule-use-line")[0],
-      "teraz: 3. Zawsze → Eksploruj",
-    );
+    assert.deepEqual(textsOf(row, ".rule-plaque"), ["teraz"]);
+    assert.deepEqual(textsOf(row, ".rule-use-line"), ["3. Eksploruj"]);
     const other = rowOf(root, 2);
-    assert.deepEqual(textsOf(other, ".rule-use-line"), []);
+    assert.deepEqual(textsOf(other, ".rule-use-line"), [""]);
     assert.deepEqual(textsOf(other, ".rule-plaque"), []);
     assert.ok(!other.classList.contains("winning"));
+  }));
+
+test("a folded row whose one rule acts now and next carries both plaques", async () =>
+  withPage(async (page) => {
+    // decision: D-1147 "The plaques „teraz” (D-334) and „potem” (D-335) of a rule of a function stand on the folded row, save „potem” where another rule of the function acts now (D-1373), and once the function is unfolded on the row of that rule."
+    const walk = functionOf(6, "Spacer", [rule(1, ALWAYS, WANDER)]);
+    const { root } = await wired(
+      page,
+      sentWith([walk], rule(1, ALWAYS, use(6))),
+    );
+    const row = rowOf(root, 1);
+    assert.deepEqual(textsOf(row, ".rule-plaque"), ["teraz", "potem"]);
+    assert.deepEqual(textsOf(row, ".rule-use-line"), ["1. Wędruj"]);
+  }));
+
+// Breaks: the line that reads only the rule that acts now, and is empty while a plain rule runs.
+test("a folded row that acts next, not now, names its next rule", async () =>
+  withPage(async (page) => {
+    // decision: D-1373 "Under the name of a folded function (D-1147) the program of a map run keeps one line, which gives the reason of the row (D-310), and where the row names none, the number and the action of the rule of the function that acts now, such as „4. Eksploruj”, or of the next one where none of them acts now; where there is none of these the line stands empty."
+    const walk = functionOf(6, "Spacer", [rule(1, ALWAYS, WANDER)]);
+    const { root } = await wired(
+      page,
+      sentWith([walk], rule(1, ALWAYS, EXPLORE), rule(2, ALWAYS, use(6))),
+    );
+    const row = rowOf(root, 2);
+    assert.deepEqual(textsOf(row, ".rule-plaque"), ["potem"]);
+    assert.deepEqual(textsOf(row, ".rule-use-line"), ["1. Wędruj"]);
   }));
 
 test("a folded row none of whose rules can start gives the reason of the first whose condition holds", async () =>
@@ -177,6 +201,9 @@ test("a folded row none of whose rules can start gives the reason of the first w
       ),
     );
     assert.deepEqual(barOf(rowOf(root, 1)), ["bar-blocked"]);
+    assert.deepEqual(textsOf(rowOf(root, 1), ".rule-use-line"), [
+      "brakuje 1 × jagoda",
+    ]);
     assert.equal(textOf(rowOf(root, 1), ".rule-reason"), "brakuje 1 × jagoda");
     assert.deepEqual(barOf(rowOf(root, 2)), ["bar-unmet"]);
     assert.equal(textOf(rowOf(root, 2), ".rule-reason"), null);
@@ -197,7 +224,7 @@ test("a use whose own condition holds a gone part gives no reason a second time"
 
 test("an unfolded function shows its rules numbered under the use, with the signs of a plain rule", async () =>
   withPage(async (page) => {
-    // decision: D-1147 "The plaques „teraz” (D-334) and „potem” (D-335) of a rule of a function stand on the folded row, and once the function is unfolded on the row of that rule."
+    // decision: D-1147 "The plaques „teraz” (D-334) and „potem” (D-335) of a rule of a function stand on the folded row, save „potem” where another rule of the function acts now (D-1373), and once the function is unfolded on the row of that rule."
     // decision: D-308 "A program rule of a function carries the same signs in each use, judged with the condition of the rule that uses the function (D-1147)."
     const { root } = await wired(
       page,
@@ -251,6 +278,11 @@ test("on Programy a function unfolds with no signs of a map run", async () =>
       page,
       gameWith([saved(1, "A", programOf([rule(1, ALWAYS, use(5))]))], [GATHER]),
       "programs",
+    );
+    assert.equal(
+      rowOf(root, 1).querySelector(".rule-use-line"),
+      null,
+      "no line is kept where no map run fills it",
     );
     await unfold(rowOf(root, 1));
     const row = rowOf(root, inner(1, 2));

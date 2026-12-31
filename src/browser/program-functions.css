@@ -17,18 +17,26 @@
 
 /*
  * The row of a rule with a function (D-1147; `function-rows.tsx`): the number of its rules beside its
- * name, and under the line of the action the rule that acts now and the next one, at the size of a
- * label.
+ * name, and under the line of the action one line at the size of a label, the reason or the rule that acts,
+ * cut where it has no room. An empty line keeps its height, so what fills it moves nothing (D-1373).
  */
 .rule-use-size,
 .rule-use-line {
   font-size: var(--font-size-label);
+}
+
+.rule-use-size,
+.rule-use-line:not(.rule-reason) {
   color: var(--text-secondary);
 }
 
 .rule-use-line {
+  flex: none;
+  min-height: 1lh;
   margin-top: var(--space-2xs);
-  overflow-wrap: break-word;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /*
@@ -308,30 +316,25 @@
   }
 
   /*
-   * A name with no spaces that is wider than the room beside the column at the right puts that column
-   * under the sentence, which then takes the width of the row up to „⠿” and the number: broken into the
-   * room beside the column, such a name stands there a few letters to a line. The sentence is held to
-   * that width, so that a longer name still breaks in its row.
+   * The count of a use stands at the end of the line of its condition, so that the name, which the player
+   * typed, has the whole width of its line to break in, and the line under it the whole width too.
    */
-  .rule-list-row.rule-use .rule-list-body {
-    flex-wrap: wrap;
+  .rule-list-row.rule-use .rule-condition {
+    flex: 1 1 0;
   }
 
-  .rule-list-row.rule-use .rule-sentence {
-    min-width: auto;
-    max-width: calc(100% - 2 * var(--space-xl) - var(--space-xs));
+  .rule-list-row.rule-use .rule-count {
+    order: 1;
   }
 
-  .rule-list-row.rule-use .rule-side {
-    margin-left: auto;
+  .rule-list-row.rule-use .rule-line {
+    flex-basis: 100%;
   }
 
-  .rule-list-row.rule-use .rule-action {
+  .rule-list-row.rule-use .rule-use-line {
+    order: 5;
+    flex: 1 1 0;
     min-width: 0;
-  }
-
-  .rule-list-row.rule-use .rule-action-words {
-    overflow-wrap: break-word;
   }
 
   .rule-inner-list,

@@ -1,10 +1,10 @@
 /**
  * The row of a rule with a function in the list of rules (D-1147): folded, one row with the name of the
  * function, the values of that use, the number of its rules, what its rules show in that use and, in a
- * map run, the rule that acts now and the next one; unfolded, the rules of the function under it, which
+ * map run, one line with its reason or the rule that acts (D-1373); unfolded, the rules of the function under it, which
  * `function-editing.tsx` draws and changes. Nothing runs when the module is imported.
  */
-import { filledRule, unfitRules } from "../sim/function-variables.js";
+import { filledRule } from "../sim/function-variables.js";
 import {
   innerRuleOf,
   isFunctionUse,
@@ -21,6 +21,7 @@ import { FaultMark } from "./rule-fault.js";
 import {
   faultedRule,
   plaqueWordsOf,
+  type PlaqueRules,
   ruleCountText,
   RuleFrame,
   SentenceParts,
@@ -28,44 +29,52 @@ import {
   type ListParts,
   type UseRowProps,
 } from "./rule-row.js";
-import { actionSentence, conditionParts } from "./rule-sentence.js";
+import { ruleOfUse, useReason } from "./rule-reasons.js";
+import { actionSentence } from "./rule-sentence.js";
 import { valuePieces } from "./variable-words.js";
 
 /**
- * „teraz: 2. {condition} → {action}” and „potem: …” under the folded row, each only where the rule the
- * row of the run names belongs to this use; the rule reads with the values of the use.
+ * The line under the name of a folded function (D-1373): why it cannot start, else the number and the
+ * action of its rule that acts now, or of the next one where none does, the action with the values of the
+ * use. The program of a map run draws the line empty too, so that what fills it moves nothing (D-1370).
  */
-function ActingLines({
+function UseLine({
   parts,
   user,
   held,
   use,
+  reason,
 }: {
   parts: ListParts;
   user: RuleId;
-  held: ProgramFunction;
-  use: FunctionUse;
+  held: ProgramFunction | undefined;
+  use: FunctionUse | null;
+  reason: string | null;
 }) {
-  const { rules } = held;
-  const programKind = useProgramKind();
-  const named = [
-    ["teraz", parts.plaques.now],
-    ["potem", parts.plaques.next],
-  ] as const;
-  return named.map(([word, id]) => {
-    const inner = id === null ? null : innerRuleOf(id);
-    if (inner === null || inner.user !== user) return null;
-    const at = rules.findIndex((each) => each.id === inner.inner);
-    if (at < 0) return null;
-    const { condition, action } = filledRule(rules[at], held, use);
-    return (
-      <span className="rule-use-line" key={word}>
-        {`${word}: ${at + 1}. `}
-        <SentenceParts pieces={conditionParts(condition, programKind)} />
-        {` → ${actionSentence(action)}`}
-      </span>
-    );
-  });
+  if (reason !== null)
+    return <span className="rule-use-line rule-reason">{reason}</span>;
+  if (parts.signs === null) return null;
+  const named = [parts.plaques.now, parts.plaques.next].find((id) =>
+    ruleOfUse(user, id),
+  );
+  const inner = named == null ? undefined : innerRuleOf(named)?.inner;
+  const at = held?.rules.findIndex((each) => each.id === inner) ?? -1;
+  return (
+    <span className="rule-use-line">
+      {held === undefined || use === null || at < 0
+        ? null
+        : `${at + 1}. ${actionSentence(filledRule(held.rules[at], held, use).action)}`}
+    </span>
+  );
+}
+
+/**
+ * The plaques of the folded row: where two rules of the function act, one now and another next, „teraz”
+ * alone, since the line under the name tells of that rule only (D-1373).
+ */
+function plaqueWordsOfUse(plaques: PlaqueRules, user: RuleId): string[] {
+  const words = plaqueWordsOf(plaques, (id) => ruleOfUse(user, id));
+  return words.length > 1 && plaques.now !== plaques.next ? ["teraz"] : words;
 }
 
 /** The row of a use of a function and, while unfolded, the rows of its rules under it. */
@@ -76,13 +85,10 @@ export function UseRow({ parts, groupId, rule, number }: UseRowProps) {
   const programKind = useProgramKind();
   const user = rule.id;
   const expanded = parts.unfolded.includes(user);
-  const ofUse = (id: RuleId) => innerRuleOf(id)?.user === user;
+  const ofUse = (id: RuleId) => ruleOfUse(user, id);
   const judgement = parts.signs?.judgement;
   const judged =
     judgement && judgedRow(rule, groupId, parts.expanded, judgement);
-  // The row of a use whose rule is under way is the running row, so it names no reason (D-308).
-  const running = parts.signs?.running ?? null;
-  const silent = expanded || (running !== null && ofUse(running));
   const faulted = expanded
     ? undefined
     : faultedRule(parts.expanded, parts.faults, rule);
@@ -90,16 +96,6 @@ export function UseRow({ parts, groupId, rule, number }: UseRowProps) {
     held === undefined || use === null
       ? []
       : valuePieces(held, use, programKind, expanded);
-  // A thing that does not fit stands in sight on the folded row, whatever the function does (D-310);
-  // a gone value already stands in the row in its words (D-547).
-  const unfit =
-    expanded || held === undefined || use === null
-      ? undefined
-      : unfitRules(held, use)[0]?.reason;
-  const judgedReason =
-    silent || values.some((each) => each.gone && each.text === judged?.reason)
-      ? null
-      : judged?.reason;
   return (
     <>
       <RuleFrame
@@ -121,11 +117,9 @@ export function UseRow({ parts, groupId, rule, number }: UseRowProps) {
             </span>
           </>
         }
-        // Unfolded, each rule of the function gives its own reason and carries its own signs.
-        reason={unfit ?? judgedReason}
         bar={judged?.bar}
         standing={expanded ? "" : standingOf(parts.signs, ofUse)}
-        plaqueWords={expanded ? [] : plaqueWordsOf(parts.plaques, ofUse)}
+        plaqueWords={expanded ? [] : plaqueWordsOfUse(parts.plaques, user)}
         mark={
           faulted === undefined ? null : (
             <FaultMark
@@ -139,9 +133,16 @@ export function UseRow({ parts, groupId, rule, number }: UseRowProps) {
         count={parts.counts === null ? null : useCount(parts.counts, user)}
         open={() => parts.onOpen({ groupId, ruleId: user })}
         collapser={{ expanded, onToggle: () => parts.toggleUse(user) }}
+        // Unfolded, each rule of the function gives its own reason and carries its own signs.
         below={
-          expanded || held === undefined || use === null ? null : (
-            <ActingLines parts={parts} user={user} held={held} use={use} />
+          expanded ? null : (
+            <UseLine
+              parts={parts}
+              user={user}
+              held={held}
+              use={use}
+              reason={useReason(parts.signs, rule, held, judged, programKind)}
+            />
           )
         }
       />

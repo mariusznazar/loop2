@@ -62,6 +62,7 @@ import {
 import { markedName } from "./rule-fault.js";
 import { RuleListView } from "./rule-list.js";
 import { RulePanelView, type RulePanelOpen } from "./rule-panel.js";
+import { openRuleReason } from "./rule-reasons.js";
 import { useDescribed } from "./rule-editing.js";
 import {
   useRunScreenSnapshot,
@@ -461,19 +462,16 @@ export function ProgramPanelView({
     run !== null && shown.kind === "saved" && canSwitchTo(state, shown)
       ? shown.programId
       : null;
+  const within = viewAt(followed?.ruleId ?? null);
   const rulePanel =
     followed !== null ? (
       <RulePanelView
         state={editorState}
-        {...editorOf(
-          viewAt(followed.ruleId),
-          content.program,
-          actions,
-          showCopied,
-        )}
+        {...editorOf(within, content.program, actions, showCopied)}
         functionActs={actions}
         open={followed}
         copy={copyShown}
+        reason={copyShown ? openRuleReason(state, followed, within) : undefined}
         onClose={() => closeRule()}
         descriptions={descriptions}
         hints={hints}

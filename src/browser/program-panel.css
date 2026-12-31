@@ -235,35 +235,33 @@
 
 /*
  * The rule list of the program editor (D-292, D-293, D-295, D-297, D-93, D-279; the styleguide rules
- * "Program editor and the editing of a rule" and "The screen Programy" name them, all but D-297): over the groups the line
- * „sprawdzany od góry — …” with „zwiń wszystkie” beside it, the legend of the colours where the page
- * draws it and, in the phone layout, the sentence of the hold. In a row the condition, content to read,
- * stands in `text`, one sentence that breaks with the width, the „→” in `text-label`, the action in
- * `text-strong` at the weight of emphasis under the condition, and the number in `text-label` in a column
- * of its own; at the right of the row stands its column of the plaques, the time, the count and the caption in
- * `text-label` at the size of a label, one under the other, so the connective words inside the sentence
- * and the action stand in the lightness of the text. A header is set apart from the rows under it: its
- * number and name, its heading, stand in `text-strong` at the size of a heading and the weight of
- * emphasis, the number of rules and the sum beside the name in `text-label` at the size of a label,
- * parted by „·”, its condition in `text` under them. The rules of a group stand set in under its header
- * by one step of the spacing scale, their bars with them, a thin line in `divider` parting them, and
- * „+ reguła” and the line of an empty group stand at their indent; a group ends in a wider space before
- * the line that begins the next. A row or a header under the pointer stands on `highlight` with its text
- * in `text`, the roles of its parts kept; none stands as open, since the editing takes the place of the
- * list. The whole row or header drags, on the pointer events (D-288, D-297; the rules of the drag
- * below). The collapser of a group (D-500, the shared control of styles.css) stands first in its header,
- * and it alone folds the group.
+ * "Program editor and the editing of a rule" and "The screen Programy" name them, all but D-297): over the
+ * groups the line „sprawdzany od góry — …” with „zwiń wszystkie” beside it, the legend of the colours where
+ * the page draws it and, in the phone layout, the sentence of the hold. In a row the condition, content to
+ * read, stands in `text`, one sentence that breaks with the width, the „→” in `text-label`, the action in
+ * `text-strong` at the weight of emphasis under the condition, and the number in `text-label` in a column of
+ * its own with the plaques under it; the time, the count and the caption stand in `text-label` at the size
+ * of a label, in a column at the right or, in the phone layout, at the ends of the lines (D-1371). A header
+ * is set apart from the rows under it: its number and name, its heading, stand in `text-strong` at the size
+ * of a heading and the weight of emphasis, the number of rules and the sum beside the name in `text-label`
+ * at the size of a label, parted by „·”, its condition in `text` under them. The rules of a group stand set
+ * in under its header by one step of the spacing scale, their bars with them, a thin line in `divider`
+ * parting them, and „+ reguła” and the line of an empty group stand at their indent; a group ends in a wider
+ * space before the line that begins the next. A row or a header under the pointer stands on `highlight` with
+ * its text in `text`, the roles of its parts kept; none stands as open, since the editing takes the place of
+ * the list. The whole row or header drags, on the pointer events (D-288, D-297; the rules of the drag
+ * below). The collapser of a group (D-500, the shared control of styles.css) stands first in its header, and
+ * it alone folds the group.
  *
- * The signs of the copy of a map run (D-308, D-309, D-310): at the left edge of every row and
- * header a bar of `--bar-width` says what the condition is — `positive` where it holds and the rule
- * can start (of a header, one of its rules can), `warning` where it holds and the rule cannot,
- * `condition-unmet` where it does not hold. The bar says a state and takes no colour from the text
- * beside it, so it is no line at a text in the sense of D-279. A row that wins now, in the minutes of
- * an attack one of each turn of a round (D-309), stands on
- * `rule-winning`, a row whose action is being carried out, where another rule wins, on
- * `rule-running`, the reason a rule cannot start in `warning`. The order of the rules below is the
- * order of strength: the state under the pointer, then the state of the rule, and the state of a row
- * under the pointer stays.
+ * The signs of the copy of a map run (D-308, D-309, D-310): at the left edge of every row and header a bar
+ * of `--bar-width` says what the condition is — `positive` where it holds and the rule can start (of a
+ * header, one of its rules can), `warning` where it holds and the rule cannot, `condition-unmet` where it
+ * does not hold. The bar says a state and takes no colour from the text beside it, so it is no line at a
+ * text in the sense of D-279. A row that wins now, in the minutes of an attack one of each turn of a round
+ * (D-309), stands on `rule-winning`, a row whose action is being carried out, where another rule wins, on
+ * `rule-running`, the reason a rule cannot start in `warning`. The order of the rules below is the order of
+ * strength: the state under the pointer, then the state of the rule, and the state of a row under the
+ * pointer stays.
  */
 .rule-list-top {
   display: flex;
@@ -353,8 +351,9 @@
 }
 
 /*
- * „⠿”, the number, the sentence and the column at the right of a row stand on one line, the sentence
- * taking the room that is left and breaking inside it, so the column keeps its place at the right. The
+ * „⠿” with the number, the sentence and, in the computer layout, the column at the right of a row stand on
+ * one line, the sentence taking the room that is left and breaking inside it, so the column keeps its place
+ * at the right. The
  * whole line drags, as the mockup draws it (`program.html`, line 147): its text is not selected under a
  * pressed mouse, a held finger brings up no menu of the browser, and a finger scrolls the page up and
  * down and zooms it, while the drag that a hold starts keeps the page still itself (`rule-drag.ts`).
@@ -413,8 +412,27 @@
   border-left-color: var(--running);
 }
 
+/*
+ * Why the rule cannot start, on one line that is cut with „…” where it has no room for the whole, so that a
+ * reason never makes its row higher (D-1371); the editing of the rule gives it whole (`.rule-panel-reason`).
+ */
 .rule-reason {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--warning);
+}
+
+/*
+ * A row of the program of a map run is as high with the plaques, a reason or a fight as without them
+ * (D-1370). In the computer layout the two plaques under the number reach lower than a plain row of two
+ * lines, so every row holds the height they need.
+ */
+.rule-list.in-run .rule-list-row {
+  box-sizing: border-box;
+  min-height: 62px;
 }
 
 /* The name of a group, typed by the player: a name with no space breaks inside the header (styleguide rule
@@ -475,10 +493,30 @@
 }
 
 /*
- * The plaques „teraz” and „potem” of a row (D-334, D-335) as pills; they stand in the column at the
- * right of the row, over its time and its count. The word and the frame take one colour, the frame as
- * thick as every frame.
+ * „⠿”, the number and, under them, the plaques „teraz” and „potem” of a row (D-334, D-335), one under the
+ * other (D-1372). The plaques take no room, so a plaque that comes or goes moves nothing (D-1370): the row
+ * holds the height they reach. They start on the padding of the row, by which they keep off the words beside
+ * them.
  */
+.rule-head {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  gap: var(--space-s);
+}
+
+.rule-plaques {
+  position: absolute;
+  top: 100%;
+  left: calc(-1 * var(--space-2xs));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2xs);
+}
+
+/* A plaque is a pill; its word and its frame take one colour, the frame as thick as every frame. */
 .rule-plaque {
   padding: var(--rule-plaque-padding-block) var(--rule-plaque-padding-inline);
   border-width: var(--frame-width);
@@ -487,6 +525,7 @@
   border-radius: var(--radius-pill);
   font-size: var(--font-size-rule-plaque);
   font-weight: var(--font-weight-emphasis);
+  line-height: 1.1;
 }
 
 .rule-plaque-now {
@@ -498,11 +537,12 @@
 }
 
 /*
- * The column at the right of a row (D-288; `RuleSide` in `rule-row.tsx`), as the mockup draws it
- * (`program.html`, line 77): the plaques, the time of one carrying out, the count and the caption of
- * the turn of a rule of a fight (D-1263), one under the other, set to the right, at the size of a label in `text-label`. It stands beside the sentence, not
- * in it, and does not shrink, so a long sentence breaks in its own column and never takes this one
- * under it.
+ * What a row says beside its sentence (D-288; `RuleSide` in `rule-row.tsx`), at the size of a label in
+ * `text-label`. In the computer layout it is a column at the right of the row, as the mockup draws it
+ * (`program.html`, line 77): the mark of a fault, the time of one carrying out, the count and the caption of
+ * the turn of a rule of a fight (D-1263), one under the other, set to the right. It does not shrink, so a
+ * long sentence breaks in its own column and never takes this one under it. The phone layout has no such
+ * column (the block at the end of this file).
  */
 .rule-side {
   display: flex;
@@ -515,16 +555,12 @@
   white-space: nowrap;
 }
 
-.rule-plaques {
-  display: inline-flex;
-  gap: var(--space-xs);
-}
-
 /*
- * The mark of a rule's fault in the column at the right of its row (D-305; the styleguide's "Program
- * editor and the editing of a rule"): the shared square button, which the phone layout gives the touch
- * field of 48 × 48 px. The explanation under the row is a row of the list of its own, framed like the
- * list and set in `text` on `panel`, which breaks its words with the width (`RuleListView`, `rule-fault.tsx`).
+ * The mark of a rule's fault (D-305; the styleguide's "Program editor and the editing of a rule"): the
+ * shared square button, which stands in the column at the right of its row and in the phone layout beside
+ * the whole sentence, in the touch field of 48 × 48 px. The explanation under the row is a row of the list
+ * of its own, framed like the list and set in `text` on `panel`, which breaks its words with the width
+ * (`RuleListView`, `rule-fault.tsx`).
  */
 .rule-fault-mark {
   display: inline-flex;
@@ -733,6 +769,35 @@
   display: flex;
 }
 
+/*
+ * The box of the sentence and of what stands beside it, which only the phone layout draws; in the computer
+ * layout both are items of the row's own line.
+ */
+.rule-content {
+  display: contents;
+}
+
+/*
+ * The action and, after it, the reason. The action takes its room first, as if there were no reason, so it
+ * breaks at the same words with a reason and without one, and the reason takes what is left of the line.
+ */
+.rule-act {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  min-width: 0;
+}
+
+.rule-act > .rule-line {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+
+/* The words of the pick stand after the reason while its animation plays, under it where they have no room. */
+.scanning .rule-act {
+  flex-wrap: wrap;
+}
+
 .rule-arrow {
   flex: none;
   padding-right: var(--space-xs);
@@ -740,7 +805,7 @@
 }
 
 .rule-list-condition,
-.rule-sentence > .rule-line {
+.rule-act {
   margin-top: var(--space-2xs);
 }
 
@@ -975,6 +1040,18 @@
   color: var(--text-strong);
   background: var(--highlight);
   border-radius: var(--radius-block);
+}
+
+/*
+ * Why the open rule cannot start now, whole, under its sentence (D-1371). The room of the longest reason of
+ * the game is kept while the copy of a map run is edited, so that a reason that comes or goes in the run
+ * moves nothing under the hand of the player: one line, and two in the phone layout.
+ */
+.rule-panel-reason {
+  min-height: 1lh;
+  margin: 0;
+  padding: 0 var(--space-m);
+  color: var(--warning);
 }
 
 /*
@@ -1413,8 +1490,8 @@
  * padding taking the header's own, and in a header it fills the height, and a cover behind the field
  * (`rule-list-gap`, drawn only here) takes the rest of the collapser's column (D-500). The rules stand
  * set in under their header by a smaller step than in the computer layout, to keep the width of the
- * text at a page area 360 px wide. The sentence of a row breaks inside the room the number and the
- * column at the right leave it, so nothing in a row is wider than the row.
+ * text at a page area 360 px wide. A row has no column at the right: its sentence takes the whole width
+ * after the number (D-1371).
  *
  * The pick of the rule panel stands in one column in the phone layout (D-290): two to a line leave a
  * cell about 170 px wide at a page area 360 px wide, too narrow for a name with its price and its time
@@ -1447,6 +1524,103 @@
     box-sizing: border-box;
     min-width: 0;
     padding: var(--space-2xs) var(--space-xs) var(--space-xs);
+  }
+
+  /*
+   * The sentence of a row and what stands beside it as lines over the whole width after the number (D-1371):
+   * the condition; „→”, the action and at the end the time, or the caption of the turn in its place; then,
+   * at the size of a label, the reason and at the end the count. Each line starts with a part that
+   * takes the room its end leaves, and the empty item parts the last two lines. In a map run the count
+   * always stands, so the last line does too, and a reason in it changes no height (D-1370).
+   */
+  .rule-content {
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--space-s);
+    min-width: 0;
+  }
+
+  .rule-content > .rule-sentence,
+  .rule-content .rule-act,
+  .rule-content > .rule-side {
+    display: contents;
+  }
+
+  .rule-content .rule-condition {
+    order: 1;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .rule-content .rule-line {
+    order: 2;
+    flex: 1 1 0;
+    min-width: 0;
+    margin-top: var(--space-2xs);
+  }
+
+  /* The icon of the action gives its line a baseline under that of the words, so the end stands on the bottom. */
+  .rule-content .rule-time,
+  .rule-content .rule-turn {
+    order: 3;
+    align-self: flex-end;
+    margin-bottom: var(--space-2xs);
+    margin-left: auto;
+  }
+
+  .rule-side:has(> .rule-turn) > .rule-time {
+    display: none;
+  }
+
+  .rule-content::before {
+    content: "";
+    order: 4;
+    flex-basis: 100%;
+  }
+
+  .rule-content .rule-reason,
+  .rule-content .rule-act > .scan-mark {
+    order: 5;
+    font-size: var(--font-size-label);
+  }
+
+  /* The words of the pick, a pill higher than the line, stand in it without making it higher. */
+  .rule-content .rule-act > .scan-mark {
+    margin-block: calc(-1 * var(--space-2xs));
+  }
+
+  .rule-content .rule-count {
+    order: 6;
+    margin-left: auto;
+  }
+
+  /*
+   * The mark of a fault stands at the right beside the whole sentence, in the middle of its height, and only
+   * a row that carries one gives up the width of its touch field. The narrower line lets the caption of the
+   * turn go under an action that leaves it no room.
+   */
+  .rule-list-row:has(.rule-fault-mark) .rule-list-body {
+    position: relative;
+    padding-right: calc(var(--touch-target-min) + var(--space-xs));
+  }
+
+  .rule-content .rule-fault-mark {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    translate: 0 -50%;
+  }
+
+  .rule-list-row:has(.rule-fault-mark)
+    .rule-content:has(.rule-turn)
+    .rule-line {
+    flex-basis: auto;
+  }
+
+  .rule-panel-reason {
+    min-height: 2lh;
   }
 
   /*

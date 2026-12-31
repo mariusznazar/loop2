@@ -1,7 +1,7 @@
 // The caption that says whose turn a rule of a fight works in (D-1263), on jsdom through
 // tests/view/page-document.mjs: which rows of the program bear it, in the copy of a map run, on
-// Programy and among the rules of an unfolded function, and that it stands in the column at the right,
-// after the sentence in reading order. Its look is the stylesheet's and the browser check's (D-88).
+// Programy and among the rules of an unfolded function, and that it stands after the sentence in reading
+// order. Its look is the stylesheet's and the browser check's (D-88).
 // Every comparison is of plain data (D-268).
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { test } from "node:test";
