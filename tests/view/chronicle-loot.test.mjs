@@ -5,6 +5,7 @@
 // written out by hand (D-73); the item names are the data's, „skóra wilka” and „kieł wilka”.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { createChronicle } from "../../dist/browser/view/chronicle.js";
@@ -123,6 +124,17 @@ test("a lost carcass of a loot all lost gives „Łup przepada, bo za mało miej
       NO_STATE,
     )?.text,
     "Łup przepada, bo za mało miejsca w plecaku: skóra wilka, kieł wilka, tusza wilka",
+  );
+});
+
+test("a lost thing that is no carcass and takes more than one place gives „za mało miejsca w plecaku”", (t) => {
+  // No thing of the data but a carcass takes more than one place, so the case lays 5 places on another.
+  ITEMS.wolfHide.places = 5;
+  t.after(() => delete ITEMS.wolfHide.places);
+  assert.equal(
+    eventEntry(looted([entry("wolfFang", 1)], [entry("wolfHide", 1)]), NO_STATE)
+      .text,
+    "Bierze łup: kieł wilka; przepada, bo za mało miejsca w plecaku: skóra wilka",
   );
 });
 
