@@ -440,11 +440,14 @@ test("the numbers of an enchanted piece and the badge of the main hand carry its
     pocket3: null,
     back: null,
   };
-  const [badge] = gearBadges({
-    gear: { ...noGear, mainHand: "club" },
-    gearPieces: { ...noGear, mainHand: club },
-    wear: {},
-  });
+  const [badge] = gearBadges(
+    {
+      gear: { ...noGear, mainHand: "club" },
+      gearPieces: { ...noGear, mainHand: club },
+      wear: {},
+    },
+    [],
+  );
   assert.equal(
     badge.text,
     "tłuk w ręku (Tłuk — 16/22 ciosów, 14 obrażeń, żar 5 na turę)",
