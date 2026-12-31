@@ -445,6 +445,23 @@ test("the name of the character enters the threshold sentences as it is, in the 
   );
 });
 
+// Catches a rule „Opraw” with no carcass on the lists explained without the list to write on, or without
+// saying when the writing takes effect.
+test("a carcass on neither list is explained by the list „Wynieś” and the next map run", () => {
+  // decision: D-1315 "Its explanation says that the carcass has to be written on the list „Wynieś” and that this works from the next map run."
+  for (const [item, carcass] of [
+    ["wolfCarcass", "tuszę wilka"],
+    ["bearCarcass", "tuszę niedźwiedzia"],
+  ])
+    assert.equal(
+      ruleFaultWords(
+        { kind: "notBrought" },
+        { name: NAME, action: { kind: "dress", item } },
+      ),
+      `Ta reguła nigdy nie ruszy. Trzeba wpisać ${carcass} na listę „Wynieś”. Zadziała to od następnego przejścia.`,
+    );
+});
+
 // Catches a fault of a kind with no words of its own explained by the sentence of another kind.
 test("a fault of a kind with no words is refused", () => {
   assert.throws(

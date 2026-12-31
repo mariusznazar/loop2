@@ -165,6 +165,7 @@ test("the actions stand in seven named groups, in the order of the data", () => 
     "eat",
     "cookDish",
     "cookPot",
+    "dress",
     "feed",
   ]);
   assert.deepEqual(valuesOf(groups, "combat"), [
@@ -561,6 +562,7 @@ test("the actions that take their target from the backpack are read from their p
   // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód”, „Odłup”, „Rozłup” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Dołóż do pieca”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack, while „Uderz”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Zaklnij płomykiem”, „Zaklnij żarem”, „Zaklnij szronem”, „Zaklnij ciepłem”, „Ucisk”, „Wytwórz” and „Przekuj” count as neither."
   // decision: D-306 "„Nakarm” and „Opraw” count as „Zjedz”."
   assert.deepEqual(kindsThat(takesTargetFromBackpack), [
+    "dress",
     "drop",
     "eat",
     "equip",
@@ -580,6 +582,7 @@ test("the scene keeps the backpack for every action that takes from it or adds t
     "craft",
     "craftCampfire",
     "dismantleCampfire",
+    "dress",
     "drop",
     "eat",
     "enchantEmber",

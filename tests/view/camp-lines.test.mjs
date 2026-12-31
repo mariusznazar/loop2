@@ -51,6 +51,15 @@ test("an action under way is named: the thing a making makes, any other action a
   );
 });
 
+// Catches a dressing named by the carcass it takes, or by the sentence of its rule, instead of the meat.
+test("a dressing under way is named by the meat it makes", () => {
+  for (const item of ["wolfCarcass", "bearCarcass"])
+    assert.equal(
+      campLine(atCamp({ current: under({ kind: "dress", item }) }), 1),
+      "W obozie · robi: mięso",
+    );
+});
+
 // Catches a reason worded wrong, a number of pieces to leave not shown or shown as „undefined”, and
 // the two causes of a dead fire or the three of hunger read as one.
 test("each reason of a stop has its own words", () => {

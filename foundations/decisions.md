@@ -12563,11 +12563,7 @@ The problem is in sight from the start of the map run, or from the change that m
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** narrows D-305 · derives from D-179 · derives from D-480
-- **Verification:** No invariant and no test checks that the explanation says that the carcass has
-  to be written on the list „Wynieś” and that this works from the next map run. An agent compares a
-  change with that part:
-  - complies: an explanation saying that the carcass has to be written on „Wynieś” and that this works from the next map run
-  - violates: an explanation that does not name the list „Wynieś”
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* A carcass comes only by the list „Wynieś” (D-480), so such a rule never starts, and without a word the player does not learn why. The game is certain here, which D-305 asks of a mark: the creature of the map gives the carcass to nobody whose list does not name it. Accepted with it: one reason more among those of the mark, and a carcass written on the list during a map run helps only from the next one, which the explanation has to say. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
