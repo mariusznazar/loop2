@@ -349,11 +349,11 @@ test("the header of a group of several conditions keeps its name and draws its c
 
 // Catches the count of a rule drawn apart from its time, so that the two stand in different columns;
 // the time and the count put before the action or left in the sentence, where a row whose data wraps
-// drops them under the action (they stand in the column `.rule-side` at the right of the row, as the
-// plaques do, tests/view/rule-plaques.test.mjs); the number of a rule put into the text of its first
-// line, so that a second line goes back under the number; and the number of rules of a group or its
+// drops them under the action (they stand in `.rule-side`, the column at the right of the row in the
+// computer layout, tests/view/rule-plaques-look.test.mjs); the number of a rule put into the text of its
+// first line, so that a second line goes back under the number; and the number of rules of a group or its
 // count drawn apart from each other or before its name.
-test("the number of a rule stands before its sentence, its time and count together after its action in the column at the right of the row, and a group's number of rules and count together after its name", async () => {
+test("the number of a rule stands before its sentence, its time and count together after its action and outside its sentence, and a group's number of rules and count together after its name", async () => {
   // decision: D-288 "The row of a rule and the header of a rule group show a condition of several as one sentence that wraps with the width, such as „A i (B lub C)”, the word of the connective, „i” or „lub”, between its parts and a bracket in round brackets in the text, and in the row of a rule the action „→ …” under the condition."
   // decision: D-292 "In the program editor each rule group bears its number in the program, such as „2”, and each program rule the number of its group and its own number in that group, such as „2.1”."
   await withPage(async (page) => {
@@ -440,8 +440,8 @@ function sentWith(...groups) {
 }
 
 // Catches the background or the bar of a row moved off the row onto one of its lines, and the reason
-// of a rule that cannot start put beside its conditions rather than on its action's line.
-test("a row and a header in lines keep the signs of the copy: the background and the bar at the row, the reason on the line of the action", async () => {
+// of a rule that cannot start put beside its conditions rather than after its action.
+test("a row and a header in lines keep the signs of the copy: the background and the bar at the row, the reason after the action", async () => {
   // decision: D-308 "During a manual map run and on its screen after its end, until „Restart” or „Zakończ”, the rule of the copy that wins now stands on the background `rule-winning`"
   // decision: D-308 "A rule whose condition holds and whose action cannot be carried out names the reason, such as „tu nie leży mech”, and a bar at each program rule and rule group of the copy, below the winning rule too"
   await withPage(async (page) => {
@@ -462,8 +462,8 @@ test("a row and a header in lines keep the signs of the copy: the background and
     const reason = blocked.querySelector(".rule-reason");
     assert.equal(reason.textContent, "brakuje 1 × jagoda");
     assert.ok(
-      linesIn(blocked).at(-1)?.contains(reason) === true,
-      "the reason stands on the line of the action",
+      linesIn(blocked).at(-1)?.nextElementSibling === reason,
+      "the reason stands after the action",
     );
     assert.deepEqual([...rowOf(root, 7).classList].sort(), [
       "bar-go",

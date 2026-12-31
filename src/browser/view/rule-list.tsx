@@ -523,7 +523,7 @@ export function RuleListView({
 
   return (
     <div
-      className="rule-list"
+      className={signs === null ? "rule-list" : "rule-list in-run"}
       ref={root}
       {...(copyOfRun ? { [TUTORIAL_MARKS.element]: LIST_MARK } : {})}
       onClickCapture={drag.swallowClick}

@@ -1,8 +1,7 @@
 // The look of the rows of the program of a map run that the cascade of the game's stylesheets gives
 // (D-308, D-334, D-335): the bar of the row whose action runs while another rule wins, the
-// colours of the plaques „teraz” and „potem”, and the column at the right of the row they stand in. The
-// stylesheets are the
-// real ones, read in the order the page links them (D-421); jsdom drops a `var()` that stands in a
+// colours of the plaques „teraz” and „potem”, their place, and what stands beside the sentence of the row in
+// each layout. The stylesheets are the real ones, read in the order the page links them (D-421); jsdom drops a `var()` that stands in a
 // shorthand, so a colour is read from the rules themselves, as `body-row-cells.test.mjs`
 // reads a frame: of the rules that match an element the last that declares the property wins,
 // since rules of equal weight go by their order. Every comparison is of plain data (D-268).
@@ -75,42 +74,84 @@ test("a row that does not run and the header of a group keep the bar of their co
   }
 });
 
-// Catches the right column of a row left in the flow of the sentence, which a row whose data wraps drops
-// under the action at the left (the mock-up's `program.html` line 77 draws the plaques, the time and the
-// count in a column at the right of the row, one under the other, set to the right): the row stands in one
-// line with no wrap that takes its right column under the sentence, and the column stands its parts one
-// under the other, set to the right, in both layouts, since the phone layout keeps it.
-test("the right column of a row stands beside its sentence in one line, its plaques, time and count one under the other and set to the right, in both layouts", async () => {
-  const looks = [];
+/** A row with every part of its sentence and beside it, in a list of a map run, under the game's stylesheets. */
+function rowIn(document) {
+  const style = document.createElement("style");
+  style.textContent = gameStylesheetText();
+  document.head.append(style);
+  document.body.innerHTML = `<ol class="rule-list in-run"><li class="rule-list-row">
+    <span class="rule-list-body">
+      <span class="rule-head"><span class="rule-number"></span><span class="rule-plaques"></span></span>
+      <span class="rule-content">
+        <span class="rule-sentence"><span class="rule-act"><span class="rule-reason"></span></span></span>
+        <span class="rule-side"><span class="rule-time"></span><span class="rule-turn"></span></span>
+      </span>
+    </span></li></ol>`;
+  return (name) => document.querySelector(name);
+}
+
+// Catches the column at the right of a row lost in the computer layout, where a row whose data wraps drops
+// its parts under the action, and that column left in the phone layout, where it takes the width of the
+// sentence and stands the caption of the turn beside the word „tura”.
+test("the time, the count and the caption stand in a column at the right in the computer layout and in the lines of the sentence in the phone layout", async () => {
+  // decision: D-293 "In the phone layout the row of a rule of a fight shows the caption of its turn (D-1263) in the place of „tura”."
   await withPage(({ document }) => {
-    const style = document.createElement("style");
-    style.textContent = gameStylesheetText();
-    document.head.append(style);
-    const part = (tag, className, parent) => {
-      const element = document.createElement(tag);
-      element.className = className;
-      parent.append(element);
-      return element;
-    };
-    const row = part("li", "rule-list-row", document.body);
-    part("span", "rule-number", row);
-    part("span", "rule-sentence", row);
-    const side = part("span", "rule-side", row);
-    for (const media of [null, PHONE])
-      looks.push({
-        wrap: declaredUnder(row, "flex-wrap", media),
-        display: declaredUnder(side, "display", media),
-        direction: declaredUnder(side, "flex-direction", media),
-        align: declaredUnder(side, "align-items", media),
-      });
+    const part = rowIn(document);
+    const look = (name, property, media) =>
+      declaredUnder(part(name), property, media);
+    assert.deepEqual(
+      ["display", "flex-direction", "align-items"].map((property) =>
+        look(".rule-side", property, null),
+      ),
+      ["flex", "column", "flex-end"],
+    );
+    assert.equal(look(".rule-list-row", "flex-wrap", null), "nowrap");
+    assert.equal(look(".rule-side", "display", PHONE), "contents");
+    assert.equal(look(".rule-time", "display", PHONE), "none");
   });
-  for (const look of looks)
-    assert.deepEqual(look, {
-      wrap: "nowrap",
-      display: "flex",
-      direction: "column",
-      align: "flex-end",
-    });
+});
+
+// Catches plaques that stand in the line of the row, where one that comes makes the row higher, side by side
+// or without the least height of the row that holds both.
+test("the plaques stand under the number, one under the other, out of the flow of a row high enough for both", async () => {
+  // decision: D-1372 "The plaques „teraz” (D-334) and „potem” (D-335) stand at the left of the row, under the number of the rule, one under the other where a row carries both, and one that comes or goes moves nothing."
+  // decision: D-1372 "In the computer layout every row of the program of a map run is therefore at least 62 px high."
+  await withPage(({ document }) => {
+    const part = rowIn(document);
+    assert.deepEqual(
+      ["position", "top", "flex-direction"].map((property) =>
+        declaredUnder(part(".rule-plaques"), property, null),
+      ),
+      ["absolute", "100%", "column"],
+    );
+    assert.equal(
+      declaredUnder(part(".rule-list-row"), "min-height", null),
+      "62px",
+    );
+  });
+});
+
+// Catches a reason that breaks into a second line and moves the rows under it.
+test("a reason that does not fit its line is cut with three dots", async () => {
+  // decision: D-1371 "In both a reason that does not fit is cut with „…” and never goes to a new line, and the count, the time and the caption are never cut."
+  await withPage(({ document }) => {
+    const reason = rowIn(document)(".rule-reason");
+    assert.deepEqual(
+      ["white-space", "overflow", "text-overflow"].map((property) =>
+        declaredUnder(reason, property, null),
+      ),
+      ["nowrap", "hidden", "ellipsis"],
+    );
+  });
+});
+
+// Catches the whole reason of the open rule in the colour of plain text, which says of no obstacle.
+test("the reason in the editing of a rule stands in warning", async () => {
+  // decision: D-1371 "The editing of a rule of the copy shows the whole reason in `warning` under the sentence of the rule (D-288), in a place that has room for the longest reason of the game and stays, empty, where the rule names none."
+  assert.equal(
+    await declared("p", "rule-panel-reason", "color"),
+    "var(--warning)",
+  );
 });
 
 // Catches a plaque in the colour of the other word, or a frame that does not follow its word: the

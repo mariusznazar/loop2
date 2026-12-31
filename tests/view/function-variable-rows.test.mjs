@@ -276,22 +276,27 @@ test("the reason stands in place of the mark of its rule, on the folded row and 
     assert.equal(textOf(row, ".rule-reason"), REASON);
   }));
 
-test("the lines „teraz:” and „potem:” give the filled rule", async () =>
+test("the line of the rule that acts gives its action with the value of the use", async () =>
   withPage(async (page) => {
-    const acting = withVariables(
-      functionOf(5, "Przerób", [
-        rule(
-          1,
-          thing(1, { kind: "itemBelow", item: "stick", value: 3 }),
-          EXPLORE,
-        ),
-      ]),
-      thingVariable(1, "stick", "surowiec"),
+    const game = gameWith(programs({ 1: "berry" }), [MEND]);
+    const { state } = send(game, SENT, REAL_MS);
+    const { current } = state.run;
+    // The first map tile holds nothing to gather, so the gathering under way is set by hand.
+    const gathering = {
+      ...current,
+      activity: {
+        kind: "rule",
+        ruleId: inner(1),
+        action: { kind: "gather", resource: "berry" },
+      },
+    };
+    const { root } = await wired(
+      page,
+      { ...state, run: { ...state.run, current: gathering } },
+      "run",
     );
-    const game = gameWith(programs({ 1: "berry" }), [acting]);
-    const { root } = await wired(page, send(game, SENT, REAL_MS).state, "run");
     assert.deepEqual(textsOf(rowOf(root, 1), ".rule-use-line"), [
-      "teraz: 1. Zapas poniżej 3 szt. · Jagoda → Eksploruj",
+      "1. Zbierz — Jagoda",
     ]);
   }));
 

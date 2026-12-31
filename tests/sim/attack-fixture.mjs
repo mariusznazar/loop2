@@ -15,7 +15,7 @@ const HIT = 35;
 /**
  * The game in the minute M of an attack on `mapId`, the program `program` running, M being one
  * minute after `before`, a minute past the cooldown of the map. `change` gives the character of the
- * map run as it goes into that minute.
+ * map run as it goes into that minute, and `functions` are those `program` may use.
  */
 export function attackedRun(
   program,
@@ -23,11 +23,19 @@ export function attackedRun(
     mapId = "forestDeep",
     before = MAPS[mapId].attackers[0].cooldownMinutes,
     change = (character) => character,
+    functions = [],
   } = {},
 ) {
   const game = setProgram(
     createCharacter(
-      { ...newKnowingGame(), solvedMaps: Object.keys(MAPS) },
+      {
+        ...newKnowingGame(),
+        solvedMaps: Object.keys(MAPS),
+        ...(functions.length > 0 && {
+          functions,
+          nextFunctionId: Math.max(...functions.map(({ id }) => id)) + 1,
+        }),
+      },
       "Ala",
     ).state,
     program,

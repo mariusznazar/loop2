@@ -231,7 +231,7 @@ function key(target, name) {
 // Breaks: the editing framed in `divider`, on a ground other than `panel`, casting a shadow, or still
 // lying over the rows of the list from a place of its own as the window does.
 test("the editing of a rule stands on `panel` framed in `accent`, casts no shadow and lies over nothing", async () => {
-  // decision: D-288 "The editing of a rule, on `panel` framed in `accent`, holds at its top „← Program” and the breadcrumb „Grupa {n} „{nazwa}” › Reguła {n.m}”, under them the rule as one sentence on `highlight`, „Gdy {warunek}, postać robi: {czynność}.”, then the sections „Kiedy”, holding the condition, and „Co robi”, holding the action, each under a small `accent` heading, and at its bottom „Usuń regułę”"
+  // decision: D-288 "The editing of a rule, on `panel` framed in `accent`, holds at its top „← Program” and the breadcrumb „Grupa {n} „{nazwa}” › Reguła {n.m}”, under them the rule as one sentence on `highlight`, „Gdy {warunek}, postać robi: {czynność}.”, under it, in the copy, what stops it (D-1371), then the sections „Kiedy”, holding the condition, and „Co robi”, holding the action, each under a small `accent` heading, and at its bottom „Usuń regułę”"
   await withPage(async (page) => {
     withStyles(page);
     const game = await wiredPanel(page, gameWith(), "programs");
@@ -256,7 +256,7 @@ test("the editing of a rule stands on `panel` framed in `accent`, casts no shado
 // Breaks: „← Program” and the breadcrumb that are one button, or no text; the bar that scrolls away
 // with the content; the bottom pinned with the bar; the old „✕”, the arrows or the heading of the window left.
 test("the editing of a rule opens with „← Program” and the breadcrumb „Grupa 1 „Pierwsza” › Reguła 1.2”, as text and not a button, in a bar pinned to the top of the column, and holds no „✕” and no arrow", async () => {
-  // decision: D-288 "The editing of a rule, on `panel` framed in `accent`, holds at its top „← Program” and the breadcrumb „Grupa {n} „{nazwa}” › Reguła {n.m}”, under them the rule as one sentence on `highlight`, „Gdy {warunek}, postać robi: {czynność}.”, then the sections „Kiedy”, holding the condition, and „Co robi”, holding the action, each under a small `accent` heading, and at its bottom „Usuń regułę”"
+  // decision: D-288 "The editing of a rule, on `panel` framed in `accent`, holds at its top „← Program” and the breadcrumb „Grupa {n} „{nazwa}” › Reguła {n.m}”, under them the rule as one sentence on `highlight`, „Gdy {warunek}, postać robi: {czynność}.”, under it, in the copy, what stops it (D-1371), then the sections „Kiedy”, holding the condition, and „Co robi”, holding the action, each under a small `accent` heading, and at its bottom „Usuń regułę”"
   await withPage(async (page) => {
     withStyles(page);
     const game = await wiredPanel(page, gameWith(), "programs");
@@ -301,7 +301,7 @@ test("the editing of a rule opens with „← Program” and the breadcrumb „G
 // Breaks: a sentence left out, not on `highlight`, or written with a condition other than the rule's;
 // an action named other than by its name.
 test("under the bar the rule reads as one sentence on `highlight`, „Gdy {warunek}, postać robi: {czynność}.”", async () => {
-  // decision: D-288 "The editing of a rule, on `panel` framed in `accent`, holds at its top „← Program” and the breadcrumb „Grupa {n} „{nazwa}” › Reguła {n.m}”, under them the rule as one sentence on `highlight`, „Gdy {warunek}, postać robi: {czynność}.”, then the sections „Kiedy”, holding the condition, and „Co robi”, holding the action, each under a small `accent` heading, and at its bottom „Usuń regułę”"
+  // decision: D-288 "The editing of a rule, on `panel` framed in `accent`, holds at its top „← Program” and the breadcrumb „Grupa {n} „{nazwa}” › Reguła {n.m}”, under them the rule as one sentence on `highlight`, „Gdy {warunek}, postać robi: {czynność}.”, under it, in the copy, what stops it (D-1371), then the sections „Kiedy”, holding the condition, and „Co robi”, holding the action, each under a small `accent` heading, and at its bottom „Usuń regułę”"
   await withPage(async (page) => {
     withStyles(page);
     const game = await wiredPanel(page, gameWith(), "programs");
@@ -372,7 +372,7 @@ test("the sentence holds a condition of several parts in the form of the row, �
 // Breaks: a section without its small heading, a heading in the colour of the text or in no spacing of
 // the letters, a section holding the other's part, or the sections in another order.
 test("the sections „Kiedy” and „Co robi” stand under small headings in `accent`, in capitals with the spacing of the words „Teraz” and „Potem”, the condition in the first and the action in the second", async () => {
-  // decision: D-288 "The editing of a rule, on `panel` framed in `accent`, holds at its top „← Program” and the breadcrumb „Grupa {n} „{nazwa}” › Reguła {n.m}”, under them the rule as one sentence on `highlight`, „Gdy {warunek}, postać robi: {czynność}.”, then the sections „Kiedy”, holding the condition, and „Co robi”, holding the action, each under a small `accent` heading, and at its bottom „Usuń regułę”"
+  // decision: D-288 "The editing of a rule, on `panel` framed in `accent`, holds at its top „← Program” and the breadcrumb „Grupa {n} „{nazwa}” › Reguła {n.m}”, under them the rule as one sentence on `highlight`, „Gdy {warunek}, postać robi: {czynność}.”, under it, in the copy, what stops it (D-1371), then the sections „Kiedy”, holding the condition, and „Co robi”, holding the action, each under a small `accent` heading, and at its bottom „Usuń regułę”"
   await withPage(async (page) => {
     withStyles(page);
     const game = await wiredPanel(page, gameWith(), "programs");
