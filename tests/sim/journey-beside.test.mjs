@@ -122,6 +122,13 @@ test("a character in a manual map run, ended or not, or in an earning loop does 
   assert.throws(() => endJourney(state), /there is no journey/);
 });
 
+test("setting off clears the note of a stopped earning loop of that character alone", () => {
+  // The note of a stopped loop holds the practice it paid.
+  const stoppedLoops = { 1: { exploration: 9 }, 2: { exploration: 4 } };
+  const gone = setOff({ ...atCamp(WANDERER), stoppedLoops });
+  assert.deepEqual(gone.stoppedLoops, { 2: { exploration: 4 } });
+});
+
 test("the camp neither feeds nor works a character on a journey, and goes on with the others", () => {
   const FEED = { kind: "feedCampfire", item: "stick" };
   const state = atCamp(WANDERER, { stick: 50 });

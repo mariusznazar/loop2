@@ -194,6 +194,60 @@ test("a program that never turns back leads to a death, which costs what a death
   assert.deepEqual(again.character.skills, ala.skills);
 });
 
+/** `state` with a journey of character 2 that wears a stick, a minute before it enters the camp tile. */
+function olaBesideTheCamp(state) {
+  const gone = aboutToEnter(setOff(state, T, 2), 1, { q: 1, r: 0 }, CAMP);
+  const { character } = gone.journey;
+  const gear = { ...character.gear, mainHand: "stick" };
+  return withJourney(gone, { character: { ...character, gear } });
+}
+
+test("the return leaves the gear at the character of the journey, and „Restart” sends that very one off again", () => {
+  const start = practised(atCamp(THERE_AND_BACK));
+  const { state } = advanceJourney(olaBesideTheCamp(start), 1);
+  assert.ok(state.journey.completion, "precondition: the return");
+  const [ala, ola] = state.team.characters;
+  assert.equal(ola.gear.mainHand, "stick");
+  assert.deepEqual(ala, start.team.characters[0]);
+  assert.deepEqual(endJourney(state).state.team.characters, [ala, ola]);
+
+  const again = restartJourney(state, T + 1);
+  const { journey } = again.state;
+  assert.equal(journey.character.id, 2);
+  assert.equal(journey.character.gear.mainHand, "stick");
+  assert.deepEqual(again.events.slice(0, 2), [
+    { kind: "journeyEnded" },
+    { kind: "journeyStarted", seed: journey.seed },
+  ]);
+});
+
+test("a death with no use of the resurrection left takes the gear of the journey's character alone, and neither „Zakończ” nor „Restart” gives it back", () => {
+  const start = practised(atCamp(THERE_AND_BACK));
+  const dying = withJourney(olaBesideTheCamp(start), {
+    body: { temperature: 30, satiety: 50, health: 0.1 },
+  });
+  const usesGone = {
+    ...dying,
+    team: {
+      ...dying.team,
+      resurrectionUsesSpent: 3,
+      resurrectionNextReturnAtMs: T + 9_000_000,
+    },
+  };
+  const { state: died } = advanceJourney(usesGone, 1);
+  const lost = settleJourneyDeath(died, T + 5).state;
+  assert.equal(lost.journey.deathSettlement?.kind, "progressLost");
+  const [ala, ola] = lost.team.characters;
+  assert.deepEqual(ala, start.team.characters[0]);
+  assert.ok(Object.values(ola.skills).every(({ practice }) => practice === 0));
+  assert.deepEqual(ola.gear, newGear());
+  assert.deepEqual(endJourney(lost).state.team.characters, [ala, ola]);
+  const again = restartJourney(lost, T + 10).state;
+  assert.deepEqual(again.team.characters, [ala, ola]);
+  assert.equal(again.journey.character.id, 2);
+  assert.deepEqual(again.journey.character.gear, newGear());
+});
+
 function campEntry(state) {
   return {
     satiety: 100,

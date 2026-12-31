@@ -177,6 +177,21 @@ test("where every shortest way leads through the camp, the way enters it", () =>
   assert.equal(wayWalked(world, from).length, 4);
 });
 
+/** Which of two equally near tiles with berries the way from `from` leads to, whichever was found first. */
+function tieWonBy(from, one, other) {
+  assert.equal(distance(from, one), distance(from, other), "precondition");
+  const seed = seedWithBerries(one, other);
+  const won = [
+    [one, other],
+    [other, one],
+  ].map((order) => {
+    const { tile } = wayToResources(revealAll(seed, order), from, ["berry"]);
+    return order.find((at) => distance(at, tile) === 0);
+  });
+  assert.equal(won[0], won[1]);
+  return won[0];
+}
+
 test("of equally near goals the way leads to the one reached without entering the camp, then by row and column", () => {
   // decision: D-1166 "Of equally near goals the character takes the one it can reach without entering the camp, and only then the one of the smaller row and, in one row, of the smaller column."
   const through = { q: 0, r: -1 };
@@ -196,6 +211,45 @@ test("of equally near goals the way leads to the one reached without entering th
     assert.deepEqual(tile, upper, "the smaller row of the two others");
     assert.ok(distance(next, CAMP) > 0);
   }
+});
+
+test("a goal straight through the camp loses a tie in each of the three directions of a line", () => {
+  // decision: D-1166 "Of equally near goals the character takes the one it can reach without entering the camp, and only then the one of the smaller row and, in one row, of the smaller column."
+  for (const { from, through, past } of [
+    {
+      from: { q: 0, r: 1 },
+      through: { q: 0, r: -1 },
+      past: { q: 2, r: 0 },
+    },
+    {
+      from: { q: 1, r: 0 },
+      through: { q: -1, r: 0 },
+      past: { q: -1, r: 1 },
+    },
+    {
+      from: { q: -1, r: 1 },
+      through: { q: 1, r: -1 },
+      past: { q: 1, r: 0 },
+    },
+  ]) {
+    assert.ok(through.r < past.r, "precondition: the row alone would pick it");
+    assert.equal(tieWonBy(from, through, past), past);
+  }
+});
+
+test("a goal on a line with the camp that the way reaches without it wins a tie by its row", () => {
+  // Short of the camp on the way to it, and beyond the character on the far side from it.
+  const beyond = { q: 2, r: 2 };
+  const short = { q: 0, r: 1 };
+  assert.equal(tieWonBy({ q: 0, r: 3 }, short, beyond), short);
+  const far = { q: 0, r: -3 };
+  assert.equal(tieWonBy({ q: 0, r: -1 }, far, { q: 2, r: -2 }), far);
+});
+
+test("a campfire on the camp tile loses a tie with another", () => {
+  const other = { q: 1, r: 3 };
+  const fires = [{ at: CAMP }, { at: other }];
+  assert.deepEqual(wayToCampfire({ q: 1, r: 1 }, fires).tile, other);
 });
 
 test("the way to a campfire passes the camp by as well, and one on the camp tile is reached", () => {
