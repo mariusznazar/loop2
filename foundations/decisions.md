@@ -7174,7 +7174,7 @@ While „Gorący wywar z mchu” works on a character (D-1023), the cooling of i
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-24 · derives from D-471 · derives from D-791 · derives from D-994 · derives from D-1023
-- **Verification:** No invariant and no test checks that a furnace adds no warmth in a game minute of combat. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks that a furnace adds no warmth in a game minute of combat, or that in a journey going on the cooling changes with the step onto another tile. An agent compares a change with the part of the furnace:
   - complies: a fight on the tile of a burning furnace cooling the body as a fight away from it does
   - violates: a furnace warming the character in a game minute of combat
 - **Origin:** none
@@ -9419,7 +9419,8 @@ The game's data may keep an action for archetypes with no nature energy, as they
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-119 · narrows D-119
-- **Verification:** none
+- **Verification:** No invariant and no test checks that in a journey going on what is suppressed
+  changes with the step into another land, before the next program pick.
 - **Origin:** none
 
 *Rationale:* an archetype is a set of the character skills that a character can learn. One verb, „Wytwórz”, makes a campfire and, in later data, an archetype's goods, so only
