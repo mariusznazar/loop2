@@ -15,7 +15,8 @@ export type IconLook = {
   icon: string;
   /**
    * The plate the icon stands on: the kind of its action, or `function` for a use of a function, which
-   * is no kind of action (D-40). Left out for the icon of a thing, which has none.
+   * is no kind of action (D-40). Left out for the icon of a thing and of a move of a creature, which
+   * have none.
    */
   plate?: ActionPlateId | "function";
 };

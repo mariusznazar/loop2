@@ -6215,7 +6215,7 @@ A repeat stands on a list of the allowed ones with its reason, such as one actio
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-27 · derives from D-291
-- **Verification:** No invariant and no test checks that two pictures which differ in a few squares or in colours alone still look different to a player, that the reason of an allowed repeat holds, or that no icon takes a reserved picture the list of reserved pictures gives in words, with no drawing. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks that two pictures which differ in a few squares or in colours alone still look different to a player, or that the reason of an allowed repeat holds. An agent compares a change with that part:
   - complies: „Idź” and „Idź — ognisko” with one icon, on the list as one action with two targets; a new dried thing told from the dried berry by its hue and its silhouette at 16 px
   - violates: the icon of a berry bush recoloured for another plant; a repeat on the list for the reason that no other drawing stands ready
 - **Origin:** none
@@ -8252,27 +8252,6 @@ The burning that the power of a weapon left on the creature (D-791) refuses „�
 *Rationale:* A burning or a loss of turns cast again while it lasts would be cast in every turn by a program such as „Zawsze → Żar; Zawsze → Iskra”; refusing it lets the next rule act, so the player joins the new spells with others by the order of the rules alone, with no condition that reads an effect. Lost turns are one effect that is not renewed (D-140), so „Zawierucha” is refused too.  The numbers of the two spells are preliminary. A base of 1 lost turn leaves „Szron” to gain its strength from the ranks of „Dłuższy szron”; with a base of 2 lost turns a mage with no bought branch solves Las — wataha II more often than the best program of Las — wataha solves that map, against D-448. Accepted with it: the player learns two patterns of a spell cast again instead of one.
 *Rejected:* a base of 2 lost turns for „Szron”, at 25 nature energy or at 30 — with either, Las — wataha II is not harder than Las — wataha;  a spell cast again refreshing its effect, with a condition that reads the effect, such as „Przeciwnik pod skutkiem — {skutek}” — a new condition with its discovery and its place in the pick of the rule panel; a spell cast again refreshing its effect with no such condition — „Zawsze → Żar; Zawsze → Iskra” casts „Żar” in every turn, and the new spells join others only through a condition on energy or on the creature's health; the refusal together with that condition — the cost of both; one new effect, the burning, and one spell — the aim speaks of new spells; a third spell with an effect on the character, under which a creature that hits it loses health — about a third more work, and beside „Odskocz” it risks a program that wins by dodging alone; a slowing that lowers each blow of the creature — a fifth source of weakening that one waiting reduction does not hold; a slowing that has the character act first — it gives a character with „Rozbłysk” nothing; for an effect that a weapon left, the ways weighed stand in D-791; for the refusal of „Zawierucha” and of „Szron” at every lost turn, what was weighed is unknown.
 
-### D-771 — What does „Kopnij w łapę” do in combat?
-
-„Kopnij w łapę”, an action of combat with no target and no item that the bought branch „Kop w łapę” opens, deals no damage and lowers each blow of the creature, from its next one to the end of the encounter, by a third of the damage the creature's data give the blow, rounded down. The third is taken off after the waiting reduction and after the shield (D-144), and it never brings a blow to zero by itself: a blow that would still take at least 1 without it takes at least 1. It is no waiting reduction, so no blow uses it up and it takes the place of none, and it is carried out once in an encounter.
-
-The fraction stands in the data of the action (D-18).
-
-- **Scope:** simulation
-- **Based on:** none
-- **Relations:** derives from D-18 · derives from D-120 · derives from D-140 · derives from D-144
-- **Verification:** tests: „Kopnij w łapę” as an action of combat of its branch with no target,
-  dealing no damage; the third of each creature's blow taken off every blow after it, after the
-  waiting reduction and after the shield, never bringing a blow to zero by itself; no blow using it
-  up, and one kick in an encounter. For the place of the fraction, which no test holds, an agent
-  compares a change with the part no test holds:
-  - complies: the third read from the data of the action
-  - violates: the third written into the code of the simulation
-- **Origin:** none
-
-*Rationale:* Another creature then asks for another opening: with a club the kick saves health against the bear and costs some against the wolf, since it takes a turn. A third of the blow does that, where a fixed 3 off every blow would favour the kick against the wolf. It stands last in the order and never takes the last point, so an ordinary bite of the wolf does not fall to zero where it does not today. Accepted with it: a third kind of weakening beside the waiting reduction and the shield; with a shield and „Parowanie” the sum is large, which play is to judge.
-*Rejected:* for the kick and its name, the ways weighed stand in D-772.
-
 ### D-774 — What does „Rzuć” do with a weapon?
 
 „Rzuć — {broń}”, an action of combat that the bought branch „Rzut bronią” opens, throws a weapon kept piece by piece, the club, the stone knife, the fang knife or the spear, and never the stick, which is counted in pieces. It deals twice the damage of the piece thrown, to which „Mocniejszy cios” adds nothing and from which the wear of the piece takes nothing. The piece is lost, whatever comes of the encounter: it goes to no backpack, to no chest and onto no tile.
@@ -8314,29 +8293,6 @@ The fox is the easiest of the three and the bear the hardest.
 
 *Rationale:* A sequence that repeats can be read, so a program answers it, and with no draw in the moves and a dodge drawn from what the attack already fixes (D-1261), the turns of a fight are known at its attack (D-830). The creatures defend each in its own way, so the program that wins depends on the creature. The fox is the first creature a player meets, so it is the one with no defence. It has more health than the wolf and is the easier one still: a fight with a fox of this health takes enough from a character that the attacks of Las — głębiej can be rare (D-142).
 *Rejected:* the wolf and the fox both dodging — no cost to the product known; the fox dodging and the wolf not — the fox would be harder than the wolf; a fox of 24 health with bites of 3 and 8 — the attacks of Las — głębiej have to come far oftener for the map to be harder than Las; a dodging creature that a kick tires — one program would be the best or nearly the best against every creature; only a better showing of the fight with no move to answer — no cost to the product known; for the start of the sequence, for no condition and for the numbers of the creatures, what was weighed is unknown.
-
-### D-1241 — What does a creature's guard stop, and what gets through it?
-
-„Uderz”, „Rzuć” and „Iskra” miss a creature in its guard: they wound nothing, give no practice and
-start no power of an enchanted weapon. „Uderz” then uses up no blow of its weapon, a thrown weapon
-is lost as always and „Iskra” takes its nature energy; with „Rozbłysk” bought „Iskra” hits a
-creature in its guard too.
-
-„Kopnij” wounds a creature in its guard as at any other move and topples it, so that it loses the
-next turn (D-140); at another move „Kopnij” only wounds. „Żar”, „Szron” and „Zawierucha” act through
-a guard.
-
-- **Scope:** simulation
-- **Based on:** none
-- **Relations:** derives from D-140 · derives from D-144 · derives from D-1240
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
-  - complies: „Kopnij” in the turn the wolf circles wounding it and taking its next turn; „Żar” cast on a fox that dodges aside setting it burning
-  - violates: a blow of „Uderz” wounding a circling wolf; „Kopnij” toppling a creature that bites
-- **Origin:** none
-
-*Rationale:* A guard asks for another answer than a blow does, so the program has to read the announcement. The kick is an action every character has from the first attack, so the answer is open to all.
-*Rejected:* unknown
 
 ### D-1242 — What does the condition „Przeciwnik szykuje” ask about?
 
@@ -17450,6 +17406,8 @@ An editing that closes with the rule or the group as it was as it opened marks n
 | D-403 | withdrawn: its refusal of a saved game state whose Understanding lacks „Zawsze” or „Eksploruj” stands in D-213 with its reason and its rejected ways, and what the reader adds to such a state stands in D-548; the saved game states it was written for are of a version the game no longer reads | D-213 |
 | D-511 | withdrawn: the lines of a bracket of a condition it gave a role are gone, since a bracket now stands as a frame on a lighter background of its own with a dashed edge in the role of the frame of a bracket (D-40), and the row of a rule and the header of a group show it in round brackets (D-288), so the area in which it narrowed D-40 is gone with them | D-288 |
 | D-517 | withdrawn: what it gave the hints of the column of the program while the editing of a rule or a rule group stands is given more widely by D-525, which holds every step of a later moment and the first play of the animation of the pick while its element is hidden, the editing of a rule among the places that hide it, and the second place of the step on the campfire stands in D-482 | D-525 · D-482 |
+| D-771 | withdrawn: the branch „Kop w łapę” and its action „Kopnij w łapę” are gone, and the announced moves and the defence of a creature take their place in a fight | none |
+| D-1241 | withdrawn: a creature has no guard any more, and what its defence stops stands in D-1262 | D-1262 |
 
 ### D-660 — How does the browser keep the files of the game?
 
