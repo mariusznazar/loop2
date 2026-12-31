@@ -1050,6 +1050,15 @@ test("a rule of „Odskocz” still shows the judging of the state the turn leav
   assert.equal(signs.judgement.groups[1], "go");
 });
 
+test("no defence wins where the character flees by „Podmuch” in its turn", () => {
+  // decision: D-309 "The combat rule that the defence of the character would choose after that turn, on the state the turn leaves, stands on `rule-winning` too (D-1263)."
+  const state = foxFight([
+    rule(11, ALWAYS, DODGE),
+    rule(12, ALWAYS, act("gust")),
+  ]);
+  assert.deepEqual(winners(ruleSigns(asMage(state, 100))), [12, null]);
+});
+
 test("no defence wins where the fire beats the creature before its blow", () => {
   // decision: D-309 "The combat rule that the defence of the character would choose after that turn, on the state the turn leaves, stands on `rule-winning` too (D-1263)."
   const mage = asMage(
