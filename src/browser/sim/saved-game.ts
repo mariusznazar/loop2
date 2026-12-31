@@ -525,6 +525,7 @@ function ruleCounts(value: unknown): Record<RuleId, number> {
 const FAULT_REASONS: Record<RuleFaultReason, true> = {
   contradictory: true,
   covered: true,
+  notBrought: true,
   threshold: true,
 };
 

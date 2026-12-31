@@ -238,8 +238,11 @@ export function faultsAfterMinute(
   return { state: { ...state, ruleFaults: faults }, search: found };
 }
 
-/** The entries of `state` with a contradiction, in sight from the change that made it, begun at 0. */
-function withContradictions(
+/**
+ * The entries of `state` with a contradiction or a carcass not brought, each in sight from the change
+ * that made it, begun at 0.
+ */
+function withInSightAtOnce(
   state: GameState,
   entries: Entries,
   faults: Record<RuleId, RuleFault>,
@@ -247,7 +250,8 @@ function withContradictions(
   const next = { ...entries };
   for (const [key, { kind }] of Object.entries(faults)) {
     const id = Number(key);
-    if (kind === "contradictory" && !hasStarted(state, id))
+    const atOnce = kind === "contradictory" || kind === "notBrought";
+    if (atOnce && !hasStarted(state, id))
       next[id] ??= { reason: kind, waitedMs: 0 };
   }
   return next;
@@ -265,7 +269,7 @@ export function rejudgedFaults(state: GameState): GameState {
   if (!inputs) return state;
   const faults = ruleFaults(inputs);
   let next = stillFaulty(rules, faults);
-  if (going) next = withContradictions(state, next, faults);
+  if (going) next = withInSightAtOnce(state, next, faults);
   if (sameData(next, rules)) return state;
   const held = Object.keys(next).length > 0;
   return {

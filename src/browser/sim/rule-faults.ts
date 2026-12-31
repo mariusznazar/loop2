@@ -1,6 +1,7 @@
 // The one fault of each program rule that surely will not start (D-305), and whether it is in sight in a
-// map run. A fault of the conditions comes from `rule-conditions.ts`; a stock threshold too low is
-// found here, only where the lacking item can come by gathering alone. It holds no words.
+// map run. A fault of the conditions comes from `rule-conditions.ts`; a dressing whose carcass cannot
+// come (D-1315) and a stock threshold too low, only where the lacking item can come by gathering alone,
+// are found here. It holds no words.
 import { addsBy, type ActionsWith } from "./action-kinds.js";
 import { actionPrice } from "./action-price.js";
 import { judgeProgram, joinedConditionHolds, type RunView } from "./program.js";
@@ -66,7 +67,10 @@ export type ThresholdFault = {
   below: number;
 };
 
-export type RuleFault = RuleConditionFault | ThresholdFault;
+/** A dressing whose carcass neither list of the program brings, with none in the backpack (D-1315). */
+export type NotBroughtFault = { kind: "notBrought" };
+
+export type RuleFault = RuleConditionFault | NotBroughtFault | ThresholdFault;
 
 /**
  * A rule that can be carried out as far as the knowledge goes and that the player has not switched off.
@@ -223,6 +227,29 @@ function putsIn(action: Action, item: ItemId): boolean {
   }
 }
 
+/** Whether a creature of the map leaves `item` behind. */
+function leftOnMap(mapId: MapId, item: ItemId): boolean {
+  return (MAPS[mapId].attackers ?? []).some(({ id }) =>
+    CREATURES[id].loot.some((piece) => piece.item === item),
+  );
+}
+
+/**
+ * Whether the action is a dressing whose carcass a creature of the map leaves, which only the lists of
+ * the program as it stands now bring (D-1315), and the backpack holds none.
+ */
+function notBrought(inputs: FaultInputs, action: Action): boolean {
+  if (!addsBy(action, "dresses")) return false;
+  const { item } = action;
+  const { take, bring } = inputs.program.tripPlan;
+  const listed = [...take, ...bring].some(
+    (entry) => !isGonePart(entry) && entry.item === item,
+  );
+  return (
+    !listed && inputs.backpack[item] === 0 && leftOnMap(inputs.mapId, item)
+  );
+}
+
 /** Whether `count` pieces of `item` can reach the backpack by another way than gathering. */
 function comesAnotherWay(
   inputs: FaultInputs,
@@ -233,9 +260,7 @@ function comesAnotherWay(
   const putIn = inPlay.some(
     (other) => other !== own && putsIn(other.rule.action, item),
   );
-  const looted = (MAPS[inputs.mapId].attackers ?? []).some(({ id }) =>
-    CREATURES[id].loot.some((piece) => piece.item === item),
-  );
+  const looted = leftOnMap(inputs.mapId, item);
   const taken = inputs.program.tripPlan.take.some(
     (entry) =>
       !isGonePart(entry) && entry.item === item && entry.count >= needed,
@@ -289,8 +314,12 @@ function judgeRuleFault(
   const own = inPlay.find(({ rule }) => rule.id === ruleId);
   // A rule that is not in play has no condition fault either.
   if (!own) return { fault: null, lacks: null };
-  if (own.fault !== null || own.alternatives === null)
-    return { fault: own.fault, lacks: null };
+  if (own.fault !== null) return { fault: own.fault, lacks: null };
+  if (notBrought(inputs, own.rule.action)) {
+    const fault: NotBroughtFault = { kind: "notBrought" };
+    return { fault, lacks: null };
+  }
+  if (own.alternatives === null) return { fault: null, lacks: null };
   const lacks = lacksOf(inputs, inPlay, own);
   const [first] = lacks.all;
   if (first === undefined) return { fault: null, lacks: null };
@@ -304,7 +333,7 @@ function judgeRuleFault(
   return { fault, lacks };
 }
 
-/** The fault of each rule of the program that has one: contradictory, covered or a threshold. */
+/** The fault of each rule of the program that has one: contradictory, covered, not brought or a threshold. */
 export function ruleFaults(inputs: FaultInputs): Record<RuleId, RuleFault> {
   const inPlay = candidates(inputs);
   const faults: Record<RuleId, RuleFault> = {};
@@ -399,7 +428,7 @@ function wouldStart(
 
 /**
  * Whether the fault of the rule `ruleId` of `program` shows in `run` as it stands: a contradiction
- * always; a covered rule while it could start and the covering one wins; a threshold once no live
+ * and a carcass not brought always; a covered rule while it could start and the covering one wins; a threshold once no live
  * gathering rule gathers a lacking item any more and the rule would start with those pieces.
  */
 export function faultInSight(
@@ -420,7 +449,8 @@ export function faultInSight(
   const inPlay = candidates(inputs);
   const { fault, lacks } = judgeRuleFault(inputs, inPlay, ruleId);
   if (fault === null) return false;
-  if (fault.kind === "contradictory") return true;
+  if (fault.kind === "contradictory" || fault.kind === "notBrought")
+    return true;
   if (fault.kind === "covered") {
     const judgement = judgeProgram(run, program, {
       reach,

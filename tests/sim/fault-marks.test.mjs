@@ -25,6 +25,7 @@ import {
   sent,
   SENT,
   THRESHOLD,
+  toWolves,
   WANDER,
   withSticks,
 } from "./fault-marks-fixture.mjs";
@@ -33,6 +34,7 @@ import { completedByAll } from "./understanding-fixture.mjs";
 const covered = (waitedMs) => ({ reason: "covered", waitedMs });
 const contradictory = (waitedMs) => ({ reason: "contradictory", waitedMs });
 const threshold = (waitedMs) => ({ reason: "threshold", waitedMs });
+const notBrought = (waitedMs) => ({ reason: "notBrought", waitedMs });
 
 /** „Zawsze → Wędruj” below the rule „Eksploruj”, which has no fault then. */
 const UNCOVERED = programOf(rule(2, EXPLORE), rule(1, WANDER));
@@ -214,4 +216,33 @@ test("a rule the Understanding comes to hold is judged in the next game minute",
     1,
   ).state;
   assert.deepEqual(marks(after), { 1: contradictory(0) });
+});
+
+// decision: D-1315 "The mark reads the lists as they stand in the program now, and not the list frozen at the start (D-179), so it goes at once when the carcass is written on either of them."
+// decision: D-1315 "The problem is in sight from the start of the map run, or from the change that made it so, as that of conditions that can never hold together is, and all else about the mark is as D-305 gives."
+test("a dressing with no carcass on a list begins at once, and its entry goes with the listing", () => {
+  const program = programOf(
+    rule(1, { kind: "dress", item: "wolfCarcass" }),
+    rule(2, WANDER),
+  );
+  const listed = (list) => ({
+    ...program,
+    tripPlan: {
+      ...program.tripPlan,
+      [list]: [{ item: "wolfCarcass", count: 1 }],
+    },
+  });
+  const start = toWolves(program);
+  assert.deepEqual(marks(start), { 1: notBrought(0) });
+  const standing = advanceMinutes(start, 20).state;
+  assert.deepEqual(marks(standing), { 1: notBrought(15_000) });
+  assertLoads(standing);
+  for (const list of ["bring", "take"])
+    assert.deepEqual(marks(setProgram(standing, listed(list)).state), {}, list);
+
+  const paused = setPaused(toWolves(listed("bring")), true).state;
+  assert.deepEqual(marks(paused), {}, "precondition: listed at the start");
+  const unlisted = setProgram(paused, program).state;
+  assert.deepEqual(marks(unlisted), { 1: notBrought(0) });
+  assertLoads(unlisted);
 });

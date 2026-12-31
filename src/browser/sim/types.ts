@@ -1218,8 +1218,9 @@ export type Camp = {
   report: CampReportLine[];
 };
 
-/** Why a rule shows a fault: its own condition and that of its group contradict, another rule always covers it, or its stock threshold is too low. */
-export type RuleFaultReason = "contradictory" | "covered" | "threshold";
+/** Why a rule shows a fault: its own condition and that of its group contradict, another rule always covers it, no list brings the carcass it dresses, or its stock threshold is too low. */
+export type RuleFaultReason =
+  "contradictory" | "covered" | "notBrought" | "threshold";
 
 /** A fault of a rule: its reason and the real milliseconds it has waited, from 0 to 15 000 (15 000 means the mark stands). */
 export type KeptRuleFault = { reason: RuleFaultReason; waitedMs: number };
