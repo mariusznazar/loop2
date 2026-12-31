@@ -90,7 +90,7 @@ test("the pot gives 3 portions and one practice, and the extra portion is drawn 
 test("an extra portion with no room left in the chest is lost", () => {
   // A chest above its capacity loads as it stands (D-386), so only there is the room this short.
   const who = cook({ extraPortion: 1 });
-  // 60 pieces fit: 59 others stay once the 3 berries left, so one portion fits and no second one.
+  // The chest has 60 places: 59 others stay once the 3 berries left, so one portion fits and no second one.
   const result = campLanded(
     campStore({ berry: 3, moss: 59 }, { fire: 10 }),
     who,

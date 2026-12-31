@@ -213,7 +213,7 @@ test("where the chest holds nothing that fits the slot the pick says so in one s
 test("a „Zdejmij” that the chest cannot take is greyed with the simulation's reason „skrzynka pełna” and sends no act", async () => {
   // decision: D-461 "The player changes the gear by touching the tile of a slot, which opens, beside the tiles of the slots in the computer layout and under them in the phone layout, a pick in the cells of the pick of an action in the program editor: the items of the chest that fit the slot, each with its icon, its name and the number of its pieces in the chest, and „Zdejmij” where the slot holds something."
   await withPage(async (page) => {
-    // The chest is full at sixty pieces (the balance's chest capacity), so the stick has no room to go to.
+    // The chest is full at sixty places (the balance's chest capacity), so the stick has no room to go to.
     const state = stateWith({
       gear: { ...NOTHING, mainHand: "stick" },
       pieces: { berry: 60 },

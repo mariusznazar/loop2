@@ -97,7 +97,7 @@ test("a counted item has the field at 0 above the controls that throw out, and a
     assert.deepEqual(screen.leave(), { stick: 10 });
     assert.deepEqual(screen.state().team.chest.pieces, { stick: 30 });
     assert.equal(screen.field().value, "10");
-    // The chest and its counter count all pieces, those to leave too.
+    // The chest and its counter count all things, those to leave too.
     assert.equal(screen.tab().textContent.includes(`30 / ${CAPACITY}`), true);
 
     await screen.close();

@@ -16,7 +16,7 @@ function leaving(numbers) {
 }
 
 // Catches a bound off by one and a number for one kind that takes another's away.
-test("the number is set for the kind it names, from 0 to the 60 pieces the chest holds, and 0 takes its entry away", () => {
+test("the number is set for the kind it names, from 0 to the 60 places the chest holds, and 0 takes its entry away", () => {
   const state = leaving({ stick: 3 });
   for (const [item, count, expected] of [
     ["berry", 1, { stick: 3, berry: 1 }],

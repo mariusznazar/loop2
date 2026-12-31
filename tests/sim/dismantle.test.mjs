@@ -40,7 +40,7 @@ const BOUGHT = {
 
 /**
  * A run at minute 0 at the revealed entrance with the given campfires, sticks and berries, a
- * backpack of 10 pieces and the bought branch „Rozbiórka” unless `skills` says otherwise.
+ * backpack of 10 places and the bought branch „Rozbiórka” unless `skills` says otherwise.
  */
 function at({
   campfires = [

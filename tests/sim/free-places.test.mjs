@@ -54,7 +54,7 @@ const bothAt = (run, value) => [
   conditionHolds(run, atLeast(value)),
 ];
 
-test("„Wolne miejsca w plecaku” compares the pieces the backpack still takes with the number, below it and from it up", () => {
+test("„Wolne miejsca w plecaku” compares the free places of the backpack with the number, below it and from it up", () => {
   // decision: D-376 "„Wolne miejsca w plecaku” reads the free places of the backpack under its cap, which what the character wears on the back raises (D-64), and never reads below 0."
   const run = carrying(12);
   assert.deepEqual(bothAt(run, 4), [true, false], "3 places, below 4");

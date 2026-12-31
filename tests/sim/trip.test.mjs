@@ -730,7 +730,7 @@ test("the preview of a marked run is its bring list clipped as of any run, whate
     entry("berry", 7),
     entry("stick", 8),
   ]);
-  // A chest with no room left (60 pieces, the chest's cap, D-184) clips the whole list.
+  // A chest with no room left (60 places, the chest's cap, D-184) clips the whole list.
   assert.deepEqual(tripLoot(run, { pieces: { moss: 60 } }, MAPS.forest), []);
 });
 

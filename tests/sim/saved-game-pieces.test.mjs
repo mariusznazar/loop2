@@ -440,7 +440,7 @@ test("a crafted piece, or a holder of pieces with a key missing or one more, is 
 // invariant: save-version
 // Catches a load that refuses a holder of pieces for holding more than the capacity the data give it, while the
 // count of its kind and its list still agree; the holder's capacity is no check of the load.
-test("a chest, a backpack and a combat result's backpack holding more pieces than their capacity load as they stand", () => {
+test("a chest, a backpack and a combat result's backpack holding more pieces than their capacity has places load as they stand", () => {
   // decision: D-213 "The load refuses a document only where it is badly formed"
   const beyond = {
     "a chest of 61 pieces, with the count of them": (game) => {

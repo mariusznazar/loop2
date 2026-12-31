@@ -93,7 +93,7 @@ test("a dressing takes the carcass from the chest and puts its meat into it, hun
 
 test("the piece more of „Dokładne cięcie” finds its place in the chest, not in a backpack", () => {
   // decision: D-1312 "The chance of „Dokładne cięcie” is drawn once for a dressing, whatever the number of its pieces, from a random generator of its own (D-22), and the piece more with no room is lost with no entry of the chronicle."
-  // The generator of seed 19 draws 0.06, under the chance of 0.15; 60 pieces fit in the chest.
+  // The generator of seed 19 draws 0.06, under the chance of 0.15; the chest has 60 places.
   const who = cook({ carefulCutting: 1 });
   const landed = (moss) =>
     campLanded(

@@ -51,7 +51,7 @@ export const CAMP_ACTIONS = {
 
 /**
  * The closed list of conditions of a camp program; what a row leaves out stands as `CONDITIONS` gives
- * it. A stock is that of the chest, so its number goes up to the pieces the chest holds.
+ * it. A stock is that of the chest, so its number goes up to the places the chest holds.
  */
 export const CAMP_CONDITIONS = {
   always: {},

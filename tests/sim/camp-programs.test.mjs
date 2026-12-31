@@ -366,7 +366,7 @@ test("a camp program refuses a trip plan", () => {
 });
 
 test("at the camp the stock takes up to 60 and the campfire up to 1440, on a map 50 and 120", () => {
-  // decision: D-992 "The stock of a camp program is the one of the chest: the condition reads „Zapas w skrzynce”, stands in the group „Skrzynka” and takes numbers from 0 to 60, which is as many pieces as the chest holds"
+  // decision: D-992 "The stock of a camp program is the one of the chest: the condition reads „Zapas w skrzynce”, stands in the group „Skrzynka” and takes numbers from 0 to 60, which is as many places as the chest holds"
   // decision: D-992 "„Czas palenia ogniska” reads the campfire of the camp and takes from 0 to 1440 game minutes"
   assert.equal(conditionNumber("itemBelow", "camp").max, 60);
   assert.equal(conditionNumber("itemBelow", "camp").min, 0);

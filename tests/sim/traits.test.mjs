@@ -109,7 +109,7 @@ test("a restart gives the new map run an empty backpack", () => {
   assert.deepEqual(restarted.backpack, emptyBackpack());
 });
 
-test("the count of a hand-made backpack is the pieces of all items together", () => {
+test("the count of a hand-made backpack is the places of all items together", () => {
   // decision: D-64 "The backpack's cap counts the places that all its items take together"
   const backpack = { ...emptyBackpack(), stick: 5, berry: 10 };
   assert.equal(backpackCount(backpack), 15);
@@ -133,7 +133,7 @@ test("the backpack's cap is the carrying capacity while nothing is worn on „Pl
   assert.equal(backpackCap(character), 15);
 });
 
-test("the item worn on „Plecy” raises the backpack's cap by the pieces its row gives, and carrying capacity stays 15", () => {
+test("the item worn on „Plecy” raises the backpack's cap by the places its row gives, and carrying capacity stays 15", () => {
   // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
   // decision: D-64 "The carrying capacity of a new character is 15 places"
   const { character } = sent().run;
@@ -150,7 +150,7 @@ test("the item worn on „Plecy” raises the backpack's cap by the pieces its r
   assert.deepEqual(worn.traits, { carryingCapacity: 15 });
 });
 
-test("the item of „Plecy” in the backpack raises nothing, and counts as the pieces it is", () => {
+test("the item of „Plecy” in the backpack raises nothing, and takes the places of the pieces it is", () => {
   // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
   const { character } = sent().run;
   const packed = {

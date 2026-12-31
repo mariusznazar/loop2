@@ -17,7 +17,7 @@ import { withEdgeSolved } from "./understanding-fixture.mjs";
 
 // „Zbierz — <zasób mapy>” (D-25, D-64 to D-66, D-71). The numbers below are written
 // out by hand: a gathering lasts 10 game minutes and succeeds in 7 tries of 10, the backpack holds
-// 15 places for all items together. The gathering's one draw is worked out here apart from the
+// 15 places for all its things together. The gathering's one draw is worked out here apart from the
 // simulation: one mulberry32 step over the map run's gathering state, written out below from the
 // published algorithm, and the gathering hits where the value lies below 0.7.
 
@@ -137,7 +137,7 @@ test("„Zbierz” is not feasible on a tile without the resource or with 0 of i
   assert.equal(actionFeasible(none, gather(stick)), false);
 });
 
-test("„Zbierz” is not feasible with a full backpack of 15 pieces of any items", () => {
+test("„Zbierz” is not feasible with a backpack of 15 places full of any items", () => {
   // decision: D-394 "The simulation keeps `actionFeasible`, the function that tells whether an action can start now"
   // decision: D-394 "A clean-up does not remove it because the game has no caller of it"
   // decision: D-64 "The backpack's cap counts the places that all its items take together"

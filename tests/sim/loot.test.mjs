@@ -1,10 +1,11 @@
-// The loot of a beaten attack (D-480): a beaten wolf leaves its skin, its fang and its carcass, a beaten bear
-// its fur and its carcass, and a fox nothing. A carcass comes only as far as the list „Wynieś” asks. The pieces come into the backpack in the minute the turns of the encounter resolve, in the
-// order of the creature's row, each while the backpack has room under its height, the cap of the places all items
-// take together (D-64), which the item worn on „Plecy” raises; what has no room is lost (D-460). No attack that
+// The loot of a beaten attack (D-480): a beaten wolf leaves its skin, its fang and its carcass, a beaten
+// bear its fur and its carcass, and a fox nothing. A carcass comes only as far as the list „Wynieś” asks.
+// The pieces come into the backpack in the minute the turns of the encounter resolve, in the order of the
+// creature's row, each while the backpack has room under its height, the cap of the places all items take
+// together (D-64), which the item worn on „Plecy” raises; what has no room is lost (D-460). No attack that
 // is not beaten leaves loot, and the event of the loot follows the events of the turns (D-340). Expected
 // values are written out here from the rows of the data and the decision's examples: a backpack of 15
-// pieces, a wolf of 8 kicks and a bear of 6 blows of a club.
+// places, a wolf of 8 kicks and a bear of 6 blows of a club.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -75,7 +76,7 @@ function kindsOf(events) {
   return events.map((event) => event.kind);
 }
 
-test("the rows of the data give a wolf its skin and fang, a bear its fur, and a fox nothing", () => {
+test("the rows of the data give a wolf its skin, fang and carcass, a bear its fur and carcass, and a fox nothing", () => {
   // decision: D-480 "A beaten attack leaves the loot the data of its creature give — from each wolf 1 skin and 1 fang, from the bear 1 fur, always — as pieces of counted items, which come by themselves at the beating, with no action of the character, into the backpack in the order of the creature's row of data."
   // decision: D-480 "The carcass of a beaten animal, one from each wolf and each bear and none from a fox, is a thing of its loot that comes into the backpack, after the rest of the loot, only where the frozen list „Wynieś” of the map run (D-179) names it and the backpack holds fewer of it than that list says, and otherwise stays behind."
   assert.deepEqual(CREATURES.wolf.loot, [
@@ -197,7 +198,7 @@ test("a beaten wolf with a full backpack takes nothing and loses both pieces", (
   );
 });
 
-// The height of the backpack with the item worn on „Plecy” is 15 raised by the pieces its row gives, so
+// The height of the backpack with the item worn on „Plecy” is 15 raised by the places its row gives, so
 // the loot is bounded by that height (D-64). The raise is read from the row, never pinned here.
 const RAISE = ITEMS.hideCarrier?.carries?.pieces;
 const WORN_ON_BACK = { back: "hideCarrier" };
@@ -206,7 +207,7 @@ test("a beaten wolf takes its loot up to the height the item worn on „Plecy”
   // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
   // decision: D-480 "What the backpack cannot hold is lost, and the chronicle gives the loot and what of it was lost in an entry of its own (D-340)."
   assert.ok(Number.isInteger(RAISE) && RAISE > 0, `the raise ${RAISE}`);
-  // One piece of room under the height: the skin fits, the fang is lost.
+  // One free place under the height: the skin fits, the fang is lost.
   const { run, events } = resolve({
     program: KICK,
     backpack: { stone: 15 + RAISE - 1 },

@@ -2147,7 +2147,7 @@ test("the clothing and the shield are rows of the data with their words, their r
 });
 
 // The hide carrier, the item worn on „Plecy”: a counted item of the catalog, made and worn like the
-// clothing, that raises the backpack's height by the pieces its row gives and does not wear (D-64,
+// clothing, that raises the backpack's height by the places its row gives and does not wear (D-64,
 // D-455, D-456, D-479, D-481). Its raise is read from the row, not pinned, since the balance tuning
 // sets the number.
 test("the hide carrier is a counted item of the catalog, named with no word „plecak”, fitting „Plecy” alone, made from 2 wolf's skins and 1 rope in 20 game minutes, and holding no wear", () => {

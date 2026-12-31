@@ -32,7 +32,7 @@ import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
 const T0 = 1_760_000_000_000;
 const entry = (item, count) => ({ item, count });
 const KEPT_OUT = ["rope", "stoneHatchet", "fiberTunic"];
-/** Las with the list and an entry cap of 5 pieces. */
+/** Las with the list and an entry cap of 5 places. */
 const LAID = { keepsOut: KEPT_OUT, carryIn: 5 };
 const GONE = { gone: "tłuk", count: 3 };
 /** The listed items stand above the others, so a listed one that took room would cut them. */
@@ -45,7 +45,7 @@ const TAKE = [
   entry("stick", 6),
 ];
 const CHEST = { rope: 5, stoneHatchet: 1, fiberTunic: 1, berry: 10, stick: 10 };
-/** What 5 pieces of the cap let in of `TAKE` with the listed items passed over: 4 berries and 1 stick. */
+/** What 5 places of the cap let in of `TAKE` with the listed items passed over: 4 berries and 1 stick. */
 const ENTERS = [entry("berry", 4), entry("stick", 1)];
 
 const chestPieces = () => [

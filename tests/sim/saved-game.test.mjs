@@ -54,7 +54,8 @@ import { frozen as deepFreeze } from "./frozen.mjs";
  * the firewood, the torch, the herb and the poultice, and with the six items of the loot and the weapons
  * (D-121, D-128, D-144, D-145): the wolf's skin and fang, the bear's fur, the stone knife, the spear and the
  * fang knife, and with the six of the clothing and the shield (D-121, D-456, D-469): the fibre cap, tunic and
- * leggings, the leather tunic, the fur tunic and the hide shield, and with the breastplate and the three dishes. A backpack of
+ * leggings, the leather tunic, the fur tunic and the hide shield, with the breastplate and the three
+ * dishes, and with the two carcasses, the meat and the dried meat (D-480, D-1311). A backpack of
  * the saved game holds every item of the data, so the counts of a backpack written out here gain these;
  * the chest may hold any subset of the items.
  */
@@ -110,8 +111,8 @@ const withCarrierCount = (backpack) => ({
 // discovery held, counts beside the copy's rules, and a character with an empty gear; a flight and a
 // lost turn in a combat record, an Otulina of minutes and one of blows, hints of the tutorial counted
 // as shown and brought back, and counts of the screen Wiedza; a working dish in the manual map run and
-// at the camp, the streams of cooking and of dressing of each, the three dishes counted at none in each backpack, and the embers of a
-// campfire and of the camp (D-1024). `HEADQUARTERS` holds the counts beside a
+// at the camp, the streams of cooking and of dressing of each, the three dishes counted at none in each
+// backpack, and the embers of a campfire and of the camp (D-1024). `HEADQUARTERS` holds the counts beside a
 // program of the list, which a game state holds only outside a map run, and an earning loop in a combat
 // going on, with no manual map run, no hint shown and none brought back. Their map runs are written
 // paused, so the load's pause changes nothing in them. A change of the game state's shape makes the

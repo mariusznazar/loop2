@@ -4,12 +4,12 @@
 // simulation reckons from the state — the free room of the chest and of a backpack, what a completion
 // would bring out, the uses of the resurrection left, the levels and points of the skills — is `NaN`,
 // infinite or below zero. A state above a limit reads as full or exhausted: a chest at or above its
-// capacity takes no piece more, and a backpack at or above its height takes none more in its map run.
+// capacity takes nothing more, and a backpack at or above its height takes none more in its map run.
 //
 // Each case takes the document the game's own functions wrote — Ala in a manual map run of Las, Ola in an
 // earning loop of Las, both with a stick in the hand and programs that gather berries — and raises the
 // numbers of one limit far above it in a copy; the last case raises all of them at once. The limits, as
-// the data give them today: the chest takes 60 pieces, the backpack 15, the team has 3 uses of its
+// the data give them today: the chest has 60 places, the backpack 15, the team has 3 uses of its
 // resurrection, „Kontra” has two prices, a stick withstands 8 blows, nature energy tops at 100, and an
 // Otulina lasts at most 130 minutes, or 3 blows with „Druga skóra”, which Ola has not bought. The steps
 // of play: the catch-up of the earning loop after the save, the manual map run going on with its
@@ -245,7 +245,7 @@ function assertSound(value, where) {
 
 /**
  * Asserts that a step from `before` to `after` filled nothing full: a chest at or above its capacity holds
- * no more pieces after it, and a backpack at or above its height none more while its map run goes on.
+ * nothing more after it, and a backpack at or above its height none more while its map run goes on.
  */
 function assertKeptFull(before, after, where) {
   const held = pieceCount(before.team.chest.pieces);
@@ -498,16 +498,16 @@ const otulinaAbove = (game) => {
 };
 
 // Catches a free room of the chest reckoned below zero from a chest above its capacity, in what a
-// completion brings out and at the end of a map run, and a chest above its capacity taking a piece more.
-test("a chest above its capacity is borne through the steps of play and takes no piece more", () => {
+// completion brings out and at the end of a map run, and a chest above its capacity taking a thing more.
+test("a chest above its capacity is borne through the steps of play and takes nothing more", () => {
   // invariant: over-limit-game-state
   // decision: D-386 "The simulation keeps the limits of the balance data at the move that would pass them, not the load, and a game state above such a limit reads as full or exhausted."
   assertBorne("a chest of 1000 berries and 61 shields", chestAbove);
 });
 
 // Catches a free room of a backpack reckoned below zero from a backpack above its height, at a gathering,
-// at the loot of a fight and in what a completion brings out, and such a backpack taking a piece more.
-test("backpacks above their height are borne through the steps of play and take no piece more", () => {
+// at the loot of a fight and in what a completion brings out, and such a backpack taking a thing more.
+test("backpacks above their height are borne through the steps of play and take nothing more", () => {
   // invariant: over-limit-game-state
   // decision: D-386 "The simulation keeps the limits of the balance data at the move that would pass them, not the load, and a game state above such a limit reads as full or exhausted."
   assertBorne("backpacks of 1000 berries and 50 shields", backpacksAbove);

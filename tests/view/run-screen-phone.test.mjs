@@ -457,7 +457,7 @@ test("leaving the tab „Teren” takes off the mark of the tile the pointer sto
 // D-515, the rule of the game for counted names (counted-name.ts). Catches the groups counted as
 // rules, a name not declined by its count, a counter of „Plecak” other than the backpack's heading,
 // a counter that invites the player to act, and anything standing under the name of „Teren”.
-test("under „Program” stands the number of rule groups of the copy, declined by its count, and under „Plecak” the pieces and the cap of the backpack, in `text-label`", async () => {
+test("under „Program” stands the number of rule groups of the copy, declined by its count, and under „Plecak” the places taken and the cap of the backpack, in `text-label`", async () => {
   // decision: D-515 "Under the name of a tab stands its counter: the number of rule groups of the copy under „Program”, the number of entries the chronicle gained while its tab was not shown under „Kronika”, the places the things of the backpack take and its cap (D-64) under „Plecak”, as its heading gives them, and nothing under „Teren”."
   // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`"
   const cases = [
@@ -483,7 +483,7 @@ test("under „Program” stands the number of rule groups of the copy, declined
   await withPage(async (page) => {
     setWidth(page.window, PHONE);
     const start = pausedRun();
-    // 4 sticks and 3 berries, 7 pieces, under the height of a backpack with nothing on „Plecy”, 15 (D-64).
+    // 4 sticks and 3 berries, 7 places, under the height of a backpack with nothing on „Plecy”, 15 (D-64).
     const run = {
       ...start.run,
       character: {
