@@ -113,7 +113,7 @@ test("the pieces to hold in the backpack stand as „{n} × {Przedmiot}” after
     plain("3 × Sznur"),
     warn("⊘ wnosisz 0"),
     plain("bez ognia 53 min"),
-    { text: "niedźwiedź: 24 z 70", warning: false, role: "text" },
+    { text: "niedźwiedź: 24 ze 66", warning: false, role: "text" },
   ]);
 });
 
@@ -215,7 +215,8 @@ test("the facts of a row keep the old order: the demand, what the map takes with
       [plain("9 h"), plain("6 do pokonania"), plain("bez ognia 53 min")],
     ],
   );
-  assert.deepEqual(rowOf(las, "forestDeep").icons, ["wolf"]);
+  assert.deepEqual(rowOf(las, "forestDeep").icons, ["fox"]);
+  assert.deepEqual(rowOf(las, "forestRavine").icons, ["wolf"]);
   assert.deepEqual(
     ["forestEdge", "forest", "forestDeep", "forestPack"].map(
       (id) => rowOf(las, id).solved,
@@ -343,7 +344,7 @@ test("every row of „Co daje” holds the facts and the icons of the row of its
   for (const lair of lairs)
     assert.deepEqual(lair.facts, [
       ...lairRow.facts,
-      { text: "niedźwiedź: 24 z 70", warning: false, role: "text" },
+      { text: "niedźwiedź: 24 ze 66", warning: false, role: "text" },
     ]);
 });
 
@@ -633,16 +634,16 @@ test("the record stands last among the facts of the row of the map that names a 
     solvedMaps: ["forestEdge", "forest", "forestDeep", "forestPack"],
   });
   const lairOf = (result) => rowOf(result.regions[0].rows, "forestLair");
-  // The bear's health, 70, is the one of creatures.ts (D-438). „z 70”, not „ze 70”: the number starts with
-  // „sie”, not with „sze” or „st”, and is no zero, so the rule of the screen Mapy (styleguide) gives „z”.
+  // The bear's health, 66, is the one of creatures.ts (D-1240). „ze 66”, not „z 66”: the number starts with
+  // „sze”, so the rule of the screen Mapy (styleguide) gives „ze”.
   const withRecord = lairOf(catalogLines({ ...open, recordOf: () => 24 }));
   assert.deepEqual(withRecord.facts, [
     ...lairRow.facts,
-    { text: "niedźwiedź: 24 z 70", warning: false, role: "text" },
+    { text: "niedźwiedź: 24 ze 66", warning: false, role: "text" },
   ]);
   assert.deepEqual(
     lairOf(catalogLines({ ...open, recordOf: () => 0 })).facts.at(-1),
-    { text: "niedźwiedź: 0 z 70", warning: false, role: "text" },
+    { text: "niedźwiedź: 0 ze 66", warning: false, role: "text" },
     "a record of 0 after a judging that took nothing stands",
   );
   assert.deepEqual(

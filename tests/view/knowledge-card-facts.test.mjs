@@ -177,9 +177,13 @@ test("for each item the pairs are the lines the screen Wiedza writes, split at t
 // Catches a creature whose card names the open maps wrongly, or whose loot leaves out its counts.
 // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data"
 test("a creature shows the open maps it attacks on as Skąd and its loot as Łup, with the closing sentence", () => {
-  assert.deepEqual(creatureFacts("wolf", ["forestEdge", "forest"]), {
+  const solved = ["forestEdge", "forest", "forestDeep", "forestPack"];
+  assert.deepEqual(creatureFacts("wolf", solved), {
     facts: [
-      { name: "Skąd", value: "Las — głębiej" },
+      {
+        name: "Skąd",
+        value: "Las — wataha, Zbocze, Las — jar, Las — wataha II",
+      },
       { name: "Łup", value: joined("1_skóra wilka, 1_kieł wilka") },
     ],
     closingSentence: true,
@@ -192,7 +196,7 @@ test("a creature with no loot shows no Łup and no closing sentence", () => {
   assert.deepEqual(
     creatureFacts("fox", ["forestEdge", "forest", "forestDeep", "forestPack"]),
     {
-      facts: [{ name: "Skąd", value: "Las — jar" }],
+      facts: [{ name: "Skąd", value: "Las — głębiej, Las — głębiej II" }],
       closingSentence: false,
     },
   );
