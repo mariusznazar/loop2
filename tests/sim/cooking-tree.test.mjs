@@ -35,7 +35,7 @@ const EXPLORE = programFromRules({
 const cooking = (practice, ranks = {}) => ({ cooking: { practice, ranks } });
 
 test("each finished cooking grows „Gotowanie”, whatever its portions, and no other action grows it", () => {
-  // decision: D-479 "The cooking of a dish is apart from that: each finished „Ugotuj” or „Ugotuj w garnku” grows „Gotowanie” (D-1026), whatever the number of portions, and not „Jedzenie”."
+  // decision: D-479 "Each finished „Ugotuj” or „Ugotuj w garnku” grows „Gotowanie” (D-1026), whatever the number of portions, and not „Jedzenie”."
   assert.ok(SKILLS.cooking, "the tree is in the data");
   assert.equal(SKILLS.cooking.name, "Gotowanie");
   assert.deepEqual(SKILLS.cooking.grownBy, [

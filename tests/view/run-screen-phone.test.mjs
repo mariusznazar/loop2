@@ -420,7 +420,7 @@ test("each tab of the phone shows its content alone, and a content left and come
 // rules, a name not declined by its count, a counter of „Plecak” other than the backpack's heading,
 // and a counter that invites the player to act.
 test("under „Program” stands the number of rule groups of the copy, declined by its count, and under „Plecak” the pieces and the cap of the backpack, in `text-label`", async () => {
-  // decision: D-515 "Under the name of each tab stands its counter: the number of rule groups of the copy under „Program”, the number of entries the chronicle gained while its tab was not shown under „Kronika”, and the pieces and the cap of the backpack under „Plecak”, as its heading gives them."
+  // decision: D-515 "Under the name of each tab stands its counter: the number of rule groups of the copy under „Program”, the number of entries the chronicle gained while its tab was not shown under „Kronika”, and the places the things of the backpack take and its cap (D-64) under „Plecak”, as its heading gives them."
   // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`"
   const cases = [
     [1, "1 grupa"],

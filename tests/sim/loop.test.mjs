@@ -772,7 +772,7 @@ test("a completion deposits the bring list's clipped loot, counts the map run, a
 
 // invariant: trip-transfer
 test("a completion deposits no more than the chest has room for", () => {
-  // decision: D-50 "The chest belongs to a team and has a cap on the total count of pieces, by the same rule of capacity as the backpack"
+  // decision: D-50 "The chest belongs to a team and has a cap on the places that all its things take together, by the same rule of capacity as the backpack"
   const program = withTrip(EMPTY, [], [entry("stick", 2), entry("berry", 5)]);
   const ready = oneShort(looping(program, { moss: 59 }), {
     stick: 3,

@@ -114,7 +114,7 @@ test("Las — rozstaje stands right after Zbocze III and before the maps that as
 });
 
 test("Las — rozstaje keeps out everything of the data that can be eaten", () => {
-  // decision: D-1092 "The list of items such a map keeps out (D-187) names every such thing the game's data hold."
+  // decision: D-1092 "The list of items such a map keeps out (D-187) names every such thing the game's data hold"
   precondition();
   const eaten = Object.keys(ITEMS).filter((id) => ITEMS[id].food);
   assert.ok(eaten.includes(DISH), "precondition: the data hold food");

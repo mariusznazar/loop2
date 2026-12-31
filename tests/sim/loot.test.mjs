@@ -82,7 +82,7 @@ test("the rows of the data give a wolf its skin and fang, a bear its fur, and a 
 
 test("a beaten wolf with room puts its skin and its fang into the backpack in the minute its turns resolve, then the loot event", () => {
   // decision: D-480 "What the backpack cannot hold is lost, and the chronicle gives the loot and what of it was lost in an entry of its own (D-340)."
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
   const { run, events } = resolve({ program: KICK });
 
   assert.equal(
@@ -123,7 +123,7 @@ test("the loot of a beaten wolf can complete the map in the minute its turns res
 
 test("a beaten wolf with room for one piece takes the skin and loses the fang, in the order of the row", () => {
   // decision: D-480 "What the backpack cannot hold is lost, and the chronicle gives the loot and what of it was lost in an entry of its own (D-340)."
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
   const { run, events } = resolve({ program: KICK, backpack: { stone: 14 } });
 
   assert.equal(run.character.backpack.wolfHide, 1);
@@ -169,7 +169,7 @@ test("a row that leaves more pieces of an item than the backpack has room for ta
 });
 
 test("a beaten wolf with a full backpack takes nothing and loses both pieces", () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
   const { run, events } = resolve({ program: KICK, backpack: { stone: 15 } });
 
   assert.equal(run.character.backpack.wolfHide, 0);
@@ -193,7 +193,7 @@ const RAISE = ITEMS.hideCarrier?.carries?.pieces;
 const WORN_ON_BACK = { back: "hideCarrier" };
 
 test("a beaten wolf takes its loot up to the height the item worn on „Plecy” raises, and loses what is left", () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
   // decision: D-480 "What the backpack cannot hold is lost, and the chronicle gives the loot and what of it was lost in an entry of its own (D-340)."
   assert.ok(Number.isInteger(RAISE) && RAISE > 0, `the raise ${RAISE}`);
   // One piece of room under the height: the skin fits, the fang is lost.
@@ -217,7 +217,7 @@ test("a beaten wolf takes its loot up to the height the item worn on „Plecy”
 });
 
 test("a beaten wolf with the backpack at the height the item worn on „Plecy” raises takes nothing", () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
   assert.ok(Number.isInteger(RAISE) && RAISE > 0, `the raise ${RAISE}`);
   const { run, events } = resolve({
     program: KICK,

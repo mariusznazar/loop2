@@ -92,7 +92,7 @@ test("the condition of a branch stands last in „Inne”", () => {
 });
 
 test("„Przywołaj” names a resource and offers only the food, with „leży na tej mapie” under a target of the map", () => {
-  // decision: D-306 "„Przywołaj” counts as seeking its target on the map too, and „Rzuć” as neither."
+  // decision: D-306 "„Przywołaj” counts as seeking its target on the map, and „Rzuć” as neither."
   const step = actionTargetStep(running(BOUGHT), SUMMON);
   assert.equal(step.takesTarget, true);
   assert.equal(step.question, "Co przywołać?");
@@ -126,7 +126,7 @@ test("„Przywołaj” has its price at the action, and picking it writes a food
 });
 
 test("„Rzuć” asks „Czym rzucić?”, shows its price at the target and no note of the backpack", () => {
-  // decision: D-306 "„Przywołaj” counts as seeking its target on the map too, and „Rzuć” as neither."
+  // decision: D-306 "„Przywołaj” counts as seeking its target on the map, and „Rzuć” as neither."
   // decision: D-363 "„Rzuć” is an action whose price its target gives too, one piece of the target"
   const state = running(BOUGHT);
   assert.equal(

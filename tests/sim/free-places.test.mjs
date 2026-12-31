@@ -55,7 +55,7 @@ const bothAt = (run, value) => [
 ];
 
 test("„Wolne miejsca w plecaku” compares the pieces the backpack still takes with the number, below it and from it up", () => {
-  // decision: D-376 "„Wolne miejsca w plecaku” reads how many more pieces the backpack takes under its cap, which what the character wears on the back raises (D-64), and never reads below 0."
+  // decision: D-376 "„Wolne miejsca w plecaku” reads the free places of the backpack under its cap, which what the character wears on the back raises (D-64), and never reads below 0."
   const run = carrying(12);
   assert.deepEqual(bothAt(run, 4), [true, false], "3 places, below 4");
   assert.deepEqual(bothAt(run, 3), [false, true], "3 places, at 3");
@@ -63,7 +63,7 @@ test("„Wolne miejsca w plecaku” compares the pieces the backpack still takes
 });
 
 test("the hide carrier worn on „Plecy” adds its places to the free ones", () => {
-  // decision: D-376 "„Wolne miejsca w plecaku” reads how many more pieces the backpack takes under its cap, which what the character wears on the back raises (D-64), and never reads below 0."
+  // decision: D-376 "„Wolne miejsca w plecaku” reads the free places of the backpack under its cap, which what the character wears on the back raises (D-64), and never reads below 0."
   const run = carrying(12, "hideCarrier");
   assert.deepEqual(bothAt(run, 9), [true, false]);
   assert.deepEqual(bothAt(run, 8), [false, true]);

@@ -157,7 +157,7 @@ test("the actions stand in seven named groups, in the order of the data", () => 
     "dismantleCampfire",
   ]);
   // decision: D-290 "„Ugotuj” and „Ugotuj w garnku” stand in this order right after „Zjedz” in Żywność, and the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało."
-  // decision: D-290 "„Idź — wędrowcy” stands right after „Idź — piec” in Ruch, „Nakarm” right after „Ugotuj w garnku” in Żywność, and the condition „Sytość wędrowców” right after „Sytość” in Ciało."
+  // decision: D-290 "„Idź — wędrowcy” stands right after „Idź — piec” in Ruch, „Opraw” and „Nakarm” in this order right after „Ugotuj w garnku” in Żywność, and the condition „Sytość wędrowców” right after „Sytość” in Ciało."
   assert.deepEqual(valuesOf(groups, "food"), [
     "eat",
     "cookDish",
@@ -265,7 +265,7 @@ test("in a map run a target taken from the backpack is noted with the pieces hel
 });
 
 test("in a map run a target of „Nakarm — {jedzenie}” taken from the backpack is noted with the pieces held", () => {
-  // decision: D-306 "„Nakarm” counts as „Zjedz” does."
+  // decision: D-306 "„Nakarm” and „Opraw” count as „Zjedz”."
   // decision: D-1091 "„Nakarm — {jedzenie}” gives one portion of a thing that can be eaten, a dish included, from the backpack"
   // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód”, „Odłup”, „Rozłup” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Dołóż do pieca”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack"
   const fed = actionTargetStep(withBackpack(inForest(), { berry: 2 }), {

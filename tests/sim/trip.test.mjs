@@ -135,7 +135,7 @@ test("a bought branch acts on entry equipment and completion pays practice and l
 });
 // Each expected clipping is hand-counted from the rules of D-179 and D-187.
 test("entry spends one budget in order, shortages leave room and partial rows fit", () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity"
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity"
   // invariant: trip-transfer
   assert.deepEqual(
     clipTrip(
@@ -230,7 +230,7 @@ test("completion deposits the frozen list once, and end never deposits again", (
 test("entry caps, including zero, affect equipment independently of exit caps", () => {
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
   // decision: D-179 "The backpack is the cap on both sides, a map may add a stricter cap of its own down to zero, and a trip plan over the map's cap does not keep the character from entering the map: it goes in cut, and the player is told so beforehand"
-  // decision: D-187 "A map's data can set two independent whole-piece caps from zero up, one for entry and one for exit, each optionally unset"
+  // decision: D-187 "A map's data can set two independent caps, each a whole number of places (D-64) from zero up, one for entry and one for exit, each optionally unset"
   const plan = { take: [entry("moss", 9), entry("berry", 9)], bring: [] };
   const chest = { pieces: { berry: 20 } };
   const before = structuredClone(chest);
@@ -256,7 +256,7 @@ test("exit spends chest room and map capacity in snapshot order, with partial ro
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
   // decision: D-179 "The backpack is the cap on both sides, a map may add a stricter cap of its own down to zero, and a trip plan over the map's cap does not keep the character from entering the map: it goes in cut, and the player is told so beforehand"
   // decision: D-186 "During a map run, below the backpack, „Wyniesie: {item} {count}, …” in `text-secondary` gives what completion in that game minute would put in the chest from the frozen bring list, clipped by the backpack, free chest room and the map's exit cap"
-  // decision: D-187 "A map's data can set two independent whole-piece caps from zero up, one for entry and one for exit, each optionally unset"
+  // decision: D-187 "A map's data can set two independent caps, each a whole number of places (D-64) from zero up, one for entry and one for exit, each optionally unset"
   const run = sent().run;
   assert.deepEqual(tripLoot(run, { pieces: { moss: 55 } }, MAPS.forest), [
     entry("berry", 5),
@@ -292,7 +292,7 @@ test("exit spends chest room and map capacity in snapshot order, with partial ro
 
 test("warnings compare desired pieces and the height of the backpack to the map, ignoring stock", () => {
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
-  // decision: D-188 "On the page of a map, in the card „Wyślij na wyprawę” for the picked character (D-329), „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program, without the items the map's list keeps out (D-187), and the height of the character's backpack (D-64). The same line stands on the screen of a map run beside „Restart” for the current copy and map; when the backpack's height itself clips the plan and the map does not, this line is absent."
+  // decision: D-188 "On the page of a map, in the card „Wyślij na wyprawę” for the picked character (D-329), „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} miejsc.” in `warning`, „miejsc” taking the form its number asks for, stands when its entry cap is below the smaller of the places that the things of the take list of that character's chosen program take together, without the items the map's list keeps out (D-187), and the height of the character's backpack (D-64). The same line stands on the screen of a map run beside „Restart” for the current copy and map; when the backpack's height itself clips the plan and the map does not, this line is absent."
   const plan = equipped().programs[0].program.tripPlan;
   assert.equal(tripEntryCut(plan, 15, MAPS.forest), false);
   assert.equal(tripEntryCut(plan, 15, { ...MAPS.forest, carryIn: 15 }), false);
@@ -440,7 +440,7 @@ test("zero map entry cap still allows gathering, and completion clips that minut
   // decision: D-18 "The game's content — game maps, items, creatures, character skills and their numbers — stands in data files"
   // invariant: trip-transfer
   // decision: D-179 "The backpack is the cap on both sides, a map may add a stricter cap of its own down to zero, and a trip plan over the map's cap does not keep the character from entering the map: it goes in cut, and the player is told so beforehand"
-  // decision: D-187 "A map's data can set two independent whole-piece caps from zero up, one for entry and one for exit, each optionally unset"
+  // decision: D-187 "A map's data can set two independent caps, each a whole number of places (D-64) from zero up, one for entry and one for exit, each optionally unset"
   // decision: D-187 "The entry cap clips the trip plan when the character enters and the exit cap at completion; gathering during the run is bounded by the backpack's height (D-64), which the map's caps leave unchanged."
   const original = MAPS.forest;
   MAPS.forest = { ...original, carryIn: 0, carryOut: 1 };
@@ -596,7 +596,7 @@ function aboutToComplete(state) {
 }
 
 test("a manual run of a solved map takes its take list from the chest, cut by its stock and the height of its backpack, as any run does", () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity"
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity"
   // decision: D-189 "A manual map run of a map already solved takes its equipment from the chest and brings its loot out to it as every other map run does (D-179)."
   // The chest of `equipped` holds stick 10, berry 10, moss 2; the take list asks stick 8 and berry 9,
   // so the chest keeps stick 2 and berry 3, as in the unsolved case above.
@@ -820,8 +820,8 @@ function carryingBerries(wornOnBack) {
 // send and the start of an earning loop take in up to it and the completion brings out up to it (the
 // invariant trip-transfer).
 test("a send takes in up to the height of the backpack the item worn on „Plecy” raises, and no more", () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
-  // decision: D-64 "The carrying capacity of a new character is 15 pieces"
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "The carrying capacity of a new character is 15 places"
   // decision: D-187 "The entry cap clips the trip plan when the character enters and the exit cap at completion; gathering during the run is bounded by the backpack's height (D-64), which the map's caps leave unchanged."
   const raise = ITEMS.hideCarrier?.carries?.pieces;
   assert.ok(Number.isInteger(raise) && raise > 0, `the raise ${raise}`);
@@ -839,8 +839,8 @@ test("a send takes in up to the height of the backpack the item worn on „Plecy
 
 test("the first map run of an earning loop takes in up to the height of the backpack the item worn on „Plecy” raises, and no more", () => {
   // invariant: trip-transfer
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
-  // decision: D-64 "The carrying capacity of a new character is 15 pieces"
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "The carrying capacity of a new character is 15 places"
   const raise = ITEMS.hideCarrier?.carries?.pieces;
   assert.ok(Number.isInteger(raise) && raise > 0, `the raise ${raise}`);
   const looping = startLoop(
@@ -856,7 +856,7 @@ test("the first map run of an earning loop takes in up to the height of the back
 });
 
 test("a completion brings out up to the height of the backpack the item worn on „Plecy” raises", () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
   const raise = ITEMS.hideCarrier?.carries?.pieces;
   assert.ok(Number.isInteger(raise) && raise > 0, `the raise ${raise}`);
   const run = sent(carryingBerries(true)).run;

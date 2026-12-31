@@ -319,7 +319,7 @@ test("the take list is cut by the chest, the height of the backpack and the map'
 
 test("a judging packs its trip plan up to the height of the judged character's backpack, the item worn on „Plecy” raising it", () => {
   // decision: D-439 "The character enters each of the twelve runs with the take list of the program cut by what lies in the chest, by the height of the character's backpack (D-64) and by the map's entry cap and its list of items that do not go in (D-187), all twelve starting with the same equipment, and nothing leaves the chest."
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
   const raise = ITEMS.hideCarrier?.carries?.pieces;
   assert.ok(Number.isInteger(raise) && raise > 0, `the raise ${raise}`);
   // A plan asking for 60 berries of a chest holding 60: only the height cuts it.

@@ -725,7 +725,7 @@ test("the sentence of each map's solving condition begins with the minutes of th
 
 test("Las — rozstaje is a forest map that Las — głębiej opens, asks for those fed and teaches a dish, and opens nothing", () => {
   // decision: D-1090 "Those whom the character feeds on a map stand on one fixed tile of it, which the map's data give together with who they are, the same in every map run, and they are fed on that tile alone."
-  // decision: D-1092 "Nothing that can be eaten, neither a food nor a dish, goes from the chest into a map run on a map that asks in its solving condition for those on it to stay fed (D-136)."
+  // decision: D-1092 "Nothing that can be eaten, neither a food nor a dish, and no carcass and no meat goes from the chest into a map run on a map that asks in its solving condition for those on it to stay fed (D-136)."
   // decision: D-466 "Las — rozstaje, which Las — głębiej opens, stands right after Zbocze III, the last of the line of rungs that grows from Zbocze, the map Las — głębiej opened before it, and before Las — polana."
   const map = MAPS.forestCrossroads;
   assert.equal(map.name, "Las — rozstaje");
@@ -1670,7 +1670,7 @@ test("the body starts at its caps, with the rates and thresholds of D-387", () =
 });
 
 test("a new character's traits hold carrying capacity 15, apart from the archetype", () => {
-  // decision: D-64 "The carrying capacity of a new character is 15 pieces"
+  // decision: D-64 "The carrying capacity of a new character is 15 places"
   // decision: D-192 "A number that acts in one action only belongs to the tree of that action's character skill, never to a trait"
   assert.deepEqual(TRAITS, { carryingCapacity: 15 });
   for (const archetype of Object.values(ARCHETYPES)) {
@@ -2092,7 +2092,7 @@ test("the hide carrier is a counted item of the catalog, named with no word „p
   // decision: D-456 "The data of the item that raises the backpack's height (D-64), the hide carrier, name the place „Plecy”, which no other item of the data fits."
   // decision: D-481 "The item worn on „Plecy” does not wear, and the raise it gives the backpack's height (D-64) is fixed, drawn at no making."
   // decision: D-479 "The making of the rope, the making of the item that raises the backpack's height (D-64) and the repair of a weapon with a rope grow one of those three skills, as the game's data give"
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
   const item = ITEMS.hideCarrier;
   assert.ok(item, "the item of the data");
   assert.deepEqual(

@@ -58,7 +58,7 @@ const toporekPiece = (worn, uses = 30) => ({
 // Catches a heading that drops the cap, an empty backpack that gets a badge or a „nic”, and a count of
 // pieces that is not the sum over the kinds.
 test("an empty backpack has the heading „Plecak 0/15” and no badge", () => {
-  // decision: D-311 "The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds"
+  // decision: D-311 "The backpack stands under its heading „Plecak {places}/{cap}” (D-64) as badges, one for each kind it holds"
   assert.deepEqual(backpackBadges(carrying({})), {
     heading: "Plecak 0/15",
     badges: [],
@@ -68,7 +68,7 @@ test("an empty backpack has the heading „Plecak 0/15” and no badge", () => {
 // Catches a badge written without its count, a count written after the name, and kinds standing in the
 // order they were put in the backpack instead of the order of the items in the data.
 test("a backpack of two kinds gives one badge for each, „{n} × {nazwa}” with the item's icon, in the order of the data", () => {
-  // decision: D-311 "The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds, each with the icon of the item, its name and its count"
+  // decision: D-311 "The backpack stands under its heading „Plecak {places}/{cap}” (D-64) as badges, one for each kind it holds, each with the icon of the item, its name and its count"
   assert.deepEqual(backpackBadges(carrying({ berry: 2, stick: 5 })), {
     heading: "Plecak 7/15",
     badges: [
@@ -88,7 +88,7 @@ test("a backpack of two kinds gives one badge for each, „{n} × {nazwa}” wit
 // Catches the count dropped for one piece, as a mockup would drop it, so that „1 × patyk” reads as
 // the others do.
 test("one piece of a kind reads „1 × patyk”, the count written too", () => {
-  // decision: D-311 "The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds, each with the icon of the item, its name and its count"
+  // decision: D-311 "The backpack stands under its heading „Plecak {places}/{cap}” (D-64) as badges, one for each kind it holds, each with the icon of the item, its name and its count"
   assert.deepEqual(backpackBadges(carrying({ stick: 1 })).badges, [
     { icon: "stick", text: "1 × patyk" },
   ]);
@@ -96,7 +96,7 @@ test("one piece of a kind reads „1 × patyk”, the count written too", () => 
 
 // Catches a cap read as a constant instead of the character's carrying capacity.
 test("the cap in the heading is the character's carrying capacity", () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity"
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity"
   assert.equal(
     backpackBadges(carrying({ moss: 2 }, 20)).heading,
     "Plecak 2/20",
@@ -108,7 +108,7 @@ test("the cap in the heading is the character's carrying capacity", () => {
 
 // Catches two clubs of the backpack standing in two badges, where the backpack counts by kind.
 test("two clubs of the backpack are one badge „2 × tłuk”", () => {
-  // decision: D-311 "The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds"
+  // decision: D-311 "The backpack stands under its heading „Plecak {places}/{cap}” (D-64) as badges, one for each kind it holds"
   assert.deepEqual(backpackBadges(carrying({ club: 2 })), {
     heading: "Plecak 2/15",
     badges: [{ icon: "club", text: "2 × tłuk" }],

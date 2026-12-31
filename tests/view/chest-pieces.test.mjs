@@ -58,7 +58,7 @@ const chestSection = (root) => root.querySelector(".headquarters-chest");
 const chestTiles = (root) =>
   all(chestSection(root), ".chest-grid > li > button");
 
-/** The counter under the name of the tab „Skrzynka”, „{pieces} / {cap}”. */
+/** The counter under the name of the tab „Skrzynka”, „{places} / {cap}”. */
 const chestCounter = (root) =>
   all(root, ".tabs button")
     .find((tab) => tab.textContent.startsWith("Skrzynka "))
@@ -128,7 +128,7 @@ test("the pieces of a kind stand in the order they came into the chest, not by t
 // carries a count, and a counter that counts the kind once for all its pieces (D-50).
 test("two clubs of equal numbers stand as two tiles with no count, and the counter of the tab counts them as two", async () => {
   // decision: D-475 "The chest of Siedziba shows each piece of a kind kept piece by piece as a tile of its own with no count, its numbers standing in its name under the pointer and in its details, the pieces of one kind in the order they came into the chest, and a counted item as one tile of its kind with its count."
-  // decision: D-50 "The chest belongs to a team and has a cap on the total count of pieces, by the same rule of capacity as the backpack."
+  // decision: D-50 "The chest belongs to a team and has a cap on the places that all its things take together, by the same rule of capacity as the backpack (D-64)."
   await withPage(async (page) => {
     const state = withChest(
       createCharacter(newGame(), "Ala").state,

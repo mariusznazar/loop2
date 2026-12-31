@@ -45,8 +45,8 @@ function sent() {
 }
 
 test("a sent map run's character carries carrying capacity 15 and an empty backpack with cap 15", () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity"
-  // decision: D-64 "The carrying capacity of a new character is 15 pieces"
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity"
+  // decision: D-64 "The carrying capacity of a new character is 15 places"
   const { character } = sent().run;
   assert.deepEqual(character.traits, { carryingCapacity: 15 });
   assert.deepEqual(character.backpack, emptyBackpack());
@@ -63,7 +63,7 @@ test("every item of the data has a place in a new backpack", () => {
 });
 
 test("the traits of a character are its own copy, not the data's object", () => {
-  // decision: D-64 "The carrying capacity of a new character is 15 pieces"
+  // decision: D-64 "The carrying capacity of a new character is 15 places"
   const { character } = sent().run;
   assert.notEqual(character.traits, TRAITS);
   assert.notEqual(newTraits(), newTraits());
@@ -78,7 +78,7 @@ test("two sent map runs do not share a backpack", () => {
 });
 
 test("a restart keeps the traits of a character that carries other traits", () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity"
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity"
   const game = sent();
   const other = {
     ...game,
@@ -110,7 +110,7 @@ test("a restart gives the new map run an empty backpack", () => {
 });
 
 test("the count of a hand-made backpack is the pieces of all items together", () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together"
+  // decision: D-64 "The backpack's cap counts the places that all its items take together"
   const backpack = { ...emptyBackpack(), stick: 5, berry: 10 };
   assert.equal(backpackCount(backpack), 15);
   assert.equal(backpackCount({ ...emptyBackpack(), moss: 2, fiber: 5 }), 7);
@@ -118,7 +118,7 @@ test("the count of a hand-made backpack is the pieces of all items together", ()
 });
 
 test("the cap of a hand-made character with nothing on is its carrying capacity", () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity"
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity"
   const bare = (carryingCapacity) =>
     backpackCap({ traits: { carryingCapacity }, gear: newGear(), skills: {} });
   assert.equal(bare(9), 9);
@@ -126,16 +126,16 @@ test("the cap of a hand-made character with nothing on is its carrying capacity"
 });
 
 test("the backpack's cap is the carrying capacity while nothing is worn on „Plecy”", () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
-  // decision: D-64 "The carrying capacity of a new character is 15 pieces"
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "The carrying capacity of a new character is 15 places"
   const { character } = sent().run;
   assert.equal(character.gear.back, null);
   assert.equal(backpackCap(character), 15);
 });
 
 test("the item worn on „Plecy” raises the backpack's cap by the pieces its row gives, and carrying capacity stays 15", () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
-  // decision: D-64 "The carrying capacity of a new character is 15 pieces"
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "The carrying capacity of a new character is 15 places"
   const { character } = sent().run;
   const worn = {
     ...character,
@@ -151,7 +151,7 @@ test("the item worn on „Plecy” raises the backpack's cap by the pieces its r
 });
 
 test("the item of „Plecy” in the backpack raises nothing, and counts as the pieces it is", () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
   const { character } = sent().run;
   const packed = {
     ...character,
@@ -162,7 +162,7 @@ test("the item of „Plecy” in the backpack raises nothing, and counts as the 
 });
 
 test("newMapRun takes the traits it is given, and a new character's without them", () => {
-  // decision: D-64 "The carrying capacity of a new character is 15 pieces"
+  // decision: D-64 "The carrying capacity of a new character is 15 places"
   const given = newMapRun(forest, 1, NO_RULES, SENT, {
     traits: { carryingCapacity: 3 },
   }).run;
@@ -173,7 +173,7 @@ test("newMapRun takes the traits it is given, and a new character's without them
 });
 
 test("a created character carries carrying capacity 15 in the team", () => {
-  // decision: D-64 "The carrying capacity of a new character is 15 pieces"
+  // decision: D-64 "The carrying capacity of a new character is 15 places"
   const { characters } = createCharacter(newGame(), "Ala").state.team;
   assert.deepEqual(characters[0].traits, { carryingCapacity: 15 });
   const second = createCharacter(createCharacter(newGame(), "Ala").state, "Ola")
@@ -196,7 +196,7 @@ function withCarrier() {
 }
 
 test("the map run of a sent character carries that character's traits, also where they differ from a new character's", () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity"
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity"
   const run = send(withCarrier(), SENT, REAL_MS).state.run;
   assert.equal(run.character.id, characterId);
   assert.deepEqual(run.character.traits, { carryingCapacity: 4 });

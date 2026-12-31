@@ -64,7 +64,7 @@ test("a chest holding nothing gives no tile, and an item counted at zero gives n
 // already hold one for each piece of such a kind (two clubs make `club: 2`), so a chest of 4 sticks and two
 // clubs holds 6 pieces of its cap of 60, the number the counter under the name of the tab reads, and not 8.
 test("the share of the chest is the pieces of all items together over its cap of 60, the pieces of the kinds kept piece by piece counted once", () => {
-  // decision: D-184 "Siedziba shows the chest's capacity as the counter „{pieces} / {cap}” under the name of the tab „Skrzynka”"
+  // decision: D-184 "Siedziba shows the chest's capacity as the counter „{places} / {cap}” under the name of the tab „Skrzynka”"
   assert.equal(chestShare({ pieces: { stick: 4, club: 2 } }), 6 / 60);
   assert.equal(chestShare({ pieces: { stick: 12 } }), 12 / 60);
   assert.equal(chestShare({ pieces: {} }), 0);

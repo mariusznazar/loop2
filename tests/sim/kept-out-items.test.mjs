@@ -188,7 +188,7 @@ test("a rung of a map with a list keeps the same items out", () => {
 });
 
 test("the cap is compared with the take list without the listed items", () => {
-  // decision: D-188 "On the page of a map, in the card „Wyślij na wyprawę” for the picked character (D-329), „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program, without the items the map's list keeps out (D-187), and the height of the character's backpack (D-64)."
+  // decision: D-188 "On the page of a map, in the card „Wyślij na wyprawę” for the picked character (D-329), „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} miejsc.” in `warning`, „miejsc” taking the form its number asks for, stands when its entry cap is below the smaller of the places that the things of the take list of that character's chosen program take together, without the items the map's list keeps out (D-187), and the height of the character's backpack (D-64)."
   const plan = { take: TAKE, bring: [] };
   // 15 pieces asked for in all, 10 of them of items the list lets in.
   const listed = { ...MAPS.forest, keepsOut: KEPT_OUT };
@@ -294,7 +294,7 @@ const DISH_MAPS = ["forestSaplings", "slopeAlp"];
 for (const mapId of DISH_MAPS) {
   // Catches a food added to the data later, such as meat, that nobody put on the list.
   test(`${MAPS[mapId].name} keeps out every food of the data that is no dish, and lets every dish in`, () => {
-    // decision: D-1290 "Of all food, only dishes go from the chest into a map run on a map that asks for a dish (D-1023), and the list of items such a map keeps out (D-187) names every other food of the game's data."
+    // decision: D-1290 "Of all food, carcasses and meat, only dishes go from the chest into a map run on a map that asks for a dish (D-1023), and the list of items such a map keeps out (D-187) names every other food of the game's data, every carcass and meat."
     const foods = Object.keys(ITEMS).filter((id) => ITEMS[id].food);
     const dishes = foods.filter((id) => ITEMS[id].dish);
     assert.ok(dishes.length > 0, "precondition: the data hold a dish");

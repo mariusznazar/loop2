@@ -62,7 +62,7 @@ test("„Ugotuj w garnku” starts for a cook with the big pot, with nine berrie
 });
 
 test("a cooking asks for a burning campfire of the camp before any piece, and names the fire as the stop", () => {
-  // decision: D-1004 "Cooking is work that brings food back too: hunger does not stop it, and a campfire that does not burn stops it only as far as a cooking itself asks for the fire (D-1024)."
+  // decision: D-1004 "A campfire that does not burn does not stop the dressing, stops the drying as it stops every making, and stops a cooking only as far as the cooking itself asks for the fire (D-1024)."
   // Catches a cooking that takes its pieces or looks at hunger before the fire.
   const cook = campCharacter("cook");
   assert.deepEqual(
@@ -80,7 +80,7 @@ test("a cooking asks for a burning campfire of the camp before any piece, and na
 });
 
 test("hunger is no reason to refuse a cooking, though it refuses a making", () => {
-  // decision: D-1004 "Cooking is work that brings food back too: hunger does not stop it, and a campfire that does not burn stops it only as far as a cooking itself asks for the fire (D-1024)."
+  // decision: D-1004 "Dressing a carcass, drying meat and cooking are work that brings food back too, and hunger stops none of them."
   // Catches a cooking refused by the starving rule that holds back a making.
   const hungry = { satiety: BALANCE.body.starvingBelow - 1 };
   assert.deepEqual(
