@@ -274,6 +274,32 @@ test("each closing brings one hint, the common condition first, then the same ru
     },
   ));
 
+// decision: D-1190 "When an editing of a program rule or of a rule group closes (D-288) and a rule group of the program on the screen holds at least eight program rules, a use of a function (D-1141) counted as one, a step of the tutorial (D-482) advises splitting that group so that the program acts as before: a new rule group with the same condition right below it, and the last rules moved there in the same order."
+// decision: D-1191 "When an editing of a program rule or of a rule group closes (D-288) and all the program rules of a rule group of the program on the screen, at least three, stand in a second place too, directly one after another, in the same order, with the same conditions and actions"
+// decision: D-1192 "One closing of an editing of a program rule or of a rule group (D-288) brings at most one hint about the layout of the program, the first that fits in this order: the common condition (D-810), the same rules in a second place (D-1191), the long rule group (D-1190)."
+// Catches a closing of a rule group's editing that brings no hint, or more than one.
+test("the closing of a rule group's editing brings the hints too, one at each", () =>
+  onPanel(
+    game(
+      program(
+        [2, "Powtórki", rules(20, THREE)],
+        [3, "Zapasy", rules(30, THREE)],
+        [4, "Długa", rules(40, EIGHT)],
+      ),
+    ),
+    async ({ document, click, button }) => {
+      const reopenGroup = async () => {
+        await click('[data-group="2"] .rule-list-header');
+        await button("Gotowe");
+      };
+      await reopenGroup();
+      assert.match(textOf(document), /Te same reguły/);
+      await button("Rozumiem");
+      await reopenGroup();
+      assert.match(textOf(document), /Długa grupa/);
+    },
+  ));
+
 // Catches a closing that takes the standing hint away for one earlier in the order.
 test("a closing leaves the hint that stands while it fits", () =>
   onPanel(game(LONG), async ({ document, reopen, change }) => {

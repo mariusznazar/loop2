@@ -100,6 +100,9 @@ test("of several programs that fit, the first of the list is named", () => {
     programId: 3,
     name: "Pierwszy",
   });
+  // Another group of the program shown fits too, and the program is still named.
+  const twice = programOf(THREE, THREE_COPY);
+  assert.equal(sameRulesAdvice(twice, "map", [first]).place.kind, "program");
 });
 
 test("the same rules may stand in the middle of a longer group of another program", () => {
@@ -122,6 +125,9 @@ test("with no fitting program, the first other group of the same program is name
     count: 3,
     place: { kind: "group", groupId: 2, name: "Grupa", number: 2 },
   });
+  const third = THREE.map((each) => ({ ...each, id: each.id + 40 }));
+  const thrice = programOf(THREE, THREE_COPY, third);
+  assert.equal(sameRulesAdvice(thrice, "map", []).place.groupId, 2);
 });
 
 test("a group without a name is named by its number in the program", () => {
@@ -139,7 +145,7 @@ test("a group without a name is named by its number in the program", () => {
   });
 });
 
-test("another order of the same rules, or one rule with another condition, makes no same-rules advice", () => {
+test("another order of the same rules, or one rule with another condition or action, makes no same-rules advice", () => {
   // decision: D-1191 "When an editing of a program rule or of a rule group closes (D-288) and all the program rules of a rule group of the program on the screen, at least three, stand in a second place too, directly one after another, in the same order, with the same conditions and actions"
   const shown = programOf(THREE);
   const reversed = saved(2, "Odwrotnie", programOf([...THREE_COPY].reverse()));
@@ -154,6 +160,16 @@ test("another order of the same rules, or one rule with another condition, makes
   );
   assert.equal(sameRulesAdvice(shown, "map", [reversed]), null);
   assert.equal(sameRulesAdvice(shown, "map", [changed]), null);
+  const acting = saved(
+    4,
+    "Inna czynność",
+    programOf([
+      rule(21, HUNGRY, eat("berry")),
+      rule(22, ALWAYS, WANDER),
+      rule(23, ALWAYS, gather("stick")),
+    ]),
+  );
+  assert.equal(sameRulesAdvice(shown, "map", [acting]), null);
 });
 
 test("two rules alike, or a group of four of which only three stand in another place, give no advice", () => {
