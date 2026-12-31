@@ -70,7 +70,7 @@ test("„Wyrzuć” and „Załóż” show whole within the second they take at
 test("„Wędruj”, „Idź” and the walks to a fire and to those fed go in one movement on the way and on in place at the edge", () => {
   // decision: D-720 "At an action done at the campfire the character faces the campfire, and at „Eksploruj”, „Wędruj”, „Idź” and „Idź — ognisko” it faces right once it stands at the right edge, where at the last three it walks on in place for as long as the action lasts"
   // decision: D-720 "„Idź — piec” is shown as „Idź — ognisko” is."
-  // decision: D-720 "„Idź — wędrowcy” is shown as „Idź — ognisko” is."
+  // decision: D-720 "„Idź — wędrowcy” and „Idź — obóz” are shown as „Idź — ognisko” is."
   for (const kind of [
     "wander",
     "walkTo",
