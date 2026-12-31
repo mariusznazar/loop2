@@ -17,7 +17,8 @@ import { savedGame, type SavedGame } from "../sim/saved-game.js";
 import type { CharacterId, GameState, ProgramId } from "../sim/types.js";
 import type { MapId } from "../sim/data/maps.js";
 import type { CopyAct } from "./chronicle-entries.js";
-import { followFight, startClock, type FightBox } from "./clock.js";
+import { startClock } from "./clock.js";
+import { followFight, type FightBox } from "./fight-followed.js";
 import type { TurnShown } from "./fight-time.js";
 import { createGameSaver, type LogoutSave } from "./game-saver.js";
 import {

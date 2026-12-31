@@ -24,7 +24,7 @@ import { sceneEffect } from "./scene-gathering.js";
 import type { SceneEffect } from "./scene-gathering.js";
 import { viewRead } from "./scene-closer-view.js";
 import type { CloserView } from "./scene-closer-view.js";
-import { fightLeftMs, fightLooks } from "./clock.js";
+import { fightLeftMs, fightLooks } from "./fight-followed.js";
 import { turnMs, type TurnShown } from "./fight-time.js";
 import { fightTurns } from "./scene-fight-steps.js";
 import { flashesShown, planFight, planFightAnew } from "./scene-fight-plan.js";
