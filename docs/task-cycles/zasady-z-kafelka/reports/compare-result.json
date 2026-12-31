@@ -1,0 +1,2861 @@
+{
+ "summary": {
+  "seeds": "1-500",
+  "programs": 77,
+  "maps": 33,
+  "pairs": 219,
+  "runs": 109500,
+  "minutes": 45977589,
+  "events": 26090226,
+  "differ": 0
+ },
+ "rows": [
+  {
+   "id": "forestOldAcceptance",
+   "mapId": "forest",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 540036,
+   "events": 140118,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestOldAcceptance",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 31115,
+   "events": 14118,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestOldAcceptance",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 13513,
+   "events": 10220,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestNaive",
+   "mapId": "forestEdge",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 206858,
+   "events": 48320,
+   "ends": {
+    "solved": 84,
+    "death": 416,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestNaive",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 31115,
+   "events": 18647,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestNaive",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 13513,
+   "events": 12919,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestDecent",
+   "mapId": "forestEdge",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 544757,
+   "events": 129065,
+   "ends": {
+    "solved": 482,
+    "death": 18,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestDecent",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 31115,
+   "events": 13827,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestDecent",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 13513,
+   "events": 10220,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestBest",
+   "mapId": "forestEdge",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 362488,
+   "events": 86625,
+   "ends": {
+    "solved": 485,
+    "death": 15,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestBest",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 31115,
+   "events": 14008,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestBest",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 13513,
+   "events": 10220,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestSettled",
+   "mapId": "forest",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 295820,
+   "events": 70523,
+   "ends": {
+    "solved": 290,
+    "death": 210,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestSettled",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 31115,
+   "events": 14384,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestSettled",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 13513,
+   "events": 10272,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestLoopWithStock",
+   "mapId": "forest",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 281094,
+   "events": 66871,
+   "ends": {
+    "solved": 468,
+    "death": 32,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestLoopWithStock",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 31115,
+   "events": 13854,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestLoopWithStock",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 13513,
+   "events": 10272,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestLoopWithStockV1",
+   "mapId": "forest",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 266720,
+   "events": 63484,
+   "ends": {
+    "solved": 468,
+    "death": 32,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestLoopWithStockV1",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 31115,
+   "events": 13854,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestLoopWithStockV1",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 13513,
+   "events": 10272,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestDeepNaive",
+   "mapId": "forestDeep",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 124137,
+   "events": 35334,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestDeepNaive",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 116112,
+   "events": 40429,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestDeepNaive",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 42830,
+   "events": 26916,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestDeepDecent",
+   "mapId": "forestDeep",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 286770,
+   "events": 112598,
+   "ends": {
+    "solved": 160,
+    "death": 340,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestDeepDecent",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 187698,
+   "events": 183230,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestDeepDecent",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 50566,
+   "events": 24697,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestDeepBest",
+   "mapId": "forestDeep",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 283587,
+   "events": 87047,
+   "ends": {
+    "solved": 349,
+    "death": 151,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestDeepBest",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 207651,
+   "events": 172591,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestDeepBest",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 52107,
+   "events": 26431,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestDeepBestNoStock",
+   "mapId": "forestDeep",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 133332,
+   "events": 40029,
+   "ends": {
+    "solved": 1,
+    "death": 499,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestDeepBestNoStock",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 155645,
+   "events": 85306,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestDeepBestNoStock",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 42819,
+   "events": 26851,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestSettledPatrol",
+   "mapId": "forest",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 275285,
+   "events": 196474,
+   "ends": {
+    "solved": 347,
+    "death": 153,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestSettledPatrol",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 104142,
+   "events": 38480,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestSettledPatrol",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 42819,
+   "events": 26855,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestDeepSettledPatrol",
+   "mapId": "forestDeep",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 287700,
+   "events": 256539,
+   "ends": {
+    "solved": 266,
+    "death": 234,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestDeepSettledPatrol",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 194217,
+   "events": 162287,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestDeepSettledPatrol",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 52107,
+   "events": 26431,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "measureFireOnly",
+   "mapId": "forest",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 146664,
+   "events": 91195,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "measureFireOnly",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 31115,
+   "events": 24331,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "measureFireOnly",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 13513,
+   "events": 13923,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "measureFireOnlyWithSticks",
+   "mapId": "forest",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 184610,
+   "events": 114380,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "measureFireOnlyWithSticks",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 31115,
+   "events": 18312,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "measureFireOnlyWithSticks",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 13513,
+   "events": 10100,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "emptyProgram",
+   "mapId": "forestEdge",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 121500,
+   "events": 243000,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestWorkingS6B3M3F3",
+   "mapId": "forest",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 281094,
+   "events": 76287,
+   "ends": {
+    "solved": 468,
+    "death": 32,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestWorkingS6B3M3F3",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 31115,
+   "events": 13854,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestWorkingS6B3M3F3",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 13513,
+   "events": 10272,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestWorkingS5B3M6F0",
+   "mapId": "forest",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 281094,
+   "events": 83344,
+   "ends": {
+    "solved": 468,
+    "death": 32,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestWorkingS5B3M6F0",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 31115,
+   "events": 13854,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestWorkingS5B3M6F0",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 13513,
+   "events": 10272,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestWorkingS5B3M6F0CampAtMoss",
+   "mapId": "forest",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 253903,
+   "events": 61442,
+   "ends": {
+    "solved": 318,
+    "death": 182,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestWorkingS5B3M6F0CampAtMoss",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 31115,
+   "events": 14327,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestWorkingS5B3M6F0CampAtMoss",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 13513,
+   "events": 10272,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestWorkingS4B2M4F4",
+   "mapId": "forest",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 281094,
+   "events": 90456,
+   "ends": {
+    "solved": 468,
+    "death": 32,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestWorkingS4B2M4F4",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 31115,
+   "events": 13900,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestWorkingS4B2M4F4",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 13513,
+   "events": 10272,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "deadZoneNoFire",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 151362,
+   "events": 74496,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "wastelandCleanFlame",
+   "mapId": "wasteland",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 154154,
+   "events": 87200,
+   "ends": {
+    "solved": 459,
+    "death": 41,
+    "cap": 0
+   }
+  },
+  {
+   "id": "wastelandCleanFlame",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 31115,
+   "events": 14589,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "wastelandCleanFlame",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 13513,
+   "events": 10180,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestSettledVariantExample",
+   "mapId": "forest",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 268008,
+   "events": 64013,
+   "ends": {
+    "solved": 468,
+    "death": 32,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestSettledVariantExample",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 31115,
+   "events": 13809,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestSettledVariantExample",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 13513,
+   "events": 10272,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestBandages",
+   "mapId": "forestDeep",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 364862,
+   "events": 113198,
+   "ends": {
+    "solved": 323,
+    "death": 177,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestBandages",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 207651,
+   "events": 172591,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestBandages",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 64407,
+   "events": 36174,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeStoneKeeper",
+   "mapId": "slope",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 610737,
+   "events": 183216,
+   "ends": {
+    "solved": 2,
+    "death": 485,
+    "cap": 13
+   }
+  },
+  {
+   "id": "slopeStoneKeeper",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 207464,
+   "events": 89945,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeStoneKeeper",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 51738,
+   "events": 27786,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "ravineClub",
+   "mapId": "forestRavine",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 231980,
+   "events": 134761,
+   "ends": {
+    "solved": 28,
+    "death": 472,
+    "cap": 0
+   }
+  },
+  {
+   "id": "ravineClub",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 483466,
+   "events": 561487,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "ravineClub",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 116637,
+   "events": 48436,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestSettledWrap",
+   "mapId": "forestDeep",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 46453,
+   "events": 18371,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestSettledWrap",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 31115,
+   "events": 14384,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestSettledWrap",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 13513,
+   "events": 10324,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestDeepSparkBest",
+   "mapId": "forestDeep",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 308179,
+   "events": 93149,
+   "ends": {
+    "solved": 454,
+    "death": 46,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestDeepSparkBest",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 207651,
+   "events": 172591,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestDeepSparkBest",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 52107,
+   "events": 26431,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "deadZoneClubAndBandages",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 479726,
+   "events": 226720,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "deadZoneClubAndBandages",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 97433,
+   "events": 40633,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeToporekKeeper",
+   "mapId": "slope",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 616079,
+   "events": 199687,
+   "ends": {
+    "solved": 8,
+    "death": 479,
+    "cap": 13
+   }
+  },
+  {
+   "id": "slopeToporekKeeper",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 206611,
+   "events": 90628,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeToporekKeeper",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 51679,
+   "events": 28378,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestClearcutStay",
+   "mapId": "forestClearcut",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 451614,
+   "events": 429335,
+   "ends": {
+    "solved": 84,
+    "death": 416,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestClearcutStay",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 207651,
+   "events": 172591,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestClearcutStay",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 48921,
+   "events": 25402,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestClearcutRoam",
+   "mapId": "forestClearcut",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 422150,
+   "events": 152429,
+   "ends": {
+    "solved": 376,
+    "death": 124,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestClearcutRoam",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 205979,
+   "events": 88960,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestClearcutRoam",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 48861,
+   "events": 25445,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "wastelandWrap",
+   "mapId": "wasteland",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 113000,
+   "events": 84314,
+   "ends": {
+    "solved": 500,
+    "death": 0,
+    "cap": 0
+   }
+  },
+  {
+   "id": "wastelandWrap",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 31115,
+   "events": 35459,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "wastelandWrap",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 13513,
+   "events": 12213,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "wastelandDenFight",
+   "mapId": "wastelandDen",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 120143,
+   "events": 88246,
+   "ends": {
+    "solved": 343,
+    "death": 157,
+    "cap": 0
+   }
+  },
+  {
+   "id": "wastelandDenFight",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 141420,
+   "events": 151763,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "wastelandDenFight",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 41846,
+   "events": 35489,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "wastelandDenGust",
+   "mapId": "wastelandDen",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 120234,
+   "events": 81192,
+   "ends": {
+    "solved": 497,
+    "death": 3,
+    "cap": 0
+   }
+  },
+  {
+   "id": "wastelandDenGust",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 141420,
+   "events": 151763,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "wastelandDenGust",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 41846,
+   "events": 35489,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestClearcutMaker",
+   "mapId": "forestClearcut",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 394973,
+   "events": 169451,
+   "ends": {
+    "solved": 500,
+    "death": 0,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestClearcutMaker",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 208404,
+   "events": 99622,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestClearcutMaker",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 44538,
+   "events": 24879,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeStoneCarrier",
+   "mapId": "slope",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 281274,
+   "events": 95261,
+   "ends": {
+    "solved": 500,
+    "death": 0,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeStoneCarrier",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 189653,
+   "events": 82030,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeStoneCarrier",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 57178,
+   "events": 37984,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeRidgeFire",
+   "mapId": "slopeRidge",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 279111,
+   "events": 108903,
+   "ends": {
+    "solved": 273,
+    "death": 227,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeRidgeFire",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 212086,
+   "events": 102232,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeRidgeFire",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 44636,
+   "events": 23697,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeRidgeTunic",
+   "mapId": "slopeRidge",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 272866,
+   "events": 168752,
+   "ends": {
+    "solved": 500,
+    "death": 0,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeRidgeTunic",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 212086,
+   "events": 102239,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeRidgeTunic",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 46878,
+   "events": 24426,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeRidgeWarmTunic",
+   "mapId": "slopeRidge",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 329913,
+   "events": 162742,
+   "ends": {
+    "solved": 457,
+    "death": 42,
+    "cap": 1
+   }
+  },
+  {
+   "id": "slopeRidgeWarmTunic",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 212086,
+   "events": 102239,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeRidgeWarmTunic",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 54735,
+   "events": 27416,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestLairClub",
+   "mapId": "forestLair",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 319586,
+   "events": 136421,
+   "ends": {
+    "solved": 425,
+    "death": 75,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestLairClub",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 173188,
+   "events": 78060,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestLairClub",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 46625,
+   "events": 31744,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestLairFlameClub",
+   "mapId": "forestLair",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 320091,
+   "events": 139330,
+   "ends": {
+    "solved": 426,
+    "death": 74,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestLairFlameClub",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 173188,
+   "events": 78060,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestLairFlameClub",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 46625,
+   "events": 31744,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestClearcut2Bandages",
+   "mapId": "forestClearcut2",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 430955,
+   "events": 159970,
+   "ends": {
+    "solved": 487,
+    "death": 13,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestClearcut2Bandages",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 254852,
+   "events": 109262,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestClearcut2Bandages",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 43902,
+   "events": 24896,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeBandages",
+   "mapId": "slope2",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 317568,
+   "events": 107696,
+   "ends": {
+    "solved": 499,
+    "death": 1,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeBandages",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 189653,
+   "events": 82030,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeBandages",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 57178,
+   "events": 37984,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "wastelandDenEmber",
+   "mapId": "wastelandDen",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 98577,
+   "events": 72299,
+   "ends": {
+    "solved": 120,
+    "death": 380,
+    "cap": 0
+   }
+  },
+  {
+   "id": "wastelandDenEmber",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 141420,
+   "events": 151763,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "wastelandDenEmber",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 41846,
+   "events": 35489,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "wastelandDenFrost",
+   "mapId": "wastelandDen",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 53352,
+   "events": 43006,
+   "ends": {
+    "solved": 20,
+    "death": 480,
+    "cap": 0
+   }
+  },
+  {
+   "id": "wastelandDenFrost",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 141420,
+   "events": 151763,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "wastelandDenFrost",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 41846,
+   "events": 35489,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "ravineFrostEmber",
+   "mapId": "forestRavine",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 128783,
+   "events": 48626,
+   "ends": {
+    "solved": 6,
+    "death": 494,
+    "cap": 0
+   }
+  },
+  {
+   "id": "ravineFrostEmber",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 207651,
+   "events": 172591,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "ravineFrostEmber",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 52107,
+   "events": 26431,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeFlintCamp",
+   "mapId": "slope",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 788407,
+   "events": 222687,
+   "ends": {
+    "solved": 149,
+    "death": 343,
+    "cap": 8
+   }
+  },
+  {
+   "id": "slopeFlintCamp",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 289426,
+   "events": 121104,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeFlintCamp",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 69011,
+   "events": 46063,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestGladeRopes",
+   "mapId": "forestGlade",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 441493,
+   "events": 131999,
+   "ends": {
+    "solved": 297,
+    "death": 203,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestGladeRopes",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 290402,
+   "events": 128767,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestGladeRopes",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 69933,
+   "events": 46880,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeScreeHatchets",
+   "mapId": "slopeScree",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 610472,
+   "events": 223315,
+   "ends": {
+    "solved": 154,
+    "death": 346,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeScreeHatchets",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 282023,
+   "events": 126245,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeScreeHatchets",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 55174,
+   "events": 42565,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopePassClothes",
+   "mapId": "slopePass",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 511435,
+   "events": 153808,
+   "ends": {
+    "solved": 147,
+    "death": 353,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopePassClothes",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 291356,
+   "events": 137581,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopePassClothes",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 69933,
+   "events": 46880,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestWolfTrailKnives",
+   "mapId": "forestWolfTrail",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 156434,
+   "events": 72727,
+   "ends": {
+    "solved": 241,
+    "death": 259,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestWolfTrailKnives",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 521121,
+   "events": 648793,
+   "ends": {
+    "solved": 0,
+    "death": 498,
+    "cap": 2
+   }
+  },
+  {
+   "id": "forestWolfTrailKnives",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 69933,
+   "events": 42905,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestGladeNineRopes",
+   "mapId": "forestGlade2",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 534877,
+   "events": 166537,
+   "ends": {
+    "solved": 284,
+    "death": 216,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestGladeNineRopes",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 290358,
+   "events": 127406,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestGladeNineRopes",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 69933,
+   "events": 46880,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeScreeFiveHatchets",
+   "mapId": "slopeScree2",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 654985,
+   "events": 229436,
+   "ends": {
+    "solved": 66,
+    "death": 434,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeScreeFiveHatchets",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 282023,
+   "events": 126245,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeScreeFiveHatchets",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 55174,
+   "events": 42565,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestWolfTrailSixKnives",
+   "mapId": "forestWolfTrail2",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 170941,
+   "events": 81653,
+   "ends": {
+    "solved": 223,
+    "death": 277,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestWolfTrailSixKnives",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 522332,
+   "events": 646972,
+   "ends": {
+    "solved": 0,
+    "death": 498,
+    "cap": 2
+   }
+  },
+  {
+   "id": "forestWolfTrailSixKnives",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 69933,
+   "events": 42905,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeGullyOre",
+   "mapId": "slopeGully",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 273985,
+   "events": 72608,
+   "ends": {
+    "solved": 247,
+    "death": 253,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeGullyOre",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 248796,
+   "events": 119325,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeGullyOre",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 67345,
+   "events": 44849,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeGullyNineOre",
+   "mapId": "slopeGully2",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 314537,
+   "events": 85011,
+   "ends": {
+    "solved": 227,
+    "death": 273,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeGullyNineOre",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 248796,
+   "events": 119325,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeGullyNineOre",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 67345,
+   "events": 44849,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeFurnaceSword",
+   "mapId": "slopeFurnace",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 490716,
+   "events": 158975,
+   "ends": {
+    "solved": 170,
+    "death": 330,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeFurnaceSword",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 254283,
+   "events": 126133,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeFurnaceSword",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 69230,
+   "events": 50180,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeLongSwords",
+   "mapId": "slopeLong",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 1021011,
+   "events": 450677,
+   "ends": {
+    "solved": 447,
+    "death": 45,
+    "cap": 8
+   }
+  },
+  {
+   "id": "slopeLongSwords",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 260717,
+   "events": 115575,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeLongSwords",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 100208,
+   "events": 63189,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeLongIronSwords",
+   "mapId": "slopeLong",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 1021011,
+   "events": 450677,
+   "ends": {
+    "solved": 447,
+    "death": 45,
+    "cap": 8
+   }
+  },
+  {
+   "id": "slopeLongIronSwords",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 260717,
+   "events": 115575,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeLongIronSwords",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 100208,
+   "events": 63189,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeForgeArms",
+   "mapId": "slopeForge",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 250309,
+   "events": 110233,
+   "ends": {
+    "solved": 348,
+    "death": 152,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeForgeArms",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 374504,
+   "events": 586397,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeForgeArms",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 115294,
+   "events": 54527,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "deadZoneSevenBandages",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 311173,
+   "events": 121352,
+   "ends": {
+    "solved": 476,
+    "death": 24,
+    "cap": 0
+   }
+  },
+  {
+   "id": "deadZoneSevenBandages",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 129850,
+   "events": 70174,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "deadZoneTenBandages",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 324951,
+   "events": 122754,
+   "ends": {
+    "solved": 451,
+    "death": 49,
+    "cap": 0
+   }
+  },
+  {
+   "id": "deadZoneTenBandages",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 158367,
+   "events": 91031,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestDeepSoup",
+   "mapId": "forestDeep",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 270771,
+   "events": 84184,
+   "ends": {
+    "solved": 341,
+    "death": 159,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestCrossroadsSoups",
+   "mapId": "forestCrossroads",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 770955,
+   "events": 218938,
+   "ends": {
+    "solved": 461,
+    "death": 13,
+    "cap": 26
+   }
+  },
+  {
+   "id": "forestSaplingsRopes",
+   "mapId": "forestSaplings",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 294234,
+   "events": 99989,
+   "ends": {
+    "solved": 153,
+    "death": 347,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestSaplingsRopes",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 212791,
+   "events": 96011,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestSaplingsRopes",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 68272,
+   "events": 45125,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestSaplingsSoups",
+   "mapId": "forestSaplings",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 436735,
+   "events": 176363,
+   "ends": {
+    "solved": 313,
+    "death": 187,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestSaplingsSoups",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 293474,
+   "events": 181563,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestSaplingsSoups",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 68272,
+   "events": 45125,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeAlpLanterns",
+   "mapId": "slopeAlp",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 344696,
+   "events": 124788,
+   "ends": {
+    "solved": 381,
+    "death": 119,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeAlpLanterns",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 31115,
+   "events": 16594,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeAlpLanterns",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 13513,
+   "events": 12481,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeAlpSoups",
+   "mapId": "slopeAlp",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 209717,
+   "events": 59469,
+   "ends": {
+    "solved": 500,
+    "death": 0,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeAlpSoups",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 31115,
+   "events": 21076,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeAlpSoups",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 13513,
+   "events": 12965,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestHuntSword",
+   "mapId": "forestHunt",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 251743,
+   "events": 197132,
+   "ends": {
+    "solved": 498,
+    "death": 2,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestHuntSword",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 1967109,
+   "events": 2057728,
+   "ends": {
+    "solved": 0,
+    "death": 73,
+    "cap": 427
+   }
+  },
+  {
+   "id": "forestHuntSword",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 202391,
+   "events": 126718,
+   "ends": {
+    "solved": 478,
+    "death": 22,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestThreeBearsSword",
+   "mapId": "forestThreeBears",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 275494,
+   "events": 198319,
+   "ends": {
+    "solved": 446,
+    "death": 54,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestThreeBearsSword",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 838029,
+   "events": 467144,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestThreeBearsSword",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 238166,
+   "events": 105494,
+   "ends": {
+    "solved": 359,
+    "death": 141,
+    "cap": 0
+   }
+  },
+  {
+   "id": "wastelandHushSword",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 171822,
+   "events": 167971,
+   "ends": {
+    "solved": 493,
+    "death": 7,
+    "cap": 0
+   }
+  },
+  {
+   "id": "wastelandHushSword",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 1518447,
+   "events": 1741434,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestHidesCarrier",
+   "mapId": "forestHides",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 323299,
+   "events": 328250,
+   "ends": {
+    "solved": 470,
+    "death": 30,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestHidesCarrier",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 1045238,
+   "events": 914732,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "forestHidesCarrier",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 168971,
+   "events": 186830,
+   "ends": {
+    "solved": 478,
+    "death": 22,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeBlizzardCamp",
+   "mapId": "slopeBlizzard",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 285239,
+   "events": 75303,
+   "ends": {
+    "solved": 387,
+    "death": 113,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeBlizzardCamp",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 213052,
+   "events": 144427,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "slopeBlizzardCamp",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 57013,
+   "events": 28252,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "clubOf-flame",
+   "mapId": "forestHunt",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 115612,
+   "events": 78416,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "clubOf-flame",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 148764,
+   "events": 95909,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "clubOf-flame",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 101568,
+   "events": 71375,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "clubOf-ember",
+   "mapId": "forestHunt",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 107495,
+   "events": 72299,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "clubOf-ember",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 148764,
+   "events": 95909,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "clubOf-ember",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 92447,
+   "events": 64283,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "clubOf-frost",
+   "mapId": "forestHunt",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 116142,
+   "events": 77484,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "clubOf-frost",
+   "mapId": "deadZone",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 148764,
+   "events": 95909,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  },
+  {
+   "id": "clubOf-frost",
+   "mapId": "wastelandHush",
+   "runs": 500,
+   "differ": 0,
+   "minutes": 102154,
+   "events": 70237,
+   "ends": {
+    "solved": 0,
+    "death": 500,
+    "cap": 0
+   }
+  }
+ ]
+}

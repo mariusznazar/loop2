@@ -1,0 +1,3 @@
+# Handoff: checks after the merge of the target branch — zasady-z-kafelka
+
+`origin/main` (`abdc759a4`, PR 328) was merged into the task branch without conflict, merge commit `092ce3bf24e871c83d68844c6541fa15b3a1d15f`. Run the checks of yours that this affects: the build and type check, and the test files that cover the code both sides touched. Change no file. Same worktree, directory, command rules and working-copy rule as `reports/author-handoff.md`. The full gate runs in CI. Report path: `reports/author-merge-report.md` in the record directory; it is the input of the cycle's scripts, so write it as a file. Give each command with its exit code.
