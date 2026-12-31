@@ -178,10 +178,18 @@ Co robi autor zmiany kształtu zapisu:
    w całości, z tym, co ma z niego zostać, i zakłada dla tej wersji własny plik testu
    pól, `tests/sim/carried-fields-<wersja>.test.mjs`, na wzór pliku poprzedniej wersji.
    Plik tylko woła `checkFieldsOfVersion` z dokumentem tej wersji: pełne przejście pól
-   robi się raz, dla bieżącej wersji, a starsza dokłada same czytania, które mogą
-   zmienić jej werdykt, więc niczego więcej do niego nie dopisuj. Braku pliku pilnuje
+   robi się raz, dla bieżącej wersji, a starsza dokłada same czytania własnego dokumentu,
+   więc niczego więcej do niego nie dopisuj. Pełne dokumenty bieżącej wersji
+   `checkFieldsOfVersion` sprawdza samo, raz na grupę wersji, w pliku pierwszej z nich.
+   Braku pliku pilnuje
    `tests/sim/carried-fields-versions.test.mjs`, który podaje numer wersji.
-5. Samych zmian liczb i nowych gałęzi drzew nie opisuje nigdzie: czytnik sprawdza
+5. Gdy czytnik ma od teraz traktować dokument inaczej zależnie od wersji, porównuje
+   w `src/browser/sim/carried-save.ts` zmienną `version` z liczbą i dopisuje do
+   `GROUPS_FROM` w `tests/sim/carried-fields-fixture.mjs` pierwszą wersję czytaną
+   inaczej. Bez tego nie przechodzi `tests/sim/carried-version-groups.test.mjs`, który
+   podaje brakującą liczbę. Gdy nowa wersja niczego takiego nie wnosi, dochodzi do
+   ostatniej grupy i autor niczego nie dopisuje.
+6. Samych zmian liczb i nowych gałęzi drzew nie opisuje nigdzie: czytnik sprawdza
    przy najbliższej zmianie wersji, czy kupione stopnie da się dalej mieć. Do tego
    czasu drzewo zostaje takie, jakie jest.
 
