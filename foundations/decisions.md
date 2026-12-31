@@ -9311,10 +9311,10 @@ These numbers stand in the game's data and are starting values (D-18).
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-22 · derives from D-479 · derives from D-493 · derives from D-770
-- **Verification:** No invariant and no test checks that the numbers stand in the game's data, or what
-  „Dokładne cięcie” gives at the camp. An agent compares a change with that part:
-  - complies: the chance read by the simulation from the data of the branch; a dressing at the camp drawing the piece more from the camp's generator of the dressing
-  - violates: a chance written into the code of the dressing; a dressing at the camp that draws nothing with a rank bought
+- **Verification:** No invariant and no test checks that the numbers stand in the game's data. An
+  agent compares a change with that part:
+  - complies: the chance read by the simulation from the data of the branch
+  - violates: a chance written into the code of the dressing
 - **Origin:** none
 
 *Rationale:* The dressing is a work of the cook, so it has a tree of the cook's own, and that tree costs 6 points of which its levels give 4, so a cook chooses (D-493). „Przynęta”, with which the cook would lure an animal, waits, since it changes when an animal may attack right after the combat was rebuilt. Accepted with it: the tree is small and holds numbers alone, and its most interesting reward, a skin or a fur from a dressed carcass, is left out. The numbers are an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -9465,9 +9465,9 @@ D-1017, D-1110 and D-1093 give.
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-118
-- **Verification:** invariants: first-exploration-discovery · new-account-first-pass. No invariant and no test checks „Sytość” and the dried berry that a summoned berry brings, what reveals the mushroom and the herb, a bear beaten in a map run, „Wyrzuć” where the loot of a beaten attack fills the backpack or a character enters a map with it full, the hide carrier brought in a map run, that the first sword crafted brings „Zaklnij płomykiem”, or what a first beaten wolf or bear brings of its carcass and of meat. An agent compares a change with that part:
-  - complies: a revealed tile that holds a mushroom and an herb bringing both in its game minute; a bear beaten in a map run bringing its fur and the fur tunic in the game minute its turns resolve; a wolf's loot that takes the last free place of the backpack bringing „Wyrzuć” in the game minute the turns resolve; the first wolf beaten in a manual map run bringing the hide carrier with its other things in the game minute its turns resolve; a first berry brought by „Przywołaj” bringing „Sytość” and the dried berry; a first sword crafted before any other weapon bringing „Zaklnij płomykiem” and its tree; the first wolf beaten in a manual map run bringing its carcass, meat and dried meat though the list „Wynieś” names no carcass
-  - violates: a mushroom that comes only with the first piece of it gathered and not with a revealed tile that holds it; „Wyrzuć” brought by a full backpack only where a gathering filled it; the first wolf beaten in a manual map run bringing its other things and not the hide carrier; a summoned berry that brings neither because it was not gathered; a first sword crafted that brings no „Zaklnij płomykiem”; the carcass of a wolf brought only by the first one in the backpack
+- **Verification:** invariants: first-exploration-discovery · new-account-first-pass. No invariant and no test checks „Sytość” and the dried berry that a summoned berry brings, what reveals the mushroom and the herb, a bear beaten in a map run, „Wyrzuć” where the loot of a beaten attack fills the backpack or a character enters a map with it full, the hide carrier brought in a map run, or that the first sword crafted brings „Zaklnij płomykiem”. An agent compares a change with that part:
+  - complies: a revealed tile that holds a mushroom and an herb bringing both in its game minute; a bear beaten in a map run bringing its fur and the fur tunic in the game minute its turns resolve; a wolf's loot that takes the last free place of the backpack bringing „Wyrzuć” in the game minute the turns resolve; the first wolf beaten in a manual map run bringing the hide carrier with its other things in the game minute its turns resolve; a first berry brought by „Przywołaj” bringing „Sytość” and the dried berry; a first sword crafted before any other weapon bringing „Zaklnij płomykiem” and its tree
+  - violates: a mushroom that comes only with the first piece of it gathered and not with a revealed tile that holds it; „Wyrzuć” brought by a full backpack only where a gathering filled it; the first wolf beaten in a manual map run bringing its other things and not the hide carrier; a summoned berry that brings neither because it was not gathered; a first sword crafted that brings no „Zaklnij płomykiem”
 - **Origin:** none
 
 *Rationale:* the first map run is a linear tutorial, so each discovery offers the program what the

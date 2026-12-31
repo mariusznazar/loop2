@@ -55,6 +55,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/completed-understanding.ts` | copy | — |
 | `src/browser/sim/cooking.ts` | copy | — |
 | `src/browser/sim/document-checks.ts` | copy | — |
+| `src/browser/sim/dressing.ts` | copy | — |
 | `src/browser/sim/element-words.ts` | copy | — |
 | `src/browser/sim/enchanting.ts` | copy | — |
 | `src/browser/sim/equipping.ts` | copy | — |

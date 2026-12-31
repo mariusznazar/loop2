@@ -398,8 +398,8 @@ The command `programs` lists the programs alone and shows nothing of what they n
 The stock of a take list may also be fed (D-477). The one-map runs above come first: the stock is the
 complete one with the fewest runs. Their runs bring out all that the program's list „Wynieś” names, so
 hides and fangs no list asks may fill the chest before the list is in it. Where no such first attempt
-completes the list, each candidate whose chest came to be full at the end of its attempt, holding as
-many pieces as the game's chest takes, gets a second attempt from an empty chest whose runs bring out
+completes the list, each candidate whose chest came to be full at the end of its attempt, with no
+free place left in the game's chest, gets a second attempt from an empty chest whose runs bring out
 only what the chest lacks, as that of a player who shortened „Wynieś” (D-952): the chest, once the
 run's program took its things, against the list and that program's list „Zabierz” added together,
 counted anew at each run. Only where no attempt from an empty chest completes the list, a candidate
