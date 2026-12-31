@@ -34,7 +34,7 @@ const RUN_ADDRESS = "#/postac/1/przejscie";
 /** A page area of the phone layout, as a phone held upright gives it, and one of the computer layout. */
 const PHONE = 360;
 const COMPUTER = 1300;
-const PHONE_TABS = ["Program", "Kronika", "Plecak"];
+const PHONE_TABS = ["Program", "Kronika", "Plecak", "Teren"];
 
 /** A stand-in for `performance` that a case moves by hand (the page's React measures through it). */
 const handClock = (now) => ({
@@ -283,14 +283,14 @@ test("„Zakończ” from the menu „⋯” picks „Program” before the ques
 
 // D-515, D-336. Catches a click on „Teraz” that scrolls a program hidden under another tab, and one
 // that leaves the tab as it was; Enter and Space on the row come through the same act.
-test("a click on „Teraz” that names a rule picks „Program” before the program scrolls, from „Kronika” and from „Plecak”", async () => {
+test("a click on „Teraz” that names a rule picks „Program” before the program scrolls, from „Kronika”, from „Plecak” and from „Teren”", async () => {
   // decision: D-515 "The band of a discovery (D-122) stands above the tabs, under the body row, whichever tab is picked, and „Zakończ” with the question of D-173 and a click on „Teraz” or „Potem” that names a rule (D-336) pick „Program” first, so that the question and the rule the click scrolls to stand in sight."
   await onPage(async ({ root }) => {
     const { view } = await viewOf(underway());
     const scrolls = recordScrolls();
     const now = byClass(runScreenOf(root), "now-row")[0];
     assert.equal(now.tabIndex, 0, "precondition: „Teraz” names a rule");
-    for (const name of ["Kronika", "Plecak"]) {
+    for (const name of ["Kronika", "Plecak", "Teren"]) {
       await press(tabNamed(root, name));
       assert.deepEqual(pickedTab(root), [name], "precondition");
       scrolls.length = 0;

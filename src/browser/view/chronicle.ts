@@ -23,8 +23,8 @@ import {
 /** The tab picked in the area with the tabs of the screen of a map run: „Kronika” or „Teren” (D-346). */
 export type ChronicleTab = "chronicle" | "terrain";
 
-/** The tab picked in the area with the tabs in the phone layout: „Program”, „Kronika” or „Plecak” (D-515). */
-export type PhoneTab = "program" | "chronicle" | "backpack";
+/** The tab picked in the bar of the phone layout: „Program”, „Kronika”, „Plecak” or „Teren” (D-515). */
+export type PhoneTab = "program" | "chronicle" | "backpack" | "terrain";
 
 /** The layout in force, which the screen tells the memory (D-396). */
 export type ChronicleLayout = "computer" | "phone";

@@ -370,7 +370,7 @@ test("the bar of tabs gives its tabs the side padding of the Siedziba mockup in 
 
 // Catches a tab without its count under the name, a count that is not declined, a counter of the chest
 // that counts kinds or leaves the cap out, a counter that does not follow the game state, and two tabs
-// that show at once or none that shows.
+// that show at once or none that shows, in the computer layout or in the phone layout.
 test("the tabs carry under their names the number of characters declined and the pieces of the chest over its cap, and one tab's content shows at a time", async () => {
   // decision: D-502 "The tab „Drużyna” has under its name the number of the characters of the team, as „1 postać”, „2 postacie” or „5 postaci”"
   // decision: D-282 "Each column of a screen is an area of its own that a narrower layout can rearrange, Siedziba holds the team in a tab of its own, „Drużyna”, beside which a further section of Siedziba takes a tab of its own"
@@ -401,26 +401,33 @@ test("the tabs carry under their names the number of characters declined and the
     assert.equal(counterOf(page.root, "Skrzynka"), "4 / 60");
     await inAct(() => screen.update(propsOf(withChest(state, {}))));
     assert.equal(counterOf(page.root, "Skrzynka"), "0 / 60");
+    await inAct(() => screen.dispose());
 
     const pressed = () =>
       all(page.root, ".tabs button").map((tab) =>
         tab.getAttribute("aria-pressed"),
       );
-    assert.deepEqual(
-      pressed(),
-      ["true", "false"],
-      "„Drużyna” is the chosen tab",
-    );
-    assert.equal(teamPanel(page.root).hidden, false);
-    assert.equal(chestPanel(page.root).hidden, true);
-    await press(tabNamed(page.root, "Skrzynka"));
-    assert.deepEqual(pressed(), ["false", "true"]);
-    assert.equal(teamPanel(page.root).hidden, true);
-    assert.equal(chestPanel(page.root).hidden, false);
-    await press(tabNamed(page.root, "Drużyna"));
-    assert.deepEqual(pressed(), ["true", "false"]);
-    assert.equal(teamPanel(page.root).hidden, false);
-    assert.equal(chestPanel(page.root).hidden, true);
+    for (const width of [COMPUTER, PHONE]) {
+      setWidth(page.window, width);
+      page.root.replaceChildren();
+      const shown = await mount(page, propsOf(state));
+      assert.deepEqual(
+        pressed(),
+        ["true", "false"],
+        `${width}: „Drużyna” is the chosen tab`,
+      );
+      assert.equal(teamPanel(page.root).hidden, false, `${width}`);
+      assert.equal(chestPanel(page.root).hidden, true, `${width}`);
+      await press(tabNamed(page.root, "Skrzynka"));
+      assert.deepEqual(pressed(), ["false", "true"], `${width}`);
+      assert.equal(teamPanel(page.root).hidden, true, `${width}`);
+      assert.equal(chestPanel(page.root).hidden, false, `${width}`);
+      await press(tabNamed(page.root, "Drużyna"));
+      assert.deepEqual(pressed(), ["true", "false"], `${width}`);
+      assert.equal(teamPanel(page.root).hidden, false, `${width}`);
+      assert.equal(chestPanel(page.root).hidden, true, `${width}`);
+      await inAct(() => shown.screen.dispose());
+    }
   });
 });
 

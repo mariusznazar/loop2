@@ -156,8 +156,9 @@ anywhere; after a tap on a button read the page with `eval` or `snapshot`.
 plain `tap` on its polygon waits until it times out, since the icon at the middle of the tile
 intercepts the touch. Force the tap: the touch then reaches the icon, and the drawing finds the
 tile by its `data-tile` ancestor, as it does for a finger. Only a revealed tile marks its row, and
-the row is in the table under the tab „Teren”, in the phone layout under „Plecak”, so pick that
-tab first (D-19, D-311, D-515):
+the row is in the table under the tab „Teren” in both layouts, so pick that tab first; in the phone
+layout, with its four tabs „Program”, „Kronika”, „Plecak” and „Teren”, the drawing stands under
+„Teren” too (D-19, D-311, D-515, D-1420):
 
 ```sh
 playwright-cli --raw run-code "async (page) => { await page.locator('.terrain-drawing [data-tile=\"1,0\"] polygon').tap({ force: true }); }"
