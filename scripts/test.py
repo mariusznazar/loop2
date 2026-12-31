@@ -28,6 +28,7 @@ import sys
 import time
 from typing import NamedTuple
 import unittest
+import zlib
 
 import docker_gate
 
@@ -69,8 +70,9 @@ ENDS = {
     "expected failures": "expectedFailures",
     "unexpected successes": "unexpectedSuccesses",
 }
-# The Node test files, in the order of their names, are dealt one by one to this many shares.
-NODE_SHARES = 20
+# Each Node test file falls to one of this many shares by the checksum of its name alone, so a new
+# file moves no other one to another machine, which could bring the longest ones together again.
+NODE_SHARES = 40
 
 
 class Part(NamedTuple):
@@ -83,16 +85,18 @@ class Part(NamedTuple):
     rest: bool = False
 
 
-# Weighed by the times of a run on GitHub, so that the parts end at about the same time: a part
-# with less of the Python tests takes more shares of the Node tests. A new test file moves the files
-# after it to other shares, so weigh anew when one part takes clearly longer than the others. The
-# parts that hold no `rest` take the shares 0, 1 and 2 between them, one each: a repository with
-# three Node test files, such as the one of the test of the parts, then leaves none of them empty.
+# Weighed by the times of runs on GitHub, so that the parts end at about the same time: a part with
+# less of the Python tests takes shares with more of the work of the Node tests, and the shares of
+# the longest Node test files are dealt out between the parts. Weigh anew when one part takes clearly
+# longer than the others.
 PARTS = {
-    "1": Part(node_shares=(0,), python_directories=(INVARIANTS,)),
-    "2": Part(node_shares=(1, 8, 9, 12, 13), python_directories=("tests/quality",)),
-    "3": Part(node_shares=(2, 11, 15, 16, 17, 18, 19)),
-    "4": Part(node_shares=(3, 4, 5, 6, 7, 10, 14), rest=True),
+    "1": Part(node_shares=(2, 19, 21, 23, 34), python_directories=(INVARIANTS,)),
+    "2": Part(
+        node_shares=(4, 6, 7, 9, 10, 14, 16, 17, 26, 30),
+        python_directories=("tests/quality",),
+    ),
+    "3": Part(node_shares=(5, 8, 13, 15, 20, 24, 25, 27, 29, 31, 32, 33, 37, 38)),
+    "4": Part(node_shares=(0, 1, 3, 11, 12, 18, 22, 28, 35, 36, 39), rest=True),
 }
 
 
@@ -162,10 +166,14 @@ def whole_gate():
 
 def node_files(shares):
     """The Node test files of the given shares of all those the whole gate runs."""
+
+    def share(name):
+        return zlib.crc32(name.encode()) % NODE_SHARES
+
     files = sorted(
         {path.relative_to(ROOT).as_posix() for pattern in NODE_TESTS for path in ROOT.glob(pattern)}
     )
-    return [name for index, name in enumerate(files) if index % NODE_SHARES in shares]
+    return [name for name in files if share(name) in shares]
 
 
 def python_files():

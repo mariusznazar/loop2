@@ -473,14 +473,17 @@ wiersze liczbę testów całego katalogu, z pominiętymi i z porażkami oczekiwa
 Pełny przebieg dzieli się na części, żeby na GitHubie szedł na kilku maszynach
 naraz (D-950): `npm test -- --part <nazwa>` uruchamia jedną, a co do której
 należy, mówi `PARTS` w `scripts/test.py`. Nowego pliku nigdzie nie dopisujesz:
-pliki Node są rozdzielane po kolei według nazw, a katalog testów Pythona, którego
+plik Node trafia do części według sumy kontrolnej swojej nazwy, więc nowy plik nie
+przesuwa żadnego innego, a katalog testów Pythona, którego
 żadna część nie wymienia, testy w przeglądarce i oba sprawdzenia procesu bierze
 część z polem `rest`. Część wypisuje na początku swoje pliki w wierszach
 `test file: …`; nieznana nazwa i część bez pliku testu kończą się porażką.
 Swoje katalogi testów Pythona część puszcza jeden po drugim i po oblanym nie
 rusza następnego (D-406). Że
 części razem dają cały przebieg, sprawdza `tests/quality/test_gate_parts.py`. Gdy
-jedna część trwa wyraźnie dłużej od pozostałych, przesuń pracę w `PARTS`. Części
+jedna część trwa wyraźnie dłużej od pozostałych, przesuń w `PARTS` udziały plików
+Node (`node_shares`) między częściami, licząc z czasów kilku przebiegów na GitHubie,
+bo jego maszyny różnią się szybkością nawet o połowę. Części
 są najwyżej cztery, a `matrix` w `.github/workflows/tests.yml` wymienia każdą.
 Jedna część nie zastępuje pełnego przebiegu przed scaleniem.
 
