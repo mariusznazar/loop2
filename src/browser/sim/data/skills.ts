@@ -10,6 +10,7 @@ import {
 } from "./branch-effects.js";
 import { BRANCHES_OF_EXTRACTION } from "./branches-of-extraction.js";
 import { BRANCHES_OF_COOKING } from "./branches-of-cooking.js";
+import { BRANCHES_OF_DRESSING } from "./branches-of-dressing.js";
 import { BRANCHES_OF_FURNACE } from "./branches-of-furnace.js";
 import { BRANCHES_OF_MAKING } from "./branches-of-making.js";
 import { BRANCHES_WITHOUT_NUMBER } from "./branches-without-number.js";
@@ -778,6 +779,7 @@ export const BRANCHES = {
   ...ENCHANTING_BRANCHES,
   // The branches of the cook's tree, after the enchanting, which the mage alone holds (D-1026).
   ...BRANCHES_OF_COOKING,
+  ...BRANCHES_OF_DRESSING,
 } as const satisfies Record<string, BranchDef>;
 
 export type BranchId = keyof typeof BRANCHES;

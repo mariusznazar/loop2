@@ -45,6 +45,7 @@ export const MINUTES_BY_ACTION = {
   split: 0,
   cookDish: 0,
   cookPot: 0,
+  dress: 0,
   walkToWanderers: 0,
   feed: 0,
 };
@@ -61,7 +62,7 @@ export const RUN_RECORD = {
 
 /**
  * What the player saw of the Understanding of `DOCUMENT` (D-531), below the length of each of its lists,
- * which are 20 trees, 25 actions, 11 conditions, 8 items and 1 creature.
+ * which are 21 trees, 26 actions, 11 conditions, 8 items and 1 creature.
  */
 export const SEEN = {
   trees: 5,
@@ -489,6 +490,7 @@ export const DOCUMENT = {
         "dodging",
         "eating",
         "cooking",
+        "dressing",
         "senseSpell",
         "renewSpell",
         "tending",
@@ -514,6 +516,7 @@ export const DOCUMENT = {
         "feedCampfire",
         "cookDish",
         "cookPot",
+        "dress",
         "tend",
         "craft",
         "equip",
@@ -753,6 +756,10 @@ export const DOCUMENT = {
             dodging: { practice: 0, ranks: {} },
             tending: { practice: 0, ranks: {} },
             cooking: { practice: 40, ranks: { quickCooking: 1 } },
+            dressing: {
+              practice: 10,
+              ranks: { quickDressing: 1, carefulCutting: 1 },
+            },
           },
           generation: 3,
           gear: {
@@ -1830,6 +1837,7 @@ export const DOCUMENT = {
         split: 0,
         cookDish: 0,
         cookPot: 0,
+        dress: 0,
         walkToWanderers: 0,
         feed: 0,
       },

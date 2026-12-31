@@ -12,6 +12,7 @@ const SOURCES = {
   craft: "makes",
   cookDish: "makes",
   cookPot: "makes",
+  dress: "dresses",
   equip: "putsBack",
   dismantleCampfire: "returns",
   reforge: "returns",

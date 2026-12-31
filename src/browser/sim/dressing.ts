@@ -8,7 +8,10 @@ import { shortOfOne, using } from "./character.js";
 import { cooksDish } from "./cooking.js";
 import { ACTIONS } from "./data/actions.js";
 import { ITEMS, type ItemId } from "./data/items.js";
-import type { Action, RunCharacter } from "./types.js";
+import { piecesFitting } from "./places.js";
+import { nextRandom } from "./random.js";
+import { skillBonus } from "./skills.js";
+import type { Action, CharacterSkills, MapRun, RunCharacter } from "./types.js";
 
 /** The pieces a dressing of `carcass` takes; none for the bare verb, which names no carcass. */
 export function dressingPieces(
@@ -36,20 +39,40 @@ export function madeBy(action: Action): { item: ItemId; count: number } | null {
   return { item: action.item, count };
 }
 
+/** The part of a map run a finished dressing changes: the character and the dressing generator. */
+export type DressingLanding = Pick<MapRun, "character" | "dressingRandom">;
+
 /**
- * The character after a finished dressing of `carcass`: the carcass gone and its meat in the backpack,
- * which fits in the places the carcass leaves (D-1311). Null where the carcass is no longer there.
+ * The character and the dressing generator after a finished dressing of `carcass`: the carcass gone and
+ * its meat in the backpack, which fits in the places the carcass leaves (D-1311), and one piece more
+ * where the draw of „Dokładne cięcie” falls under its chance. The draw is made once for the dressing,
+ * and only where a rank is bought; the piece more with no room is lost, `roomFor` telling the free
+ * places with the meat in: those of the backpack, or at the camp those of the chest (D-1312). Null
+ * where the carcass is no longer there. Inputs are not changed.
  */
-export function dressingLanded(
-  character: RunCharacter,
+export function dressingLanded<T extends DressingLanding>(
+  state: T,
   carcass: ItemId,
-): RunCharacter | null {
+  skills: CharacterSkills,
+  roomFor: (dressed: RunCharacter) => number,
+): T | null {
+  const { character } = state;
   const dressing = ITEMS[carcass].dressing;
   if (dressing === undefined || character.backpack[carcass] < 1) return null;
   const { item, count } = dressing;
   const taken = using(character, carcass, 1);
-  return {
+  const withMeat = (held: number): RunCharacter => ({
     ...taken,
-    backpack: { ...taken.backpack, [item]: taken.backpack[item] + count },
-  };
+    backpack: { ...taken.backpack, [item]: taken.backpack[item] + held },
+  });
+  const chance = skillBonus(skills, "extraPiece");
+  let { dressingRandom } = state;
+  let made = withMeat(count);
+  if (chance > 0) {
+    const draw = nextRandom(dressingRandom);
+    dressingRandom = draw.state;
+    if (draw.value < chance && piecesFitting(item, roomFor(made)) >= 1)
+      made = withMeat(count + 1);
+  }
+  return { ...state, character: made, dressingRandom };
 }

@@ -478,8 +478,10 @@ function landUse<T extends Landing>(
       return cooked === null ? state : cooked;
     }
     case "dress": {
-      const dressed = dressingLanded(character, action.item);
-      return dressed === null ? state : { ...state, character: dressed };
+      const dressed = dressingLanded(state, action.item, skills, (made) =>
+        backpackRoom(made, state.mapId),
+      );
+      return dressed === null ? state : dressed;
     }
     case "reforge": {
       const kept = reforged(state, action.item);
