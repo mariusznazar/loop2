@@ -6,7 +6,7 @@ import { MAPS } from "../../dist/browser/sim/data/maps.js";
 const within = (value, [easy, hard]) =>
   value >= Math.min(easy, hard) && value <= Math.max(easy, hard);
 
-/** What of a map's numbers and suppressed skills lies outside the pattern of a land. */
+/** What of a map's numbers lies outside the pattern of a land, and whether it leaves a skill of the land working. */
 function outside(map, land) {
   const found = [];
   if (!within(map.ambientTemperature, land.temperature))
@@ -29,14 +29,15 @@ function outside(map, land) {
     )
       found.push(`${resource.id} renewal`);
   }
-  const sorted = (skills = []) => [...skills].sort().join();
-  if (sorted(map.suppresses) !== sorted(land.suppresses))
+  const { suppresses = [] } = map;
+  if (!land.suppresses.every((skill) => suppresses.includes(skill)))
     found.push("suppressed skills");
   return found;
 }
 
 test("each map of a land keeps within the bounds of its land", () => {
   // decision: D-1161 "A tile of a journey draws its numbers within the bounds of its land, and the numbers of each game map of a land keep within them, so a change of the land holds for the maps and the journeys alike."
+  // decision: D-1340 "A game map of a land suppresses every character skill its land suppresses, and it may suppress others of its own, which neither its land nor a journey takes over."
   const judged = Object.entries(MAPS).flatMap(([id, map]) => {
     const land = landOfMap(map);
     return land === undefined ? [] : [[id, outside(map, LANDS[land])]];
@@ -92,7 +93,14 @@ test("control: the check of a map judges only what the map gives", () => {
   assert.deepEqual(outside(changed({}, { ambientTemperature: 1 }), LAND), [
     "temperature",
   ]);
-  assert.deepEqual(outside(changed({}, { suppresses: ["enchanting"] }), LAND), [
-    "suppressed skills",
-  ]);
+});
+
+test("control: a map may suppress more skills than its land, and none fewer", () => {
+  // decision: D-1340 "A game map of a land suppresses every character skill its land suppresses, and it may suppress others of its own, which neither its land nor a journey takes over."
+  const silent = { ...LAND, suppresses: ["enchanting"] };
+  const map = (...suppresses) => ({ ...MAP, suppresses });
+  assert.deepEqual(outside(map("wrapSpell"), LAND), []);
+  assert.deepEqual(outside(map("wrapSpell", "enchanting"), silent), []);
+  assert.deepEqual(outside(map("wrapSpell"), silent), ["suppressed skills"]);
+  assert.deepEqual(outside(MAP, silent), ["suppressed skills"]);
 });
