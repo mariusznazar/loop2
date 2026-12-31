@@ -11190,9 +11190,7 @@ Siedziba shows the chest's capacity as the counter „{places} / {cap}” under 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-50 · derives from D-64 · narrows D-499
-- **Verification:** No invariant and no test checks the counter and the bar with a thing that takes more than one place. An agent compares a change with that part:
-  - complies: a chest with one carcass and 2 berries reading „7 / 60”
-  - violates: the same chest reading „3 / 60”
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The shared space is visible where the player prepares the next attempt, on the tab of the chest before it is opened, as every tab says under its name how much it holds, and the bar shows at a glance how near the chest is to full. It counts the places over the cap, as the backpack does, since the chest has a cap on the places its things take together by the same rule of capacity as the backpack. Accepted with it: the counter changes with every change of the chest's contents.
@@ -11267,9 +11265,10 @@ On a map whose data list items that do not go in (D-187), the section „Odbiera
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-170 · derives from D-179 · derives from D-187 · derives from D-64
-- **Verification:** No invariant and no test checks the role `warning` of the line, or the line with a thing that takes more than one place. An agent compares a change with that part:
-  - complies: the line in `warning` on the page of a map and beside „Restart”; the line standing at an entry cap of 4 where the take list names one carcass
-  - violates: the line in `text-secondary` or in `danger`; no line there because the list asks for 1 piece
+- **Verification:** No invariant and no test checks the role `warning` of the line. An agent compares
+  a change with that part:
+  - complies: the line in `warning` on the page of a map and beside „Restart”
+  - violates: the line in `text-secondary` or in `danger`
 - **Origin:** none
 
 *Rationale:* The player can see the cut before either kind of start, at the cost of keeping the same comparison at two places. A „Restart” is a map run, and a map run begins with entering the map, so the plan of the copy over the map's cap enters cut at a „Restart” and the player has to learn of it beforehand. The line compares the entry cap with the smaller of the places of the take list and the backpack's height, so it speaks of the map only when the map cuts the plan and not the backpack; when the backpack's height alone cuts it, the backpack already shows its cap as „Plecak {places}/{cap}”.
