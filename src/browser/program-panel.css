@@ -1465,6 +1465,22 @@
   }
 
   /*
+   * The name of a group, and beneath it its count of rules and of actions, each on a line of its own. Beside the
+   * name the count broke onto a line of its own only once its words grew, as „Wykonano 1234×” does, so the header
+   * took a line more and the rows under it jumped: the height of a header does not depend on its counts.
+   */
+  .rule-list-header .rule-list-title {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  /* The mark of the pick is a pill as wide as its words, as in the rows of rules (D-518). */
+  .rule-list-header .rule-list-title > .scan-mark {
+    align-self: flex-start;
+  }
+
+  /*
    * The collapser's column fills the height of the header, and a cover behind the collapser fills the
    * column: a bare strip above or below the collapser's field would give a tap there to the
    * collapser, folding the group where the player meant to open it (D-296). One cover as large as the

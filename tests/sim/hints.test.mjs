@@ -224,6 +224,8 @@ const KIND_OF = {
   ruleCannotStart: "step",
   pickAnimation: "animation",
   sharedCondition: "advice",
+  sameRules: "programAdvice",
+  longGroup: "programAdvice",
 };
 const MOMENT_OF = {
   headquartersSteps: { kind: "visit", screen: "headquarters" },
@@ -242,6 +244,8 @@ const MOMENT_OF = {
   ruleCannotStart: { kind: "ruleCannotStart" },
   pickAnimation: { kind: "copyTwoRules" },
   sharedCondition: { kind: "sharedCondition" },
+  sameRules: { kind: "sameRules" },
+  longGroup: { kind: "longGroup" },
 };
 
 // every text part of every hint, wherever the data hold one
@@ -263,7 +267,7 @@ function allTexts(hint) {
   return texts;
 }
 
-test("the data hold the sixteen hints of the new tutorial, each of its kind and at its moment", () => {
+test("the data hold the eighteen hints of the new tutorial, each of its kind and at its moment", () => {
   // decision: D-482 "The game teaches along a path and at moments, with hints of the tutorial — steps, windows and the first play of the animation of the pick — whose texts, places and moments stand in the game's data."
   assert.deepEqual(Object.keys(HINTS).sort(), Object.keys(KIND_OF).sort());
   for (const id of Object.keys(KIND_OF)) {
@@ -406,6 +410,8 @@ test("the buttons of each hint, and what each does", () => {
     "campfire",
     "copyChange",
     "ruleCannotStart",
+    "sameRules",
+    "longGroup",
   ]) {
     assert.deepEqual(
       buttons(HINTS[id]),
@@ -663,7 +669,16 @@ test("the name enters a text only as {imię}, in the nominative, the advice of a
   for (const text of strings) {
     for (const placeholder of text.match(/\{[^}]*\}/g) ?? []) {
       assert.ok(
-        ["{imię}", "{reguły}", "{warunek}"].includes(placeholder),
+        [
+          "{imię}",
+          "{reguły}",
+          "{warunek}",
+          "{liczba}",
+          "{jest}",
+          "{program}",
+          "{grupa}",
+          "{numer}",
+        ].includes(placeholder),
         `placeholder in „${text}”`,
       );
     }
@@ -680,6 +695,60 @@ test("the name enters a text only as {imię}, in the nominative, the advice of a
   ]) {
     assert.ok(!joined.includes(word), word);
   }
+});
+
+// The advice of a program's layout (D-1190, D-1191): the words of the two hints, written out word for word, with
+// the places they name. The forms of a count are the Polish ones of the game's data, not computed here.
+test("the long-group advice holds its heading, its title, its text with the forms of the count, and „Rozumiem”", () => {
+  // decision: D-1190 "The step stands at the header of the first such group from the top, a folded one too, and says how many rules the group holds."
+  const hint = HINTS.longGroup;
+  assert.equal(hint.kind, "programAdvice");
+  assert.equal(hint.element, "longGroupHeader");
+  assert.equal(hint.heading, "Podpowiedź");
+  assert.equal(hint.title, "Długa grupa");
+  assert.equal(
+    hint.text,
+    "W tej grupie {jest} już {liczba} {reguły}. Możesz ją podzielić: dodaj pod nią nową grupę z tym samym warunkiem i przenieś do niej ostatnie reguły w tej samej kolejności. Postać będzie działać tak samo, a program łatwiej się czyta.",
+  );
+  assert.deepEqual(hint.ruleWords, {
+    one: "reguła",
+    few: "reguły",
+    many: "reguł",
+  });
+  // „jest już 8 reguł”, „są już 22 reguły”
+  assert.deepEqual(hint.verbs, { one: "jest", few: "są", many: "jest" });
+  assert.deepEqual(hint.buttons, {
+    main: { label: "Rozumiem", act: "understood" },
+  });
+});
+
+test("the same-rules advice holds its four texts of the places, its numbers and its forms", () => {
+  // decision: D-1191 "The step stands at the header of the first such group from the top, a folded one too, and names the second place."
+  const hint = HINTS.sameRules;
+  assert.equal(hint.kind, "programAdvice");
+  assert.equal(hint.element, "sameRulesHeader");
+  assert.equal(hint.heading, "Podpowiedź");
+  assert.equal(hint.title, "Te same reguły");
+  assert.deepEqual(hint.texts, {
+    program:
+      "Te {liczba} {reguły} masz już w programie „{program}”. Kliknij nagłówek tej grupy i wybierz „Zrób z tego funkcję”, a potem wstaw ją w tamtym programie zamiast tych reguł. Odtąd poprawisz je w jednym miejscu.",
+    copyProgram:
+      "Te {liczba} {reguły} masz już w programie „{program}”. Kliknij nagłówek tej grupy i wybierz „Zrób z tego funkcję”, zapisz program, a potem wstaw ją w tamtym programie zamiast tych reguł. Odtąd poprawisz je w jednym miejscu.",
+    group:
+      "Te {liczba} {reguły} masz już w grupie „{grupa}”. Kliknij nagłówek tej grupy i wybierz „Zrób z tego funkcję”, a potem wstaw ją w tamtej grupie zamiast tych reguł. Odtąd poprawisz je w jednym miejscu.",
+    numberedGroup:
+      "Te {liczba} {reguły} masz już w grupie {numer}. Kliknij nagłówek tej grupy i wybierz „Zrób z tego funkcję”, a potem wstaw ją w tamtej grupie zamiast tych reguł. Odtąd poprawisz je w jednym miejscu.",
+  });
+  // „Te trzy reguły”, „Te cztery reguły”, „Te 5 reguł”, „Te 22 reguły”
+  assert.deepEqual(hint.numberWords, { 3: "trzy", 4: "cztery" });
+  assert.deepEqual(hint.ruleWords, {
+    one: "reguła",
+    few: "reguły",
+    many: "reguł",
+  });
+  assert.deepEqual(hint.buttons, {
+    main: { label: "Rozumiem", act: "understood" },
+  });
 });
 
 test("marking a hint shown adds it once, after those already shown", () => {

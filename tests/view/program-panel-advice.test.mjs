@@ -12,7 +12,7 @@ import {
 import { HINTS } from "../../dist/browser/sim/data/hints.js";
 import { createProgramPanel } from "../../dist/browser/view/program-panel.js";
 import { sharedConditionAdvice } from "../../dist/browser/view/shared-condition-words.js";
-import { nextShared } from "../../dist/browser/view/tutorial-shared.js";
+import { nextLayoutAdvice } from "../../dist/browser/view/tutorial-shared.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 
 const CLOCK_MS = 1_760_000_000_000;
@@ -69,7 +69,7 @@ async function onPanel(state, mode, body) {
         switchProgram: refused,
         hints: {
           report: (report) => {
-            if (report.shared !== undefined) reports.push(report.shared);
+            if (report.layout !== undefined) reports.push(report.layout);
           },
         },
       },
@@ -150,7 +150,7 @@ test("the step's text names the condition of the rule it marks, also once the fi
           `[data-rule="${marked}"] .rule-condition`,
         ).textContent;
         const text = sharedConditionAdvice(
-          reports.reduce(nextShared, null).advice,
+          reports.reduce(nextLayoutAdvice, null).advice,
           HINTS.sharedCondition,
         );
         assert.ok(

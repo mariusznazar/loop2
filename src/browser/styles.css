@@ -2301,7 +2301,8 @@ a.button {
 /*
  * The step of the tutorial (D-501, D-482; its block over the screen D-40 and D-499, its buttons D-274 and
  * D-275), the React control of `react-tutorial-step.tsx`, which draws its two parts into the body of the page,
- * outside every screen and its layers, so it moves nothing. The layers over the page from the body: the blocks
+ * outside every screen and its layers, so it moves nothing; the one length it adds is the blank room at the end of the
+ * page of a phone, below. The layers over the page from the body: the blocks
  * over the screen at z-index 2 (over-screen.css), and over them the step at z-index 3, its hole first and its
  * frame over it; the row of warnings under the menu bar and a sentence of a loss above the screen stand over the step
  * while one stands (D-529), and over them the open menu „Konto” (D-528).
@@ -2313,8 +2314,8 @@ a.button {
  *
  * The frame is a block on `panel` with its text in `text`, framed in `accent`, with the corners of
  * `--radius-block` and the shadow of a step, the shadow the dimming leaves readable (D-40, D-42). It stands
- * in the coordinates of the window, as the hole does, on every side of its element, so it never lengthens the
- * page: a frame that lengthened it would move the end of the scroll, and with it its element and its own place,
+ * in the coordinates of the window, as the hole does, on every side of its element, so the frame itself never
+ * lengthens the page: a frame that did would move the end of the scroll, and with it its element and its own place,
  * without end; the control places it anew at each scroll. Its width is the mockup's, 380 px, and no more than the
  * window less 8 px at each side, a layout dimension, which D-43 leaves out; its padding is that of a window
  * beside its anchor, 14 px and 16 px, which the mockup gives its step too (`.pop`). In it stand the small
@@ -2485,6 +2486,17 @@ a.button {
 
 .tutorial-window-drawing {
   margin-top: var(--space-m);
+}
+
+/*
+ * The blank room at the end of the page of a phone while a step of a later moment stands (D-482, D-396), so that
+ * everything at the end of the page can be scrolled above the frame: its height is the step's control's to give,
+ * from the frame stuck to the bottom of the window, so it does not depend on the scroll or on where the frame stands.
+ */
+@media (width < 1280px) {
+  body {
+    padding-bottom: var(--tutorial-step-room, 0);
+  }
 }
 
 /*

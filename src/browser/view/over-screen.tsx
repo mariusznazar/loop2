@@ -21,7 +21,7 @@
  * block itself, as a toggle or as the opener of another block does. Nor is a press on a hint of the
  * tutorial, which lies over the block (D-1130). The sheet also closes when the page
  * scrolls, save while the focus stands in a field of the sheet the player types in, since the keyboard of a
- * phone may scroll the page, and save the scroll a hint of the tutorial makes to bring its element into sight;
+ * phone may scroll the page, and save a scroll that a hint of the tutorial makes;
  * and every block closes when the layout changes at the width of 1280 px. The part does no more than ask
  * `onClose`; the screen takes the block down.
  *
