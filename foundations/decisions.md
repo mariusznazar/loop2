@@ -17277,7 +17277,10 @@ A game map of a land suppresses every character skill its land suppresses, and i
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-1161 · derives from D-120
-- **Verification:** none
+- **Verification:** No invariant and no test checks that a journey does not take over a skill that a
+  game map suppresses beyond its land. An agent compares a change with that part:
+  - complies: a journey through Pustkowie on which „Iskra” works, while Pustkowie — głusza suppresses it
+  - violates: a tile of Pustkowie on a journey suppressing the combat spells because Pustkowie — głusza does
 - **Origin:** none
 
 *Rationale:* The bounds of a land bind the numbers of its maps, and a map may ask the player for a way of its own, as Pustkowie — głusza asks for a fight without the combat spells, while the rest of Pustkowie and the journeys keep them. A skill the land suppresses stays suppressed on each of its maps, so what the player learns of the land holds on all of them.

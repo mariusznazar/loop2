@@ -37,7 +37,7 @@ function outside(map, land) {
 
 test("each map of a land keeps within the bounds of its land", () => {
   // decision: D-1161 "A tile of a journey draws its numbers within the bounds of its land, and the numbers of each game map of a land keep within them, so a change of the land holds for the maps and the journeys alike."
-  // decision: D-1340 "A game map of a land suppresses every character skill its land suppresses, and it may suppress others of its own, which neither its land nor a journey takes over."
+  // decision: D-1340 "A game map of a land suppresses every character skill its land suppresses, and it may suppress others of its own, which neither its land"
   const judged = Object.entries(MAPS).flatMap(([id, map]) => {
     const land = landOfMap(map);
     return land === undefined ? [] : [[id, outside(map, LANDS[land])]];
@@ -96,7 +96,7 @@ test("control: the check of a map judges only what the map gives", () => {
 });
 
 test("control: a map may suppress more skills than its land, and none fewer", () => {
-  // decision: D-1340 "A game map of a land suppresses every character skill its land suppresses, and it may suppress others of its own, which neither its land nor a journey takes over."
+  // decision: D-1340 "A game map of a land suppresses every character skill its land suppresses, and it may suppress others of its own"
   const silent = { ...LAND, suppresses: ["enchanting"] };
   const map = (...suppresses) => ({ ...MAP, suppresses });
   assert.deepEqual(outside(map("wrapSpell"), LAND), []);
