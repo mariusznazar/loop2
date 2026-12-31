@@ -206,6 +206,12 @@ test("a rank is bought in a pause of the journey or after its end alone, and act
     assert.deepEqual(bought.journey, held.journey, "not in this journey");
     const next = setOff(endJourney(bought).state, T + 1);
     assert.equal(next.journey.character.skills.exploration.ranks.longStep, 1);
+    const sent = send(
+      endJourney(bought).state,
+      { mapId: "forest", characterId: 1 },
+      T + 1,
+    ).state;
+    assert.equal(sent.run.character.skills.exploration.ranks.longStep, 1);
   }
 });
 

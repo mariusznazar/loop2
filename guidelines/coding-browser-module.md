@@ -346,7 +346,7 @@ w obozie przez `onPickProgram` i `onPickCampProgram` (D-170), a wpis zamienia je
 stanu (`state-store.ts`): kupno i cofnięcie przez `actWithoutCatchUp`, który nie dolicza
 czasu, zatrzymanie i przypisanie programu przez `act`, który przed działaniem
 czyta zegar. Przyciski „Kup” i „Cofnij” idą za tym, kiedy
-symulacja przyjmuje kupno (`purchaseOpen` z `skills.ts`): gdy przejście ręczne trwa, oba są
+symulacja przyjmuje kupno (`purchaseOpen` z `skills.ts`): gdy trwa przejście ręczne albo podróż tej postaci, oba są
 wyłączone, a przy postaci przejścia, które czeka albo się skończyło, ekran pisze, od kiedy kupiony
 stopień działa, a cofnięty przestaje działać. Poza tym „Kup” jest wyłączony, gdy brak punktów,
 gałąź jest pełna albo poziom drzewa nie sięga jej rzędu (D-494), a „Cofnij” przy gałęzi bez

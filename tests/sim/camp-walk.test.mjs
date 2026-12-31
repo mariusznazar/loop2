@@ -30,6 +30,7 @@ const entering = (at, state = atCamp(PROGRAM)) =>
   aboutToEnter(setOff(state), 1, { q: at.q + 1, r: at.r }, at);
 
 test("„Idź — obóz” goes step by step to the camp over tiles not yet revealed", () => {
+  // decision: D-443 "The camp a journey starts from is no item of the data either, so „Idź — obóz” keeps a kind of its own."
   let state = advanceJourney(entering({ q: 3, r: -1 }), 1).state;
   const steps = [];
   while (!state.journey.completion) {

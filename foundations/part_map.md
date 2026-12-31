@@ -36,7 +36,7 @@ The part draws the game's screens in the browser, sends the browser's requests t
 
 ## simulation
 
-The part computes the game: the game state, the map run, the world of a journey, the character's program and the passing of game time, from the game's data, and holds the game's data, the pictures of its scene and the words that name the game included.
+The part computes the game: the game state, the map run, the journey and its world, the character's program and the passing of game time, from the game's data, and holds the game's data, the pictures of its scene and the words that name the game included.
 
 - **Files:** src/browser/sim/**
   tests/sim/**

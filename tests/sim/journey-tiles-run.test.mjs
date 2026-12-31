@@ -94,6 +94,7 @@ test("„Eksploruj” reveals the tile of the character, with „Zwiad” those 
 });
 
 test("„Wyczuj” reveals the nearest tile with the thing, of equally near ones that of the smaller row", () => {
+  // decision: D-1166 "The same order of rows and columns settles which of equally near tiles „Wyczuj” reveals and „Przywołaj” takes from, since a journey has no list of tiles."
   const cast = ending(
     { kind: "sense", resource: "berry" },
     { revealed: [HERE] },
@@ -111,7 +112,7 @@ test("„Wyczuj” reveals the nearest tile with the thing, of equally near ones
 });
 
 test("„Przywołaj” takes a piece from the nearest revealed tile, of equally near ones from that of the smaller row and column", () => {
-  // decision: D-1166 "The same order of rows and columns settles which of equally near tiles „Przywołaj” takes from, since a journey has no list of tiles."
+  // decision: D-1166 "The same order of rows and columns settles which of equally near tiles „Wyczuj” reveals and „Przywołaj” takes from, since a journey has no list of tiles."
   const [first, second] = [
     { q: 2, r: 0 },
     { q: 1, r: 1 },

@@ -264,17 +264,19 @@ function campEntry(state) {
   };
 }
 
-test("a death of cold in the minute of the entry onto the camp tile is a death", () => {
+test("a death of cold or hunger in the minute of the entry onto the camp tile is a death", () => {
   // decision: D-71 "On a journey the return to the camp is checked in place of completion, so a death of cold or hunger in that game minute is a death."
   const gone = setOff(practised(atCamp(THERE_AND_BACK)));
   const entering = aboutToEnter(gone, 1, { q: 1, r: 0 }, CAMP);
-  const dying = withJourney(entering, {
-    body: { temperature: 30, satiety: 50, health: 0.1 },
-  });
-  const { state } = advanceJourney(dying, 1);
-  assert.equal(state.journey.death?.cause, "cold");
-  assert.equal(state.journey.completion, null);
-  assert.equal(state.journey.deposited, null);
+  for (const [cause, body] of [
+    ["cold", { temperature: 30, satiety: 50, health: 0.1 }],
+    ["hunger", { temperature: 37, satiety: 10, health: 0.1 }],
+  ]) {
+    const { state } = advanceJourney(withJourney(entering, { body }), 1);
+    assert.equal(state.journey.death?.cause, cause);
+    assert.equal(state.journey.completion, null);
+    assert.equal(state.journey.deposited, null);
+  }
 
   const alive = withJourney(entering, {
     body: { temperature: 30, satiety: 50, health: 50 },
@@ -476,7 +478,10 @@ test("„Zakończ” in the middle loses the backpack and the practice, uses no 
     always(WANDER),
   );
   const start = practised(atCamp(program, { stick: 3 }));
-  const gone = advanceJourney(setOff(start), 12).state;
+  // decision: D-1010 "After a death on a journey, or „Zakończ” before its end, the character comes back with those it left the camp with."
+  const entry = { ...campEntry(start), satiety: 55, natureEnergy: 10 };
+  const camp = { ...start.camp, characters: { 1: entry } };
+  const gone = advanceJourney(setOff({ ...start, camp }), 12).state;
   const { character } = gone.journey;
   const geared = withJourney(gone, {
     practice: { exploration: 4 },
@@ -487,6 +492,8 @@ test("„Zakończ” in the middle loses the backpack and the practice, uses no 
   });
   const { state } = endJourney(geared);
   assert.equal(state.journey, undefined);
+  assert.equal(state.camp.characters[1].satiety, 55);
+  assert.equal(state.camp.characters[1].natureEnergy, 10);
   assert.equal(state.team.chest.pieces.stick, 0);
   assert.equal(state.team.resurrectionUsesSpent, 0);
   const [ala] = state.team.characters;
