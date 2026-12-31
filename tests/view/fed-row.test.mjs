@@ -165,7 +165,7 @@ test("in the phone layout those fed stay in sight under every tab, above the bar
   const state = sent(t);
   await withPage(async (page) => {
     const screen = await screenOf(page, state, PHONE);
-    for (const name of ["Program", "Kronika", "Plecak"]) {
+    for (const name of ["Program", "Kronika", "Plecak", "Teren"]) {
       const tab = [...screen.querySelectorAll(".tabs > *")].find(
         (button) => button.firstChild.textContent === name,
       );

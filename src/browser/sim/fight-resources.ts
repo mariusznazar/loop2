@@ -14,6 +14,46 @@ import type { Action, CharacterSkills } from "./types.js";
 /** A resource through a fight: its cap, what the fight starts with and what a round gives back. */
 export type FightPool = { max: number; start: number; regain: number };
 
+/** „brak {zasób}: {ma} z {trzeba}” where what the character has does not reach the cost; else null. */
+export function shortOfStrength(
+  resource: "energii natury" | "wytrzymałości",
+  has: number,
+  cost: number,
+): string | null {
+  return has < cost ? `brak ${resource}: ${Math.floor(has)} z ${cost}` : null;
+}
+
+/**
+ * Why the character's resource does not reach an action of a fight, null where it does: first the price
+ * in the nature energy of a spell or a making, then the cost of the fight, in the nature energy of a
+ * mage or the stamina of another (D-177, D-1260). `stamina` is left out where none is followed.
+ */
+export function fightStrengthRefusal(
+  run: {
+    hasNatureEnergy: boolean;
+    natureEnergy: number;
+    character: { skills: CharacterSkills };
+  },
+  action: Action,
+  stamina: number | undefined,
+): string | null {
+  const { hasNatureEnergy, natureEnergy } = run;
+  const { skills } = run.character;
+  // A character without nature energy has no spell (D-175), so the price of one is asked of the energy.
+  const price = shortOfStrength(
+    "energii natury",
+    natureEnergy,
+    natureEnergyCost(action, skills),
+  );
+  if (price !== null) return price;
+  const cost = fightCost(action, hasNatureEnergy, skills);
+  if (hasNatureEnergy)
+    return shortOfStrength("energii natury", natureEnergy, cost);
+  return stamina === undefined
+    ? null
+    : shortOfStrength("wytrzymałości", stamina, cost);
+}
+
 /** The cap of the nature energy of a character, in a fight and outside it. */
 export function natureEnergyMax(): number {
   return BALANCE.natureEnergy.max;

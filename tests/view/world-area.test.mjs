@@ -179,7 +179,11 @@ function Screen({ state, scene, onShowRule }) {
       "div",
       { className: "world" },
       createElement(WorldArea, { state, scene, onShowRule }),
-      createElement(WorldGoods, { ...shared, hidden: false }),
+      createElement(WorldGoods, {
+        ...shared,
+        packHidden: false,
+        mapHidden: false,
+      }),
     ),
     createElement(
       "div",

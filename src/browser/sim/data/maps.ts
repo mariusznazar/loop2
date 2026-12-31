@@ -10,6 +10,7 @@ import type {
 import type { ItemId } from "./items.js";
 import { COOK_ROWS } from "./map-rows-cook.js";
 import { FURNACE_ROWS } from "./map-rows-furnace.js";
+import { MAGE_ROWS } from "./map-rows-mage.js";
 import { ORE_ROWS } from "./map-rows-ore.js";
 import { ORDER_ROWS } from "./map-rows-orders.js";
 import { checkMap } from "./map-checks.js";
@@ -736,7 +737,7 @@ export const ROWS = {
   // in the pockets of the gear do go in, and count nothing toward the goal (D-455).
   deadZone: {
     name: "Martwa strefa",
-    region: "Pustkowie",
+    region: "Martwa strefa",
     kind: "deadZone",
     layout: "deadZone1",
     time: "noon",
@@ -875,6 +876,8 @@ export const ROWS = {
       "Dziesięć i pół godziny bez zmiany programu i dziesięć pokonanych wilków.",
     completionText: "Las — wataha III rozwiązany",
   },
+  // The maps for a mage with the things of the craftsman; Las — wataha III opens two of them (D-466).
+  ...MAGE_ROWS,
 } as const satisfies Record<string, MapRow>;
 
 /**

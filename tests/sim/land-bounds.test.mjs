@@ -6,7 +6,7 @@ import { MAPS } from "../../dist/browser/sim/data/maps.js";
 const within = (value, [easy, hard]) =>
   value >= Math.min(easy, hard) && value <= Math.max(easy, hard);
 
-/** What of a map's numbers and suppressed skills lies outside the pattern of a land. */
+/** What of a map's numbers lies outside the pattern of a land, and whether it leaves a skill of the land working. */
 function outside(map, land) {
   const found = [];
   if (!within(map.ambientTemperature, land.temperature))
@@ -29,14 +29,15 @@ function outside(map, land) {
     )
       found.push(`${resource.id} renewal`);
   }
-  const sorted = (skills = []) => [...skills].sort().join();
-  if (sorted(map.suppresses) !== sorted(land.suppresses))
+  const { suppresses = [] } = map;
+  if (!land.suppresses.every((skill) => suppresses.includes(skill)))
     found.push("suppressed skills");
   return found;
 }
 
 test("each map of a land keeps within the bounds of its land", () => {
   // decision: D-1161 "A tile of a journey draws its numbers within the bounds of its land, and the numbers of each game map of a land keep within them, so a change of the land holds for the maps and the journeys alike."
+  // decision: D-1340 "A game map of a land suppresses every character skill its land suppresses, and it may suppress others of its own, which neither its land"
   const judged = Object.entries(MAPS).flatMap(([id, map]) => {
     const land = landOfMap(map);
     return land === undefined ? [] : [[id, outside(map, LANDS[land])]];
@@ -58,6 +59,45 @@ test("a map belongs to a land by its kind of place, or else by its region", () =
   assert.equal(landOf("wastelandDen2"), "wasteland");
   assert.equal(landOf("slope"), undefined);
   assert.equal(landOf("slopeRidge3"), undefined);
+});
+
+/** The words by which the player reads the lands of the journeys, those of D-1161. */
+const LAND_WORDS = {
+  forest: "Las",
+  wasteland: "Pustkowie",
+  deadZone: "Martwa strefa",
+};
+
+/** The maps whose region is another word than their land's, or a land's word while they are of no such land. */
+const misnamed = (maps) =>
+  Object.entries(maps)
+    .filter(([, map]) => {
+      const land = landOfMap(map);
+      return land === undefined
+        ? Object.values(LAND_WORDS).includes(map.region)
+        : map.region !== LAND_WORDS[land];
+    })
+    .map(([id]) => id);
+
+// The strip and the page of a map name its region, so a region that differs from the land would tell the
+// player another land than the one the map belongs to. Catches a map left in the region of another land.
+test("each map of a land names that land by its region, its rungs included, and no other map takes the word of a land", () => {
+  assert.deepEqual(
+    Object.keys(LAND_WORDS).sort(),
+    Object.keys(LANDS).sort(),
+    "precondition: every land has its word",
+  );
+  assert.deepEqual(misnamed(MAPS), []);
+});
+
+test("control: a map in the region of another land, or of no land in the region of one, is misnamed", () => {
+  const maps = {
+    right: { kind: "deadZone", region: "Martwa strefa" },
+    noLand: { kind: "slope", region: "Zbocze" },
+    otherRegion: { kind: "deadZone", region: "Pustkowie" },
+    otherKind: { kind: "wasteland", region: "Martwa strefa" },
+  };
+  assert.deepEqual(misnamed(maps), ["otherRegion", "otherKind"]);
 });
 
 const MAP = {
@@ -92,7 +132,14 @@ test("control: the check of a map judges only what the map gives", () => {
   assert.deepEqual(outside(changed({}, { ambientTemperature: 1 }), LAND), [
     "temperature",
   ]);
-  assert.deepEqual(outside(changed({}, { suppresses: ["enchanting"] }), LAND), [
-    "suppressed skills",
-  ]);
+});
+
+test("control: a map may suppress more skills than its land, and none fewer", () => {
+  // decision: D-1340 "A game map of a land suppresses every character skill its land suppresses, and it may suppress others of its own"
+  const silent = { ...LAND, suppresses: ["enchanting"] };
+  const map = (...suppresses) => ({ ...MAP, suppresses });
+  assert.deepEqual(outside(map("wrapSpell"), LAND), []);
+  assert.deepEqual(outside(map("wrapSpell", "enchanting"), silent), []);
+  assert.deepEqual(outside(map("wrapSpell"), silent), ["suppressed skills"]);
+  assert.deepEqual(outside(MAP, silent), ["suppressed skills"]);
 });

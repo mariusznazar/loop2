@@ -3,7 +3,9 @@
 // A field is a path of keys, the elements of a list and the entries of a table each written `*`.
 // The current version is checked in `carried-fields.test.mjs`, which carries every full document without
 // each of its places, and each older one from 26 up in a file of its own,
-// `carried-fields-<version>.test.mjs`, which carries only what can change the verdict of its fields.
+// `carried-fields-<version>.test.mjs`, which carries only what can change the verdict of its fields: its
+// own document and, once for each group of versions the reader treats alike, the full documents.
+// `carried-version-groups.test.mjs` holds the groups to the reader.
 import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
 import {
@@ -395,29 +397,47 @@ export function faults(fields, skipped) {
 /** The full documents of the current version. */
 export const made = Object.values(DOCUMENTS);
 
+/** The oldest version whose fields are checked; the reader carries versions 24 and 25 too (D-206). */
+export const FIRST_CHECKED = 26;
+
 /**
- * Fails with the name of each field of the frozen document of an older version that is neither carried
- * nor listed as skipped, or that is listed and yet changes the outcome. `testFile` is the address of
- * the test file of that version.
+ * The first version of each group the reader treats alike: the oldest version it carries and each
+ * version it compares a document's with. A new comparison in the reader takes a new number here, and
+ * the full documents are then carried once more, under the first version of the new group.
  */
-export function checkFieldsOfVersion(frozen, testFile) {
-  assert.ok(
-    testFile.endsWith(`/carried-fields-${frozen.version}.test.mjs`),
-    `precondition: ${testFile} is the file of the fields of version ${frozen.version}`,
+export const GROUPS_FROM = [24, 25, 27, 47];
+
+/** The first version of the group of `version` that has a file of the test of the fields. */
+const checkedForGroupOf = (version) =>
+  Math.max(
+    FIRST_CHECKED,
+    GROUPS_FROM.findLast((from) => from <= version),
   );
-  // The document alone leaves many fields equal to what a new game holds, so the full documents of
-  // the current version stand beside it under its version: only a carrying of that older version
-  // shows that the reader carries a field of it. The program a character used last is a field of the
-  // versions before 35 alone, and the frozen documents name a deleted one there, so the full documents
-  // name one their list holds.
-  const beside = made.map((document) => ({
+
+/**
+ * The full documents of the current version under an older one. The program a character used last is a
+ * field of the versions before 35 alone, and the frozen documents name a deleted one there, so the full
+ * documents name one their list holds.
+ */
+const madeUnder = (version) =>
+  made.map((document) => ({
     ...document,
-    version: frozen.version,
+    version,
     game: { ...document.game, lastUsedPrograms: { 1: 4 } },
   }));
-  const own = new Set(placesIn(frozen).map((path) => fieldOf(frozen, path)));
+
+/** The fields `documents` hold. */
+const fieldsOf = (documents) =>
+  new Set(
+    documents.flatMap((document) =>
+      placesIn(document).map((path) => fieldOf(document, path)),
+    ),
+  );
+
+/** The fields of `documents` of which some place, taken out, changes the outcome; none may throw. */
+function changingFields(documents) {
   const changing = new Set();
-  for (const document of [frozen, ...beside]) {
+  for (const document of documents) {
     const { answer, looksAt } = watchedCarrying(document);
     const later = [];
     for (const path of placesIn(document)) {
@@ -426,15 +446,117 @@ export function checkFieldsOfVersion(frozen, testFile) {
       const name = fieldOf(document, path);
       // One place that changes the outcome settles its field. The others are taken out many at a
       // time, for a throw alone.
-      if (changing.has(name) || !own.has(name)) later.push(path);
+      if (changing.has(name)) later.push(path);
       else if (changesWithout(document, path, answer)) changing.add(name);
     }
     carriesWithoutEach(document, later, (path) => fieldOf(document, path));
   }
+  return changing;
+}
+
+const isSkipped = (name) => rowOf(SKIPPED, name) !== undefined;
+
+/**
+ * Fails with the name of each field of the frozen document of an older version that is neither carried
+ * nor listed as skipped, or that is listed and yet changes the outcome. `testFile` is the address of
+ * the test file of that version.
+ *
+ * The document alone leaves many fields equal to what a new game holds. For such a field the full
+ * documents show that the reader carries it, under the first checked version of the group, in whose
+ * file they are carried; a field no full document holds has to show it in the frozen document.
+ */
+export function checkFieldsOfVersion(frozen, testFile) {
+  const { version } = frozen;
+  assert.ok(
+    testFile.endsWith(`/carried-fields-${version}.test.mjs`),
+    `precondition: ${testFile} is the file of the fields of version ${version}`,
+  );
+  const full = madeUnder(version);
+  const inFull = fieldsOf(full);
+  const changing = changingFields([frozen]);
   assert.deepEqual(
-    [...own].filter(
-      (name) => (rowOf(SKIPPED, name) !== undefined) === changing.has(name),
+    [...fieldsOf([frozen])].filter((name) =>
+      isSkipped(name)
+        ? changing.has(name)
+        : !changing.has(name) && !inFull.has(name),
     ),
     [],
   );
+  if (version !== checkedForGroupOf(version)) return;
+  const changingInFull = changingFields(full);
+  assert.deepEqual(
+    [...inFull].filter((name) => isSkipped(name) === changingInFull.has(name)),
+    [],
+    `the full documents under version ${version}`,
+  );
+}
+
+const THROWS = "the reader throws";
+
+/** What the reader gives for `document` under `version`, but for whether that is the current one. */
+function readUnder(version, document) {
+  try {
+    const { state, report } = carry({ ...document, version });
+    return { state, report: { ...report, rescued: undefined } };
+  } catch {
+    return THROWS;
+  }
+}
+
+/**
+ * The fields of `document` that the reader treats otherwise under `version` than under `first`: those
+ * whose absence throws, or changes the outcome, under one of the two alone. Where the whole document
+ * is read alike, a field whose absence gives two different games counts too.
+ */
+function fieldsReadOtherwise(document, first, version) {
+  const whole = [first, version].map((each) => readUnder(each, document));
+  const wholeAlike = isDeepStrictEqual(...whole);
+  const names = placesIn(document)
+    .filter((path) => {
+      const { copy } = withoutPlaces(document, [path]);
+      const effects = [first, version].map((each, at) => {
+        const answer = readUnder(each, copy);
+        return wholeAlike || answer === THROWS
+          ? answer
+          : isDeepStrictEqual(answer, whole[at]);
+      });
+      return !isDeepStrictEqual(...effects);
+    })
+    .map((path) => fieldOf(document, path));
+  return [...new Set(names)];
+}
+
+/**
+ * Fails where the reader gives another answer for a full document under one of `versions` than under
+ * the first of them, for the whole document or without a place of any of its fields, naming the
+ * fields it treats otherwise. The places go many at a time, as in `carriesWithoutEach`.
+ */
+export function checkGroupIsReadAlike([first, ...others]) {
+  const done = new Set();
+  for (const document of madeUnder(first)) {
+    const { looksAt } = watchedCarrying(document);
+    const nameOf = (path) => fieldOf(document, path);
+    const places = placesIn(document).filter((path) => {
+      const isNew =
+        looksAt(holderOf(document, path), path.at(-1)) &&
+        !done.has(nameOf(path));
+      if (isNew) done.add(nameOf(path));
+      return isNew;
+    });
+    const asked = [
+      { document, taken: [] },
+      ...carriesWithoutEach(document, places, nameOf),
+    ].map((each) => ({ ...each, answer: readUnder(first, each.document) }));
+    for (const version of others)
+      for (const { document: held, taken, answer } of asked) {
+        if (isDeepStrictEqual(readUnder(version, held), answer)) continue;
+        const names = fieldsReadOtherwise(document, first, version);
+        assert.fail(
+          `version ${version} is read otherwise than version ${first} of its group: ` +
+            (names.length > 0
+              ? names.join(", ")
+              : `without ${taken.map(nameOf).join(", ") || "nothing"}`),
+        );
+      }
+  }
 }

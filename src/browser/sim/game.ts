@@ -1,5 +1,6 @@
 import { leftCamp, newCamp, returnedToCamp } from "./camp-state.js";
 import { backpackCap, newGear, newGearPieces, newTraits } from "./character.js";
+import { rulesOfRound } from "./combat-rules.js";
 import {
   faultSearch,
   faultsAfterMinute,
@@ -124,13 +125,7 @@ function startedRules(event: GameEvent): readonly RuleId[] {
   if (event.kind === "activityStarted")
     return event.activity.kind === "rule" ? [event.activity.ruleId] : [];
   if (event.kind !== "combatExchange") return [];
-  const { characterAction, creatureAction } = event.exchange;
-  const defence =
-    creatureAction?.kind === "strike" ? creatureAction.defence : null;
-  return [
-    ...(characterAction ? [characterAction.ruleId] : []),
-    ...(defence?.kind === "dodge" ? [defence.ruleId] : []),
-  ];
+  return rulesOfRound(event.exchange);
 }
 
 /** Consume starts once; waits and finishes have no firing to count. Inputs stay unchanged. */

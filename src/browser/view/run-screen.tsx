@@ -55,6 +55,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
+import { TERRAIN_TAB_NAME } from "../sim/data/hints.js";
 import type { MapId } from "../sim/data/maps.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import type { GameEvent } from "../sim/run.js";
@@ -206,7 +207,7 @@ export type RunScreenPanel = Pick<
  * The tabs of the phone layout with their words and their counters (D-515): under „Program” the rule
  * groups of the copy, declined by their count; under „Kronika” „+{n}”, the entries the chronicle gained
  * while it was not shown, and nothing at zero; under „Plecak” the pieces and the cap of the backpack, as
- * its heading „Plecak {pieces}/{cap}” gives them. Pure.
+ * its heading „Plecak {pieces}/{cap}” gives them; under „Teren” nothing. Pure.
  */
 function phoneTabs(run: GameMapRun, newEntries: number): Tab<PhoneTab>[] {
   const groups = run.copy.program.groups.length;
@@ -227,6 +228,7 @@ function phoneTabs(run: GameMapRun, newEntries: number): Tab<PhoneTab>[] {
       text: "Plecak",
       counter: { text: `${pieces}/${backpackCap(run.character, run.mapId)}` },
     },
+    { key: "terrain", text: TERRAIN_TAB_NAME },
   ];
 }
 
@@ -386,8 +388,9 @@ function RunScreenView({
               chosen={phoneTab}
               onPick={(tab) => {
                 if (tab === phoneTab) return;
-                // The table goes out of sight, so the tile its row marked is no longer hovered.
-                if (phoneTab === "backpack") setHovered(null);
+                // The drawing and the table go out of sight, so the tile marked there is no longer
+                // hovered.
+                if (phoneTab === "terrain") setHovered(null);
                 chronicle.pickPhoneTab(tab);
               }}
             />
@@ -404,7 +407,8 @@ function RunScreenView({
             hovered={marked}
             onHover={setHovered}
             onTap={setTapped}
-            hidden={covering || hiddenUnless("backpack")}
+            packHidden={covering || hiddenUnless("backpack")}
+            mapHidden={covering || hiddenUnless("terrain")}
             phone={phone}
             covered={covering}
             mapCard={mapCard}

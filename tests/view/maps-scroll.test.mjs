@@ -103,7 +103,7 @@ test("each strip stands where the player left it across the page of a map and th
     assert.ok(opened.Las > 0, "Las opens scrolled to its map that waits");
 
     await scrollStrip(boxOf(page.root, "Las"), 1000);
-    await scrollStrip(boxOf(page.root, "Pustkowie"), 400);
+    await scrollStrip(boxOf(page.root, "Pustkowie"), 200);
 
     await inAct(() => screen.update(propsOf(LAS_START, "forest")));
     assert.deepEqual(
@@ -119,7 +119,7 @@ test("each strip stands where the player left it across the page of a map and th
     );
     assert.equal(
       boxOf(page.root, "Pustkowie").scrollLeft,
-      400,
+      200,
       "Pustkowie after „← Mapy”",
     );
     assert.equal(

@@ -105,7 +105,8 @@ const ITEMS = {
   "body-row": ".body-row",
   band: ".discovery-band",
   bar: ".run-phone-tabs",
-  goods: ".world-goods",
+  pack: ".world-pack",
+  map: ".world-map",
   program: ".run-program-place",
   chronicle: ".chronicle",
   table: ".run-tabs-table",
@@ -128,7 +129,7 @@ function documentOrder(screen) {
 // D-515, D-282. Catches the three areas left side by side by the grid of the computer layout in the
 // phone layout, and a rule of the phone layout that reaches the computer layout.
 test("in the phone layout the areas are one flex column, and in the computer layout the grid of two columns puts the world, its goods and the tabs in the left column and the program in the right one", async () => {
-  // decision: D-515 "In the phone layout (D-396) the screen of a map run has one column, in which the header, the scene with the frame „Teraz / Potem” under it, the body row and the explanation of a value open under it (D-450) stand above the tabs „Program”, „Kronika” and „Plecak”, whichever tab is picked."
+  // decision: D-515 "In the phone layout (D-396) the screen of a map run has one column, in which the header, the scene with the frame „Teraz / Potem” under it, the body row and the explanation of a value open under it (D-450) stand above the tabs „Program”, „Kronika”, „Plecak” and „Teren”, whichever tab is picked."
   // decision: D-311 "The world shows all its parts at once, from the top: the scene with the frame „Teraz / Potem” under it in one block (D-334, D-335), the body row as a card for each value (D-178), with its bar and the minutes its need lasts (D-337), the explanation of a value right under the cards while the player has one open (D-450), and under them the backpack and the gear beside the drawing of the map, with the line of a tile under the drawing."
   await withPage(async (page) => {
     const screen = await drawn(page, 360);
@@ -228,14 +229,15 @@ test("an area the window of the end hides stays hidden although it draws no box:
   });
 });
 
-// D-515, the human's remark on the request. Catches the two cards of „Plecak” standing in the document
-// before the band and the bar and moved after them by `order`, so that a screen reader reads them before
-// the bar of the tabs while the eye sees them after it; the table of „Plecak” standing before them; and
-// any part of the column moved by `order`, which parts the order the eye sees from the one the reader and
+// D-515, D-1420, the human's remark on the request. Catches the two cards of the goods standing in the
+// document before the band and the bar and moved after them by `order`, so that a screen reader reads them
+// before the bar of the tabs while the eye sees them after it; the table of „Teren” standing before its
+// drawing; and any part of the column moved by `order`, which parts the order the eye sees from the one the reader and
 // the keyboard follow.
-test("each tab shows its content after the bar in the order of the document, which the eye, the reader and the keyboard follow alike: the frame, the body row, the band, the bar, then the program, the chronicle, or the two cards and the table", async () => {
+test("each tab shows its content after the bar in the order of the document, which the eye, the reader and the keyboard follow alike: the frame, the body row, the band, the bar, then the program, the chronicle, the backpack, or the drawing and the table", async () => {
   // decision: D-515 "The band of a discovery (D-122) stands above the tabs, under the body row, whichever tab is picked"
-  // decision: D-515 "The tabs hold one content at a time: „Program” the program, whose list of rules the editing of a rule or a rule group replaces while it stands (D-288), „Kronika” the chronicle, and „Plecak” the backpack, the gear and the lines below them (D-186), the drawing of the map with the line of a tile and the table of revealed tiles under it."
+  // decision: D-515 "The tabs hold one content at a time: „Program” the program, whose list of rules the editing of a rule or a rule group replaces while it stands (D-288), „Kronika” the chronicle, and „Plecak” and „Teren” what D-1420 gives them."
+  // decision: D-1420 "In the phone layout the drawing of the map with the line of a tile and the table of revealed tiles under it have a tab of their own, „Teren”, and „Plecak” holds only the backpack, the gear and the lines below them (D-186)."
   await withPage(async (page) => {
     const screen = await drawn(page, 360);
     const head = ["now-frame", "body-row", "band", "bar"];
@@ -244,10 +246,9 @@ test("each tab shows its content after the bar in the order of the document, whi
     await press(tabNamed(screen, "Kronika"));
     assert.deepEqual(documentOrder(screen), unmoved([...head, "chronicle"]));
     await press(tabNamed(screen, "Plecak"));
-    assert.deepEqual(
-      documentOrder(screen),
-      unmoved([...head, "goods", "table"]),
-    );
+    assert.deepEqual(documentOrder(screen), unmoved([...head, "pack"]));
+    await press(tabNamed(screen, "Teren"));
+    assert.deepEqual(documentOrder(screen), unmoved([...head, "map", "table"]));
     await press(tabNamed(screen, "Program"));
     assert.deepEqual(documentOrder(screen), unmoved([...head, "program"]));
   });

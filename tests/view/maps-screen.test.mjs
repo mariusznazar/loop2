@@ -84,11 +84,12 @@ test("with no map named the screen holds the catalog alone: its title, its tabs 
     );
     assert.deepEqual(texts(page.root, ".region-label"), ["Skraj lasu"]);
     // The page area of a jsdom window is 1024 px, the phone layout, so the counters have no words after them.
-    // Las holds twenty-one maps of the game's data, the rungs counted in the region of their opener (D-464, D-466).
+    // Las holds twenty-four maps of the game's data, the rungs counted in the region of their opener (D-464, D-466).
     assert.deepEqual(texts(page.root, ".region-count"), [
-      "0 z 21",
-      "0 z 16",
-      "0 z 8",
+      "0 z 24",
+      "0 z 17",
+      "0 z 6",
+      "0 z 3",
     ]);
     assert.equal(page.root.querySelector(".map-page"), null);
     assert.equal(page.root.querySelector(".send-card"), null);

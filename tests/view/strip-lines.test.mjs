@@ -43,7 +43,7 @@ test("the regions stand in the order of the game's regions, each with its maps i
   const lines = stripLines([], "computer", KNOWN);
   assert.deepEqual(
     lines.regions.map((strip) => strip.region),
-    ["Las", "Zbocze", "Pustkowie"],
+    ["Las", "Zbocze", "Pustkowie", "Martwa strefa"],
   );
   assert.deepEqual(
     regionOf(lines, "Las").circles.map((circle) => circle.id),
@@ -69,6 +69,9 @@ test("the regions stand in the order of the game's regions, each with its maps i
       "forestRavine3",
       "forestPack2",
       "forestPack3",
+      "forestHunt",
+      "forestThreeBears",
+      "forestHides",
     ],
   );
 });
@@ -285,6 +288,36 @@ const LAS_CIRCLES_KNOWS_COOK = [
     x: 2880,
     y: 72,
   },
+  {
+    id: "forestHunt",
+    state: "padlock",
+    name: null,
+    icon: null,
+    condition: "?",
+    somebody: false,
+    x: 3020,
+    y: 124,
+  },
+  {
+    id: "forestThreeBears",
+    state: "padlock",
+    name: null,
+    icon: null,
+    condition: "?",
+    somebody: false,
+    x: 3160,
+    y: 72,
+  },
+  {
+    id: "forestHides",
+    state: "padlock",
+    name: null,
+    icon: null,
+    condition: "?",
+    somebody: false,
+    x: 3300,
+    y: 124,
+  },
 ];
 
 // decision: D-331 "On the strip of a region in the tab „Krainy” of the screen Mapy the maps of the region stand as circles"
@@ -298,10 +331,10 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
 test("a region's counter counts every map of the data, the share is its solved part in percent, and the strip is as wide as its circles stand", () => {
   const las = regionOf(stripLines(LAS_START, "computer", KNOWN), "Las");
   assert.equal(las.solved, 3);
-  assert.equal(las.total, 21);
-  assert.equal(las.share, 300 / 21);
+  assert.equal(las.total, 24);
+  assert.equal(las.share, 300 / 24);
   assert.equal(las.dimmed, false);
-  assert.equal(las.width, 2960);
+  assert.equal(las.width, 3380);
 });
 
 // decision: D-331 "It opens so when the player enters the screen Mapy from another screen"
@@ -480,18 +513,28 @@ test("a region's circles of a solved opening map wait, and those after an unsolv
       x: 2180,
       y: 124,
     },
+    {
+      id: "slopeBlizzard",
+      state: "padlock",
+      name: null,
+      icon: null,
+      condition: "?",
+      somebody: false,
+      x: 2320,
+      y: 72,
+    },
   ]);
 });
 
 // decision: D-149 "Such a strip is dimmed by a darker layer on the picture of its region alone"
-test("a strip of padlocks alone is dimmed, and the circles of Pustkowie in the phone layout stand 96 px apart from 56 px", () => {
+test("a strip of padlocks alone is dimmed, and the circles of Pustkowie and of Martwa strefa in the phone layout stand 96 px apart from 56 px", () => {
   const pustkowie = regionOf(stripLines([], "phone", KNOWN), "Pustkowie");
   assert.equal(pustkowie.dimmed, true);
   assert.equal(pustkowie.openAt, "wasteland");
   assert.equal(pustkowie.solved, 0);
-  assert.equal(pustkowie.total, 8);
+  assert.equal(pustkowie.total, 6);
   assert.equal(pustkowie.share, 0);
-  assert.equal(pustkowie.width, 784);
+  assert.equal(pustkowie.width, 592);
   assert.deepEqual(
     pustkowie.circles.map((circle) => [circle.id, circle.x, circle.y]),
     [
@@ -500,9 +543,19 @@ test("a strip of padlocks alone is dimmed, and the circles of Pustkowie in the p
       ["wastelandDen2", 248, 64.8],
       ["wasteland2", 344, 111.6],
       ["wasteland3", 440, 64.8],
-      ["deadZone", 536, 111.6],
-      ["deadZone2", 632, 64.8],
-      ["deadZone3", 728, 111.6],
+      ["wastelandHush", 536, 111.6],
+    ],
+  );
+  const deadZone = regionOf(stripLines([], "phone", KNOWN), "Martwa strefa");
+  assert.equal(deadZone.dimmed, true);
+  assert.equal(deadZone.solved, 0);
+  assert.equal(deadZone.total, 3);
+  assert.deepEqual(
+    deadZone.circles.map((circle) => [circle.id, circle.x, circle.y]),
+    [
+      ["deadZone", 56, 64.8],
+      ["deadZone2", 152, 111.6],
+      ["deadZone3", 248, 64.8],
     ],
   );
 });
@@ -513,27 +566,23 @@ test("the solved circles of Pustkowie in the phone layout share its counter and 
     "Pustkowie",
   );
   assert.equal(pustkowie.solved, 5);
-  assert.equal(pustkowie.total, 8);
-  assert.equal(pustkowie.share, 62.5);
+  assert.equal(pustkowie.total, 6);
+  assert.equal(pustkowie.share, 500 / 6);
   assert.equal(pustkowie.dimmed, false);
   assert.deepEqual(
     pustkowie.circles
       .slice(5)
       .map((circle) => [circle.state, circle.condition]),
-    [
-      ["padlock", "?"],
-      ["padlock", "?"],
-      ["padlock", "?"],
-    ],
+    [["padlock", "?"]],
   );
 });
 
 test("the circles whose centre stands beyond the right edge of a scrolled strip are counted, padlocks included", () => {
   const circles = regionOf(stripLines([], "phone", KNOWN), "Pustkowie").circles;
-  assert.equal(countBeyondRightEdge(circles, 0, 360), 4);
-  assert.equal(countBeyondRightEdge(circles, 200, 360), 2);
+  assert.equal(countBeyondRightEdge(circles, 0, 360), 2);
+  assert.equal(countBeyondRightEdge(circles, 100, 360), 1);
   // A circle whose centre stands on the edge itself is not beyond it.
-  assert.equal(countBeyondRightEdge(circles, 0, 440), 3);
+  assert.equal(countBeyondRightEdge(circles, 0, 440), 1);
   assert.equal(countBeyondRightEdge(circles, 0, 1000), 0);
 });
 

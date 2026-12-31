@@ -61,6 +61,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/map-defs.ts` | copy | — |
 | `src/browser/sim/data/map-rows-cook.ts` | copy | — |
 | `src/browser/sim/data/map-rows-furnace.ts` | copy | — |
+| `src/browser/sim/data/map-rows-mage.ts` | copy | — |
 | `src/browser/sim/data/map-rows-ore.ts` | copy | — |
 | `src/browser/sim/data/map-rows-orders.ts` | copy | — |
 | `src/browser/sim/data/maps.ts` | copy | — |

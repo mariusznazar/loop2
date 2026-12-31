@@ -1,15 +1,15 @@
 // The screen of a map run in the phone layout (D-515, D-346, D-370, D-482) on jsdom through
 // tests/view/page-document.mjs (D-264): the layout of the page (page-layout.ts), read from the page
 // area, given to the screen as the game view gives it, and the one tree of the screen with the bar of
-// the tabs „Program”, „Kronika” and „Plecak”, the content of a tab not picked hidden and not left out,
-// the counters under the names of the tabs, and the picks of the chronicle memory, which hold each
+// the tabs „Program”, „Kronika”, „Plecak” and „Teren”, the content of a tab not picked hidden and not
+// left out, the counters under the names of the tabs, and the picks of the chronicle memory, which hold each
 // layout's own pick across a change of the width. The screen is built as tests/view/run-screen.test.mjs
 // builds it: a program panel of its own, a real state of the screen Przejście and controls that make
 // the real simulation calls. jsdom applies no `@media` block and lays nothing out, so where the
 // stylesheet puts each part and how the bar stays at the top of the window are the browser's to check
 // (styleguide rule Two layouts and one threshold between them). Every comparison is of plain data or
 // of a handful of words (D-268).
-import { assert, inAct, press, withPage } from "./page-document.mjs";
+import { assert, fire, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import {
   advanceMinutes,
@@ -41,7 +41,7 @@ const ALWAYS_EXPLORE = {
 /** A page area of the phone layout, as a phone held upright gives it, and one of the computer layout. */
 const PHONE = 360;
 const COMPUTER = 1300;
-const PHONE_TABS = ["Program", "Kronika", "Plecak"];
+const PHONE_TABS = ["Program", "Kronika", "Plecak", "Teren"];
 
 const noop = () => undefined;
 const all = (root) => [root, ...root.querySelectorAll("*")];
@@ -101,20 +101,29 @@ function pickedBeside(screen, name) {
 const counterOf = (screen, name) =>
   tabNamed(screen, name).querySelector(".tab-counter")?.textContent ?? null;
 
-/** Which content of the tabs is shown: the program panel, the chronicle, the two cards and the table. */
+/** Which content of the tabs is shown: the program panel, the chronicle, the two cards of the goods and the table. */
 function contentShown(screen) {
   return {
     program: shown(oneOf(screen, "program-panel")),
     chronicle: shown(oneOf(screen, "chronicle")),
-    goods: shown(oneOf(screen, "world-goods")),
+    pack: shown(oneOf(screen, "world-pack")),
+    map: shown(oneOf(screen, "world-map")),
     table: shown(oneOf(screen, "tile-list")),
   };
 }
 
+const NONE = {
+  program: false,
+  chronicle: false,
+  pack: false,
+  map: false,
+  table: false,
+};
 const ONLY = {
-  program: { program: true, chronicle: false, goods: false, table: false },
-  chronicle: { program: false, chronicle: true, goods: false, table: false },
-  backpack: { program: false, chronicle: false, goods: true, table: true },
+  program: { ...NONE, program: true },
+  chronicle: { ...NONE, chronicle: true },
+  backpack: { ...NONE, pack: true },
+  terrain: { ...NONE, map: true, table: true },
 };
 
 /**
@@ -339,8 +348,8 @@ test("a screen given no layout of the page shows the computer layout, whatever t
 // phone missing or with other tabs, „Program” not picked first, the bar standing above the band of a
 // discovery or under the program, the header not told the layout, and a content of a tab not picked
 // left out of the page instead of hidden.
-test("in the phone layout the band of a discovery stands above the bar of the tabs „Program”, „Kronika” and „Plecak”, with „Program” picked, the program shown and the other contents in the page, hidden", async () => {
-  // decision: D-515 "In the phone layout (D-396) the screen of a map run has one column, in which the header, the scene with the frame „Teraz / Potem” under it, the body row and the explanation of a value open under it (D-450) stand above the tabs „Program”, „Kronika” and „Plecak”, whichever tab is picked."
+test("in the phone layout the band of a discovery stands above the bar of the tabs „Program”, „Kronika”, „Plecak” and „Teren”, with „Program” picked, the program shown and the other contents in the page, hidden", async () => {
+  // decision: D-515 "In the phone layout (D-396) the screen of a map run has one column, in which the header, the scene with the frame „Teraz / Potem” under it, the body row and the explanation of a value open under it (D-450) stand above the tabs „Program”, „Kronika”, „Plecak” and „Teren”, whichever tab is picked."
   // decision: D-515 "„Program” stands picked when the character is sent to the map and after a reload of the page"
   // decision: D-515 "The band of a discovery (D-122) stands above the tabs, under the body row, whichever tab is picked"
   await withPage(async (page) => {
@@ -380,11 +389,13 @@ test("in the phone layout the band of a discovery stands above the bar of the ta
   });
 });
 
-// D-515. Catches a pick that does not reach the memory, a content shown under another tab, the two
-// cards or the table left out of „Plecak”, and a content built anew at a return to its tab, which
-// would lose the window of the chronicle's list and its scroll (D-382).
+// D-515, D-1420. Catches a pick that does not reach the memory, a content shown under another tab, the
+// drawing of the map or the table left in „Plecak”, „Powiększ” beside the drawing, and a content built
+// anew at a return to its tab, which would lose the window of the chronicle's list and its scroll (D-382).
 test("each tab of the phone shows its content alone, and a content left and come back to is the same element, the chronicle's list included", async () => {
-  // decision: D-515 "The tabs hold one content at a time: „Program” the program, whose list of rules the editing of a rule or a rule group replaces while it stands (D-288), „Kronika” the chronicle, and „Plecak” the backpack, the gear and the lines below them (D-186), the drawing of the map with the line of a tile and the table of revealed tiles under it."
+  // decision: D-276 "The sections of a screen that the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike — Drużyna and Skrzynka of Siedziba, Wyposażenie and Umiejętności of Postać, Krainy, Co daje and Postęp of Mapy, Czynności, Przedmioty, Stworzenia and Umiejętności of Wiedza, Kronika and Teren under the world of a map run and, in the phone layout, Program, Kronika, Plecak and Teren of a map run —, while sections read together, such as the goal, the terrain and what is here on the page of a map, stand as cards beside or under one another."
+  // decision: D-515 "The tabs hold one content at a time: „Program” the program, whose list of rules the editing of a rule or a rule group replaces while it stands (D-288), „Kronika” the chronicle, and „Plecak” and „Teren” what D-1420 gives them."
+  // decision: D-1420 "In the phone layout the drawing of the map with the line of a tile and the table of revealed tiles under it have a tab of their own, „Teren”, and „Plecak” holds only the backpack, the gear and the lines below them (D-186)."
   await withPage(async (page) => {
     setWidth(page.window, PHONE);
     const game = await phoneScreen(page, exploringRun());
@@ -401,9 +412,18 @@ test("each tab of the phone shows its content alone, and a content left and come
     assert.equal(game.chronicle.snapshot().phoneTab, "chronicle");
     await press(tabNamed(element, "Plecak"));
     assert.deepEqual(contentShown(element), ONLY.backpack);
+    await press(tabNamed(element, "Teren"));
+    assert.deepEqual(contentShown(element), ONLY.terrain);
+    assert.equal(game.chronicle.snapshot().phoneTab, "terrain");
     assert.ok(
       shown(oneOf(goods, "terrain-drawing")),
-      "the drawing of the map is in „Plecak”",
+      "the drawing of the map is in „Teren”",
+    );
+    assert.ok(shown(oneOf(goods, "tile-line")), "with the line of a tile");
+    assert.equal(
+      all(goods).some((part) => part.textContent === "Powiększ"),
+      false,
+      "no way to the large map",
     );
     await press(tabNamed(element, "Kronika"));
     await press(tabNamed(element, "Program"));
@@ -416,11 +436,29 @@ test("each tab of the phone shows its content alone, and a content left and come
   });
 });
 
+// D-19, D-1420. Catches the mark of a tile kept while its drawing and its row are out of sight, so
+// that they stand marked at the return with no pointer on them.
+test("leaving the tab „Teren” takes off the mark of the tile the pointer stood on", async () => {
+  await withPage(async (page) => {
+    setWidth(page.window, PHONE);
+    const game = await phoneScreen(page, exploringRun());
+    await inAct(() => game.apply(advanceMinutes(game.state, 120)));
+    const { element } = game;
+    const marked = () => byClass(element, "hovered").length;
+    await press(tabNamed(element, "Teren"));
+    const cell = element.querySelector("tbody tr[data-tile] td");
+    await inAct(() => fire(cell, "pointerover"));
+    assert.ok(marked() >= 2, "precondition: the row and its tile are marked");
+    await press(tabNamed(element, "Plecak"));
+    assert.equal(marked(), 0, "no mark left once the tab is left");
+  });
+});
+
 // D-515, the rule of the game for counted names (counted-name.ts). Catches the groups counted as
 // rules, a name not declined by its count, a counter of „Plecak” other than the backpack's heading,
-// and a counter that invites the player to act.
+// a counter that invites the player to act, and anything standing under the name of „Teren”.
 test("under „Program” stands the number of rule groups of the copy, declined by its count, and under „Plecak” the pieces and the cap of the backpack, in `text-label`", async () => {
-  // decision: D-515 "Under the name of each tab stands its counter: the number of rule groups of the copy under „Program”, the number of entries the chronicle gained while its tab was not shown under „Kronika”, and the pieces and the cap of the backpack under „Plecak”, as its heading gives them."
+  // decision: D-515 "Under the name of a tab stands its counter: the number of rule groups of the copy under „Program”, the number of entries the chronicle gained while its tab was not shown under „Kronika”, the pieces and the cap of the backpack under „Plecak”, as its heading gives them, and nothing under „Teren”."
   // decision: D-276 "A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`"
   const cases = [
     [1, "1 grupa"],
@@ -455,6 +493,8 @@ test("under „Program” stands the number of rule groups of the copy, declined
     };
     const game = await phoneScreen(page, { ...start, run });
     assert.equal(counterOf(game.element, "Plecak"), "7/15");
+    const terrain = tabNamed(game.element, "Teren");
+    assert.equal(terrain.textContent, "Teren", "no counter and no description");
     for (const name of ["Program", "Plecak"])
       assert.equal(
         tabNamed(game.element, name)
