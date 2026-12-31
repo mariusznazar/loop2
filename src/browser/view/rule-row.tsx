@@ -185,10 +185,18 @@ function pieceClass({ gone, variable }: SentencePiece): string {
 /**
  * A sentence in pieces (`conditionParts`): plain text, the words of an element the game no longer
  * has in the warning role, where it stands (D-547, styleguide rule "Program editor and the editing of a rule"),
- * and the value or the name that stands in the place of a variable of a function (D-1147, D-1208).
+ * the value or the name that stands in the place of a variable of a function (D-1147, D-1208), and
+ * the words of an announced move after their sign (D-1243), which the words say for a reader of the screen.
  */
 export function SentenceParts({ pieces }: { pieces: SentencePiece[] }) {
   return pieces.map((piece, index) => {
+    if (piece.icon !== undefined)
+      return (
+        <span className="announced-words" key={index}>
+          <GameIcon icon={piece.icon} className="announced-sign" />
+          {piece.text}
+        </span>
+      );
     const name = pieceClass(piece);
     return name === "" ? (
       piece.text

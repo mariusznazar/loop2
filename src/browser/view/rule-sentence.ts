@@ -4,7 +4,7 @@
  */
 import { ACTIONS } from "../sim/data/actions.js";
 import { CONNECTIVES } from "../sim/data/conditions.js";
-import { MOVE_KINDS } from "../sim/data/creatures.js";
+import { MOVE_KINDS, type MoveKind } from "../sim/data/creatures.js";
 import { GEAR_PLACES } from "../sim/data/gear.js";
 import { ITEMS } from "../sim/data/items.js";
 import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
@@ -47,10 +47,12 @@ type ActionKind = Action["kind"];
  * A piece of a rule's sentence as the row draws it: plain text, or the words of an element the game no
  * longer has (D-547), which stand in the warning role where the element stood. A piece that stands in
  * the place of a variable of a function says whether it is a value of a use or the name of the variable.
+ * The words of an announced move carry `icon`, the file of the sign that stands before them (D-1243).
  */
 export type SentencePiece = {
   text: string;
   gone: boolean;
+  icon?: string;
   variable?: "value" | "name";
 };
 
@@ -110,6 +112,15 @@ function targetPiece(condition: Condition): ConditionPieces["target"] {
   return undefined;
 }
 
+/** The sentence of „Przeciwnik szykuje”, which ends on the words of its move: they are a piece of their own. */
+function movePieces(sentence: string, move: MoveKind): SentencePiece[] {
+  const { label, icon } = MOVE_KINDS[move];
+  return [
+    plain(sentence.slice(0, -label.length)),
+    { text: label, gone: false, icon },
+  ];
+}
+
 /**
  * A condition of the closed list in words: its name, the word of its direction or the move it names, its number with the
  * unit of its data and its target — „Zapas poniżej 8 szt. · Patyk”. The unit stands after the number;
@@ -144,7 +155,10 @@ function closedConditionPieces(
   const number = show?.(
     "numberVariable" in condition ? condition.numberVariable : undefined,
   );
-  if (thing === undefined && number === undefined) return [plain(sentence)];
+  if (thing === undefined && number === undefined)
+    return "move" in condition
+      ? movePieces(sentence, condition.move)
+      : [plain(sentence)];
   const beforeTarget = conditionName(numbered);
   const unit =
     number?.variable === "name" && def.unit !== undefined ? ` ${def.unit}` : "";
