@@ -192,7 +192,8 @@ test("the report says that the fight changed only for a document older than the 
     // A list nobody can read proves no creature.
     assert.equal(fightChanged(version, 5), false, `version ${version}, unread`);
   }
-  assert.equal(fightChanged(47, ["wolf"]), false);
+  for (const version of [47, 48])
+    assert.equal(fightChanged(version, ["wolf"]), false, `version ${version}`);
 });
 
 test("the same rule of making a club is named only in a document from before version 27", () => {
