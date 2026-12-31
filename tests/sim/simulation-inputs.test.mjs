@@ -21,6 +21,8 @@
 //   time, after a restart and after an end;
 // - for the functions of `game.js`: each of those states with names typed for a new character,
 //   programs, sends, real times, minutes and pause flags written out below;
+// - for the functions of `journey.js`: a journey from the fully knowing game at every tenth of its
+//   first 300 game minutes, one dead and one back at the camp;
 // - for `canSendMap`: solved-map lists with a map that has no prerequisite and one whose
 //   prerequisite is either absent or present;
 // - for the functions taking a map run: the map runs of those states, a successful combat
@@ -77,6 +79,15 @@ const TABLE = {
     "setPaused",
     "passRealTime",
     "advanceMinutes",
+  ],
+  "journey.js": [
+    "startJourney",
+    "restartJourney",
+    "endJourney",
+    "setJourneyPaused",
+    "passJourneyTime",
+    "advanceJourney",
+    "settleJourneyDeath",
   ],
   "hex.js": [
     "offsetToAxial",
@@ -457,6 +468,58 @@ for (const s of sample(states, 40)) {
 call("game.js", "canSendMap", [[], "forest"]);
 call("game.js", "canSendMap", [[], "forestDeep"]);
 call("game.js", "canSendMap", [["forest"], "forestDeep"]);
+// journey.js: a journey from the game that knows everything, at every tenth of its first 300 game
+// minutes, ended by the walk back to the camp and by a death.
+const journeys = [];
+{
+  const set = g.setProgram(
+    withEdgeSolved(newKnowingGame()),
+    clone(PROGRAMS[1]),
+  );
+  const team = g.createCharacter(set.state, NAMES[0]).state;
+  call("journey.js", "startJourney", [team, { characterId: 1 }, T]);
+  let going = ns["journey.js"].startJourney(team, { characterId: 1 }, T).state;
+  journeys.push(going);
+  for (let passed = 0; passed < 300; passed += 10) {
+    going = ns["journey.js"].advanceJourney(going, 10).state;
+    journeys.push(going);
+  }
+  const { journey } = journeys[0];
+  const nearDeath = { temperature: 30, satiety: 20, health: 0.1 };
+  journeys.push(
+    ns["journey.js"].advanceJourney(
+      { ...journeys[0], journey: { ...journey, body: nearDeath } },
+      1,
+    ).state,
+  );
+  const step = { q: 1, r: 0 };
+  const entering = {
+    ...journey,
+    character: { ...journey.character, at: step },
+    current: {
+      activity: { kind: "rule", ruleId: 1, action: { kind: "wander" } },
+      startMinute: 0,
+      endMinute: 1,
+      stepTo: { q: 0, r: 0 },
+    },
+  };
+  journeys.push(
+    ns["journey.js"].advanceJourney({ ...journeys[0], journey: entering }, 1)
+      .state,
+  );
+}
+assert.ok(journeys.at(-1).journey.completion, "a journey ended by the return");
+assert.ok(journeys.at(-2).journey.death, "a journey ended by a death");
+for (const s of journeys) {
+  call("journey.js", "restartJourney", [s, T_OTHER]);
+  call("journey.js", "endJourney", [s]);
+  call("journey.js", "setJourneyPaused", [s, true]);
+  call("journey.js", "setJourneyPaused", [s, false]);
+  call("journey.js", "settleJourneyDeath", [s, T]);
+  for (const ms of REAL_MS) call("journey.js", "passJourneyTime", [s, ms]);
+  for (const minutes of ADVANCE)
+    call("journey.js", "advanceJourney", [s, minutes]);
+}
 // hex.js
 for (const [col, row] of OFFSETS) call("hex.js", "offsetToAxial", [col, row]);
 const predicates = [

@@ -5,6 +5,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
 import {
+  endJourney,
+  setJourneyPaused,
+  startJourney,
+} from "../../dist/browser/sim/journey.js";
+import {
   campCapacity,
   campDrawing,
 } from "../../dist/browser/view/camp-picture.js";
@@ -75,6 +80,17 @@ test("the character of a manual map run is away while the run goes, is paused or
     assert.deepEqual(ids(state), [2]);
   // „Zakończ” leaves no run behind: the character is back.
   assert.deepEqual(ids({ ...going, run: null }), [1, 2]);
+});
+
+// Catches a character on a journey that still stands at the fire.
+test("the character of a journey is away until „Zakończ”", () => {
+  // decision: D-389 "The characters that stand in it are those"
+  const gone = startJourney(teamOf(2), { characterId: 1 }, NOW).state;
+  const paused = setJourneyPaused(gone, true).state;
+  const death = { minute: 4, cause: "cold" };
+  const died = { ...gone, journey: { ...gone.journey, death } };
+  for (const state of [gone, paused, died]) assert.deepEqual(ids(state), [2]);
+  assert.deepEqual(ids(endJourney(gone).state), [1, 2]);
 });
 
 // Catches a capacity that counts the fire's half or the gap wrong, which would draw a character no band holds

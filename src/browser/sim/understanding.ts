@@ -51,7 +51,7 @@ import type {
   GameState,
   GonePart,
   JoinedCondition,
-  MapRun,
+  OutingRun,
   Program,
   ProgramCopy,
   ProgramRule,
@@ -90,15 +90,16 @@ export type Repertoire = Understanding & {
 };
 
 /**
- * The Understanding of a new game (D-118): what the data gives no revealing event, in the order of
- * its data — the condition "Zawsze", the action "Eksploruj" and the archetype of the mage — and
- * nothing else.
+ * The Understanding of a new game (D-118): what the data gives no revealing event, less an action the
+ * data mark as revealed by nothing yet, in the order of its data — the condition "Zawsze", the action
+ * "Eksploruj" and the archetype of the mage — and nothing else.
  */
 export function newUnderstanding(): Understanding {
   return {
-    actions: (Object.keys(ACTIONS) as Action["kind"][]).filter(
-      (kind) => (ACTIONS[kind] as ActionDef).revealedBy === undefined,
-    ),
+    actions: (Object.keys(ACTIONS) as Action["kind"][]).filter((kind) => {
+      const { revealedBy, notRevealedYet } = ACTIONS[kind] as ActionDef;
+      return revealedBy === undefined && !notRevealedYet;
+    }),
     conditions: (Object.keys(CONDITIONS) as Condition["kind"][]).filter(
       (kind) => (CONDITIONS[kind] as ConditionDef).revealedBy === undefined,
     ),
@@ -928,8 +929,8 @@ function isEmpty(revealed: Understanding): boolean {
  */
 export function discover(
   understanding: Understanding,
-  before: MapRun,
-  after: MapRun,
+  before: OutingRun,
+  after: OutingRun,
   events: readonly GameEvent[],
 ): Discovered | null {
   const happening = happened(before, after, events);

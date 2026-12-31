@@ -38,6 +38,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/camp-pick.ts` | copy | — |
 | `src/browser/sim/camp-programs.ts` | copy | — |
 | `src/browser/sim/camp-state.ts` | copy | — |
+| `src/browser/sim/camp-walk.ts` | copy | — |
 | `src/browser/sim/carried-closing.ts` | copy | — |
 | `src/browser/sim/carried-elements.ts` | copy | — |
 | `src/browser/sim/carried-numbers.ts` | copy | — |
@@ -77,11 +78,13 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/gear-places.ts` | copy | — |
 | `src/browser/sim/gear.ts` | copy | — |
 | `src/browser/sim/gone-parts.ts` | copy | — |
+| `src/browser/sim/ground.ts` | copy | — |
 | `src/browser/sim/hex.ts` | copy | — |
 | `src/browser/sim/hints.ts` | copy | — |
 | `src/browser/sim/journey-paths.ts` | copy | — |
 | `src/browser/sim/journey-tiles.ts` | copy | — |
 | `src/browser/sim/journey-world.ts` | copy | — |
+| `src/browser/sim/journey.ts` | copy | — |
 | `src/browser/sim/judging-record.ts` | copy | — |
 | `src/browser/sim/judging.ts` | copy | — |
 | `src/browser/sim/kept-copy.ts` | copy | — |
@@ -116,6 +119,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/run-end.ts` | copy | — |
 | `src/browser/sim/run-readouts.ts` | copy | — |
 | `src/browser/sim/run-record.ts` | copy | — |
+| `src/browser/sim/run-start.ts` | copy | — |
 | `src/browser/sim/run.ts` | copy | — |
 | `src/browser/sim/safe-moment.ts` | copy | — |
 | `src/browser/sim/shared-condition.ts` | copy | — |

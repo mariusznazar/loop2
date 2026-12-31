@@ -6,16 +6,21 @@ import { LANDS } from "./data/lands.js";
 import type { MapDef } from "./data/map-defs.js";
 import { MAPS, type MapId } from "./data/maps.js";
 import type { SkillId } from "./data/skills.js";
-import type { JourneyTile } from "./journey-tiles.js";
+import { journeyTile } from "./journey-tiles.js";
+import type { JourneyWorld } from "./journey-world.js";
 import { skillsWithout } from "./skills.js";
-import type { CharacterSkills, RunCharacter } from "./types.js";
+import type { CharacterSkills, Hex, RunCharacter } from "./types.js";
 
 /** What a place does to the character on it. The data of a game map are the surroundings of its every tile. */
 export type Surroundings = Pick<MapDef, "ambientTemperature" | "suppresses">;
 
-/** Where the character of a run stands: on a game map, whichever its tile, or on a tile of a journey. */
+/**
+ * Where the character of a run stands: on a game map, whichever its tile, or on a tile of the world of
+ * a journey. A run of either kind is such a place as it is, and so says where it stands now.
+ */
 export type Standing =
-  { mapId: MapId } | { journeyTile: Pick<JourneyTile, "land" | "temperature"> };
+  | { mapId: MapId }
+  | { world: Pick<JourneyWorld, "seed">; character: { at: Hex } };
 
 /** One list for every map that suppresses none, so that two answers for one place are the same value. */
 const NONE: readonly SkillId[] = [];
@@ -26,9 +31,12 @@ const NONE: readonly SkillId[] = [];
  * its land suppresses (D-58, D-120, D-1340). `map` is the data of the map where the caller holds them,
  * which may differ from the game's own; left out, those are read.
  */
-export function surroundingsHere(at: Standing, map?: MapDef): Surroundings {
-  if ("journeyTile" in at) {
-    const { land, temperature } = at.journeyTile;
+export function surroundingsHere(
+  at: Standing,
+  map?: MapDef | null,
+): Surroundings {
+  if ("world" in at) {
+    const { land, temperature } = journeyTile(at.world.seed, at.character.at);
     return {
       ambientTemperature: temperature,
       suppresses: LANDS[land].suppresses,
@@ -45,7 +53,7 @@ export function suppressedHere(
   at: Standing | { mapId?: undefined } | null,
 ): readonly SkillId[] {
   if (at === null) return NONE;
-  if (!("journeyTile" in at) && at.mapId === undefined) return NONE;
+  if (!("world" in at) && at.mapId === undefined) return NONE;
   return surroundingsHere(at).suppresses ?? NONE;
 }
 

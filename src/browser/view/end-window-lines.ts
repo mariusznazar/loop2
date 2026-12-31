@@ -60,6 +60,7 @@ const ON_THE_WAY: readonly MinuteKind[] = [
   "walkToCampfire",
   "walkToFurnace",
   "walkToWanderers",
+  "walkToCamp",
   "wander",
 ];
 const MINUTES_PER_HOUR = 60;

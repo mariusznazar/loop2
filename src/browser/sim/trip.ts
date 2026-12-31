@@ -4,7 +4,7 @@ import type { MapDef } from "./data/map-defs.js";
 import { workingEntries } from "./gone-parts.js";
 import { movedToBackpack, movedToChest, type Piece } from "./pieces.js";
 import { piecesFitting, placesOf, placesTaken } from "./places.js";
-import { suppressedHere } from "./surroundings.js";
+import { suppressedHere, type Standing } from "./surroundings.js";
 import type {
   Backpack,
   Chest,
@@ -66,25 +66,33 @@ export function clipTrip(
   return result;
 }
 
+/**
+ * What a run lets in and out of itself: the caps and the list of a map's data, or nothing at all for a
+ * journey (`NO_TRIP_LIMITS`), whose trips the backpack and the chest alone cut.
+ */
+export type TripLimits = Pick<MapDef, "carryIn" | "carryOut" | "keepsOut">;
+
+export const NO_TRIP_LIMITS: TripLimits = {};
+
 /** Whether the map's list of items that do not go in names `item` (D-187). */
-const keptOut = (map: MapDef, item: ItemId): boolean =>
+const keptOut = (map: TripLimits, item: ItemId): boolean =>
   map.keepsOut?.includes(item) ?? false;
 
 /**
  * Whether a piece of `item` can enter the map with a character: the map lets something in, and not all but it
  * (D-187).
  */
-export function letsIn(map: MapDef, item: ItemId): boolean {
+export function letsIn(map: TripLimits, item: ItemId): boolean {
   return map.carryIn !== 0 && !keptOut(map, item);
 }
 
 /** The entries of the take list the map lets in: the working ones, without the items of its list (D-187). */
-function admittedTake(plan: TripPlan, map: MapDef): TripEntry[] {
+function admittedTake(plan: TripPlan, map: TripLimits): TripEntry[] {
   return workingEntries(plan.take).filter((entry) => !keptOut(map, entry.item));
 }
 
 /** The places the things of a list take at most: the backpack's height (D-64), cut by the map's cap where it has one. */
-const entryCap = (height: number, map: MapDef): number =>
+const entryCap = (height: number, map: TripLimits): number =>
   Math.min(height, map.carryIn ?? Infinity);
 
 /**
@@ -97,7 +105,7 @@ export function sendTake(
   plan: TripPlan,
   chest: Chest,
   height: number,
-  map: MapDef,
+  map: TripLimits,
 ): TripEntry[] {
   return clipTrip(admittedTake(plan, map), chest.pieces, entryCap(height, map));
 }
@@ -109,7 +117,7 @@ export function sendTake(
 export function tripKomplet(
   plan: TripPlan,
   height: number,
-  map: MapDef,
+  map: TripLimits,
 ): TripEntry[] {
   const admitted = admittedTake(plan, map);
   const everything = Object.fromEntries(
@@ -128,7 +136,7 @@ export function tripMissing(
   plan: TripPlan,
   chest: Chest,
   height: number,
-  map: MapDef,
+  map: TripLimits,
 ): TripEntry[] {
   if (!plan.waitForAll) return [];
   const left = { ...chest.pieces };
@@ -151,7 +159,7 @@ export function takeTrip(
   plan: TripPlan,
   chest: Chest,
   height: number,
-  map: MapDef,
+  map: TripLimits,
   chestPieces: readonly Piece[] = [],
 ): {
   chest: Chest;
@@ -199,9 +207,9 @@ export function depositTrip(
  * neither of the run's marks, `solvedMapRun` and `characterCompletedMap`.
  */
 export function tripLoot(
-  run: Pick<GameMapRun, "mapId" | "bringPlan" | "character">,
+  run: Standing & Pick<GameMapRun, "bringPlan" | "character">,
   chest: Chest,
-  map: MapDef,
+  map: TripLimits,
 ): TripEntry[] {
   return clipTrip(
     run.bringPlan,
@@ -221,7 +229,7 @@ export function tripLoot(
 export function tripEntryCut(
   plan: TripPlan,
   height: number,
-  map: MapDef,
+  map: TripLimits,
 ): boolean {
   return (
     map.carryIn !== undefined &&
@@ -237,6 +245,6 @@ export function tripEntryCut(
 }
 
 /** Whether a working entry of the take list names an item of the map's list, whatever the chest holds. */
-export function tripKeepsOut(plan: TripPlan, map: MapDef): boolean {
+export function tripKeepsOut(plan: TripPlan, map: TripLimits): boolean {
   return admittedTake(plan, map).length < workingEntries(plan.take).length;
 }

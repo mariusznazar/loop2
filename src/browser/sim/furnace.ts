@@ -11,7 +11,7 @@ import type { SkillId } from "./data/skills.js";
 import { sameHex } from "./hex.js";
 import { wearLimit, type Piece } from "./pieces.js";
 import { actionMinutes, skillBonus } from "./skills.js";
-import { skillsHere, suppressedHere } from "./surroundings.js";
+import { skillsHere, suppressedHere, type Standing } from "./surroundings.js";
 import type {
   Action,
   CharacterSkills,
@@ -21,7 +21,7 @@ import type {
 } from "./types.js";
 
 /** The part of a map run that says where the furnace and the character stand. */
-type AtFurnace = Pick<MapRun, "mapId" | "furnace" | "character">;
+type AtFurnace = Standing & Pick<MapRun, "furnace" | "character">;
 
 /** The furnace on the character's tile; undefined away from it and on a map without one. */
 export function furnaceHere({

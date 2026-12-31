@@ -5,7 +5,7 @@ import { WIELDING_SLOT } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import type { SkillId } from "./data/skills.js";
 import { RESOURCES } from "./data/resources.js";
-import { tileAt } from "./hex.js";
+import { groundTile, withPiecesTaken, type GroundTiles } from "./ground.js";
 import { madeOnOrder } from "./made-here.js";
 import { handRefusal } from "./mending.js";
 import { wearLimit, type Piece } from "./pieces.js";
@@ -13,24 +13,32 @@ import { piecesFitting } from "./places.js";
 import { nextRandom } from "./random.js";
 import { skillBonus } from "./skills.js";
 import { suppressedHere } from "./surroundings.js";
-import type { Action, CharacterSkills, MapRun, RunCharacter } from "./types.js";
+import type {
+  Action,
+  CharacterSkills,
+  Ground,
+  RunBody,
+  RunCharacter,
+} from "./types.js";
 import { wornOnce } from "./wear.js";
 
 /** An action that takes a material by extraction. */
 export type ExtractionAction = Extract<Action, { kind: "chip" | "split" }>;
 
 /** What the end of an extraction changes. */
-export type Extraction = Pick<
-  MapRun,
-  "mapId" | "tiles" | "character" | "madeHereCounts" | "extractionRandom"
+type Changed = Pick<
+  RunBody,
+  "character" | "madeHereCounts" | "extractionRandom"
 >;
+
+export type Extraction = Ground & Changed;
 
 /**
  * The end of an extraction: the state after it, the kind of the tool it broke, or null where none
  * broke, and whether it succeeded. The success stands apart from the state, which a miss changes too.
  */
 export type ExtractionEnd = {
-  state: Omit<Extraction, "mapId">;
+  state: GroundTiles & Changed;
   broken: ItemId | null;
   succeeded: boolean;
 };
@@ -117,7 +125,7 @@ export function finishExtraction(
   const split = action.kind === "split";
   const suppressed = suppressedHere(state);
   const tool = toolInHand(character);
-  const here = tileAt(state.tiles, character.at);
+  const here = groundTile(state, character.at);
   const stock = here?.revealed ? (here.stock[resource] ?? 0) : 0;
   if (
     tool === null ||
@@ -152,11 +160,7 @@ export function finishExtraction(
     );
   return {
     state: {
-      tiles: state.tiles.map((tile) =>
-        tile === here && taken > 0
-          ? { ...tile, stock: { ...tile.stock, [resource]: stock - taken } }
-          : tile,
-      ),
+      ...withPiecesTaken(state, character.at, resource, taken),
       character: {
         ...character,
         backpack: {

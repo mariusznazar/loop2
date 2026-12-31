@@ -515,6 +515,7 @@ test("a click on the row of the action unfolds under it step „1 Czynność” 
       "Idź — ognisko",
       "Idź — piec",
       "Idź — wędrowcy",
+      "Idź — obóz",
     ]);
     assert.equal(gridOf(page.root, "Cel czynności"), null, "no step 2");
     const text = squashed(panelOf(page.root));
@@ -522,7 +523,7 @@ test("a click on the row of the action unfolds under it step „1 Czynność” 
     assert.ok(text.includes("Taczynnośćniepotrzebujecelu."));
     assert.equal(
       cellsIn(panelOf(page.root)).length,
-      6,
+      7,
       "no cell of a target stands",
     );
     assert.ok(buttonNamed(page.root, "Gotowe z czynnością"));

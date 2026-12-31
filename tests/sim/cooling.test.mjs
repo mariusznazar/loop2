@@ -12,7 +12,7 @@ const at = (ambientTemperature) => ({ ...MAPS.forest, ambientTemperature });
 const BODY = { temperature: 37, satiety: 100, health: 100 };
 
 test("the colder the map, the faster the body cools, by more for each further degree", () => {
-  // decision: D-387 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect: the body starts at 37.0 °C, 100 satiety and 100 health, which are also its caps; in a game minute outside combat it cools, with no clothing worn (D-58), by 0.0004 × d + 0.00004 × d² °C, where d is the degrees by which its map's ambient temperature lies below 20 °C"
+  // decision: D-387 "These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect: the body starts at 37.0 °C, 100 satiety and 100 health, which are also its caps; in a game minute outside combat it cools, with no clothing worn (D-58), by 0.0004 × d + 0.00004 × d² °C, where d is the degrees by which the ambient temperature of its map, or on a journey of the tile on which it stands, lies below 20 °C"
   for (const [ambient, temperature] of [
     // d = 1: 0.0004 + 0.00004 = 0.00044.
     [19, 36.99956],

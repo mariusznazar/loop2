@@ -1,6 +1,8 @@
 import type { MapRun } from "./types.js";
 
-/** Whether the map run has ended: the character died or the map run completed. */
-export function mapRunEnded(run: MapRun): boolean {
+/** Whether a run has ended: the character died, the map run completed or the journey reached the camp. */
+export function mapRunEnded(
+  run: Pick<MapRun, "death" | "completion">,
+): boolean {
   return run.death !== null || run.completion !== null;
 }

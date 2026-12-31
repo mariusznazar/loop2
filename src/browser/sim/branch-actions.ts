@@ -6,15 +6,21 @@ import { ACTIONS } from "./data/actions.js";
 import { WIELDING_SLOT, type GearSlot } from "./data/gear.js";
 import { ITEMS } from "./data/items.js";
 import { RESOURCES, type ResourceId } from "./data/resources.js";
-import { hexDistance, sameHex } from "./hex.js";
+import {
+  nearestRevealed,
+  withPiecesTaken,
+  type GroundTile,
+  type GroundTiles,
+} from "./ground.js";
+import { sameHex } from "./hex.js";
 import { piecesFitting } from "./places.js";
 import { wearLimit, type Piece } from "./pieces.js";
-import { suppressedHere } from "./surroundings.js";
-import type { Campfire, MapRun, RunCharacter, Tile } from "./types.js";
+import { suppressedHere, type Standing } from "./surroundings.js";
+import type { Campfire, Ground, RunBody, RunCharacter } from "./types.js";
 import { isWeapon, lessWorn } from "./wear.js";
 
 /** The part of a map run these actions read and change. */
-type ActionState = Pick<MapRun, "mapId" | "campfires" | "character">;
+type ActionState = Standing & Pick<RunBody, "campfires" | "character">;
 
 /** The campfire on the character's tile, burning or not; a tile holds at most one. */
 export function campfireHere(run: ActionState): Campfire | undefined {
@@ -45,7 +51,7 @@ export function dismantleRefusal(run: ActionState): string | null {
  */
 export function dismantled(
   run: ActionState,
-): Omit<ActionState, "mapId"> | null {
+): Pick<RunBody, "campfires" | "character"> | null {
   if (dismantleRefusal(run) !== null) return null;
   const { item, count } = ACTIONS.dismantleCampfire.returns;
   const { backpack } = run.character;
@@ -133,24 +139,22 @@ export function thrownAway(
 }
 
 /** The part of a map run „Przywołaj” reads and changes. */
-type SummonState = Pick<MapRun, "mapId" | "tiles" | "character">;
+type SummonState = Ground & Pick<RunBody, "character">;
 
 /**
  * The revealed tile „Przywołaj” takes a piece of `resource` from, however far: the nearest by steps of
- * the grid from the character's tile, its own included, of equally near ones the earlier in the list of
- * the map's tiles (D-775); undefined where no revealed tile holds a piece.
+ * the grid from the character's tile, its own included, of equally near ones as `nearestRevealed` settles
+ * it (D-775); undefined where no revealed tile holds a piece.
  */
 function summonSource(
   run: SummonState,
   resource: ResourceId,
-): { tile: Tile; steps: number } | undefined {
-  let source: { tile: Tile; steps: number } | undefined;
-  for (const tile of run.tiles) {
-    if (!tile.revealed || (tile.stock[resource] ?? 0) <= 0) continue;
-    const steps = hexDistance(tile.at, run.character.at);
-    if (source === undefined || steps < source.steps) source = { tile, steps };
-  }
-  return source;
+): { tile: GroundTile; steps: number } | undefined {
+  return nearestRevealed(
+    run,
+    run.character.at,
+    (tile) => (tile.stock[resource] ?? 0) > 0,
+  );
 }
 
 /**
@@ -183,19 +187,12 @@ export function summoned(
   run: SummonState,
   resource: ResourceId,
   reach: number,
-): Omit<SummonState, "mapId"> | null {
+): (GroundTiles & Pick<RunBody, "character">) | null {
   if (summonRefusal(run, resource, reach) !== null) return null;
   const { tile } = summonSource(run, resource)!;
   const { backpack } = run.character;
   return {
-    tiles: run.tiles.map((each) =>
-      each === tile
-        ? {
-            ...each,
-            stock: { ...each.stock, [resource]: each.stock[resource]! - 1 },
-          }
-        : each,
-    ),
+    ...withPiecesTaken(run, tile.at, resource, 1),
     character: {
       ...run.character,
       backpack: { ...backpack, [resource]: backpack[resource] + 1 },

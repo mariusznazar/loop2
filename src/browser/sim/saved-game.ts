@@ -139,7 +139,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 48;
+export const SAVED_GAME_VERSION = 49;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -154,12 +154,17 @@ export type SavedGameRefusal = "version" | "archetype" | "shape";
 export type LoadedGame =
   { ok: true; state: GameState } | { ok: false; reason: SavedGameRefusal };
 
-/** The saved document of a game state: the current version and a copy of the state, shared nowhere. */
+/**
+ * The saved document of a game state: the current version and a copy of the state, shared nowhere. A
+ * journey stays out of it, since the document has no place for one yet.
+ */
 export function savedGame(state: GameState): SavedGame {
-  // The game state is plain JSON data, so its JSON text copies all of it.
+  // Without the journey the game state is plain JSON data, so its JSON text copies all of it.
   return {
     version: SAVED_GAME_VERSION,
-    game: JSON.parse(JSON.stringify(state)) as GameState,
+    game: JSON.parse(
+      JSON.stringify({ ...state, journey: undefined }),
+    ) as GameState,
   };
 }
 

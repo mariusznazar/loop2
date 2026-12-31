@@ -62,6 +62,10 @@ export function revealedTile(
   };
 }
 
+export function isRevealed(world: JourneyWorld, at: Hex): boolean {
+  return world.revealed.has(placeKey(at));
+}
+
 /** Takes up to `pieces` of a resource from a tile; an unrevealed tile gives none. */
 export function takeJourneyPieces(
   world: JourneyWorld,

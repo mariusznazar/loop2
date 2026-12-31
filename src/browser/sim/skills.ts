@@ -20,6 +20,7 @@ import {
   type SkillId,
 } from "./data/skills.js";
 import type {
+  CharacterId,
   Action,
   CharacterSkills,
   Condition,
@@ -370,12 +371,20 @@ export function paidPractice(
 }
 
 /**
- * Whether the game takes a purchase now (D-200): always but while a manual map run goes on, neither
- * paused nor ended. A map run that waits in a pause, or has ended and waits for „Restart” or
- * „Zakończ”, leaves purchases open; it keeps the skills of its start, so a purchase changes nothing
- * in it.
+ * Whether the game takes a purchase for the character now (D-200): always but while a manual map run of
+ * any character or the journey of this one goes on, neither paused nor ended. A map run or a journey
+ * that waits in a pause, or has ended and waits for „Restart” or „Zakończ”, leaves purchases open; it
+ * keeps the skills of its start, so a purchase changes nothing in it.
  */
-export function purchaseOpen(state: GameState): boolean {
-  const run = state.run;
-  return run === null || state.paused || mapRunEnded(run);
+export function purchaseOpen(
+  state: GameState,
+  characterId: CharacterId,
+): boolean {
+  const { run, journey } = state;
+  if (run !== null && !state.paused && !mapRunEnded(run)) return false;
+  return (
+    journey?.character.id !== characterId ||
+    journey.paused ||
+    mapRunEnded(journey)
+  );
 }

@@ -808,6 +808,7 @@ export const DOING_PLAYS = {
   walkToCampfire: { movements: { way: "run", place: "run" } },
   walkToFurnace: { movements: { way: "run", place: "run" } },
   walkToWanderers: { movements: { way: "run", place: "run" } },
+  walkToCamp: { movements: { way: "run", place: "run" } },
   drop: { movements: "emptySack" },
   craftCampfire: { movements: "layHearth" },
   lightCampfire: { movements: "lightHearth" },

@@ -16,7 +16,10 @@ import {
 } from "../../dist/browser/sim/surroundings.js";
 
 const SEED = 1;
-const standingOn = (q, r) => ({ journeyTile: journeyTile(SEED, { q, r }) });
+const standingOn = (q, r) => ({
+  world: { seed: SEED },
+  character: { at: { q, r } },
+});
 const WASTELAND = standingOn(-12, 2);
 const COLDER_WASTELAND = standingOn(-14, -14);
 const DEAD_ZONE = standingOn(-14, 2);
@@ -40,7 +43,7 @@ const sorted = (skills) => [...skills].sort();
 test("precondition: the tiles asked about lie in the lands they are named for", () => {
   assert.deepEqual(
     [WASTELAND, COLDER_WASTELAND, DEAD_ZONE, FOREST].map(
-      ({ journeyTile: { land } }) => land,
+      ({ world, character }) => journeyTile(world.seed, character.at).land,
     ),
     ["wasteland", "wasteland", "deadZone", "forest"],
   );
@@ -82,13 +85,13 @@ test("a tile of Martwa strefa on a journey suppresses every skill its land does,
   assert.deepEqual(sorted(suppressedHere(DEAD_ZONE)), DEAD_ZONE_SKILLS);
 
   const skill = (practice) => ({ practice, ranks: {} });
-  const character = {
-    skills: { sparkSpell: skill(70), kicking: skill(5) },
-  };
-  assert.deepEqual(skillsHere({ ...DEAD_ZONE, character }), {
-    kicking: skill(5),
+  const skills = { sparkSpell: skill(70), kicking: skill(5) };
+  const holding = ({ world, character }) => ({
+    world,
+    character: { ...character, skills },
   });
-  assert.equal(skillsHere({ ...WASTELAND, character }), character.skills);
+  assert.deepEqual(skillsHere(holding(DEAD_ZONE)), { kicking: skill(5) });
+  assert.equal(skillsHere(holding(WASTELAND)), skills);
 
   const club = { kind: "club", enchantment: { kind: "frost", value: 1 } };
   assert.equal(powerOf(club, suppressedHere(DEAD_ZONE)), undefined);

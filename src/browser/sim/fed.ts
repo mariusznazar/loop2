@@ -11,7 +11,7 @@ import { ITEMS, type ItemId } from "./data/items.js";
 import type { MapDef } from "./data/map-defs.js";
 import { MAPS } from "./data/maps.js";
 import { offsetToAxial, sameHex } from "./hex.js";
-import type { Action, FedState, Hex, MapRun } from "./types.js";
+import type { Action, FedState, Ground, Hex, MapRun } from "./types.js";
 import { dishMinute } from "./worn.js";
 
 /** One of those fed fell below the threshold of hunger in this game minute. */
@@ -60,15 +60,16 @@ export function fallenFed(fed: MapRun["fed"]): MapRun["fed"] {
 /**
  * What a game minute leaves of those fed and their count, `fed` being them as the minute ends and
  * `before` the map run at its start: the count one higher where none of them is hungry and 0
- * otherwise, and an event for each of them who was not hungry before and is now.
+ * otherwise, and an event for each of them who was not hungry before and is now. A journey, whose `map`
+ * is null, has none of them.
  */
 export function countedFed(
   before: Pick<MapRun, "fed" | "fedStreak">,
   fed: MapRun["fed"],
-  map: MapDef,
+  map: MapDef | null,
   minute: number,
 ): { left: Pick<MapRun, "fed" | "fedStreak">; events: FedHungryEvent[] } {
-  if (!fed) return { left: { fed, fedStreak: 0 }, events: [] };
+  if (!fed || !map) return { left: { fed, fedStreak: 0 }, events: [] };
   const events = fed.flatMap((person, index): FedHungryEvent[] =>
     isHungry(person) && !isHungry(before.fed![index])
       ? [{ kind: "fedHungry", minute, person: map.fed!.people[index] }]
@@ -88,16 +89,16 @@ export function withFedStreakZeroed<Run extends Pick<MapRun, "fedStreak">>(
   return { ...run, fedStreak: 0 };
 }
 
-/** The tile those fed stand on; null on a map without them. */
-export function fedTile(run: Pick<MapRun, "fed" | "mapId">): Hex | null {
-  if (!run.fed) return null;
+/** The tile those fed stand on; null on a map without them and on a journey, which has none. */
+export function fedTile(run: Ground & Pick<MapRun, "fed">): Hex | null {
+  if ("world" in run || !run.fed) return null;
   const { col, row } = MAPS[run.mapId].fed!.at;
   return offsetToAxial(col, row);
 }
 
 /** Whether the character of the run stands on the tile of those fed; false on a map without them. */
 export function standsOnFedTile(
-  run: Pick<MapRun, "fed" | "mapId" | "character">,
+  run: Ground & Pick<MapRun, "fed" | "character">,
 ): boolean {
   const tile = fedTile(run);
   return tile !== null && sameHex(tile, run.character.at);
@@ -105,7 +106,7 @@ export function standsOnFedTile(
 
 /** Why „Idź — wędrowcy” cannot start, in the words of the player; null where it can. */
 export function walkToFedRefusal(
-  run: Pick<MapRun, "fed" | "mapId" | "character">,
+  run: Ground & Pick<MapRun, "fed" | "character">,
 ): string | null {
   if (!run.fed) return FED_GROUP.absent;
   return standsOnFedTile(run) ? FED_GROUP.atThem : null;
@@ -120,7 +121,7 @@ export function lowestFedSatiety({
 
 /** Why „Nakarm — {jedzenie}” cannot start, in the words of the player; null where it can. */
 export function feedRefusal(
-  run: Pick<MapRun, "fed" | "mapId" | "character">,
+  run: Ground & Pick<MapRun, "fed" | "character">,
   item: ItemId,
 ): string | null {
   // Nobody there to be fed stands before the lack of the portion (D-380).
