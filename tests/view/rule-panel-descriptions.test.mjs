@@ -215,8 +215,8 @@ test("the header of the program holds the switch „Objaśnienia” on the scree
 });
 
 // Breaks: a cell of a condition, an action, an item as a target or a resource as a target that shows
-// no description, or another thing's, while the switch is on; and a description given to a place of the
-// gear, whose data hold none.
+// no description, or another thing's, while the switch is on; and a description asked for a place of the
+// gear or a move, whose data hold none.
 test("while the switch is on, each cell of the pick of a condition, an action and an item shows under its name the description of its data", async () => {
   // decision: D-486 "While it is on, the legend of the colours of the rules stands over the list of rules of the program of the screen of a map run, going and coming back with that list, so that it does not stand while the editing of a rule or a rule group takes the place of the list (D-288), and each cell of the pick of an action, a condition and an item in the editing of a rule or a rule group (D-288), an item as the target of an action or of a condition included, shows under its name the description its data give; while it is off, neither the legend nor a description stands, and the notes under the targets of an action (D-306) stand either way."
   await withPage(async (page) => {
@@ -305,6 +305,22 @@ test("while the switch is on, each cell of the pick of a condition, an action an
     assert.deepEqual(
       placeCells.map(([, description]) => description),
       placeCells.map(() => null),
+    );
+
+    const moves = await mountWindows(
+      page,
+      programOf(
+        { kind: "opponentPrepares", move: "guard" },
+        { kind: "explore" },
+      ),
+      [{ groupId: 1, ruleId: 1, field: "conditionTarget" }],
+      setting,
+    );
+    const moveCells = cellsOf(conditionTargetsOf(moves.windows[0]));
+    assert.ok(moveCells.length > 0, "precondition: the moves stand");
+    assert.deepEqual(
+      moveCells.map(([, description]) => description),
+      moveCells.map(() => null),
     );
   });
 });

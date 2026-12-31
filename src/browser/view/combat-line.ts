@@ -15,6 +15,7 @@ import {
 import { ITEMS, type ItemDef, type ItemId } from "../sim/data/items.js";
 import type { Gender } from "../sim/data/resources.js";
 import { combatItem } from "../sim/combat-pieces.js";
+import { actionsOfEffect } from "../sim/skills.js";
 import type { ArchetypeWords } from "./archetype-words.js";
 import { whole } from "./body-row.js";
 import { capitalized } from "./capitalized.js";
@@ -232,15 +233,18 @@ function characterTurnWords(
 }
 
 /**
- * Whether the kick of the round threw the creature over, by „Podcięcie” (D-498): the kick met a defence
- * of the creature, which did not dodge it, and the creature loses its next turn.
+ * Whether the action of the round threw the creature over, by a branch such as „Podcięcie” (D-498): an
+ * action of the branch's data met a defence of the creature, which did not dodge it, and the creature
+ * loses its next turn.
  */
 function threwOver(
   { characterAction }: CombatExchange,
   next: CombatExchange | undefined,
 ): boolean {
+  const throwing: readonly string[] = actionsOfEffect("throwsOver");
   return (
-    characterAction?.action.kind === "kick" &&
+    characterAction !== null &&
+    throwing.includes(characterAction.action.kind) &&
     !characterAction.missed &&
     Boolean(characterAction.reaction) &&
     next?.creatureAction?.kind === "lost"

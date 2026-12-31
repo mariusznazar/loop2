@@ -11,6 +11,7 @@
  */
 import { MOVE_KINDS, type MoveKind } from "../sim/data/creatures.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
+import { conditionTarget } from "../sim/action-targets.js";
 import { conditionNumber } from "../sim/program.js";
 import { programActionDef, programConditionDef } from "../sim/camp-programs.js";
 import { isGonePart, passedOverPart } from "../sim/gone-parts.js";
@@ -121,15 +122,14 @@ function cellDescriptions(
     case "action":
       return (value) =>
         programActionDef(programKind, value as Action["kind"]).description;
-    case "conditionTarget":
-      if (
-        condition !== null &&
-        !isGonePart(condition) &&
-        (condition.kind === "emptyPlace" ||
-          condition.kind === "opponentPrepares")
-      )
-        return () => null;
+    case "conditionTarget": {
+      const target =
+        condition === null || isGonePart(condition)
+          ? null
+          : conditionTarget(condition.kind);
+      if (target === "gear" || target === "move") return () => null;
       return (value) => ITEMS[value as ItemId].description;
+    }
     case "actionTarget":
       return (value) => ITEMS[value as ItemId].description;
     case "conditionDirection":

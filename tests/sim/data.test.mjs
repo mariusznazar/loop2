@@ -1192,12 +1192,23 @@ test("the bear has its icon, 66 health, two paw blows and a crush, and counterat
       kind: "counterattack",
       damage: 15,
       against: ["strike", "kick"],
+      strikesBackAt: ["strike"],
       stamina: { max: 100, cost: 100, regain: 50 },
     },
     defenceWords: "na cios bronią odpowiada ciosem",
     // The loot a beaten bear leaves: one fur (D-480).
     loot: [{ item: "bearFur", count: 1 }],
   });
+});
+
+// Catches a counterattack listed for an action the creature does not defend against, which would
+// never be given: the fight asks for a defence against the action first.
+test("a creature strikes back only at actions it defends against", () => {
+  for (const [id, { defence }] of Object.entries(CREATURES)) {
+    if (defence?.kind !== "counterattack") continue;
+    for (const action of defence.strikesBackAt)
+      assert.ok(defence.against.includes(action), `${id}: ${action}`);
+  }
 });
 
 test("the fox has its icon, 30 health, a bite and a strong bite, and no defence", () => {

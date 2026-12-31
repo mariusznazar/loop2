@@ -4,6 +4,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
+import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
+import { BRANCHES } from "../../dist/browser/sim/data/skills.js";
 import {
   createCharacter,
   send,
@@ -545,6 +547,33 @@ const DISAGREEING = {
   "a rule of a function in a game without functions": (all) =>
     (all[0].creatureAction.defence.ruleId = innerRuleId(1, 1)),
 };
+
+// Catches a reader that keeps its own list of the actions a creature answers beside the data: an action
+// the data of a creature or of a branch gain would have the game refuse the rounds it writes itself.
+// invariant: save-version
+test("a reaction loads after every action the data of a creature or of a branch name", () => {
+  // decision: D-213 "One agreement of fields reads the data of the game, that of the reaction of a creature with the action it follows"
+  // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards."
+  const listed = [
+    [CREATURES.wolf.defence.against, { kind: "gust" }],
+    [BRANCHES.firstBlow.effect.actions, { kind: "throwWeapon", item: "club" }],
+  ];
+  for (const [actions, action] of listed) {
+    const after = (all) => (all[1].characterAction.action = action);
+    actions.push(action.kind);
+    try {
+      const document = crafted(after);
+      assert.deepEqual(
+        loadSavedGame(structuredClone(document)),
+        { ok: true, state: document.game },
+        action.kind,
+      );
+    } finally {
+      actions.pop();
+    }
+    assert.equal(loadSavedGame(crafted(after)).ok, false, action.kind);
+  }
+});
 
 /** What the record of the versions before the new fight held. */
 const OLD_FORM = {

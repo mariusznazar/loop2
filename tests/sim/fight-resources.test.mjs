@@ -81,6 +81,7 @@ test("the bear counterattacks a strike and a kick, and can at most every other r
     kind: "counterattack",
     damage: 15,
     against: ["strike", "kick"],
+    strikesBackAt: ["strike"],
     stamina: { max: 100, cost: 100, regain: 50 },
   });
   assert.deepEqual(creatureFightPool("bear"), {
