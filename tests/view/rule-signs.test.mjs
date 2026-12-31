@@ -17,6 +17,7 @@ import {
 import { startLoop } from "../../dist/browser/sim/loop.js";
 import { copyProgram } from "../../dist/browser/sim/programs.js";
 import { createProgramPanel } from "../../dist/browser/view/program-panel.js";
+import { functionOf, rule as numbered } from "../sim/function-fixture.mjs";
 import {
   completedByAll,
   newKnowingGame,
@@ -346,6 +347,65 @@ test("the signs stand on the screen after a death and go with „Zakończ”", a
     assert.equal(reasonOf(rowOf(game.root, 9)), "brakuje 1 × jagoda");
     await game.change(end(game.state));
     assert.deepEqual(signed(game.root), []);
+  });
+});
+
+/** `state`, in the minutes of an attack of the wolf, which does not defend and survives a kick. */
+function fighting(state) {
+  const activeCombat = {
+    creatureId: "wolf",
+    attackMinute: 181,
+    resolveMinute: 186,
+  };
+  return {
+    ...state,
+    run: {
+      ...state.run,
+      minute: 181,
+      current: null,
+      activeCombat,
+      lastCombat: { ...activeCombat, result: null },
+    },
+  };
+}
+
+const DODGE_RULE = rule(21, ALWAYS, act("dodge"));
+const KICK_RULE = rule(22, ALWAYS, act("kick"));
+
+// Catches the defence of the minutes of an attack not standing as winning, in its own row or in that
+// of the use it is folded in, and „potem” following it.
+test("in the minutes of an attack the rule of the character's turn and that of its defence both stand as winning, „potem” at the first", async () => {
+  // decision: D-309 "The combat rule that the defence of the character would choose after that turn, on the state the turn leaves, stands on `rule-winning` too (D-1263)."
+  await withPage(async (page) => {
+    const state = fighting(sentWith(group(1, ALWAYS, [DODGE_RULE, KICK_RULE])));
+    const { root } = await wired(page, state);
+    for (const id of [21, 22])
+      assert.ok(rowOf(root, id).classList.contains("winning"), `rule ${id}`);
+    const plaques = (id) =>
+      [...rowOf(root, id).querySelectorAll(".rule-plaque")].map(
+        (plaque) => plaque.textContent,
+      );
+    assert.deepEqual(plaques(21), []);
+    assert.deepEqual(plaques(22), ["potem"]);
+  });
+  await withPage(async (page) => {
+    const state = fighting(sentWith(group(1, ALWAYS, [KICK_RULE])));
+    const answers = functionOf(1, "Odpowiedź", [
+      numbered(1, ALWAYS, act("dodge")),
+    ]);
+    const copy = {
+      ...state.run.copy,
+      program: program(
+        group(1, ALWAYS, [rule(23, ALWAYS, { use: 1 }), KICK_RULE]),
+      ),
+      functions: [answers],
+    };
+    const { root } = await wired(page, {
+      ...state,
+      run: { ...state.run, copy },
+    });
+    for (const id of [22, 23])
+      assert.ok(rowOf(root, id).classList.contains("winning"), `rule ${id}`);
   });
 });
 
