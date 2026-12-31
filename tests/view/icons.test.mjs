@@ -313,17 +313,16 @@ function reservedOf(markdown) {
   return found;
 }
 
-const RESERVED = reservedOf(
-  readFileSync(
-    fileURLToPath(
-      new URL(
-        "../../.claude/skills/loop2-scene-art/reserved_icons.md",
-        import.meta.url,
-      ),
+const RESERVED_LIST = readFileSync(
+  fileURLToPath(
+    new URL(
+      "../../.claude/skills/loop2-scene-art/reserved_icons.md",
+      import.meta.url,
     ),
-    "utf8",
   ),
+  "utf8",
 );
+const RESERVED = reservedOf(RESERVED_LIST);
 
 /**
  * The groups of meanings that share one picture and stand in no allowed group, each as the sorted
@@ -349,10 +348,8 @@ function repeatsBeyond(pictures, allowed) {
 /** What an icon file draws: its squares, or, for a sign of the interface, its text. */
 const pictureOf = (stem) =>
   SIGNS.includes(stem) ? svgOf(stem) : gridOf(svgOf(stem));
-const reservedPictures = Object.entries(RESERVED).map(([name, grid]) => [
-  `reserved: ${name}`,
-  grid,
-]);
+const reservedPicturesOf = (reserved) =>
+  Object.entries(reserved).map(([name, grid]) => [`reserved: ${name}`, grid]);
 
 test("one picture has one meaning: no two things the game shows share a drawing beyond the allowed list, and none takes a drawing reserved for a planned thing", () => {
   // decision: D-1060 "One picture has one meaning"
@@ -361,7 +358,7 @@ test("one picture has one meaning: no two things the game shows share a drawing 
     repeatsBeyond(
       [
         ...MEANINGS.map(([meaning, stem]) => [meaning, pictureOf(stem)]),
-        ...reservedPictures,
+        ...reservedPicturesOf(RESERVED),
       ],
       ALLOWED_REPEATS,
     ),
@@ -383,32 +380,43 @@ test("each allowed repeat has its reason and names meanings that do share one pi
   }
 });
 
-test("the reserved drawings are those of the two carcasses, of meat and of dried meat, none of them among the icon files", () => {
-  assert.deepEqual(Object.keys(RESERVED), [
-    "The carcass of the wolf",
-    "The carcass of the bear",
-    "Meat",
-    "Dried meat",
-  ]);
-  for (const stem of ["wolf-carcass", "bear-carcass", "meat", "dried-meat"])
-    assert.ok(!stems.includes(stem), stem);
+// Breaks: a drawing left in the list, also one written in a form the reading of the list passes over.
+test("no drawing is reserved for a planned thing", () => {
+  assert.deepEqual(Object.keys(RESERVED), []);
+  assert.doesNotMatch(RESERVED_LIST, /^(?:###|```|Colours:)/m);
 });
+
+/** A list with one drawing of its own, since the real list holds none to compare with. */
+const MADE_LIST = `# A made list
+
+### A flag
+
+Colours: \`k\` \`#17110d\`, \`r\` \`#d8405c\`
+
+\`\`\`text
+krrr............
+krrr............
+${"k...............\n".repeat(14)}\`\`\`
+`;
 
 test("control: the comparison names a drawing under another file name, a reserved one and a group larger than its allowed one", () => {
   const stick = gridOf(svgOf(ITEMS.stick.icon));
+  const flag = gridOf(
+    `${OWN_HEAD}<path fill="#17110d" d="${Array.from({ length: GRID }, (_, y) => `M0 ${y}h1v1h-1z`).join("")}"/><path fill="#d8405c" d="M1 0h3v1h-3zM1 1h3v1h-3z"/></svg>`,
+  );
   assert.deepEqual(
     repeatsBeyond(
       [
         ["item stick", stick],
         ["item staff", structuredClone(stick)],
-        ["item steak", structuredClone(RESERVED.Meat)],
-        ...reservedPictures,
+        ["item banner", flag],
+        ...reservedPicturesOf(reservedOf(MADE_LIST)),
       ],
       ALLOWED_REPEATS,
     ),
     [
       ["item staff", "item stick"],
-      ["item steak", "reserved: Meat"],
+      ["item banner", "reserved: A flag"],
     ],
   );
   const allowed = [{ meanings: ["a", "b"], reason: "one act" }];
@@ -553,6 +561,7 @@ const PLATE_OF = {
     "eat",
     "cookDish",
     "cookPot",
+    "dress",
   ],
   combat: [
     "strike",
