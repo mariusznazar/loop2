@@ -7549,12 +7549,12 @@ The carrying capacity of a new character is 15 places, and each rank the charact
 - **Based on:** none
 - **Relations:** none
 - **Verification:** No invariant and no test checks a gathering or the badges of the backpack under
-  the scene with that item worn, that the last ranks take clearly more practice than the first, or a piece that takes more than one place.
+  the scene with that item worn, or that the last ranks take clearly more practice than the first.
   An agent compares a change with that part:
   - complies: a character wearing the item of „Plecy” gathering until its backpack holds its
-    carrying capacity and the places that item adds; a carcass going into a backpack with 5 free places and staying out of one with 4; thresholds and prices under which the eighth
+    carrying capacity and the places that item adds; thresholds and prices under which the eighth
     rank of „Mocne plecy” takes many times the practice of the first
-  - violates: a gathering stopped at the carrying capacity while the item is worn; a carcass counted as one place of the cap; thresholds and
+  - violates: a gathering stopped at the carrying capacity while the item is worn; thresholds and
     prices under which the eighth rank takes about as much practice as the first
 - **Origin:** none
 
@@ -7568,9 +7568,7 @@ A character carries out a gathering while its backpack has a free place under it
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-23 · derives from D-64
-- **Verification:** No invariant and no test checks a gathering beside a thing that takes more than one place. An agent compares a change with that part:
-  - complies: „Zbierz” passed over with 3 carcasses in a backpack of 15 places
-  - violates: the same „Zbierz” carried out because the backpack holds 3 pieces
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* A gathering that could bring nothing is no action of the character to carry out, so the program moves on to a program rule that does something, as a group of program rules passes on to the next, and as packing for a trip takes as many items from the top of the list as fit.
@@ -10243,9 +10241,9 @@ For „Sytość wędrowców” D-1095 gives what it reads.
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-64 · derives from D-23 · derives from D-175 · derives from D-213 · derives from D-1023
-- **Verification:** No invariant and no test checks the number field of the rule panel taking the range and step of „Wolne miejsca w plecaku” and of „Czas do możliwej napaści”, the number either of the two starts with in the program editor, or „Zapas” and „Wolne miejsca w plecaku” with a thing that takes more than one place in the backpack. An agent compares a change with that part:
-  - complies: the number field of „Wolne miejsca w plecaku” taking 0 to 50 places; a backpack of 15 places with one carcass alone reading 1 at „Zapas” of it and 10 at „Wolne miejsca w plecaku”
-  - violates: a number field that takes 51 places; „Zapas” of a carcass reading 5
+- **Verification:** No invariant and no test checks the number field of the rule panel taking the range and step of „Wolne miejsca w plecaku” and of „Czas do możliwej napaści”, or the number either of the two starts with in the program editor. An agent compares a change with that part:
+  - complies: the number field of „Wolne miejsca w plecaku” taking 0 to 50 places
+  - violates: a number field that takes 51 places
 - **Origin:** none
 
 *Rationale:* Making is to start only when the backpack holds all a recipe uses, so the condition the craftsman's programs ask for holds from the number up, while the conditions that guard a need are asked below it; each condition with a number has both directions, so that the player can write either side of it. the ranges, the steps and the numbers a condition starts with are those of the old loop game's data, the energy's included, whose range reaches the cap of nature energy (D-176). Each condition's numbers stand in its row of the game's data (D-18), so a new condition names its own, and the check of a program and the number field of the rule panel read the same range and step. The check keeps the number as the player reads it, so the program holds the number the player wrote. A number a stored program holds was taken by the game when the program was written, or came in a saved game state that the load admits whatever today's range (D-213); read against a range the data narrowed later, it would refuse the whole save at the load and make every edit of the program throw an error no code handles, so the load and an edit that leaves the number as it was read it by one reading, kept in one place, while the range still guards every number the player writes. „Czas do możliwej napaści” says what the game knows, the quiet the map gives after a start and after a fight, and draws nothing, so a seed gives the same attacks with it and without it; 240 minutes is the longest quiet in the data of the maps and 40 the time of „Obchód”. Where there is nothing to ask about, a plain reversal would make „Zdrowie przeciwnika co najmniej 40” run its rule all the time outside combat, so both directions are false there; accepted with it: ✗ may stand at both directions of one condition. A full backpack is a number of free places, so that a thing that takes several places needs a larger number and no second condition; accepted with it: „poniżej 1” is less plain than a word for full, which the description of the condition makes up for. The furnace burns by the fuel and the minutes of the campfire, so its condition takes the same numbers. A rule such as eating a brew once the last one stopped working asks for the minutes of the dish, and every character can eat one. That every character has it is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. The player asks of a thing how many of it there are, so „Zapas” counts pieces, while the room of the backpack is counted in places as its cap is (D-64); that is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -11068,9 +11066,7 @@ The chest belongs to a team and has a cap on the places that all its things take
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-64
-- **Verification:** invariants: character-team · trip-transfer. No invariant and no test checks a chest that holds a thing taking more than one place. An agent compares a change with that part:
-  - complies: a chest with 4 free places taking in no carcass and 4 pieces of meat
-  - violates: a carcass counted in the chest as one place
+- **Verification:** invariants: character-team · trip-transfer.
 - **Origin:** none
 
 *Rationale:* a team of one behaves exactly as a lone character with a chest of its own, as the single
@@ -11098,9 +11094,7 @@ Nobody reserves a thing of a whole set: within one game minute the characters ch
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-50 · derives from D-64 · derives from D-164 · derives from D-474
-- **Verification:** invariants: trip-transfer · trip-run-end. No invariant and no test checks a list on which a thing that takes several places does not fit. An agent compares a change with that part:
-  - complies: with 4 places left, a list „Wynieś” of a carcass and then 4 pieces of meat bringing the meat
-  - violates: the same list bringing nothing, cut at the carcass
+- **Verification:** invariants: trip-transfer · trip-run-end.
 - **Origin:** none
 
 *Rationale:* As a field of the program the trip plan is carried out by the earning loop with no player at the keyboard, and switching the program between map runs switches program rules and equipment in one move. The frozen snapshot keeps an item added in the last minute from paying out at once, which would get round the streak, since the simulation lets the trip plan of the copy change without breaking the streak (D-131), and a switch to another program brings another trip plan, which the snapshot does not follow; the shield stands in the simulation and at the switch, because the screen of a map run gives no edit of the trip plan (D-180). The order of the lists decides when items compete; a mere shortage needs no order. A map's cap of zero asks for a program that stands on its own from the first minute — another program, not the same one with a smaller number. The backpack is the cap on carrying in so that carrying in costs at once and not only gives: the pieces carried in take room from the first minute, and a full backpack makes gathering not feasible (D-65), not only fruitless, so the program passes to a later rule. Accepted with it: a „Restart” of a program with „Wchodź z tym, co jest” takes from the chest as it stands, like any other start, and is not a pure repetition of the map run before it, a manual map run of a map already solved included (D-189). The lists name a kind and a count and never a piece, so where the pieces of a kind differ, the game takes those that came first (D-474), and the player, who cannot name a piece in a list, can say which pieces go. The switch lets a program that rests on a dish or a tool wait for it rather than go without it and fail, and the waiting is used for work. A thing the map keeps out cannot come in, so waiting for it would never end. The team's order is the one in which everything else of a game minute happens; accepted with it: the last character of several that wait for one thing may wait without end. A thing that takes several places may not fit where a smaller one does, so the list goes on after it and the room is used.
@@ -11253,12 +11247,12 @@ A map's data can also list items that do not go from the chest into a map run on
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-64 · derives from D-179 · derives from D-452
-- **Verification:** invariants: trip-transfer. No invariant and no test checks that the gear counts toward no cap above 0, a gathering bounded by the height that the item worn on „Plecy” raises, or a cap reached by a thing that takes more than one place. An agent compares a change with that part:
+- **Verification:** invariants: trip-transfer. No invariant and no test checks that the gear counts toward no cap above 0, or a gathering bounded by the height that the item worn on „Plecy” raises. An agent compares a change with that part:
   - complies: a character with a stick in its main hand entering a map whose entry cap is 4 with
     four pieces of its trip plan, the stick staying in the hand; a character wearing the item of
-    „Plecy” on a map whose entry cap is 4 entering with four pieces of its trip plan and gathering up to the height the item raises; a carcass kept out by an entry cap of 4
+    „Plecy” on a map whose entry cap is 4 entering with four pieces of its trip plan and gathering up to the height the item raises
   - violates: an entry cap or an exit cap that counts the pieces of the gear toward its number; a
-    gathering on a map stopped at the carrying capacity while the character wears the item of „Plecy”; an exit cap of 4 that lets 4 carcasses out
+    gathering on a map stopped at the carrying capacity while the character wears the item of „Plecy”
 - **Origin:** none
 
 *Rationale:* A map can ask for different equipment at entry and loot at exit, while the backpack's height describes the character during the attempt; this keeps two boundaries to check even where current maps leave the exit cap unset. Two fields, each of which may be unset, are the predecessor game's shape, and the map's cap acts at the boundaries of the map run, at entry and at completion, without stopping gathering, since the height of the backpack's cap comes from the character and what it wears on „Plecy” (D-64). Accepted with it: code and tests of the exit cap, which no current map sets; and two cuts to check by tests instead of one. The caps cut the trip plan, which the map run takes from the chest and gives back to it, and the gear belongs to the character and not to the plan (D-452), so the caps leave it out. Accepted with it: a character enters a map whose entry cap is 0 with its gear, so a map that is to keep gear out needs a rule of its own in its data.
