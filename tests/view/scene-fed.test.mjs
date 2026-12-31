@@ -159,7 +159,7 @@ const BESIDE = { kind: "at", place: { x: 144, y: 136 }, faces: "right" };
 const FEED = { kind: "feed", item: "berry" };
 
 test("on their tile the character waits and feeds beside them, facing them, and works a prop at the prop", () => {
-  // decision: D-318 "With „Nakarm” it goes to those fed on the map, and with „Idź — wędrowcy” to the right edge of the scene."
+  // decision: D-318 "With „Nakarm” it goes to those fed on the map, and with „Idź — podopieczni” to the right edge of the scene."
   fedOn(HERE, () => {
     const goalOf = (state) => sceneDrawing(fed(state, 80, 80)).mage.goal;
     assert.deepEqual(goalOf(waiting()), BESIDE);

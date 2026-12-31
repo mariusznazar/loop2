@@ -886,7 +886,7 @@ test("the row of Zbocze — żleb reads „8 × Ruda do wydobycia” among its f
 // minutes without fire at −5 °C, 57 (D-333). Catches the requirement of those fed left out of the line, or the
 // line written in the streak's hours for it.
 test("„Postęp” shows Las — rozstaje after the open rung Las — głębiej II with its demand, the fed named beside the streak", async () => {
-  // decision: D-133 "The row of such a map in the lists of the screen Mapy names the requirement beside the streak, as „240 min najedzeni wędrowcy”."
+  // decision: D-133 "The row of such a map in the lists of the screen Mapy names the requirement beside the streak, as „240 min najedzeni wędrowcy” or „360 min najedzone rysie”."
   // decision: D-466 "Las — rozstaje, which Las — głębiej opens, stands right after Zbocze III, the last of the line of rungs that grows from Zbocze, the map Las — głębiej opened before it, and before Las — polana."
   await withPage(async (page) => {
     await mount(page, { solvedMaps: FOUR });

@@ -62,7 +62,7 @@ function withTile(state, col, row, change) {
 }
 
 test("the icon of those fed stands on their tile not revealed, with none of the tile's resources, and on no other tile", () => {
-  // decision: D-19 "From the entry on the drawing shows the icon of those fed on the map on their tile (D-1090) too, also where that tile is not revealed, with none of the tile's resources."
+  // decision: D-19 "From the entry on the drawing shows the icon of those fed on the map, which follows who they are, on their tile (D-1090) too, also where that tile is not revealed, with none of the tile's resources."
   // decision: D-1090 "Those whom the character feeds on a map stand on one fixed tile of it, which the map's data give together with who they are, the same in every map run, and they are fed on that tile alone."
   withLaidMap("forest", { fed: FED }, () => {
     const state = sent();
@@ -162,7 +162,7 @@ test("the window of the large map shows those fed on their tile not revealed, an
   ));
 
 test("the row of a revealed tile names those fed as wędrowcy, and no row names them before the tile is revealed", () => {
-  // decision: D-19 "The row of that tile in the list of revealed tiles names them, as „wędrowcy”."
+  // decision: D-19 "The row of that tile in the list of revealed tiles names them, as „wędrowcy” or „rysie”."
   withLaidMap("forest", { fed: FED }, () => {
     const hidden = sent();
     assert.deepEqual(
@@ -180,7 +180,7 @@ test("the row of a revealed tile names those fed as wędrowcy, and no row names 
 
 // Breaks: a table of revealed tiles that draws the row of their tile without naming them.
 test("the drawn table of revealed tiles names those fed in the row of their tile alone", () => {
-  // decision: D-19 "The row of that tile in the list of revealed tiles names them, as „wędrowcy”."
+  // decision: D-19 "The row of that tile in the list of revealed tiles names them, as „wędrowcy” or „rysie”."
   withLaidMap("forest", { fed: FED }, () => {
     const state = withTile(sent(), 3, 3, { revealed: true });
     const markup = renderToStaticMarkup(

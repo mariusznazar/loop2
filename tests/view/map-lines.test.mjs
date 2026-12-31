@@ -83,7 +83,7 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
   // decision: D-388 "Las is a grid of 4 × 4 tiles"
   // decision: D-149 "The same availability determined from the game’s solved maps governs sending in the simulation, and a map that requires an unsolved opening map refuses a send."
   // decision: D-466 "A new map stands in the order of the game maps' data right after the last map that the map opening it already opens"
-  // decision: D-466 "The maps that one map opens stand in the order in which they were added, and the line of rungs that grows from a map stands after the maps that map opened before the line began and after their lines of rungs, so a line of rungs may stand apart from the map it grows from: the maps of Las stand as Skraj lasu, Las, Las — głębiej, Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Las — wyręb, Las — wyręb II, Las — rozstaje, Las — polana, Las — polana II, Las — młodnik, Las — wilczy trop, Las — wilczy trop II, Las — matecznik, Las — jar, Las — jar II, Las — jar III, Las — wataha II, Las — wataha III, Las — naganka, Las — trzy niedźwiedzie and Las — łowisko, the rungs of Las — głębiej standing after Las — wataha, which it opened before them, and those of Las — wataha after Las — jar, the last map that Las — wataha opens, and the maps behind it; and Zbocze, of the region „Zbocze”, which Las — głębiej opens, stands in the data after Pustkowie III and before Las — matecznik."
+  // decision: D-466 "The maps that one map opens stand in the order in which they were added, and the line of rungs that grows from a map stands after the maps that map opened before the line began and after their lines of rungs, so a line of rungs may stand apart from the map it grows from: the maps of Las stand as Skraj lasu, Las, Las — głębiej, Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Las — wyręb, Las — wyręb II, Las — rozstaje, Las — polana, Las — polana II, Las — młodnik, Las — wilczy trop, Las — wilczy trop II, Las — matecznik, Las — jar, Las — jar II, Las — jar III, Las — wataha II, Las — wataha III, Las — wykrot, Las — naganka, Las — trzy niedźwiedzie and Las — łowisko, the rungs of Las — głębiej standing after Las — wataha, which it opened before them, and those of Las — wataha after Las — jar, the last map that Las — wataha opened before them, and the maps behind it; and Zbocze, of the region „Zbocze”, which Las — głębiej opens, stands in the data after Pustkowie III and before Las — matecznik."
   // The data's order of D-466 for all 50 maps of the data, the rungs of D-464 and D-465 included; the two maps
   // of ore, Zbocze — hala, which Zbocze opens too, and the three maps with a furnace stand after forestWolfTrail2 and before
   // forestLair; Las — rozstaje, which Las — głębiej opens, stands right after Zbocze III, the last of Zbocze's rungs.
@@ -797,7 +797,7 @@ test("Zbocze — stary piec names its furnace in „Teren”, gives its tuned re
 // minutes without fire follow from the body's cooling (D-58, D-333): 37 °C less 0.035 °C a minute, below 35 °C
 // from the 58th minute, so 57 minutes.
 test("the goals of Las — rozstaje are its two requirements, a streak of 4 h and the fed beside it, and its sentences come from its data", () => {
-  // decision: D-133 "Where the condition asks that those fed on the map stay fed (D-136), a bar „Najedzeni wędrowcy” stands right after the streak, its numbers in the form of those of the streak."
+  // decision: D-133 "Where the condition asks that those fed on the map stay fed (D-136), a bar named after those on the map, „Najedzeni wędrowcy” or „Najedzone rysie”, stands right after the streak, its numbers in the form of those of the streak."
   // decision: D-327 "„Cel” holds the short sentence of what the map demands, written by hand in its data"
   assert.equal(
     goalSentence("forestCrossroads"),
@@ -820,7 +820,7 @@ test("the goals of Las — rozstaje are its two requirements, a streak of 4 h an
 });
 
 test("the terrain of Las — rozstaje gives its grid, its entrance, its usual step, the minutes without fire at −5 °C and the fed on their tile", () => {
-  // decision: D-1094 "The page of a map with those fed (D-1090) says how many there are to feed, as „Do nakarmienia: 2 wędrowców”, and its section „Teren” (D-327) names them as it names a furnace (D-1000), as „wędrowcy — widać od wejścia”."
+  // decision: D-1094 "The page of a map with those fed (D-1090) says how many there are to feed, as „Do nakarmienia: 2 wędrowców” or „Do nakarmienia: 2 rysie”, and its section „Teren” (D-327) names them as it names a furnace (D-1000), as „wędrowcy — widać od wejścia” or „rysie — widać od wejścia”, in the words of those who are on the map."
   // decision: D-333 "The minutes without fire are the game minutes that a body, from its starting temperature and with no warmth, goes through on that map before the game minute in which it is first chilled, and the item stands only where the map cools the body below the threshold of chill; the tiles that hold a resource are its density times the tiles of the grid, rounded to the nearest whole; the mean gap between attacks is the cooldown of the attack plus the reciprocal of its chance in a game minute, rounded to a whole minute (D-142). The usual step is the step most maps' data give, the first of the data's order on a tie."
   assert.deepEqual(terrainRows(forestCrossroads), [
     row("siatka", "5 × 5"),
@@ -857,7 +857,7 @@ test("the terrain of Las — rozstaje gives its grid, its entrance, its usual st
 });
 
 test("the page of Las — rozstaje names those to feed, what may not be brought and the reward of its recipe, with „poznany” once the dish is known", () => {
-  // decision: D-1094 "The page of a map with those fed (D-1090) says how many there are to feed, as „Do nakarmienia: 2 wędrowców”, and its section „Teren” (D-327) names them as it names a furnace (D-1000), as „wędrowcy — widać od wejścia”."
+  // decision: D-1094 "The page of a map with those fed (D-1090) says how many there are to feed, as „Do nakarmienia: 2 wędrowców” or „Do nakarmienia: 2 rysie”, and its section „Teren” (D-327) names them as it names a furnace (D-1000), as „wędrowcy — widać od wejścia” or „rysie — widać od wejścia”, in the words of those who are on the map."
   // decision: D-1094 "The page of a map that gives a recipe (D-1006) names the reward, as „Nagroda: przepis na grzyby z jagodami”, and adds „poznany” once the Understanding holds the dish."
   // decision: D-188 "On a map whose data list items that do not go in (D-187), the section „Odbiera” of its page (D-327) holds „Na tę mapę nie wniesiesz: {rzeczy}.” with the whole list."
   assert.equal(fedCountLine(forestCrossroads), "Do nakarmienia: 2 wędrowców");

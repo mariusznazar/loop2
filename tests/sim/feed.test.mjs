@@ -88,20 +88,20 @@ fedTest("the portion leaves the backpack at the end, to the hungriest", () => {
 });
 
 fedTest("the choice is made at the end and not at the start", () => {
-  // decision: D-1091 "„Nakarm — {jedzenie}” gives one portion of a thing that can be eaten, a dish included, from the backpack to the one of those fed on the map (D-1090) whose satiety is the lowest when the action ends, and at equal satiety to the first in the order of the map's data."
+  // decision: D-1091 "„Nakarm — {jedzenie}” gives one portion of a thing that those fed on the map (D-1090) eat, a dish or raw meat included where they eat it, from the backpack to the one of them whose satiety is the lowest when the action ends, and at equal satiety to the first in the order of the map's data."
   const soup = { item: "berrySoup", minutesLeft: 100 };
   const { run } = fedOnce("berry", [40, soup], [41]);
   assert.deepEqual(satieties(run), [38.5, 63]);
 });
 
 fedTest("at equal satiety the first of the data takes the portion", () => {
-  // decision: D-1091 "„Nakarm — {jedzenie}” gives one portion of a thing that can be eaten, a dish included, from the backpack to the one of those fed on the map (D-1090) whose satiety is the lowest when the action ends, and at equal satiety to the first in the order of the map's data."
+  // decision: D-1091 "„Nakarm — {jedzenie}” gives one portion of a thing that those fed on the map (D-1090) eat, a dish or raw meat included where they eat it, from the backpack to the one of them whose satiety is the lowest when the action ends, and at equal satiety to the first in the order of the map's data."
   const { run } = fedOnce("berry", [60], [60]);
   assert.deepEqual(satieties(run), [82, 57]);
 });
 
 fedTest("a portion raises satiety to 100 and no higher", () => {
-  // decision: D-1091 "The portion gives the satiety the game's data give it, up to 100, with nothing added by the branches of the character."
+  // decision: D-1091 "The portion gives the satiety that the data of those fed give the thing, up to 100, with nothing added by the branches of the character."
   const { run } = fedOnce("berry", [99], [100]);
   assert.deepEqual(satieties(run), [100, 97]);
 });
@@ -147,7 +147,7 @@ fedTest("the count is read after the portion is given", () => {
 });
 
 test("„nie ma tu wędrowców” is named before the missing portion", () => {
-  // decision: D-380 "At „Nakarm” „nie ma tu wędrowców” stands before the lack of the portion."
+  // decision: D-380 "At „Nakarm” „nie ma tu podopiecznych” stands before „tego tu nie jedzą”, and both stand before the lack of the portion."
   const reasons = (items) => actionRefusal(sent(IDLE, items), feed("berry"));
   assert.equal(reasons({}), "nie ma tu wędrowców");
   assert.equal(reasons({ berry: 1 }), "nie ma tu wędrowców");
@@ -251,7 +251,7 @@ for (const archetype of Object.keys(ARCHETYPES)) {
   fedTest(
     `the first minute reveals the walk, the feeding and the condition to a ${archetype}`,
     () => {
-      // decision: D-1093 "The first game minute passed on a map with those fed (D-1090) brings „Idź — wędrowcy”, „Nakarm” and the condition „Sytość wędrowców”, whichever character passes it and before it reaches them."
+      // decision: D-1093 "The first game minute passed on a map with those fed (D-1090) brings „Idź — podopieczni”, „Nakarm” and the condition „Sytość podopiecznych”, whichever character passes it and before it reaches them."
       const fresh = game.newGame();
       let state = game.createCharacter(
         {

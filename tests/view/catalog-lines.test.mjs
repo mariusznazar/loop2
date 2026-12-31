@@ -809,7 +809,7 @@ test("Zbocze — stary piec opens with Zbocze — żleb and its row reads the st
 // facts of its map, the requirement of those fed named beside the streak, and the numbers of moss on it. Catches
 // a row of the rung left out of its group, a count taken on the wrong grid, and a requirement named as the streak.
 test("„Co daje” holds Las — rozstaje under moss with the facts of its map, the fed named beside the streak, and the numbers of moss on it", () => {
-  // decision: D-133 "The row of such a map in the lists of the screen Mapy names the requirement beside the streak, as „240 min najedzeni wędrowcy”."
+  // decision: D-133 "The row of such a map in the lists of the screen Mapy names the requirement beside the streak, as „240 min najedzeni wędrowcy” or „360 min najedzone rysie”."
   // decision: D-325 "A row of „Co daje” holds under the name of the map both the line of the facts of the map with its short demand, the same as the row of that map in „Postęp”, and the numbers of the resource of its group, how much of it the map holds and how fast it comes back."
   const result = catalogLines(
     input({

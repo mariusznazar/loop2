@@ -22,7 +22,7 @@ const FEEDING = { ...MAPS.forest, solving: SOLVING, fed: FED };
 const TEACHING = { ...MAPS.forest, teaches: "mushroomsWithBerries" };
 
 test("„Cel” has the bar of those fed right after the streak, with its numbers in the form of the streak's", () => {
-  // decision: D-133 "Where the condition asks that those fed on the map stay fed (D-136), a bar „Najedzeni wędrowcy” stands right after the streak, its numbers in the form of those of the streak."
+  // decision: D-133 "Where the condition asks that those fed on the map stay fed (D-136), a bar named after those on the map, „Najedzeni wędrowcy” or „Najedzone rysie”, stands right after the streak, its numbers in the form of those of the streak."
   assert.deepEqual(
     goalBars(FEEDING).map(({ name, numbers }) => [name, numbers]),
     [
@@ -34,7 +34,7 @@ test("„Cel” has the bar of those fed right after the streak, with its number
 });
 
 test("the row of a map that asks for those fed names the requirement beside the streak, in minutes", () => {
-  // decision: D-133 "The row of such a map in the lists of the screen Mapy names the requirement beside the streak, as „240 min najedzeni wędrowcy”."
+  // decision: D-133 "The row of such a map in the lists of the screen Mapy names the requirement beside the streak, as „240 min najedzeni wędrowcy” or „360 min najedzone rysie”."
   const facts = catalogLinesOf({ ...MAPS, forest: FEEDING }, REGIONS, {
     solvedMaps: ["forestEdge"],
     query: "",
@@ -61,7 +61,7 @@ test("the page says how many there are to feed, and nothing of it on a map witho
 });
 
 test("„Teren” names those fed as it names a furnace", () => {
-  // decision: D-1094 "The page of a map with those fed (D-1090) says how many there are to feed, as „Do nakarmienia: 2 wędrowców”, and its section „Teren” (D-327) names them as it names a furnace (D-1000), as „wędrowcy — widać od wejścia”."
+  // decision: D-1094 "The page of a map with those fed (D-1090) says how many there are to feed, as „Do nakarmienia: 2 wędrowców” or „Do nakarmienia: 2 rysie”, and its section „Teren” (D-327) names them as it names a furnace (D-1000), as „wędrowcy — widać od wejścia” or „rysie — widać od wejścia”, in the words of those who are on the map."
   const named = (map) =>
     terrainRows(map).filter((row) => row.label === "wędrowcy");
   assert.deepEqual(named(FEEDING), [

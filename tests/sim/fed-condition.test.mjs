@@ -53,7 +53,7 @@ const holds = (run, value = 50) => {
 };
 
 fedTest("„Sytość wędrowców” compares the lowest satiety of those fed", () => {
-  // decision: D-1095 "„Sytość wędrowców” reads the lowest satiety among those fed on the map (D-1090)"
+  // decision: D-1095 "„Sytość podopiecznych” reads the lowest satiety among those fed on the map (D-1090)"
   const run = sent(programFromRules());
   assert.deepEqual(holds(fedWith(run, 49, 49)), [true, false]);
   assert.deepEqual(holds(fedWith(run, 50, 50)), [false, true]);
@@ -70,7 +70,7 @@ test("„Sytość wędrowców” holds in neither direction on a map with nobody
 });
 
 test("a program takes „Sytość wędrowców” from 0 to 100 and a camp program does not", () => {
-  // decision: D-1095 "„Sytość wędrowców” reads the lowest satiety among those fed on the map (D-1090) and takes the range, the step and the first number of „Sytość”, from 0 to 100 % in steps of 1 with 50 at first"
+  // decision: D-1095 "„Sytość podopiecznych” reads the lowest satiety among those fed on the map (D-1090) and takes the range, the step and the first number of „Sytość”, from 0 to 100 % in steps of 1 with 50 at first"
   const withValue = (value) =>
     programFromRules({
       condition: { kind: "fedSatietyBelow", value, opposite: true },
@@ -104,7 +104,7 @@ test("a program takes „Sytość wędrowców” from 0 to 100 and a camp progra
 fedTest(
   "a character walks from the entrance to those fed on a tile not revealed",
   () => {
-    // decision: D-1090 "The player sees them from the entry onto the map, before their tile is revealed, and „Idź — wędrowcy” leads the character to them from the first game minute, over tiles not yet revealed too"
+    // decision: D-1090 "The player sees them from the entry onto the map, before their tile is revealed, and „Idź — podopieczni” leads the character to them from the first game minute, over tiles not yet revealed too"
     let run = sent();
     assert.deepEqual(run.character.at, entranceAt);
     assert.equal(

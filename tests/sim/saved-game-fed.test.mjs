@@ -301,7 +301,7 @@ test("the longest stretch of the fed is refused under the present one, above the
 });
 
 test("a saved walk to those fed holds the target tile of its step, a feeding holds none, and only a food is given", () => {
-  // decision: D-443 "Those fed on a map are no item of the data either, so „Idź — wędrowcy” keeps a kind of its own, while „Nakarm” takes its targets from the properties of the items."
+  // decision: D-443 "Those fed on a map are no item of the data either, so „Idź — podopieczni” keeps a kind of its own, while „Nakarm” takes its targets from the properties of the items."
   // invariant: save-version
   const under = (action, stepTo) =>
     loadedAfter(RUNS[0][1], (run) => {

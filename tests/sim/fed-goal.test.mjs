@@ -31,7 +31,7 @@ function started(map = trial) {
 }
 
 test("the requirement of those fed counts their streak against the number the map asks, right after the streak", () => {
-  // decision: D-133 "Where the condition asks that those fed on the map stay fed (D-136), a bar „Najedzeni wędrowcy” stands right after the streak"
+  // decision: D-133 "Where the condition asks that those fed on the map stay fed (D-136), a bar named after those on the map, „Najedzeni wędrowcy” or „Najedzone rysie”, stands right after the streak"
   const map = composed({
     solving: { streak: 240, fedStreak: 240, defeatedAttacks: 2 },
   });
@@ -53,7 +53,7 @@ test("the requirement of those fed counts their streak against the number the ma
 });
 
 test("the map is solved only where the streak and the count of those fed are both met", () => {
-  // decision: D-136 "A condition may also ask that the people whom the character feeds on the map stay fed for a number of game minutes in a row that the map's data give"
+  // decision: D-136 "A condition may also ask that those whom the character feeds on the map, people or animals, stay fed for a number of game minutes in a row that the map's data give"
   const run = started();
   const meets = (streak, fedStreak) =>
     meetsSolving({ ...run, streak, fedStreak }, trial);

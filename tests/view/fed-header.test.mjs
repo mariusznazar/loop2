@@ -73,7 +73,7 @@ async function bars(document, state) {
 }
 
 test("the bar „Najedzeni wędrowcy” stands right after the streak with the numbers in its form", async (t) => {
-  // decision: D-133 "Where the condition asks that those fed on the map stay fed (D-136), a bar „Najedzeni wędrowcy” stands right after the streak, its numbers in the form of those of the streak."
+  // decision: D-133 "Where the condition asks that those fed on the map stay fed (D-136), a bar named after those on the map, „Najedzeni wędrowcy” or „Najedzone rysie”, stands right after the streak, its numbers in the form of those of the streak."
   askingFed(t);
   const state = sent();
   await withPage(async ({ document }) => {

@@ -179,7 +179,7 @@ test("„Działanie potrawy” below N opens „Żywność” and at least N sug
 });
 
 test("„Sytość wędrowców” below N opens „Żywność” and at least N suggests nothing", () => {
-  // decision: D-988 "„Sytość wędrowców” below a number opens the group „Żywność” of the pick of an action, and „co najmniej” a number suggests nothing."
+  // decision: D-988 "„Sytość podopiecznych” below a number opens the group „Żywność” of the pick of an action, and „co najmniej” a number suggests nothing."
   assert.deepEqual(
     suggestedBy(knowing(), { kind: "fedSatietyBelow", value: 50 }),
     { open: "food" },
