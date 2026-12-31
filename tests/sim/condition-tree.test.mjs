@@ -248,7 +248,7 @@ const repertoire = () =>
 /** The reason a rule group under `condition` lies outside `repertoire`, which is all that is known. */
 const reasonIn = (repertoire, condition) =>
   outsideCondition(
-    { repertoire, known: repertoire, taught: repertoire },
+    { repertoire, known: repertoire, taught: repertoire, suppressed: [] },
     condition,
   )?.reason ?? null;
 

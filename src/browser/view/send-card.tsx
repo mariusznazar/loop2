@@ -29,6 +29,7 @@ import { markOfRecord } from "../sim/judging-record.js";
 import { expandedProgram } from "../sim/program-functions.js";
 import type { JudgingIds, JudgingRecord } from "../sim/judging-record.js";
 import { rowProgram } from "../sim/programs.js";
+import { suppressedOn } from "../sim/surroundings.js";
 import type {
   Character,
   CharacterId,
@@ -241,7 +242,7 @@ function PickedLines({
   const program = rowProgram(state, character.id);
   const positions = programPositions(state.programs, program);
   const plan = program.program.tripPlan;
-  const height = backpackCap(character, mapId);
+  const height = backpackCap(character, suppressedOn(mapId));
   const unmakeable = cannotMakeSentence(character.archetypeId, mapId);
   const warnings = [
     ...tripWarnings(plan, height, map),

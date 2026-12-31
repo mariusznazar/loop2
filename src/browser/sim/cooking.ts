@@ -12,7 +12,8 @@ import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { type DishNeed, ITEMS, type ItemId } from "./data/items.js";
 import { piecesFitting } from "./places.js";
 import { drawnUnder } from "./random.js";
-import { skillBonus, skillsOn } from "./skills.js";
+import { skillBonus } from "./skills.js";
+import { skillsHere } from "./surroundings.js";
 import type { Action, Campfire, CharacterSkills, MapRun } from "./types.js";
 
 /** The part of a map run a cooking reads: its map, campfires and character. */
@@ -85,9 +86,9 @@ export function dishHaste(item: ItemId): number {
   return ITEMS[item].dish?.hastens?.percent ?? 0;
 }
 
-/** The bought ranks of the cook that the map lets act, as a cooking reads them. */
+/** The bought ranks of the cook that the place where it stands lets act, as a cooking reads them. */
 function cookingSkills(run: CookingState): CharacterSkills {
-  return skillsOn(run.character.skills, run.mapId);
+  return skillsHere(run);
 }
 
 /**

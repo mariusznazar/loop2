@@ -1,13 +1,13 @@
 import { GEAR_SLOTS, type GearSlot } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { RESOURCES, type ResourceId } from "./data/resources.js";
-import type { MapId } from "./data/maps.js";
+import type { SkillId } from "./data/skills.js";
 import { TRAITS, type Traits } from "./data/traits.js";
 import { namesInRow } from "./element-words.js";
 import { placesTaken } from "./places.js";
 import type { Backpack, Gear, GearPieces, RunCharacter } from "./types.js";
 import type { Piece } from "./pieces.js";
-import { skillBonus, skillsOn } from "./skills.js";
+import { skillBonus, skillsWithout } from "./skills.js";
 
 /** The traits of a new character, from the data; the one place traits are made. */
 export function newTraits(): Traits {
@@ -115,17 +115,17 @@ export function using(
 }
 
 /**
- * The backpack's cap, its height, on the map `mapId`: the character's carrying capacity, raised by the
- * branches the map lets act (D-120) and by the pieces the item worn on „Plecy” carries, where one is
- * worn (D-64). `mapId` is undefined at the camp, which is on no map.
+ * The backpack's cap, its height: the character's carrying capacity, raised by the branches bought
+ * in the skills `suppressed` does not name (D-120) and by the pieces the item worn on „Plecy”
+ * carries, where one is worn (D-64). `suppressed` is undefined at the camp, where no skill is.
  */
 export function backpackCap(
   character: Pick<RunCharacter, "traits" | "gear" | "skills">,
-  mapId: MapId | undefined,
+  suppressed: readonly SkillId[] | undefined,
 ): number {
   const worn = character.gear.back;
   const raise = worn === null ? 0 : (ITEMS[worn].carries?.pieces ?? 0);
-  const skills = skillsOn(character.skills, mapId);
+  const skills = skillsWithout(character.skills, suppressed ?? []);
   return (
     character.traits.carryingCapacity +
     skillBonus(skills, "carryingCapacity") +
@@ -139,11 +139,11 @@ export function backpackCap(
  */
 export function backpackRoom(
   character: Pick<RunCharacter, "traits" | "gear" | "skills" | "backpack">,
-  mapId: MapId | undefined,
+  suppressed: readonly SkillId[] | undefined,
 ): number {
   return Math.max(
     0,
-    backpackCap(character, mapId) - backpackCount(character.backpack),
+    backpackCap(character, suppressed) - backpackCount(character.backpack),
   );
 }
 

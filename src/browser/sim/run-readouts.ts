@@ -16,6 +16,7 @@ import { expandedProgram, useJudgement } from "./program-functions.js";
 import { mapRunEnded } from "./run-end.js";
 import { reachOf, type Reach } from "./understanding.js";
 import { BALANCE } from "./data/balance.js";
+import { suppressedHere } from "./surroundings.js";
 import type {
   CombatResult,
   GameMapRun,
@@ -115,7 +116,7 @@ function bothTurns(
   const turn = firstDefenceTurn(
     run,
     run.activeCombat.creatureId,
-    programOf(state, expanded, id, skills, run.mapId),
+    programOf(state, expanded, id, skills, suppressedHere(run)),
   );
   const after = judgeProgram(turn.view, expanded, {
     reach,

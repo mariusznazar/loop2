@@ -12,6 +12,7 @@ import { sameData } from "./program-lookup.js";
 import { targetItem } from "./skills.js";
 import { backpackToolKind } from "./tools.js";
 import { letsIn } from "./trip.js";
+import { suppressedOn } from "./surroundings.js";
 import type {
   Action,
   Character,
@@ -77,13 +78,13 @@ function otherLightings(action: Action): Action[] {
 
 /** Every rule of the program the character can carry out on the map, in a rule group it can use. */
 function usableRules(program: Program, judged: Judged): ProgramRule[] {
-  const { reach, skills, mapId } = judged;
+  const { reach, skills } = judged;
   return program.groups
     .filter(
       (group) => outsideCondition(reach, group.condition, skills) === null,
     )
     .flatMap((group) => group.rules)
-    .filter((rule) => outsideRule(reach, rule, skills, mapId) === null);
+    .filter((rule) => outsideRule(reach, rule, skills) === null);
 }
 
 /**
@@ -120,7 +121,12 @@ export function unusableRules(
   mapId: MapId,
 ): UnusableRules | null {
   const { archetypeId: archetype, skills } = character;
-  const reach = characterReach(understanding, archetype, skills, mapId);
+  const reach = characterReach(
+    understanding,
+    archetype,
+    skills,
+    suppressedOn(mapId),
+  );
   const judged: Judged = { archetype, skills, mapId, reach };
   const usable = usableRules(program, judged);
   const lines: UnusableLine[] = [];
@@ -135,7 +141,7 @@ export function unusableRules(
       continue;
     }
     for (const rule of rules) {
-      const found = outsideRule(reach, rule, skills, mapId);
+      const found = outsideRule(reach, rule, skills);
       if (found === null) continue;
       const { cause, reason, part } = found;
       const substitutes =

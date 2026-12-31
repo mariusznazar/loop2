@@ -39,7 +39,7 @@ import {
 
 // The reach of a test that holds one knowledge: the repertoire, what the Understanding knows and what the archetype teaches alike.
 function sameReach(repertoire) {
-  return { repertoire, known: repertoire, taught: repertoire };
+  return { repertoire, known: repertoire, taught: repertoire, suppressed: [] };
 }
 import { programFromRules } from "./program-fixture.mjs";
 import {

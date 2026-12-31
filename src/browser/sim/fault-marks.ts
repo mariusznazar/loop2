@@ -3,7 +3,7 @@
 // the entry goes. `rule-faults.ts` says which rules have a fault and whether it is in sight.
 import { newBackpack, newGear } from "./character.js";
 import { BALANCE } from "./data/balance.js";
-import type { MapId } from "./data/maps.js";
+import type { SkillId } from "./data/skills.js";
 import { expandedProgram } from "./program-functions.js";
 import { programById, sameData } from "./program-lookup.js";
 import {
@@ -13,12 +13,16 @@ import {
   type RuleFault,
 } from "./rule-faults.js";
 import { mapRunEnded } from "./run-end.js";
-import { skillsOn } from "./skills.js";
-import { reachOf, type Reach } from "./understanding.js";
+import { skillsWithout } from "./skills.js";
+import { skillsHere, suppressedHere, suppressedOn } from "./surroundings.js";
+import {
+  archetypeInTeam,
+  characterReach,
+  type Reach,
+} from "./understanding.js";
 import type {
   CharacterId,
   CharacterSkills,
-  GameMapRun,
   GameState,
   MapRun,
   Program,
@@ -39,7 +43,10 @@ type Entries = RuleFaults["rules"];
 export type MarkedProgram =
   { kind: "copy" } | { kind: "saved"; programId: ProgramId };
 
-/** What a span of game minutes finds the faults with, while the program and the Understanding stay. */
+/**
+ * What a span of game minutes finds the faults with, while the program, the Understanding and the
+ * skills suppressed where the character stands stay; `reach` holds the last.
+ */
 export type FaultSearch = {
   program: Program;
   understanding: Understanding;
@@ -54,13 +61,16 @@ export function noFaults(): RuleFaults {
 
 function reachFor(
   state: GameState,
-  mapId: MapId,
   characterId: CharacterId,
   skills: CharacterSkills,
+  suppressed: readonly SkillId[],
 ): Reach {
-  // Of a map run `reachOf` reads only its map, and its character's number and skills.
-  const run = { mapId, character: { id: characterId, skills } } as GameMapRun;
-  return reachOf({ ...state, run });
+  return characterReach(
+    state.understanding,
+    archetypeInTeam(state, characterId),
+    skills,
+    suppressed,
+  );
 }
 
 /**
@@ -82,13 +92,14 @@ function judgedNow(state: GameState): FaultInputs | null {
   if (!written || !mapId || !character) return null;
   const skills =
     run && !mapRunEnded(run) ? run.character.skills : character.skills;
+  const suppressed = run ? suppressedHere(run) : suppressedOn(mapId);
   return {
     program: expandedProgram(
       written,
       run ? run.copy.functions : state.functions,
     ),
-    reach: reachFor(state, mapId, character.id, skills),
-    skills: skillsOn(skills, mapId),
+    reach: reachFor(state, character.id, skills, suppressed),
+    skills: skillsWithout(skills, suppressed),
     mapId,
     backpack: run ? run.character.backpack : newBackpack(),
     gear: run ? run.character.gear : character.gear,
@@ -97,7 +108,8 @@ function judgedNow(state: GameState): FaultInputs | null {
 
 /**
  * The last search made for each program, so that spans of one game minute, as the page passes them, do
- * not find the faults again while the program, the Understanding and the skills of the run stay.
+ * not find the faults again while the program, the Understanding, the skills of the run and those
+ * suppressed where the character stands stay.
  */
 const searches = new WeakMap<
   Program,
@@ -111,19 +123,21 @@ export function faultSearch(
   program: Program,
 ): FaultSearch {
   const { mapId, character } = run;
+  const suppressed = suppressedHere(run);
   const of = `${mapId} ${character.id}`;
   const last = searches.get(program);
   if (
     last?.search.understanding === state.understanding &&
+    last.search.reach.suppressed === suppressed &&
     last.skills === character.skills &&
     last.of === of
   )
     return last.search;
-  const reach = reachFor(state, mapId, character.id, character.skills);
+  const reach = reachFor(state, character.id, character.skills, suppressed);
   const faults = ruleFaults({
     program,
     reach,
-    skills: skillsOn(character.skills, mapId),
+    skills: skillsHere(run),
     mapId,
     backpack: newBackpack(),
     gear: newGear(),
@@ -201,9 +215,10 @@ export function startedFaults(state: GameState): GameState {
 
 /**
  * The game state after one game minute of a manual map run, `state` already holding the counts of the
- * minute: each entry counts the minute, that of a rule that has started goes, a program or an
- * Understanding changed in the minute judges them anew, and then a fault first in sight begins or,
- * where the minute ended the map run, every entry stands. `search` is that of the span so far.
+ * minute: each entry counts the minute, that of a rule that has started goes, a program, an
+ * Understanding or a place with other skills suppressed judges them anew, and then a fault first in
+ * sight begins or, where the minute ended the map run, every entry stands. `search` is that of the
+ * span so far.
  */
 export function faultsAfterMinute(
   state: GameState,
@@ -223,11 +238,12 @@ export function faultsAfterMinute(
   let found = search;
   if (
     search.program !== program ||
-    search.understanding !== state.understanding
+    search.understanding !== state.understanding ||
+    search.reach.suppressed !== suppressedHere(run)
   ) {
     found = faultSearch(state, run, program);
     const { backpack, gear } = run.character;
-    const skills = skillsOn(run.character.skills, run.mapId);
+    const skills = skillsHere(run);
     const { mapId } = run;
     const { reach } = found;
     entries = stillFaulty(

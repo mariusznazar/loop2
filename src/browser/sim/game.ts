@@ -24,7 +24,8 @@ import {
   withUsesAt,
 } from "./resurrection.js";
 import { requireSafeMoment } from "./safe-moment.js";
-import { newSkills, paidPractice, suppressedOn } from "./skills.js";
+import { newSkills, paidPractice } from "./skills.js";
+import { suppressedHere, suppressedOn } from "./surroundings.js";
 import { depositTrip, takeTrip, tripLoot } from "./trip.js";
 import { waitsForWholeSet } from "./waiting-loop.js";
 import { newWear } from "./wear.js";
@@ -34,7 +35,9 @@ import {
   type ArchetypeId,
   CREATED_ARCHETYPE,
 } from "./data/archetypes.js";
+import type { SkillId } from "./data/skills.js";
 import {
+  archetypeInTeam,
   discover,
   type Discovered,
   holdsRuleWith,
@@ -145,9 +148,9 @@ function countStarts(
 
 /**
  * The program `program`, with the rules of its functions in their places (`expandedProgram`), as the
- * character `characterId` can carry it out with `skills` on the map `mapId`: reduced to the repertoire
- * of its archetype over the game's Understanding, less the skills that map suppresses (D-120); without a
- * map, none is suppressed. A rule outside it is passed over and stays in the copy; a character the team
+ * character `characterId` can carry it out with `skills` where `suppressed` is suppressed: reduced
+ * to the repertoire of its archetype over the game's Understanding, less those skills, none by
+ * default (D-120). A rule outside it is passed over and stays in the copy; a character the team
  * does not list takes `CREATED_ARCHETYPE`.
  */
 export function programOf(
@@ -155,18 +158,15 @@ export function programOf(
   program: Program,
   characterId: CharacterId,
   skills: CharacterSkills | undefined,
-  mapId?: MapId,
+  suppressed: readonly SkillId[] = [],
 ): Program {
-  const character = state.team.characters.find(
-    (listed) => listed.id === characterId,
-  );
   return programInRepertoire(
     program,
     repertoireThrough(
       state.understanding,
-      [character?.archetypeId ?? CREATED_ARCHETYPE],
+      [archetypeInTeam(state, characterId)],
       skills,
-      suppressedOn(mapId),
+      suppressed,
     ),
   );
 }
@@ -213,7 +213,7 @@ function startRun(
   const equipment = takeTrip(
     copy.program.tripPlan,
     state.team.chest,
-    backpackCap({ traits, gear: listed.gear, skills }, mapId),
+    backpackCap({ traits, gear: listed.gear, skills }, suppressedOn(mapId)),
     mapOf(mapId),
     state.team.chestPieces,
   );
@@ -221,7 +221,7 @@ function startRun(
   const started = newMapRun(
     mapOf(mapId),
     seed,
-    programOf(state, carriedOut, characterId, skills, mapId),
+    programOf(state, carriedOut, characterId, skills, suppressedOn(mapId)),
     { mapId, characterId },
     {
       traits,
@@ -752,7 +752,7 @@ type Span = {
  * The minutes of a span from the map run `start` of `state`, each up to the pick, the discovery of
  * the minute, and the rest of the minute, until the span ends, the map run ends or a discovery stops
  * it. The program of the pick is the copy as the character can carry it out, read anew where a
- * discovery took hold.
+ * discovery took hold and where the character stepped onto a place that suppresses other skills.
  */
 function passMinutes(
   state: GameState,
@@ -768,13 +768,14 @@ function passMinutes(
   let copy = start.copy;
   // The rules of the functions stand in their places in all that the minutes read, the marks included.
   const carriedOut = () => expandedProgram(copy.program, copy.functions);
+  let suppressed = suppressedHere(run);
   const programNow = () =>
     programOf(
       current,
       carriedOut(),
       run.character.id,
       run.character.skills,
-      start.mapId,
+      suppressed,
     );
   let program = programNow();
   let revealed: Understanding | null = null;
@@ -789,10 +790,10 @@ function passMinutes(
       stepped.run,
       stepped.events,
     );
-    if (found) {
-      ({ state: current, copy } = discoveryHeld(current, copy, found));
-      program = programNow();
-    }
+    if (found) ({ state: current, copy } = discoveryHeld(current, copy, found));
+    const before = suppressed;
+    suppressed = suppressedHere(stepped.run);
+    if (found || suppressed !== before) program = programNow();
     // The list „Wynieś” is the one frozen at the start, whatever the copy holds now (D-179).
     const finished = finishMinute(stepped, map, program, start.bringPlan);
     if (finished.gearAfterTurns)

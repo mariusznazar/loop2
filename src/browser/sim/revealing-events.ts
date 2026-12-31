@@ -10,6 +10,7 @@ import type { SkillId } from "./data/skills.js";
 import { backpackCap, backpackCount } from "./character.js";
 import { sameHex, tileAt } from "./hex.js";
 import type { GameEvent } from "./run.js";
+import { suppressedHere } from "./surroundings.js";
 import type { Action, MapRun } from "./types.js";
 
 /** Whether two revealing events are the same event, including its named item, creature or archetype. */
@@ -89,7 +90,7 @@ function usedByARecipe(item: ItemId): boolean {
 function backpackIsFull(run: MapRun): boolean {
   return (
     backpackCount(run.character.backpack) >=
-    backpackCap(run.character, run.mapId)
+    backpackCap(run.character, suppressedHere(run))
   );
 }
 

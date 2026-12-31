@@ -26,6 +26,7 @@ import {
   pieceNumberBonusOf,
 } from "../../dist/browser/sim/skills.js";
 import { suppressedPair } from "../../dist/browser/sim/understanding.js";
+import { suppressedOn } from "../../dist/browser/sim/surroundings.js";
 import { programFromRules, programWithRules } from "./program-fixture.mjs";
 import { withEdgeSolved } from "./understanding-fixture.mjs";
 
@@ -352,7 +353,9 @@ test("Pustkowie — głusza suppresses every combat spell of the data", () => {
     "precondition: „Iskra” is a combat spell",
   );
   assert.deepEqual(
-    spells.filter((kind) => !suppressedPair("wastelandHush", kind)),
+    spells.filter(
+      (kind) => !suppressedPair(suppressedOn("wastelandHush"), kind),
+    ),
     [],
     "the combat spells that work on the map",
   );

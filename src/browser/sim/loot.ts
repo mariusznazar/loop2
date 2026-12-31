@@ -1,5 +1,5 @@
 import { backpackRoom } from "./character.js";
-import type { MapId } from "./data/maps.js";
+import type { SkillId } from "./data/skills.js";
 import { CREATURES, type CreatureId } from "./data/creatures.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { piecesFitting, placesOf } from "./places.js";
@@ -32,13 +32,13 @@ export function lootBeaten(
   character: RunCharacter,
   creature: CreatureId,
   minute: number,
-  mapId: MapId,
+  suppressed: readonly SkillId[],
   bring: readonly TripEntry[],
 ): Looting {
   const row = CREATURES[creature].loot;
   if (row.length === 0) return { character, event: null };
   const backpack: Backpack = { ...character.backpack };
-  let room = backpackRoom(character, mapId);
+  let room = backpackRoom(character, suppressed);
   const taken: TripEntry[] = [];
   const lost: TripEntry[] = [];
   for (const entry of row) {

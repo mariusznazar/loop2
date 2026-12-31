@@ -7,6 +7,7 @@ import { ITEMS } from "../sim/data/items.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { mapOfLoop } from "../sim/loop-state.js";
 import { tripMissing } from "../sim/trip.js";
+import { suppressedOn } from "../sim/surroundings.js";
 import type {
   CharacterId,
   Chest,
@@ -36,7 +37,7 @@ function missingList(
   const missing = tripMissing(
     plan,
     chest,
-    backpackCap(holder, mapId),
+    backpackCap(holder, suppressedOn(mapId)),
     MAPS[mapId],
   );
   return missing.length === 0 ? null : itemList(missing);

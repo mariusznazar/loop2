@@ -3,6 +3,7 @@
 import { backpackCap } from "./character.js";
 import { MAPS, type MapId } from "./data/maps.js";
 import { tripMissing } from "./trip.js";
+import { suppressedOn } from "./surroundings.js";
 import type {
   Character,
   Chest,
@@ -19,7 +20,7 @@ function missingOfSet(
   character: Pick<Character, "traits" | "gear" | "skills">,
   mapId: MapId,
 ): TripEntry[] {
-  const height = backpackCap(character, mapId);
+  const height = backpackCap(character, suppressedOn(mapId));
   return tripMissing(program.tripPlan, chest, height, MAPS[mapId]);
 }
 

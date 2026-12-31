@@ -36,7 +36,8 @@ import {
 } from "./fight-resources.js";
 import { putOn } from "./pieces.js";
 import { dodgeDraw, type DodgeSide } from "./random.js";
-import { healingOf, practiced, skillBonus, skillsOn } from "./skills.js";
+import { healingOf, practiced, skillBonus } from "./skills.js";
+import { skillsHere, suppressedHere } from "./surroundings.js";
 import type {
   Body,
   CharacterSkills,
@@ -460,7 +461,7 @@ function fought(
         : fight.practice,
   };
   return {
-    ...powerAtBlow(hit, piece, run.mapId),
+    ...powerAtBlow(hit, piece, suppressedHere(run)),
     damage,
     refill,
     broke: blow.broke,
@@ -646,9 +647,9 @@ function outcomeOf(fight: Fight): CombatOutcome {
   return fight.fled ? "characterFled" : "creatureDeparted";
 }
 
-/** The map run as the turns read it: the character's skills as its map lets them act (D-120). */
+/** The map run as the turns read it: the character's skills as the place where it stands lets them act (D-120). */
 function actingIn(run: MapRun): MapRun {
-  const skills = skillsOn(run.character.skills, run.mapId);
+  const skills = skillsHere(run);
   return { ...run, character: { ...run.character, skills } };
 }
 
@@ -768,7 +769,7 @@ function combatRound(
  * before the blow and the weapon breaks after it (D-457, D-145), and the turn marks the break. The
  * encounter ends when a side reaches zero health, when „Podmuch” ends it in flight, or at the limit of
  * rounds, each round the creature lost counted in it (D-146, D-140). The turns read the character's skills
- * as the map of the map run lets them act (`skillsOn`, D-120).
+ * as the place where it stands lets them act (`skillsHere`, D-120).
  *
  * Beside the result it gives the gear each turn leaves, for the scene, and the armour each turn broke,
  * for the event of a broken piece. Both stay out of the result and its records, which the saved game

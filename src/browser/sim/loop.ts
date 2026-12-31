@@ -30,6 +30,7 @@ import {
   wholeSetCheck,
   type WholeSetCheck,
 } from "./waiting-loop.js";
+import { suppressedOn } from "./surroundings.js";
 import type {
   AwayReportLine,
   Character,
@@ -99,14 +100,20 @@ function beginRun(
   const equipment = takeTrip(
     program.tripPlan,
     chest,
-    backpackCap(character, mapId),
+    backpackCap(character, suppressedOn(mapId)),
     map,
     chestPieces,
   );
   const started = newMapRun(
     map,
     seed,
-    programOf(state, program, character.id, character.skills, mapId),
+    programOf(
+      state,
+      program,
+      character.id,
+      character.skills,
+      suppressedOn(mapId),
+    ),
     { mapId, characterId: character.id },
     {
       traits,
@@ -346,7 +353,7 @@ export function advanceLoopRun(
     loop.program,
     characterId,
     going.character.skills,
-    going.mapId,
+    suppressedOn(going.mapId),
   );
   let run = going;
   let passed = 0;

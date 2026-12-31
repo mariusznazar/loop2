@@ -18,6 +18,7 @@ import {
   newUnderstanding,
   reachOf,
 } from "../../dist/browser/sim/understanding.js";
+import { suppressedOn } from "../../dist/browser/sim/surroundings.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame } from "./understanding-fixture.mjs";
 
@@ -54,7 +55,13 @@ function carriedOut(skills, program = PROGRAM) {
   const judged = judgeProgram(run, program, {
     reach: reachOf({ ...knowing, run }),
   });
-  const reduced = programOf(knowing, program, 1, skills, "forestDeep");
+  const reduced = programOf(
+    knowing,
+    program,
+    1,
+    skills,
+    suppressedOn("forestDeep"),
+  );
   return { judged, activity: chooseActivity(run, reduced) };
 }
 

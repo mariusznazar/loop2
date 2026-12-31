@@ -18,6 +18,7 @@ import { neighbours, sameHex } from "../../dist/browser/sim/hex.js";
 import { advanceLoopRun, startLoop } from "../../dist/browser/sim/loop.js";
 import { chooseCombatRule } from "../../dist/browser/sim/program.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
+import { suppressedOn } from "../../dist/browser/sim/surroundings.js";
 import { DOCUMENT_OF_33 } from "./carried-document-33.mjs";
 import "./rare-attack-fixture.mjs";
 
@@ -291,7 +292,7 @@ for (const [wayName, way] of Object.entries(WAYS))
         way.program(started),
         ALA,
         ready.character.skills,
-        MAP,
+        suppressedOn(MAP),
       );
       const inFight = (opponentHealth) => {
         const winner = chooseCombatRule(ready, picked, 100, opponentHealth);

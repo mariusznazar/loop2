@@ -213,7 +213,7 @@ test("a gone part lies outside every repertoire, so the program reduced to one l
   );
   assert.equal(
     outsideCondition(
-      { repertoire, known: repertoire, taught: repertoire },
+      { repertoire, known: repertoire, taught: repertoire, suppressed: [] },
       all(ALWAYS, GONE_CONNECTIVE),
     ).reason,
     "nie działa w tej wersji: na przemian",

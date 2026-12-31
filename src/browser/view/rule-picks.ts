@@ -43,7 +43,7 @@ import {
   editorRepertoire,
   knownRepertoire,
   SUPPRESSED_ON_MAP,
-  suppressedActionOn,
+  suppressedAction,
   understoodRepertoire,
 } from "../sim/understanding.js";
 import {
@@ -54,6 +54,7 @@ import {
   programTakesAction,
   programTakesCondition,
 } from "../sim/camp-programs.js";
+import { suppressedHere } from "../sim/surroundings.js";
 import type {
   Action,
   Condition,
@@ -220,7 +221,7 @@ function branchReason(state: GameState): string {
 
 /**
  * The reason of a condition the Understanding holds and the editor does not offer: a branch not
- * bought, or else the skill of a bought one suppressed on the map of the map run (D-120).
+ * bought, or else the skill of a bought one suppressed where the character stands (D-120).
  */
 function closedConditionReason(state: GameState, kind: ConditionKind): string {
   const skills = state.run?.character.skills ?? {};
@@ -232,8 +233,8 @@ function closedConditionReason(state: GameState, kind: ConditionKind): string {
 /**
  * The cells of the actions the Understanding holds, and the held action's kind where they do not hold
  * it, in the order of the data. An action that cannot be picked stands greyed with its reason (D-289):
- * a branch action not bought, an action with no target to name, or an action of a skill the map of the
- * map run suppresses. The actions of combat stand picked outside combat too. Pure.
+ * a branch action not bought, an action with no target to name, or an action of a skill suppressed
+ * where the character stands. The actions of combat stand picked outside combat too. Pure.
  */
 function actionCells(
   state: GameState,
@@ -335,7 +336,7 @@ function ownCellReason(
     return PICK_REASONS.noTarget;
   if (takesItem(kind) && heldTargets(state, programKind, kind).length === 0)
     return PICK_REASONS.noTarget;
-  if (closed && suppressedActionOn(kind, state.run?.mapId))
+  if (closed && suppressedAction(kind, suppressedHere(state.run)))
     return PICK_REASONS.suppressedOnMap;
   return null;
 }

@@ -2,7 +2,6 @@
 // that they can never hold together, or that a „Wędruj” above holds whenever they do and so always
 // wins. It holds no words.
 import { ACTIONS, type ActionDef } from "./data/actions.js";
-import type { MapId } from "./data/maps.js";
 import { holdsActionOfToday, isGonePart } from "./gone-parts.js";
 import type {
   CharacterSkills,
@@ -208,10 +207,9 @@ export function judged(
   rule: ProgramRule,
   reach: Reach,
   skills: CharacterSkills,
-  mapId: MapId | undefined,
 ): boolean {
   return (
-    outsideReason(reach, rule, skills, mapId) === null &&
+    outsideReason(reach, rule, skills) === null &&
     joinedConditionInRepertoire(reach.repertoire, group.condition)
   );
 }
@@ -226,22 +224,21 @@ function startsInCombat(rule: ProgramRule): boolean {
 /**
  * What the conditions of the rule `ruleId` and of its group say of it, a contradiction before
  * covering; null where they say nothing, and where there is no certainty: for a rule switched off,
- * one of more than 256 alternatives and one that shows a reason of its own. `reach`, `skills` and
- * `mapId` are what `outsideReason` takes.
+ * one of more than 256 alternatives and one that shows a reason of its own. `reach` and
+ * `skills` are what `outsideReason` takes.
  */
 export function ruleConditionFault(
   program: Program,
   ruleId: RuleId,
   reach: Reach,
   skills: CharacterSkills = {},
-  mapId?: MapId,
 ): RuleConditionFault | null {
   const placed = program.groups.flatMap((group) =>
     group.rules.map((rule) => ({ group, rule })),
   );
   const index = placed.findIndex(({ rule }) => rule.id === ruleId);
   const own = placed[index];
-  if (!own || !judged(own.group, own.rule, reach, skills, mapId)) return null;
+  if (!own || !judged(own.group, own.rule, reach, skills)) return null;
   const alternatives = conditionAlternatives(
     own.group.condition,
     own.rule.condition,
@@ -254,7 +251,7 @@ export function ruleConditionFault(
   const cover = placed.slice(0, index).find(({ group, rule }) => {
     if (!holdsActionOfToday(rule) || rule.action.kind !== "wander")
       return false;
-    if (!judged(group, rule, reach, skills, mapId)) return false;
+    if (!judged(group, rule, reach, skills)) return false;
     const wider = conditionAlternatives(group.condition, rule.condition);
     return wider !== null && holdsWhenever(wider, alternatives);
   });

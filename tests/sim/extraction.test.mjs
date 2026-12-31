@@ -505,12 +505,7 @@ test("a rule that extracts ore lies in the craftsman's repertoire once the ore i
   for (const [archetype, skills, unknown, chip, split] of cases) {
     const reach = reachFor(archetype, skills, unknown);
     const reason = (action) =>
-      outsideReason(
-        reach,
-        { id: 1, condition: ALWAYS, action },
-        skills,
-        "forest",
-      );
+      outsideReason(reach, { id: 1, condition: ALWAYS, action }, skills);
     assert.equal(reason(CHIP), chip, `${archetype}: chip`);
     assert.equal(reason(SPLIT), split, `${archetype}: split`);
   }

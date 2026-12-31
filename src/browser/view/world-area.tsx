@@ -29,6 +29,7 @@
  */
 import type { Ref } from "react";
 import type { GameEvent } from "../sim/run.js";
+import { suppressedHere } from "../sim/surroundings.js";
 import type { GameState, RuleId } from "../sim/types.js";
 import { encounterTurns } from "../sim/run-readouts.js";
 import { backpackBadges } from "./backpack-badges.js";
@@ -175,8 +176,8 @@ export function WorldGoods({
   const trip = tripTexts(state);
   const solved = solvedRunText(state);
   const practice = practiceText(run.practice, !run.characterCompletedMap);
-  const backpack = backpackBadges(run.character, run.mapId);
-  const gear = gearBadges(run.character, run.mapId);
+  const backpack = backpackBadges(run.character, suppressedHere(run));
+  const gear = gearBadges(run.character, suppressedHere(run));
   return (
     <div className="world-goods" hidden={packHidden && mapHidden}>
       <section className="card world-pack" hidden={packHidden}>

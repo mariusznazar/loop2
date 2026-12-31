@@ -16,6 +16,7 @@ import {
 } from "../../dist/browser/sim/game.js";
 import { judgeOnSeeds } from "../../dist/browser/sim/judging.js";
 import { startLoop } from "../../dist/browser/sim/loop.js";
+import { suppressedOn } from "../../dist/browser/sim/surroundings.js";
 import {
   editorRepertoire,
   knownRepertoire,
@@ -225,8 +226,10 @@ test("the program reduced for a character without a map is reduced as before, an
   const program = state.programs[0].program;
 
   const without = programOf(state, program, 1, character.skills);
-  const onDeadZone = programOf(state, program, 1, character.skills, DEAD_ZONE);
-  const onRavine = programOf(state, program, 1, character.skills, RAVINE);
+  const reducedOn = (mapId) =>
+    programOf(state, program, 1, character.skills, suppressedOn(mapId));
+  const onDeadZone = reducedOn(DEAD_ZONE);
+  const onRavine = reducedOn(RAVINE);
 
   assert.deepEqual(ruleKinds(without), ["spark", "kick"]);
   assert.deepEqual(ruleKinds(onDeadZone), ["kick"]);

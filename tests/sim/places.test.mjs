@@ -38,6 +38,7 @@ import {
   tripLoot,
   tripMissing,
 } from "../../dist/browser/sim/trip.js";
+import { suppressedOn } from "../../dist/browser/sim/surroundings.js";
 import { programFromRules } from "./program-fixture.mjs";
 
 const mapId = "forest";
@@ -77,7 +78,8 @@ function onTile(run, stock) {
 }
 
 const loot = (items) =>
-  lootBeaten(carrying(items).character, "wolf", 1, mapId, []).event;
+  lootBeaten(carrying(items).character, "wolf", 1, suppressedOn(mapId), [])
+    .event;
 
 test("a thing of 5 places goes in at 5 free places and not at 4, and the loot after it still goes in", (t) => {
   // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity"
@@ -215,11 +217,14 @@ test("an extraction asks for room for whole pieces of its material", (t) => {
   };
   const split = { kind: "split", resource: "ore" };
   assert.equal(
-    extractionRefusal(holding(11), mapId, 9, { ...split, kind: "chip" }),
+    extractionRefusal(holding(11), suppressedOn(mapId), 9, {
+      ...split,
+      kind: "chip",
+    }),
     "plecak pełny",
   );
   assert.equal(
-    extractionRefusal(holding(6), mapId, 9, split),
+    extractionRefusal(holding(6), suppressedOn(mapId), 9, split),
     "za mało miejsca w plecaku: 1 z 2",
   );
   const run = onTile(carrying(), { ore: 9 });

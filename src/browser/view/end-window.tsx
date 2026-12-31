@@ -28,6 +28,7 @@ import { backpackCap } from "../sim/character.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { type MapDef } from "../sim/data/map-defs.js";
 import { mapRunEnded } from "../sim/run-end.js";
+import { suppressedOn } from "../sim/surroundings.js";
 import type { GameMapRun, GameState } from "../sim/types.js";
 import type { ChronicleEntry } from "./chronicle-entries.js";
 import { runnerWords } from "./archetype-words.js";
@@ -122,7 +123,7 @@ function EndWindowButtons({
 }) {
   const warnings = tripWarnings(
     run.copy.program.tripPlan,
-    backpackCap(run.character, run.mapId),
+    backpackCap(run.character, suppressedOn(run.mapId)),
     map,
   );
   const ways = wayOnButtons(run);

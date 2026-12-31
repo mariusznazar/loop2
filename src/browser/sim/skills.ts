@@ -7,7 +7,6 @@ import {
   type PieceKind,
   type PieceNumberName,
 } from "./data/items.js";
-import { MAPS, type MapId } from "./data/maps.js";
 import { mapRunEnded } from "./run-end.js";
 import { toolShortening, type ToolGear } from "./tools.js";
 import {
@@ -29,15 +28,9 @@ import type {
 } from "./types.js";
 
 /**
- * The character skills the map `mapId` suppresses (D-120), read from the map's data; none without a
- * map, outside a map run.
+ * The skills less those `suppressed` names, with their practice and their bought branches; the very
+ * skills given where it names none. Inputs stay unchanged.
  */
-export function suppressedOn(mapId: MapId | undefined): readonly SkillId[] {
-  if (mapId === undefined) return [];
-  return MAPS[mapId].suppresses ?? [];
-}
-
-/** The skills less those `suppressed` names, with their practice and their bought branches. */
 export function skillsWithout(
   skills: CharacterSkills,
   suppressed: readonly SkillId[],
@@ -48,19 +41,6 @@ export function skillsWithout(
       ([id]) => !suppressed.includes(id as SkillId),
     ),
   );
-}
-
-/**
- * The skills as the map `mapId` lets them act (D-120): less those it suppresses, so that no branch
- * bought in them counts there; the very skills given where it suppresses none and without a map. For
- * what a map run reads of them: the character keeps its skills, which these never replace. Inputs stay
- * unchanged.
- */
-export function skillsOn(
-  skills: CharacterSkills,
-  mapId: MapId | undefined,
-): CharacterSkills {
-  return skillsWithout(skills, suppressedOn(mapId));
 }
 
 /** New characters own only practice and purchased ranks; all other skill values are derived. */
