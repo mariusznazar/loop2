@@ -49,11 +49,12 @@ export function cookingPieces(
 
 /**
  * The game minutes a dish works once eaten, from its row; null where the item is no dish (D-1023).
- * Readers ask here and not of the row, so a dish that slows nothing is read in one place.
+ * Readers ask here and not of the row, so that each effect a dish can hold is read in one place.
  */
 export function dishMinutes(item: ItemId): number | null {
   const dish = ITEMS[item].dish;
-  return dish?.slows?.minutes ?? dish?.hastens?.minutes ?? null;
+  const effect = dish?.slows ?? dish?.hastens ?? dish?.strengthens;
+  return effect?.minutes ?? null;
 }
 
 /**
@@ -84,6 +85,15 @@ export function dishEaten(dish: MapRun["dish"], item: ItemId): MapRun["dish"] {
  */
 export function dishHaste(item: ItemId): number {
   return ITEMS[item].dish?.hastens?.percent ?? 0;
+}
+
+/**
+ * The damage a dish adds to a blow of the action `kind`, 0 where the item is no dish or strengthens
+ * another action or none (D-1023, D-144).
+ */
+export function dishDamage(item: ItemId, kind: Action["kind"]): number {
+  const strengthens = ITEMS[item].dish?.strengthens;
+  return strengthens?.action === kind ? strengthens.damage : 0;
 }
 
 /** The bought ranks of the cook that the place where it stands lets act, as a cooking reads them. */

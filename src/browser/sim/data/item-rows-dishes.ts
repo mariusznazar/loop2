@@ -3,7 +3,7 @@
  * data. They stand apart from the other rows for the size of one file (D-425), and `items.ts` alone
  * reads them: it checks them as it checks its own rows. A dish holds no number of its own beyond its
  * food and its `dish` (D-1025), and `dish` stands beside `recipe` and is not one (D-1023). A dish holds
- * one effect: it slows a need, or it hastens a return.
+ * one effect: it slows a need, it hastens a return, or it strengthens an action.
  */
 export const DISH_ROWS = {
   berrySoup: {
@@ -70,6 +70,28 @@ export const DISH_ROWS = {
       ],
       hastens: { what: "natureEnergy", percent: 100, minutes: 180 },
       note: "grzyby",
+    },
+  },
+  stew: {
+    group: "food",
+    name: "gulasz",
+    gender: "masculine",
+    accusative: "gulasz",
+    instrumental: "gulaszem",
+    plural: { few: "gulasze", many: "gulaszy" },
+    icon: "stew",
+    description: "Treściwy gulasz, po którym postać mocniej uderza.",
+    revealedBy: { kind: "recipeGiven", item: "stew" },
+    keeping: "counted",
+    // Starting values, which a change of data tunes (D-1023, D-18).
+    food: { satiety: 60, minutes: 5 },
+    dish: {
+      of: [
+        { item: "meat", count: 2 },
+        { item: "mushroom", count: 1 },
+      ],
+      strengthens: { action: "strike", damage: 4, minutes: 180 },
+      note: "gulasz",
     },
   },
 } as const;

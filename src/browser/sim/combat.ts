@@ -11,6 +11,7 @@ import {
   struckWrap,
   underEffects,
 } from "./combat-spells.js";
+import { dishDamage } from "./cooking.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { BALANCE } from "./data/balance.js";
 import type { ItemId } from "./data/items.js";
@@ -429,8 +430,9 @@ type Acted = Partial<
 /**
  * A strike, a throw or a kick. A strike takes its weapon into an empty hand, deals its damage with the
  * bought ranks and wears its weapon (D-457, D-145); a throw takes its weapon the same way, deals its damage
- * and loses it (D-774); after either the power of that weapon acts (D-791). One the creature dodged,
- * `missed`, deals no damage, gives no practice, wears no weapon and starts no power (D-1262).
+ * and loses it (D-774); after either the power of that weapon acts (D-791). A working dish adds its damage
+ * to the action it strengthens (D-1023). One the creature dodged, `missed`, deals no damage, gives no
+ * practice, wears no weapon and starts no power (D-1262).
  */
 function fought(
   run: MapRun,
@@ -447,7 +449,10 @@ function fought(
   if (base === null)
     throw new Error("combat: selected strike has no weapon to strike with");
   const blow = afterBlow(character, action);
-  const damage = base + skillBonus(skills, "damage", action.kind);
+  const damage =
+    base +
+    skillBonus(skills, "damage", action.kind) +
+    (run.dish === null ? 0 : dishDamage(run.dish.item, action.kind));
   const hit: Fight = {
     ...fight,
     character: blow.character,
