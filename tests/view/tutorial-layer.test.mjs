@@ -741,3 +741,29 @@ test("a step of a later moment that ends while an open sheet waits does not stan
     assert.deepEqual(shownOf(store), [], "it never stood");
   });
 });
+
+// Catches a layer that keeps what the last step told of its frame after that step is gone, so that the same hint,
+// back beside an open sheet that leaves its frame no room, counts as shown though the player never saw it.
+test("a step that comes back after the hints are brought back does not count as shown while it waits at a sheet", async () => {
+  // decision: D-536 "That frame stands above each zone kept clear there, an open sheet with its buttons included; where the sheet leaves it no room, the step waits until the player closes the sheet, and stands then if its moment still lasts."
+  // decision: D-482 "A hint counts as shown once it has stood on the screen"
+  await onLayer(running(), async ({ store, hints, gameElement, document }) => {
+    onPhone(document);
+    await change(store, withBand);
+    await litAt(gameElement, "discoveryBand", {
+      left: 8,
+      top: 20,
+      right: 352,
+      bottom: 80,
+    });
+    assert.equal(hiddenOf(document), false, "precondition: it stands");
+    await change(store, withoutBand);
+    assert.deepEqual(shownOf(store), ["discovery"], "precondition: counted");
+    await doing(() => hints.restore());
+    await sheetAt(document, { left: 0, top: 100, right: 360, bottom: 640 });
+    await change(store, withBand);
+    assert.ok(hiddenOf(document), "precondition: it waits at the sheet");
+    await change(store, withoutBand);
+    assert.deepEqual(shownOf(store), [], "it never stood since");
+  });
+});

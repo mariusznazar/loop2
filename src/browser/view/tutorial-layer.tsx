@@ -86,7 +86,7 @@ import {
 export const TUTORIAL_MARKS = {
   /**
    * On the element a step lights up: the element's name from the data, or several names with a space between two, since
-   * one header may carry two hints (P-8).
+   * one header may carry two hints.
    */
   element: "data-tutorial",
   /** On a zone a step keeps clear. */
@@ -732,6 +732,8 @@ function LayerView({ options, marks, moves }: ViewProps) {
     key: string;
     on: boolean;
   } | null>(null);
+  // What a step told of its frame goes with it: the same hint drawn again later is framed anew.
+  if (framedAt !== null && framedAt.key !== drawingKey) setFramedAt(null);
   const drawnId = drawing?.id;
   const framed =
     drawing !== null &&
