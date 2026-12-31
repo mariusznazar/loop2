@@ -5951,9 +5951,8 @@ A bar whose tabs do not fit its width scrolls sideways inside its frame, snappin
 - **Based on:** none
 - **Relations:** derives from D-44 · derives from D-96 · derives from D-499
 - **Verification:** No invariant and no test checks the absence of arrow keys and of the roles of
-  tabs, the switch of the login card drawn as tabs, the look of the switch of the pace, that the tabs
-  of a map run in the phone layout are among these sections, the four tabs of Wiedza, or that a
-  further section of Siedziba takes a tab of its own. An agent compares a change with that part:
+  tabs, the switch of the login card drawn as tabs, the look of the switch of the pace, the four
+  tabs of Wiedza, or that a further section of Siedziba takes a tab of its own. An agent compares a change with that part:
   - complies: „Załóż konto” chosen in the switch with its text in `text-strong` and a line in `accent` at its bottom, and Space on „Zaloguj się” switching and moving focus to its address field; Drużyna and Skrzynka of Siedziba as two tabs in the computer layout too; the four tabs of Wiedza at a page area 360 px wide scrolling sideways, with a fade and a chevron at the edge beyond which a tab remains; „Program”, „Kronika”, „Plecak” and „Teren” of a map run as four tabs at a page area 360 px wide, the content of one shown at a time
   - violates: arrow keys moving between tabs, or `role="tab"`, with no change of this decision; the chosen tab marked by a line in `positive` or in `selected`; the switch of the pace drawn as tabs; a new section of Siedziba standing under its tabs rather than as a tab; a bar of four tabs on a phone wrapping to a second line
 - **Origin:** none

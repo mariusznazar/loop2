@@ -16,11 +16,12 @@
  * program, since in the phone layout the first card is the content of the tab „Plecak” and the second the
  * first part of the tab „Teren”, both read after the bar of the tabs (D-515, D-1420), and the grid of the
  * computer layout puts them right under the world area (D-311); the screen hides each card, and does not
- * leave it out, while its tab is not picked, so both stay at their place in the tree in both layouts. Both draw from props: the screen gives the game state with
- * its map run in place, the events of the simulation call that returned it, which the area hands to the
- * scene and to the body row, which reads a creature's blow from them (D-04, D-450), and, to the goods, for
- * the marked tile, hovered or tapped, the key and its two setters, which they
- * share with the table of revealed tiles in another area; a click on „Teraz” or „Potem” goes out through `onShowRule` (D-336).
+ * leave it out, while its tab is not picked, so both stay at their place in the tree in both layouts.
+ * Both draw from props: the screen gives the game state with its map run in place, the events of the
+ * simulation call that returned it, which the area hands to the scene and to the body row, which reads a
+ * creature's blow from them (D-04, D-450), and, to the goods, for the marked tile, hovered or tapped,
+ * the key and its two setters, which they share with the table of revealed tiles in another area; a
+ * click on „Teraz” or „Potem” goes out through `onShowRule` (D-336).
  * The area carries the marks of the steps of the first map run (D-482): the scene, the frame „Teraz / Potem”
  * and, through the body row, that row. It imports the pure functions of the DOM modules and
  * keeps the classes those modules give, so the rules of the stylesheet apply (D-265). Nothing runs

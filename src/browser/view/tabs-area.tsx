@@ -16,14 +16,14 @@
  * rule panel opened in the program leaves the area as it is.
  *
  * In the phone layout the screen draws the bar of the tabs „Program”, „Kronika”, „Plecak” and „Teren”
- * itself and gives the area the tab picked there (D-515): the area then draws no bar of its own, and holds
- * the chronicle, the content of „Kronika”, and the table, the last of „Teren” (D-1420), both in the page, each
- * `hidden` while its tab is not picked, so that the window of the list and its scroll stand at the
- * return (D-382). The chronicle keeps its place in the tree in both layouts, so a change of the width
- * does not build it anew. In the computer layout the bar of the area carries what the mockup draws
- * under the names: under „Kronika” the count of the entries gained while it is not shown, which the
- * chronicle memory keeps, and under „Teren” a standing description (D-276). Nothing runs when the
- * module is imported.
+ * itself and gives the area the tab picked there (D-515): the area then draws no bar of its own, and
+ * holds the chronicle, the content of „Kronika”, and the table, the last of „Teren” (D-1420), both in
+ * the page, each `hidden` while its tab is not picked, so that the window of the list and its scroll
+ * stand at the return (D-382). The chronicle keeps its place in the tree in both layouts, so a change
+ * of the width does not build it anew. In the computer layout the bar of the area carries what the
+ * mockup draws under the names: under „Kronika” the count of the entries gained while it is not shown,
+ * which the chronicle memory keeps, and under „Teren” a standing description (D-276). Nothing runs when
+ * the module is imported.
  */
 import { memo, useMemo, useState, useSyncExternalStore } from "react";
 import { TERRAIN_TAB_NAME } from "../sim/data/hints.js";

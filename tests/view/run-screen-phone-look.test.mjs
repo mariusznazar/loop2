@@ -231,8 +231,8 @@ test("an area the window of the end hides stays hidden although it draws no box:
 
 // D-515, D-1420, the human's remark on the request. Catches the two cards of the goods standing in the
 // document before the band and the bar and moved after them by `order`, so that a screen reader reads them
-// before the bar of the tabs while the eye sees them after it; the table of „Teren” standing before its drawing; and
-// any part of the column moved by `order`, which parts the order the eye sees from the one the reader and
+// before the bar of the tabs while the eye sees them after it; the table of „Teren” standing before its
+// drawing; and any part of the column moved by `order`, which parts the order the eye sees from the one the reader and
 // the keyboard follow.
 test("each tab shows its content after the bar in the order of the document, which the eye, the reader and the keyboard follow alike: the frame, the body row, the band, the bar, then the program, the chronicle, the backpack, or the drawing and the table", async () => {
   // decision: D-515 "The band of a discovery (D-122) stands above the tabs, under the body row, whichever tab is picked"

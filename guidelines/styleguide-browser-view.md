@@ -610,8 +610,8 @@ Co układ telefonu robi z ekranem:
 - Tekst ma te same rozmiary w obu układach: treść, nagłówek sekcji, nazwy, napisy drobne
   i tytuł ekranu, który ma 24 px także w układzie telefonu.
 - Obszary ekranu stoją w jednej kolumnie, jeden pod drugim (D-282): ekran przejścia — nagłówek,
-  scena i wiersz ciała, a pod nimi zakładki „Program”, „Kronika”, „Plecak” i „Teren” z jedną treścią naraz (D-311, D-276); inny ekran, na
-  przykład Mapy albo Postać — w kolejności, w jakiej obszary stoją w układzie komputera, od
+  scena i wiersz ciała, a pod nimi zakładki „Program”, „Kronika”, „Plecak” i „Teren” z jedną treścią
+  naraz (D-311, D-276, D-1420); inny ekran, na przykład Mapy albo Postać — w kolejności, w jakiej obszary stoją w układzie komputera, od
   lewej do prawej; zakładka „Wyposażenie” ekranu Postać, której dwie kolumny stoją w układzie
   komputera obok siebie, ma w układzie telefonu jedną kolumnę: ludzik z kafelkami pierwszy, a pod nim to,
   co stoi w drugiej kolumnie (D-282).
@@ -1307,7 +1307,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### The screen of a map run
 
-- **Decision:** D-314 · D-620 · D-621 · D-622 · D-711 · D-311 · D-515 · D-280 · D-281 · D-282 · D-346 · D-288 · D-482 · D-130 · D-132 · D-133 · D-135 · D-148 · D-271 · D-272 · D-291 · D-315 · D-316 · D-317 · D-319 · D-320 · D-321 · D-322 · D-334 · D-335 · D-336 · D-308 · D-349 · D-364 · D-720 · D-365 · D-366 · D-367 · D-372 · D-373 · D-415 · D-337 · D-509 · D-450 · D-178 · D-04 · D-407 · D-57 · D-58 · D-62 · D-64 · D-125 · D-186 · D-387 · D-455 · D-467 · D-471 · D-338 · D-339 · D-343 · D-344 · D-383 · D-46 · D-512 · D-513 · D-368 · D-370 · D-173 · D-122 · D-124 · D-185 · D-216 · D-188 · D-179 · D-208 · D-323 · D-507 · D-501 · D-276 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-396 · D-499 · D-550 · D-551 · D-552 · D-553 · D-554 · D-555 · D-830 · D-831 · D-832 · D-833 · D-834 · D-835 · D-1100 · D-1300 · D-1240 · D-1242 · D-1243 · D-1260 · D-1262 · D-1263 · D-1264
+- **Decision:** D-314 · D-620 · D-621 · D-622 · D-711 · D-311 · D-515 · D-1420 · D-280 · D-281 · D-282 · D-346 · D-288 · D-482 · D-130 · D-132 · D-133 · D-135 · D-148 · D-271 · D-272 · D-291 · D-315 · D-316 · D-317 · D-319 · D-320 · D-321 · D-322 · D-334 · D-335 · D-336 · D-308 · D-349 · D-364 · D-720 · D-365 · D-366 · D-367 · D-372 · D-373 · D-415 · D-337 · D-509 · D-450 · D-178 · D-04 · D-407 · D-57 · D-58 · D-62 · D-64 · D-125 · D-186 · D-387 · D-455 · D-467 · D-471 · D-338 · D-339 · D-343 · D-344 · D-383 · D-46 · D-512 · D-513 · D-368 · D-370 · D-173 · D-122 · D-124 · D-185 · D-216 · D-188 · D-179 · D-208 · D-323 · D-507 · D-501 · D-276 · D-279 · D-39 · D-40 · D-42 · D-43 · D-44 · D-396 · D-499 · D-550 · D-551 · D-552 · D-553 · D-554 · D-555 · D-830 · D-831 · D-832 · D-833 · D-834 · D-835 · D-1100 · D-1300 · D-1240 · D-1242 · D-1243 · D-1260 · D-1262 · D-1263 · D-1264
 - **Invariant:** none
 - **Good:** Plakietka nad głową maga nad ciepłem sceny, w swoich kolorach.
 - **Bad:** Szron pod ciepłem i złotem sceny.

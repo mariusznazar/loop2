@@ -1,8 +1,8 @@
 // The screen of a map run in the phone layout (D-515, D-346, D-370, D-482) on jsdom through
 // tests/view/page-document.mjs (D-264): the layout of the page (page-layout.ts), read from the page
 // area, given to the screen as the game view gives it, and the one tree of the screen with the bar of
-// the tabs „Program”, „Kronika”, „Plecak” and „Teren”, the content of a tab not picked hidden and not left out,
-// the counters under the names of the tabs, and the picks of the chronicle memory, which hold each
+// the tabs „Program”, „Kronika”, „Plecak” and „Teren”, the content of a tab not picked hidden and not
+// left out, the counters under the names of the tabs, and the picks of the chronicle memory, which hold each
 // layout's own pick across a change of the width. The screen is built as tests/view/run-screen.test.mjs
 // builds it: a program panel of its own, a real state of the screen Przejście and controls that make
 // the real simulation calls. jsdom applies no `@media` block and lays nothing out, so where the
@@ -390,9 +390,10 @@ test("in the phone layout the band of a discovery stands above the bar of the ta
 });
 
 // D-515, D-1420. Catches a pick that does not reach the memory, a content shown under another tab, the
-// drawing of the map or the table left in „Plecak”, „Powiększ” beside the drawing, and a content built anew at a return to its tab, which
-// would lose the window of the chronicle's list and its scroll (D-382).
+// drawing of the map or the table left in „Plecak”, „Powiększ” beside the drawing, and a content built
+// anew at a return to its tab, which would lose the window of the chronicle's list and its scroll (D-382).
 test("each tab of the phone shows its content alone, and a content left and come back to is the same element, the chronicle's list included", async () => {
+  // decision: D-276 "The sections of a screen that the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike — Drużyna and Skrzynka of Siedziba, Wyposażenie and Umiejętności of Postać, Krainy, Co daje and Postęp of Mapy, Czynności, Przedmioty, Stworzenia and Umiejętności of Wiedza, Kronika and Teren under the world of a map run and, in the phone layout, Program, Kronika, Plecak and Teren of a map run —, while sections read together, such as the goal, the terrain and what is here on the page of a map, stand as cards beside or under one another."
   // decision: D-515 "The tabs hold one content at a time: „Program” the program, whose list of rules the editing of a rule or a rule group replaces while it stands (D-288), „Kronika” the chronicle, and „Plecak” and „Teren” what D-1420 gives them."
   // decision: D-1420 "In the phone layout the drawing of the map with the line of a tile and the table of revealed tiles under it have a tab of their own, „Teren”, and „Plecak” holds only the backpack, the gear and the lines below them (D-186)."
   await withPage(async (page) => {
