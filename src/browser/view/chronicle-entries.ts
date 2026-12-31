@@ -666,9 +666,9 @@ function lossReason({ lost }: LootEvent): string {
  * The entry of the loot of a beaten attack (D-340, D-480), with no actor, at the game minute the turns
  * of its encounter resolve: „Bierze łup: {lista}” where all of it goes into the backpack, „Bierze łup:
  * {wzięte}; przepada, bo plecak pełny: {stracone}” where a part of it does, and „Łup przepada, bo plecak
- * pełny: {lista}” where none does, with another reason in both where a thing of several places is lost (`lossReason`).
- * It is an action's entry, as the refill of the hand is. Null for a
- * loot with nothing taken and nothing lost. Pure.
+ * pełny: {lista}” where none does, with another reason in both where a thing of several places is lost
+ * (`lossReason`). It is an action's entry, as the refill of the hand is. Null for a loot with nothing
+ * taken and nothing lost. Pure.
  */
 function lootEntry(loot: LootEvent): ChronicleEntry | null {
   if (loot.taken.length === 0 && loot.lost.length === 0) return null;
