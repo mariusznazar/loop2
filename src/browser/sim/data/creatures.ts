@@ -40,7 +40,13 @@ export type CreatureDefence = {
   against: readonly ("strike" | "kick")[];
   stamina: { max: number; cost: number; regain: number };
 } & (
-  { kind: "dodge"; chance: number } | { kind: "counterattack"; damage: number }
+  | { kind: "dodge"; chance: number }
+  | {
+      kind: "counterattack";
+      damage: number;
+      /** Those of `against` it also strikes back at; after any other it only loses the stamina. */
+      strikesBackAt: CreatureDefence["against"];
+    }
 );
 
 export type CreatureDef = {
@@ -150,6 +156,7 @@ export const CREATURES = {
       kind: "counterattack",
       damage: 15,
       against: ["strike", "kick"],
+      strikesBackAt: ["strike"],
       stamina: { max: 100, cost: 100, regain: 50 },
     },
     defenceWords: "na cios bronią odpowiada ciosem",

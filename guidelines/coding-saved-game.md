@@ -233,14 +233,16 @@ Rundę walki w zapisie wyniku walki czyta `exchange`: miejsce zapowiedzianego ci
 (`announced`, `null` w turze, którą stworzenie traci), to, czy stworzenie miało siły na
 obronę (`defends`), działanie postaci z odpowiedzią stworzenia (`reaction`), turę
 stworzenia z obroną postaci (`defence`) i siły obu stron po turze postaci, po turze
-stworzenia i na końcu rundy (`strengths`). Wczytanie porównuje pola tego zapisu tylko
-między sobą i niczego z danymi gry (D-213):
+stworzenia i na końcu rundy (`strengths`). Wczytanie porównuje pola tego zapisu
+między sobą, a z danymi gry tylko czynność, po której stoi odpowiedź stworzenia (D-213):
 
 - tura stracona nie ma zapowiedzi ani obrony stworzenia, a cios stoi tylko tam, gdzie
   stworzenie go zapowiedziało; miejsca zapowiedzianego ciosu wczytanie nie porównuje
   z kolejnością ciosów w danych;
 - odpowiedź stworzenia (`reaction`) stoi tylko w rundzie, w której miało ono siły na
-  obronę, i tylko przy „Uderz”, „Kopnij” i „Iskra”;
+  obronę, i tylko po czynności, którą dane gry wymieniają: taka, przed którą broni się
+  któreś stworzenie (`defence.against`), albo czynność gałęzi, która zabiera stworzeniu
+  siły obrony (`drainsDefence`);
 - działanie chybione (`missed`) ma unik stworzenia z `avoided` równym `true`, a nie ma
   obrażeń, `power` ani pękniętej broni;
 - kontratak nie dodaje postaci zdrowia; jego obrażenia mogą być większe niż zdrowie, które

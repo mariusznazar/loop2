@@ -725,6 +725,8 @@ build of the document, and a document whose fields disagree so is refused. The o
 is the refusal of a game state in which the game cannot go on, today only the Understanding without „Zawsze” or „Eksploruj” and the Understanding without any archetype, and a further such refusal takes a change of this
 decision.
 
+One agreement of fields reads the data of the game, that of the reaction of a creature with the action it follows: the document is refused so where the data name that action neither as one a creature defends against nor as one that takes the defence of a creature, also where a later change of the data took the action out.
+
 A document of the current version that the load refuses goes, unless D-206 discards it whole, to the reader of D-206, which puts what it understands into a new game and names what was lost, and the page writes one line to the console with the fact, the version and the kind of the refusal and nothing of the document. The load stays as strict as above and is the last gate of every game the reader makes: a refusal there is an error of the reader's code, not of the document. The load calls nothing of the reader, and the reader checks single values with the checks of the load and holds no copy of them.
 
 - **Scope:** simulation, browser-view, agent-workflow
@@ -755,9 +757,13 @@ state above a limit of the data is borne by the simulation, which keeps the limi
 (D-386). A check of a game state against today's rules and data refuses the saves of players at
 every deployment that tightens the data without raising the version, and makes every change of a
 rule ask for a second change of the load by hand. The load trims nothing, since the silent removal of
-what a player holds would be a silent fault. The agreement of fields of one document reads no game
-data, so no change of the balance or of the data ever makes it refuse; it refuses a crafted
-document or one a fault of the game wrote. The Understanding without „Zawsze” or „Eksploruj” leaves a game in which the character never explores, and the rule the game writes at the first chill (D-123) would stand as „jeszcze nieodkryte: Eksploruj”, so its refusal stays, named narrowly,
+what a player holds would be a silent fault. An agreement of fields of one document that reads no game
+data is one no change of the balance or of the data ever makes refuse; it refuses a crafted
+document or one a fault of the game wrote. The one on the reaction of a creature reads the data,
+because a list of those actions held by the load beside them has to follow every action a creature
+or a branch gains, and where it does not the game refuses rounds it wrote itself. Accepted with it:
+a change of the data that takes such an action out refuses a saved game state whose last fight holds
+a reaction after it, which then goes to the reader of D-206. The Understanding without „Zawsze” or „Eksploruj” leaves a game in which the character never explores, and the rule the game writes at the first chill (D-123) would stand as „jeszcze nieodkryte: Eksploruj”, so its refusal stays, named narrowly,
 so that a further exception is a decision and not the judgement of the author of a change. The Understanding without any archetype leaves a game in which the player can create no character, so it is refused for the same reason and in the same sentence; one that holds an archetype other than the mage can be played on and loads. Accepted with it: the exception covers a saved game state the game itself never makes, and in a game that knows the craftsman alone no mage can be created. A damaged document of the current version would otherwise cost the player the whole game while most of it can be read, and the line in the console keeps a fault of the game that wrote it from vanishing without a trace.
 *Rejected:* the load in the browser view, which then replaces the game state itself — the breach of
 D-04; a lenient load that fills missing keys — every check of the load would have two meanings, and that it repairs nothing could no longer be read from the code; an error of the code answered as a refusal, as it was, with a line in the
@@ -772,7 +778,7 @@ rules comes back as a second copy of what the simulation knows, with no test kee
 does not hold with hundreds of maps and items; the refusal of the Understanding without „Zawsze”
 and „Eksploruj” dropped — the save loads, the character never explores, and the player gets no explanation of why; the load adding „Eksploruj” to such an Understanding — nothing is lost, but the state it loads differs from the one saved, and that exception from the load that repairs nothing stays for every later change; the agreement of fields of one document dropped as rules of the game — the
 load is shorter by a few checks, but a document at odds with itself enters the game, and no test
-of a state above the limits covers it; the Understanding without any archetype loaded as it stands — the player finds no archetype to create a character of and is stuck, and the screen gets a sentence for a saved game state the game never makes; every Understanding without the mage refused — it discards a game that can be played on; the mage always free to create, whatever the Understanding holds — every place that asks the Understanding for its archetypes has to count the mage as known; the reader kept for older versions alone — a damaged saved game state of the current version is still lost whole.
+of a state above the limits covers it; the Understanding without any archetype loaded as it stands — the player finds no archetype to create a character of and is stuck, and the screen gets a sentence for a saved game state the game never makes; every Understanding without the mage refused — it discards a game that can be played on; the mage always free to create, whatever the Understanding holds — every place that asks the Understanding for its archetypes has to count the mage as known; the reader kept for older versions alone — a damaged saved game state of the current version is still lost whole; the actions a creature's reaction may follow listed in the load beside the data of the game — a new action that a creature answers has the game refuse the rounds it wrote until the list gains it too.
 
 ### D-351 — How does loop2 keep the imports of its parts within the dependencies its part map allows?
 

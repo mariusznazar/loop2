@@ -1192,6 +1192,7 @@ test("the bear has its icon, 66 health, two paw blows and a crush, and counterat
       kind: "counterattack",
       damage: 15,
       against: ["strike", "kick"],
+      strikesBackAt: ["strike"],
       stamina: { max: 100, cost: 100, regain: 50 },
     },
     defenceWords: "na cios bronią odpowiada ciosem",

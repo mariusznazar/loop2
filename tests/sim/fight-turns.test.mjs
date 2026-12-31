@@ -455,6 +455,25 @@ test("a kick takes the stamina of a defence from a bear that can defend, and bri
   assert.equal(result.exchanges[1].creatureAction.characterHealth, 86);
 });
 
+// Catches a counterattack that answers an action named in the rules of a fight and not in the data.
+test("a bear strikes back at the actions its data name, and at no other", () => {
+  const { strikesBackAt } = CREATURES.bear.defence;
+  const held = strikesBackAt.splice(0, strikesBackAt.length, "kick");
+  try {
+    const kicked = fight([rule(does("kick"))], { creature: "bear" });
+    assert.deepEqual(reactions(kicked, 1), [
+      { kind: "counterattack", damage: 15, characterHealth: 85 },
+    ]);
+    const struck = fight([rule(CLUB)], {
+      creature: "bear",
+      pieces: { mainHand: club(5) },
+    });
+    assert.deepEqual(reactions(struck, 1), [{ kind: "drained" }]);
+  } finally {
+    strikesBackAt.splice(0, strikesBackAt.length, ...held);
+  }
+});
+
 test("a counterattack is a blow for the shield, the breastplate, „płomyk” and Otulina", () => {
   // decision: D-1262 "A counterattack is a blow of the creature for the shield, the breastplate, a waiting „płomyk” and the Otulina of „Druga skóra”, the character does not dodge it, and a creature that the character's blow beats does not give it."
   // decision: D-1021 "The counterattack of a creature (D-1262) is among the blows that the one sum of the shield and the breastplate lowers."

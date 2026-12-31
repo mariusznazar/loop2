@@ -49,6 +49,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/chest-leave.ts` | copy | — |
 | `src/browser/sim/closed-outings.ts` | copy | — |
 | `src/browser/sim/combat-pieces.ts` | copy | — |
+| `src/browser/sim/combat-rules.ts` | copy | — |
 | `src/browser/sim/combat-spells.ts` | copy | — |
 | `src/browser/sim/combat.ts` | copy | — |
 | `src/browser/sim/completed-understanding.ts` | copy | — |
