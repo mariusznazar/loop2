@@ -4,7 +4,7 @@
 // name for it. The screen is built by the entry of Mapy on jsdom through tests/view/page-document.mjs
 // (D-264), on a real judging cache over a storage backed by a map and the real simulation. The entry moves
 // between the catalog and the page the way the registry moves it, through `placed`. The numbers in the cases
-// that offer a record to the cache are the foundation's own examples (24 of the bear's 70, then 10 and 30);
+// that offer a record to the cache are the foundation's own examples (24 of the bear's 66, then 10 and 30);
 // the cases that judge on the screen derive their expected number from the judging of the simulation itself,
 // asked for apart from the screen, since no reference program takes exactly 24 of the bear's health. Real
 // focus and rendering are the browser check's (D-88).
@@ -171,13 +171,11 @@ async function judge(instance, store) {
   assert.ok(store.acts.length > before, "the judging was asked for");
 }
 
-// The bear's health 70 and strike 12 are those of creatures.ts, tuned for Las — matecznik (D-438). The
-// record reads „z 70”, not „ze 70”: the number starts with „sie”, not with „sze” or „st”, and is no zero,
-// so the rule of the screen Mapy (guidelines/styleguide-browser-view.md) gives „z”. Every expectation
-// below that held the bear's former 120 and 20 takes these numbers instead, and nothing else changes.
+// The bear's health is 66 and the blow of its strongest move 24 (D-1240). The record reads „ze 66”: the
+// number starts with „sze”, so the rule of the screen Mapy (guidelines/styleguide-browser-view.md) gives „ze”.
 // Catches a record that stands in the rows alone or on the page alone, in a role other than `text`, or
 // outside the facts of the row.
-test("a record of 24 of the bear's 70 stands in the rows of Las — matecznik among their facts in „Co daje” and „Postęp”, and on its page in „Co tu jest”, in the role text", async () => {
+test("a record of 24 of the bear's 66 stands in the rows of Las — matecznik among their facts in „Co daje” and „Postęp”, and on its page in „Co tu jest”, in the role text", async () => {
   // decision: D-325 "A map whose data name a creature for the record shows the number of D-440 in its row."
   // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the lists of the catalog and on its page from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
   await withPage(async (page) => {
@@ -197,11 +195,11 @@ test("a record of 24 of the bear's 70 stands in the rows of Las — matecznik am
       for (const row of rows) {
         assert.equal(
           factsOf(row),
-          `${LAIR_FACTS} · niedźwiedź: 24 z 70`,
+          `${LAIR_FACTS} · niedźwiedź: 24 ze 66`,
           `${tab}: among the facts, after the others`,
         );
         const record = row.querySelector(".maps-catalog-record");
-        assert.equal(record.textContent, "niedźwiedź: 24 z 70");
+        assert.equal(record.textContent, "niedźwiedź: 24 ze 66");
         assert.equal(colour(record), "var(--text)", `${tab}: the role text`);
         assert.equal(
           colour(row.querySelector(".maps-catalog-fact")),
@@ -212,12 +210,12 @@ test("a record of 24 of the bear's 70 stands in the rows of Las — matecznik am
     }
 
     await moveTo(instance, LAIR_PAGE);
-    assert.deepEqual(pageRecord(instance), ["niedźwiedź: 24 z 70"]);
+    assert.deepEqual(pageRecord(instance), ["niedźwiedź: 24 ze 66"]);
     const bear = bearItem(instance);
     assert.ok(bear !== undefined, "the bear stands in „Co tu jest”");
     assert.equal(
       all(bear, ".map-page-detail")[0].textContent,
-      "70 zdrowia · cios 12",
+      "66 zdrowia · cios 24",
       "the number stands at the bear's lines",
     );
     assert.ok(
@@ -250,7 +248,7 @@ test("a record offered lower leaves the number, one offered higher raises it, in
     const instance = await enterAt(page, store, cache, LIST);
     await pickTab(instance, "Postęp");
     const shows = async (number) => {
-      const line = `niedźwiedź: ${number} z 70`;
+      const line = `niedźwiedź: ${number} ze 66`;
       await inAct(() => instance.drawResult());
       assert.ok(lairRows(instance).length > 0, "Las has its row");
       for (const row of lairRows(instance))
@@ -293,15 +291,15 @@ test("nothing stands in the rows or on the page before the first judging on the 
     await moveTo(instance, LAIR_PAGE);
     assert.deepEqual(pageRecord(instance), []);
     assert.ok(
-      !instance.element.textContent.includes("z 70"),
+      !instance.element.textContent.includes("ze 66"),
       "no number and no 0 anywhere on the page",
     );
     cache.offerRecord(LAIR, BEAR, 0);
     await inAct(() => instance.drawResult());
-    assert.deepEqual(pageRecord(instance), ["niedźwiedź: 0 z 70"]);
+    assert.deepEqual(pageRecord(instance), ["niedźwiedź: 0 ze 66"]);
     await moveTo(instance, LIST);
     for (const row of lairRows(instance))
-      assert.equal(factsOf(row), `${LAIR_FACTS} · niedźwiedź: 0 z 70`);
+      assert.equal(factsOf(row), `${LAIR_FACTS} · niedźwiedź: 0 ze 66`);
   });
 });
 
@@ -376,8 +374,8 @@ test("a judging on the page offers the largest damage of its twelve seeds to the
   // decision: D-440 "On a map whose data name a creature for the record, the game remembers in the browser that made it the record of the most health of that creature that any judging took in one fight, a fight the character won giving the creature's whole health, a fight in which the character died counting as any other and a seed with no fight giving 0, and the largest of the twelve seeds of a judging counting."
   // decision: D-440 "The record stays through a change of the program and the death of a character, a judging that took more raises it, it stands in the row of the map in the lists of the catalog and on its page from the first judging on that map and never before it, and after a change of the numbers of that creature the record made at its former numbers shows nothing (D-441)."
   await withPage(async (page) => {
-    const small = REFERENCE_PROGRAMS.forestSettledPatrol;
-    const large = REFERENCE_PROGRAMS.forestDeepBest;
+    const small = REFERENCE_PROGRAMS.forestDeepBest;
+    const large = REFERENCE_PROGRAMS.forestSettledPatrol;
     const base = gameWith(small);
     // A second program on the list, and each program's judging asked for apart from the screen.
     const second = createProgram(base).state;
@@ -409,7 +407,7 @@ test("a judging on the page offers the largest damage of its twelve seeds to the
     assert.equal(cache.readRecord(LAIR, BEAR), smallDamage);
     assert.deepEqual(
       pageRecord(instance),
-      [`niedźwiedź: ${smallDamage} z 70`],
+      [`niedźwiedź: ${smallDamage} ze 66`],
       "the screen's one draw after the act shows the record on the page",
     );
 
@@ -421,7 +419,9 @@ test("a judging on the page offers the largest damage of its twelve seeds to the
       largeDamage,
       "a judging that took more raises it",
     );
-    assert.deepEqual(pageRecord(instance), [`niedźwiedź: ${largeDamage} z 70`]);
+    assert.deepEqual(pageRecord(instance), [
+      `niedźwiedź: ${largeDamage} ze 66`,
+    ]);
 
     store.set(pickProgram(store.get(), 1, smallProgramId).state);
     await inAct(() => instance.drawResult());
@@ -431,13 +431,15 @@ test("a judging on the page offers the largest damage of its twelve seeds to the
       largeDamage,
       "a judging that took less leaves it",
     );
-    assert.deepEqual(pageRecord(instance), [`niedźwiedź: ${largeDamage} z 70`]);
+    assert.deepEqual(pageRecord(instance), [
+      `niedźwiedź: ${largeDamage} ze 66`,
+    ]);
 
     await moveTo(instance, LIST);
     await pickTab(instance, "Co daje");
     for (const row of lairRows(instance))
       assert.ok(
-        factsOf(row).endsWith(`niedźwiedź: ${largeDamage} z 70`),
+        factsOf(row).endsWith(`niedźwiedź: ${largeDamage} ze 66`),
         "the row shows the same record",
       );
   });
@@ -458,7 +460,7 @@ test("a change of the program and the loss of the character leave the number as 
       damage > 0,
       "precondition: the judging took health from the bear",
     );
-    const line = `niedźwiedź: ${damage} z 70`;
+    const line = `niedźwiedź: ${damage} ze 66`;
     assert.ok(
       instance.element.querySelector(".send-card-program .maps-who-mark") !==
         null,
@@ -523,7 +525,7 @@ test("a screen built anew on the same storage shows the record again, and a stor
     );
     await pickTab(first, "Co daje");
     for (const row of lairRows(first))
-      assert.ok(factsOf(row).endsWith("niedźwiedź: 24 z 70"));
+      assert.ok(factsOf(row).endsWith("niedźwiedź: 24 ze 66"));
     await inAct(() => first.dispose());
     const other = openJudgingCache({
       accountId: ACCOUNT,
@@ -542,12 +544,12 @@ test("a screen built anew on the same storage shows the record again, and a stor
 // attacker the map does not name for it.
 test("the line of the record takes the creature's name and health from the data, and stands at the named attacker alone", () => {
   // decision: D-327 "„Co tu jest” holds each resource with its icon, name, approximate number of tiles that hold it, stock and renewal, or „nie odnawia się” in `warning`, and after them each creature that attacks there with its icon, its name in `danger`, its health and blow, the chance of an attack in a minute, the quiet time and one total number, the mean gap between attacks counted with it, and, at the creature a map's data name for the record, the number of D-440."
-  const { forestLair, forestDeep } = MAPS;
-  assert.equal(recordLine(forestLair, 24), "niedźwiedź: 24 z 70");
-  assert.equal(recordLine(forestLair, 0), "niedźwiedź: 0 z 70");
+  const { forestLair, forestRavine } = MAPS;
+  assert.equal(recordLine(forestLair, 24), "niedźwiedź: 24 ze 66");
+  assert.equal(recordLine(forestLair, 0), "niedźwiedź: 0 ze 66");
   assert.equal(recordLine(forestLair, null), null, "no record, no line");
   assert.equal(
-    recordLine(forestDeep, 24),
+    recordLine(forestRavine, 24),
     null,
     "a map that names no creature",
   );
@@ -556,10 +558,10 @@ test("the line of the record takes the creature's name and health from the data,
     "wilk: 7 z 24",
   );
   const [bear] = attackerLines(forestLair, 24);
-  assert.equal(bear.record, "niedźwiedź: 24 z 70");
+  assert.equal(bear.record, "niedźwiedź: 24 ze 66");
   assert.equal(attackerLines(forestLair)[0].record, undefined);
   assert.equal(
-    attackerLines(forestDeep, 24)[0].record,
+    attackerLines(forestRavine, 24)[0].record,
     undefined,
     "the wolf of a map that names no creature for the record has none",
   );
@@ -572,7 +574,7 @@ test("the line of the record takes the creature's name and health from the data,
   };
   assert.deepEqual(
     attackerLines(other, 24).map((line) => line.record),
-    [undefined, "niedźwiedź: 24 z 70"],
+    [undefined, "niedźwiedź: 24 ze 66"],
     "only the attacker the map names for the record carries it",
   );
 });
