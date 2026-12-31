@@ -1,5 +1,5 @@
 // The advice that a program's layout invites (D-1190, D-1191): a long rule group, and the same rules in a second
-// place. The expected values are written out by hand from the task's points 2 to 5 and from the two decisions.
+// place. The expected values are written out by hand from the two decisions.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -22,6 +22,7 @@ import {
 const HUNGRY = below("satietyBelow", 30);
 const eat = (item) => ({ kind: "eat", item });
 const gather = (resource) => ({ kind: "gather", resource });
+const few = (item, value) => ({ kind: "itemBelow", item, value });
 const USE_4 = { use: 4 };
 
 /** The three rules that stand in two places: the same conditions and actions, in the same order. */
@@ -124,7 +125,7 @@ test("with no fitting program, the first other group of the same program is name
 });
 
 test("a group without a name is named by its number in the program", () => {
-  // Task point 9, group variant: a group without a name is named by its number in the program.
+  // A group without a name is named by its number in the program.
   const second = { ...programOf(THREE, THREE_COPY).groups[1], name: "  " };
   const shown = {
     ...programOf(THREE),
@@ -188,26 +189,51 @@ test("the program shown is no second place of its own rules", () => {
   assert.equal(sameRulesAdvice(shown, "map", [same]), null);
 });
 
-// The course of a program played as the task's point 8 splits it, and as point 9 puts a function in: the same
-// course each time, minute by minute (D-1190, D-1191).
+// The course of a program split as the long-group advice says, and with a function put in as the same-rules advice
+// says: the same course each time, minute by minute (D-1190, D-1191).
 const MINUTES = 90;
 
-test("a long group split as point 8 says plays the same course as before the split", () => {
+/** Fails where a rule of `ids` never starts in `played`, since a course says nothing of a rule that never acts. */
+function assertActed(played, ids) {
+  const counts = new Map(played.at(-1).counts);
+  for (const id of ids) assert.ok(counts.get(id) > 0, `rule ${id} acts`);
+}
+
+/**
+ * Eight rules of which the first six have conditions that fail part of the time, so the last two act too: the
+ * seventh, while the character is not full, stands above the eighth, which holds always.
+ */
+const EIGHT_ACTING = [
+  rule(1, HUNGRY, eat("berry")),
+  rule(2, few("stick", 2), gather("stick")),
+  rule(3, few("berry", 2), gather("berry")),
+  rule(4, below("satietyBelow", 60), eat("berry")),
+  rule(5, few("stick", 4), gather("stick")),
+  rule(6, few("berry", 4), gather("berry")),
+  rule(7, below("satietyBelow", 99), EXPLORE),
+  rule(8, ALWAYS, WANDER),
+];
+
+test("a long group split as the advice says plays the same course as before the split", () => {
   // decision: D-1190 "When an editing of a program rule or of a rule group closes (D-288) and a rule group of the program on the screen holds at least eight program rules, a use of a function (D-1141) counted as one, a step of the tutorial (D-482) advises splitting that group so that the program acts as before: a new rule group with the same condition right below it, and the last rules moved there in the same order"
-  const eight = rulesFrom(1, 8);
-  const whole = programOf(eight);
-  const split = programOf(eight.slice(0, 6), eight.slice(6));
+  const whole = programOf(EIGHT_ACTING);
+  const split = programOf(EIGHT_ACTING.slice(0, 6), EIGHT_ACTING.slice(6));
   for (const seedMs of [1000, 2000]) {
     const asked = { mapId: "forest", seedMs, minutes: MINUTES };
     const before = course(gameWith([saved(1, "Las", whole)]), asked);
     const after = course(gameWith([saved(1, "Las", split)]), asked);
+    assertActed(before, [7, 8]);
     assertSameCourse(after, before, `split, seed ${seedMs}`);
   }
 });
 
-test("rules that stand in two places play the same course with a function put in one of them as point 9 says", () => {
+test("rules that stand in two places play the same course with a function put in one of them as the advice says", () => {
   // decision: D-1191 "When an editing of a program rule or of a rule group closes (D-288) and all the program rules of a rule group of the program on the screen, at least three, stand in a second place too, directly one after another, in the same order, with the same conditions and actions, a step of the tutorial (D-482) advises making a function of them by „Zrób z tego funkcję” (D-1142) and putting it in the second place instead of those rules"
-  const group = THREE;
+  const group = [
+    rule(1, few("stick", 2), gather("stick")),
+    rule(2, below("satietyBelow", 99), EXPLORE),
+    rule(3, ALWAYS, WANDER),
+  ];
   const twin = programOf(group, [OTHER]);
   const functionUsed = programOf([rule(1, ALWAYS, USE_4)], [OTHER]);
   const functions = [functionOf(4, "Funkcja", group)];
@@ -222,6 +248,7 @@ test("rules that stand in two places play the same course with a function put in
         named: twinNumbers(twins),
       },
     );
+    assertActed(plain, [1, 2, 3]);
     assertSameCourse(used, plain, `function, seed ${seedMs}`);
   }
 });
