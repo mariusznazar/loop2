@@ -1,0 +1,11 @@
+import { newGame } from "../../dist/browser/sim/game.js";
+import { actionPickGroups } from "../../dist/browser/view/rule-picks.js";
+import { usesBackpack } from "../../dist/browser/view/scene-gathering.js";
+import { fullUnderstanding } from "./understanding-fixture.mjs";
+import { sent } from "./probe12.mjs";
+const cell=(st)=>JSON.stringify(actionPickGroups(st,{kind:"explore"}).flatMap(g=>g.cells).find(c=>c.value==="dress"));
+const full=fullUnderstanding(); const no={...full,items:full.items.filter(i=>!i.endsWith("Carcass"))};
+const E={kind:"explore"};
+console.log("cook known",cell(sent("cook",E))); console.log("cook unknown",cell(sent("cook",E,no)));
+console.log("mage known",cell(sent("elementalMage",E))); console.log("no run unknown",cell({...newGame(),understanding:no}));
+console.log("usesBackpack",usesBackpack("dress"));

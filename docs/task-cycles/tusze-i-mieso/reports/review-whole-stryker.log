@@ -1,0 +1,305 @@
+heavy: start after 0 s
+[32m18:08:54 (38328) INFO ProjectReader[39m Found 8 of 2075 file(s) to be mutated.
+[32m18:08:54 (38328) INFO ProjectReader[39m Found 10 test file(s) matching --testFiles patterns.
+[32m18:08:55 (38328) INFO Instrumenter[39m Instrumented 8 source file(s) with 261 mutant(s)
+[32m18:09:00 (38328) INFO ConcurrencyTokenProvider[39m Creating 4 test runner process(es).
+[32m18:09:02 (38328) INFO Sandbox[39m Running build command "node ../../node_modules/typescript-compiler/bin/tsc -p tsconfig.browser.json" in ".runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh".
+[32m18:09:05 (38328) INFO DryRunExecutor[39m Starting initial test run (tap-parallel test runner with "perTest" coverage analysis). This may take a while.
+[32m18:09:07 (38328) INFO DryRunExecutor[39m Initial test run succeeded. Ran 10 tests in 1 second (net 1226.3737 ms, overhead 0 ms).
+
+All tests
+  camp-dressing.test.mjs
+    ✓ .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\camp-dressing.test.mjs (killed 23)
+  completed-understanding.test.mjs
+    ✓ .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\completed-understanding.test.mjs (killed 11)
+  dressing-tree.test.mjs
+    ✓ .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\dressing-tree.test.mjs (killed 16)
+  dressing.test.mjs
+    ✓ .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\dressing.test.mjs (killed 42)
+  fault-marks.test.mjs
+    ✓ .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\fault-marks.test.mjs (killed 2)
+  kept-out-items.test.mjs
+    ✓ .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\kept-out-items.test.mjs (killed 40)
+  loot.test.mjs
+    ✓ .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\loot.test.mjs (killed 30)
+  places.test.mjs
+    ✓ .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\places.test.mjs (killed 7)
+  rule-faults.test.mjs
+    ✓ .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\rule-faults.test.mjs (killed 55)
+  trip.test.mjs
+    ~ .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\trip.test.mjs (covered 89)
+
+[Survived] ConditionalExpression
+src/browser/sim/data/map-food.ts:21:61
+-         .filter(([, { food, dish }]) => food !== undefined && dish === undefined)
++         .filter(([, { food, dish }]) => food !== undefined && true)
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\dressing.test.mjs
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\dressing-tree.test.mjs
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\camp-dressing.test.mjs
+  and 7 more tests!
+
+
+[Survived] ArrayDeclaration
+src/browser/sim/data/map-food.ts:22:76
+-         .flatMap(([, { recipe }]) => recipe?.uses.map(({ item }) => item) ?? []),
++         .flatMap(([, { recipe }]) => recipe?.uses.map(({ item }) => item) ?? ["Stryker was here"]),
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\dressing.test.mjs
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\dressing-tree.test.mjs
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\camp-dressing.test.mjs
+  and 7 more tests!
+
+
+[Survived] ObjectLiteral
+src/browser/sim/camp-pick.ts:284:59
+-     return chestRefusal(store, dressingPieces(action.item), { [item]: count });
++     return chestRefusal(store, dressingPieces(action.item), {});
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\camp-dressing.test.mjs
+
+
+[Survived] ConditionalExpression
+src/browser/sim/completed-understanding.ts:71:12
+-       return only?.kind === "beaten" && others.length === 0
++       return true && others.length === 0
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\completed-understanding.test.mjs
+
+
+[Survived] OptionalChaining
+src/browser/sim/completed-understanding.ts:71:12
+-       return only?.kind === "beaten" && others.length === 0
++       return only.kind === "beaten" && others.length === 0
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\completed-understanding.test.mjs
+
+
+[Survived] ArrayDeclaration
+src/browser/sim/completed-understanding.ts:73:9
+-         : [];
++         : ["Stryker was here"];
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\completed-understanding.test.mjs
+
+
+[NoCoverage] ArrayDeclaration
+src/browser/sim/dressing.ts:20:34
+-     return carcass === undefined ? [] : [{ item: carcass, count: 1 }];
++     return carcass === undefined ? ["Stryker was here"] : [{ item: carcass, count: 1 }];
+
+[Survived] ConditionalExpression
+src/browser/sim/dressing.ts:20:10
+-     return carcass === undefined ? [] : [{ item: carcass, count: 1 }];
++     return false ? [] : [{ item: carcass, count: 1 }];
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\dressing.test.mjs
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\camp-dressing.test.mjs
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\rule-faults.test.mjs
+  and 1 more test!
+
+
+[Survived] ConditionalExpression
+src/browser/sim/dressing.ts:36:7
+-     if (addsBy(action, "dresses")) return ITEMS[action.item].dressing!;
++     if (true) return ITEMS[action.item].dressing!;
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\dressing.test.mjs
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\camp-dressing.test.mjs
+
+
+[Survived] BooleanLiteral
+src/browser/sim/dressing.ts:37:7
+-     if (!addsBy(action, "makes")) return null;
++     if (addsBy(action, "makes")) return null;
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\camp-dressing.test.mjs
+
+
+[Survived] ConditionalExpression
+src/browser/sim/dressing.ts:37:7
+-     if (!addsBy(action, "makes")) return null;
++     if (true) return null;
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\camp-dressing.test.mjs
+
+
+[Survived] ConditionalExpression
+src/browser/sim/dressing.ts:37:7
+-     if (!addsBy(action, "makes")) return null;
++     if (false) return null;
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\camp-dressing.test.mjs
+
+
+[Survived] StringLiteral
+src/browser/sim/dressing.ts:37:23
+-     if (!addsBy(action, "makes")) return null;
++     if (!addsBy(action, "")) return null;
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\camp-dressing.test.mjs
+
+
+[Survived] ObjectLiteral
+src/browser/sim/dressing.ts:39:10
+-     return { item: action.item, count };
++     return {};
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\camp-dressing.test.mjs
+
+
+[Survived] ConditionalExpression
+src/browser/sim/dressing.ts:61:7
+-     if (dressing === undefined || character.backpack[carcass] < 1) return null;
++     if (false) return null;
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\dressing.test.mjs
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\dressing-tree.test.mjs
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\camp-dressing.test.mjs
+
+
+[Survived] LogicalOperator
+src/browser/sim/dressing.ts:61:7
+-     if (dressing === undefined || character.backpack[carcass] < 1) return null;
++     if (dressing === undefined && character.backpack[carcass] < 1) return null;
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\dressing.test.mjs
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\dressing-tree.test.mjs
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\camp-dressing.test.mjs
+
+
+[Survived] ConditionalExpression
+src/browser/sim/dressing.ts:61:7
+-     if (dressing === undefined || character.backpack[carcass] < 1) return null;
++     if (false || character.backpack[carcass] < 1) return null;
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\dressing.test.mjs
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\dressing-tree.test.mjs
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\camp-dressing.test.mjs
+
+
+[Survived] ConditionalExpression
+src/browser/sim/dressing.ts:61:33
+-     if (dressing === undefined || character.backpack[carcass] < 1) return null;
++     if (dressing === undefined || false) return null;
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\dressing.test.mjs
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\dressing-tree.test.mjs
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\camp-dressing.test.mjs
+
+
+[Survived] EqualityOperator
+src/browser/sim/dressing.ts:74:9
+-       if (draw.value < chance && piecesFitting(item, roomFor(made)) >= 1)
++       if (draw.value <= chance && piecesFitting(item, roomFor(made)) >= 1)
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\dressing-tree.test.mjs
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\camp-dressing.test.mjs
+
+
+[Survived] ConditionalExpression
+src/browser/sim/rule-faults.ts:233:40
+-       CREATURES[id].loot.some((piece) => piece.item === item),
++       CREATURES[id].loot.some((piece) => true),
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\rule-faults.test.mjs
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\fault-marks.test.mjs
+
+
+[Survived] ConditionalExpression
+src/browser/sim/rule-faults.ts:242:7
+-     if (!addsBy(action, "dresses")) return false;
++     if (false) return false;
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\dressing.test.mjs
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\loot.test.mjs
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\rule-faults.test.mjs
+  and 2 more tests!
+
+
+[Survived] ObjectLiteral
+src/browser/sim/rule-faults.ts:455:50
+-       const judgement = judgeProgram(run, program, {
+-         reach,
+-         combat: attackContext(run),
+-       });
++       const judgement = judgeProgram(run, program, {});
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\rule-faults.test.mjs
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\fault-marks.test.mjs
+
+
+[Survived] OptionalChaining
+src/browser/sim/rule-faults.ts:460:7
+-         judgement.rules[ruleId]?.bar === "go" && judgement.winner?.id === fault.by
++         judgement.rules[ruleId].bar === "go" && judgement.winner?.id === fault.by
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\rule-faults.test.mjs
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\fault-marks.test.mjs
+
+
+[Survived] OptionalChaining
+src/browser/sim/rule-faults.ts:460:48
+-         judgement.rules[ruleId]?.bar === "go" && judgement.winner?.id === fault.by
++         judgement.rules[ruleId]?.bar === "go" && judgement.winner.id === fault.by
+Tests ran:
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\rule-faults.test.mjs
+    .runs\review-whole\copy\.stryker-tmp\sandbox-8dhbQh\tests\sim\fault-marks.test.mjs
+
+
+[NoCoverage] BlockStatement
+src/browser/sim/trip.ts:76:60
+-   export function letsIn(map: MapDef, item: ItemId): boolean {
+-     return map.carryIn !== 0 && !keptOut(map, item);
+-   }
++   export function letsIn(map: MapDef, item: ItemId): boolean {}
+
+[NoCoverage] ConditionalExpression
+src/browser/sim/trip.ts:77:10
+-     return map.carryIn !== 0 && !keptOut(map, item);
++     return true;
+
+[NoCoverage] ConditionalExpression
+src/browser/sim/trip.ts:77:10
+-     return map.carryIn !== 0 && !keptOut(map, item);
++     return false;
+
+[NoCoverage] LogicalOperator
+src/browser/sim/trip.ts:77:10
+-     return map.carryIn !== 0 && !keptOut(map, item);
++     return map.carryIn !== 0 || !keptOut(map, item);
+
+[NoCoverage] ConditionalExpression
+src/browser/sim/trip.ts:77:10
+-     return map.carryIn !== 0 && !keptOut(map, item);
++     return true && !keptOut(map, item);
+
+[NoCoverage] EqualityOperator
+src/browser/sim/trip.ts:77:10
+-     return map.carryIn !== 0 && !keptOut(map, item);
++     return map.carryIn === 0 && !keptOut(map, item);
+
+[NoCoverage] BooleanLiteral
+src/browser/sim/trip.ts:77:31
+-     return map.carryIn !== 0 && !keptOut(map, item);
++     return map.carryIn !== 0 && keptOut(map, item);
+
+Ran 2.80 tests per mutant on average.
+----------------------------|------------------|----------|-----------|------------|----------|----------|
+                            | % Mutation score |          |           |            |          |          |
+File                        |  total | covered | # killed | # timeout | # survived | # no cov | # errors |
+----------------------------|--------|---------|----------|-----------|------------|----------|----------|
+All files                   |  87.94 |   90.76 |      226 |         0 |         23 |        8 |        4 |
+ data                       |  95.12 |   95.12 |       39 |         0 |          2 |        0 |        4 |
+  map-food.ts               |  95.12 |   95.12 |       39 |         0 |          2 |        0 |        4 |
+ camp-pick.ts               |  83.33 |   83.33 |        5 |         0 |          1 |        0 |        0 |
+ completed-understanding.ts |  78.57 |   78.57 |       11 |         0 |          3 |        0 |        0 |
+ dressing.ts                |  72.34 |   73.91 |       34 |         0 |         12 |        1 |        0 |
+ loot.ts                    | 100.00 |  100.00 |       42 |         0 |          0 |        0 |        0 |
+ places.ts                  | 100.00 |  100.00 |        8 |         0 |          0 |        0 |        0 |
+ rule-faults.ts             |  92.19 |   92.19 |       59 |         0 |          5 |        0 |        0 |
+ trip.ts                    |  80.00 |  100.00 |       28 |         0 |          0 |        7 |        0 |
+----------------------------|--------|---------|----------|-----------|------------|----------|----------|
+[32m18:10:11 (38328) INFO JsonReporter[39m Your report can be found at: file:///.runs/review-whole/copy/.runs/stryker/mutation.json
+[32m18:10:11 (38328) INFO MutationTestExecutor[39m Done in 1 minute and 18 seconds.
+exit 0
