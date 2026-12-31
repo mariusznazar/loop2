@@ -176,7 +176,7 @@ test("the gathering, the loot, the list „Wynieś” and „Wolne miejsca w ple
   );
   assert.equal(patrol.character.backpack.berry, 17, "gathering");
 
-  const looted = lootBeaten(full.character, "wolf", 1, "forest");
+  const looted = lootBeaten(full.character, "wolf", 1, "forest", []);
   assert.equal(
     looted.event.taken.reduce((sum, entry) => sum + entry.count, 0),
     2,

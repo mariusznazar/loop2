@@ -864,11 +864,11 @@ test("the page of Las — rozstaje names those to feed, what may not be brought 
   assert.equal(fedCountLine(forest), null, "no one to feed on Las");
   assert.equal(
     keptOutSentence(forestCrossroads),
-    "Na tę mapę nie wniesiesz: jagoda, suszona jagoda, grzyb, zupa jagodowa, gorący wywar z mchu, grzyby z jagodami.",
+    "Na tę mapę nie wniesiesz: jagoda, suszona jagoda, grzyb, zupa jagodowa, gorący wywar z mchu, grzyby z jagodami, tusza wilka, tusza niedźwiedzia, mięso, suszone mięso.",
   );
   assert.deepEqual(capLines(forestCrossroads), [
     {
-      text: "Na tę mapę nie wniesiesz: jagoda, suszona jagoda, grzyb, zupa jagodowa, gorący wywar z mchu, grzyby z jagodami.",
+      text: "Na tę mapę nie wniesiesz: jagoda, suszona jagoda, grzyb, zupa jagodowa, gorący wywar z mchu, grzyby z jagodami, tusza wilka, tusza niedźwiedzia, mięso, suszone mięso.",
       warning: true,
     },
   ]);

@@ -827,7 +827,7 @@ test("the things of a variable are those that fit every place it stands in", () 
   assert.ok(fitting("map", making).includes("sword"));
   assert.ok(!fitting("camp", making).includes("sword"));
   assert.ok(fitting("camp", making).includes("rope"));
-  assert.deepEqual(fitting("map", eating, making), ["driedBerry"]);
+  assert.deepEqual(fitting("map", eating, making), ["driedBerry", "driedMeat"]);
 });
 
 test("the places of a variable stand in reading order, at any depth of a condition", () => {

@@ -77,7 +77,7 @@ function onTile(run, stock) {
 }
 
 const loot = (items) =>
-  lootBeaten(carrying(items).character, "wolf", 1, mapId).event;
+  lootBeaten(carrying(items).character, "wolf", 1, mapId, []).event;
 
 test("a thing of 5 places goes in at 5 free places and not at 4, and the loot after it still goes in", (t) => {
   // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity"
