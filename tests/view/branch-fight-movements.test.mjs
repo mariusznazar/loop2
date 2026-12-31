@@ -1,5 +1,5 @@
-// The movements of the two actions of a fight that a branch with no number opens, „Rzuć” and „Kopnij w
-// łapę” (D-772), from the game's data alone.
+// The movement of „Rzuć”, the action of a fight that a branch with no number opens (D-772), from the
+// game's data alone.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MOVEMENTS, PLAYS } from "../../dist/browser/sim/data/movements.js";
@@ -10,34 +10,26 @@ const movementOf = (kind) =>
     .movement;
 const shownBy = ({ images, beatMs }) => JSON.stringify([images, beatMs]);
 
-test("„Rzuć” and „Kopnij w łapę” have a described movement that no other row of the data repeats", () => {
+test("„Rzuć” has a described movement that no other row of the data repeats", () => {
   // decision: D-710 "A character's movement is described in the game's data apart from any drawing, so one description moves every character, and a new character takes it with no movement written anew."
   const described = Object.values(MOVEMENTS).filter(
     ({ kind }) => kind === "described",
   );
-  for (const kind of ["throwWeapon", "kickPaw"]) {
-    const movement = movementOf(kind);
-    assert.equal(movement.kind, "described", kind);
-    assert.equal(
-      described.filter((other) => shownBy(other) === shownBy(movement)).length,
-      1,
-      kind,
-    );
-  }
+  const movement = movementOf("throwWeapon");
+  assert.equal(movement.kind, "described");
+  assert.equal(
+    described.filter((other) => shownBy(other) === shownBy(movement)).length,
+    1,
+  );
 });
 
 // Catches a movement that would leave the character off its place at the end of its turn.
-test("each of the two plays once and ends on the place it began at, with no thing of its own in the hands", () => {
-  for (const kind of ["throwWeapon", "kickPaw"]) {
-    const { images, repeats } = movementOf(kind);
-    const last = images.at(-1);
-    assert.equal(repeats, false, kind);
-    assert.deepEqual(last.shift ?? { forward: 0, up: 0 }, {
-      forward: 0,
-      up: 0,
-    });
-    assert.equal(last.things, undefined, kind);
-  }
+test("„Rzuć” plays once and ends on the place it began at, with no thing of its own in the hands", () => {
+  const { images, repeats } = movementOf("throwWeapon");
+  const last = images.at(-1);
+  assert.equal(repeats, false);
+  assert.deepEqual(last.shift ?? { forward: 0, up: 0 }, { forward: 0, up: 0 });
+  assert.equal(last.things, undefined);
 });
 
 // Catches a weapon still in the hand after the throw, or one never shown before it.
