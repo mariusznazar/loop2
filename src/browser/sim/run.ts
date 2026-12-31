@@ -40,6 +40,7 @@ import {
   portionGivenEvent,
 } from "./fed.js";
 import { finishGathering } from "./gathering.js";
+import { workingEntries } from "./gone-parts.js";
 import { neighbours, offsetToAxial, tileAt } from "./hex.js";
 import { clothingWarmth } from "./enchanting.js";
 import {
@@ -83,6 +84,7 @@ import type {
   Hex,
   MapRun,
   Program,
+  TripEntry,
   Understanding,
   Wear,
 } from "./types.js";
@@ -750,15 +752,17 @@ export function pickActivity(
 /**
  * One complete run minute, including combat, completion, attacks and the ordinary pick. The
  * supplied program is already filtered to the character's repertoire; game-level discovery
- * belongs to `advanceMinutes`. A map run that has ended passes no minute. Inputs stay unchanged.
+ * belongs to `advanceMinutes`. A map run that has ended passes no minute. A beaten attack reads
+ * `bring` as `finishMinute` does. Inputs stay unchanged.
  */
 export function stepMinute(
   run: MapRun,
   map: MapDef,
   program: Program,
+  bring: readonly TripEntry[] = workingEntries(program.tripPlan.bring),
 ): { run: MapRun; events: GameEvent[] } {
   const stepped = minuteBeforePick(run, map);
-  const finished = finishMinute(stepped, map, program);
+  const finished = finishMinute(stepped, map, program, bring);
   return {
     run: finished.run,
     events: [...stepped.events, ...finished.events],
@@ -769,12 +773,15 @@ export function stepMinute(
  * Finishes an already advanced minute: combat turns, death, completion, attack and ordinary pick.
  * The caller supplies its current repertoire-filtered program after ordinary discoveries.
  * Returned events contain only this phase, not the input phase's events. Where a fight was resolved,
- * the gear each of its turns left is returned too. Inputs stay unchanged.
+ * the gear each of its turns left is returned too. `bring` is the list „Wynieś” as it stood at the
+ * start of the map run, which says what carcass the loot brings (D-439, D-480); it is the program's
+ * where the program cannot change during the run. Inputs stay unchanged.
  */
 export function finishMinute(
   stepped: MinuteBeforePick,
   map: MapDef,
   program: Program,
+  bring: readonly TripEntry[] = workingEntries(program.tripPlan.bring),
 ): { run: MapRun; events: GameEvent[]; gearAfterTurns?: TurnGear[] } {
   let run = stepped.run;
   if (mapRunEnded(run)) return { run, events: [] };
@@ -832,6 +839,7 @@ export function finishMinute(
         combat.creatureId,
         run.minute,
         run.mapId,
+        bring,
       );
       run = { ...run, character: looting.character };
       if (looting.event) events.push(looting.event);

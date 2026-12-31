@@ -1,5 +1,5 @@
-// The loot of a beaten attack (D-480): a beaten wolf leaves its skin and its fang, a beaten bear its fur, and
-// a fox nothing. The pieces come into the backpack in the minute the turns of the encounter resolve, in the
+// The loot of a beaten attack (D-480): a beaten wolf leaves its skin, its fang and its carcass, a beaten bear
+// its fur and its carcass, and a fox nothing. A carcass comes only as far as the list „Wynieś” asks. The pieces come into the backpack in the minute the turns of the encounter resolve, in the
 // order of the creature's row, each while the backpack has room under its height, the cap of all pieces
 // together (D-64), which the item worn on „Plecy” raises; what has no room is lost (D-460). No attack that
 // is not beaten leaves loot, and the event of the loot follows the events of the turns (D-340). Expected
@@ -7,7 +7,12 @@
 // pieces, a wolf of 8 kicks and a bear of 6 blows of a club.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createCharacter, setProgram } from "../../dist/browser/sim/game.js";
+import {
+  advanceMinutes,
+  createCharacter,
+  send,
+  setProgram,
+} from "../../dist/browser/sim/game.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
@@ -72,11 +77,16 @@ function kindsOf(events) {
 
 test("the rows of the data give a wolf its skin and fang, a bear its fur, and a fox nothing", () => {
   // decision: D-480 "A beaten attack leaves the loot the data of its creature give — from each wolf 1 skin and 1 fang, from the bear 1 fur, always — as pieces of counted items, which come by themselves at the beating, with no action of the character, into the backpack in the order of the creature's row of data."
+  // decision: D-480 "The carcass of a beaten animal, one from each wolf and each bear and none from a fox, is a thing of its loot that comes into the backpack, after the rest of the loot, only where the frozen list „Wynieś” of the map run (D-179) names it and the backpack holds fewer of it than that list says, and otherwise stays behind."
   assert.deepEqual(CREATURES.wolf.loot, [
     entry("wolfHide", 1),
     entry("wolfFang", 1),
+    entry("wolfCarcass", 1),
   ]);
-  assert.deepEqual(CREATURES.bear.loot, [entry("bearFur", 1)]);
+  assert.deepEqual(CREATURES.bear.loot, [
+    entry("bearFur", 1),
+    entry("bearCarcass", 1),
+  ]);
   assert.deepEqual(CREATURES.fox.loot, []);
 });
 
@@ -389,4 +399,159 @@ test("in an earning loop the beaten wolf's skin goes into the backpack, and reac
   assert.equal(passed.loops[1].run.character.backpack.wolfHide, 1);
   const ended = endLoopRun(passed, 1, T0).state;
   assert.equal(ended.team.chest.pieces.wolfHide, 1);
+});
+
+// A carcass takes 5 places (D-64), and comes by the list „Wynieś” of the map run alone (D-480).
+const bringing = (program, ...bring) => ({
+  ...program,
+  tripPlan: { take: [], bring },
+});
+const KICK_FOR_CARCASS = bringing(KICK, entry("wolfCarcass", 1));
+
+function lootOf(events) {
+  return events.find((event) => event.kind === "looted");
+}
+
+test("a beaten wolf leaves its carcass out, with no word of it, where the list „Wynieś” does not name it", () => {
+  // decision: D-480 "The carcass of a beaten animal, one from each wolf and each bear and none from a fox, is a thing of its loot that comes into the backpack, after the rest of the loot, only where the frozen list „Wynieś” of the map run (D-179) names it and the backpack holds fewer of it than that list says, and otherwise stays behind."
+  const other = bringing(KICK, entry("bearCarcass", 1), entry("wolfHide", 1));
+  const { run, events } = resolve({ program: other });
+
+  assert.equal(run.character.backpack.wolfCarcass, 0);
+  assert.deepEqual(lootOf(events).taken, [
+    entry("wolfHide", 1),
+    entry("wolfFang", 1),
+  ]);
+  assert.deepEqual(lootOf(events).lost, []);
+});
+
+test("a beaten wolf puts its carcass after its skin and fang where the list „Wynieś” names it", () => {
+  // decision: D-480 "The carcass of a beaten animal, one from each wolf and each bear and none from a fox, is a thing of its loot that comes into the backpack, after the rest of the loot, only where the frozen list „Wynieś” of the map run (D-179) names it and the backpack holds fewer of it than that list says, and otherwise stays behind."
+  const { run, events } = resolve({ program: KICK_FOR_CARCASS });
+
+  assert.equal(run.character.backpack.wolfCarcass, 1);
+  assert.deepEqual(lootOf(events).taken, [
+    entry("wolfHide", 1),
+    entry("wolfFang", 1),
+    entry("wolfCarcass", 1),
+  ]);
+  assert.deepEqual(lootOf(events).lost, []);
+});
+
+test("a carcass the backpack holds in the number of the list stays behind with no word of it", () => {
+  // decision: D-480 "The carcass of a beaten animal, one from each wolf and each bear and none from a fox, is a thing of its loot that comes into the backpack, after the rest of the loot, only where the frozen list „Wynieś” of the map run (D-179) names it and the backpack holds fewer of it than that list says, and otherwise stays behind."
+  const held = resolve({
+    program: KICK_FOR_CARCASS,
+    backpack: { wolfCarcass: 1 },
+  });
+  assert.equal(held.run.character.backpack.wolfCarcass, 1);
+  assert.deepEqual(lootOf(held.events).taken, [
+    entry("wolfHide", 1),
+    entry("wolfFang", 1),
+  ]);
+  assert.deepEqual(lootOf(held.events).lost, []);
+
+  const short = resolve({
+    program: bringing(KICK, entry("wolfCarcass", 2)),
+    backpack: { wolfCarcass: 1 },
+  });
+  assert.equal(short.run.character.backpack.wolfCarcass, 2);
+});
+
+test("a carcass on the list with 4 free places is lost, and the skin and fang stay", () => {
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // 9 stones, the skin and the fang leave 4 of the 15 places.
+  const { run, events } = resolve({
+    program: KICK_FOR_CARCASS,
+    backpack: { stone: 9 },
+  });
+
+  assert.equal(run.character.backpack.wolfCarcass, 0);
+  assert.equal(run.character.backpack.wolfHide, 1);
+  assert.equal(run.character.backpack.wolfFang, 1);
+  assert.deepEqual(lootOf(events).lost, [entry("wolfCarcass", 1)]);
+});
+
+test("a beaten bear puts its carcass after its fur where the list „Wynieś” names it", () => {
+  const { run, events } = resolve({
+    program: bringing(CLUB, entry("bearCarcass", 1)),
+    creature: "bear",
+    backpack: { club: 1 },
+    backpackPieces: [pieceOfKind("club")],
+    health: 300,
+  });
+
+  assert.equal(run.character.backpack.bearCarcass, 1);
+  assert.deepEqual(lootOf(events).taken, [
+    entry("bearFur", 1),
+    entry("bearCarcass", 1),
+  ]);
+});
+
+/** A sent character on Las whose program brings `bring`, its wolf's encounter resolving in the next minute. */
+function sentWithWolf(bring) {
+  let state = setProgram(newKnowingGame(), bringing(KICK, ...bring)).state;
+  state = createCharacter(state, "Ala").state;
+  state = completedByAll({ ...state, solvedMaps: ["forestEdge"] });
+  state = send(state, { mapId: "forest", characterId: 1 }, T0).state;
+  const { run } = state;
+  return {
+    ...state,
+    run: {
+      ...run,
+      body: { ...run.body, health: 100 },
+      activeCombat: {
+        creatureId: "wolf",
+        attackMinute: run.minute,
+        resolveMinute: run.minute + 1,
+      },
+    },
+  };
+}
+
+test("a manual map run takes the carcass by the list as it stood at its start, not by the list of its copy", () => {
+  // decision: D-480 "The carcass of a beaten animal, one from each wolf and each bear and none from a fox, is a thing of its loot that comes into the backpack, after the rest of the loot, only where the frozen list „Wynieś” of the map run (D-179) names it and the backpack holds fewer of it than that list says, and otherwise stays behind."
+  const taken = (atStart, during) => {
+    const state = sentWithWolf(atStart);
+    const changed = setProgram(state, bringing(KICK, ...during)).state;
+    return advanceMinutes(changed, 1).state.run.character.backpack.wolfCarcass;
+  };
+  const one = [entry("wolfCarcass", 1)];
+
+  assert.equal(taken(one, []), 1);
+  assert.equal(taken([], one), 0);
+});
+
+test("in an earning loop the carcass on the list „Wynieś” comes into the backpack", () => {
+  // decision: D-439 "The list „Wynieś” of the program is read alike in a judging, in an earning loop and in a manual map run, as it stands at the start of the run (D-179), so that a carcass comes into the backpack in each of them by the same rule (D-480)."
+  let state = setProgram(newKnowingGame(), KICK_FOR_CARCASS).state;
+  state = createCharacter(state, "Ala").state;
+  state = completedByAll({ ...state, solvedMaps: ["forestEdge", "forest"] });
+  const started = startLoop(
+    state,
+    { mapId: "forest", characterId: 1 },
+    T0,
+  ).state;
+  const loop = started.loops[1];
+  const primed = {
+    ...started,
+    loops: {
+      1: {
+        ...loop,
+        run: {
+          ...loop.run,
+          body: { ...loop.run.body, health: 100 },
+          activeCombat: {
+            creatureId: "wolf",
+            attackMinute: loop.run.minute,
+            resolveMinute: loop.run.minute + 1,
+          },
+        },
+      },
+    },
+  };
+
+  const passed = advanceLoopRun(primed, 1, 1).state;
+
+  assert.equal(passed.loops[1].run.character.backpack.wolfCarcass, 1);
 });

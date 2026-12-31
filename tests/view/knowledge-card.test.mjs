@@ -192,7 +192,10 @@ test("the card of a creature shows its open maps as Skąd and its loot as Łup, 
       piece: [],
       facts: [
         { name: "Skąd", value: "Las — wataha, Zbocze" },
-        { name: "Łup", value: joined("1_skóra wilka, 1_kieł wilka") },
+        {
+          name: "Łup",
+          value: joined("1_skóra wilka, 1_kieł wilka, 1_tusza wilka"),
+        },
       ],
       closing: ["Liczby bazowe, bez wprawy i umiejętności."],
     });

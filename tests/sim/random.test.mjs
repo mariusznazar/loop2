@@ -205,6 +205,21 @@ test("the stream of a dodge starts at a state of its own and moves none of the o
   }
 });
 
+// The expected states are an independent computation of the same two published hash steps.
+test("the stream of dressing starts at a state of its own and moves none of the other streams", () => {
+  // decision: D-22 "Every random draw of a map run comes from generators seeded by the seed saved in the map run's state, one generator for each kind of draw"
+  const expected = [
+    [1, 2438147404, 1607218299, 3673320258],
+    [12345, 71219768, 3173251826, 1989525260],
+    [4294967295, 1846183072, 425572847, 2962247009],
+  ];
+  for (const [seed, dressing, dodge, cooking] of expected) {
+    assert.equal(streamState(seed, "dressing"), dressing);
+    assert.equal(streamState(seed, "dodge"), dodge);
+    assert.equal(streamState(seed, "cooking"), cooking);
+  }
+});
+
 test("a dodge draws the same number for the same seed, minute, round and side, whatever was drawn before", () => {
   // decision: D-1261 "Whether a dodge succeeds depends on the seed of the map run, the minute of the attack, the round and the side that dodges, and not on the program or on the draws before it."
   const first = dodgeDraw(12345, 70, 3, "character");

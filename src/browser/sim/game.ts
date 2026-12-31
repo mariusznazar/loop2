@@ -793,7 +793,8 @@ function passMinutes(
       ({ state: current, copy } = discoveryHeld(current, copy, found));
       program = programNow();
     }
-    const finished = finishMinute(stepped, map, program);
+    // The list „Wynieś” is the one frozen at the start, whatever the copy holds now (D-179).
+    const finished = finishMinute(stepped, map, program, start.bringPlan);
     if (finished.gearAfterTurns)
       fought.gearAfterTurns = finished.gearAfterTurns;
     // Collect the entire minute once in catalog order, including its attack, after the
