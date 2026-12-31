@@ -7910,10 +7910,11 @@ No character eats raw meat, on a map or at the camp. Every character, whatever i
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-479 · derives from D-1023
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
+- **Verification:** No invariant and no test checks that every character dries the meat, on a map
+  and at the camp, or that meat is cooked only as an ingredient of a dish. An agent compares a
+  change with that part:
   - complies: a mage and a craftsman that dry meat with „Wytwórz”; a hungry character with no camp program leaving raw meat in the chest and eating dried meat
-  - violates: „Zjedz — Mięso” in the pick of an action; the drying of meat open to the cook alone; dried meat that ends the work of an eaten dish
+  - violates: the drying of meat open to the cook alone; a recipe that uses raw meat and makes anything but dried meat or a dish
 - **Origin:** none
 
 *Rationale:* The fight gives food, and one action of work stands between the carcass and the meal, one that every character can do, so a team whose cook is away still eats what was dressed. Accepted with it: two things more and one action more before a fight feeds anyone.
@@ -7927,10 +7928,7 @@ There is one „mięso” and one „suszone mięso”, the same from a wolf and
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-64
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
-  - complies: 3 pieces of meat from the carcass of a wolf and 5 from that of a bear, all in one tile of the chest
-  - violates: „mięso niedźwiedzia” as an item of its own; a carcass that takes 5 places and gives 6 pieces of meat with no branch bought
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* One kind of meat is one thing to carry, to dry and to write into a program, and the bear, harder to beat, pays by the number of pieces. Accepted with it: a dish named after one animal can be made of the meat of the other. The division into kinds may come back.
@@ -8902,9 +8900,9 @@ Every character may feed those on a map (D-1090), and each portion given with �
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-191 · derives from D-193 · derives from D-953 · derives from D-1026 · derives from D-1091 · derives from D-1312
-- **Verification:** No invariant and no test checks which skill the use of the sword in a fight, the dressing of a carcass or the drying of meat grows. An agent compares a change with that part:
-  - complies: a strike of the sword adding practice to „Walka bronią jednoręczną”; one dressing that gives 3 pieces of meat adding 1 practice to „Oprawianie”; a mage that dries meat adding practice to „Jedzenie”
-  - violates: a strike of the sword adding practice to „Praca przy piecu”; a dressing adding practice to „Gotowanie”; the drying of meat adding practice to „Oprawianie”
+- **Verification:** No invariant and no test checks which skill the use of the sword in a fight or the dressing of a carcass grows. An agent compares a change with that part:
+  - complies: a strike of the sword adding practice to „Walka bronią jednoręczną”; one dressing that gives 3 pieces of meat adding 1 practice to „Oprawianie”
+  - violates: a strike of the sword adding practice to „Praca przy piecu”; a dressing adding practice to „Gotowanie”
 - **Origin:** none
 
 *Rationale:* The archetypes are to make sense: the mage makes simple food, heals and keeps a fire, but does not know making well enough to make a hatchet, which is the craftsman's work. A skill of its own for weapons, for tools and for clothing lets two craftsmen be different specialists, as two characters of one archetype differ by the branches they bought. The rope goes into the recipes of weapons, tools and the hide carrier and into the repair alone, so it is the craftsman's too. Accepted with it: three trees to design and to balance in place of one, and the mage helping the craftsman only by enchanting and by the loot of combat. Extraction is a trade the craftsman learns and the mage does not, so it has a skill of its own. One skill for all that is done at a furnace is a simple rule, and nothing done there teaches twice. Accepted with it: a grown „Wytwarzanie broni” gives the sword nothing, which may surprise a player, and the choice is dear to undo once players hold levels. For the furnace it is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. The lantern holds the flame of the mage, and „Płomyk” is among the predispositions of the mage alone, so no ban is needed for the others; that too is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. Handing somebody a berry asks for no trade, so every character may do it, and what it teaches is a skill every character has. Accepted with it: a mage with a grown gathering can solve a map of the cook on raw berries and get its recipe with no cook played. That a portion given grows „Jedzenie” is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. A mage does not know how to dress an animal; the cook does, and a later hunter may.
@@ -11446,9 +11444,9 @@ Nothing that can be eaten, neither a food nor a dish, and no carcass and no meat
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-187
-- **Verification:** No invariant and no test checks that a carcass and meat stay out, or that the row of a map names no food by hand. An agent compares a change with that part:
-  - complies: a map that asks for feeding keeping out every carcass and meat, its row naming no food
-  - violates: the carcass of the wolf let in because nobody eats it; the name of a food written into the row of such a map
+- **Verification:** No invariant and no test checks that the row of a map names no food by hand. An agent compares a change with that part:
+  - complies: a map that asks for feeding whose row names no food
+  - violates: the name of a food written into the row of such a map
 - **Origin:** none
 
 *Rationale:* Those on the map are to be fed from what grows or is won there, and the list of a map is a rule the player already meets on other maps. A carcass and raw meat are food for those on the map once dressed or dried there, so they stay out as food does. A list worked out from the data takes in each later food by itself. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed, the carcass and the meat included.
@@ -11461,7 +11459,7 @@ Of all food, carcasses and meat, only dishes go from the chest into a map run on
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-187 · derives from D-448 · derives from D-1023
-- **Verification:** No invariant and no test checks a map other than Las — młodnik and Zbocze — hala that asks for a dish, that a carcass and meat stay out, or that the row of a map names no food by hand. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks a map other than Las — młodnik and Zbocze — hala that asks for a dish, or that the row of a map names no food by hand. An agent compares a change with that part:
   - complies: a third map that asks for a dish keeping out the berry, the dried berry, the mushroom, the carcasses, meat and dried meat, and letting the soup in
   - violates: a third such map that lets the dried berry in; raw meat let in because nobody eats it; a new food that is no dish written by hand into the row of one such map
 - **Origin:** none
