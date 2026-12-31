@@ -1,11 +1,12 @@
 import { ACTIONS } from "../sim/data/actions.js";
-import { CONDITIONS, revelationsOf } from "../sim/data/conditions.js";
+import { CONDITIONS } from "../sim/data/conditions.js";
 import { CREATURES } from "../sim/data/creatures.js";
 import { FED_GROUP } from "../sim/data/fed-people.js";
 import { ITEMS } from "../sim/data/items.js";
 import { SKILLS } from "../sim/data/skills.js";
 import type { GameState, MapRun, Pace, Understanding } from "../sim/types.js";
 import { mapRunEnded } from "../sim/run-end.js";
+import { isRecipe } from "../sim/map-recipe.js";
 import { DISCOVERABLE_ITEMS } from "../sim/understanding.js";
 import type { SolvingRequirement } from "../sim/solving.js";
 import { archetypeWords } from "./archetype-words.js";
@@ -85,13 +86,6 @@ export function pauseLabel(state: GameState): string | null {
 /** The name of an item, of the campfire or of the furnace, with a capital first letter. */
 function discoveredItemName(id: Understanding["items"][number]): string {
   return capitalized(DISCOVERABLE_ITEMS[id].name);
-}
-
-/** Whether the item enters the Understanding as the recipe a map gives (D-1006). */
-function isRecipe(id: Understanding["items"][number]): boolean {
-  return revelationsOf(DISCOVERABLE_ITEMS[id].revealedBy).some(
-    (revelation) => revelation.kind === "recipeGiven",
-  );
 }
 
 /** A creature's name with a capital first letter. */

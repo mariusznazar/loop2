@@ -93,6 +93,8 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/loot.ts` | copy | — |
 | `src/browser/sim/made-here.ts` | copy | — |
 | `src/browser/sim/map-card.ts` | copy | — |
+| `src/browser/sim/map-loot.ts` | copy | — |
+| `src/browser/sim/map-recipe.ts` | copy | — |
 | `src/browser/sim/mending.ts` | copy | — |
 | `src/browser/sim/new-condition.ts` | copy | — |
 | `src/browser/sim/now-next.ts` | copy | — |

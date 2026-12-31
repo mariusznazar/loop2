@@ -1,7 +1,7 @@
 import { backpackRoom } from "./character.js";
 import type { SkillId } from "./data/skills.js";
 import { CREATURES, type CreatureId } from "./data/creatures.js";
-import { ITEMS, type ItemId } from "./data/items.js";
+import { wantedFromLoot } from "./dressing.js";
 import { piecesFitting, placesOf } from "./places.js";
 import type { Backpack, RunCharacter, TripEntry } from "./types.js";
 
@@ -43,7 +43,7 @@ export function lootBeaten(
   const lost: TripEntry[] = [];
   for (const entry of row) {
     const { item } = entry;
-    const count = wantedOf(entry, backpack, bring);
+    const count = wantedFromLoot(entry, backpack, bring);
     const kept = Math.min(count, piecesFitting(item, room));
     room -= kept * placesOf(item);
     backpack[item] += kept;
@@ -54,24 +54,4 @@ export function lootBeaten(
     character: { ...character, backpack },
     event: { kind: "looted", minute, creature, taken, lost },
   };
-}
-
-/**
- * The pieces of a row's entry that the character is to take: all of them, but of a carcass no more than
- * the list „Wynieś” asks beyond those the backpack holds, since it takes places that a program which does
- * not ask for it needs for its supplies (D-480).
- */
-function wantedOf(
-  { item, count }: TripEntry,
-  backpack: Backpack,
-  bring: readonly TripEntry[],
-): number {
-  if (!isCarcass(item)) return count;
-  const listed = bring.find((entry) => entry.item === item)?.count ?? 0;
-  return Math.max(0, Math.min(count, listed - backpack[item]));
-}
-
-/** A carcass is what the data give something to dress into. */
-export function isCarcass(item: ItemId): boolean {
-  return "dressing" in ITEMS[item];
 }

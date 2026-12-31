@@ -1,14 +1,64 @@
 /**
- * The rules of „Opraw — {tusza}” (D-1311, D-1313): why it cannot start, what it takes and what it
- * leaves. It asks for no fire and no tool, and the carcass goes only as the dressing ends, with the
- * coming of the meat, so an attack that breaks it off costs nothing. Pure.
+ * The rules of the carcass and of „Opraw — {tusza}”: how many carcasses of its loot a character
+ * takes (D-480), why the dressing cannot start and why a rule of it never will (D-1315), what it takes
+ * and what it leaves (D-1311, D-1313). It asks for no fire and no tool, and the carcass goes only as
+ * the dressing ends, with the coming of the meat, so an attack that breaks it off costs nothing. Pure.
  */
 import { shortOfOne, using } from "./character.js";
 import { ITEMS, type ItemId } from "./data/items.js";
+import type { MapId } from "./data/maps.js";
+import { isGonePart } from "./gone-parts.js";
+import { leftOnMap } from "./map-loot.js";
 import { piecesFitting } from "./places.js";
 import { drawnUnder } from "./random.js";
 import { skillBonus } from "./skills.js";
-import type { CharacterSkills, MapRun, RunCharacter } from "./types.js";
+import type {
+  Backpack,
+  CharacterSkills,
+  MapRun,
+  Program,
+  RunCharacter,
+  TripEntry,
+} from "./types.js";
+
+/** A carcass is what the data give something to dress into. */
+function isCarcass(item: ItemId): boolean {
+  return "dressing" in ITEMS[item];
+}
+
+/**
+ * The pieces of a row's entry of a creature's loot that the character is to take: all of them, but of a
+ * carcass no more than the list „Wynieś” `bring` asks beyond those the backpack holds, since it takes
+ * places that a program which does not ask for it needs for its supplies (D-480).
+ */
+export function wantedFromLoot(
+  { item, count }: TripEntry,
+  backpack: Backpack,
+  bring: readonly TripEntry[],
+): number {
+  if (!isCarcass(item)) return count;
+  const listed = bring.find((entry) => entry.item === item)?.count ?? 0;
+  return Math.max(0, Math.min(count, listed - backpack[item]));
+}
+
+/**
+ * Whether a rule „Opraw” of `carcass` will not start for want of it: a creature of the map leaves it,
+ * but neither list of the program as it stands now brings it and the backpack holds none (D-1315).
+ */
+export function carcassNotBrought(
+  carcass: ItemId,
+  {
+    program,
+    backpack,
+    mapId,
+  }: { program: Program; backpack: Backpack; mapId: MapId },
+): boolean {
+  const { take, bring } = program.tripPlan;
+  const listed = [...take, ...bring].some(
+    (entry) => !isGonePart(entry) && entry.item === carcass,
+  );
+  return !listed && backpack[carcass] === 0 && leftOnMap(mapId, carcass);
+}
 
 /** The pieces a dressing of `carcass` takes; none for the bare verb, which names no carcass. */
 export function dressingPieces(

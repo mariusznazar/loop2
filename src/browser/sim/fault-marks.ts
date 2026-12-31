@@ -8,6 +8,7 @@ import { expandedProgram } from "./program-functions.js";
 import { programById, sameData } from "./program-lookup.js";
 import {
   faultInSight,
+  inSightAtOnce,
   ruleFaults,
   type FaultInputs,
   type RuleFault,
@@ -258,8 +259,8 @@ export function faultsAfterMinute(
 }
 
 /**
- * The entries of `state` with a contradiction or a carcass not brought, each in sight from the change
- * that made it, begun at 0.
+ * `entries` with one begun at 0 for each rule of `faults` whose fault is in sight at once, from the
+ * change that made it.
  */
 function withInSightAtOnce(
   state: GameState,
@@ -269,8 +270,7 @@ function withInSightAtOnce(
   const next = { ...entries };
   for (const [key, { kind }] of Object.entries(faults)) {
     const id = Number(key);
-    const atOnce = kind === "contradictory" || kind === "notBrought";
-    if (atOnce && !hasStarted(state, id))
+    if (inSightAtOnce(kind) && !hasStarted(state, id))
       next[id] ??= { reason: kind, waitedMs: 0 };
   }
   return next;
