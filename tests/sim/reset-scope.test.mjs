@@ -266,6 +266,7 @@ function camped() {
           pieceRandom: 2,
           flintRandom: 3,
           cookingRandom: 4,
+          dressingRandom: 5,
           dish: null,
           current: null,
           stop: null,

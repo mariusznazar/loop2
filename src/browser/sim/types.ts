@@ -798,6 +798,11 @@ export type MapRun = {
    */
   cookingRandom: number;
   /**
+   * Generator state of the stream of dressing, a kind of draw of its own (D-22); started from the
+   * seed at the start.
+   */
+  dressingRandom: number;
+  /**
    * The successive game minutes, up to the latest, in which the character lost no health to cold or
    * hunger; 0 at start, and 0 in the game minute of death.
    */
@@ -1176,6 +1181,8 @@ export type CampCharacter = {
   flintRandom: number;
   /** Generator state of the stream of cooking at the camp (D-22). */
   cookingRandom: number;
+  /** Generator state of the stream of dressing at the camp (D-22). */
+  dressingRandom: number;
   /** The dish that works at the camp, or none. */
   dish: WorkingDish | null;
   /** The action under way, or none; `minutesLeft` from 1 up to `minutes`. */

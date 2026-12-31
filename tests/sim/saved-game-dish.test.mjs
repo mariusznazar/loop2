@@ -28,6 +28,7 @@ function current(source) {
     if (mapRun === null) continue;
     mapRun.dish ??= null;
     mapRun.cookingRandom ??= 11;
+    mapRun.dressingRandom ??= 13;
     for (const campfire of mapRun.campfires) {
       campfire.emberMinutesLeft ??= 0;
       campfire.embersUsed ??= false;
@@ -44,6 +45,7 @@ function current(source) {
   for (const entry of Object.values(camp.characters)) {
     entry.dish ??= null;
     entry.cookingRandom ??= 12;
+    entry.dressingRandom ??= 14;
   }
   return document;
 }
@@ -247,6 +249,7 @@ test("a new map run starts with no dish and with a stream of cooking of its own"
   const { run } = send(fed, { mapId: "forest", characterId: 1 }, NOW).state;
   assert.equal(run.dish, null);
   assert.equal(run.cookingRandom, streamState(run.seed, "cooking"));
+  assert.equal(run.dressingRandom, streamState(run.seed, "dressing"));
 });
 
 test("a game of version 39 with the cook met holds the cooking, both dishes and the tree after the load", () => {

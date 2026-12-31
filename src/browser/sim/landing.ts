@@ -182,6 +182,7 @@ export type Landing = Pick<
   | "pieceRandom"
   | "flintRandom"
   | "cookingRandom"
+  | "dressingRandom"
 >;
 
 /**

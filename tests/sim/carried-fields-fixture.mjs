@@ -123,6 +123,7 @@ export const SKIPPED = [
     "game.camp.characters.*.pieceRandom",
     "game.camp.characters.*.flintRandom",
     "game.camp.characters.*.cookingRandom",
+    "game.camp.characters.*.dressingRandom",
   ),
   ...skip(
     "the working dish of the camp is not carried, so no character of a carried game has one",
@@ -219,6 +220,7 @@ export const SKIPPED = [
     "flintRandom",
     "extractionRandom",
     "cookingRandom",
+    "dressingRandom",
     "streak",
     "fedStreak",
     "defeatedAttacks",

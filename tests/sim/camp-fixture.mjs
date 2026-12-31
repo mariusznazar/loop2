@@ -56,6 +56,7 @@ export function campEntry({ satiety = 100, natureEnergy = 100, ...rest } = {}) {
     pieceRandom: 11,
     flintRandom: 13,
     cookingRandom: 17,
+    dressingRandom: 19,
     dish: null,
     current: null,
     stop: null,

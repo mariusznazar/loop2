@@ -84,6 +84,7 @@ function campLanding(
     pieceRandom: camp.pieceRandom,
     flintRandom: camp.flintRandom,
     cookingRandom: camp.cookingRandom,
+    dressingRandom: camp.dressingRandom,
   };
 }
 
@@ -207,6 +208,7 @@ export function campLanded(
       pieceRandom: landed.pieceRandom,
       flintRandom: landed.flintRandom,
       cookingRandom: landed.cookingRandom,
+      dressingRandom: landed.dressingRandom,
       dish: landed.dish,
     },
     made,
