@@ -3,13 +3,9 @@
 // found here, only where the lacking item can come by gathering alone. It holds no words.
 import { addsBy, type ActionsWith } from "./action-kinds.js";
 import { actionPrice } from "./action-price.js";
-import {
-  judgeProgram,
-  joinedConditionHolds,
-  turnOfRule,
-  type RunView,
-} from "./program.js";
+import { judgeProgram, joinedConditionHolds, type RunView } from "./program.js";
 import { newGear } from "./character.js";
+import { turnOfRule } from "./combat-rules.js";
 import { combatPiece } from "./combat-pieces.js";
 import { attackContext, firstDefenceTurn } from "./combat.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
