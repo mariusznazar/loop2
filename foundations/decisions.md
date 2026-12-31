@@ -6411,7 +6411,7 @@ run for each character, and the screen one for each.
 
 ### D-71 — In what order does a game minute of a map run take effect?
 
-Outside combat a game minute takes effect in this order: the character's body cools by the map's ambient temperature and warms by what burns on its tile and by Otulina wherever the character stands, a minute of Otulina with no „Druga skóra” passing in that step, satiety falls, the nature energy of a well-fed mage comes back, up to its cap, health changes for cold and hunger or recovers, and the streak follows D-136; health at zero ends the map run in death at that point, otherwise burning loses a minute, tiles renew, the ending action takes effect, completion is checked, and a continuing run tries an eligible attack before the ordinary program pick, with an attack replacing that pick and interrupting any action still running. An „Otul” that lands in a game minute warms from the next one, as a campfire lit in it does. Worn clothing slows the cooling of the body in that step (D-58), and each worn piece bears its minute of wear in the same step, before the ending action takes effect (D-481).
+Outside combat a game minute takes effect in this order: the character's body cools by the ambient temperature (D-58) and warms by what burns on its tile and by Otulina wherever the character stands, a minute of Otulina with no „Druga skóra” passing in that step, satiety falls, the nature energy of a well-fed mage comes back, up to its cap, health changes for cold and hunger or recovers, and the streak follows D-136; health at zero ends the map run in death at that point, otherwise burning loses a minute, tiles renew, the ending action takes effect, completion is checked, and a continuing run tries an eligible attack before the ordinary program pick, with an attack replacing that pick and interrupting any action still running. An „Otul” that lands in a game minute warms from the next one, as a campfire lit in it does. Worn clothing slows the cooling of the body in that step (D-58), and each worn piece bears its minute of wear in the same step, before the ending action takes effect (D-481).
 
 In each game minute of combat the body, the return of nature energy and Otulina stand still, the streak grows, burning loses a minute and tiles renew, then in the last combat minute all combat turns resolve and take the nature energy of the combat spells they carry out, the creature's blows counting against Otulina with „Druga skóra”, their result and cooldown are recorded, a creature defeated in those turns adds a beaten attack and death ends the run before completion is checked; completion is checked in the earlier combat minutes too and ends the encounter with its attack description and no turns or outcome, while a continuing run after the final combat minute picks its next ordinary action in that same minute. The loot of a creature beaten in those turns enters the backpack (D-480) before completion is checked.
 
@@ -6427,16 +6427,18 @@ The breastplate (D-1021) wears by blows alone and bears no minute in that step.
 
 The satiety of those fed (D-1090) falls and their dish passes in the step in which the character's satiety falls.
 
+On a journey the return to the camp is checked in place of completion, so a death of cold or hunger in that game minute is a death.
+
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-04 · derives from D-23 · derives from D-118 · derives from D-136 · narrows D-140 · narrows D-141 · derives from D-142 · derives from D-146 · derives from D-175 · derives from D-1021 · derives from D-1090
+- **Relations:** derives from D-04 · derives from D-23 · derives from D-118 · derives from D-136 · narrows D-140 · narrows D-141 · derives from D-142 · derives from D-146 · derives from D-175 · derives from D-1021 · derives from D-1090 · derives from D-1160
 - **Verification:** invariants: minute-span-split · nature-energy-range. No invariant and no test checks the place of the warmth of enchanted clothing before the ending action, the wear of clothing in a minute of death, the place of the warmth of a furnace in the step of the body, or that a furnace lit in a game minute warms from the next. An agent compares a change with that part:
   - complies: a body in a tunic with „ciepło” cooled by the map and warmed by the tunic before the ending action takes effect; a tunic slowing the cooling of a minute and wearing by that minute in the same step; a furnace lit in minute 5 warming from minute 6 and losing a minute in each minute of a fight
   - violates: the warmth of enchanted clothing added after the ending action; a tunic that does not wear in the minute in which the step of the body ends the run in death; embers that stand still through a fight or lose a minute while the furnace burns
 - **Origin:** none
 
 *Rationale:* Outside combat the world passes the game minute first and the action of the character ending in it lands at its end, after which the program picks; so an ordinary action's effect acts from the next game minute — a campfire's minutes of burning are as many warm minutes — and death goes before whatever was about to land. Otulina warms and passes in the step of the body, and its „Otul” lands at the end of its minute, so the 60 minutes of an „Otul” are 60 warm minutes. With every effect inside one game minute, in one order, a span split into any calls of the simulation gives the same state at every game minute, death included. A discovery lands where what brings it lands, so the pick at the end of its game minute sees it, and the program rule written at the first chill acts in that same minute; a stop between whole game minutes leaves every game minute whole, and in the game minute of death the effect of the action ending in it does not take hold, so its discovery does not either. A map run of an earning loop takes the same order and discovers nothing (D-249): a character of an earning loop that meets what is not yet discovered leaves it to the player, who discovers it in a manual map run, since on a solved map there are few discoveries and nothing loses them. The streak follows the body, which decides whether the game minute lost health to cold or hunger, and a completion takes the place of the pick, so the state after a completion is that of the whole game minute, the effect of an action ending in it included. Nature energy comes back with the body, as health does, before the action ending in the game minute lands, so a spell paid in that minute pays from the energy the minute has already given back. In the minutes of combat the return of nature energy and Otulina stand still with the body, so a minute of combat is one where the body stands still without exception; the turns, which take effect together in the last combat minute, take the energy of the combat spells there, since a spell pays when it takes place (D-177), and count the creature's blows against Otulina with „Druga skóra” there too. Accepted with it: the order carries the completion as its last step; a mage at full nature energy loses the energy one game minute gives back for each lighting it finishes; a feeding started while its campfire burned lands on that campfire at its end even where the campfire burnt out meanwhile, and lights it again for one piece of fuel; combat adds an ordering of turns inside the final game minute, and an earlier completion can leave an encounter unresolved. The clothing, the loot and the warm meal stand in the order because it is the one place that gives it: a change made by an order that left them out would break in silence the maps that count loot. The furnace is a fire as the campfire is, so it keeps the campfire's place in the order, and its embers pass with the time of the map. Those fed get hungry as the character does, so their satiety keeps its step.
-*Rejected:* the action of the character first, then the body and death — an effect would count for a game minute the character spent on the action, and dying in a game minute could be undone by what lands in it; death last, after the action of the character and the next pick — the character would start a program rule in the game minute it dies; a feeding that adds nothing where its campfire burnt out before its end — a program rule feeding a campfire with few minutes left would not feed it; a completion right after the character's body, as death comes — the effect of an action ending in that game minute would be lost; completion before the final combat turns — the encounter's result would be skipped; waiting another game minute for the ordinary pick after combat — an extra idle minute beyond the combat's fixed cost; nature energy coming back after the effect of the action ending in the game minute, satiety read after its fall — a mage at full nature energy finishing a lighting would keep the energy that minute gives back, half a point more; nature energy coming back in the minutes of combat when the mage is fed well enough — a minute of combat would no longer be one where the body stands still without exception; a map run of an earning loop that discovers at once and names the discovery in its report — what catching up leaves of the player's knowledge and programs would no longer be what it found; discoveries kept in the report and entered when it is closed — one more piece of game state; the order left without the clothing and the loot — the entry that is to be the one place of the order stays incomplete; for the minutes of a warm meal, what was weighed is unknown; for the place of the warmth of enchanted clothing, for that of the wear of worn clothing and for that of the loot, what was weighed is unknown; for the place of a furnace and its embers, what was weighed is unknown; for the minute of the breastplate, what was weighed is unknown; for the satiety of those fed, what was weighed is unknown.
+*Rejected:* the action of the character first, then the body and death — an effect would count for a game minute the character spent on the action, and dying in a game minute could be undone by what lands in it; death last, after the action of the character and the next pick — the character would start a program rule in the game minute it dies; a feeding that adds nothing where its campfire burnt out before its end — a program rule feeding a campfire with few minutes left would not feed it; a completion right after the character's body, as death comes — the effect of an action ending in that game minute would be lost; completion before the final combat turns — the encounter's result would be skipped; waiting another game minute for the ordinary pick after combat — an extra idle minute beyond the combat's fixed cost; nature energy coming back after the effect of the action ending in the game minute, satiety read after its fall — a mage at full nature energy finishing a lighting would keep the energy that minute gives back, half a point more; nature energy coming back in the minutes of combat when the mage is fed well enough — a minute of combat would no longer be one where the body stands still without exception; a map run of an earning loop that discovers at once and names the discovery in its report — what catching up leaves of the player's knowledge and programs would no longer be what it found; discoveries kept in the report and entered when it is closed — one more piece of game state; the order left without the clothing and the loot — the entry that is to be the one place of the order stays incomplete; for the minutes of a warm meal, what was weighed is unknown; for the place of the warmth of enchanted clothing, for that of the wear of worn clothing and for that of the loot, what was weighed is unknown; for the place of a furnace and its embers, what was weighed is unknown; for the minute of the breastplate, what was weighed is unknown; for the satiety of those fed, what was weighed is unknown; the return to the camp checked before the step of the body, so that it saves the character — a journey would then end by another order than a map run.
 
 ### D-129 — How long does the pace the player picks stay?
 
@@ -7174,7 +7176,7 @@ While „Gorący wywar z mchu” works on a character (D-1023), the cooling of i
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-24 · derives from D-471 · derives from D-791 · derives from D-994 · derives from D-1023
-- **Verification:** No invariant and no test checks that a furnace adds no warmth in a game minute of combat, or that in a journey going on the cooling changes with the step onto another tile. An agent compares a change with the part of the furnace:
+- **Verification:** No invariant and no test checks that a furnace adds no warmth in a game minute of combat. An agent compares a change with the part of the furnace:
   - complies: a fight on the tile of a burning furnace cooling the body as a fight away from it does
   - violates: a furnace warming the character in a game minute of combat
 - **Origin:** none
@@ -7471,7 +7473,7 @@ state to save (D-04).
 
 ### D-387 — What numbers do the body, the gathering, the campfire and eating have?
 
-These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect: the body starts at 37.0 °C, 100 satiety and 100 health, which are also its caps; in a game minute outside combat it cools, with no clothing worn (D-58), by 0.0004 × d + 0.00004 × d² °C, where d is the degrees by which its map's ambient temperature lies below 20 °C (D-58), loses 0.6 satiety, is chilled below 35.0 °C and starving below 30 satiety, loses 0.35 health for being chilled and another 0.35 for starving, and regains 0.05 health in a game minute in which it is neither, which is the number of a body with no bought rank of „Szybkie gojenie”, each rank adding 0.05 to it. A gathering lasts 10 game minutes and succeeds with the chance 0.7. Making a campfire lasts 20 game minutes and uses 6 sticks; lighting it lasts 5 game minutes, uses 2 sticks (besides the nature energy of D-63) and gives it 60 minutes of burning; feeding it with a stick lasts 5 game minutes, uses the stick and adds 20 minutes of burning; a burning campfire warms the character on its tile by 0.5 °C a game minute; lighting a stick lasts 5 game minutes and uses the stick, which burns 3 minutes and warms the character on its tile by 0.15 °C a game minute; eating a berry lasts 5 game minutes, uses the berry and gives 25 satiety.
+These numbers are requirements of the game, held in its data (D-18), that tests of the simulation may expect: the body starts at 37.0 °C, 100 satiety and 100 health, which are also its caps; in a game minute outside combat it cools, with no clothing worn (D-58), by 0.0004 × d + 0.00004 × d² °C, where d is the degrees by which the ambient temperature of its map, or on a journey of the tile on which it stands, lies below 20 °C (D-58), loses 0.6 satiety, is chilled below 35.0 °C and starving below 30 satiety, loses 0.35 health for being chilled and another 0.35 for starving, and regains 0.05 health in a game minute in which it is neither, which is the number of a body with no bought rank of „Szybkie gojenie”, each rank adding 0.05 to it. A gathering lasts 10 game minutes and succeeds with the chance 0.7. Making a campfire lasts 20 game minutes and uses 6 sticks; lighting it lasts 5 game minutes, uses 2 sticks (besides the nature energy of D-63) and gives it 60 minutes of burning; feeding it with a stick lasts 5 game minutes, uses the stick and adds 20 minutes of burning; a burning campfire warms the character on its tile by 0.5 °C a game minute; lighting a stick lasts 5 game minutes and uses the stick, which burns 3 minutes and warms the character on its tile by 0.15 °C a game minute; eating a berry lasts 5 game minutes, uses the berry and gives 25 satiety.
 
 „Zbierz — Patyk” with a hatchet in a pocket of the belt lasts shorter by the minutes of that hatchet (D-23), while its chance, the pieces it brings and the effects of „Wprawne oko” and „Pełna garść” stay as they are. A hatchet leaves „Obchód — Patyk” and the gathering of other resources as they are. Every hatchet shortens it by at least one game minute: the interval from which a maker of the first level (D-472) draws the minutes of a hatchet, around a preliminary centre of 4 minutes, reaches no lower than 1 minute, and a tuning of the numbers of the hatchet keeps it so.
 
@@ -7508,6 +7510,8 @@ A character enters every map run with full satiety, body temperature and health,
 A character comes back from a manual map run that is closed as completed, by „Zakończ”, a reset (D-402) or a carried game (D-206) of a saved game state that holds a camp, with the satiety and nature energy at the end of that run, and from an earning loop with those at the end of its last completed map run. Where it has no such end, as after a death or „Zakończ” before the end of a map run, it comes back with those it left the camp with. A game carried from a saved game state with no camp, of a version before it, starts every character at the camp full.
 
 Of an earning loop only the map runs completed since the character last left the camp count here, so a character that waited there for the things of its list „Zabierz” (D-179) and has completed none since comes back with what it last left the camp with. „Zatrzymaj” while the earning loop waits changes neither the satiety, nor the nature energy, nor the action under way.
+
+After a journey that ended with the return to the camp, „Zakończ” brings the character back with the satiety and nature energy at the end of the journey. After a death on a journey, or „Zakończ” before its end, the character comes back with those it left the camp with.
 
 - **Scope:** simulation
 - **Based on:** none
@@ -8768,6 +8772,8 @@ The player buys a branch rank with „Kup” on the screen Postać, at a charact
 
 At a character whose earning loop waits for the things of its list „Zabierz” (D-179), a rank bought acts at once, as at any character at the camp.
 
+A character on a journey gets a branch rank bought in a pause of the journey or after its end alone, as in a manual map run, and the rank acts from its next start of a journey or a map run. „Restart” of a journey takes the skills of the journey it replaces, or, after a death that took the character's practice and ranks, those the character was left with. A journey of one character does not close the purchases of another.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-191 · derives from D-179
@@ -8777,7 +8783,7 @@ At a character whose earning loop waits for the things of its list „Zabierz”
 - **Origin:** none
 
 *Rationale:* Purchases belong beside the character's skills, and a run keeps the skills with which it starts; in the predecessor game's test a purchase touched neither the map run nor the program. Accepted with it: a small change of the rule of buying, so that points can be spent while a character earns. A player who goes from a map run that waits, or has ended, to its character in one click (D-280) spends there the points of practice, those the map run paid at its completion among them, and the map run keeps the skills of its start, so the purchase changes nothing in it; „Restart” repeats the attempt it replaces with the same skills. While a manual map run goes on the player stands on its screen, since leaving it pauses it (D-283) and a loaded one comes back paused (D-212), so the refusal while it goes on shows on no screen Postać. Accepted with it: a player who buys a rank in the wait and presses „Restart” does not see the rank act, which the sentence at „Umiejętności” says (D-287). A character whose earning loop waits is in no map run, so no skills of a start hold there.
-*Rejected:* „Kup” inactive at a character in an earning loop — to spend its points the player loses the backpack of the map run going on; „Restart” taking the ranks bought in the wait too, so that a rank acts at once at the next try of the same map — „Restart” would change what it starts with, the skills of the map run it replaces and after a death that took everything what the character was left with, with its tests and the case of that death; „Kup” inactive until „Zakończ”, the way back from a map run serving only to look at the character and the points spent after „Zakończ”, which leads to the screen Postać — no change of the rules of the game, but the player could not spend the points of practice from a map run that waits; for a character whose earning loop waits, what was weighed is unknown.
+*Rejected:* „Kup” inactive at a character in an earning loop — to spend its points the player loses the backpack of the map run going on; „Restart” taking the ranks bought in the wait too, so that a rank acts at once at the next try of the same map — „Restart” would change what it starts with, the skills of the map run it replaces and after a death that took everything what the character was left with, with its tests and the case of that death; „Kup” inactive until „Zakończ”, the way back from a map run serving only to look at the character and the points spent after „Zakończ”, which leads to the screen Postać — no change of the rules of the game, but the player could not spend the points of practice from a map run that waits; for a character whose earning loop waits, what was weighed is unknown; a rank bought at any moment of a journey, as in an earning loop — it would act from the next journey, but the gear and the ranks of one character on a journey would then follow two rules.
 
 ### D-201 — What does the map-run view show of its practice?
 
@@ -9419,8 +9425,7 @@ The game's data may keep an action for archetypes with no nature energy, as they
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-119 · narrows D-119
-- **Verification:** No invariant and no test checks that in a journey going on what is suppressed
-  changes with the step into another land, before the next program pick.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* an archetype is a set of the character skills that a character can learn. One verb, „Wytwórz”, makes a campfire and, in later data, an archetype's goods, so only
@@ -9670,6 +9675,8 @@ first beaten attack of a creature is such a kind too, read in the game minute in
 its encounter resolve, whether or not the backpack had room for what the attack leaves (D-480).
 
 An attack of any creature, which names no creature, is a kind of revealing event too.
+
+An action that no event reveals yet has none there either and is marked so, and the Understanding of a new game does not hold it.
 
 One thing may be revealed by more than one such event, and the first of them that happens reveals it.
 
@@ -10554,7 +10561,7 @@ The game takes for a function no name another function bears, by the same rules 
 
 A character has two programs assigned to it, a map program and a camp program (D-991), and the player assigns both on the screen Postać, on the select lists „Program na mapę” and „Program w obozie” of its header card (D-446), also while the character is in a map run or an earning loop, which goes on with its own copy. The map program is the one the character enters a map with, and the select list under the label „Program” in the card „Wyślij na wyprawę” of the page of a map shows and changes the same assignment for the character picked there (D-329). „Program w obozie” holds „bez programu” first, which stands there until the player picks a camp program and again once that program is deleted.
 
-The map program of a character becomes also the one with which it starts a manual map run or an earning loop, the one it is switched to during a map run and the one its copy is saved as. A character with no map program assigned to it, or with one gone from the list, has the first still on the player's list of these: the map program with which any character last entered a map; the first map program of the list.
+The map program of a character becomes also the one with which it starts a manual map run or an earning loop, the one it is switched to during a map run and the one its copy is saved as. The program with which a character sets off on a journey becomes its map program too, as at the entry onto a map. A character with no map program assigned to it, or with one gone from the list, has the first still on the player's list of these: the map program with which any character last entered a map; the first map program of the list.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
@@ -10563,7 +10570,7 @@ The map program of a character becomes also the one with which it starts a manua
 - **Origin:** none
 
 *Rationale:* what a character does on a map and at the camp are two behaviours of one character, so the player finds both side by side on the screen of that character. The player also picks the map program where the character is sent from, and one assignment stands in both places, so neither says something else than the other. An assignment that follows the character keeps it with the program it went with last, so a send repeats the last attempt unless the player picks another; a character switched to another program during a map run went with that one last. A character without a camp program is an ordinary case, so that list says so in words.
-*Rejected:* „Program w obozie” alone on the screen Postać — the two assignments stand in two different places; a step after „Wejdź” for picking the program — one more move at every send.
+*Rejected:* „Program w obozie” alone on the screen Postać — the two assignments stand in two different places; a step after „Wejdź” for picking the program — one more move at every send; a program of its own for a journey — the card would always suggest the right one, but a third assigned program would come to the screen Postać and into the saved game state.
 
 ### D-171 — How does the program panel show the copy and its unsaved changes?
 
@@ -12641,6 +12648,8 @@ The pick of an action sets the actions in seven named groups: Ruch — „Eksplo
 
 „Idź — wędrowcy” stands right after „Idź — piec” in Ruch, „Opraw” and „Nakarm” in this order right after „Ugotuj w garnku” in Żywność, and the condition „Sytość wędrowców” right after „Sytość” in Ciało.
 
+„Idź — obóz” stands right after „Idź — wędrowcy” in Ruch.
+
 Besides these the pick of an action holds the group „Funkcje” with the player's functions of the program's kind, which does not stand where the player has none or at the editing of a rule of a function.
 
 „Przeciwnik szykuje” stands right after „Zdrowie przeciwnika” in Inne. „Wytrzymałość” stands right after „Energia natury” in Ciało.
@@ -14290,6 +14299,8 @@ When a manual map run ends in a character's death or a completion, the end-of-ru
 Each section of why stands only where it has content: „Ostatnie minuty” only after a death, the four last entries of the chronicle other than the paragraph of the last encounter, ending with the entry of the death, each with its game minute as in the chronicle; the paragraph of the last encounter, in the words of the chronicle, in a section of its own (D-147); „Nie zadziałały ani razu”, the rules of the copy with the counter „Wykonano 0×” (D-93), each with its number, such as „2.2”, and the sentence of its row; „Na co poszedł czas”, one bar with a legend and percentages, with a piece of its own for each action of at least 8 % of the time, at most five, the rest in „reszta”, where „Idź”, „Idź — ognisko”, „Idź — piec”, „Idź — wędrowcy” and „Wędruj” join as „W drodze”, waiting stands as „Czeka” and combat as „Walka”; and „Wyprawa i teren”, with the lines „weszła z …” or „pustym plecakiem”, „odsłonięto {n} z {m} kafelków” and „w drodze {n} min”, and no line „odłożyła”. The bar „Na co poszedł czas” has its track in `highlight` and its pieces in `text`, a role of the kind text, though they are no text.
 
 The window scrolls in itself while its buttons — „Restart” with the warnings of D-188, „Zakończ” and, after a completion of a map that opens another, „Otwarte: {mapa} →” (D-132) — stay fixed at its bottom, where in the phone layout three or more „Otwarte: {mapa} →” scroll in a box of their own, with „Restart” and „Zakończ” outside it; „✕” in the window and the key Escape pressed in it (D-370) close it and uncover the screen of the map run, whose header then holds „Koniec przejścia”, which opens it again, and the window opens again at every entry on the screen of an ended map run, after leaving by the menu bar and after a reload too.
+
+The minutes of „Idź — obóz” join „W drodze” too.
 
 What the window says of those fed on the map and of a recipe the completion brought, D-135 gives.
 
@@ -16384,6 +16395,8 @@ A character's gear belongs to the character and stays at it between map runs, bu
 
 The player changes a character's gear on the screen Postać outside an unfinished manual map run of that character, one that has ended counting as a map run until „Restart” or „Zakończ”, at a character in an earning loop too. At a character in an earning loop the change acts from its next map run, while the map run going on keeps the gear it started with. While that earning loop waits for the things of its list „Zabierz” (D-179), no map run goes on and the change acts at once, as at the camp.
 
+The gear of a character on a journey cannot be changed until „Zakończ”.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-452 · derives from D-179
@@ -16391,7 +16404,7 @@ The player changes a character's gear on the screen Postać outside an unfinishe
 - **Origin:** none
 
 *Rationale:* a change of the gear follows the pattern of buying a branch rank (D-200): the map run going on keeps what it started with and the change acts from the next one, so the player can change the weapon of a character in an earning loop without stopping the loop. Accepted with it: the map run going on holds its own gear beside the gear the player set for the next one, which is more state of the game and more code; and a character in an unfinished manual map run keeps its gear unchanged until that map run ends, as it can buy no rank meanwhile. A character whose earning loop waits is in no map run, so nothing holds the change back.
-*Rejected:* the gear changed only where the character is at the camp, not in its earning loop — to change the weapon of a character in an earning loop the player stops the loop, and the next „Puść w pętlę” judges the program first; for a character whose earning loop waits, what was weighed is unknown.
+*Rejected:* the gear changed only where the character is at the camp, not in its earning loop — to change the weapon of a character in an earning loop the player stops the loop, and the next „Puść w pętlę” judges the program first; for a character whose earning loop waits, what was weighed is unknown; a change during a journey that acts from the next one, as in an earning loop — more convenient, but the gear would have to be merged place by place at the end, and a thing with no room in the chest could be lost.
 
 ### D-454 — Does the screen Postać show a slot of the gear that nothing fits?
 
@@ -17400,7 +17413,7 @@ The world of a journey, its lands and what its tiles hold.
 
 ### D-1160 — What world does a journey go through?
 
-The world of a journey is made of hexagonal tiles as a game map is, has no bounds and comes into being as the character goes, by rules the player can foresee and with chances of what lies there that change on the way.
+The world of a journey is made of hexagonal tiles as a game map is, has no bounds and comes into being as the character goes, by rules the player can foresee and with chances of what lies there that change on the way. Every start of a journey draws a new world, a „Restart” included.
 
 - **Scope:** simulation
 - **Based on:** none
@@ -17504,14 +17517,16 @@ A tile of a journey draws each of its numbers from a half of the bounds of its l
 
 The distance between two tiles of a journey's world is the fewest steps between them, and a way on a journey leads over unrevealed tiles too.
 
+The way of „Idź” and of „Idź — ognisko” on a journey passes the tile of the camp by over its whole length where a way as short does so, and where every shortest way leads through the camp, the character enters it and the journey ends. Of equally near goals the character takes the one it can reach without entering the camp, and only then the one of the smaller row and, in one row, of the smaller column. The same order of rows and columns settles which of equally near tiles „Przywołaj” takes from, since a journey has no list of tiles.
+
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-1160
+- **Relations:** derives from D-1160 · derives from D-1230 · derives from D-775
 - **Verification:** none
 - **Origin:** none
 
-*Rationale:* In a world with no obstacles the distance in a straight line and the steps of the way are one, and the way leads over unrevealed tiles as it does on a game map.
-*Rejected:* a way over revealed tiles alone — the return goes by the very same route, but it is longer after circling, and „Idź” works otherwise than on a game map.
+*Rationale:* In a world with no obstacles the distance in a straight line and the steps of the way are one, and the way leads over unrevealed tiles as it does on a game map. An entry of the camp ends the journey, so a way for a thing keeps off it where that costs no step.
+*Rejected:* a way over revealed tiles alone — the return goes by the very same route, but it is longer after circling, and „Idź” works otherwise than on a game map; a way that takes no notice of the camp — journeys would end by accident most often near the camp; a way that always passes the camp by, up to a step longer — it would change the rule of the shortest way for a rare case; the goal of equally near ones by rows and columns alone — a journey would sometimes end with no need.
 
 ### D-1167 — What lies on the camp tile of a journey?
 

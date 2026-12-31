@@ -110,7 +110,7 @@ The headquarters is the screen Siedziba, which shows the player's team with its 
 
 ## at the camp
 
-A character is at the camp when it is in no manual map run, going, paused or ended and waiting for „Restart” or „Zakończ”, and in no map run of an earning loop, a character whose earning loop waits for the things of its list „Zabierz” included.
+A character is at the camp when it is on no journey, in no manual map run, going, paused or ended and waiting for „Restart” or „Zakończ”, and in no map run of an earning loop, a character whose earning loop waits for the things of its list „Zabierz” included.
 
 - **Not:** the picture band at the top of the headquarters with the characters drawn in it, of which it holds only the first that fit — `campDrawing`
 
