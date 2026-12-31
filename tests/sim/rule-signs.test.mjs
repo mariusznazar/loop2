@@ -932,6 +932,26 @@ const winners = ({ judgement, defence }) => [
   defence?.id ?? null,
 ];
 
+/** `state` with a club in the main hand that beats a creature at one strike. */
+function withDeadlyClub(state) {
+  const club = pieceOfKind("club");
+  const { character } = state.run;
+  return {
+    ...state,
+    run: {
+      ...state.run,
+      character: {
+        ...character,
+        gear: { ...character.gear, mainHand: "club" },
+        gearPieces: {
+          ...character.gearPieces,
+          mainHand: { ...club, numbers: { ...club.numbers, damage: 100 } },
+        },
+      },
+    },
+  };
+}
+
 test("in the minutes of an attack two rules win: that of the character's turn and that of its defence, read on the state the turn leaves", () => {
   // decision: D-309 "The combat rule that the defence of the character would choose after that turn, on the state the turn leaves, stands on `rule-winning` too (D-1263)."
   const signs = ruleSigns(
@@ -1013,23 +1033,21 @@ test("no defence wins where the character's turn beats the creature", () => {
     rule(11, ALWAYS, DODGE),
     rule(12, ALWAYS, { kind: "strike", item: "club" }),
   ]);
-  const club = pieceOfKind("club");
-  const { character } = state.run;
-  const armed = {
-    ...state,
-    run: {
-      ...state.run,
-      character: {
-        ...character,
-        gear: { ...character.gear, mainHand: "club" },
-        gearPieces: {
-          ...character.gearPieces,
-          mainHand: { ...club, numbers: { ...club.numbers, damage: 100 } },
-        },
-      },
-    },
-  };
-  assert.deepEqual(winners(ruleSigns(armed)), [12, null]);
+  assert.deepEqual(winners(ruleSigns(withDeadlyClub(state))), [12, null]);
+});
+
+test("a rule of „Odskocz” still shows the judging of the state the turn leaves where the creature does not get to strike", () => {
+  // decision: D-309 "In the minutes of an attack, from the minute of the attack to the resolving of its turns, the signs of the copy show what the first combat turn would choose now"
+  // The club beats the fox in the character's turn, and only then is the fox below 24.
+  const state = foxFight([
+    rule(11, WOUNDED, DODGE),
+    rule(12, ALWAYS, { kind: "strike", item: "club" }),
+  ]);
+  const signs = ruleSigns(withDeadlyClub(state));
+  assert.deepEqual(winners(signs), [12, null]);
+  assert.deepEqual(signs.judgement.rules[11], { bar: "go", reason: null });
+  assert.equal(signs.judgement.marks.rules[11], true);
+  assert.equal(signs.judgement.groups[1], "go");
 });
 
 test("no defence wins where the fire beats the creature before its blow", () => {
