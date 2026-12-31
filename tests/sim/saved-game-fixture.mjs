@@ -81,9 +81,11 @@ export const SEEN = {
  * copy of a map run and its base, with the counts and a fault of their rules, their variables of
  * both kinds, the marks of those and the values of the uses, a gone thing among them. The furnace of a
  * map run and those fed with their counts stand empty here and are filled in `saved-game-documents.mjs`.
+ * No saved game state of version 48 exists on any server yet, so this document and `HEADQUARTERS` are
+ * rewritten without another raise while the version takes its new fields (D-206).
  */
 export const DOCUMENT = {
-  version: 47,
+  version: 48,
   game: {
     programs: [
       {
@@ -2551,7 +2553,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 47,
+  version: 48,
   game: {
     programs: [
       {
