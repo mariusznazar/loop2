@@ -8207,15 +8207,15 @@ state, in the saved game and on the screen of a map run, a change of what the ba
 ### D-580 — How do the offensive spells of the mage differ?
 
 The offensive spells of the mage differ by the effects they leave on the creature or on the
-character for the number of the
-creature's turns the game's data give, not by their damage alone, and such
-an effect is a mechanism of combat that any combat action may use.
+character for the number of the creature's turns the game's data give, not
+by their damage alone, and such an effect is a mechanism of combat that any
+combat action may use.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-140
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
+- **Verification:** No invariant and no test checks that the offensive spells of the mage differ by
+  the effects they leave and not by their damage alone. An agent compares a change with that part:
   - complies: a new offensive spell of the mage whose row of the data gives an effect over the
     creature's turns and the number of those turns
   - violates: a new offensive spell of the mage that differs from „Iskra” in its damage and its
@@ -9673,9 +9673,9 @@ A dish comes from „Ugotuj” on a burning campfire too, with the pieces of its
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-953 · derives from D-1023 · derives from D-1261
-- **Verification:** No invariant and no test checks the words of a description, or that the furnace holds one. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks the words of a description, that the furnace holds one, or where the chance in that of „Odskocz” comes from. An agent compares a change with that part:
   - complies: the dried berry described as a filling snack for a longer trip, while the line „Skąd: Wytwórz (3 jagody)” comes from its recipe
-  - violates: a description of the dried berry saying that it is made of three berries or how much satiety it gives; a description of the furnace saying how many minutes it burns
+  - violates: the chance of „Odskocz” written by hand into its description; a description of the dried berry saying that it is made of three berries or how much satiety it gives; a description of the furnace saying how many minutes it burns
 - **Origin:** none
 
 *Rationale:* the player reads where an item comes from, such as how the dried berry is made by a player who so far only gathers berries, and that word stays true after a change of the data only where the game computes it from the data: from the recipe, from the resource on the tiles of maps, from the loot of a creature and from the price of the campfire. The hand-written description then says only what the thing is and what it is for, so a change of a recipe, a number or a loot leaves it true, and a new thing comes with its description in its row. The line names what the data give whatever the player has discovered, as the page of a map does, since knowing that the dried berry is made with „Wytwórz” is what the player lacks; naming it discovers nothing and the program editor still offers nothing undiscovered. Accepted with it: the description of each new thing is written by hand with its row, and only review keeps a number or an origin out of it. The furnace is made of nothing, since it stands on its map, so its numbers are what the data say of it.

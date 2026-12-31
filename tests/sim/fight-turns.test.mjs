@@ -752,7 +752,8 @@ test("the strength the data give a creature is that of its strongest blow", () =
 
 test("the description of „Odskocz” gives the chance the fight draws with", () => {
   // decision: D-487 "The description of „Odskocz” alone gives its chance, which its row of the game's data computes from the number the fight draws with (D-1261)."
-  assert.match(ACTIONS.dodge.description, /\b70 %/);
+  const chance = new RegExp(`\\b${ACTIONS.dodge.dodgeChance} %`);
+  assert.match(ACTIONS.dodge.description, chance);
 });
 
 test("the signs of the rules at an attack know the announcement of the first round, in a function too", () => {
