@@ -41,7 +41,6 @@ const turnsOf = (...actions) => ({
       creatureAction: { kind: "strike", damage: 3, characterHealth: 50 },
       characterAction: did(action),
     })),
-    characterFirst: false,
     outcome: "creatureDeparted",
   },
 });

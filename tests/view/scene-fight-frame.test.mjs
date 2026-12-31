@@ -313,7 +313,6 @@ const poweredTurn = (power, answer, creatureEffects, kind = "strike") => {
         ...(creatureEffects && { creatureEffects }),
       },
     ],
-    characterFirst: true,
     outcome: "creatureDeparted",
   });
   return planOf(fightTurns(looks, "wolf"));

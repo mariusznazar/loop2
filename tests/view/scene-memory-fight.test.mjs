@@ -34,7 +34,6 @@ const turnsOf = (...actions) => ({
       creatureAction: bite,
       characterAction: did(action),
     })),
-    characterFirst: false,
     outcome: "creatureDeparted",
   },
 });

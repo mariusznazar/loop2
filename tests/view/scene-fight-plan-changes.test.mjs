@@ -463,7 +463,6 @@ const recorded = (ruleId, damage) =>
         broke: false,
       },
     })),
-    characterFirst: false,
     outcome: "creatureDeparted",
   }).map((look) => ({ look, stepsMs: [400, 400] }));
 

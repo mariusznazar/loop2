@@ -37,7 +37,6 @@ const TURNS = {
   kind: "turns",
   result: {
     exchanges: [exchange, exchange],
-    characterFirst: false,
     outcome: "creatureDeparted",
   },
 };
