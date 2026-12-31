@@ -499,4 +499,42 @@ export const SLOPE_LAYOUTS = {
     groundEnd: 102,
     plaques: { left: { x: 55, y: 88 }, right: { x: 284, y: 50 } },
   },
+  /** The blizzard: the slope climbs to the left, dwarf pine and one bent pine crouch in the lee of the great rock on the right, and one tall rock stands alone at the left edge. */
+  slope12: {
+    kind: "slope",
+    strips: [{ picture: PICTURES.riseLeft, x: 168, y: 104, mirrored: false }],
+    marks: [
+      {
+        picture: PICTURES.rockSmall,
+        x: 142,
+        near: 117,
+        far: 108,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockBroad,
+        x: 250,
+        near: 143,
+        far: 126,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockSmall,
+        x: 86,
+        near: 148,
+        far: 135,
+        mirrored: false,
+      },
+    ],
+    things: [
+      { picture: PICTURES.creeping, x: 126, y: 107, mirrored: false },
+      { picture: PICTURES.tor, x: 266, y: 111, mirrored: false },
+      { picture: PICTURES.pine, x: 212, y: 110, mirrored: false },
+      { picture: PICTURES.creeping, x: 82, y: 111, mirrored: false },
+      { picture: PICTURES.tooth, x: 40, y: 115, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: 102,
+    plaques: { left: { x: 40, y: 50 }, right: { x: 272, y: 50 } },
+  },
 } as const satisfies Record<string, SceneLayout>;

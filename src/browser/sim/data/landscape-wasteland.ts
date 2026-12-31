@@ -1,6 +1,6 @@
 /**
  * Pustkowie: single dry trees on dry rusty earth with hoarfrost and no snow, before an empty flat horizon,
- * and the layouts of its three maps (D-314, D-622).
+ * and the layouts of its four maps (D-314, D-622).
  */
 import type { ScenePicture } from "./scene.js";
 import type { SceneKind, SceneLayout } from "./scene-landscape.js";
@@ -161,5 +161,49 @@ export const WASTELAND_LAYOUTS = {
     walls: [],
     groundEnd: null,
     plaques: { left: { x: 46, y: 52 }, right: { x: 250, y: 64 } },
+  },
+  /** The broad tree near on the right, the slim one behind the clearing on the left and the bent one at the left edge, with hoarfrost over most of the ground. */
+  wasteland4: {
+    kind: "wasteland",
+    strips: [{ picture: PICTURES.far, x: 168, y: 80, mirrored: false }],
+    marks: [
+      {
+        picture: PICTURES.frostSmall,
+        x: 196,
+        near: 108,
+        far: 100,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.frostBroad,
+        x: 96,
+        near: 122,
+        far: 109,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.frostBroad,
+        x: 232,
+        near: 137,
+        far: 122,
+        mirrored: true,
+      },
+      { picture: PICTURES.clay, x: 150, near: 148, far: 134, mirrored: false },
+      {
+        picture: PICTURES.frostSmall,
+        x: 66,
+        near: 149,
+        far: 138,
+        mirrored: true,
+      },
+    ],
+    things: [
+      { picture: PICTURES.treeSlim, x: 118, y: 107, mirrored: false },
+      { picture: PICTURES.treeBent, x: 53, y: 111, mirrored: false },
+      { picture: PICTURES.treeBroad, x: 274, y: 112, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: null,
+    plaques: { left: { x: 57, y: 64 }, right: { x: 274, y: 52 } },
   },
 } as const satisfies Record<string, SceneLayout>;
