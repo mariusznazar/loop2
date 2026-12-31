@@ -11371,9 +11371,9 @@ Nothing that can be eaten, neither a food nor a dish, and no carcass and no meat
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-187
-- **Verification:** No invariant and no test checks a map other than Las — rozstaje that asks for feeding, that a carcass and meat stay out, or that the list comes from the data of the things. An agent compares a change with that part:
-  - complies: a second map that asks for feeding keeping out every food, every dish, every carcass and meat; a new food kept out with no change of a map
-  - violates: a second such map whose list leaves out one of the dishes; the carcass of the wolf let in because nobody eats it; the name of a food written into the row of such a map
+- **Verification:** No invariant and no test checks that a carcass and meat stay out, or that the row of a map names no food by hand. An agent compares a change with that part:
+  - complies: a map that asks for feeding keeping out every carcass and meat, its row naming no food
+  - violates: the carcass of the wolf let in because nobody eats it; the name of a food written into the row of such a map
 - **Origin:** none
 
 *Rationale:* Those on the map are to be fed from what grows or is won there, and the list of a map is a rule the player already meets on other maps. A carcass and raw meat are food for those on the map once dressed or dried there, so they stay out as food does. A list worked out from the data takes in each later food by itself. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed, the carcass and the meat included.
@@ -11386,7 +11386,7 @@ Of all food, carcasses and meat, only dishes go from the chest into a map run on
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-187 · derives from D-448 · derives from D-1023
-- **Verification:** No invariant and no test checks a map other than Las — młodnik and Zbocze — hala that asks for a dish, that a carcass and meat stay out, or that the list comes from the data of the things. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks a map other than Las — młodnik and Zbocze — hala that asks for a dish, that a carcass and meat stay out, or that the row of a map names no food by hand. An agent compares a change with that part:
   - complies: a third map that asks for a dish keeping out the berry, the dried berry, the mushroom, the carcasses, meat and dried meat, and letting the soup in
   - violates: a third such map that lets the dried berry in; raw meat let in because nobody eats it; a new food that is no dish written by hand into the row of one such map
 - **Origin:** none
