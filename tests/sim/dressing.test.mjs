@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { itemTargets } from "../../dist/browser/sim/action-targets.js";
 import { actionPrice } from "../../dist/browser/sim/action-price.js";
-import { madeBy } from "../../dist/browser/sim/dressing.js";
+import { madeBy } from "../../dist/browser/sim/action-products.js";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";

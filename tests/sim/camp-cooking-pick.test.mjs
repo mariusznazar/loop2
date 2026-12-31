@@ -151,6 +151,19 @@ test("the chest needs room for the portions counted after the pieces left", () =
   );
 });
 
+test("a chest over its capacity has no room for the portion once the pieces left", () => {
+  // Catches a cooking that asks the chest for no room at all for what it makes.
+  const over = { berry: 3, moss: BALANCE.chestCapacity };
+  assert.deepEqual(
+    pick(
+      doing(cookDish("berrySoup")),
+      campStore(over, { fire: 10 }),
+      campCharacter("cook"),
+    ),
+    { kind: "full" },
+  );
+});
+
 test("`cooksAt` refuses a character that is no cook, and the pot to a cook without the big pot", () => {
   // decision: D-1026 "„Ugotuj — {potrawa}”, which the cook alone carries out with no pot of its own, lasts 15 game minutes and gives one portion, and „Ugotuj w garnku” takes three times its ingredients, lasts 25 game minutes and gives 3 portions."
   // Catches a `cooksAt` that lets every character cook, or every cook use the pot.
