@@ -444,3 +444,15 @@ test("the name of the character enters the threshold sentences as it is, in the 
     "Ta reguła nigdy nie ruszy. Czeka na 6 patyków, a Ewa przestaje je zbierać, gdy ma 4.",
   );
 });
+
+// Catches a fault of a kind with no words of its own explained by the sentence of another kind.
+test("a fault of a kind with no words is refused", () => {
+  assert.throws(
+    () =>
+      ruleFaultWords(
+        { kind: "unheardOf" },
+        { name: NAME, action: { kind: "wander" } },
+      ),
+    /unheardOf/,
+  );
+});

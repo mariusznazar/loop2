@@ -230,5 +230,9 @@ export function ruleFaultWords(
     return coveredSentence(context.covering);
   }
   if (fault.kind === "contradictory") return contradictionSentence(fault);
-  return thresholdSentence(fault, context.action, context.name);
+  if (fault.kind === "threshold")
+    return thresholdSentence(fault, context.action, context.name);
+  // A reason added to the faults has no sentence until it gets one here; another reason's sentence
+  // would tell the player something untrue.
+  throw new Error(`no words for the fault ${(fault as RuleFault).kind}`);
 }

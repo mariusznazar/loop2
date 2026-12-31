@@ -651,10 +651,22 @@ function lootList(pieces: TripEntry[]): string {
 }
 
 /**
+ * Why the lost part of a loot was lost. A carcass takes several places, so it can be lost while the
+ * backpack still has room, and „plecak pełny” would then be untrue (D-1314). The simulation gives a
+ * carcass as lost only where the list „Wynieś” asked for it. Pure.
+ */
+function lossReason({ lost }: LootEvent): string {
+  return lost.some(({ item }) => ITEMS[item].dressing !== undefined)
+    ? "za mało miejsca w plecaku"
+    : "plecak pełny";
+}
+
+/**
  * The entry of the loot of a beaten attack (D-340, D-480), with no actor, at the game minute the turns
  * of its encounter resolve: „Bierze łup: {lista}” where all of it goes into the backpack, „Bierze łup:
  * {wzięte}; przepada, bo plecak pełny: {stracone}” where a part of it does, and „Łup przepada, bo plecak
- * pełny: {lista}” where none does. It is an action's entry, as the refill of the hand is. Null for a
+ * pełny: {lista}” where none does, with another reason in both where a carcass is lost (`lossReason`).
+ * It is an action's entry, as the refill of the hand is. Null for a
  * loot with nothing taken and nothing lost. Pure.
  */
 function lootEntry(loot: LootEvent): ChronicleEntry | null {
@@ -664,8 +676,8 @@ function lootEntry(loot: LootEvent): ChronicleEntry | null {
   let text: string;
   if (loot.lost.length === 0) text = `Bierze łup: ${taken}`;
   else if (loot.taken.length === 0)
-    text = `Łup przepada, bo plecak pełny: ${lost}`;
-  else text = `Bierze łup: ${taken}; przepada, bo plecak pełny: ${lost}`;
+    text = `Łup przepada, bo ${lossReason(loot)}: ${lost}`;
+  else text = `Bierze łup: ${taken}; przepada, bo ${lossReason(loot)}: ${lost}`;
   return { kind: "action", minute: loot.minute, text, role: "text" };
 }
 

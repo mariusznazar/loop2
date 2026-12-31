@@ -4,7 +4,8 @@
  * and never from the text of a description. An item comes from the tiles of maps by „Zbierz” where it is
  * a resource, by „Odłup” and „Rozłup” where it is one taken by extraction alone, from „Wytwórz” with the
  * pieces of its recipe where it has one, from „Ugotuj” on a burning campfire with the pieces of its dish
- * where it is a dish (D-1023), and from a beaten attack of each creature whose loot holds it;
+ * where it is a dish (D-1023), from a beaten attack of each creature whose loot holds it, and from
+ * „Opraw” of each carcass whose dressing gives it;
  * a recipe that names the furnace says that the thing is made at a burning one (D-994). The campfire
  * comes from „Wytwórz — ognisko” with its price; the furnace stands on its map and is made of nothing,
  * so it has base values alone. The names of actions, items and creatures in these lines come from the
@@ -65,8 +66,8 @@ const PLACES = { one: "miejsce", few: "miejsca", many: "miejsc" };
 
 /**
  * Where an item comes from, one line for each way the data give, in this order: gathered or
- * extracted as a resource, made by its recipe, left by the creatures whose loot holds it. Empty for an
- * item the data give no way to. Pure.
+ * extracted as a resource, made by its recipe, cooked, left by the creatures whose loot holds it,
+ * dressed from the carcasses. Empty for an item the data give no way to. Pure.
  */
 export function itemOrigins(id: ItemId): string[] {
   const lines: string[] = [];
@@ -97,6 +98,13 @@ export function itemOrigins(id: ItemId): string[] {
     lines.push(
       `${ORIGIN_LEAD}łup po pokonanym ataku — ${creatures.map((creature) => creature.name).join(", ")}`,
     );
+  // Each carcass gets a line of its own, since each is dressed on its own (D-487).
+  for (const carcass of Object.keys(ITEMS) as ItemId[]) {
+    const { dressing }: ItemDef = ITEMS[carcass];
+    if (dressing?.item !== id) continue;
+    const dressed = priceText(actionPrice("dress", {}, carcass));
+    lines.push(`${ORIGIN_LEAD}${ACTIONS.dress.label} (${dressed})`);
+  }
   return lines;
 }
 
@@ -107,7 +115,7 @@ export function campfireOrigins(): string[] {
   return [`${ORIGIN_LEAD}${price === null ? action : `${action} (${price})`}`];
 }
 
-/** The parts of the base values of what the item gives as food, fuel, a thing to light and a healing. */
+/** The parts of the base values of what the item gives as food, fuel, a thing to light and a healing, and of the room it takes and gives. */
 function useParts(row: ItemDef): string[] {
   const parts: string[] = [];
   if (row.food !== undefined)
@@ -124,6 +132,8 @@ function useParts(row: ItemDef): string[] {
     );
   if (row.healing !== undefined)
     parts.push(`+${withUnit(plain(row.healing.health), "zdrowia")}`);
+  if (row.places !== undefined)
+    parts.push(`zajmuje ${counted(row.places, PLACES)}`);
   if (row.carries !== undefined)
     parts.push(`+${counted(row.carries.pieces, PLACES)} w plecaku`);
   return parts;
