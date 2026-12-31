@@ -1201,6 +1201,16 @@ test("the bear has its icon, 66 health, two paw blows and a crush, and counterat
   });
 });
 
+// Catches a counterattack listed for an action the creature does not defend against, which would
+// never be given: the fight asks for a defence against the action first.
+test("a creature strikes back only at actions it defends against", () => {
+  for (const [id, { defence }] of Object.entries(CREATURES)) {
+    if (defence?.kind !== "counterattack") continue;
+    for (const action of defence.strikesBackAt)
+      assert.ok(defence.against.includes(action), `${id}: ${action}`);
+  }
+});
+
 test("the fox has its icon, 30 health, a bite and a strong bite, and no defence", () => {
   // decision: D-1240 "The fox has 30 health and its moves are a bite of 4, an ordinary blow, and a strong bite of 10, a strong blow; it has no defence."
   assert.deepEqual(withoutPinnedWords(CREATURES.fox), {
