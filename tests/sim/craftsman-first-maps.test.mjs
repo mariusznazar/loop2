@@ -12,6 +12,7 @@ import { editProgram } from "../../dist/browser/sim/programs.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
 import { sendTake } from "../../dist/browser/sim/trip.js";
+import { suppressedOn } from "../../dist/browser/sim/surroundings.js";
 import {
   craft,
   forestBest,
@@ -91,7 +92,7 @@ function runSeed(state, mapId, characterId, seed) {
     chosen,
     character.id,
     character.skills,
-    mapId,
+    suppressedOn(mapId),
   );
   const started = newMapRun(
     map,

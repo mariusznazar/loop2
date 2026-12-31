@@ -36,15 +36,16 @@ import {
   branchConditionAvailable,
   skillsGrowing,
   skillsWithout,
-  suppressedOn,
   targetItem,
 } from "./skills.js";
 import { happened, sameRevelation } from "./revealing-events.js";
 import { numberedGroup } from "./numbered-group.js";
 import { expandedProgram, isFunctionUse } from "./program-functions.js";
 import type { GameEvent } from "./run.js";
+import { suppressedHere, suppressedOn } from "./surroundings.js";
 import type {
   Action,
+  CharacterId,
   CharacterSkills,
   Condition,
   GameState,
@@ -143,18 +144,17 @@ function pairOpen(
 }
 
 /**
- * Whether the map `mapId` suppresses every character skill that grows the pair of a verb and its
- * target `item` (D-120), so that no character carries that pair out there; false for a pair no skill
- * grows, and where there is no map. Judged by the pair, as the repertoire judges it, so a pair a
- * skill the map does not suppress grows too stays open.
+ * Whether `suppressed` names every character skill that grows the pair of a verb and its target `item`
+ * (D-120), so that no character carries that pair out where they are suppressed; false for a pair no
+ * skill grows. Judged by the pair, as the repertoire judges it, so a pair that a skill not suppressed
+ * grows too stays open.
  */
 export function suppressedPair(
-  mapId: MapId | undefined,
+  suppressed: readonly SkillId[],
   kind: Action["kind"],
   item?: ItemId,
 ): boolean {
   const growers = skillsGrowing(kind, item);
-  const suppressed = suppressedOn(mapId);
   return (
     growers.length > 0 && growers.every((skill) => suppressed.includes(skill))
   );
@@ -223,15 +223,17 @@ export function couldEverExtract(
 }
 
 /**
- * Whether the map `mapId` suppresses an action kind whole: each of its pairs of verb and target, or
- * the verb alone for a kind that takes no item, as `suppressedPair` judges it. A branch's action is
- * grown by the skill of its branch.
+ * Whether an action kind is suppressed whole where `suppressed` is: each of its pairs of verb and
+ * target, or the verb alone for a kind that takes no item, as `suppressedPair` judges it. A
+ * branch's action is grown by the skill of its branch.
  */
-export function suppressedActionOn(
+export function suppressedAction(
   kind: Action["kind"],
-  mapId: MapId | undefined,
+  suppressed: readonly SkillId[],
 ): boolean {
-  return pairTargets(kind).every((item) => suppressedPair(mapId, kind, item));
+  return pairTargets(kind).every((item) =>
+    suppressedPair(suppressed, kind, item),
+  );
 }
 
 /**
@@ -241,10 +243,10 @@ export function suppressedActionOn(
  * open, and `actionInRepertoire` judges each of its pairs through the predispositions the repertoire
  * keeps. A condition and an item are in it whatever the predispositions, but a condition that a
  * branch opens stays only where that branch is bought (D-119). A skill among `suppressed`, the skills
- * a map run's map suppresses (`suppressedOn`), counts as if it did not stand among the
- * predispositions, and its bought branches open no action and no condition (D-120).
- * `skillsWithoutEnergy` is the field of that name of the repertoire; `repertoireThrough` gives it from
- * the archetypes.
+ * suppressed where the character stands or on the map it is sent to, counts as if it did not stand
+ * among the predispositions, and its bought branches open no action and no condition (D-120).
+ * `skillsWithoutEnergy` is the field of that name of the repertoire; `repertoireThrough` gives it
+ * from the archetypes.
  */
 export function repertoireOf(
   understanding: Understanding,
@@ -438,22 +440,28 @@ function knownArchetypes(understanding: Understanding): ArchetypeId[] {
   );
 }
 
+/** The archetype of the character of the team, `CREATED_ARCHETYPE` for one the team does not list. */
+export function archetypeInTeam(
+  state: GameState,
+  characterId: CharacterId,
+): ArchetypeId {
+  const character = state.team.characters.find(({ id }) => id === characterId);
+  return character?.archetypeId ?? CREATED_ARCHETYPE;
+}
+
 /**
  * The archetype of the character in the map run during one, otherwise `CREATED_ARCHETYPE`.
  */
 function runnerArchetype(state: GameState): ArchetypeId {
-  const runner = state.run
-    ? state.team.characters.find(
-        (character) => character.id === state.run?.character.id,
-      )
-    : undefined;
-  return runner?.archetypeId ?? CREATED_ARCHETYPE;
+  return state.run
+    ? archetypeInTeam(state, state.run.character.id)
+    : CREATED_ARCHETYPE;
 }
 
 /**
  * The repertoire of the program the editor shows. In a map run it is that of the archetype of the
- * character in the run, less the skills its map suppresses. Outside a run it is every archetype the
- * Understanding holds, taken together, with no branch bought (D-196).
+ * character in the run, less the skills suppressed where it stands. Outside a run it is every
+ * archetype the Understanding holds, taken together, with no branch bought (D-196).
  */
 export function editorRepertoire(state: GameState): Repertoire {
   if (!state.run)
@@ -465,7 +473,7 @@ export function editorRepertoire(state: GameState): Repertoire {
     state.understanding,
     [runnerArchetype(state)],
     state.run.character.skills,
-    suppressedOn(state.run.mapId),
+    suppressedHere(state.run),
   );
 }
 
@@ -517,28 +525,31 @@ export type Reach = {
   repertoire: Repertoire;
   known: Repertoire;
   taught: Repertoire;
+  /** The character skills suppressed where the character is judged (D-120). */
+  suppressed: readonly SkillId[];
 };
 
 /**
- * The reach of one character: of `archetype` with `skills`, its bought branches among them, on the map
- * `mapId`, whose suppressed skills open nothing there (D-120). The one source for the character in a map
+ * The reach of one character: of `archetype` with `skills`, its bought branches among them, where
+ * the skills `suppressed` open nothing (D-120). The one source for the character in a map
  * run and for one that is only picked to be sent on the map, so both get the same reasons.
  */
 export function characterReach(
   understanding: Understanding,
   archetype: ArchetypeId,
   skills: CharacterSkills,
-  mapId: MapId,
+  suppressed: readonly SkillId[],
 ): Reach {
   return {
     repertoire: repertoireThrough(
       understanding,
       [archetype],
       skills,
-      suppressedOn(mapId),
+      suppressed,
     ),
     known: understoodRepertoire(understanding),
     taught: taughtRepertoire(understanding, archetype),
+    suppressed,
   };
 }
 
@@ -549,12 +560,13 @@ export function reachOf(state: GameState): Reach {
       state.understanding,
       runnerArchetype(state),
       state.run.character.skills,
-      state.run.mapId,
+      suppressedHere(state.run),
     );
   return {
     repertoire: editorRepertoire(state),
     known: understoodRepertoire(state.understanding),
     taught: knownRepertoire(state),
+    suppressed: [],
   };
 }
 
@@ -618,15 +630,13 @@ export type OutsideRule = Outside & { part: OutsidePart };
  * concerns; null where it lies inside. The first of `CAUSES` that holds for its action or its condition
  * is given; of one cause that both have, the condition's stands, save that a reason the two share
  * concerns the action. `reach` holds the three repertoires these are judged by (`characterReach`);
- * `skills` are the character's own, bought branches included, and `mapId` the map of the map run,
- * outside a run none. Of a rule that uses a function its condition alone is judged here, and the rules of
- * the function each by itself.
+ * `skills` are the character's own, bought branches included. Of a rule that uses a function its
+ * condition alone is judged here, and the rules of the function each by itself.
  */
 export function outsideRule(
   reach: Reach,
   rule: ProgramRule,
   skills: CharacterSkills = {},
-  mapId?: MapId,
 ): OutsideRule | null {
   if (ruleInRepertoire(reach.repertoire, rule)) return null;
   const condition = outsideCondition(reach, rule.condition, skills);
@@ -634,7 +644,7 @@ export function outsideRule(
   if (isFunctionUse(action)) return condition;
   const judged: Outside | null = isGonePart(action)
     ? passedOverPart(action)
-    : outsideAction(reach, action, skills, mapId);
+    : outsideAction(reach, action, skills);
   if (judged === null) return condition;
   const ofAction: OutsideRule = { ...judged, part: { of: "action", action } };
   if (condition === null || condition.reason === judged.reason) return ofAction;
@@ -648,9 +658,8 @@ export function outsideReason(
   reach: Reach,
   rule: ProgramRule,
   skills: CharacterSkills = {},
-  mapId?: MapId,
 ): string | null {
-  return outsideRule(reach, rule, skills, mapId)?.reason ?? null;
+  return outsideRule(reach, rule, skills)?.reason ?? null;
 }
 
 /** The conditions of the closed list and the gone parts of a condition of one or of several, in reading order. */
@@ -738,7 +747,6 @@ function outsideAction(
   reach: Reach,
   action: Action,
   skills: CharacterSkills,
-  mapId: MapId | undefined,
 ): Outside | null {
   if (actionInRepertoire(reach.repertoire, action)) return null;
   if (!actionHeld(reach.known, action))
@@ -754,8 +762,8 @@ function outsideAction(
   const item = targetItem(action);
   const suppressed =
     item === undefined
-      ? suppressedActionOn(action.kind, mapId)
-      : suppressedPair(mapId, action.kind, item);
+      ? suppressedAction(action.kind, reach.suppressed)
+      : suppressedPair(reach.suppressed, action.kind, item);
   if (suppressed) return { cause: "suppressed", reason: SUPPRESSED_ON_MAP };
   return undiscovered(undiscoveredActionPart(reach.known, action));
 }
@@ -807,7 +815,6 @@ export function actionOutsideReason(
     reachOf(state),
     action,
     state.run?.character.skills ?? {},
-    state.run?.mapId,
   );
   return outside?.reason ?? null;
 }

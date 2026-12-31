@@ -14,7 +14,11 @@ import {
 } from "../../dist/browser/sim/game.js";
 import { ruleSigns } from "../../dist/browser/sim/run-readouts.js";
 import { SKILLS } from "../../dist/browser/sim/data/skills.js";
-import { suppressedActionOn } from "../../dist/browser/sim/understanding.js";
+import { suppressedAction } from "../../dist/browser/sim/understanding.js";
+import {
+  suppressedHere,
+  suppressedOn,
+} from "../../dist/browser/sim/surroundings.js";
 import { fullUnderstanding } from "./understanding-fixture.mjs";
 
 const REAL_MS = 1760000000000;
@@ -86,18 +90,18 @@ function reasonOf(state, id) {
 }
 
 test("precondition: Martwa strefa suppresses the spell trees, and Las — jar suppresses none", () => {
-  assert.equal(suppressedActionOn("gust", DEAD_ZONE), true);
-  assert.equal(suppressedActionOn("gale", DEAD_ZONE), true);
-  assert.equal(suppressedActionOn("gust", RAVINE), false);
-  assert.equal(suppressedActionOn("gale", RAVINE), false);
+  assert.equal(suppressedAction("gust", suppressedOn(DEAD_ZONE)), true);
+  assert.equal(suppressedAction("gale", suppressedOn(DEAD_ZONE)), true);
+  assert.equal(suppressedAction("gust", suppressedOn(RAVINE)), false);
+  assert.equal(suppressedAction("gale", suppressedOn(RAVINE)), false);
 });
 
 test("an action kind is suppressed on a map by the skill its pairs name, and by no other", () => {
   // decision: D-120 "On a map whose data list a character skill as suppressed, a character in a map run there uses neither the actions of that skill nor its branches, though it has them, as if the skill did not stand among the predispositions of its archetype, and a program rule with such an action is passed over as a rule outside the repertoire (D-126)."
-  assert.equal(suppressedActionOn("wander", DEAD_ZONE), false);
-  assert.equal(suppressedActionOn("kick", DEAD_ZONE), false);
-  assert.equal(suppressedActionOn("sense", DEAD_ZONE), true);
-  assert.equal(suppressedActionOn("sense", undefined), false);
+  assert.equal(suppressedAction("wander", suppressedOn(DEAD_ZONE)), false);
+  assert.equal(suppressedAction("kick", suppressedOn(DEAD_ZONE)), false);
+  assert.equal(suppressedAction("sense", suppressedOn(DEAD_ZONE)), true);
+  assert.equal(suppressedAction("sense", suppressedHere(null)), false);
 });
 
 /** The mark in the address of a module of a copy of the built simulation. */
@@ -140,8 +144,8 @@ test("an action that a skill the map does not suppress grows too is not suppress
 
   own.SKILLS.kicking.grownBy.push({ action: "spark" });
 
-  assert.equal(own.suppressedActionOn("spark", DEAD_ZONE), false);
-  assert.equal(own.suppressedActionOn("gust", DEAD_ZONE), true);
+  assert.equal(own.suppressedAction("spark", suppressedOn(DEAD_ZONE)), false);
+  assert.equal(own.suppressedAction("gust", suppressedOn(DEAD_ZONE)), true);
 });
 
 test("a discovered spell action of Martwa strefa, „Podmuch”, reads „wygaszone na tej mapie”", () => {

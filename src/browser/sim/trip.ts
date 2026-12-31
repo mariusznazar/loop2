@@ -4,6 +4,7 @@ import type { MapDef } from "./data/map-defs.js";
 import { workingEntries } from "./gone-parts.js";
 import { movedToBackpack, movedToChest, type Piece } from "./pieces.js";
 import { piecesFitting, placesOf, placesTaken } from "./places.js";
+import { suppressedHere } from "./surroundings.js";
 import type {
   Backpack,
   Chest,
@@ -206,7 +207,7 @@ export function tripLoot(
     run.bringPlan,
     run.character.backpack,
     Math.min(
-      backpackCap(run.character, run.mapId),
+      backpackCap(run.character, suppressedHere(run)),
       map.carryOut ?? Infinity,
       chestRoom(chest),
     ),

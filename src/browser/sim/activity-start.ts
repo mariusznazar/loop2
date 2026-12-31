@@ -4,12 +4,8 @@ import { campfiresStarted } from "./cooking.js";
 import { neighbours, tileAt } from "./hex.js";
 import { chooseActivity } from "./program.js";
 import { nextRandom } from "./random.js";
-import {
-  actionMinutes,
-  actionTarget,
-  dataMinutes,
-  skillsOn,
-} from "./skills.js";
+import { actionMinutes, actionTarget, dataMinutes } from "./skills.js";
+import { skillsHere } from "./surroundings.js";
 import {
   campfireTarget,
   fedTarget,
@@ -69,7 +65,7 @@ function stepOf(run: Omit<MapRun, "current">, action: MoveAction): Step {
 /**
  * Chooses the next activity at the run's minute with the given program and starts it.
  * Only a started Wędruj draws, once, from the wander generator. The pick and the minutes read the
- * character's skills as the map of the map run lets them act (D-120).
+ * character's skills as the place where it stands lets them act (D-120).
  */
 export function startActivity(
   run: Omit<MapRun, "current">,
@@ -80,7 +76,7 @@ export function startActivity(
   campfires: MapRun["campfires"];
   event: ActivityStartedEvent;
 } {
-  const skills = skillsOn(run.character.skills, run.mapId);
+  const skills = skillsHere(run);
   const acting = { ...run, character: { ...run.character, skills } };
   const activity = chooseActivity(acting, program);
   let step: Step | null = null;

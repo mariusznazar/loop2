@@ -38,7 +38,6 @@ import {
   branchConditionAvailable,
   skillBonus,
   targetItem,
-  skillsOn,
 } from "./skills.js";
 import { backpackTool, backpackToolKind } from "./tools.js";
 import {
@@ -84,6 +83,7 @@ import {
 import { extractionRefusal } from "./extraction.js";
 import { fightStrengthRefusal, shortOfStrength } from "./fight-resources.js";
 import { feedRefusal, lowestFedSatiety, walkToFedRefusal } from "./fed.js";
+import { skillsHere, suppressedHere } from "./surroundings.js";
 import type {
   Action,
   Activity,
@@ -239,7 +239,7 @@ function kindHolds(
     case "itemBelow":
       return run.character.backpack[condition.item] < condition.value;
     case "backpackRoomBelow":
-      return backpackRoom(run.character, run.mapId) < condition.value;
+      return backpackRoom(run.character, suppressedHere(run)) < condition.value;
     case "campfireLeftBelow":
       return nearestCampfireMinutes(run) < condition.value;
     case "awayFromCampfire":
@@ -292,8 +292,8 @@ export function joinedConditionHolds(
  * The mark beside a condition of one or of several (D-300): `true` where a condition of the closed list
  * holds now, `false` where it does not, and for a list the marks of its parts in its shape. Every part
  * is marked, also one after a part that already decided its list, which `joinedConditionHolds` never
- * reaches. A condition of a branch the character has not bought, or of a skill the map of the run
- * suppresses, is always `false` (D-120, D-300).
+ * reaches. A condition of a branch the character has not bought, or of a skill the place where
+ * it stands suppresses, is always `false` (D-120, D-300).
  */
 export type JoinedMark = boolean | { parts: JoinedMark[] };
 
@@ -306,10 +306,8 @@ export function joinedConditionMark(
   if (isGonePart(condition)) return false;
   if ("kind" in condition)
     return (
-      branchConditionAvailable(
-        skillsOn(run.character.skills, run.mapId),
-        condition.kind,
-      ) && conditionHolds(run, condition, context)
+      branchConditionAvailable(skillsHere(run), condition.kind) &&
+      conditionHolds(run, condition, context)
     );
   return {
     parts: condition.parts.map((part) =>
@@ -476,14 +474,15 @@ function worldRefusal(run: RunView, action: Action): string | null {
     case "patrol":
       if (stockHere(run, action.resource) <= 0)
         return `tu nie leży ${resourceName(action.resource)}`;
-      return backpackCount(backpack) < backpackCap(run.character, run.mapId)
+      return backpackCount(backpack) <
+        backpackCap(run.character, suppressedHere(run))
         ? null
         : "plecak pełny";
     case "chip":
     case "split":
       return extractionRefusal(
         run.character,
-        run.mapId,
+        suppressedHere(run),
         stockHere(run, action.resource),
         action,
       );
@@ -699,7 +698,7 @@ function judgeRule(
   if (gone !== null || !holdsActionOfToday(rule))
     return { bar: "blocked", reason: gone };
   if (reach) {
-    const outside = outsideReason(reach, rule, run.character.skills, run.mapId);
+    const outside = outsideReason(reach, rule, run.character.skills);
     if (outside !== null) return { bar: "blocked", reason: outside };
   }
   if (!joinedConditionHolds(run, rule.condition, combat))

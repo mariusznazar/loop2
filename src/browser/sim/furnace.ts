@@ -7,10 +7,11 @@ import { piecesFitting } from "./places.js";
 import { ACTIONS } from "./data/actions.js";
 import { FURNACE } from "./data/furnace.js";
 import { ITEMS, type ItemId } from "./data/items.js";
-import type { MapId } from "./data/maps.js";
+import type { SkillId } from "./data/skills.js";
 import { sameHex } from "./hex.js";
 import { wearLimit, type Piece } from "./pieces.js";
-import { actionMinutes, skillBonus, skillsOn } from "./skills.js";
+import { actionMinutes, skillBonus } from "./skills.js";
+import { skillsHere, suppressedHere } from "./surroundings.js";
 import type {
   Action,
   CharacterSkills,
@@ -65,7 +66,7 @@ export function furnaceWorkRefusal(
 ): string | null {
   const refusal = feedFurnaceRefusal(run);
   if (refusal !== null) return refusal;
-  const skills = skillsOn(run.character.skills, run.mapId);
+  const skills = skillsHere(run);
   const lasting = actionMinutes(minutes, kind, skills, item, run.character);
   return furnaceHere(run)!.minutesLeft < lasting
     ? "piec zgaśnie za wcześnie"
@@ -147,7 +148,7 @@ function turnedBack(
  */
 function reforgePieceRefusal(
   character: Reforging,
-  mapId: MapId,
+  suppressed: readonly SkillId[],
   item: ItemId,
 ): string | null {
   const missing = shortOfOne(character.backpack, item);
@@ -165,7 +166,7 @@ function reforgePieceRefusal(
       ...character,
       backpack: { ...character.backpack, [item]: character.backpack[item] - 1 },
     },
-    mapId,
+    suppressed,
   );
   const room = piecesFitting(returned, free);
   return room < count ? `za mało miejsca w plecaku: ${room} z ${count}` : null;
@@ -175,7 +176,7 @@ function reforgePieceRefusal(
 export function reforgeRefusal(run: AtFurnace, item: ItemId): string | null {
   return (
     furnaceWorkRefusal(run, ACTIONS.reforge.minutes, "reforge", item) ??
-    reforgePieceRefusal(run.character, run.mapId, item)
+    reforgePieceRefusal(run.character, suppressedHere(run), item)
   );
 }
 
@@ -187,6 +188,7 @@ export function reforgeRefusal(run: AtFurnace, item: ItemId): string | null {
 export function reforged(run: AtFurnace, item: ItemId): RunCharacter | null {
   const { character } = run;
   if (furnaceHere(run) === undefined) return null;
-  if (reforgePieceRefusal(character, run.mapId, item) !== null) return null;
+  if (reforgePieceRefusal(character, suppressedHere(run), item) !== null)
+    return null;
   return { ...character, ...turnedBack(character, item)! };
 }

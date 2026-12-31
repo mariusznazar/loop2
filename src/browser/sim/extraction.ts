@@ -3,7 +3,7 @@
 import { backpackRoom, itemName } from "./character.js";
 import { WIELDING_SLOT } from "./data/gear.js";
 import { ITEMS, type ItemId } from "./data/items.js";
-import type { MapId } from "./data/maps.js";
+import type { SkillId } from "./data/skills.js";
 import { RESOURCES } from "./data/resources.js";
 import { tileAt } from "./hex.js";
 import { madeOnOrder } from "./made-here.js";
@@ -12,6 +12,7 @@ import { wearLimit, type Piece } from "./pieces.js";
 import { piecesFitting } from "./places.js";
 import { nextRandom } from "./random.js";
 import { skillBonus } from "./skills.js";
+import { suppressedHere } from "./surroundings.js";
 import type { Action, CharacterSkills, MapRun, RunCharacter } from "./types.js";
 import { wornOnce } from "./wear.js";
 
@@ -53,7 +54,7 @@ export function extractionRefusal(
     RunCharacter,
     "gear" | "gearPieces" | "traits" | "skills" | "backpack"
   >,
-  mapId: MapId,
+  suppressed: readonly SkillId[],
   stock: number,
   { kind, resource }: ExtractionAction,
 ): string | null {
@@ -67,7 +68,7 @@ export function extractionRefusal(
   if (stock <= 0) return `tu nie leży ${itemName(resource)}`;
   if (split && stock < splitPieces)
     return `za mało ${RESOURCES[resource].genitive}`;
-  const room = piecesFitting(resource, backpackRoom(character, mapId));
+  const room = piecesFitting(resource, backpackRoom(character, suppressed));
   if (room <= 0) return "plecak pełny";
   if (split && room < splitPieces)
     return `za mało miejsca w plecaku: ${room} z ${splitPieces}`;
@@ -97,12 +98,13 @@ function wornBy(tool: Piece, uses: number): Piece | null {
 }
 
 /**
- * The end of „Odłup” or „Rozłup” of a map run, with the skills the map lets act (D-120). „Odłup” draws
- * once, from the generator of extraction, and wears the tool hit or miss, also where the tile or the
- * backpack no longer lets a piece move. „Rozłup” draws nothing and breaks its tool, so where something
- * it asks for is gone by its end it changes nothing, and no tool breaks for less than a whole split
- * (D-954). With no tool in the main hand neither changes anything. The pieces that enter the backpack
- * count as extracted here where `asked`, the items the map asks for, holds the material (D-136).
+ * The end of „Odłup” or „Rozłup” of a map run, with the skills the place lets act (D-120). „Odłup”
+ * draws once, from the generator of extraction, and wears the tool hit or miss, also where the tile
+ * or the backpack no longer lets a piece move. „Rozłup” draws nothing and breaks its tool, so where
+ * something it asks for is gone by its end it changes nothing, and no tool breaks for less than a
+ * whole split (D-954). With no tool in the main hand neither changes anything. The pieces that
+ * enter the backpack count as extracted here where `asked`, the items the map asks for, holds the
+ * material (D-136).
  */
 export function finishExtraction(
   state: Extraction,
@@ -113,12 +115,13 @@ export function finishExtraction(
   const { character } = state;
   const { resource } = action;
   const split = action.kind === "split";
+  const suppressed = suppressedHere(state);
   const tool = toolInHand(character);
   const here = tileAt(state.tiles, character.at);
   const stock = here?.revealed ? (here.stock[resource] ?? 0) : 0;
   if (
     tool === null ||
-    (split && extractionRefusal(character, state.mapId, stock, action) !== null)
+    (split && extractionRefusal(character, suppressed, stock, action) !== null)
   )
     return { state, broken: null, succeeded: false };
   const { chance, uses } = ITEMS[resource].extraction!;
@@ -129,7 +132,7 @@ export function finishExtraction(
   const taken = hit
     ? Math.min(
         stock,
-        piecesFitting(resource, backpackRoom(character, state.mapId)),
+        piecesFitting(resource, backpackRoom(character, suppressed)),
         extractionAmount(action, skills),
       )
     : 0;

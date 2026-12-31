@@ -11,12 +11,13 @@ import {
   type ItemAction,
 } from "../sim/action-targets.js";
 import { actionPrice, type ActionPrice } from "../sim/action-price.js";
-import { actionMinutes, skillsOn } from "../sim/skills.js";
+import { actionMinutes } from "../sim/skills.js";
 import {
   actionOutsideReason,
   editorRepertoire,
   TAUGHT_BY_PREFIX,
 } from "../sim/understanding.js";
+import { skillsHere } from "../sim/surroundings.js";
 import type { Action, GameState } from "../sim/types.js";
 
 import { targetName } from "../sim/element-words.js";
@@ -76,8 +77,8 @@ export function knownTargets(state: GameState, kind: Action["kind"]): ItemId[] {
 /**
  * The time one making of a target takes, as the pick shows it beside the target's cell: the minutes
  * of the property of the target's row that the action's row names, during a map run as the
- * simulation gives them for the character of the map run, without the branches the map suppresses
- * (D-120). Null for an action whose time is its own, which stands beside the action itself.
+ * simulation gives them for the character of the map run, without the branches suppressed where it
+ * stands (D-120). Null for an action whose time is its own, which stands beside the action itself.
  */
 export function itemTargetTime(
   state: GameState,
@@ -90,13 +91,7 @@ export function itemTargetTime(
   if (base === undefined) return null;
   const run = state.run;
   const taken = run
-    ? actionMinutes(
-        base,
-        kind,
-        skillsOn(run.character.skills, run.mapId),
-        item,
-        run.character,
-      )
+    ? actionMinutes(base, kind, skillsHere(run), item, run.character)
     : base;
   return `${taken} min`;
 }
@@ -105,14 +100,14 @@ export function itemTargetTime(
  * The pick of the target of an action that names an item: the targets the Understanding holds, in the
  * data's order, and the held target where it does not, greyed. Each cell is the item's name,
  * capitalised, with its price in brackets, as the action takes it, during a map run without the
- * branches the map suppresses (D-120). Pure.
+ * branches suppressed where the character stands (D-120). Pure.
  */
 export function itemTargetPick(
   state: GameState,
   held: ItemAction,
 ): PickCell<ItemId>[] {
   const known = knownTargets(state, held.kind);
-  const skills = skillsOn(state.run?.character.skills ?? {}, state.run?.mapId);
+  const skills = state.run ? skillsHere(state.run) : {};
   return (Object.keys(ITEMS) as ItemId[])
     .filter((id) => id === held.item || known.includes(id))
     .map((id) => {

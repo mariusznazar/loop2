@@ -430,8 +430,8 @@ const WARM_TUNIC = {
 /** The skills of a craftsman: no spell and no enchanting. */
 const CRAFTSMAN = bought("weaponCrafting", 35, {});
 
-/** A map run of `mapId` whose craftsman holds the flame club and wears the warm tunic. */
-const enchantedThings = (mapId, fields) =>
+/** A map run of `mapId` whose craftsman holds the club `mainHand`, the flame one by default, and wears the warm tunic. */
+const enchantedThings = (mapId, fields, mainHand = FLAME_CLUB) =>
   standing(mapId, {
     skills: CRAFTSMAN,
     natureEnergy: 0,
@@ -439,7 +439,7 @@ const enchantedThings = (mapId, fields) =>
       gear: { ...newGear(), mainHand: "club", torso: "fiberTunic" },
       gearPieces: {
         ...newGearPieces(),
-        mainHand: FLAME_CLUB,
+        mainHand,
         torso: WARM_TUNIC,
       },
     },
@@ -468,6 +468,36 @@ test("a craftsman's club with „płomyk” gives no power in a fight on Martwa 
   assert.equal(onDeadZone.exchanges[3].characterAction.power, undefined);
   assert.equal(onForest.exchanges[3].characterAction.power, "flame");
   assert.deepEqual(blows(onForest), [4, 10, 4, 6]);
+});
+
+// Catches „żar” or „szron” acting on a map that suppresses enchanting, and one silent on another map.
+test("a craftsman's club with „szron” takes no turn of the wolf on Martwa strefa and one on Las, and „żar” burns it on Las alone", () => {
+  // decision: D-120 "Where the map suppresses „Zaklinanie przedmiotów”, the power in an enchanted piece (D-791) does not act there either, in a weapon or in clothing, whichever character uses the piece, and the piece keeps its enchantment, whose power acts again on another map."
+  const fought = (mapId, enchantment) =>
+    resolveCombat(
+      enchantedThings(mapId, {}, { ...FLAME_CLUB, enchantment }),
+      "wolf",
+      programFromRules(rule({ kind: "strike", item: "club" })),
+    );
+  const FROST = { kind: "frost", value: 1 };
+  const EMBER = { kind: "ember", value: 5 };
+  const turns = (result) =>
+    result.exchanges.slice(3, 5).map((turn) => turn.creatureAction.kind);
+  const burns = (result) =>
+    result.exchanges.some((turn) => turn.creatureEffects?.burn !== undefined);
+
+  // The wolf dodges the first three strikes on this seed, so the fourth is the first to carry a power,
+  // and the blow it announced before still comes.
+  const onDeadZone = fought(DEAD_ZONE, FROST);
+  const onForest = fought("forest", FROST);
+  assert.equal(onDeadZone.exchanges[3].characterAction.power, undefined);
+  assert.equal(onForest.exchanges[3].characterAction.power, "frost");
+  assert.deepEqual(turns(onDeadZone), ["strike", "strike"]);
+  assert.deepEqual(turns(onForest), ["strike", "lost"]);
+  assert.deepEqual(onDeadZone.gearPieces.mainHand.enchantment, FROST);
+
+  assert.equal(burns(fought(DEAD_ZONE, EMBER)), false);
+  assert.equal(burns(fought("forest", EMBER)), true);
 });
 
 // Catches warm clothing that warms the body on a map that suppresses enchanting, one that stays silent

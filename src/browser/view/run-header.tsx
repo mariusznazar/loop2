@@ -26,6 +26,7 @@ import { MAPS } from "../sim/data/maps.js";
 import { teamAndHolderAtRestart } from "../sim/game.js";
 import { solvingRequirements } from "../sim/solving.js";
 import { mapRunEnded } from "../sim/run-end.js";
+import { suppressedOn } from "../sim/surroundings.js";
 import type { GameState } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
 import { ReactJoinedSwitch } from "./controls/react-joined-switch.js";
@@ -242,7 +243,7 @@ export function RunHeader({
   const requirements = solvingRequirements(run, map);
   const warnings = tripWarnings(
     run.copy.program.tripPlan,
-    backpackCap(run.character, run.mapId),
+    backpackCap(run.character, suppressedOn(run.mapId)),
     map,
   );
   const missing = restartMissing(state);

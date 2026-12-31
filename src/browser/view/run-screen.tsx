@@ -60,6 +60,7 @@ import type { MapId } from "../sim/data/maps.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import type { GameEvent } from "../sim/run.js";
 import { backpackCap, backpackCount } from "../sim/character.js";
+import { suppressedHere } from "../sim/surroundings.js";
 import type { GameMapRun, GameState, RuleId } from "../sim/types.js";
 import type { Chronicle, PhoneTab } from "./chronicle.js";
 import { ReactTabBar, type Tab } from "./controls/react-tab-bar.js";
@@ -226,7 +227,9 @@ function phoneTabs(run: GameMapRun, newEntries: number): Tab<PhoneTab>[] {
     {
       key: "backpack",
       text: "Plecak",
-      counter: { text: `${places}/${backpackCap(run.character, run.mapId)}` },
+      counter: {
+        text: `${places}/${backpackCap(run.character, suppressedHere(run))}`,
+      },
     },
     { key: "terrain", text: TERRAIN_TAB_NAME },
   ];

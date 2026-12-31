@@ -36,6 +36,7 @@ import { minuteKind } from "../dist/browser/sim/run-record.js";
 import { newMapRun, stepMinute } from "../dist/browser/sim/run.js";
 import { mapRunEnded } from "../dist/browser/sim/run-end.js";
 import { newSkills } from "../dist/browser/sim/skills.js";
+import { suppressedOn } from "../dist/browser/sim/surroundings.js";
 import { takeTrip, tripLoot } from "../dist/browser/sim/trip.js";
 
 /** A map run still open after this many game minutes ends as a run at the cap. */
@@ -231,15 +232,16 @@ export function startOf(state, mapId, seed, skills) {
   const map = MAPS[mapId];
   if (!map) throw new Error(`run: no map ${mapId}`);
   const [character] = state.team.characters;
+  const suppressed = suppressedOn(mapId);
   const program = teamProgram(state).program;
   const equipment = takeTrip(
     program.tripPlan,
     state.team.chest,
-    backpackCap({ ...character, skills }, mapId),
+    backpackCap({ ...character, skills }, suppressed),
     map,
     state.team.chestPieces,
   );
-  const reduced = programOf(state, program, character.id, skills, mapId);
+  const reduced = programOf(state, program, character.id, skills, suppressed);
   const { run, events } = newMapRun(
     map,
     seed,

@@ -1,0 +1,69 @@
+// What the place where the character stands now does to it: the ambient temperature and the character
+// skills suppressed there. The one point that answers it for a run going on, so that the rules of the
+// run and its screen hold for the tile of a journey as for a game map. Nothing here is remembered: a
+// character that has moved is asked about where it stands then.
+import { LANDS } from "./data/lands.js";
+import type { MapDef } from "./data/map-defs.js";
+import { MAPS, type MapId } from "./data/maps.js";
+import type { SkillId } from "./data/skills.js";
+import type { JourneyTile } from "./journey-tiles.js";
+import { skillsWithout } from "./skills.js";
+import type { CharacterSkills, RunCharacter } from "./types.js";
+
+/** What a place does to the character on it. The data of a game map are the surroundings of its every tile. */
+export type Surroundings = Pick<MapDef, "ambientTemperature" | "suppresses">;
+
+/** Where the character of a run stands: on a game map, whichever its tile, or on a tile of a journey. */
+export type Standing =
+  { mapId: MapId } | { journeyTile: Pick<JourneyTile, "land" | "temperature"> };
+
+/** One list for every map that suppresses none, so that two answers for one place are the same value. */
+const NONE: readonly SkillId[] = [];
+
+/**
+ * The surroundings of the character now: on a game map those of the map's data, the skills it suppresses
+ * beyond its land among them; on a tile of a journey the tile's own temperature and exactly the skills
+ * its land suppresses (D-58, D-120, D-1340). `map` is the data of the map where the caller holds them,
+ * which may differ from the game's own; left out, those are read.
+ */
+export function surroundingsHere(at: Standing, map?: MapDef): Surroundings {
+  if ("journeyTile" in at) {
+    const { land, temperature } = at.journeyTile;
+    return {
+      ambientTemperature: temperature,
+      suppresses: LANDS[land].suppresses,
+    };
+  }
+  return map ?? MAPS[at.mapId];
+}
+
+/**
+ * The character skills suppressed where the character stands now (D-120). None without a run and at the
+ * camp, which is on no map and names none.
+ */
+export function suppressedHere(
+  at: Standing | { mapId?: undefined } | null,
+): readonly SkillId[] {
+  if (at === null) return NONE;
+  if (!("journeyTile" in at) && at.mapId === undefined) return NONE;
+  return surroundingsHere(at).suppresses ?? NONE;
+}
+
+/**
+ * The skills of the character as the place where it stands now lets them act (D-120): less those
+ * suppressed there, so that no branch bought in them counts; the very skills it has where none is. The
+ * character keeps its skills, which these never replace.
+ */
+export function skillsHere(
+  run: Standing & { character: Pick<RunCharacter, "skills"> },
+): CharacterSkills {
+  return skillsWithout(run.character.skills, suppressedHere(run));
+}
+
+/**
+ * The character skills the map `mapId` suppresses (D-120), for a character that is not on it yet: the
+ * page of the map, the send, the things for the way, the start of a run and its restart.
+ */
+export function suppressedOn(mapId: MapId): readonly SkillId[] {
+  return MAPS[mapId].suppresses ?? NONE;
+}

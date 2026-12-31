@@ -4,6 +4,7 @@ import type { MapDef } from "./data/map-defs.js";
 import { clothingWarmthLeft } from "./enchanting.js";
 import { natureEnergyMax } from "./fight-resources.js";
 import { wrapLeft } from "./spells.js";
+import { surroundingsHere, type Surroundings } from "./surroundings.js";
 import type {
   Body,
   DeathCause,
@@ -123,13 +124,17 @@ export function tendedBody(body: Body, health: number): Body {
   };
 }
 
+/** What the body reads of a place: a map before the entry, or the surroundings in a run going on. */
+type Ambient = Pick<Surroundings, "ambientTemperature">;
+
 /**
- * The degrees Celsius a body with nothing worn loses on `map` in a game minute outside combat, at the
- * body's decimal places: 0 on a map as warm as the data's bound of cooling or warmer (D-58, D-387).
+ * The degrees Celsius a body with nothing worn loses in `around` in a game minute outside combat,
+ * at the body's decimal places: 0 in surroundings as warm as the data's bound of cooling or warmer
+ * (D-58, D-387).
  */
-export function mapCooling(map: MapDef): number {
+export function coolingIn(around: Ambient): number {
   const rules = BALANCE.body;
-  const below = Math.max(0, rules.coolsBelow - map.ambientTemperature);
+  const below = Math.max(0, rules.coolsBelow - around.ambientTemperature);
   return decimal(
     rules.coolingPerDegreeBelow * below +
       rules.coolingPerSquaredDegreeBelow * below ** 2,
@@ -141,7 +146,7 @@ export type HealthLossCause = "cold" | "hunger" | "coldAndHunger";
 
 /**
  * One game minute of the body: the warmth of what burns on the character's tile less the cooling of
- * the map's ambient temperature, of which worn clothing and armour and a warm meal take
+ * the ambient temperature, of which worn clothing and armour and a warm meal take
  * `insulation` percent away, none by default, the rest kept at the body's decimal places (D-58),
  * the temperature capped at the starting one; satiety falls, not below 0; health falls for chilled
  * and for starving, read from the values just computed, or rises where neither, not above the
@@ -156,7 +161,7 @@ export type HealthLossCause = "cold" | "hunger" | "coldAndHunger";
 export function bodyMinute(
   body: Body,
   warmth: number,
-  map: MapDef,
+  around: Ambient,
   healthRegain: number = BALANCE.body.healthRegain,
   insulation: number = 0,
   satietyFall: number = BALANCE.body.satietyLossPerMinute,
@@ -167,7 +172,7 @@ export function bodyMinute(
   healthLoss: HealthLossCause | null;
 } {
   const rules = BALANCE.body;
-  const cooling = decimal(insulatedCooling(mapCooling(map), insulation));
+  const cooling = decimal(insulatedCooling(coolingIn(around), insulation));
   const temperature = Math.min(
     rules.startTemperature,
     decimal(body.temperature + warmth - cooling),
@@ -233,12 +238,12 @@ export type NeedNotes = { temperature: TemperatureNote; satiety: SatietyNote };
  * threshold of chill, so a body already below it, or at it, lasts 0. The body wears `worn`, nothing
  * by default (D-333), and each minute counted wears its clothing, so a piece that breaks on the way
  * slows the cooling no more (D-481); a warm `meal` slows it for the minutes it lasts (D-58), and a
- * working `dish` the same way (D-1023). Null where the map does not cool the body below the
+ * working `dish` the same way (D-1023). Null where the surroundings do not cool the body below the
  * threshold at all (D-333).
  */
 export function minutesUntilChilled(
   body: Body,
-  map: MapDef,
+  around: Ambient,
   worn: Worn = nothingWorn(),
   meal: WarmMeal | null = null,
   dish: WorkingDish | null = null,
@@ -252,7 +257,7 @@ export function minutesUntilChilled(
     const next = bodyMinute(
       current,
       0,
-      map,
+      around,
       BALANCE.body.healthRegain,
       coolingTakenAway(clothed, warmed, working),
       satietyFallOf(working),
@@ -271,12 +276,13 @@ export function minutesUntilChilled(
 /**
  * The game minutes the satiety of `body` lasts before the game minute in which the character first
  * starves, counted as `bodyMinute` lets satiety fall: the minutes whose end leaves it at or above
- * the threshold of hunger, so a body already starving lasts 0. Satiety falls whatever the map, and
- * `map` serves only the step; a working `dish` slows the fall for the minutes it works (D-1023).
+ * the threshold of hunger, so a body already starving lasts 0. Satiety falls whatever the
+ * surroundings, and `around` serves only the step; a working `dish` slows the fall for the minutes
+ * it works (D-1023).
  */
 export function minutesUntilStarving(
   body: Body,
-  map: MapDef,
+  around: Ambient,
   dish: WorkingDish | null = null,
 ): number {
   let current = body;
@@ -286,7 +292,7 @@ export function minutesUntilStarving(
     const next = bodyMinute(
       current,
       0,
-      map,
+      around,
       BALANCE.body.healthRegain,
       0,
       satietyFallOf(working),
@@ -303,12 +309,11 @@ export function minutesUntilStarving(
  * The notes under the temperature and the satiety of the body row for a map run on `map`.
  * Temperature reads, in this order: chilled where the body is below the threshold of chill; by fire
  * where something burns on the character's tile (`warmthAt` above 0, as the body's step reads it);
- * not cooling where the map does not cool the body below the threshold; Otulina where it lasts, with
- * its minutes or its blows as `wrapLeft` reads them (D-337, spec D4); warm clothing where an
- * enchanted piece worn still warms (D-337); otherwise the minutes it lasts in the clothing and
- * armour the character wears and with its warm meal.
- * Satiety reads starving below the threshold of hunger, otherwise the minutes it lasts. The minutes
- * are whole, rounded down by the counting.
+ * not cooling where its surroundings do not cool the body below the threshold; Otulina where it
+ * lasts, with its minutes or its blows as `wrapLeft` reads them (D-337, spec D4); warm clothing
+ * where an enchanted piece worn still warms (D-337); otherwise the minutes it lasts in the clothing
+ * and armour the character wears and with its warm meal. Satiety reads starving below the threshold
+ * of hunger, otherwise the minutes it lasts. The minutes are whole, rounded down by the counting.
  */
 export function needNotes(
   run: Pick<
@@ -327,6 +332,7 @@ export function needNotes(
   map: MapDef,
 ): NeedNotes {
   const rules = BALANCE.body;
+  const around = surroundingsHere(run, map);
   let temperature: TemperatureNote;
   if (run.body.temperature < rules.chilledBelow) {
     temperature = { kind: "chilled" };
@@ -335,7 +341,7 @@ export function needNotes(
   } else {
     const minutes = minutesUntilChilled(
       run.body,
-      map,
+      around,
       run.character,
       run.warmMeal,
       run.dish,
@@ -356,7 +362,7 @@ export function needNotes(
       ? { kind: "starving" }
       : {
           kind: "minutes",
-          minutes: minutesUntilStarving(run.body, map, run.dish),
+          minutes: minutesUntilStarving(run.body, around, run.dish),
         };
   return { temperature, satiety };
 }

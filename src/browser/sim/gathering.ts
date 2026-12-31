@@ -9,6 +9,7 @@ import { piecesFitting } from "./places.js";
 import { nextRandom } from "./random.js";
 import { skillBonus } from "./skills.js";
 import { toolPocket } from "./tools.js";
+import { suppressedHere } from "./surroundings.js";
 import type { CharacterSkills, MapRun } from "./types.js";
 import type { ItemId } from "./data/items.js";
 import type { ResourceId } from "./data/resources.js";
@@ -32,8 +33,8 @@ export type GatheringEnd = Omit<Gathering, "mapId"> & { broken: ItemId | null };
  * hit, with the data's chance, moves one piece from the character's tile into the backpack as the
  * item of that resource — where the tile still holds a piece and the backpack has room, so never
  * more than lies on the tile —; a miss changes neither (D-66). A tile gathered to 0 pieces keeps
- * the key of its resource. The bonuses of the chance and the amount come from `skills`, those the map
- * lets act (D-120).
+ * the key of its resource. The bonuses of the chance and the amount come from `skills`, those the
+ * place lets act (D-120).
  *
  * A gathering of sticks by a hatchet (`toolPocket`) wears the piece of the first pocket that holds one,
  * hit or miss, by one use; a piece whose wear reaches its uses leaves its pocket, and `broken` names
@@ -103,7 +104,10 @@ function gatherPieces(
     draw.value < BALANCE.gatherChance + skillBonus(skills, "gatherChance");
   // The item of a resource is the item of the same identifier (items.ts).
   const item: ItemId = resource;
-  const fitting = piecesFitting(item, backpackRoom(character, state.mapId));
+  const fitting = piecesFitting(
+    item,
+    backpackRoom(character, suppressedHere(state)),
+  );
   if (!hit || pieces <= 0 || fitting === 0)
     return { ...state, gatherRandom: draw.state };
   const amount = Math.min(pieces, fitting, gatheringAmount(skills, patrol));

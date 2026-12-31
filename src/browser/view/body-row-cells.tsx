@@ -30,8 +30,8 @@ import {
 import type { HintElement } from "../sim/data/hints.js";
 import { MAPS } from "../sim/data/maps.js";
 import type { GameEvent } from "../sim/run.js";
+import { skillsHere, surroundingsHere } from "../sim/surroundings.js";
 import type { MapRun, Pace } from "../sim/types.js";
-import { skillsOn } from "../sim/skills.js";
 import { blowMarker } from "./body-blow.js";
 import type { CharacterStrength } from "./fight-strength.js";
 import type { SceneStanding } from "./scene-sprite.js";
@@ -304,17 +304,17 @@ export function BodyRowCells({
   // A character without nature energy has three cells outside a fight (D-178): the second pair holds
   // health alone, and the row's class `three` gives the first pair the width of its two cells (run-screen.css).
   const pairs = [cells.slice(0, 2), cells.slice(2)];
-  // The explanation speaks of the character as the map of the run lets its skills act (D-120), and of
+  // The explanation speaks of the character as the place where it stands lets its skills act (D-120), and of
   // the warm meal that the run holds, which takes its share of the cooling (D-58, D-450).
   const explanation =
     open === null || !cells.some(({ id }) => id === open)
       ? null
       : bodyExplanation(
           open,
-          map,
+          surroundingsHere(run, map),
           {
             ...run.character,
-            skills: skillsOn(run.character.skills, run.mapId),
+            skills: skillsHere(run),
           },
           run,
         );

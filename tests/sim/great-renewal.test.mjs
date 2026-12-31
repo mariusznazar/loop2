@@ -17,7 +17,8 @@ import {
 import { actionRefusal } from "../../dist/browser/sim/program.js";
 import { checkProgram } from "../../dist/browser/sim/program-check.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
-import { suppressedActionOn } from "../../dist/browser/sim/understanding.js";
+import { suppressedAction } from "../../dist/browser/sim/understanding.js";
+import { suppressedOn } from "../../dist/browser/sim/surroundings.js";
 import { programFromRules, ruleActivity } from "./program-fixture.mjs";
 import { newKnowingGame } from "./understanding-fixture.mjs";
 
@@ -304,6 +305,9 @@ test("the branch „Wielka odnowa” is tier 4 of „Rzucanie czaru Odnowa” fo
     kind: "treeDiscovered",
     skill: "renewSpell",
   });
-  assert.equal(suppressedActionOn("greatRenewal", "deadZone"), true);
-  assert.equal(suppressedActionOn("greatRenewal", "forest"), false);
+  assert.equal(
+    suppressedAction("greatRenewal", suppressedOn("deadZone")),
+    true,
+  );
+  assert.equal(suppressedAction("greatRenewal", suppressedOn("forest")), false);
 });

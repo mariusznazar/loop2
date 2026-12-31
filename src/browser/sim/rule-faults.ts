@@ -27,7 +27,8 @@ import {
   type ConditionPlace,
   type RuleConditionFault,
 } from "./rule-conditions.js";
-import { skillsOn, targetItem } from "./skills.js";
+import { targetItem } from "./skills.js";
+import { skillsHere } from "./surroundings.js";
 import { programInRepertoire, type Reach } from "./understanding.js";
 import type {
   Action,
@@ -46,7 +47,7 @@ import type {
 export type FaultInputs = {
   program: Program;
   reach: Reach;
-  /** The skills as the map lets them act (`skillsOn`). */
+  /** The skills as the place of the character lets them act (`skillsHere`). */
   skills: CharacterSkills;
   mapId: MapId;
   backpack: Backpack;
@@ -96,16 +97,16 @@ type Supply = {
 type Lack = Omit<ThresholdFault, "kind" | "gatherer" | "below">;
 
 function candidates(inputs: FaultInputs): Candidate[] {
-  const { program, reach, skills, mapId } = inputs;
+  const { program, reach, skills } = inputs;
   return program.groups.flatMap((group) =>
     group.rules.flatMap((rule) => {
       if (!holdsActionOfToday(rule)) return [];
-      if (!judged(group, rule, reach, skills, mapId)) return [];
+      if (!judged(group, rule, reach, skills)) return [];
       const all = conditionAlternatives(group.condition, rule.condition);
       if (all?.length === 0) return [];
       const alternatives =
         all && all.filter((each) => contradictionIn(each) === null);
-      const fault = ruleConditionFault(program, rule.id, reach, skills, mapId);
+      const fault = ruleConditionFault(program, rule.id, reach, skills);
       return [{ group, rule, alternatives, fault }];
     }),
   );
@@ -445,7 +446,7 @@ export function faultInSight(
   const inputs: FaultInputs = {
     program,
     reach,
-    skills: skillsOn(character.skills, mapId),
+    skills: skillsHere(run),
     mapId,
     backpack: character.backpack,
     gear: character.gear,

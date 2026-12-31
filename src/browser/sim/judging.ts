@@ -13,6 +13,7 @@ import { mapProgramById } from "./programs.js";
 import { newMapRun, stepMinute } from "./run.js";
 import { mapRunEnded } from "./run-end.js";
 import { sendTake, tripKomplet } from "./trip.js";
+import { suppressedOn } from "./surroundings.js";
 import type {
   CharacterId,
   Chest,
@@ -125,7 +126,7 @@ export function judgeOnSeeds(
     tripPlan,
     state.team.chest,
     state.team.chestPieces,
-    backpackCap(character, mapId),
+    backpackCap(character, suppressedOn(mapId)),
     map,
   );
   const backpack = newBackpack();
@@ -135,7 +136,7 @@ export function judgeOnSeeds(
     expandedProgram(chosen.program, state.functions),
     character.id,
     character.skills,
-    mapId,
+    suppressedOn(mapId),
   );
   const seeds = BALANCE.judgingSeeds.map((seed) => {
     let run = newMapRun(

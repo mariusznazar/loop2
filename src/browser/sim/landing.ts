@@ -30,6 +30,7 @@ import {
   reforged,
   rekindledFurnace,
 } from "./furnace.js";
+import { suppressedHere } from "./surroundings.js";
 import type { Action, CharacterSkills, MapRun, RunCharacter } from "./types.js";
 
 /**
@@ -353,7 +354,7 @@ function furnaceUse<T extends Landing>(
  * backpack and needs no room, since a made thing takes one place and the recipe frees at least one
  * (D-64, D-470, D-473). Where what the action needs is no longer there, nothing changes, health full
  * at the end of „Opatrz” included. Every bought rank and every level read here comes from `skills`,
- * those of the map run's start that its map lets act (D-120). What „Wytwórz” makes of an item of
+ * those of the map run's start that the place lets act (D-120). What „Wytwórz” makes of an item of
  * `asked` is marked or counted as made here (D-136).
  */
 function landUse<T extends Landing>(
@@ -472,13 +473,13 @@ function landUse<T extends Landing>(
     case "cookDish":
     case "cookPot": {
       const cooked = cookingLanded(state, action, skills, (taken) =>
-        backpackRoom(taken, state.mapId),
+        backpackRoom(taken, suppressedHere(state)),
       );
       return cooked === null ? state : cooked;
     }
     case "dress": {
       const dressed = dressingLanded(state, action.item, skills, (made) =>
-        backpackRoom(made, state.mapId),
+        backpackRoom(made, suppressedHere(state)),
       );
       return dressed === null ? state : dressed;
     }

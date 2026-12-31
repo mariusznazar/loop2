@@ -29,6 +29,7 @@ import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { skillProgress } from "../../dist/browser/sim/skills.js";
 import { tripLoot } from "../../dist/browser/sim/trip.js";
 import { waitedThings } from "../../dist/browser/sim/waited-things.js";
+import { suppressedOn } from "../../dist/browser/sim/surroundings.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { completedByAll, newKnowingGame } from "./understanding-fixture.mjs";
 
@@ -73,7 +74,7 @@ const bought = (state, times) => {
 
 /** The height of the backpack of the team's Ala on `mapId`. */
 const heightOf = (state, mapId = "forest") =>
-  backpackCap(state.team.characters[0], mapId);
+  backpackCap(state.team.characters[0], suppressedOn(mapId));
 
 const rankOf = (state) =>
   state.team.characters[0].skills.smallItemGathering.ranks.strongBack ?? 0;
@@ -112,7 +113,7 @@ test("each of the 8 ranks adds a place to the backpack, 15 to 23, and 28 with th
   assert.equal(rankOf(state), 8, "no ninth rank");
   const [ala] = state.team.characters;
   const carrying = { ...ala, gear: { ...newGear(), back: "hideCarrier" } };
-  assert.equal(backpackCap(carrying, "forest"), 28);
+  assert.equal(backpackCap(carrying, suppressedOn("forest")), 28);
 });
 
 test("the ranks cost 1, 1, 1, 1, 1, 2, 2 and 3 of the 15 points of the tree's thresholds", () => {
@@ -176,7 +177,13 @@ test("the gathering, the loot, the list „Wynieś” and „Wolne miejsca w ple
   );
   assert.equal(patrol.character.backpack.berry, 17, "gathering");
 
-  const looted = lootBeaten(full.character, "wolf", 1, "forest", []);
+  const looted = lootBeaten(
+    full.character,
+    "wolf",
+    1,
+    suppressedOn("forest"),
+    [],
+  );
   assert.equal(
     looted.event.taken.reduce((sum, entry) => sum + entry.count, 0),
     2,
@@ -211,10 +218,13 @@ test("a rank bought in the pause of a map run waits for the next one, and „Res
   const sent = send(game({ take, chest: { berry: 30 } }), FOREST, T0).state;
   const paused = bought(setPaused(sent, true).state, 1);
   assert.equal(rankOf(paused), 1);
-  assert.equal(backpackCap(paused.run.character, "forest"), 15);
+  assert.equal(backpackCap(paused.run.character, suppressedOn("forest")), 15);
   const again = restart(paused);
   assert.equal(again.events[0]?.kind, "mapRunEnded", "Restart works");
-  assert.equal(backpackCap(again.state.run.character, "forest"), 15);
+  assert.equal(
+    backpackCap(again.state.run.character, suppressedOn("forest")),
+    15,
+  );
 });
 
 test("„Restart” after a death that took the ranks asks for the whole set of the backpack the character was left with", () => {
@@ -276,7 +286,12 @@ test("„Rozłup” and „Przekuj” count their room up to the raised height",
   });
   const split = { kind: "split", resource: "ore" };
   const refusal = (rank) =>
-    extractionRefusal(holding(rank, { berry: 15 }), "forest", 4, split);
+    extractionRefusal(
+      holding(rank, { berry: 15 }),
+      suppressedOn("forest"),
+      4,
+      split,
+    );
   assert.equal(refusal(0), "plecak pełny");
   assert.equal(refusal(2), null);
 

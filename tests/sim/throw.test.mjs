@@ -21,7 +21,8 @@ import { actionRefusal, judgeProgram } from "../../dist/browser/sim/program.js";
 import { checkProgram } from "../../dist/browser/sim/program-check.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
-import { suppressedActionOn } from "../../dist/browser/sim/understanding.js";
+import { suppressedAction } from "../../dist/browser/sim/understanding.js";
+import { suppressedOn } from "../../dist/browser/sim/surroundings.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame } from "./understanding-fixture.mjs";
 // The fox of this file, 24 health and bites of 3 and 8, is the one the fixture lays.
@@ -299,7 +300,10 @@ test("the branch „Rzut bronią” is tier 4 of the one-handed tree for 3 point
   // No map of the data suppresses the one-handed tree, so the test lays one of its own.
   MAPS.noWeapons = { ...MAPS.forest, suppresses: ["oneHandedCombat"] };
   try {
-    assert.equal(suppressedActionOn("throwWeapon", "noWeapons"), true);
+    assert.equal(
+      suppressedAction("throwWeapon", suppressedOn("noWeapons")),
+      true,
+    );
   } finally {
     delete MAPS.noWeapons;
   }

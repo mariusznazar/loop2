@@ -8,6 +8,7 @@ import { test } from "node:test";
 import { newGear } from "../../dist/browser/sim/character.js";
 import { backpackBadges } from "../../dist/browser/view/backpack-badges.js";
 import { gearBadges } from "../../dist/browser/view/gear-lines.js";
+import { suppressedOn } from "../../dist/browser/sim/surroundings.js";
 
 const NO_PIECES = {
   mainHand: null,
@@ -491,7 +492,7 @@ test("the badge of an enchanted club says „tu nie działa” on Martwa strefa 
   const badge = (piece, mapId) =>
     gearBadges(
       holding({ mainHand: "club" }, NEW, { ...NO_PIECES, mainHand: piece }),
-      mapId,
+      suppressedOn(mapId),
     )[0].text;
 
   assert.equal(

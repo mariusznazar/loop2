@@ -26,7 +26,6 @@ import {
   copySkills,
   practiced,
   skillBonus,
-  skillsOn,
   sumPractice,
   targetItem,
 } from "./skills.js";
@@ -69,6 +68,11 @@ import {
 } from "./worn.js";
 import { mapRunEnded } from "./run-end.js";
 import { meetsSolving } from "./solving.js";
+import {
+  skillsHere,
+  suppressedHere,
+  surroundingsHere,
+} from "./surroundings.js";
 import type {
   Action,
   Activity,
@@ -577,7 +581,7 @@ function summonedHere(
  * that went out follow, ahead of the finished activity; the minute of a death passes no world, so
  * it gives none. Those fed lose satiety in the body's step and their count is read after the minute,
  * in a fight too. A map run that has ended passes no minute. The body and the finish read the
- * character's skills as the map lets them act (D-120).
+ * character's skills as the place where it stands lets them act (D-120).
  * Inputs stay unchanged.
  */
 export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
@@ -598,14 +602,14 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
       picks: false,
     };
   }
-  const skills = skillsOn(run.character.skills, run.mapId);
+  const skills = skillsHere(run);
   // Otulina warms with what burns on the tile and passes its minute in the body's step (D-71).
   const { warmth, wrap } = wrapMinute(run);
   const lived = bodyMinute(
     run.body,
     // Warm clothing adds nothing while Otulina warms (D-58).
     warmthAt(run, run.character.at) + (warmth || clothingWarmth(run)),
-    map,
+    surroundingsHere(run, map),
     BALANCE.body.healthRegain + skillBonus(skills, "healthRegain"),
     coolingTakenAway(run.character, run.warmMeal, run.dish),
     satietyFallOf(run.dish),
@@ -840,7 +844,7 @@ export function finishMinute(
         run.character,
         combat.creatureId,
         run.minute,
-        run.mapId,
+        suppressedHere(run),
         bring,
       );
       run = { ...run, character: looting.character };

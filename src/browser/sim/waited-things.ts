@@ -14,6 +14,7 @@ import { isAtCamp, mapOfLoop, runOfLoop } from "./loop-state.js";
 import { actionPrice } from "./action-price.js";
 import { targetItem } from "./skills.js";
 import { tripKomplet } from "./trip.js";
+import { suppressedOn } from "./surroundings.js";
 import type { Character, CharacterId, GameState } from "./types.js";
 
 /** One thing missing from the whole set a waiting loop waits for (D-244). */
@@ -125,7 +126,7 @@ export function waitedThings(
   if (!waiter || !loop || runOfLoop(loop) !== null) return [];
   const missing = tripKomplet(
     loop.program.tripPlan,
-    backpackCap(waiter, mapOfLoop(loop)),
+    backpackCap(waiter, suppressedOn(mapOfLoop(loop))),
     MAPS[mapOfLoop(loop)],
   )
     .map(({ item, count }) => ({

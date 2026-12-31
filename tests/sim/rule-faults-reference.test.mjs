@@ -10,11 +10,12 @@ import {
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { BRANCHES } from "../../dist/browser/sim/data/skills.js";
 import { ruleFaults } from "../../dist/browser/sim/rule-faults.js";
-import { skillsOn } from "../../dist/browser/sim/skills.js";
+import { skillsWithout } from "../../dist/browser/sim/skills.js";
 import {
   outsideReason,
   reachOf,
 } from "../../dist/browser/sim/understanding.js";
+import { suppressedOn } from "../../dist/browser/sim/surroundings.js";
 import {
   REFERENCE_PROGRAMS,
   REFERENCE_PROGRAM_ARCHETYPES,
@@ -56,7 +57,7 @@ function judged(id, program = REFERENCE_PROGRAMS[id]) {
   const { branches = [], gear = [] } = REFERENCE_PROGRAM_NEEDS[id] ?? {};
   const mapId = REFERENCE_PROGRAM_MAPS[id];
   const own = skillsFor(program, branches);
-  const skills = skillsOn(own, mapId);
+  const skills = skillsWithout(own, suppressedOn(mapId));
   const game = newKnowingGame();
   const runner = { id: 0, archetypeId: REFERENCE_PROGRAM_ARCHETYPES[id] };
   const reach = reachOf({
@@ -76,7 +77,7 @@ function judged(id, program = REFERENCE_PROGRAMS[id]) {
     gear: gearOf(gear),
   });
   const outside = rulesOf(program).filter(
-    (one) => outsideReason(reach, one, skills, mapId) !== null,
+    (one) => outsideReason(reach, one, skills) !== null,
   );
   return { faults, outside };
 }
