@@ -4,31 +4,16 @@ import {
   paidNatureEnergy,
   regainedNatureEnergy,
   satietyFallOf,
-  startingBody,
-  startingNatureEnergy,
 } from "./body.js";
 import { resolveTurns, type TurnGear } from "./combat.js";
 import { attackCooldownPassed } from "./combat-spells.js";
-import {
-  copyGearPieces,
-  copyPiece,
-  newBackpack,
-  newGear,
-  newGearPieces,
-  newTraits,
-} from "./character.js";
+import { copyGearPieces, copyPiece } from "./character.js";
 import { isCombatVerb, movesCharacter } from "./action-kinds.js";
 import { BALANCE } from "./data/balance.js";
 import { type ItemId } from "./data/items.js";
 import type { MapId } from "./data/maps.js";
 import type { MapDef } from "./data/map-defs.js";
-import {
-  copySkills,
-  practiced,
-  skillBonus,
-  sumPractice,
-  targetItem,
-} from "./skills.js";
+import { practiced, skillBonus, sumPractice, targetItem } from "./skills.js";
 import { finishExtraction, type ExtractionAction } from "./extraction.js";
 import {
   countedFed,
@@ -62,10 +47,9 @@ import { senseRadius } from "./program.js";
 import { startActivity, type ActivityStartedEvent } from "./activity-start.js";
 import { lootBeaten, type LootEvent } from "./loot.js";
 import { askedItems } from "./made-here.js";
-import { nextRandom, streamState } from "./random.js";
+import { nextRandom } from "./random.js";
 import { sensed, wrapMinute } from "./spells.js";
 import { summoned } from "./branch-actions.js";
-import { newWear } from "./wear.js";
 import { warmthAt, worldMinute, type World } from "./world.js";
 import {
   breakingClothing,
@@ -75,6 +59,7 @@ import {
   wornMinute,
 } from "./worn.js";
 import { mapRunEnded } from "./run-end.js";
+import { startingRunBody, type MapRunOptions } from "./run-start.js";
 import { meetsSolving } from "./solving.js";
 import {
   skillsHere,
@@ -84,15 +69,11 @@ import {
 import type {
   Action,
   Activity,
-  ArchetypeFigure,
-  Backpack,
   CharacterId,
   CharacterSkills,
   CombatExchange,
   CombatOutcome,
   DeathCause,
-  Gear,
-  GearPieces,
   Ground,
   Hex,
   JourneyRun,
@@ -102,11 +83,8 @@ import type {
   RunBody,
   TripEntry,
   Understanding,
-  Wear,
 } from "./types.js";
 import type { CreatureId } from "./data/creatures.js";
-import type { Piece } from "./pieces.js";
-import type { Traits } from "./data/traits.js";
 
 /**
  * Why a streak above zero fell to zero: the body lost health to cold, to hunger or to both in the
@@ -169,19 +147,6 @@ export type GameEvent =
   /** What a game minute revealed to the player, each list in the order of its data. */
   | ({ kind: "discovered"; minute: number } & Understanding);
 
-/** What a map run starts with besides its map, seed, program and ids; each field has a new character's default. */
-export type MapRunOptions = {
-  traits?: Traits;
-  skills?: CharacterSkills;
-  backpack?: Backpack;
-  gear?: Gear;
-  wear?: Wear;
-  backpackPieces?: readonly Piece[];
-  gearPieces?: GearPieces;
-  hasNatureEnergy?: boolean;
-  figure?: ArchetypeFigure | null;
-};
-
 /**
  * A new map run at minute 0: the layout drawn from the seed, the first activity chosen, the
  * generator of pieces started from the seed (D-22), and no Otulina and no warm meal (D-58). The
@@ -234,69 +199,6 @@ export function newJourneyRun(
     },
     program,
   );
-}
-
-/** What every run starts with, on any ground: a rested body, the generators of the seed and no event yet. */
-function startingRunBody(
-  seed: number,
-  characterId: CharacterId,
-  at: Hex,
-  {
-    traits = newTraits(),
-    skills = {},
-    backpack = newBackpack(),
-    gear = newGear(),
-    wear = newWear(),
-    backpackPieces = [],
-    gearPieces = newGearPieces(),
-    hasNatureEnergy = true,
-  }: MapRunOptions,
-): RunBody {
-  return {
-    seed,
-    minute: 0,
-    practice: {},
-    character: {
-      id: characterId,
-      at: { ...at },
-      traits: { ...traits },
-      skills: copySkills(skills),
-      backpack: { ...backpack },
-      backpackPieces: backpackPieces.map(copyPiece),
-      gear: { ...gear },
-      gearPieces: copyGearPieces(gearPieces),
-      wear: { ...wear },
-    },
-    madeHereCounts: {},
-    body: startingBody(),
-    natureEnergy: startingNatureEnergy(),
-    hasNatureEnergy,
-    figure: null,
-    wrap: null,
-    warmMeal: null,
-    dish: null,
-    campfires: [],
-    burningItems: [],
-    furnace: null,
-    fed: null,
-    fedStreak: 0,
-    wanderRandom: streamState(seed, "wander"),
-    gatherRandom: streamState(seed, "gather"),
-    pieceRandom: streamState(seed, "piece"),
-    flintRandom: streamState(seed, "sparing"),
-    extractionRandom: streamState(seed, "extraction"),
-    cookingRandom: streamState(seed, "cooking"),
-    dressingRandom: streamState(seed, "dressing"),
-    attackRandom: streamState(seed, "attack"),
-    attackCooldownStart: 0,
-    activeCombat: null,
-    lastCombat: null,
-    streak: 0,
-    defeatedAttacks: 0,
-    death: null,
-    completion: null,
-    current: null,
-  };
 }
 
 /**

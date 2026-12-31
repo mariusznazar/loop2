@@ -117,6 +117,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/run-end.ts` | copy | — |
 | `src/browser/sim/run-readouts.ts` | copy | — |
 | `src/browser/sim/run-record.ts` | copy | — |
+| `src/browser/sim/run-start.ts` | copy | — |
 | `src/browser/sim/run.ts` | copy | — |
 | `src/browser/sim/safe-moment.ts` | copy | — |
 | `src/browser/sim/shared-condition.ts` | copy | — |
