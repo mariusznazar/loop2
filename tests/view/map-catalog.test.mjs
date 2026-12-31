@@ -5,7 +5,7 @@
 // catalog-lines.test.mjs and the strips in region-strips.test.mjs; this file holds what the catalog adds:
 // what it draws from them, and what a click or a typed text changes. The tab and the text live in the
 // screen (maps-screen.test.mjs), so the cases here hold them in a small parent, as the screen does. The
-// expected values are written out by hand from the data of Las and its maps. Real focus and rendering
+// expected values are written out by hand from the data of the regions and their maps. Real focus and rendering
 // are the browser check's (D-88).
 import { assert, inAct, press, typeInto, withPage } from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
@@ -233,10 +233,16 @@ test("„Krainy” holds the strips of every region in the order of the data, in
       "Las",
       "Zbocze",
       "Pustkowie",
+      "Martwa strefa",
     ]);
     assert.deepEqual(
       texts(page.root, ".region-count"),
-      ["4 z 24 rozwiązanych", "0 z 17 rozwiązanych", "0 z 9 rozwiązanych"],
+      [
+        "4 z 24 rozwiązanych",
+        "0 z 17 rozwiązanych",
+        "0 z 6 rozwiązanych",
+        "0 z 3 rozwiązanych",
+      ],
       "the words of the computer layout; the counts are those of the data, the maps not opened included",
     );
     assert.equal(
@@ -249,7 +255,7 @@ test("„Krainy” holds the strips of every region in the order of the data, in
     );
     assert.deepEqual(
       texts(page.root, ".region-count"),
-      ["4 z 24", "0 z 17", "0 z 9"],
+      ["4 z 24", "0 z 17", "0 z 6", "0 z 3"],
       "the window got narrower: the phone layout",
     );
     assert.equal(
@@ -363,23 +369,28 @@ test("in „Postęp” each map not yet opened is an empty place with no name, a
       "1 rozwiązana z 2 poznanych",
     ]);
     // Las holds twenty-four maps in the data (maps.ts and the rungs of Las, D-466), Zbocze seventeen (with its two
-    // maps of ore and Zbocze — hala, which slope opens, and the three maps with a furnace) and Pustkowie nine; no map of the last two is
+    // maps of ore and Zbocze — hala, which slope opens, and the three maps with a furnace), Pustkowie six and Martwa strefa three; no map of the last three is
     // open before Las — głębiej is solved.
     assert.deepEqual(
       texts(page.root, ".maps-catalog-region-header"),
-      ["Las · 1 z 24", "Zbocze · 0 z 17", "Pustkowie · 0 z 9"],
+      [
+        "Las · 1 z 24",
+        "Zbocze · 0 z 17",
+        "Pustkowie · 0 z 6",
+        "Martwa strefa · 0 z 3",
+      ],
       "the counter counts the maps not yet opened too, and a region with no open map stands",
     );
     assert.deepEqual(names(page.root), ["Skraj lasu", "Las"]);
     const regions = all(page.root, ".maps-catalog-region");
     assert.deepEqual(
       regions.map((region) => all(region, ".maps-list-item").length),
-      [2, 0, 0],
-      "Zbocze and Pustkowie hold no row",
+      [2, 0, 0, 0],
+      "Zbocze, Pustkowie and Martwa strefa hold no row",
     );
     assert.deepEqual(
       regions.map((region) => all(region, ".maps-catalog-empty-place").length),
-      [22, 17, 9],
+      [22, 17, 6, 3],
       "an empty place for each map of the region not yet opened, Las two of its twenty-four known",
     );
     const places = all(page.root, ".maps-catalog-empty-place");
@@ -771,7 +782,7 @@ test("the record is drawn among the facts of the lair's row in „Postęp”, in
 test("the three walls stand in their regions, and each region lists its maps in the data's order: Las — wyręb among Las, Zbocze — grań among Zbocze, Pustkowie — legowisko among Pustkowie", async () => {
   // decision: D-466 "The catalog of the screen Mapy, within the groups each of its views makes and after the place each view gives the solved maps among them"
   // The fifteen maps this case solves, of the fifty of the data; the other thirty-five stand unsolved, so
-  // the counters of the regions read 10 of 24, 2 of 17 and 3 of 9.
+  // the counters of the regions read 10 of 24, 2 of 17, 2 of 6 and 1 of 3.
   const solvedMaps = [
     "forestEdge",
     "forest",
@@ -795,7 +806,8 @@ test("the three walls stand in their regions, and each region lists its maps in 
     assert.deepEqual(texts(page.root, ".maps-catalog-region-header"), [
       "Las · 10 z 24",
       "Zbocze · 2 z 17",
-      "Pustkowie · 3 z 9",
+      "Pustkowie · 2 z 6",
+      "Martwa strefa · 1 z 3",
     ]);
     assert.deepEqual(
       all(page.root, ".maps-catalog-region").map((region) =>
@@ -835,9 +847,8 @@ test("the three walls stand in their regions, and each region lists its maps in 
           "Pustkowie — legowisko",
           "Pustkowie — legowisko II",
           "Pustkowie II",
-          "Martwa strefa",
-          "Martwa strefa II",
         ],
+        ["Martwa strefa", "Martwa strefa II"],
       ],
       "the walls: Las — wyręb after the rungs of Las, Zbocze — grań after Zbocze, Pustkowie — legowisko after Pustkowie",
     );

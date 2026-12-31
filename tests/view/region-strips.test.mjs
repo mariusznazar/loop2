@@ -5,8 +5,8 @@
 // scrolling of a strip (D-331, D-396): where it opens, the arrows, the fades and the counter beyond the right
 // edge, which jsdom lays out by tests/view/strip-layout.mjs. The places the screen keeps are in maps-scroll.test.mjs. The
 // lines the strips draw are tested apart in strip-lines.test.mjs; this file holds what the component
-// adds. The expected values are written out by hand from the data of Las, Zbocze and Pustkowie and
-// from the geometry of the decisions. The look is read from the rules of the game's stylesheets, since
+// adds. The expected values are written out by hand from the data of Las, Zbocze, Pustkowie and
+// Martwa strefa and from the geometry of the decisions. The look is read from the rules of the game's stylesheets, since
 // jsdom draws nothing; the real drawing is the browser check's (D-88).
 import { assert, fire, inAct, press, withPage } from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
@@ -146,7 +146,7 @@ test("each region of the data stands in the order of the data with its name as t
     await mount(page, { solvedMaps: LAS_START, layout: "computer", query: "" });
     assert.deepEqual(
       all(page.root, ".region-name").map((heading) => heading.textContent),
-      ["Las", "Zbocze", "Pustkowie"],
+      ["Las", "Zbocze", "Pustkowie", "Martwa strefa"],
     );
     for (const heading of all(page.root, ".region-name")) {
       assert.equal(heading.tagName, "H3");
@@ -159,7 +159,7 @@ test("each region of the data stands in the order of the data with its name as t
     });
     assert.deepEqual(
       all(noMapOpen.host, ".region-name").map((heading) => heading.textContent),
-      ["Las", "Zbocze", "Pustkowie"],
+      ["Las", "Zbocze", "Pustkowie", "Martwa strefa"],
       "a region none of whose maps is open stands too",
     );
   });
@@ -178,7 +178,12 @@ test("the counter of a region is its solved maps over all its maps of the data, 
     });
     assert.deepEqual(
       all(computer.host, ".region-count").map((count) => count.textContent),
-      ["3 z 24 rozwiązanych", "0 z 17 rozwiązanych", "0 z 9 rozwiązanych"],
+      [
+        "3 z 24 rozwiązanych",
+        "0 z 17 rozwiązanych",
+        "0 z 6 rozwiązanych",
+        "0 z 3 rozwiązanych",
+      ],
       "Las holds twenty-one maps the player has not solved, and they count",
     );
     const phone = await mount(page, {
@@ -188,7 +193,7 @@ test("the counter of a region is its solved maps over all its maps of the data, 
     });
     assert.deepEqual(
       all(phone.host, ".region-count").map((count) => count.textContent),
-      ["3 z 24", "0 z 17", "0 z 9"],
+      ["3 z 24", "0 z 17", "0 z 6", "0 z 3"],
     );
     const count = phone.host.querySelector(".region-count");
     assert.equal(
@@ -212,10 +217,10 @@ test("the bar of a region is the solved share in positive on a track in highligh
         query: "",
       });
       const bars = all(host, ".region-bar");
-      assert.equal(bars.length, 3, `a bar in each region, ${layout}`);
+      assert.equal(bars.length, 4, `a bar in each region, ${layout}`);
       assert.deepEqual(
         all(host, ".region-bar-fill").map((fill) => fill.style.width),
-        [`${300 / 24}%`, "0%", "0%"],
+        [`${300 / 24}%`, "0%", "0%", "0%"],
         "three of twenty-four of the bar; a region with nothing solved has an empty one",
       );
       // The phone layout is a narrow window, so the rules of its blocks of `@media` count there too.
@@ -263,7 +268,7 @@ test("the picture of a strip is the file the data names at twice its pixels, 134
       assert.deepEqual(
         pictures.map(
           (picture) =>
-            /\/sprites\/region-[a-z]+\.png/.exec(
+            /\/sprites\/region-[a-z-]+\.png/.exec(
               picture.style.backgroundImage,
             )?.[0],
         ),
@@ -271,6 +276,7 @@ test("the picture of a strip is the file the data names at twice its pixels, 134
           "/sprites/region-las.png",
           "/sprites/region-zbocze.png",
           "/sprites/region-pustkowie.png",
+          "/sprites/region-martwa-strefa.png",
         ],
         `the file the data names for each region, ${layout}`,
       );
@@ -296,7 +302,7 @@ test("the picture of a strip is the file the data names at twice its pixels, 134
 // Breaks: a size of the picture written for a file that has another size, so that the drawing is not
 // whole pixels twice.
 test("each picture of a region is 672 by 100 pixels, which twice is the 1344 by 200 of the strip", () => {
-  for (const name of ["las", "zbocze", "pustkowie"]) {
+  for (const name of ["las", "zbocze", "pustkowie", "martwa-strefa"]) {
     const header = readFileSync(
       new URL(`../../assets/sprites/region-${name}.png`, import.meta.url),
     );

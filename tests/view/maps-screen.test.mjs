@@ -88,7 +88,8 @@ test("with no map named the screen holds the catalog alone: its title, its tabs 
     assert.deepEqual(texts(page.root, ".region-count"), [
       "0 z 24",
       "0 z 17",
-      "0 z 9",
+      "0 z 6",
+      "0 z 3",
     ]);
     assert.equal(page.root.querySelector(".map-page"), null);
     assert.equal(page.root.querySelector(".send-card"), null);
