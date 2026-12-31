@@ -9008,8 +9008,8 @@ A twenty-fifth character skill, „Oprawianie” (D-1312), gives a level and a p
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-191 · derives from D-479 · derives from D-493 · derives from D-953
-- **Verification:** No invariant and no test checks where the thresholds stand, the curves of „Praca przy piecu” and of „Oprawianie”, or that the sword is the one weapon whose making grows another skill than the three. An agent compares a change with that part:
-  - complies: the thresholds read by the simulation from the data of the character skills; 4 practice of „Praca przy piecu” giving a point; 2 practice of „Oprawianie” giving one
+- **Verification:** No invariant and no test checks where the thresholds stand, the curve of „Praca przy piecu”, or that the sword is the one weapon whose making grows another skill than the three. An agent compares a change with that part:
+  - complies: the thresholds read by the simulation from the data of the character skills; 4 practice of „Praca przy piecu” giving a point
   - violates: a threshold written into the code of the simulation rather than into the data; the making of a sword counted to „Wytwarzanie broni”
 - **Origin:** none
 
@@ -9035,9 +9035,7 @@ Each of the six branches of D-772 stands in the tier of level 4 of its skill: �
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-494 · derives from D-954
-- **Verification:** No invariant and no test checks the tiers of „Oprawianie”. An agent compares a change with that part:
-  - complies: „Dokładne cięcie” open to a cook at level 2 of „Oprawianie” and not at level 1
-  - violates: both branches of „Oprawianie” open from level 1
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the branches that change the most what a program can do, such as „Obchód”, „Zwiad” and „Czysty płomień”, stand above the first tiers. A branch that a reference program of a map needs stands in a tier that the character the balance instrument builds for that map reaches (D-438). „Naprawa” keeps the level 4 it had in the one tree of making, which comes sooner in a tree that weapons alone grow. In „Praca przy piecu” the two branches that change a program, „Żar pod popiołem” and „Przekucie”, stand above the first tier too. In „Gotowanie” the two branches that change a program stand above the first tiers.
@@ -9315,10 +9313,10 @@ These numbers stand in the game's data and are starting values (D-18).
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-22 · derives from D-479 · derives from D-493 · derives from D-770
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
-  - complies: a dressing of 20 minutes lasting 12 with two ranks of „Szybkie oprawianie”; a map run with a dressing drawing the same gatherings from its seed as before the branch was bought
-  - violates: „Oprawianie” among the predispositions of the mage; a chance drawn for each piece of meat; a third branch that brings the skin of a dressed animal
+- **Verification:** No invariant and no test checks that the numbers stand in the game's data, or what
+  „Dokładne cięcie” gives at the camp. An agent compares a change with that part:
+  - complies: the chance read by the simulation from the data of the branch; a dressing at the camp drawing the piece more from the camp's generator of the dressing
+  - violates: a chance written into the code of the dressing; a dressing at the camp that draws nothing with a rank bought
 - **Origin:** none
 
 *Rationale:* The dressing is a work of the cook, so it has a tree of the cook's own, and that tree costs 6 points of which its levels give 4, so a cook chooses (D-493). „Przynęta”, with which the cook would lure an animal, waits, since it changes when an animal may attack right after the combat was rebuilt. Accepted with it: the tree is small and holds numbers alone, and its most interesting reward, a skin or a fur from a dressed carcass, is left out. The numbers are an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
