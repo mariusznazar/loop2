@@ -1,0 +1,94 @@
+heavy: start after 0 s
+## A pace lost in 33 alone
+   old carried-fields-33 exit 1 
+      Expected values to be strictly deep-equal: + actual - expected + [ + 'game.pace' + ] - []
+   new carried-fields-33 exit 0
+   new carried-version-groups exit 1 
+      Expected values to be strictly deep-equal: + actual - expected [ 24, 25, 27, - 33, - 34, 47 ] 
+      version 33 is read otherwise than version 27 of its group: game.pace
+## B pickedPrograms (old versions alone, in no full document) lost
+   old carried-fields-26 exit 1 
+      Expected values to be strictly deep-equal: + actual - expected + [ + 'game.pickedPrograms', + 'game.pickedPrograms.*' + ] - []
+   old carried-fields-30 exit 1 
+      Expected values to be strictly deep-equal: + actual - expected + [ + 'game.pickedPrograms', + 'game.pickedPrograms.*' + ] - []
+   old carried-fields-34 exit 1 
+      Expected values to be strictly deep-equal: + actual - expected + [ + 'game.pickedPrograms', + 'game.pickedPrograms.*' + ] - []
+   new carried-fields-26 exit 1 
+      Expected values to be strictly deep-equal: + actual - expected + [ + 'game.pickedPrograms', + 'game.pickedPrograms.*' + ] - []
+   new carried-fields-30 exit 1 
+      Expected values to be strictly deep-equal: + actual - expected + [ + 'game.pickedPrograms', + 'game.pickedPrograms.*' + ] - []
+   new carried-fields-34 exit 1 
+      Expected values to be strictly deep-equal: + actual - expected + [ + 'game.pickedPrograms', + 'game.pickedPrograms.*' + ] - []
+## C pickedPrograms lost in 30 alone
+   old carried-fields-30 exit 1 
+      Expected values to be strictly deep-equal: + actual - expected + [ + 'game.pickedPrograms', + 'game.pickedPrograms.*' + ] - []
+   new carried-fields-30 exit 1 
+      Expected values to be strictly deep-equal: + actual - expected + [ + 'game.pickedPrograms', + 'game.pickedPrograms.*' + ] - []
+   new carried-version-groups exit 1 
+      Expected values to be strictly deep-equal: + actual - expected [ 24, 25, 27, - 30, - 31, 47 ]
+## D invisible threshold 40 written as arithmetic
+   old carried-fields-39 exit 0
+   new carried-version-groups exit 1 
+      a use of the version that is no comparison with a number: ANNOUNCED_MOVES_FROM - 7
+## E invisible threshold 40, version read again from the document
+   old carried-fields-39 exit 0
+   new carried-version-groups exit 1 
+      a use of the version that is no comparison with a number: ownField(saved, "version") + actual - expected + undefined - 'version'
+## F new entry of LIST_SINCE, creatures 35
+   old carried-fields-33 exit 0
+   new carried-version-groups exit 1 
+      Expected values to be strictly deep-equal: + actual - expected [ 24, 25, 27, - 35, 47 ] 
+      version 35 is read otherwise than version 27 of its group: game.understanding.creatures
+## G pace lost below 40 written as arithmetic
+   old carried-fields-33 exit 1 
+      Expected values to be strictly deep-equal: + actual - expected + [ + 'game.pace' + ] - []
+   new carried-fields-33 exit 0
+   new carried-version-groups exit 1 
+      a use of the version that is no comparison with a number: ANNOUNCED_MOVES_FROM - 7 
+      version 40 is read otherwise than version 27 of its group: game.pace
+## 3 carried field `pace` lost below 35, a new threshold
+   old carried-fields-26 exit 1 
+      Expected values to be strictly deep-equal: + actual - expected + [ + 'game.pace' + ] - []
+   old carried-fields-33 exit 1 
+      Expected values to be strictly deep-equal: + actual - expected + [ + 'game.pace' + ] - []
+   old carried-fields-38 exit 0
+   new carried-fields-26 exit 1 
+      the full documents under version 26 + actual - expected + [ + 'game.pace' + ] - []
+   new carried-fields-27 exit 1 
+      the full documents under version 27 + actual - expected + [ + 'game.pace' + ] - []
+   new carried-fields-33 exit 0
+   new carried-fields-38 exit 0
+   new carried-version-groups exit 1 
+      Expected values to be strictly deep-equal: + actual - expected [ 24, 25, 27, - 35, 47 ] 
+      version 35 is read otherwise than version 27 of its group: game.pace
+## 7 `pace` lost in version 33 alone
+   old carried-fields-33 exit 1 
+      Expected values to be strictly deep-equal: + actual - expected + [ + 'game.pace' + ] - []
+   new carried-fields-33 exit 0
+   new carried-version-groups exit 1 
+      Expected values to be strictly deep-equal: + actual - expected [ 24, 25, 27, - 33, - 34, 47 ] 
+      version 33 is read otherwise than version 27 of its group: game.pace
+## 9 no `hints`: the reader throws, in version 33 alone
+   old carried-fields-33 exit 1 
+      game.hints: missing, the reader throws
+   new carried-fields-33 exit 1 
+      game.hints: missing, the reader throws
+   new carried-version-groups exit 1 
+      Expected values to be strictly deep-equal: + actual - expected [ 24, 25, 27, - 33, - 34, 47 ] 
+      version 33 is read otherwise than version 27 of its group: game.hints
+## 10 new threshold 40 that no document shows
+   old carried-fields-39 exit 0
+   new carried-version-groups exit 1 
+      Expected values to be strictly deep-equal: + actual - expected [ 24, 25, + 27, - 40, 47 ]
+tests/quality/test_quality_invariants.py exit 0
+Ran 8 tests in 62.783s
+OK
+tests/quality/test_function_and_file_size.py exit 0
+Ran 2 tests in 19.166s
+OK
+tests/quality/test_gate_parts.py exit 0
+Ran 8 tests in 54.502s
+OK
+0 errors
+foundation exit 0
+ENDED
