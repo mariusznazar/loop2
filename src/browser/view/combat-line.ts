@@ -169,14 +169,21 @@ function creatureTurnWords(
   return parts;
 }
 
-/** The blow the creature announced in the round. */
+/** The words of a blow of any creature. */
+type MoveWords = Pick<CreatureMove, "announced" | "carriedOut">;
+
+/** The words of a blow the creature's sequence does not hold, which a loaded record can name (D-213). */
+const UNKNOWN_MOVE: MoveWords = {
+  announced: "szykuje się do ataku",
+  carriedOut: "atakuje",
+};
+
+/** The words of the blow the creature announced in the round. */
 function announcedMove(
   { announced }: CombatExchange,
   creature: CreatureDef,
-): CreatureMove {
-  const move = creature.moves[announced ?? -1];
-  if (move === undefined) throw new Error("the round announced no move");
-  return move;
+): MoveWords {
+  return creature.moves[announced ?? -1] ?? UNKNOWN_MOVE;
 }
 
 /**

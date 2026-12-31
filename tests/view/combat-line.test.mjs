@@ -122,6 +122,19 @@ test("the announcement and the blow read the words of the move the round announc
   );
 });
 
+// Catches the paragraph throwing, and with it the page of a loaded game, on a blow the creature's sequence
+// does not hold, and the damage or the readiness lost with the words.
+// decision: D-213 "The load refuses a document only where it is badly formed — a key missing, foreign or not its own, a number of a wrong type or out of its range, an identifier the game's data do not hold, a reference the simulation follows that leads nowhere, a hole in a list, or a count of pieces other than the pieces in the places they stand in — and it loads as it stands a well-formed game state that today's rules and data of the game would not make, trimming and repairing nothing."
+test("a blow the creature's sequence does not hold reads as an attack with no name of its own, with its defence and damage", () => {
+  assert.equal(
+    fought([
+      round(null, blow(4), { announced: 9, defends: true }),
+      round(null, blow(0), { announced: 2 }),
+    ]),
+    `${WOLF_INTRO} Wilk szykuje się do ataku, ma siły na obronę · Wilk atakuje: −4 · Wilk szykuje się do ataku · Wilk atakuje: cios zablokowany · Wilk odszedł.`,
+  );
+});
+
 // Catches a dodge read as a failed one, a counterattack without its damage or with a blocked one as „−0”,
 // and a kick that took the creature's stamina left untold.
 // decision: D-147 "Each round reads the creature's announcement, then the action of the character and the reaction of the creature, saying whether the blow hit or missed and whether the creature was thrown over, and then the blow of the creature and the defence of the character."
