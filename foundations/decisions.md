@@ -13339,9 +13339,9 @@ warnings below the menu bar and over the heading „Siedziba”, drawn at twice 
 a snow clearing in full light and with no tint, composed of the pictures of the pack Pixel Crawler from
 which the forest of the scene is composed, with a burning campfire in the middle, the chest and the
 characters at the camp, and in the phone layout it is cropped at the sides around the
-campfire where the window is narrower than the picture, and never scaled down. The characters that stand in it are those at the camp, a
-character being at the camp where it is neither in a manual map run, going, paused or ended and
-waiting for „Restart” or „Zakończ”, nor in a map run of an earning loop, one whose earning loop waits for the things of its list „Zabierz” (D-179) included: the first of them in the order of
+campfire where the window is narrower than the picture, and never scaled down. The characters that stand in it are those at the camp, so none
+on a journey, in a manual map run, going, paused or ended and waiting for „Restart” or „Zakończ”, or in a map run of an earning
+loop, and one whose earning loop waits for the things of its list „Zabierz” (D-179) too: the first of them in the order of
 creation that the band holds at the width of the window, the rest standing in the picture nowhere
 while the tab „Drużyna” lists them all, and a picture band with none at the camp shows the fire and the chest
 alone. The picture band moves as the scene does, the fire in the frames of its flame and
