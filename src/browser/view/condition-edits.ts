@@ -234,6 +234,27 @@ export function withConditionKind(
   return withPart(program, groupId, index, path, () => condition);
 }
 
+/**
+ * The row at `path` with `value` under `key`; a null index selects the group. Null when the row has no
+ * such key or holds the value already. The type of each exported edit ties its value to its key.
+ */
+function withRowKey(
+  program: Program,
+  groupId: GroupId,
+  index: number | null,
+  key: "resource" | "place" | "item" | "move" | "value",
+  value: string | number,
+  path: ConditionPath,
+): Program | null {
+  const previous = rowAt(program, groupId, index, path);
+  if (!previous || !(key in previous)) return null;
+  if ((previous as Record<string, unknown>)[key] === value) return null;
+  return withPart(program, groupId, index, path, () => ({
+    ...previous,
+    [key]: value,
+  }));
+}
+
 /** The resource of the row at `path`; a null index selects the group. Null result when unchanged or absent. */
 export function withConditionResource(
   program: Program,
@@ -242,13 +263,7 @@ export function withConditionResource(
   resource: ResourceId,
   path: ConditionPath = [],
 ): Program | null {
-  const previous = rowAt(program, groupId, index, path);
-  if (!previous || !("resource" in previous) || previous.resource === resource)
-    return null;
-  return withPart(program, groupId, index, path, () => ({
-    ...previous,
-    resource,
-  }));
+  return withRowKey(program, groupId, index, "resource", resource, path);
 }
 
 /** The place of the gear of the row at `path`; a null index selects the group. Null result when unchanged or absent. */
@@ -259,13 +274,7 @@ export function withConditionPlace(
   place: GearPlace,
   path: ConditionPath = [],
 ): Program | null {
-  const previous = rowAt(program, groupId, index, path);
-  if (!previous || !("place" in previous) || previous.place === place)
-    return null;
-  return withPart(program, groupId, index, path, () => ({
-    ...previous,
-    place,
-  }));
+  return withRowKey(program, groupId, index, "place", place, path);
 }
 
 /** The kind of the move the row at `path` asks for; a null index selects the group. Null result when unchanged or absent. */
@@ -276,9 +285,7 @@ export function withConditionMove(
   move: MoveKind,
   path: ConditionPath = [],
 ): Program | null {
-  const previous = rowAt(program, groupId, index, path);
-  if (!previous || !("move" in previous) || previous.move === move) return null;
-  return withPart(program, groupId, index, path, () => ({ ...previous, move }));
+  return withRowKey(program, groupId, index, "move", move, path);
 }
 
 /** The item of the row at `path`; a null index selects the group. Null result when unchanged or absent. */
@@ -289,9 +296,7 @@ export function withConditionItem(
   item: ItemId,
   path: ConditionPath = [],
 ): Program | null {
-  const previous = rowAt(program, groupId, index, path);
-  if (!previous || !("item" in previous) || previous.item === item) return null;
-  return withPart(program, groupId, index, path, () => ({ ...previous, item }));
+  return withRowKey(program, groupId, index, "item", item, path);
 }
 
 /**
@@ -323,13 +328,7 @@ export function withConditionValue(
   value: number,
   path: ConditionPath = [],
 ): Program | null {
-  const previous = rowAt(program, groupId, index, path);
-  if (!previous || !("value" in previous) || previous.value === value)
-    return null;
-  return withPart(program, groupId, index, path, () => ({
-    ...previous,
-    value,
-  }));
+  return withRowKey(program, groupId, index, "value", value, path);
 }
 
 /**
