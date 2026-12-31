@@ -356,7 +356,7 @@ const reservedPictures = Object.entries(RESERVED).map(([name, grid]) => [
 
 test("one picture has one meaning: no two things the game shows share a drawing beyond the allowed list, and none takes a drawing reserved for a planned thing", () => {
   // decision: D-1060 "One picture has one meaning"
-  // decision: D-1060 "No two things, creatures, archetypes, buildings, actions or signs of the interface share an icon (D-27), and none takes a picture reserved for a planned thing."
+  // decision: D-1060 "No two things, creatures, archetypes, buildings, actions, moves of a creature or signs of the interface share an icon (D-27), and none takes a picture reserved for a planned thing."
   assert.deepEqual(
     repeatsBeyond(
       [
@@ -425,7 +425,7 @@ test("each icon the data and the interface name exists as a file, and each file 
   assert.deepEqual(named.sort(), [...stems].sort());
 });
 
-/** The signs of the announced moves as the task draws them, `#` a pixel of the sign. */
+/** The signs of the announced moves as drawn by hand, `#` a pixel of the sign. */
 const MOVE_SIGN_PATTERNS = {
   blow: {
     colours: ["#fff3b0", "#ffd84f", "#ff8f1f"],
