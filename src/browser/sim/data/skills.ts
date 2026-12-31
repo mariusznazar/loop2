@@ -425,6 +425,7 @@ export const BRANCHES = {
         "walkToCampfire",
         "walkToFurnace",
         "walkToWanderers",
+        "walkToCamp",
       ],
       amount: 2,
     },

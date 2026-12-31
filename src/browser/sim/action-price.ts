@@ -202,6 +202,7 @@ function priceOfKind(
     case "walkToCampfire":
     case "walkToFurnace":
     case "walkToWanderers":
+    case "walkToCamp":
     case "gather":
     case "patrol":
     case "dismantleCampfire":

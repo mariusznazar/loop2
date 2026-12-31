@@ -2,6 +2,7 @@ import { leftCamp, newCamp, returnedToCamp } from "./camp-state.js";
 import { backpackCap, newGear, newGearPieces, newTraits } from "./character.js";
 import { rulesOfRound } from "./combat-rules.js";
 import {
+  type FaultSearch,
   faultSearch,
   faultsAfterMinute,
   faultsAtRunEnd,
@@ -65,6 +66,7 @@ import {
 import { expandedProgram } from "./program-functions.js";
 import { programById } from "./program-lookup.js";
 import { mixSeed } from "./random.js";
+import { isOnJourney } from "./loop-state.js";
 import { mapRunEnded } from "./run-end.js";
 import { nextRecord, recordOf, startRecord } from "./run-record.js";
 import {
@@ -82,6 +84,7 @@ import type {
   GameMapRun,
   GameState,
   MapRun,
+  OutingRun,
   Pace,
   Program,
   ProgramCopy,
@@ -132,11 +135,11 @@ function startedRules(event: GameEvent): readonly RuleId[] {
 }
 
 /** Consume starts once; waits and finishes have no firing to count. Inputs stay unchanged. */
-function countStarts(
-  counts: GameState["ruleCounts"],
+export function countStarts<Counts extends GameState["ruleCounts"]>(
+  counts: Counts,
   events: readonly GameEvent[],
-): GameState["ruleCounts"] {
-  if (counts === null) return null;
+): Counts {
+  if (counts === null) return counts;
   let next = counts;
   for (const id of events.flatMap(startedRules)) {
     if (!Object.hasOwn(next, id)) continue;
@@ -405,9 +408,9 @@ export function createCharacter(
  * program `rowProgram` gives that character (D-170). The new map run starts at minute 0, seeded from
  * the last seed and real time. That program becomes the character's map program and the last entered
  * one, and the character's entry of `stoppedLoops` is cleared. Throws while a map run
- * is in progress, so one map run goes on at a time, for a character in an earning loop, and on a
- * number that is no map program's of the list. Where the program waits for its whole set and the chest
- * is short of it, returns the very state it got, with no event (D-179).
+ * is in progress, so one map run goes on at a time, for a character in an earning loop or on a journey,
+ * and on a number that is no map program's of the list. Where the program waits for its whole set and
+ * the chest is short of it, returns the very state it got, with no event (D-179).
  */
 export function send(
   state: GameState,
@@ -429,6 +432,8 @@ export function send(
     throw new Error(
       `send: character ${String(characterId)} is in an earning loop`,
     );
+  if (isOnJourney(state, characterId))
+    throw new Error(`send: character ${String(characterId)} is on a journey`);
   const chosen =
     programId === undefined
       ? rowProgram(state, characterId)
@@ -659,6 +664,30 @@ export function withMadeMoment(state: GameState, madeAtMs: number): GameState {
   return { ...state, madeAtMs };
 }
 
+/** The whole game minutes of `realMs` more real milliseconds at `pace`, and the scaled rest left over. */
+export function minutesOfRealTime(
+  { realMsCarry, pace }: Pick<GameState, "realMsCarry" | "pace">,
+  realMs: number,
+): { minutes: number; realMsCarry: number } {
+  const total = realMsCarry + realMs * BALANCE.gameMinutesPerRealSecond * pace;
+  const minutes = Math.floor(total / MS_PER_SECOND);
+  return { minutes, realMsCarry: total - minutes * MS_PER_SECOND };
+}
+
+/** Whether `realMs` is a span of real time that can pass: a finite number above zero. */
+export function realTimePasses(realMs: number): boolean {
+  return typeof realMs === "number" && Number.isFinite(realMs) && realMs > 0;
+}
+
+/** Refuses with a RangeError, in the name of the function `name`, a span that is no whole number from 0 up. */
+export function requireMinutes(name: string, minutes: number): void {
+  if (typeof minutes === "number" && Number.isInteger(minutes) && minutes >= 0)
+    return;
+  throw new RangeError(
+    `${name}: ${String(minutes)} is not a whole number of minutes from 0 up`,
+  );
+}
+
 /**
  * Passes real time to the map run in progress. Ignored without a map run, with one ended, while
  * paused, or when `realMs` is not a finite number above zero. Every whole scaled second becomes a
@@ -670,17 +699,12 @@ export function passRealTime(state: GameState, realMs: number): GameResult {
     !state.run ||
     mapRunEnded(state.run) ||
     state.paused ||
-    typeof realMs !== "number" ||
-    !Number.isFinite(realMs) ||
-    realMs <= 0
+    !realTimePasses(realMs)
   ) {
     return { state, events: [] };
   }
-  const total =
-    state.realMsCarry + realMs * BALANCE.gameMinutesPerRealSecond * state.pace;
-  const minutes = Math.floor(total / MS_PER_SECOND);
-  const carried = { ...state, realMsCarry: total - minutes * MS_PER_SECOND };
-  const result = advanceMinutes(carried, minutes);
+  const { minutes, realMsCarry } = minutesOfRealTime(state, realMs);
+  const result = advanceMinutes({ ...state, realMsCarry }, minutes);
   const stopped =
     result.state.run?.death ||
     result.state.run?.completion ||
@@ -708,15 +732,7 @@ export function advanceMinutes(
   state: GameState,
   minutes: number,
 ): GameResult & Fought {
-  if (
-    typeof minutes !== "number" ||
-    !Number.isInteger(minutes) ||
-    minutes < 0
-  ) {
-    throw new RangeError(
-      `advanceMinutes: ${String(minutes)} is not a whole number of minutes from 0 up`,
-    );
-  }
+  requireMinutes("advanceMinutes", minutes);
   if (!state.run || mapRunEnded(state.run) || minutes === 0)
     return { state, events: [] };
   const map = mapOf(state.run.mapId);
@@ -729,16 +745,16 @@ export function advanceMinutes(
   return { state: next, events: span.events, ...span.fought };
 }
 
-/** What a span of game minutes leaves, before its map run is put back into the game state. */
-type Span = {
+/** What a span of game minutes leaves, before its run is put back into the game state. */
+export type Span<Run extends OutingRun = MapRun> = {
   /**
    * The game state as the span left it: the counts and the entries of the faults, the Understanding
    * as its discoveries left it, and the programs where the first chill wrote its rule; its map run is
    * still the one before the span.
    */
   state: GameState;
-  /** The map run after the last minute of the span. */
-  run: MapRun;
+  /** The run after the last minute of the span. */
+  run: Run;
   record: RunRecord;
   copy: ProgramCopy;
   /** What the minute that stopped the span revealed; null where no discovery stopped it. */
@@ -748,22 +764,36 @@ type Span = {
   fought: Fought;
 };
 
+/** A run as the state of the game holds it, with what its minutes read and count beside it. */
+type HeldRun<Run extends OutingRun> = Run &
+  RunRecord &
+  Pick<GameMapRun, "copy" | "bringPlan">;
+
+/** The search for the faults of a map run's rules; a journey has none yet, so its rules show no mark (D-305). */
+const faultSearchOf = (
+  state: GameState,
+  run: OutingRun,
+  program: Program,
+): FaultSearch | null =>
+  "world" in run ? null : faultSearch(state, run, program);
+
 /**
- * The minutes of a span from the map run `start` of `state`, each up to the pick, the discovery of
+ * The minutes of a span from the run `start` of `state`, a map run on `map` or a journey, whose `map` is
+ * null and for which `state` stands as `journey.ts` lends it, each up to the pick, the discovery of
  * the minute, and the rest of the minute, until the span ends, the map run ends or a discovery stops
  * it. The program of the pick is the copy as the character can carry it out, read anew where a
  * discovery took hold and where the character stepped onto a place that suppresses other skills.
  */
-function passMinutes(
+export function passMinutes<Run extends OutingRun>(
   state: GameState,
-  start: GameMapRun,
-  map: MapDef,
+  start: HeldRun<Run>,
+  map: MapDef | null,
   minutes: number,
-): Span {
+): Span<Run> {
   const events: GameEvent[] = [];
   const fought: Fought = {};
   let current = state;
-  let run: MapRun = start;
+  let run: Run = start;
   let record = recordOf(start);
   let copy = start.copy;
   // The rules of the functions stand in their places in all that the minutes read, the marks included.
@@ -779,7 +809,7 @@ function passMinutes(
     );
   let program = programNow();
   let revealed: Understanding | null = null;
-  let faults = faultSearch(state, start, carriedOut());
+  let faults = faultSearchOf(state, start, carriedOut());
   for (let minute = 0; minute < minutes; minute += 1) {
     const stepped = minuteBeforePick(run, map);
     events.push(...stepped.events);
@@ -812,12 +842,14 @@ function passMinutes(
       : found;
     const ending: GameEvent[] = finished.events.filter(
       (event) =>
-        event.kind === "activityStarted" || event.kind === "mapRunCompleted",
+        event.kind === "activityStarted" ||
+        event.kind === "mapRunCompleted" ||
+        event.kind === "returnedToCamp",
     );
     events.push(...finished.events.filter((event) => !ending.includes(event)));
     // Only a completion by hand passes here; an earning loop and the camp give no recipe (D-1006).
     const given =
-      finished.run.completion && map.teaches !== undefined
+      finished.run.completion && map?.teaches !== undefined
         ? withRecipe(
             together?.understanding ?? current.understanding,
             together?.revealed ?? null,
@@ -850,12 +882,14 @@ function passMinutes(
       ...stepped.events,
       ...finished.events,
     ]);
-    ({ state: current, search: faults } = faultsAfterMinute(
-      { ...current, ruleCounts: counted },
-      run,
-      carriedOut(),
-      faults,
-    ));
+    current = { ...current, ruleCounts: counted };
+    if (faults !== null && !("world" in run))
+      ({ state: current, search: faults } = faultsAfterMinute(
+        current,
+        run,
+        carriedOut(),
+        faults,
+      ));
     if (mapRunEnded(run) || revealed) break;
   }
   return { state: current, run, record, copy, revealed, events, fought };

@@ -432,8 +432,8 @@ export function isLastMapProgram(
 
 /**
  * Deletes the program numbered `programId`; throws on a program not on the list and on the last map
- * program; the last camp program goes as any other. Where the map run's copy belongs to it, the copy's number becomes none and the
- * copy keeps the name the program had; where the counts stand beside it after „Zakończ”, they are
+ * program; the last camp program goes as any other. Where the copy of the map run or of the journey
+ * belongs to it, the copy's number becomes none and the copy keeps the name the program had; where the counts stand beside it after „Zakończ”, they are
  * cleared, and the entries of the faults with them. Records that name it find no program from then on.
  */
 export function deleteProgram(
@@ -443,20 +443,20 @@ export function deleteProgram(
   const deleted = requireProgram(state, programId, "deleteProgram");
   if (isLastMapProgram(state.programs, deleted))
     throw new Error("deleteProgram: the last map program of the list stays");
-  const run = state.run;
-  const copyLosesProgram = run !== null && run.copy.programId === programId;
+  const { run, journey } = state;
+  const orphaned = (copy: ProgramCopy): ProgramCopy =>
+    copy.programId === programId
+      ? { ...copy, programId: null, deletedName: deleted.name }
+      : copy;
   const countsLoseProgram = state.countsProgram === programId;
   return {
     state: {
       ...state,
       programs: state.programs.filter((saved) => saved.id !== programId),
-      ...(run &&
-        copyLosesProgram && {
-          run: {
-            ...run,
-            copy: { ...run.copy, programId: null, deletedName: deleted.name },
-          },
-        }),
+      run: run && { ...run, copy: orphaned(run.copy) },
+      ...(journey && {
+        journey: { ...journey, copy: orphaned(journey.copy) },
+      }),
       ...(countsLoseProgram && {
         ruleCounts: null,
         countsProgram: null,

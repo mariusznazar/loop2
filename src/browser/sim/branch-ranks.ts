@@ -19,7 +19,7 @@ export function buyBranch(
   characterId: number,
   branchId: BranchId,
 ): GameResult {
-  if (!purchaseOpen(state)) return { state, events: [] };
+  if (!purchaseOpen(state, characterId)) return { state, events: [] };
   const branch: BranchDef | undefined = Object.hasOwn(BRANCHES, branchId)
     ? BRANCHES[branchId]
     : undefined;
@@ -74,7 +74,7 @@ export function takeBackBranch(
   characterId: CharacterId,
   branchId: BranchId,
 ): GameResult {
-  if (!purchaseOpen(state)) return { state, events: [] };
+  if (!purchaseOpen(state, characterId)) return { state, events: [] };
   const branch: BranchDef | undefined = Object.hasOwn(BRANCHES, branchId)
     ? BRANCHES[branchId]
     : undefined;

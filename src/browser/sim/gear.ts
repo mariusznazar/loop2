@@ -12,7 +12,7 @@ import {
   type Piece,
 } from "./pieces.js";
 import { keptPieceByPiece } from "./piece-keeping.js";
-import { runOfLoop } from "./loop-state.js";
+import { isOnJourney, runOfLoop } from "./loop-state.js";
 import { mapRunEnded } from "./run-end.js";
 import { chestRoom, withoutCounted } from "./trip.js";
 import { newWear, sameWear } from "./wear.js";
@@ -31,6 +31,7 @@ export type GearRefusal =
   | "noCharacter"
   | "noSlot"
   | "manualRun"
+  | "journey"
   | "notInChest"
   | "wrongPlace"
   | "emptySlot"
@@ -43,6 +44,8 @@ export const GEAR_REFUSAL_WORDS: Record<GearRefusal, string> = {
   noSlot: "Nie ma takiego miejsca.",
   manualRun:
     "Przejście na mapie jest niezakończone. Wyposażenie zmienisz po jego zakończeniu.",
+  journey:
+    "Podróż jest niezakończona. Wyposażenie zmienisz po jej zakończeniu.",
   notInChest: "Skrzynki nie ma tej sztuki.",
   wrongPlace: "Ta sztuka nie pasuje do tego miejsca.",
   emptySlot: "Nie ma czego zdjąć.",
@@ -84,7 +87,16 @@ function refused(state: GameState, refusal: GearRefusal): GearResult {
   return { state, events: [], refusal };
 }
 
-/** The refusal every act shares: an unknown character, an unknown slot, or the character of a manual map run. */
+/** Why the character's gear cannot change now, whatever the slot: it is away from the camp (D-453). */
+function awayRefusal(
+  state: GameState,
+  characterId: CharacterId,
+): GearRefusal | null {
+  if (state.run?.character.id === characterId) return "manualRun";
+  return isOnJourney(state, characterId) ? "journey" : null;
+}
+
+/** The refusal every act shares: an unknown character, an unknown slot, or a character that is away. */
 function sharedRefusal(
   state: GameState,
   characterId: CharacterId,
@@ -92,8 +104,7 @@ function sharedRefusal(
 ): GearRefusal | null {
   if (!characterOf(state, characterId)) return "noCharacter";
   if (!Object.hasOwn(GEAR_SLOTS, slot)) return "noSlot";
-  if (state.run?.character.id === characterId) return "manualRun";
-  return null;
+  return awayRefusal(state, characterId);
 }
 
 /**
@@ -194,7 +205,7 @@ function placeOfPiece(
  * back to the chest as its last piece, but for a piece the map run going on of the character's earning
  * loop holds, which reaches the chest at the end of that map run (`heldByLoopRun`). Refused where the
  * chest lacks the item, where the item does not fit the slot, and for the character of a manual map run
- * (D-287, D-453); the chest is read before the act.
+ * or a journey (D-287, D-453); the chest is read before the act.
  */
 export function putOnPiece(
   state: GameState,
@@ -274,7 +285,8 @@ function noRoomToTakeOff(
  * Takes the piece of `slot` off the character's gear into the chest, as the chest's last piece; a piece
  * the map run going on of the character's earning loop holds goes into none, since it reaches the chest
  * at the end of that map run (`heldByLoopRun`). Refused on an empty slot, where the chest has no room
- * for the piece (`noRoomToTakeOff`), and for the character of a manual map run.
+ * for the piece (`noRoomToTakeOff`), and for the character of a manual map run or a
+ * journey.
  */
 export function takeOffPiece(
   state: GameState,
@@ -349,10 +361,11 @@ export function gearPick(
   const character = characterOf(state, characterId);
   if (!character || !Object.hasOwn(GEAR_SLOTS, slot)) return null;
   const options = chestOptions(state, slot);
-  let takeOff: GearRefusal | null;
-  if (state.run?.character.id === characterId) takeOff = "manualRun";
-  else if (character.gear[slot] === null) takeOff = "emptySlot";
-  else takeOff = noRoomToTakeOff(state, character);
+  const takeOff =
+    awayRefusal(state, characterId) ??
+    (character.gear[slot] === null
+      ? "emptySlot"
+      : noRoomToTakeOff(state, character));
   return { options, takeOff };
 }
 

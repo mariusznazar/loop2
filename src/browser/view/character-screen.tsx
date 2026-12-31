@@ -387,7 +387,7 @@ function CharacterView({
               trees={trees}
               waiting={loop === undefined ? {} : waitingPractice(loop)}
               run={state.run?.character.id === characterId ? state.run : null}
-              purchaseOpen={purchaseOpen(state)}
+              purchaseOpen={purchaseOpen(state, characterId)}
               onBuy={onBuy}
               onTakeBack={onTakeBack}
             />

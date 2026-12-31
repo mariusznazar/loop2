@@ -40,7 +40,15 @@ import {
 } from "./fed.js";
 import { finishGathering } from "./gathering.js";
 import { workingEntries } from "./gone-parts.js";
-import { neighbours, offsetToAxial, tileAt } from "./hex.js";
+import {
+  groundTile,
+  tilesWithin,
+  withRevealed,
+  type GroundTiles,
+} from "./ground.js";
+import { offsetToAxial, sameHex } from "./hex.js";
+import { CAMP } from "./journey-tiles.js";
+import { newJourneyWorld } from "./journey-world.js";
 import { clothingWarmth } from "./enchanting.js";
 import {
   brokenTool,
@@ -85,9 +93,13 @@ import type {
   DeathCause,
   Gear,
   GearPieces,
+  Ground,
   Hex,
+  JourneyRun,
   MapRun,
+  OutingRun,
   Program,
+  RunBody,
   TripEntry,
   Understanding,
   Wear,
@@ -108,6 +120,10 @@ export type StreakLossCause =
 export type GameEvent =
   | { kind: "mapRunStarted"; seed: number }
   | { kind: "mapRunEnded" }
+  | { kind: "journeyStarted"; seed: number }
+  | { kind: "journeyEnded" }
+  /** The character of a journey entered the tile of the camp, which ends the journey. */
+  | { kind: "returnedToCamp"; minute: number }
   /** A map run of an earning loop of this character reached an end and was dealt with at once. */
   | { kind: "loopRunEnded"; characterId: CharacterId }
   /** The waiting earning loop of this character found its whole set and set off with it (D-179). */
@@ -179,7 +195,53 @@ export function newMapRun(
   ids: { mapId: MapId; characterId: CharacterId },
   options: MapRunOptions = {},
 ): { run: MapRun; events: GameEvent[] } {
-  const {
+  const { tiles, entrance } = drawLayout(map, seed);
+  const { figure = null } = options;
+  return pickActivity(
+    {
+      mapId: ids.mapId,
+      tiles,
+      ...startingRunBody(seed, ids.characterId, entrance, options),
+      figure: figure && { ...figure, at: { ...figure.at } },
+      furnace: map.furnace
+        ? {
+            at: offsetToAxial(map.furnace.col, map.furnace.row),
+            minutesLeft: 0,
+            emberMinutesLeft: 0,
+          }
+        : null,
+      fed: startingFed(map),
+    },
+    program,
+  );
+}
+
+/**
+ * A new journey at minute 0 on the tile of the camp, in the world of `seed`, which gives every other
+ * draw of the journey too (D-22, D-1160). It has no figure to meet, no furnace and nobody to feed; all
+ * else starts as on a map (`newMapRun`).
+ */
+export function newJourneyRun(
+  seed: number,
+  program: Program,
+  characterId: CharacterId,
+  options: Omit<MapRunOptions, "figure"> = {},
+): { run: JourneyRun; events: GameEvent[] } {
+  return pickActivity(
+    {
+      world: newJourneyWorld(seed),
+      ...startingRunBody(seed, characterId, CAMP, options),
+    },
+    program,
+  );
+}
+
+/** What every run starts with, on any ground: a rested body, the generators of the seed and no event yet. */
+function startingRunBody(
+  seed: number,
+  characterId: CharacterId,
+  at: Hex,
+  {
     traits = newTraits(),
     skills = {},
     backpack = newBackpack(),
@@ -188,18 +250,15 @@ export function newMapRun(
     backpackPieces = [],
     gearPieces = newGearPieces(),
     hasNatureEnergy = true,
-    figure = null,
-  } = options;
-  const { tiles, entrance } = drawLayout(map, seed);
-  const base = {
-    mapId: ids.mapId,
+  }: MapRunOptions,
+): RunBody {
+  return {
     seed,
     minute: 0,
     practice: {},
-    tiles,
     character: {
-      id: ids.characterId,
-      at: entrance,
+      id: characterId,
+      at: { ...at },
       traits: { ...traits },
       skills: copySkills(skills),
       backpack: { ...backpack },
@@ -212,20 +271,14 @@ export function newMapRun(
     body: startingBody(),
     natureEnergy: startingNatureEnergy(),
     hasNatureEnergy,
-    figure: figure && { ...figure, at: { ...figure.at } },
+    figure: null,
     wrap: null,
     warmMeal: null,
     dish: null,
     campfires: [],
     burningItems: [],
-    furnace: map.furnace
-      ? {
-          at: offsetToAxial(map.furnace.col, map.furnace.row),
-          minutesLeft: 0,
-          emberMinutesLeft: 0,
-        }
-      : null,
-    fed: startingFed(map),
+    furnace: null,
+    fed: null,
     fedStreak: 0,
     wanderRandom: streamState(seed, "wander"),
     gatherRandom: streamState(seed, "gather"),
@@ -242,16 +295,7 @@ export function newMapRun(
     defeatedAttacks: 0,
     death: null,
     completion: null,
-  };
-  const started = startActivity(base, program);
-  return {
-    run: {
-      ...base,
-      current: started.current,
-      wanderRandom: started.wanderRandom,
-      campfires: started.campfires,
-    },
-    events: [started.event],
+    current: null,
   };
 }
 
@@ -260,8 +304,8 @@ export function newMapRun(
  * ordinary activity ended; `finishMinute` still checks combat, completion and attacks before
  * deciding whether to start another one. Discovery can update the program between these phases.
  */
-export type MinuteBeforePick = {
-  run: MapRun;
+export type MinuteBeforePick<Run extends OutingRun = MapRun> = {
+  run: Run;
   events: GameEvent[];
   picks: boolean;
 };
@@ -316,7 +360,7 @@ function extinguishedEvents(
  * which one would go stale.
  */
 type ActivityLeft = Landing &
-  Pick<MapRun, "tiles" | "gatherRandom" | "extractionRandom" | "practice">;
+  Pick<RunBody, "gatherRandom" | "extractionRandom" | "practice">;
 
 /** What the landing of an action leaves, and the events of the landing in their order. */
 type Landed = { left: ActivityLeft; events: GameEvent[] };
@@ -333,7 +377,7 @@ function actionLanded(
   skills: CharacterSkills,
   minute: number,
   asked: readonly ItemId[],
-  map: MapDef,
+  map: MapDef | null,
 ): Landed {
   if (movesCharacter(action)) return moved(left, stepTo!, minute);
   // An action of combat never starts outside a fight.
@@ -354,6 +398,18 @@ function actionLanded(
     default:
       return usedHere(left, action, skills, minute, asked, map);
   }
+}
+
+/** The part of a run that says what it goes over, and nothing else of the run. */
+function groundOf(run: Ground): Ground {
+  return "world" in run
+    ? { world: run.world }
+    : { mapId: run.mapId, tiles: run.tiles };
+}
+
+/** The tiles alone of a wider value that holds a ground. */
+function tilesOf(ground: GroundTiles): GroundTiles {
+  return "world" in ground ? { world: ground.world } : { tiles: ground.tiles };
 }
 
 /** The landing of a move: the character on the tile it stepped onto. */
@@ -383,8 +439,7 @@ function gatheredHere(
 ): Landed {
   const gathered = finishGathering(
     {
-      mapId: left.mapId,
-      tiles: left.tiles,
+      ...groundOf(left),
       character: left.character,
       gatherRandom: left.gatherRandom,
     },
@@ -396,7 +451,7 @@ function gatheredHere(
   return {
     left: {
       ...left,
-      tiles: gathered.tiles,
+      ...tilesOf(gathered),
       character: gathered.character,
       gatherRandom: gathered.gatherRandom,
       practice: entered ? practiced(left.practice, action.kind) : left.practice,
@@ -415,7 +470,7 @@ function usedHere(
   skills: CharacterSkills,
   minute: number,
   asked: readonly ItemId[],
-  map: MapDef,
+  map: MapDef | null,
 ): Landed {
   const used = finishUse(left, action, skills, asked);
   const broken = brokenTool(left.character, used.character, action);
@@ -433,7 +488,8 @@ function usedHere(
     events.push({ kind: "pieceBroke", minute, item: broken });
   if (replaced !== null)
     events.push({ kind: "dishReplaced", minute, item: replaced });
-  const portion = portionGivenEvent(left, used, action, map, minute);
+  // Nobody is fed on a journey, which has no map.
+  const portion = map && portionGivenEvent(left, used, action, map, minute);
   if (portion !== null) events.push(portion);
   return {
     left:
@@ -460,8 +516,7 @@ function extractedHere(
 ): Landed {
   const end = finishExtraction(
     {
-      mapId: left.mapId,
-      tiles: left.tiles,
+      ...groundOf(left),
       character: left.character,
       madeHereCounts: left.madeHereCounts,
       extractionRandom: left.extractionRandom,
@@ -495,21 +550,23 @@ function explored(
   minute: number,
 ): Landed {
   const at = left.character.at;
-  const here = tileAt(left.tiles, at);
+  const here = groundTile(left, at);
   if (!here || here.revealed) return { left, events: [] };
-  const targets =
-    skillBonus(skills, "scout") > 0
-      ? [here, ...neighbours(left.tiles, at)]
-      : [here];
-  const events: GameEvent[] = [];
-  const tiles = left.tiles.map((tile) => {
-    if (tile.revealed || !targets.includes(tile)) return tile;
-    events.push({ kind: "tileRevealed", minute, at: { ...tile.at } });
-    return { ...tile, revealed: true };
-  });
+  const radius = skillBonus(skills, "scout") > 0 ? 1 : 0;
+  const places = tilesWithin(left, at, radius)
+    .filter((tile) => !tile.revealed)
+    .map((tile) => tile.at);
   return {
-    left: { ...left, tiles, practice: practiced(left.practice, "explore") },
-    events,
+    left: {
+      ...left,
+      ...withRevealed(left, places),
+      practice: practiced(left.practice, "explore"),
+    },
+    events: places.map((place) => ({
+      kind: "tileRevealed",
+      minute,
+      at: { ...place },
+    })),
   };
 }
 
@@ -527,7 +584,7 @@ function sensedHere(
   const cost = natureEnergyCost(action, skills);
   if (left.natureEnergy < cost) return { left, events: [] };
   const cast = sensed(
-    left.tiles,
+    left,
     { at: left.character.at, skills },
     action.resource,
     senseRadius(skills),
@@ -536,7 +593,7 @@ function sensedHere(
   return {
     left: {
       ...left,
-      tiles: cast.tiles,
+      ...cast.ground,
       natureEnergy: paidNatureEnergy(left.natureEnergy, cost),
       practice:
         cast.events.length > 0
@@ -584,7 +641,10 @@ function summonedHere(
  * character's skills as the place where it stands lets them act (D-120).
  * Inputs stay unchanged.
  */
-export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
+export function minuteBeforePick<Run extends OutingRun>(
+  run: Run,
+  map: MapDef | null,
+): MinuteBeforePick<Run> {
   if (mapRunEnded(run)) return { run, events: [], picks: false };
   const minute = run.minute + 1;
   if (run.activeCombat) {
@@ -685,7 +745,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
 
   const finished = run.current;
   const before: ActivityLeft = {
-    mapId: run.mapId,
+    ...groundOf({ ...run, ...tilesOf(world) }),
     character,
     madeHereCounts: run.madeHereCounts,
     body,
@@ -701,7 +761,6 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
     flintRandom: run.flintRandom,
     cookingRandom: run.cookingRandom,
     dressingRandom: run.dressingRandom,
-    tiles: world.tiles,
     gatherRandom: run.gatherRandom,
     extractionRandom: run.extractionRandom,
     practice: run.practice,
@@ -714,7 +773,7 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
           finished.stepTo,
           skills,
           minute,
-          askedItems(map),
+          map ? askedItems(map) : [],
           map,
         )
       : { left: before, events: [] };
@@ -739,10 +798,10 @@ export function minuteBeforePick(run: MapRun, map: MapDef): MinuteBeforePick {
  * given now, and the run holding it. Used after completion and attacks have been ruled out.
  * Inputs are not changed.
  */
-export function pickActivity(
-  run: MapRun,
+export function pickActivity<Run extends OutingRun>(
+  run: Run,
   program: Program,
-): { run: MapRun; events: GameEvent[] } {
+): { run: Run; events: GameEvent[] } {
   const started = startActivity(run, program);
   return {
     run: {
@@ -776,6 +835,21 @@ export function stepMinute(
 }
 
 /**
+ * Whether the minute ends the run well: on a map its solving condition is met, and on a journey one of
+ * the minute's steps entered the tile of the camp. Standing there from the start ends nothing.
+ */
+function reachesGoodEnd(
+  run: OutingRun,
+  map: MapDef | null,
+  events: readonly GameEvent[],
+): boolean {
+  if (map !== null && !("world" in run)) return meetsSolving(run, map);
+  return events.some(
+    (event) => event.kind === "moved" && sameHex(event.to, CAMP),
+  );
+}
+
+/**
  * Finishes an already advanced minute: combat turns, death, completion, attack and ordinary pick.
  * The caller supplies its current repertoire-filtered program after ordinary discoveries.
  * Returned events contain only this phase, not the input phase's events. Where a fight was resolved,
@@ -783,12 +857,12 @@ export function stepMinute(
  * start of the map run, which says what carcass the loot brings (D-439, D-480); it is the program's
  * where the program cannot change during the run. Inputs stay unchanged.
  */
-export function finishMinute(
-  stepped: MinuteBeforePick,
-  map: MapDef,
+export function finishMinute<Run extends OutingRun>(
+  stepped: MinuteBeforePick<Run>,
+  map: MapDef | null,
   program: Program,
   bring: readonly TripEntry[] = workingEntries(program.tripPlan.bring),
-): { run: MapRun; events: GameEvent[]; gearAfterTurns?: TurnGear[] } {
+): { run: Run; events: GameEvent[]; gearAfterTurns?: TurnGear[] } {
   let run = stepped.run;
   if (mapRunEnded(run)) return { run, events: [] };
   const events: GameEvent[] = [];
@@ -861,19 +935,22 @@ export function finishMinute(
     }
     picks = true;
   }
-  if (meetsSolving(run, map)) {
+  if (reachesGoodEnd(run, map, stepped.events)) {
     run = {
       ...run,
       completion: { minute: run.minute },
       activeCombat: null,
       ...(combat && { attackCooldownStart: run.minute }),
     };
-    events.push({ kind: "mapRunCompleted", minute: run.minute });
+    events.push({
+      kind: map ? "mapRunCompleted" : "returnedToCamp",
+      minute: run.minute,
+    });
     return { run, events, ...fought };
   }
   // Even the final combat minute cannot draw another attack.
   if (!combat) {
-    const attacker = map.attackers?.[0];
+    const attacker = map?.attackers?.[0];
     // The cooldown is half the map's after a flight by „Podmuch” (D-142).
     if (attacker && attackCooldownPassed(run, attacker.cooldownMinutes)) {
       const draw = nextRandom(run.attackRandom);

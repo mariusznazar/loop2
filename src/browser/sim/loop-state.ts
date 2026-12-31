@@ -6,15 +6,25 @@ export function runOfLoop(loop: EarningLoop): MapRun | null {
   return loop.run;
 }
 
+/** Whether the journey the game holds, going on, paused or ended, is the one of this character. Pure. */
+export function isOnJourney(
+  state: GameState,
+  characterId: CharacterId,
+): boolean {
+  return state.journey?.character.id === characterId;
+}
+
 /**
- * Whether the character is at the camp: neither on the map run of its earning loop nor the character of
- * the manual map run the game holds, so one whose loop waits is at the camp (D-447, D-179). Pure.
+ * Whether the character is at the camp: on no journey, neither on the map run of its earning loop nor
+ * the character of the manual map run the game holds, so one whose loop waits is at the camp (D-447,
+ * D-179). Pure.
  */
 export function isAtCamp(state: GameState, characterId: CharacterId): boolean {
   const loop = state.loops[characterId];
   return (
     (loop === undefined || runOfLoop(loop) === null) &&
-    state.run?.character.id !== characterId
+    state.run?.character.id !== characterId &&
+    !isOnJourney(state, characterId)
   );
 }
 

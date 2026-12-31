@@ -2,17 +2,11 @@ import { ACTIONS } from "./data/actions.js";
 import { WIELDING_SLOT } from "./data/gear.js";
 import type { BranchEffect } from "./data/branch-effects.js";
 import { BRANCHES, type BranchId } from "./data/skills.js";
+import { tilesWithin, withRevealed, type GroundTiles } from "./ground.js";
 import { hexDistance } from "./hex.js";
 import type { GameEvent } from "./run.js";
 import { branchRank, skillBonus } from "./skills.js";
-import type {
-  CharacterSkills,
-  Hex,
-  MapRun,
-  RunCharacter,
-  Tile,
-  Wrap,
-} from "./types.js";
+import type { CharacterSkills, MapRun, RunCharacter, Wrap } from "./types.js";
 import type { ItemId } from "./data/items.js";
 import type { ResourceId } from "./data/resources.js";
 import { lessWorn } from "./wear.js";
@@ -98,46 +92,45 @@ export function wrapMinute(run: Pick<MapRun, "wrap">): {
 }
 
 /**
- * The tiles after a landing „Wyczuj — {rzecz}” and the events of what it revealed (D-25, D-379). Of the
+ * The ground after a landing „Wyczuj — {rzecz}” and the events of what it revealed (D-25, D-379). Of the
  * unrevealed tiles within `radius` steps of the grid from the character's tile, its own tile included at
  * 0 steps, on which some of `resource` lies, it reveals the nearest, of two equally near the earlier in
- * the list of the map's tiles, as `nearestTile` breaks ties; as many as the spell's data give and one
+ * the order of the ground's tiles, as a walk breaks ties; as many as the spell's data give and one
  * more for each rank of „Szersze wyczucie”, fewer where fewer lie within the radius. Each tile revealed
- * gives its event in `minute`, in the order of the list, as an exploring does; one that finds none
+ * gives its event in `minute`, in that order, as an exploring does; one that finds none
  * reveals nothing. The caller gives the radius (`senseRadius`) and takes the price and the practice.
  * Inputs stay unchanged.
  */
 export function sensed(
-  tiles: readonly Tile[],
+  ground: GroundTiles,
   character: Pick<RunCharacter, "at" | "skills">,
   resource: ResourceId,
   radius: number,
   minute: number,
-): { tiles: Tile[]; events: GameEvent[] } {
+): { ground: GroundTiles; events: GameEvent[] } {
   const count =
     ACTIONS.sense.spell.tiles + skillBonus(character.skills, "senseTiles");
-  const found = tiles
-    .map((tile, place) => ({
-      tile,
-      place,
-      steps: hexDistance(tile.at, character.at),
-    }))
-    .filter(
-      ({ tile, steps }) =>
-        steps <= radius && !tile.revealed && (tile.stock[resource] ?? 0) > 0,
+  const lying = tilesWithin(ground, character.at, radius).filter(
+    (tile) => !tile.revealed && (tile.stock[resource] ?? 0) > 0,
+  );
+  // The sort is stable, so of two equally near tiles the one earlier in the order of the ground stays first.
+  const found = [...lying]
+    .sort(
+      (a, b) =>
+        hexDistance(a.at, character.at) - hexDistance(b.at, character.at),
     )
-    .sort((a, b) => a.steps - b.steps || a.place - b.place)
-    .slice(0, count)
-    .map(({ tile }) => tile);
-  const revealed: Hex[] = [];
-  const after = tiles.map((tile) => {
-    if (!found.includes(tile)) return tile;
-    revealed.push({ ...tile.at });
-    return { ...tile, revealed: true };
-  });
+    .slice(0, count);
+  const places = lying.filter((tile) => found.includes(tile));
   return {
-    tiles: after,
-    events: revealed.map((at) => ({ kind: "tileRevealed", minute, at })),
+    ground: withRevealed(
+      ground,
+      places.map(({ at }) => at),
+    ),
+    events: places.map(({ at }) => ({
+      kind: "tileRevealed",
+      minute,
+      at: { ...at },
+    })),
   };
 }
 

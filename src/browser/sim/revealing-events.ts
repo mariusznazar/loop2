@@ -8,10 +8,11 @@ import { ITEMS, type ItemId, type TargetProperty } from "./data/items.js";
 import type { Revelation } from "./data/revelations.js";
 import type { SkillId } from "./data/skills.js";
 import { backpackCap, backpackCount } from "./character.js";
-import { sameHex, tileAt } from "./hex.js";
+import { groundTile } from "./ground.js";
+import { sameHex } from "./hex.js";
 import type { GameEvent } from "./run.js";
 import { suppressedHere } from "./surroundings.js";
-import type { Action, MapRun } from "./types.js";
+import type { Action, OutingRun } from "./types.js";
 
 /** Whether two revealing events are the same event, including its named item, creature or archetype. */
 export function sameRevelation(
@@ -52,14 +53,14 @@ function eventOf<K extends GameEvent["kind"]>(
  * order of the data: what a revealed tile adds to the Understanding (D-121).
  */
 function tileHoldings(
-  after: MapRun,
+  after: OutingRun,
   events: readonly GameEvent[],
 ): Revelation[] {
   const revealed = events.filter((event) => event.kind === "tileRevealed");
   return (Object.keys(ITEMS) as ItemId[])
     .filter((item) =>
       revealed.some((event) =>
-        Object.hasOwn(tileAt(after.tiles, event.at)!.stock, item),
+        Object.hasOwn(groundTile(after, event.at)!.stock, item),
       ),
     )
     .map((item): Revelation => ({ kind: "tileHolds", item }));
@@ -69,7 +70,10 @@ function tileHoldings(
  * The meeting of the archetype whose figure stands on a tile the events of a minute revealed, whatever
  * revealed it (D-541).
  */
-function meetings(after: MapRun, events: readonly GameEvent[]): Revelation[] {
+function meetings(
+  after: OutingRun,
+  events: readonly GameEvent[],
+): Revelation[] {
   const { figure } = after;
   const revealed =
     figure !== null &&
@@ -87,7 +91,7 @@ function usedByARecipe(item: ItemId): boolean {
 }
 
 /** Whether the things of the backpack take as many places as its height. */
-function backpackIsFull(run: MapRun): boolean {
+function backpackIsFull(run: OutingRun): boolean {
   return (
     backpackCount(run.character.backpack) >=
     backpackCap(run.character, suppressedHere(run))
@@ -106,7 +110,7 @@ function craftingsOfAny(item: ItemId): Revelation[] {
 }
 
 /** What the pieces that entered the backpack in the minute reveal, gathered, summoned or extracted. */
-function gathered(before: MapRun, after: MapRun): Revelation[] {
+function gathered(before: OutingRun, after: OutingRun): Revelation[] {
   const entered = (Object.keys(ITEMS) as ItemId[]).filter(
     (item) => after.character.backpack[item] > before.character.backpack[item],
   );
@@ -119,15 +123,19 @@ function gathered(before: MapRun, after: MapRun): Revelation[] {
 }
 
 /** Whether the minute gave practice of `skill`, so the action that grows it took hold. */
-function practised(skill: SkillId, before: MapRun, after: MapRun): boolean {
+function practised(
+  skill: SkillId,
+  before: OutingRun,
+  after: OutingRun,
+): boolean {
   return (after.practice[skill] ?? 0) > (before.practice[skill] ?? 0);
 }
 
 /** The revealing events of the end of `action` in the minute; none where it reveals nothing. */
 function revealedByEnd(
   action: Action,
-  before: MapRun,
-  after: MapRun,
+  before: OutingRun,
+  after: OutingRun,
   events: readonly GameEvent[],
 ): Revelation[] {
   if (movesCharacter(action) || isCombatVerb(action)) return [];
@@ -221,8 +229,8 @@ function revealedByEnd(
  * minute of death only the body's event happens.
  */
 export function happened(
-  before: MapRun,
-  after: MapRun,
+  before: OutingRun,
+  after: OutingRun,
   events: readonly GameEvent[],
 ): Revelation[] {
   const found: Revelation[] = [];

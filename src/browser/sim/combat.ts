@@ -53,6 +53,7 @@ import type {
   FightTurn,
   Gear,
   MapRun,
+  OutingRun,
   Program,
   RunCharacter,
 } from "./types.js";
@@ -174,7 +175,7 @@ function healed(
 
 /** The attack a round belongs to and what it is played by. */
 type Round = {
-  run: MapRun;
+  run: OutingRun;
   program: Program;
   creatureId: CreatureId;
   /** Counted from 1. */
@@ -246,7 +247,7 @@ function turnContext(
 }
 
 /** The map run as the program reads it in a turn: as the turns before left it. */
-function viewOf(run: MapRun, fight: Fight): RunView {
+function viewOf(run: OutingRun, fight: Fight): RunView {
   const { character, natureEnergy, wrap, lasting } = fight;
   return { ...run, character, natureEnergy, wrap, lasting };
 }
@@ -432,7 +433,7 @@ type Acted = Partial<
  * `missed`, deals no damage, gives no practice, wears no weapon and starts no power (D-1262).
  */
 function fought(
-  run: MapRun,
+  run: OutingRun,
   fight: Fight,
   action: CombatCharacterAction["action"],
   missed: boolean,
@@ -474,7 +475,7 @@ function fought(
  * turn; a spell of combat acts as `castInCombat` gives, and any other action as `fought` does.
  */
 function acted(
-  run: MapRun,
+  run: OutingRun,
   fight: Fight,
   action: CombatCharacterAction["action"],
   missed: boolean,
@@ -648,13 +649,13 @@ function outcomeOf(fight: Fight): CombatOutcome {
 }
 
 /** The map run as the turns read it: the character's skills as the place where it stands lets them act (D-120). */
-function actingIn(run: MapRun): MapRun {
+function actingIn(run: OutingRun): OutingRun {
   const skills = skillsHere(run);
   return { ...run, character: { ...run.character, skills } };
 }
 
 /** The fight against `creatureId` as the first round finds it. */
-function startingFight(run: MapRun, creatureId: CreatureId): Fight {
+function startingFight(run: OutingRun, creatureId: CreatureId): Fight {
   return {
     characterHealth: run.body.health,
     creatureHealth: CREATURES[creatureId].health,
@@ -678,7 +679,7 @@ function startingFight(run: MapRun, creatureId: CreatureId): Fight {
  * strike, which it does not where that turn ended the fight or the fire beats it first (D-309).
  */
 export function firstDefenceTurn(
-  run: MapRun,
+  run: OutingRun,
   creatureId: CreatureId,
   program: Program,
 ): { view: RunView; context: ConditionContext; strikes: boolean } {
@@ -776,7 +777,7 @@ function combatRound(
  * holds (D-481).
  */
 export function resolveTurns(
-  run: MapRun,
+  run: OutingRun,
   creatureId: CreatureId,
   program: Program,
 ): {
@@ -830,7 +831,7 @@ export function resolveTurns(
 
 /** The result `resolveTurns` gives for the encounter, without the gear of its turns. */
 export function resolveCombat(
-  run: MapRun,
+  run: OutingRun,
   creatureId: CreatureId,
   program: Program,
 ): CombatResult {
