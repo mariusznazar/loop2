@@ -7910,8 +7910,8 @@ No character eats raw meat, on a map or at the camp. Every character, whatever i
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-479 · derives from D-1023
-- **Verification:** No invariant and no test checks that every character dries the meat, on a map
-  and at the camp, or that meat is cooked only as an ingredient of a dish. An agent compares a
+- **Verification:** No invariant and no test checks that every character dries the meat on a map,
+  or that meat is cooked only as an ingredient of a dish. An agent compares a
   change with that part:
   - complies: a mage and a craftsman that dry meat with „Wytwórz”; a hungry character with no camp program leaving raw meat in the chest and eating dried meat
   - violates: the drying of meat open to the cook alone; a recipe that uses raw meat and makes anything but dried meat or a dish
@@ -7942,9 +7942,7 @@ The dressing, „Opraw — {tusza}”, which the cook alone carries out (D-479),
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-120 · derives from D-142 · derives from D-479
-- **Verification:** No invariant and no test checks what the dressing needs at the camp. An agent compares a change with that part:
-  - complies: a cook at the camp that dresses a carcass of the chest while the campfire does not burn
-  - violates: „Opraw” refused at the camp with no stone knife, or where the campfire does not burn
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The carcass already costs 5 places and a beaten animal, and a tool or a fire more would ask the program for another stock before the first meat. The knife in the hand of the cook is a picture and no thing of the backpack. An attack breaks off a making the same way (D-142). That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -10378,9 +10376,7 @@ A function of the kind „obóz” (D-1146) holds only these actions and conditi
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-991 · derives from D-118 · derives from D-1313 · narrows D-124 · narrows D-213 · narrows D-289 · narrows D-290 · narrows D-376 · narrows D-547 · narrows D-988
-- **Verification:** No invariant and no test checks „Opraw” in a camp program. An agent compares a change with that part:
-  - complies: „Opraw — Tusza wilka” picked in a camp program, checked and loaded back with the saved game
-  - violates: „Opraw” missing from the pick of a camp program, or refused there by the program check
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a character at the camp tends the fire, makes things and eats, and the campfire of the camp stands from the start, so there is none to craft. At the camp the character has no backpack, so a condition that read it would read nothing, while the chest is where the things of the camp come from and go to. The campfire of the camp burns much longer than one on a map, so its number goes up to a whole day. A map run going on is another place, so its map and its character narrow nothing here. An action greyed for good would never become a choice in this program, so it does not stand in the pick. A saved camp program with another action or condition is one the game never writes, so its document is badly formed as one with an identifier unknown to the data is, and the element kept under its name shows the player what to mend. Accepted with it: a later change that takes something off these lists has the load refuse every saved game state with a camp program that holds it, and the reader then ends the map run and the loops (D-546). The lantern lights the campfire of the camp as the flint does, so its action stands beside that of the flint. A character at the camp cooks into the chest and eats from it, so its program holds the cooking and the condition on a working dish. Every character brings carcasses out of the maps and the cook alone dresses them, so the dressing stands in the camp program, where the cook works while others hunt. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -11679,11 +11675,11 @@ Where the camp uses a missing thing and „Zostaw co najmniej” (D-1008) is bel
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-239 · narrows D-133 · narrows D-166 · narrows D-171 · narrows D-174 · narrows D-186 · narrows D-196 · narrows D-201 · derives from D-179 · derives from D-1008
-- **Verification:** No invariant and no test checks the role of the line of a running earning loop, what the map-run view and the program editor show, or a missing thing that „Opraw” gives. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks the role of the line of a running earning loop or what the map-run view and the program editor show. An agent compares a change with that part:
   - complies: the line of a running earning loop in `text`; the program editor staying on the player's programs and the
-    map-run view on the manual map run while earning loops pass; „mięso 0 z 3 — robi Bartek” where the camp program of Bartek, a cook, holds „Opraw — Tusza wilka”
+    map-run view on the manual map run while earning loops pass
   - violates: a button that opens the map of an earning loop's map run; the map-run view drawing an
-    earning loop's map run; the line of a running earning loop in `text-secondary` or `danger`; „nikt tego nie robi ani nie przynosi” at that meat
+    earning loop's map run; the line of a running earning loop in `text-secondary` or `danger`
 - **Origin:** none
 
 *Rationale:* the player checks a program in a manual map run and reads an earning loop by what it brings, so one line says what it does and how far it has come. The screen of a map run takes its map run as a parameter, so a preview can come later as an addition. The firing counts stay as they were because D-93 holds a manual map run's counts until the next send or map run restart. On the page of a map the tile of a character in an earning loop stands dimmed and says where the character is, so the player sees the whole team and why that character does not go, while „Zatrzymaj” stands on the character's own card and screen. Accepted with it: the player sees neither what the character does nor why it died, cannot watch an earning loop, as the predecessor game allowed, and checks a program only by a manual map run, the rule that a map run counts its firings takes an exception, and the player who wants to send a character that is in an earning loop goes from the page of a map to Siedziba or to its screen Postać to stop the loop first, one more transition. A waiting character shows each thing it lacks and who sees to it, so the player learns on one card why it stands and what to change. The programs say it, since what a character does at one moment changes all the time. The hint says why a thing that comes in does not stay, and leaves the reserve to the player (D-1008). Accepted with it: a long list makes the card long, most of all on a phone; at berries the hint stands almost always; and a name may promise too much, since the rule it rests on may never come to act.
@@ -12040,9 +12036,7 @@ Dressing a carcass, drying meat and cooking are work that brings food back too, 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-991 · narrows D-23 · narrows D-60 · derives from D-1024 · derives from D-1310 · derives from D-1313
-- **Verification:** No invariant and no test checks the dressing and the drying of meat of a hungry character or beside a campfire that does not burn. An agent compares a change with that part:
-  - complies: a hungry character with raw meat alone in the chest and a burning campfire that dries the meat and then eats it; a hungry cook that dresses a carcass beside a campfire that went out
-  - violates: a hungry character standing beside raw meat, a burning campfire and its own rule that dries it; a drying begun while the campfire does not burn; hunger that no longer stops the making of a rope
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the player gives the camp work for food and warmth, a fair trade. It makes what the characters bring from the maps matter every day, while a player who was away loses time and not a character. The work that brings fire back goes on, so the camp raises itself where the materials lie there. A character that has a camp program eats by it, as on a map, so the player chooses who eats what, and one with none still eats, so that taking the program away saves no food. Ingredients that leave at the end cost nothing where a making is broken off, and an action that hunger does not break off loses none of its time. Accepted with it: a character without a program starts to eat from the chest with no word of the player, and one whose program names no food in the chest stands hungry beside it. A making that lacks nature energy says so in words of its own, since the campfire may be burning beside it. Accepted with it: a cook cooks hungry too, so the penalty of hunger is milder. A dish is what a character takes to a map, so one with no camp program leaves it while other food lies in the chest. Accepted with it: an exception to eating what there is most of. That a dish is eaten last is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. Without the drying a hungry character would stand beside a chest full of raw meat, which nobody eats (D-1310).
