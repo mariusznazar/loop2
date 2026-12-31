@@ -1,0 +1,10 @@
+commit: a2f062c198b305cded8f1fe1ad574cef9f80fd8f
+flags: --maps forestDeep,forestDeep2,forestDeep3,forestDeep4,forestRavine,forestRavine2,forestRavine3 --tuning-seeds 1-100 --jobs 4
+time of the command: 777 s
+exit code: 0
+
+standard error:
+balance: counting on 4 threads
+Fingerprint of the game: add1234ecfd7793930307a07f2eb51796006f2fcd572e5fe2133bbd0fa4918bf
+Fingerprint of the instrument: 34777e192e2b008b43f03d40c888f8e343554b8514aad363e1aa132888d98dd4
+wrote 1 file, the first runner-temp/measurement/progression-a2f062c1.txt

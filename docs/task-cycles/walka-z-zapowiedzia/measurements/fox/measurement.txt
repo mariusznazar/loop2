@@ -1,0 +1,10 @@
+commit: e0ea30f409657c3f6eb194fc9a7616bb3da5e412
+flags: --maps forestDeep,forestPack,forestDeep2,forestDeep3,forestDeep4,forestClearcut,forestClearcut2,wastelandDen,wastelandDen2,slope,slopeRidge,slopeRidge2,slopeRidge3,slope2,slope3,forestGlade,forestGlade2,slopeScree,slopeScree2,slopePass,slopePass2,forestWolfTrail,forestWolfTrail2,slopeGully,slopeGully2,slopeFurnace,slopeLong,slopeForge,forestLair,forestRavine,deadZone,deadZone2,deadZone3,forestRavine2,forestRavine3,forestPack2,forestPack3 --jobs 4
+time of the command: 1986 s
+exit code: 0
+
+standard error:
+balance: counting on 4 threads
+Fingerprint of the game: 64f8abaf9692145e2788f3537a1a34b1b83ba2c867b3c5f535cca8340491f6c2
+Fingerprint of the instrument: ea489922555f815fc7a116d9fc400b9f1d8fe98495106b89dba791442e0f59b5
+wrote 1 file, the first runner-temp/measurement/progression-e0ea30f4.txt

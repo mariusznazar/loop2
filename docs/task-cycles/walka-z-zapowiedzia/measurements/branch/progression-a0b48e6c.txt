@@ -1,0 +1,88 @@
+| Map | Program | Solved (seeds 1-500) | Median game minutes of solved runs | Deaths by cause | Runs at the cap |
+| --- | --- | --- | --- | --- | --- |
+| Las — głębiej | P28 | 95.2 % | 649 | cold 21, combat 3 | 0 |
+| Las — wataha | P28 | 92.6 % | 959 | combat 27, cold 10 | 0 |
+| Las — głębiej II | P28 | 94.2 % | 774 | cold 20, combat 9 | 0 |
+| Las — głębiej III | P28 | 92.4 % | 851 | combat 21, cold 17 | 0 |
+| Las — głębiej IV | P28 | 90.6 % | 900 | combat 27, cold 20 | 0 |
+| Las — wyręb | P36 | 69 % | 780 | combat 72, cold 67, hunger 16 | 0 |
+| Las — wyręb II | P36 | 49.6 % | 840 | combat 105, cold 132, hunger 15 | 0 |
+| Pustkowie — legowisko | P35 | 99.6 % | 240 | combat 2 | 0 |
+| Pustkowie — legowisko II | P35 | 94.8 % | 250 | combat 25, cold 1 | 0 |
+| Zbocze | P37 | 82.6 % | 480 | cold 15 | 72 |
+| Zbocze — grań | P39 | 99.8 % | 540 | cold 1 | 0 |
+| Zbocze — grań II | P39 | 99.8 % | 598 | cold 1 | 0 |
+| Zbocze — grań III | P39 | 96.6 % | 663 | hunger 7, cold 8, combat 2 | 0 |
+| Zbocze II | P37 | 99.2 % | 540 | hunger 4 | 0 |
+| Zbocze III | P37 | 97.4 % | 570 | hunger 11, combat 2 | 0 |
+| Las — polana | P49 | 55.4 % | 1497 | cold 187, combat 31, hunger 5 | 0 |
+| Las — polana II | P53 | 58.2 % | 1591 | cold 183, combat 26 | 0 |
+| Zbocze — rumowisko | P50 | 38.4 % | 1414 | cold 258, combat 50 | 0 |
+| Zbocze — rumowisko II | P54 | 25 % | 1441 | cold 322, combat 53 | 0 |
+| Zbocze — przełęcz | P51 | 29.4 % | 1239 | cold 305, combat 47, hunger 1 | 0 |
+| Zbocze — przełęcz II | P51 | 35.6 % | 1224 | cold 269, combat 53 | 0 |
+| Las — wilczy trop | P52 | 49.2 % | 373 | cold 96, combat 158 | 0 |
+| Las — wilczy trop II | P55 | 47.6 % | 422 | cold 96, combat 166 | 0 |
+| Zbocze — żleb | P56 | 31 % | 782 | cold 283, combat 50, hunger 12 | 0 |
+| Zbocze — żleb II | P57 | 28.6 % | 865 | cold 301, combat 52, hunger 4 | 0 |
+| Zbocze — stary piec | P58 | 8.2 % | 828 | cold 222, combat 91, hunger 146 | 0 |
+| Zbocze — długi stok | P48 | 0 % | — | cold 303, combat 55, hunger 41 | 101 |
+| Zbocze — kuźnia pod granią | P48 | 0 % | — | cold 197, combat 303 | 0 |
+| Las — matecznik | P42 | 55.6 % | 600 | combat 182, hunger 36, cold 4 | 0 |
+| Las — jar | P36 | 100 % | 540 | none | 0 |
+| Martwa strefa | P62 | 69.8 % | 540 | hunger 23, combat 125 | 3 |
+| Martwa strefa II | P63 | 59.2 % | 714 | hunger 28, combat 152 | 24 |
+| Martwa strefa III | P63 | 29.2 % | 1058 | combat 292, hunger 28 | 34 |
+| Las — jar II | P36 | 100 % | 570 | none | 0 |
+| Las — jar III | P39 | 99 % | 600 | combat 5 | 0 |
+| Las — wataha II | P36 | 100 % | 726 | none | 0 |
+| Las — wataha III | P39 | 67.6 % | 668 | cold 78, combat 68, hunger 16 | 0 |
+
+Each map was measured with the practice and ranks from the first solvings of the maps before it that were measured with a character of the same archetype, each by that map's best program for that archetype, the best of the programs written for that archetype and for that map or a map before it in the order of the game maps' data, and with the stock its program takes and the gear it names, put on from that stock, both brought out by manual runs of solved maps, a craftsman's thing as its ingredients, from which it is made (Las — głębiej: 4 manual runs; Las — wataha: 4 manual runs; Las — głębiej II: 4 manual runs; Las — głębiej III: 4 manual runs; Las — głębiej IV: 4 manual runs; Las — wyręb: 5 manual runs; Las — wyręb II: 5 manual runs; Pustkowie — legowisko: 3 manual runs; Pustkowie — legowisko II: 3 manual runs; Zbocze: 100 manual runs, the stock not gathered in full; Zbocze — grań: 19 manual runs; Zbocze — grań II: 19 manual runs; Zbocze — grań III: 19 manual runs; Zbocze II: 100 manual runs, the stock not gathered in full; Zbocze III: 100 manual runs, the stock not gathered in full; Las — polana: 15 manual runs; Las — polana II: 15 manual runs; Zbocze — rumowisko: 15 manual runs; Zbocze — rumowisko II: 15 manual runs; Zbocze — przełęcz: 15 manual runs; Zbocze — przełęcz II: 15 manual runs; Las — wilczy trop: 15 manual runs; Las — wilczy trop II: 15 manual runs; Zbocze — żleb: 346 manual runs, the stock not gathered in full; Zbocze — żleb II: 346 manual runs, the stock not gathered in full; Zbocze — stary piec: 346 manual runs, the stock not gathered in full; Zbocze — długi stok: 15 manual runs; Zbocze — kuźnia pod granią: 15 manual runs; Las — matecznik: 117 manual runs, the stock not gathered in full; Las — jar: 5 manual runs; Martwa strefa: 106 manual runs, the stock not gathered in full; Martwa strefa II: 106 manual runs, the stock not gathered in full; Martwa strefa III: 106 manual runs, the stock not gathered in full; Las — jar II: 2 manual runs; Las — jar III: 19 manual runs; Las — wataha II: 1 manual run; Las — wataha III: 19 manual runs).
+
+Worn enchanted: Las — matecznik, P42: tłuk (flame).
+
+Measured with the cook: Las — głębiej (beside the character of the tables, best share 94.6 %).
+Measured with the craftsman: Zbocze (beside the character of the tables, best share 30.6 %), Las — polana, Las — polana II, Zbocze — rumowisko, Zbocze — rumowisko II, Zbocze — przełęcz, Zbocze — przełęcz II, Las — wilczy trop, Las — wilczy trop II, Zbocze — żleb, Zbocze — żleb II, Zbocze — stary piec, Zbocze — długi stok, Zbocze — kuźnia pod granią.
+
+| Map | Best share (seeds 1-500) | Can be solved | Opener | Opener's best share | Best share with the opener's character | Harder than the opener |
+| --- | --- | --- | --- | --- | --- | --- |
+| Las — głębiej | 95.2 % | yes | Las | 93.6 % | 95.2 % | no |
+| Las — wataha | 92.6 % | yes | Las — głębiej | 95.2 % | 92.6 % | yes |
+| Las — głębiej II | 94.2 % | yes | Las — głębiej | 95.2 % | 94.2 % | yes |
+| Las — głębiej III | 92.4 % | yes | Las — głębiej II | 94.2 % | 92.4 % | yes |
+| Las — głębiej IV | 90.6 % | yes | Las — głębiej III | 92.4 % | 90.6 % | yes |
+| Las — wyręb | 69 % | yes | Las — głębiej IV | 90.6 % | 69 % | yes |
+| Las — wyręb II | 49.6 % | yes | Las — wyręb | 69 % | 49.6 % | yes |
+| Pustkowie — legowisko | 99.6 % | yes | Pustkowie | 100 % | 99.6 % | yes |
+| Pustkowie — legowisko II | 94.8 % | yes | Pustkowie — legowisko | 99.6 % | 94.8 % | yes |
+| Zbocze | 82.6 % | yes | Las — głębiej | 95.2 % | 81.4 % | yes |
+| Zbocze — grań | 99.8 % | yes | Zbocze | 82.6 % | 37.2 % | yes |
+| Zbocze — grań II | 99.8 % | yes | Zbocze — grań | 99.8 % | 99.8 % | no |
+| Zbocze — grań III | 96.6 % | yes | Zbocze — grań II | 99.8 % | 96.6 % | yes |
+| Zbocze II | 99.2 % | yes | Zbocze | 82.6 % | 71.2 % | yes |
+| Zbocze III | 97.4 % | yes | Zbocze II | 99.2 % | 97.4 % | yes |
+| Las — polana | 55.4 % | yes | Zbocze | 30.6 % | 15.8 % | yes |
+| Las — polana II | 58.2 % | yes | Las — polana | 55.4 % | 38.2 % | yes |
+| Zbocze — rumowisko | 38.4 % | yes | Zbocze | 30.6 % | 2.4 % | yes |
+| Zbocze — rumowisko II | 25 % | yes | Zbocze — rumowisko | 38.4 % | 20.2 % | yes |
+| Zbocze — przełęcz | 29.4 % | yes | Zbocze | 30.6 % | 0 % | yes |
+| Zbocze — przełęcz II | 35.6 % | yes | Zbocze — przełęcz | 29.4 % | 24.4 % | yes |
+| Las — wilczy trop | 49.2 % | yes | Zbocze | 30.6 % | 43 % | no |
+| Las — wilczy trop II | 47.6 % | yes | Las — wilczy trop | 49.2 % | 45.6 % | yes |
+| Zbocze — żleb | 31 % | yes | Zbocze | 30.6 % | 0 % | yes |
+| Zbocze — żleb II | 28.6 % | yes | Zbocze — żleb | 31 % | 28.6 % | yes |
+| Zbocze — stary piec | 8.2 % | yes | Zbocze — żleb | 31 % | 8.2 % | yes |
+| Zbocze — długi stok | 0 % | no | Zbocze — stary piec | 8.2 % | 0 % | yes |
+| Zbocze — kuźnia pod granią | 0 % | no | Zbocze — stary piec | 8.2 % | 0 % | yes |
+| Las — matecznik | 55.6 % | yes | Las — wataha | 92.6 % | 7.8 % | yes |
+| Las — jar | 100 % | yes | Las — wataha | 92.6 % | 94.4 % | no |
+| Martwa strefa | 69.8 % | yes | Las — jar | 100 % | 69.8 % | yes |
+| Martwa strefa II | 59.2 % | yes | Martwa strefa | 69.8 % | 42.8 % | yes |
+| Martwa strefa III | 29.2 % | yes | Martwa strefa II | 59.2 % | 29.2 % | yes |
+| Las — jar II | 100 % | yes | Las — jar | 100 % | 100 % | no |
+| Las — jar III | 99 % | yes | Las — jar II | 100 % | 99 % | yes |
+| Las — wataha II | 100 % | yes | Las — wataha | 92.6 % | 98.8 % | no |
+| Las — wataha III | 67.6 % | yes | Las — wataha II | 100 % | 67.6 % | yes |
+
+Every rule of the best program usable by the character built for its map: 37 maps checked, 2 failed: Las — matecznik, Martwa strefa.
