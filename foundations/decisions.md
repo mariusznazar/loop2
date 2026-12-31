@@ -4675,10 +4675,10 @@ A carried character holds every skill its archetype teaches today, one its docum
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-128 · derives from D-206 · narrows D-118 · narrows D-195
-- **Verification:** invariants: understanding-order. No invariant and no test checks what carrying adds for an archetype with an event of its own, or for a beaten creature. An agent compares a change with that part:
+- **Verification:** invariants: understanding-order. No invariant and no test checks what carrying adds for an archetype with an event of its own. An agent compares a change with that part:
   - complies: a carried game that holds neither an archetype that the data add with an event of its
-    own nor a character of it getting no such archetype; a carried game that holds the bear's fur getting the bear's carcass, meat and dried meat
-  - violates: such an archetype given to a carried game that holds neither it nor a character of it; the carcass of the bear given to a carried game that holds the bear, met and never beaten, and not its fur
+    own nor a character of it getting no such archetype
+  - violates: such an archetype given to a carried game that holds neither it nor a character of it
 - **Origin:** none
 
 *Rationale:* the event that reveals a new entry may lie behind the player for good, so without this a saved game state from before the entry would never get it. Only what follows from the discovery itself is added, so that the game tells the player nothing it cannot know the player met. A carried character is the proof that the player knows its archetype and the trees it practised. An action that only the crafting of one named item reveals is no guess but the proof of that crafting. Accepted with it: whoever later changes what reveals such an action has to settle whether it still proves the crafting. A thing that only the beating of one creature reveals is the proof of that beating in the same way, so a player who beat a wolf before the carcasses came gets them at the load.
@@ -8252,9 +8252,9 @@ The carcass of a beaten animal, one from each wolf and each bear and none from a
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-71 · derives from D-146 · derives from D-64 · derives from D-179 · derives from D-469
-- **Verification:** No invariant and no test checks when a carcass comes into the backpack, or that a creature that leaves at the limit of turns and an encounter in which the character dies leave no loot. An agent compares a change with that part:
-  - complies: with 1 carcass of the wolf on the frozen list „Wynieś”, the carcass of the first beaten wolf taken after its skin and fang, and that of the second left while the first is in the backpack; a carcass written on the list of the copy during the map run changing nothing in that map run
-  - violates: a carcass that comes with no list naming it, as the skin does; a cook that takes a carcass its list does not name; a carcass left by a fox
+- **Verification:** No invariant and no test checks that the rule of the carcass holds for the cook as for every character, or that a creature that leaves at the limit of turns and an encounter in which the character dies leave no loot. An agent compares a change with that part:
+  - complies: a cook with a carcass on its list „Wynieś” taking it as any other character does
+  - violates: a cook that takes a carcass its list does not name
 - **Origin:** none
 
 *Rationale:* Loot comes by itself, so a program needs no rule to take it, and it is a material
