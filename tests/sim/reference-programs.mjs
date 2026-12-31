@@ -2611,6 +2611,140 @@ export const slopeAlpLanterns = lanternsProgram();
 /** For „Zbocze — hala” with four berry soups. */
 export const slopeAlpSoups = lanternsProgram("berrySoup");
 
+/** The things of the craftsman a mage fights with on the maps of `swordCamp`, with the bandages of its pockets. */
+const SWORD_GEAR = [
+  "sword",
+  "hideShield",
+  "breastplate",
+  "bandage",
+  "bandage",
+  "bandage",
+];
+
+/**
+ * The rules of a fight with „miecz” of a mage whose shield and breastplate take most of a common blow: it
+ * dodges the strong blow alone, and below 40 health each one, which saves the nature energy for
+ * „Otul”; below 60 health it presses a bandage of a pocket on the wound; then it strikes with the sword,
+ * with a stick where the sword has worn out, and else kicks. It strikes into the defence of a bear too: the
+ * blow that answers takes less than one more round of the fight would.
+ */
+const SWORD_FIGHT = [
+  [any(prepares("strongBlow"), healthBelow(40)), dodge],
+  [healthBelow(60), pressure("bandage")],
+  [always, strikeWith("sword")],
+  ...FIRELESS_STRIKES,
+];
+
+/** What the loot of the creatures is thrown out by, one rule for each of `items`, so that food has room. */
+const throwingOut = (...items) => ({
+  name: "Łup",
+  rules: items.map((item) => [itemAtLeast(item, 1), drop(item)]),
+});
+
+/**
+ * The program of a mage with „miecz” that lives with „Otul” and no campfire: it eats below 75 %, fights by
+ * `SWORD_FIGHT`, casts „Otul” below 36 degrees, dresses below 70 health, throws out the loot `loses` and gathers
+ * up to `berries` berries and `sticks` sticks. With `makesBandages` it makes a bandage from the moss of the
+ * map while it holds none.
+ */
+function swordCamp({ take, loses, berries, sticks, makesBandages = true }) {
+  const sticksBy = (action) =>
+    sticks > 0 ? [[itemBelow("stick", sticks), action("stick")]] : [];
+  return program({
+    take,
+    bring: ALL_OUT,
+    groups: [
+      { name: "Jedzenie", rules: [[satietyBelow(75), eat]] },
+      { name: "Walka", rules: SWORD_FIGHT },
+      { name: "Otul", when: temperatureBelow(36), rules: [[always, wrap]] },
+      DRESSING,
+      throwingOut(...loses),
+      ...(makesBandages ? [MAKING_BANDAGES] : []),
+      {
+        name: "Zapasy",
+        rules: [
+          [always, explore],
+          [itemBelow("berry", berries), gather("berry")],
+          ...sticksBy(gather),
+          [itemBelow("berry", berries), walkTo("berry")],
+          ...sticksBy(walkTo),
+          [itemBelow("berry", berries), wander],
+        ],
+      },
+    ],
+  });
+}
+
+/**
+ * For Las — naganka, whose wolves come without a break: `swordCamp` with the things its needs below name,
+ * the sword enchanted with „płomyk” (D-794). A strike with the sword costs less nature energy than a
+ * spell, so what comes back between two wolves pays for the fight and for „Otul”. It takes seven berries
+ * and two sticks and throws out all the loot.
+ */
+export const forestHuntSword = swordCamp({
+  take: [
+    ["berry", 7],
+    ["stick", 2],
+  ],
+  loses: ["wolfHide", "wolfFang"],
+  berries: 7,
+  sticks: 2,
+});
+
+/** For Las — trzy niedźwiedzie: `forestHuntSword` that throws out the fur of the bears instead. */
+export const forestThreeBearsSword = swordCamp({
+  take: [
+    ["berry", 7],
+    ["stick", 2],
+  ],
+  loses: ["bearFur"],
+  berries: 7,
+  sticks: 2,
+});
+
+/**
+ * For Pustkowie — głusza, which silences the spells of a fight and holds no stick and no moss:
+ * `swordCamp` that takes ten berries, as many pieces as the entry cap lets in, and makes nothing.
+ */
+export const wastelandHushSword = swordCamp({
+  take: [["berry", 10]],
+  loses: ["wolfHide", "wolfFang"],
+  berries: 7,
+  sticks: 0,
+  makesBandages: false,
+});
+
+/**
+ * For Las — łowisko, which asks for the hides of its wolves: `swordCamp` that keeps every hide, throws out
+ * the fangs and keeps three berries and no stick beside the hides. It wears „nosidło ze skóry”, which
+ * raises the height of the backpack (D-64).
+ */
+export const forestHidesCarrier = swordCamp({
+  take: [["berry", 7]],
+  loses: ["wolfFang"],
+  berries: 3,
+  sticks: 0,
+});
+
+/**
+ * For Zbocze — zamieć, which silences „Otul” and holds few sticks: the settling program that lights its
+ * campfire below 36 degrees, fights with „Iskra”, and takes eight sticks and seven berries. It wears
+ * „kaftan ze skóry” enchanted with „ciepło” (D-794), „czapka z włókna”, „nogawice z włókna” and „nosidło
+ * ze skóry”, as its needs below name.
+ */
+export const slopeBlizzardCamp = program({
+  take: [
+    ["stick", 8],
+    ["berry", 7],
+  ],
+  bring: ALL_OUT,
+  groups: settlingGroups({
+    fight: { name: "Walka", rules: SPARK_FIGHT },
+    berries: 7,
+    coldAt: 36,
+  }),
+});
+
 /** Every reference program by its identifier. */
 export const REFERENCE_PROGRAMS = {
   forestOldAcceptance,
@@ -2682,6 +2816,11 @@ export const REFERENCE_PROGRAMS = {
   forestSaplingsSoups,
   slopeAlpLanterns,
   slopeAlpSoups,
+  forestHuntSword,
+  forestThreeBearsSword,
+  wastelandHushSword,
+  forestHidesCarrier,
+  slopeBlizzardCamp,
 };
 
 /**
@@ -2761,6 +2900,11 @@ export const REFERENCE_PROGRAM_MAPS = {
   forestSaplingsSoups: "forestSaplings",
   slopeAlpLanterns: "slopeAlp",
   slopeAlpSoups: "slopeAlp",
+  forestHuntSword: "forestHunt",
+  forestThreeBearsSword: "forestThreeBears",
+  wastelandHushSword: "wastelandHush",
+  forestHidesCarrier: "forestHides",
+  slopeBlizzardCamp: "slopeBlizzard",
 };
 
 /**
@@ -2837,6 +2981,11 @@ export const REFERENCE_PROGRAM_ARCHETYPES = {
   forestSaplingsSoups: "craftsman",
   slopeAlpLanterns: "elementalMage",
   slopeAlpSoups: "elementalMage",
+  forestHuntSword: "elementalMage",
+  forestThreeBearsSword: "elementalMage",
+  wastelandHushSword: "elementalMage",
+  forestHidesCarrier: "elementalMage",
+  slopeBlizzardCamp: "elementalMage",
 };
 
 /** What both programs of „Zbocze — długi stok” need, with the pickaxe each holds. */
@@ -2863,6 +3012,13 @@ const LANTERN_BRANCHES = [
   "practicedStep",
   "longStep",
 ];
+
+/** What the programs of `swordCamp` need, with the things each wears beside those of `SWORD_GEAR`. */
+const swordNeeds = (...things) => ({
+  branches: ["cheaperWrap", "longerWrap", "strongerStrike"],
+  gear: [...SWORD_GEAR, ...things],
+  enchanted: { sword: "flame" },
+});
 
 /**
  * What a reference program needs beside its rules and its trip plan, by its identifier (D-438):
@@ -2974,4 +3130,13 @@ export const REFERENCE_PROGRAM_NEEDS = {
   forestSaplingsSoups: { branches: ["keenEye", "quickMeal", "quickFlint"] },
   slopeAlpLanterns: { branches: LANTERN_BRANCHES },
   slopeAlpSoups: { branches: LANTERN_BRANCHES },
+  forestHuntSword: swordNeeds(),
+  forestThreeBearsSword: swordNeeds(),
+  wastelandHushSword: swordNeeds(),
+  forestHidesCarrier: swordNeeds("hideCarrier"),
+  slopeBlizzardCamp: {
+    branches: ["strongerSpark"],
+    gear: ["leatherTunic", "fiberCap", "fiberLeggings", "hideCarrier"],
+    enchanted: { leatherTunic: "warmth" },
+  },
 };
