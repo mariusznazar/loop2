@@ -13,10 +13,10 @@
  * game map, the line of a tile under it and the way to the large map, each card under the name of its
  * part (D-499, D-1100). Each part
  * shows and hides as its DOM module does. The screen puts the goods in the document after the area of the
- * program, since in the phone layout they are the content of the tab „Plecak”, read after the bar of the
- * tabs, and the grid of the computer layout puts them right under the world area (D-515, D-311); the screen
- * hides them, and does not leave them out, while another tab is picked, so they stay at their place in the
- * tree in both layouts. Both draw from props: the screen gives the game state with
+ * program, since in the phone layout the first card is the content of the tab „Plecak” and the second the
+ * first part of the tab „Teren”, both read after the bar of the tabs (D-515, D-1420), and the grid of the
+ * computer layout puts them right under the world area (D-311); the screen hides each card, and does not
+ * leave it out, while its tab is not picked, so both stay at their place in the tree in both layouts. Both draw from props: the screen gives the game state with
  * its map run in place, the events of the simulation call that returned it, which the area hands to the
  * scene and to the body row, which reads a creature's blow from them (D-04, D-450), and, to the goods, for
  * the marked tile, hovered or tapped, the key and its two setters, which they
@@ -136,10 +136,15 @@ export type WorldGoodsProps = {
   /** Called with the key of the tile a finger tapped, or null for a tap on the drawing beside every tile. */
   onTap: (key: string | null) => void;
   /**
-   * Whether the element of the two cards is `hidden`: under the end-of-run window, and in the phone layout
-   * while another tab than „Plecak”, whose content it is, is picked, hidden and not left out (D-515, D-370).
+   * Whether the card of the backpack and the gear is `hidden`: under the end-of-run window, and in the
+   * phone layout while another tab than „Plecak” is picked (D-1420, D-370).
    */
-  hidden: boolean;
+  packHidden: boolean;
+  /**
+   * The same of the card of the drawing of the map, whose tab of the phone layout is „Teren”. With both
+   * cards hidden their element is hidden too, so it takes no room in the column.
+   */
+  mapHidden: boolean;
   /** Whether the layout is the phone one, which has no way to the large map (D-1100). */
   phone: boolean;
   /** Whether the end-of-run window stands over the screen, which closes the window of the large map. */
@@ -158,7 +163,8 @@ export function WorldGoods({
   hovered,
   onHover,
   onTap,
-  hidden,
+  packHidden,
+  mapHidden,
   phone,
   covered,
   mapCard,
@@ -171,8 +177,8 @@ export function WorldGoods({
   const backpack = backpackBadges(run.character, run.mapId);
   const gear = gearBadges(run.character, run.mapId);
   return (
-    <div className="world-goods" hidden={hidden}>
-      <section className="card world-pack">
+    <div className="world-goods" hidden={packHidden && mapHidden}>
+      <section className="card world-pack" hidden={packHidden}>
         <h3 className="part-name">{backpack.heading}</h3>
         <ItemBadges badges={backpack.badges} />
         <h3 className="part-name">Wyposażenie</h3>
@@ -203,6 +209,7 @@ export function WorldGoods({
         onTap={onTap}
         phone={phone}
         covered={covered}
+        hidden={mapHidden}
       />
     </div>
   );

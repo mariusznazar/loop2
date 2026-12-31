@@ -563,7 +563,7 @@ w arkuszu ekranu, `src/browser/maps-screen.css`, nie w `src/browser/styles.css`
 
 - **Decision:** D-396 · D-280 · D-282 · D-421 · D-43 · D-349 · D-311 · D-276
 - **Invariant:** none
-- **Good:** Reguły układu telefonu ekranu Programy w bloku `@media (width < 1280px)` w arkuszu tego ekranu, z komentarzem „D-396”, po regułach układu komputera, które ten blok zmienia; ekran przejścia w układzie telefonu w jednej kolumnie — nagłówek, scena i wiersz ciała, a pod nimi zakładki „Program”, „Kronika” i „Plecak” z jedną treścią naraz.
+- **Good:** Reguły układu telefonu ekranu Programy w bloku `@media (width < 1280px)` w arkuszu tego ekranu, z komentarzem „D-396”, po regułach układu komputera, które ten blok zmienia; ekran przejścia w układzie telefonu w jednej kolumnie — nagłówek, scena i wiersz ciała, a pod nimi zakładki „Program”, „Kronika”, „Plecak” i „Teren” z jedną treścią naraz.
 - **Bad:** `@media screen and (width < 1280px)`; `@media (max-width: 720px)` albo `@media (min-width: 1074px)` jako osobny wygląd; osobny układ dla okna węższego niż 1280 px, a szerszego niż telefon; reguła układu komputera przepisana tak, żeby pasowała do telefonu; obszar strony 360 px wpisany w arkusz; ekran z dwiema kolumnami obok siebie w układzie telefonu.
 
 Obszar strony, o którym mówi D-396, podają `innerWidth` i
@@ -610,7 +610,7 @@ Co układ telefonu robi z ekranem:
 - Tekst ma te same rozmiary w obu układach: treść, nagłówek sekcji, nazwy, napisy drobne
   i tytuł ekranu, który ma 24 px także w układzie telefonu.
 - Obszary ekranu stoją w jednej kolumnie, jeden pod drugim (D-282): ekran przejścia — nagłówek,
-  scena i wiersz ciała, a pod nimi zakładki „Program”, „Kronika” i „Plecak” z jedną treścią naraz (D-311, D-276); inny ekran, na
+  scena i wiersz ciała, a pod nimi zakładki „Program”, „Kronika”, „Plecak” i „Teren” z jedną treścią naraz (D-311, D-276); inny ekran, na
   przykład Mapy albo Postać — w kolejności, w jakiej obszary stoją w układzie komputera, od
   lewej do prawej; zakładka „Wyposażenie” ekranu Postać, której dwie kolumny stoją w układzie
   komputera obok siebie, ma w układzie telefonu jedną kolumnę: ludzik z kafelkami pierwszy, a pod nim to,

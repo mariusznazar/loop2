@@ -98,8 +98,11 @@ export function MapCard({
   onTap,
   phone,
   covered,
+  hidden,
   ref,
 }: MapViewProps & {
+  /** Whether the card is `hidden`, kept in the page. */
+  hidden: boolean;
   phone: boolean;
   /** Whether the end-of-run window stands over the screen. */
   covered: boolean;
@@ -128,7 +131,7 @@ export function MapCard({
   }, [phone]);
   const line = tileLine(state, hovered);
   return (
-    <section ref={card} className="card world-map">
+    <section ref={card} className="card world-map" hidden={hidden}>
       <div className="world-map-heading">
         <h3 className="part-name">{CAPTION}</h3>
         {phone ? null : (

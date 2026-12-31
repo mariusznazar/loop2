@@ -91,7 +91,8 @@ async function draw(document, state) {
         hovered: null,
         onHover: () => {},
         onTap: () => {},
-        hidden: false,
+        packHidden: false,
+        mapHidden: false,
       }),
     ),
   );

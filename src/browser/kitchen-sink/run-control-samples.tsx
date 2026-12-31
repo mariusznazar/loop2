@@ -12,6 +12,7 @@
  */
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { TERRAIN_TAB_NAME } from "../sim/data/hints.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import { ReactItemBadge } from "../view/controls/react-item-badge.js";
 import { ReactButton } from "../view/controls/react-button.js";
@@ -199,7 +200,7 @@ function tabDescriptionSample(chosen: boolean) {
           tabs={[
             {
               key: "sample",
-              text: chosen ? "Kronika" : "Teren",
+              text: chosen ? "Kronika" : TERRAIN_TAB_NAME,
               counter: chosen
                 ? { text: "+2 nowe", description: "dziennik wyprawy" }
                 : { description: "tabela odkrytych kafelków" },
