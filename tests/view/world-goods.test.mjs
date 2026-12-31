@@ -226,6 +226,7 @@ test("a character with nothing on its gear has „nic” under „Wyposażenie�
 // backpack above the gear, the line of a tile in the first card, a name of a part that is not the shared
 // class, or the drawing without its name.
 test("the first card holds the backpack, the gear and then the lines below the backpack, the second „Rysunek mapy”, the drawing and the line of a tile", async () => {
+  // decision: D-1420 "In the phone layout the drawing of the map with the line of a tile and the table of revealed tiles under it have a tab of their own, „Teren”, and „Plecak” holds only the backpack, the gear and the lines below them (D-186)."
   // decision: D-186 "During a map run, below the backpack, „Wyniesie: {item} {count}, …” in `text-secondary` gives what completion in that game minute would put in the chest from the frozen bring list"
   // decision: D-311 "The lines below the backpack (D-186) stand under the badges of the gear."
   await withPage(async ({ document }) => {
