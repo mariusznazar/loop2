@@ -59,29 +59,41 @@ const WOLF_BEFORE = {
   result: null,
 };
 const WOLF_BEFORE_TEXT =
-  "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz.";
+  "Napada wilk (24/24). Wilk: gryzie (zwykły cios) → skacze (mocny cios). Wilk unika ciosu bronią i kopnięcia.";
 const WOLF_AFTER = {
   ...WOLF_BEFORE,
   result: {
     characterHealth: 93,
     creatureHealth: 18,
-    outcome: "creatureDefeated",
+    outcome: "creatureDeparted",
     ruleStarts: { 1: 1 },
     exchanges: [
       {
-        creatureAction: { kind: "strike", damage: 7, characterHealth: 93 },
+        announced: 0,
+        defends: false,
         characterAction: {
           ruleId: 1,
           action: { kind: "strike", item: "stick" },
+          refill: false,
           damage: 6,
           creatureHealth: 18,
           characterHealth: 93,
+          broke: false,
+          missed: false,
+          reaction: null,
+        },
+        creatureAction: {
+          kind: "strike",
+          damage: 4,
+          characterHealth: 93,
+          missed: false,
+          defence: null,
         },
       },
     ],
   },
 };
-const WOLF_AFTER_TEXT = `${WOLF_BEFORE_TEXT} Wilk gryzie: −7 · Mag uderza patykiem: wilk 18/24 · Wilk pokonany.`;
+const WOLF_AFTER_TEXT = `${WOLF_BEFORE_TEXT} Wilk szykuje się do ugryzienia · Mag uderza patykiem: wilk 18/24 · Wilk gryzie: −4 · Wilk odszedł.`;
 
 const all = (root) => [root, ...root.querySelectorAll("*")];
 const byClass = (root, name) =>
@@ -559,7 +571,7 @@ test("an empty chronicle and a filter that shows nothing say „Nic tu jeszcze n
 // encounter, and the paragraph not growing when the turns are resolved.
 test("the paragraph of the last encounter stands at its minute among the entries, under Walka alone, and grows when the turns are resolved", async () => {
   // decision: D-141 "An encounter is scheduled for five game minutes after its attack minute M, with its turns resolved together in M+5 using the program as it stands then, unless the map run completes earlier as D-71 gives, and the player reads their record afterwards"
-  // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
+  // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and its whole sequence of moves (D-1240) with the kind of each, and after them it gives the turns in order, followed by the encounter's result"
   // decision: D-343 "Over the list of the chronicle stands a row of small rounded filter buttons, one picked at a time"
   // decision: D-348 "The chronicle learns what happened in a game minute from the events the simulation returns"
   // decision: D-382 "The text of an entry is composed once"
@@ -614,7 +626,7 @@ test("the paragraph of the last encounter stands at its minute among the entries
 
 // D-339. Catches a chronicle built from a loaded state drawn with anything but the paragraph alone.
 test("a chronicle built from a loaded state draws the paragraph alone", async () => {
-  // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
+  // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and its whole sequence of moves (D-1240) with the kind of each, and after them it gives the turns in order, followed by the encounter's result"
   // decision: D-147 "The paragraph stands through „Wznów”, editing, a load of the saved game state and the frozen death or completion screen until another attack replaces it as the last one or „Restart” or „Zakończ” removes its map run; a completion before the turns keeps the attack description and leaves the outcome absent"
   // decision: D-339 "After a load of a saved game state"
   await withPage(async ({ document }) => {
