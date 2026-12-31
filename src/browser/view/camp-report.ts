@@ -6,7 +6,7 @@
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { SKILLS, type SkillId } from "../sim/data/skills.js";
 import type { Camp, CampReportLine, CampStop } from "../sim/types.js";
-import { campStopText } from "./camp-lines.js";
+import { campStopText, madeName } from "./camp-lines.js";
 
 const MINUTES_PER_HOUR = 60;
 
@@ -38,8 +38,8 @@ export function campReportText(
 ): string {
   const made = (Object.keys(ITEMS) as ItemId[])
     .filter((id) => (line.made[id] ?? 0) > 0)
-    // The plural whatever the count, as the card names a making: „×” reads before any number.
-    .map((id) => `${ITEMS[id].plural.few} ×${line.made[id]}`);
+    // Named as the card names a making, whatever the count: „×” reads before any number.
+    .map((id) => `${madeName(id)} ×${line.made[id]}`);
   const practice = (Object.keys(SKILLS) as SkillId[])
     .filter((id) => (line.practice[id] ?? 0) > 0)
     .map((id) => `${SKILLS[id].name} +${line.practice[id]}`);

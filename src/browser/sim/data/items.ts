@@ -88,6 +88,8 @@ export type ItemDef = {
    * is that word in the accusative, where a sentence asks for it after „na”, when it differs.
    */
   plural: { one?: string; oneAccusative?: string; few: string; many: string };
+  /** Present for a mass noun, which keeps its name where the things made are named, whatever their number. */
+  mass?: true;
   /** File name in assets/icons, without the extension. */
   icon: string;
   /**

@@ -73,6 +73,14 @@ test("the portions of a cooking stand in „zrobione” as the things made do", 
   );
 });
 
+// Catches the meat dressed or dried at the camp named as several things.
+test("meat stands in „zrobione” in the singular, whatever its count", () => {
+  assert.equal(
+    textOf({ made: { meat: 8, driedMeat: 2 } }),
+    "W obozie: zrobione mięso ×8, suszone mięso ×2",
+  );
+});
+
 // Catches an empty part drawn, and the separator before the stops kept with nothing before them.
 test("an empty part is left out, and the stops stand first where nothing stands before them", () => {
   assert.equal(

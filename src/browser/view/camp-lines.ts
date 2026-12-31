@@ -3,7 +3,7 @@
  * entry in the camp. Pure; nothing runs when the module is imported.
  */
 import { addsBy } from "../sim/action-kinds.js";
-import { ITEMS } from "../sim/data/items.js";
+import { ITEMS, type ItemDef, type ItemId } from "../sim/data/items.js";
 import { madeBy } from "../sim/dressing.js";
 import { campProgramOf } from "../sim/programs.js";
 import type {
@@ -69,11 +69,16 @@ export function dishWords(dish: WorkingDish): string {
   );
 }
 
+/** How the camp names the things made, whatever their number: the plural, and a mass noun by its name. */
+export function madeName(item: ItemId): string {
+  const { name, plural, mass }: ItemDef = ITEMS[item];
+  return mass ? name : plural.few;
+}
+
 /** The words after „robi:” for an action under way at the camp. */
 function doingWords(action: Action): string {
-  if (action.kind === "craft") return ITEMS[action.item].plural.few;
-  // Meat is a mass noun, so it keeps the name of one, whatever the number of its pieces.
-  if (addsBy(action, "dresses")) return ITEMS[madeBy(action)!.item].name;
+  if (action.kind === "craft" || addsBy(action, "dresses"))
+    return madeName(madeBy(action)!.item);
   return actionSentence(action);
 }
 
