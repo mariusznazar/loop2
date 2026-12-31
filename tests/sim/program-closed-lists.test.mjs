@@ -191,6 +191,7 @@ const ACTION_KINDS = [
   "split",
   "walkToFurnace",
   "walkToWanderers",
+  "walkToCamp",
   "lightFurnace",
   "feedFurnace",
   "rekindleFurnace",

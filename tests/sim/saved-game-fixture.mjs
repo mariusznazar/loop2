@@ -47,6 +47,7 @@ export const MINUTES_BY_ACTION = {
   cookPot: 0,
   dress: 0,
   walkToWanderers: 0,
+  walkToCamp: 0,
   feed: 0,
 };
 
@@ -82,12 +83,12 @@ export const SEEN = {
  * uses of one, those in the copy of a map run and its base, with the counts and a fault of their rules, their variables of
  * both kinds, the marks of those and the values of the uses, a gone thing among them. The furnace of a
  * map run and those fed with their counts stand empty here and are filled in `saved-game-documents.mjs`.
- * No saved game state of version 48 exists on any server yet, so this document and `HEADQUARTERS` are
+ * No saved game state of version 49 exists on any server yet, so this document and `HEADQUARTERS` are
  * rewritten without another raise while the version takes its new fields
  * (`guidelines/coding-saved-game.md`).
  */
 export const DOCUMENT = {
-  version: 48,
+  version: 49,
   game: {
     programs: [
       {
@@ -1840,6 +1841,7 @@ export const DOCUMENT = {
         cookPot: 0,
         dress: 0,
         walkToWanderers: 0,
+        walkToCamp: 0,
         feed: 0,
       },
       enteredWith: [
@@ -2583,7 +2585,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 48,
+  version: 49,
   game: {
     programs: [
       {

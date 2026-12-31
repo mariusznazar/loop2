@@ -25,7 +25,10 @@ import {
   actionMinutes,
   pieceNumberBonusOf,
 } from "../../dist/browser/sim/skills.js";
-import { suppressedPair } from "../../dist/browser/sim/understanding.js";
+import {
+  newUnderstanding,
+  suppressedPair,
+} from "../../dist/browser/sim/understanding.js";
 import { suppressedOn } from "../../dist/browser/sim/surroundings.js";
 import { programFromRules, programWithRules } from "./program-fixture.mjs";
 import { withEdgeSolved } from "./understanding-fixture.mjs";
@@ -1345,6 +1348,7 @@ test("each action names its group and each condition its group in the pick", () 
       ["walkToCampfire", "move"],
       ["walkToFurnace", "move"],
       ["walkToWanderers", "move"],
+      ["walkToCamp", "move"],
       ["gather", "gather"],
       ["patrol", "gather"],
       ["chip", "gather"],
@@ -2640,6 +2644,7 @@ test("the character skills grow the listed pairs of verb and target, and the wal
     "walkToCampfire",
     "walkToFurnace",
     "walkToWanderers",
+    "walkToCamp",
     "drop",
     "equip",
   ]);
@@ -3247,7 +3252,7 @@ test("each revealing event reveals exactly the actions, conditions and items of 
   }
 });
 
-test("every action and condition stands in exactly one row, „Zdrowie” in two, and Zawsze and Eksploruj in none", () => {
+test("every action and condition stands in exactly one row, „Zdrowie” in two, and Zawsze, Eksploruj and Idź — obóz in none", () => {
   // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game; every other action, item, condition, creature, archetype and branch enters the Understanding only when discovered in play, each by the need, action, item, encounter or revealed tile that reveals it"
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature, and a condition or an action the Understanding holds from the start of a new game has none there"
   // D-121 is the table; D-118: „Zawsze” and „Eksploruj” are known from the start.
@@ -3258,7 +3263,7 @@ test("every action and condition stands in exactly one row, „Zdrowie” in two
       ),
     );
   for (const [id, action] of Object.entries(ACTIONS)) {
-    if (id === "explore") continue;
+    if (id === "explore" || id === "walkToCamp") continue;
     assert.equal(revealing(action).length, 1, `action ${id}`);
   }
   for (const [id, condition] of Object.entries(CONDITIONS)) {
@@ -3269,12 +3274,19 @@ test("every action and condition stands in exactly one row, „Zdrowie” in two
   }
   assert.ok(!("revealedBy" in CONDITIONS.always));
   assert.ok(!("revealedBy" in ACTIONS.explore));
+  // Nothing reveals „Idź — obóz” yet, and its mark keeps it out of a new game (D-118).
+  assert.ok(!("revealedBy" in ACTIONS.walkToCamp));
+  assert.deepEqual(
+    Object.keys(ACTIONS).filter((id) => ACTIONS[id].notRevealedYet),
+    ["walkToCamp"],
+  );
+  assert.deepEqual(newUnderstanding().actions, ["explore"]);
   const tableActions = ROWS.flatMap((row) => row.actions);
   const tableConditions = ROWS.flatMap((row) => row.conditions);
   assert.deepEqual(
     [...tableActions].sort(),
     Object.keys(ACTIONS)
-      .filter((id) => id !== "explore")
+      .filter((id) => id !== "explore" && id !== "walkToCamp")
       .sort(),
   );
   assert.deepEqual(

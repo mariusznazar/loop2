@@ -811,7 +811,7 @@ test("after a completion a finished action is no longer running, one still going
 // death cuts the action short before it lands (D-71), so its rule stands as running.
 test("after a death in the minute its action would have ended, that action stands as running", () => {
   // decision: D-308 "During a manual map run and on its screen after its end, until „Restart” or „Zakończ”, the rule of the copy that wins now stands on the background `rule-winning`"
-  // decision: D-71 "Outside combat a game minute takes effect in this order: the character's body cools by the map's ambient temperature and warms by what burns on its tile and by Otulina wherever the character stands, a minute of Otulina with no „Druga skóra” passing in that step, satiety falls, the nature energy of a well-fed mage comes back, up to its cap, health changes for cold and hunger or recovers, and the streak follows D-136; health at zero ends the map run in death at that point, otherwise burning loses a minute, tiles renew, the ending action takes effect"
+  // decision: D-71 "Outside combat a game minute takes effect in this order: the character's body cools by the ambient temperature (D-58) and warms by what burns on its tile and by Otulina wherever the character stands, a minute of Otulina with no „Druga skóra” passing in that step, satiety falls, the nature energy of a well-fed mage comes back, up to its cap, health changes for cold and hunger or recovers, and the streak follows D-136; health at zero ends the map run in death at that point, otherwise burning loses a minute, tiles renew, the ending action takes effect"
   const started = sentWith([group(1, ALWAYS, [WANDER_RULE, EXPLORE_RULE])]);
   const fallen = {
     ...started,

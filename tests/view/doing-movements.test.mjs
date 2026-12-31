@@ -77,6 +77,7 @@ test("„Wędruj”, „Idź” and the walks to a fire and to those fed go in o
     "walkToCampfire",
     "walkToFurnace",
     "walkToWanderers",
+    "walkToCamp",
   ])
     assert.equal(
       chosen(kind, null, "way").movement,
@@ -92,6 +93,7 @@ test("„Idź” and „Idź — ognisko” go in the ordinary step with no prop
     "walkToCampfire",
     "walkToFurnace",
     "walkToWanderers",
+    "walkToCamp",
   ])
     for (const phase of ["way", "place"]) {
       const { movement, held } = chosen(kind, null, phase);
