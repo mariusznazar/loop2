@@ -180,7 +180,8 @@ Co robi autor zmiany kształtu zapisu:
    Plik tylko woła `checkFieldsOfVersion` z dokumentem tej wersji: pełne przejście pól
    robi się raz, dla bieżącej wersji, a starsza dokłada same czytania własnego dokumentu,
    więc niczego więcej do niego nie dopisuj. Pełne dokumenty bieżącej wersji
-   `checkFieldsOfVersion` sprawdza samo, raz na grupę wersji, w pliku pierwszej z nich.
+   `checkFieldsOfVersion` sprawdza samo, raz na grupę wersji, w pliku pierwszej sprawdzanej
+   wersji grupy.
    Braku pliku pilnuje
    `tests/sim/carried-fields-versions.test.mjs`, który podaje numer wersji.
 5. Gdy czytnik ma od teraz traktować dokument inaczej zależnie od wersji, porównuje
