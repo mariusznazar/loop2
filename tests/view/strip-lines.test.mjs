@@ -119,7 +119,7 @@ const LAS_CIRCLES_KNOWS_COOK = [
     id: "forestDeep2",
     state: "waiting",
     name: "Las — głębiej II",
-    icon: "wolf",
+    icon: "fox",
     condition: null,
     somebody: false,
     x: 640,
