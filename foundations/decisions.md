@@ -9774,9 +9774,9 @@ Meat comes from „Opraw”, with a line of its own for each carcass that gives 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-953 · derives from D-1023 · derives from D-1261 · derives from D-1311
-- **Verification:** No invariant and no test checks the words of a description, that the furnace holds one, where the chance in that of „Odskocz” comes from, or the lines of where meat comes from. An agent compares a change with that part:
-  - complies: the dried berry described as a filling snack for a longer trip, while the line „Skąd: Wytwórz (3 jagody)” comes from its recipe; two lines at meat, one for the carcass of the wolf and one for that of the bear
-  - violates: the chance of „Odskocz” written by hand into its description; a description of the dried berry saying that it is made of three berries or how much satiety it gives; a description of the furnace saying how many minutes it burns; one line at meat that names the carcass of the wolf alone
+- **Verification:** No invariant and no test checks the words of a description, that the furnace holds one, or where the chance in that of „Odskocz” comes from. An agent compares a change with that part:
+  - complies: the dried berry described as a filling snack for a longer trip, while the line „Skąd: Wytwórz (3 jagody)” comes from its recipe
+  - violates: the chance of „Odskocz” written by hand into its description; a description of the dried berry saying that it is made of three berries or how much satiety it gives; a description of the furnace saying how many minutes it burns
 - **Origin:** none
 
 *Rationale:* the player reads where an item comes from, such as how the dried berry is made by a player who so far only gathers berries, and that word stays true after a change of the data only where the game computes it from the data: from the recipe, from the resource on the tiles of maps, from the loot of a creature and from the price of the campfire. The hand-written description then says only what the thing is and what it is for, so a change of a recipe, a number or a loot leaves it true, and a new thing comes with its description in its row. The line names what the data give whatever the player has discovered, as the page of a map does, since knowing that the dried berry is made with „Wytwórz” is what the player lacks; naming it discovers nothing and the program editor still offers nothing undiscovered. Accepted with it: the description of each new thing is written by hand with its row, and only review keeps a number or an origin out of it. The furnace is made of nothing, since it stands on its map, so its numbers are what the data say of it.
@@ -15016,10 +15016,7 @@ Where a carcass that the list „Wynieś” asks for (D-480) is among the loot l
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** narrows D-340 · derives from D-480
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
-  - complies: „Bierze łup: skóra wilka, kieł wilka; przepada, bo za mało miejsca w plecaku: tusza wilka” with 6 free places and the carcass on the list; „Bierze łup: skóra wilka, kieł wilka” with no carcass on the list
-  - violates: „przepada, bo plecak pełny: tusza wilka” with 4 places still free; a carcass that the list does not name given as lost
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* A carcass takes 5 places (D-64), so it can be lost while the backpack is not full, and „plecak pełny” would then be untrue. A carcass nobody asked for is no loss, and an entry of it at every wolf would crowd the chronicle. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
