@@ -18,6 +18,7 @@ import {
   CREATURES,
   type CreatureDef,
   type CreatureId,
+  type CreatureMove,
 } from "../sim/data/creatures.js";
 import {
   EFFECT_SIGNS,
@@ -170,8 +171,19 @@ export function creatureImage(
 }
 
 /**
- * The creature where it does nothing: in the pose of the move it announces, and where it announces none,
- * as `otherwise` says.
+ * The blow of an announcement, none where nothing is announced or the creature's sequence holds no such
+ * place, which a loaded record can name (D-213).
+ */
+function announcedBlow(
+  id: CreatureId,
+  announced: Announcement | null | undefined,
+): CreatureMove | undefined {
+  return announced ? CREATURES[id].moves[announced.move] : undefined;
+}
+
+/**
+ * The creature where it does nothing: in the pose of the move it announces, and where it announces none
+ * that its sequence holds, as `otherwise` says.
  */
 function standingImage(
   id: CreatureId,
@@ -179,9 +191,9 @@ function standingImage(
   otherwise: CreatureDoing | null = null,
   ms: number | null = null,
 ): FightCreature {
-  if (!announced) return creatureImage(id, otherwise, ms);
-  const { frame } = CREATURES[id].moves[announced.move];
-  return imageOf(id, { sheet: "poses", frame });
+  const blow = announcedBlow(id, announced);
+  if (!blow) return creatureImage(id, otherwise, ms);
+  return imageOf(id, { sheet: "poses", frame: blow.frame });
 }
 
 /**
@@ -396,16 +408,16 @@ function announcementAt(
   // All signs end with the fight.
   if (turn !== null && at >= turns[turns.length - 1].ends) return [];
   const announced = announcedIn(turns, turn, creature);
-  if (!announced) return [];
+  const blow = announcedBlow(creature, announced);
+  if (!announced || !blow) return [];
   const { carried, spent, fallen } =
     turn === null || instant.kind === "stands"
       ? { carried: false, spent: false, fallen: false }
       : shownBy(turns, turn, instant, at, reducedMotion, creature);
   if (carried) return [];
-  const { moves, defence }: CreatureDef = CREATURES[creature];
+  const { defence }: CreatureDef = CREATURES[creature];
   const defends = announced.defends && !spent && !fallen;
-  const kind = moves[announced.move].kind;
-  return roundSigns(kind, defends ? defence?.kind : undefined).map((row) =>
+  return roundSigns(blow.kind, defends ? defence?.kind : undefined).map((row) =>
     effect(row, row.images[row.still]),
   );
 }

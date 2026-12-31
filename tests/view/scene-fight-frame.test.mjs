@@ -588,6 +588,19 @@ test("the pose of the announced blow and its signs stand from the start of the r
   }
 });
 
+// Catches a scene that throws on the record of a loaded save, whose blow no data hold (D-213).
+test("a blow the creature's sequence does not hold brings neither a pose nor signs", () => {
+  const quiet = turnOf(KICK);
+  quiet.look.announced = null;
+  const unknown = planOf([announcing(9, true, turnOf(KICK))]);
+  for (const at of [0, 300, 600])
+    for (const see of [frameAt, stillAt]) {
+      const frame = see(unknown, at);
+      assert.deepEqual(beast(frame), beast(see(planOf([quiet]), at)), `${at}`);
+      assert.deepEqual(announcedCells(frame), [], `${at}`);
+    }
+});
+
 // Catches a blow sign kept over a creature that has bitten, and a character hurt before the bite lands.
 test("the bite lands 100 ms into its step: the sign of the blow goes and the character takes the hit from then", () => {
   const looks = [announcing(0, false, turnOf(BITE)).look];
