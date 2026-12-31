@@ -190,11 +190,12 @@ musi pokazać dokument starszej wersji. Grupy podaje `GROUPS_FROM` w
 `tests/sim/carried-fields-fixture.mjs`, a `tests/sim/carried-version-groups.test.mjs`
 pilnuje, że nowa grupa zaczyna się przy każdej wersji, z którą czytnik porównuje wersję
 dokumentu, i że pełne dokumenty, w całości i bez pól, czyta tak samo pod każdą wersją
-grupy. Oba rodzaje plików czytają dokument tylko bez tych miejsc, na
+grupy; wyjmuje przy tym po jednym miejscu każdego pola, wiele pól naraz, i porównuje
+wynik. Plik starszej wersji czyta dokument tylko bez tych miejsc, na
 które czytnik w ogóle patrzy (`tests/sim/carried-reading.mjs`), a pole przenoszone
 kończy na pierwszym miejscu, które zmienia wynik; pozostałe miejsca wyjmuje po wiele
 naraz, nigdy dwóch miejsc jednego pola razem, i pilnuje tylko, że czytnik nie rzuca
-błędem. Plik starszej wersji nie wykryje więc błędu, który znika, gdy obok brakuje też innego pola. Nie
+błędem. Nie wykryje więc błędu, który znika, gdy obok brakuje też innego pola. Nie
 kopiuj do niego pełnego przejścia ani pełnych dokumentów: czas testów rósłby z każdą wersją. Każdą wartość w każdym miejscu
 dokumentu sprawdzają pliki `tests/sim/carried-sweep-<część>.test.mjs`, na które
 dzieli je `tests/sim/carried-sweep-fixture.mjs`. Nazwy elementów usuniętych albo

@@ -24,6 +24,7 @@ const {
   GreaterThanEqualsToken,
   EqualsEqualsEqualsToken,
   ExclamationEqualsEqualsToken,
+  QuestionQuestionToken,
 } = ts.SyntaxKind;
 
 /** What each comparison becomes with its two sides changed over. */
@@ -48,8 +49,8 @@ function firstVersions(comparison, number) {
 /**
  * The versions from which `source`, the text of the reader, treats a document otherwise than the version
  * before, by every number its `version` is compared with. A use of `version` other than a comparison or
- * the handing of it to a parameter `version` of a function of the same text fails, since what such a use
- * does with it is not seen here.
+ * the handing of it to a parameter `version` of a function of the same text fails, and so does a second
+ * reading of it from the document, since what such a use does with it is not seen here.
  */
 function thresholdsOf(source) {
   const file = ts.createSourceFile(
@@ -68,19 +69,36 @@ function thresholdsOf(source) {
         .declarations)
         constants.set(name.text, initializer);
   }
-  /** Every number that stands in `node`, those of the constants it names among them. */
+  const unknownUse = (node) =>
+    `a use of the version that is no comparison with a number: ${node.getText()}`;
+  /**
+   * The numbers `node` can stand for: a number written out, a constant of the text, an entry of a table
+   * of the text, or one of these in place of a missing one (`??`). Anything else, a sum among them,
+   * fails, since the number it gives is not seen here.
+   */
   const numbersIn = (node) => {
     if (ts.isNumericLiteral(node)) return [Number(node.text)];
+    if (ts.isParenthesizedExpression(node)) return numbersIn(node.expression);
     if (ts.isIdentifier(node) && constants.has(node.text))
       return numbersIn(constants.get(node.text));
-    const found = [];
-    ts.forEachChild(node, (child) => void found.push(...numbersIn(child)));
-    return found;
+    if (
+      ts.isBinaryExpression(node) &&
+      node.operatorToken.kind === QuestionQuestionToken
+    )
+      return [...numbersIn(node.left), ...numbersIn(node.right)];
+    const table =
+      ts.isElementAccessExpression(node) &&
+      constants.get(node.expression.getText());
+    assert.ok(table && ts.isObjectLiteralExpression(table), unknownUse(node));
+    return table.properties.flatMap((entry) => {
+      assert.ok(ts.isPropertyAssignment(entry), unknownUse(entry));
+      return numbersIn(entry.initializer);
+    });
   };
   const found = new Set();
   const read = (node) => {
     const { parent } = node;
-    const unknown = `a use of the version that is no comparison with a number: ${parent.getText()}`;
+    const unknown = unknownUse(parent);
     if (ts.isCallExpression(parent)) {
       const parameter = functions.get(parent.expression.getText())?.[
         parent.arguments.indexOf(node)
@@ -96,9 +114,7 @@ function thresholdsOf(source) {
     const other = isLeft ? parent.right : parent.left;
     // The current version is the end of the last group, and `undefined` is no version.
     if (["SAVED_GAME_VERSION", "undefined"].includes(other.getText())) return;
-    const numbers = numbersIn(other);
-    assert.ok(numbers.length > 0, unknown);
-    for (const number of numbers)
+    for (const number of numbersIn(other))
       for (const first of firstVersions(
         isLeft ? comparison : TURNED.get(comparison),
         number,
@@ -112,6 +128,15 @@ function thresholdsOf(source) {
         (ts.isVariableDeclaration(parent) || ts.isParameter(parent)) &&
         parent.name === node;
       if (!declares) read(node);
+    }
+    // The key of the document's version: what is read by it has to become the `version` followed here.
+    if (ts.isStringLiteral(node) && node.text === "version") {
+      const declaration = ts.findAncestor(node, ts.isVariableDeclaration);
+      assert.equal(
+        declaration?.name.getText(),
+        "version",
+        unknownUse(node.parent),
+      );
     }
     ts.forEachChild(node, walk);
   };
@@ -130,6 +155,10 @@ test("a comparison of the version is found with the first version read otherwise
     ["version === 33", [33, 34]],
     ["version < (SINCE[key] ?? 0)", [0, 31]],
     ["part(version)", []],
+    [
+      '() => { const version = own(saved, "version"); return version < 40; }',
+      [40],
+    ],
   ])
     assert.deepEqual(thresholdsOf(reader(use)), first, use);
   for (const use of [
@@ -137,6 +166,11 @@ test("a comparison of the version is found with the first version read otherwise
     "OLD.has(version)",
     "{ version }",
     "version - 1",
+    "version < FROM - 7",
+    "version < IMPORTED",
+    "version < (SINCE[key] ?? IMPORTED)",
+    'own(saved, "version") < 40',
+    "saved.version < 40",
   ])
     assert.throws(
       () => thresholdsOf(reader(use)),
