@@ -48,6 +48,8 @@ const contrast = (a, b) => ratio(luminance(a), luminance(b));
 // Zbocze — hala was measured in another way: with the clock running, over 8 screenshots of each state with
 // and without a campfire, at both sizes, the body set to 38 °C, at which the game draws no frost, and the
 // badge over the character hidden.
+// The five maps after Las — wataha III, from forestHunt to wastelandHush below, were measured on 2026-12-31
+// in that way too, over 4 screenshots of each state with and without a campfire, at both sizes.
 // What this test guards: the frost's tokens against those colours, measured once. It does not follow the
 // light: a change of the light, of the weather, of the warmth, of the gold, of the cold layer or of the ground
 // of a map passes unseen, and its author measures the colours again.
@@ -68,6 +70,11 @@ const WORST_GROUND = {
   forestClearcut: ["#8a8f9e", "#a18a88", "#b3883c", "#748ece"],
   forestClearcut2: ["#918e94", "#b08671", "#b5873a", "#788ec8"],
   forestCrossroads: ["#968e87", "#af8671", "#b68736", "#7b8ec3"],
+  forestHunt: ["#928baa", "#a98786", "#b58740", "#788cd4"],
+  forestThreeBears: ["#b18298", "#c07e7b", "#bb843d", "#8989cb"],
+  forestHides: ["#9e899a", "#ae8586", "#b7863e", "#7e8ccb"],
+  slopeBlizzard: ["#ab83a2", "#bf7e7e", "#bc843d", "#8789ce"],
+  wastelandHush: ["#9d8d73", "#ba835f", "#b88630", "#8f8bb0"],
   wasteland: ["#8e8e9c", "#a48986", "#c1822d", "#7e8dc6"],
   wastelandDen: ["#a9887c", "#c97c56", "#c1822c", "#858cbf"],
   wastelandDen2: ["#c08152", "#ba835f", "#b88630", "#7e8fb9"],
