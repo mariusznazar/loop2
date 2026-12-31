@@ -342,6 +342,8 @@ type StepPart = {
   readonly element: HTMLElement;
   readonly later: boolean;
   readonly text: HintText;
+  /** A text that holds a name the player typed stands as it is: no place of a name is looked for in it. */
+  readonly asTyped?: boolean;
 };
 
 /** A window, standing over the element that carries its mark. */
@@ -478,6 +480,7 @@ function partOf(
           element,
           later: true,
           text: [{ text }],
+          asTyped: true,
         },
       };
     }
@@ -538,7 +541,9 @@ function partOf(
 function speaksOfName(title: string, part: StepPart | WindowPart): boolean {
   const texts =
     part.kind === "step"
-      ? [part.text]
+      ? part.asTyped === true
+        ? []
+        : [part.text]
       : [
           ...(part.text === undefined ? [] : [part.text]),
           ...(part.points ?? []),
@@ -577,7 +582,12 @@ function drawingOf(
     ...common,
     title: named(common.title),
   };
-  if (part.kind === "step") return { ...head, ...part, text: write(part.text) };
+  if (part.kind === "step")
+    return {
+      ...head,
+      ...part,
+      text: part.asTyped === true ? part.text : write(part.text),
+    };
   return {
     ...head,
     ...part,

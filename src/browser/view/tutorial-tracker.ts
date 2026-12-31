@@ -35,6 +35,7 @@ import {
   stateMomentLasts,
 } from "./tutorial-moments.js";
 import {
+  adviceKind,
   nextShared,
   sameAdvice,
   type SharedHeld,
@@ -72,7 +73,7 @@ export type TutorialFacts = {
 /** A report of a screen or of the layer: the facts it changes, and the elements it shows or hides. */
 export type TutorialReport = Partial<TutorialFacts> & {
   readonly elements?: Partial<Record<HintElement, boolean>>;
-  /** The advice of a common condition the program panel holds now (D-810). */
+  /** The advices about the program the program panel shows now (D-810, D-1192). */
   readonly shared?: SharedReport;
 };
 
@@ -218,12 +219,14 @@ function stepPlaces(path: HintPath, state: GameState): number[] {
 }
 
 /**
- * The hint of a moment that is no path, as it stands: the element it stands at, and for the advice of a common
- * condition the advice the program panel holds (D-810).
+ * The hint of a moment that is no path, as it stands: the element it stands at, and for an advice about a program
+ * the advice the tracker holds (D-810, D-1192).
  */
 function standingOf(occasion: Occasion, held: SharedHeld | null): StandingHint {
   const element = elementOf(occasion);
-  const advice = occasion.def.kind === "advice" ? held?.advice : undefined;
+  const { kind } = occasion.def;
+  const advice =
+    kind === "advice" || kind === "programAdvice" ? held?.advice : undefined;
   return {
     id: occasion.id,
     ...(element === undefined ? {} : { element }),
@@ -426,7 +429,12 @@ function momentLasts(
     case "skillsTab":
       return facts.skillsEntry;
     case "sharedCondition":
-      return memory.shared !== null;
+    case "sameRules":
+    case "longGroup":
+      return (
+        memory.shared !== null &&
+        adviceKind(memory.shared.advice) === moment.kind
+      );
     case "firstBracket":
       return facts.bracketEditing;
     case "firstMapRun":
@@ -552,6 +560,22 @@ function counter(game: Pick<StateStore, "get" | "act" | "halted">) {
   };
 }
 
+/**
+ * The advice held after a report of a panel, with what the player has seen: the hints shown, and whether the
+ * hint of the advice held has stood, which the occasions that stood tell.
+ */
+function heldAfter(
+  held: SharedHeld | null,
+  report: SharedReport,
+  shown: readonly HintId[],
+  stood: ReadonlySet<string>,
+): SharedHeld | null {
+  return nextShared(held, report, {
+    shown,
+    stood: held !== null && stood.has(`${adviceKind(held.advice)} first`),
+  });
+}
+
 /** Makes the tracker of the hints of the game that `game` holds; the memory starts empty. */
 export function createTutorialTracker(
   game: Pick<StateStore, "get" | "act" | "halted">,
@@ -572,7 +596,7 @@ export function createTutorialTracker(
   const progress = new Map<HintId, Going>();
   /** The first map run goes on: one „Wejdź” started, with no stop since, or one a reload left. */
   let firstRun = leftByReload(game.get());
-  /** The advice of a common condition the program panel holds, and the panel that holds it (D-810). */
+  /** The one advice about a program held, and the panel that reported it (D-810, D-1192). */
   let held: SharedHeld | null = null;
   /** Where the registry last told the player is; null before it has told. */
   let place: Place | null = null;
@@ -706,7 +730,8 @@ export function createTutorialTracker(
     standing: () => snapshot,
     report(report) {
       const { elements, shared, ...changes } = report;
-      if (shared !== undefined) held = nextShared(held, shared);
+      if (shared !== undefined)
+        held = heldAfter(held, shared, game.get().hints.shown, stood);
       const before = facts.pickedAction;
       facts = { ...facts, ...changes };
       for (const [element, shown] of Object.entries(elements ?? {}))

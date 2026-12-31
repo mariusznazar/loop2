@@ -480,7 +480,7 @@ export function ProgramPanelView({
       />
     ) : null;
 
-  // The advice of a common condition the panel shows (D-810), reported to the tracker by the hook.
+  // The advices about the program the panel shows (D-810, D-1190, D-1191), reported to the tracker by the hook.
   const advice = advisedGroup(content.program, folded, programKind);
   useAdviceReport({
     mode,
@@ -489,6 +489,13 @@ export function ProgramPanelView({
     editingStands,
     editing,
     program: content.program,
+    programKind,
+    programs: state.programs,
+    shownId:
+      shown.kind === "saved"
+        ? shown.programId
+        : (run?.copy.programId ?? undefined),
+    copy: copyShown,
   });
 
   const head =
