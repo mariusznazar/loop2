@@ -189,7 +189,7 @@ test("taking a piece off is refused where the chest has no room, with the reason
     "mainHand",
     "stick",
   ).state;
-  // The chest cap is 60 pieces; with 60 berries in it there is no room for the stick taken off.
+  // The chest cap is 60 places; with 60 berries in it there is no room for the stick taken off.
   const full = {
     ...worn,
     team: { ...worn.team, chest: { pieces: { berry: 60 } } },

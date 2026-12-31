@@ -560,6 +560,7 @@ export function checkAction(
     case "eat":
     case "cookDish":
     case "cookPot":
+    case "dress":
     case "feed":
     case "craft":
     case "tend":

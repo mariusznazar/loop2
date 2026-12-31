@@ -1,6 +1,6 @@
-// The condition „Wolne miejsca w plecaku” (D-376, D-64, D-121): how many more pieces the backpack
-// takes, in both directions, what the program check refuses of it and the minute that brings it.
-// Every number below is written out by hand: a new character carries 15 pieces, and the hide carrier
+// The condition „Wolne miejsca w plecaku” (D-376, D-64, D-121): how many places of the backpack are
+// free, in both directions, what the program check refuses of it and the minute that brings it.
+// Every number below is written out by hand: a new character carries 15 places, and the hide carrier
 // worn on „Plecy” adds 5.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -54,8 +54,8 @@ const bothAt = (run, value) => [
   conditionHolds(run, atLeast(value)),
 ];
 
-test("„Wolne miejsca w plecaku” compares the pieces the backpack still takes with the number, below it and from it up", () => {
-  // decision: D-376 "„Wolne miejsca w plecaku” reads how many more pieces the backpack takes under its cap, which what the character wears on the back raises (D-64), and never reads below 0."
+test("„Wolne miejsca w plecaku” compares the free places of the backpack with the number, below it and from it up", () => {
+  // decision: D-376 "„Wolne miejsca w plecaku” reads the free places of the backpack under its cap, which what the character wears on the back raises (D-64), and never reads below 0."
   const run = carrying(12);
   assert.deepEqual(bothAt(run, 4), [true, false], "3 places, below 4");
   assert.deepEqual(bothAt(run, 3), [false, true], "3 places, at 3");
@@ -63,7 +63,7 @@ test("„Wolne miejsca w plecaku” compares the pieces the backpack still takes
 });
 
 test("the hide carrier worn on „Plecy” adds its places to the free ones", () => {
-  // decision: D-376 "„Wolne miejsca w plecaku” reads how many more pieces the backpack takes under its cap, which what the character wears on the back raises (D-64), and never reads below 0."
+  // decision: D-376 "„Wolne miejsca w plecaku” reads the free places of the backpack under its cap, which what the character wears on the back raises (D-64), and never reads below 0."
   const run = carrying(12, "hideCarrier");
   assert.deepEqual(bothAt(run, 9), [true, false]);
   assert.deepEqual(bothAt(run, 8), [false, true]);

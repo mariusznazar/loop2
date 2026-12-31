@@ -9,6 +9,7 @@ import {
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { stepMinute } from "../../dist/browser/sim/run.js";
 import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
+import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import {
   buildSkills,
   makeState,
@@ -18,8 +19,14 @@ import {
 } from "../../balance/engine.mjs";
 import { checkProgram } from "../../dist/browser/sim/program-check.js";
 import {
+  all,
   always,
+  craftFire,
+  dodge,
+  eat,
   explore,
+  feedFire,
+  fireLeftBelow,
   forestBandages,
   forestBest,
   forestDeepBest,
@@ -30,11 +37,19 @@ import {
   forestSettledWrap,
   gather,
   healthBelow,
+  itemAtLeast,
   itemBelow,
+  kick,
+  lightFire,
   program,
   ravineClub,
+  satietyBelow,
   slopeToporekKeeper,
+  strikeWith,
+  temperatureBelow,
   walkTo,
+  walkToFire,
+  wander,
 } from "../sim/reference-programs.mjs";
 import { newKnowingGame } from "../sim/understanding-fixture.mjs";
 
@@ -68,10 +83,11 @@ function readyGame({
   skills = {},
   gear = {},
   wear = {},
+  archetype,
 }) {
   let state = newKnowingGame();
   state = setProgram({ ...state, solvedMaps }, program).state;
-  state = createCharacter(state, "Ala").state;
+  state = createCharacter(state, "Ala", archetype).state;
   const [character] = state.team.characters;
   return {
     ...state,
@@ -154,6 +170,7 @@ function agrees({
   skills,
   skillSpec,
   gear,
+  archetype,
   seedsPerCase = SEEDS_PER_CASE,
 }) {
   const ready = readyGame({
@@ -163,6 +180,7 @@ function agrees({
     solvedMaps,
     skills,
     gear,
+    archetype,
   });
   const minutes = new Set();
   const ended = [];
@@ -178,6 +196,7 @@ function agrees({
       seed: game.seed,
       chest,
       chestPieces,
+      archetype,
       capMinutes: CAP_MINUTES,
       ...(skillSpec && { skills: buildSkills(skillSpec) }),
       ...(gear && { gear }),
@@ -669,5 +688,72 @@ test("on Zbocze with the program that takes a toporek and gathers sticks with it
   assert.ok(
     minutes.ended.some((game) => toporki(game).some(({ wear }) => wear > 0)),
     "precondition: some map run gathered sticks with the toporek, so that it stands worn in a pocket",
+  );
+});
+
+// A cook's program of Las — wataha, which asks for two wolf carcasses and dresses one only when it is
+// hungry: a carcass takes 5 places (D-64), so a second one has no room beside what the cook carries.
+const CARCASSES = program({
+  take: [
+    ["club", 1],
+    ["berry", 3],
+  ],
+  bring: [
+    ["wolfCarcass", 2],
+    ["meat", 5],
+  ],
+  groups: [
+    {
+      name: "Walka",
+      rules: [
+        [healthBelow(40), dodge],
+        [always, strikeWith("club")],
+        [always, kick],
+      ],
+    },
+    {
+      name: "Reszta",
+      rules: [
+        [
+          all(itemAtLeast("wolfCarcass", 1), satietyBelow(40)),
+          { kind: "dress", item: "wolfCarcass" },
+        ],
+        [satietyBelow(50), eat],
+        [temperatureBelow(36), lightFire],
+        [temperatureBelow(36.5), feedFire],
+        [temperatureBelow(35.2), walkToFire],
+        [fireLeftBelow(1), craftFire],
+        [itemBelow("berry", 3), gather("berry")],
+        [itemBelow("berry", 3), walkTo("berry")],
+        [itemBelow("stick", 4), gather("stick")],
+        [itemBelow("stick", 4), walkTo("stick")],
+        [always, explore],
+        [always, wander],
+      ],
+    },
+  ],
+});
+
+// invariant: instrument-game-agreement
+test("on Las — wataha a cook whose program carries wolf carcasses of 5 places and dresses them ends each seed in the instrument as in the game", () => {
+  const { ended } = agrees({
+    mapId: "forestPack",
+    program: CARCASSES,
+    archetype: "cook",
+    chest: { club: 1, berry: 3 },
+    chestPieces: [pieceOfKind("club")],
+    solvedMaps: PACK_MAPS,
+  });
+
+  assert.ok(
+    ended.some(({ backpack }) => backpack.meat > 0),
+    "precondition: a carcass is dressed",
+  );
+  // Two wolves beaten leave one skin each, so the second carcass found no 5 places.
+  assert.ok(
+    ended.some(
+      ({ backpack }) => backpack.wolfHide === 2 && backpack.wolfCarcass === 1,
+    ),
+    "precondition: a second carcass is left for want of room",
   );
 });

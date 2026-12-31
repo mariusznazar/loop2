@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
-import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { composeMaps, MAPS, ROWS } from "../../dist/browser/sim/data/maps.js";
 import {
   advanceMinutes,
   createCharacter,
@@ -101,6 +101,7 @@ test("Las — rozstaje feeds the old man and the girl on its middle tile and ask
     opensAfter: "forestDeep",
     teaches: DISH,
     measuredBy: "cook",
+    foodFromChest: "none",
   });
 });
 
@@ -113,12 +114,26 @@ test("Las — rozstaje stands right after Zbocze III and before the maps that as
   assert.equal(ids[at + 1], "forestGlade");
 });
 
-test("Las — rozstaje keeps out everything of the data that can be eaten", () => {
-  // decision: D-1092 "The list of items such a map keeps out (D-187) names every such thing the game's data hold."
+test("Las — rozstaje keeps out everything of the data that can be eaten, the carcasses and the meat", () => {
+  // decision: D-1092 "The list of items such a map keeps out (D-187) names every such thing the game's data hold"
   precondition();
   const eaten = Object.keys(ITEMS).filter((id) => ITEMS[id].food);
   assert.ok(eaten.includes(DISH), "precondition: the data hold food");
-  assert.deepEqual([...MAPS.forestCrossroads.keepsOut].sort(), eaten.sort());
+  const keptOut = [...eaten, "wolfCarcass", "bearCarcass", "meat"];
+  assert.deepEqual([...MAPS.forestCrossroads.keepsOut].sort(), keptOut.sort());
+});
+
+test("a map that asks for those fed and lets food come from the chest is refused", () => {
+  // decision: D-1092 "Nothing that can be eaten, neither a food nor a dish, and no carcass and no meat goes from the chest into a map run on a map that asks in its solving condition for those on it to stay fed (D-136)."
+  for (const foodFromChest of [undefined, "dishesOnly"])
+    assert.throws(
+      () =>
+        composeMaps({
+          trial: { ...ROWS.forestCrossroads, foodFromChest },
+        }),
+      /trial .*food/,
+      String(foodFromChest),
+    );
 });
 
 test("the first completion of Las — rozstaje by hand brings the recipe of mushrooms with berries", () => {

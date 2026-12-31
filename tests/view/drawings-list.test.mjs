@@ -432,6 +432,7 @@ test("the names of the present data label the groups and their motions", () => {
       "Rzuć · nóż z kła",
       "Rzuć · miecz",
       "Ugotuj, Ugotuj w garnku",
+      "Opraw",
     ],
   );
   const wolf = groupOf(list, "creatures", "wolf");

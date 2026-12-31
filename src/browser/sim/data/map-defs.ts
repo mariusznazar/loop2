@@ -118,7 +118,7 @@ export type MapDef = {
   /** The time of day and the weather of the map's light (D-620). */
   time: SceneTime;
   weather: SceneWeather;
-  /** Optional whole-piece budgets at entry and completion, including zero. */
+  /** Optional budgets of places at entry and completion, including zero. */
   carryIn?: number;
   carryOut?: number;
   width: number;
@@ -172,9 +172,16 @@ export type MapDef = {
   /**
    * The items that do not go from the chest into a map run on the map (D-187), each once, in the order
    * the sentence that names them lists them; left out, every item goes in. It says nothing of the
-   * solving condition, so a map that asks for no piece made on it can have it too.
+   * solving condition, so a map that asks for no piece made on it can have it too. A row whose map has
+   * the mark `foodFromChest` names here only what is no food; the composed map lists the food too.
    */
   keepsOut?: readonly [ItemId, ...ItemId[]];
+  /**
+   * Which food goes from the chest into a map run on the map: `none` on one that asks for the feeding
+   * of others (D-1092), `dishesOnly` on one that requires a dish (D-1290); left out, all food does.
+   * With the mark, no carcass and no meat goes in either.
+   */
+  foodFromChest?: "none" | "dishesOnly";
   /**
    * The figure of an archetype to be met on the map (D-541, D-128), on the tile the map run enters on,
    * which the seed may draw. Left out, the map places none.
@@ -239,6 +246,7 @@ export type RungRow = {
   recordCreature?: never;
   suppresses?: never;
   keepsOut?: never;
+  foodFromChest?: never;
   figure?: never;
   furnace?: never;
   fed?: never;

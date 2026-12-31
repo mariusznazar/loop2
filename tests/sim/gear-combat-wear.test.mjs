@@ -55,6 +55,7 @@ const NO_PIECES = {
   bandage: 0,
   wolfHide: 0,
   wolfFang: 0,
+  wolfCarcass: 0,
 };
 
 /** A map run at its start whose character carries `pieces` in its backpack and holds `gear`. */

@@ -887,6 +887,7 @@ test("every program the editor builds passes setProgram, before sending and duri
     ...CAMPFIRE_AND_BACKPACK,
     "cookDish",
     "cookPot",
+    "dress",
     "feed",
     "strike",
     "throwWeapon",
@@ -1177,6 +1178,7 @@ test("the actions of the pick stand in seven named groups, in the order of D-290
   // decision: D-1111 "The price of „Rozpal latarenką — ognisko” names after its sticks the use of the lantern"
   // decision: D-290 "„Idź — piec” stands right after „Idź — ognisko” in Ruch, „Rozpal — piec”, „Dołóż do pieca” and „Rozdmuchaj — piec” in this order right after „Zasil” in Ogień, „Przekuj” in Wytwarzanie, and the conditions „Czas palenia pieca” and „Piec tutaj” right after those of the campfire in Teren."
   // decision: D-290 "„Ugotuj” and „Ugotuj w garnku” stand in this order right after „Zjedz” in Żywność, and the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało."
+  // decision: D-290 "„Idź — wędrowcy” stands right after „Idź — piec” in Ruch, „Opraw” and „Nakarm” in this order right after „Ugotuj w garnku” in Żywność, and the condition „Sytość wędrowców” right after „Sytość” in Ciało."
   const sections = actionPickGroups(newKnowingGame(), EXPLORE);
   assert.deepEqual(
     sections.map((section) => [
@@ -1212,7 +1214,7 @@ test("the actions of the pick stand in seven named groups, in the order of D-290
           "Rozbierz — ognisko",
         ],
       ],
-      ["Żywność", ["Zjedz", "Ugotuj", "Ugotuj w garnku", "Nakarm"]],
+      ["Żywność", ["Zjedz", "Ugotuj", "Ugotuj w garnku", "Opraw", "Nakarm"]],
       [
         "Walka",
         [
@@ -1512,6 +1514,10 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Skóra wilka", false, null],
         ["Kieł wilka", false, null],
         ["Futro niedźwiedzia", false, null],
+        ["Tusza wilka", false, null],
+        ["Tusza niedźwiedzia", false, null],
+        ["Mięso", false, null],
+        ["Suszone mięso", false, null],
         ["Kamienny nóż", false, null],
         ["Włócznia", false, null],
         ["Nóż z kła", false, null],
@@ -1615,6 +1621,7 @@ test("the pick of the target of „Wytwórz” and „Opatrz” holds the bandag
       ["firewood", false, false, null],
       ["torch", false, false, null],
       ["poultice", false, false, null],
+      ["driedMeat", false, false, null],
       ["stoneKnife", false, false, null],
       ["spear", false, false, null],
       ["fangKnife", false, false, null],
@@ -1872,6 +1879,7 @@ test("a second item with a recipe and a healing property becomes a target of bot
         ["firewood", false, false],
         ["torch", false, false],
         ["poultice", false, false],
+        ["driedMeat", false, false],
         ["stoneKnife", false, false],
         ["spear", false, false],
         ["fangKnife", false, false],
@@ -1969,6 +1977,7 @@ test("a second item with a recipe and a healing property becomes a target of bot
       "firewood",
       "torch",
       "poultice",
+      "driedMeat",
       "stoneKnife",
       "spear",
       "fangKnife",
@@ -2155,6 +2164,7 @@ test("the pick of the target of „Zjedz”, „Zasil” and „Zapal” names e
       ["Zupa jagodowa (1 zupa jagodowa)", false],
       ["Gorący wywar z mchu (1 gorący wywar z mchu)", false],
       ["Grzyby z jagodami (1 porcja grzybów z jagodami)", false],
+      ["Suszone mięso (1 suszone mięso)", false],
     ],
   );
   assert.deepEqual(
@@ -2189,6 +2199,7 @@ test("the pick of the target of „Zjedz”, „Zasil” and „Zapal” names e
       ["Zupa jagodowa (1 zupa jagodowa)", false],
       ["Gorący wywar z mchu (1 gorący wywar z mchu)", false],
       ["Grzyby z jagodami (1 porcja grzybów z jagodami)", false],
+      ["Suszone mięso (1 suszone mięso)", false],
     ],
   );
 });

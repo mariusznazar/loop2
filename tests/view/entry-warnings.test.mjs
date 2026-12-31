@@ -22,7 +22,7 @@ import {
 } from "../sim/understanding-fixture.mjs";
 
 const CLIPPED =
-  "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 2 sztuk.";
+  "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 2 miejsca.";
 const KEPT_OUT = "Na tę mapę nie wniesiesz: kamień, sznur.";
 const LIST = ["stone", "rope"];
 

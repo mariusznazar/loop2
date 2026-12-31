@@ -10,6 +10,7 @@ import {
 } from "./branch-effects.js";
 import { BRANCHES_OF_EXTRACTION } from "./branches-of-extraction.js";
 import { BRANCHES_OF_COOKING } from "./branches-of-cooking.js";
+import { BRANCHES_OF_DRESSING } from "./branches-of-dressing.js";
 import { BRANCHES_OF_FURNACE } from "./branches-of-furnace.js";
 import { BRANCHES_OF_MAKING } from "./branches-of-making.js";
 import { BRANCHES_WITHOUT_NUMBER } from "./branches-without-number.js";
@@ -77,10 +78,11 @@ const skills = {
   },
   eating: {
     name: "Jedzenie",
-    // „Zjedz” with every food, the making of dried berries and „Nakarm” (D-479).
+    // „Zjedz” with every food, the making of dried berries and of dried meat, and „Nakarm” (D-479).
     grownBy: [
       { action: "eat" },
       { action: "craft", item: "driedBerry" },
+      { action: "craft", item: "driedMeat" },
       { action: "feed" },
     ],
     thresholds: [15, 40, 80, 140, 230, 360, 540],
@@ -245,6 +247,12 @@ const skills = {
     name: "Gotowanie",
     grownBy: [{ action: "cookDish" }, { action: "cookPot" }],
     thresholds: [3, 8, 15, 25, 40, 60, 85, 115],
+  },
+  // The cook's alone (D-479, D-1312). Every finished dressing grows it, whatever its pieces of meat.
+  dressing: {
+    name: "Oprawianie",
+    grownBy: [{ action: "dress" }],
+    thresholds: [2, 5, 10, 17],
   },
 } as const;
 
@@ -771,6 +779,7 @@ export const BRANCHES = {
   ...ENCHANTING_BRANCHES,
   // The branches of the cook's tree, after the enchanting, which the mage alone holds (D-1026).
   ...BRANCHES_OF_COOKING,
+  ...BRANCHES_OF_DRESSING,
 } as const satisfies Record<string, BranchDef>;
 
 export type BranchId = keyof typeof BRANCHES;

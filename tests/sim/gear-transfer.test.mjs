@@ -513,7 +513,7 @@ test("the map run's piece in a changed slot is lost where the chest has no room,
     T0,
   ).state;
   // The player's choices: the stick in the hand and nothing in the first pocket; the map run leaves a
-  // stick in the hand and a bandage in the pocket, two pieces for the chest of 60 pieces.
+  // stick in the hand and a bandage in the pocket, two pieces for the chest of 60 places.
   const changed = changing(started, ALA, {
     changedSlots: ["mainHand", "pocket1"],
   });

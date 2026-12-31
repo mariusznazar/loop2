@@ -113,6 +113,7 @@ export const CREATURES = {
     loot: [
       { item: "wolfHide", count: 1 },
       { item: "wolfFang", count: 1 },
+      { item: "wolfCarcass", count: 1 },
     ],
   },
   bear: {
@@ -160,7 +161,10 @@ export const CREATURES = {
       stamina: { max: 100, cost: 100, regain: 50 },
     },
     defenceWords: "na cios bronią odpowiada ciosem",
-    loot: [{ item: "bearFur", count: 1 }],
+    loot: [
+      { item: "bearFur", count: 1 },
+      { item: "bearCarcass", count: 1 },
+    ],
   },
   fox: {
     name: "lis",

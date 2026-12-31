@@ -77,7 +77,8 @@ export const ORDER_ROWS = {
       "Cztery godziny bez jednej zmiany programu i sześć sznurów, zanim skończy się opał, który tu nie odrasta.",
     completionText: "Las — młodnik rozwiązany",
     opensAfter: "forestGlade",
-    keepsOut: ["fiber", "berry", "driedBerry", "mushroom"],
+    keepsOut: ["fiber"],
+    foodFromChest: "dishesOnly",
     measuredBy: "craftsman",
   },
   slopeScree: {

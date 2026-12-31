@@ -28,6 +28,7 @@ import {
   itemTargets,
   takesItem,
 } from "../sim/action-targets.js";
+import { actionPrice } from "../sim/action-price.js";
 import { isGonePart } from "../sim/gone-parts.js";
 import { isFunctionUse } from "../sim/program-functions.js";
 import { isWalkTo, walkThings } from "../sim/walk-things.js";
@@ -110,23 +111,6 @@ const NO_TARGET_SENTENCE = "Ta czynność nie potrzebuje celu.";
 const ON_MAP_NOTE = "leży na tej mapie";
 const NOT_IN_BACKPACK_NOTE = "brak w plecaku — reguła poczeka";
 
-/**
- * The actions that take their targets from the backpack, whose notes say how many pieces it holds
- * (D-306). „Uderz”, „Rzuć”, „Napraw”, „Naostrz”, „Załataj”, „Odnów”, „Ucisk”, „Wytwórz”, „Przekuj”,
- * the two cookings and the four „Zaklnij” take none of the notes.
- */
-const TAKE_FROM_BACKPACK: readonly ActionKind[] = [
-  "drop",
-  "lightItem",
-  "flintItem",
-  "feedCampfire",
-  "feedFurnace",
-  "eat",
-  "feed",
-  "tend",
-  "equip",
-];
-
 /** Why a cell of the rule panel's pick stands greyed (D-289); each is one sentence for the player. */
 export const PICK_REASONS = {
   branchNotBought: BRANCH_NOT_BOUGHT,
@@ -136,6 +120,23 @@ export const PICK_REASONS = {
   onList: "już na liście",
   suppressedOnMap: SUPPRESSED_ON_MAP,
 } as const;
+
+/**
+ * Whether an action of `kind` takes its target from the backpack, so that the note under the target
+ * says how many pieces it holds (D-306): its price with no skill bought names that target, or the
+ * action puts the piece the gear held back, so its target comes from the backpack to the gear. An
+ * action of a fight does not count, nor one that gives the thing back or takes it apart.
+ */
+export function takesTargetFromBackpack(kind: ActionKind): boolean {
+  const { combat, addsToBackpack }: ActionDef = ACTIONS[kind];
+  if (combat !== undefined || addsToBackpack === "returns") return false;
+  return (
+    addsToBackpack === "putsBack" ||
+    itemTargets(kind).some((item) =>
+      actionPrice(kind, {}, item).pieces.some((piece) => piece.item === item),
+    )
+  );
+}
 
 /**
  * The note under a target of a map run (D-306): „leży na tej mapie” at a target the seeking actions
@@ -150,7 +151,7 @@ function targetNote(
 ): string | null {
   if (state.run === null || greyed) return null;
   if (takesResource(kind)) return ON_MAP_NOTE;
-  if (!TAKE_FROM_BACKPACK.includes(kind)) return null;
+  if (!takesTargetFromBackpack(kind)) return null;
   const pieces = state.run.character.backpack[value as ItemId];
   return pieces > 0 ? `${pieces} w plecaku` : NOT_IN_BACKPACK_NOTE;
 }

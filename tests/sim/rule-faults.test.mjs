@@ -77,14 +77,24 @@ function faultsOf(program, given = {}) {
     stick = 0,
     held = {},
     take = [],
+    bring = [],
+    pack = {},
+    archetypeId,
   } = given;
-  const state = newKnowingGame();
+  const knowing = newKnowingGame();
+  // Without an archetype the run's character is the one a new game creates.
+  const state = archetypeId
+    ? { ...knowing, team: { characters: [{ id: 0, archetypeId }] } }
+    : knowing;
   const run = { mapId, character: { id: 0, skills } };
   const backpack = Object.fromEntries(
-    Object.keys(ITEMS).map((item) => [item, item === "stick" ? stick : 0]),
+    Object.keys(ITEMS).map((item) => [
+      item,
+      item === "stick" ? stick : (pack[item] ?? 0),
+    ]),
   );
   return ruleFaults({
-    program: { ...program, tripPlan: { take, bring: [] } },
+    program: { ...program, tripPlan: { take, bring } },
     reach: reachOf({ ...state, run }),
     skills,
     mapId,
@@ -408,7 +418,8 @@ function runWith(backpack = {}, change = {}) {
 
 /** Whether the fault of the rule `ruleId` of `program` is in sight in `run`. */
 function inSight(program, ruleId, run) {
-  return faultInSight(run, program, reachOf(newKnowingGame()), ruleId);
+  const reach = reachOf(newKnowingGame());
+  return faultInSight(run, program, reach, ruleId) !== null;
 }
 
 test("contradicting conditions are in sight at once, and a rule with no fault never", () => {
@@ -524,4 +535,42 @@ test("in the minutes of an attack a threshold of a rule that defends is judged i
   assert.equal(inSight(kicking, 2, attacked), true);
   assert.equal(inSight(oneGroup(gather(4), dodge), 2, attacked), false);
   assert.equal(inSight(kicking, 2, runWith({ stick: 4 })), false);
+});
+
+// decision: D-1315 "In a manual map run the mark of D-305 stands also at a rule „Opraw — {tusza}” whose carcass neither „Wynieś” nor „Zabierz” of the program that the map run carries out names, while the backpack holds none, though a creature of the map leaves such a carcass."
+test("a dressing whose carcass no list names and the backpack lacks has a fault", async (t) => {
+  const program = oneGroup(
+    rule(ALWAYS, { kind: "dress", item: "wolfCarcass" }),
+  );
+  const listed = [{ item: "wolfCarcass", count: 1 }];
+  const notBrought = { kind: "notBrought" };
+  const cases = [
+    ["neither list", {}, notBrought],
+    ["„Wynieś” names it", { bring: listed }, undefined],
+    ["„Zabierz” names it", { take: listed }, undefined],
+    ["the backpack holds it", { pack: { wolfCarcass: 1 } }, undefined],
+    [
+      "„Wynieś” names the other carcass",
+      { bring: [{ item: "bearCarcass", count: 1 }] },
+      notBrought,
+    ],
+    ["no creature of the map leaves it", { mapId: "forestEdge" }, undefined],
+  ];
+  for (const [name, given, expected] of cases)
+    await t.test(name, () => {
+      const faults = faultsOf(program, {
+        mapId: "forestPack",
+        archetypeId: "cook",
+        ...given,
+      });
+      assert.deepEqual(faults[1], expected);
+    });
+  await t.test("no creature of the map leaves that carcass", () => {
+    const bear = oneGroup(rule(ALWAYS, { kind: "dress", item: "bearCarcass" }));
+    const faults = faultsOf(bear, {
+      mapId: "forestPack",
+      archetypeId: "cook",
+    });
+    assert.equal(faults[1], undefined);
+  });
 });

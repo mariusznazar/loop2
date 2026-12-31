@@ -75,6 +75,8 @@ const archetypes = {
       "tending",
       // The cook's alone (D-1026).
       "cooking",
+      // The cook's alone (D-1312).
+      "dressing",
     ],
     revealedBy: { kind: "met", archetype: "cook" },
     firstTool: "lantern",

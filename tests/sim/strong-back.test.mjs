@@ -101,7 +101,7 @@ test("„Mocne plecy” opens at level 5 of gathering, which 280 gatherings reac
 });
 
 test("each of the 8 ranks adds a place to the backpack, 15 to 23, and 28 with the hide carrier", () => {
-  // decision: D-64 "The carrying capacity of a new character is 15 pieces, and each rank the character holds of „Mocne plecy”, a branch of „Zbieranie małych przedmiotów”, raises it by 1, over 8 ranks up to 23."
+  // decision: D-64 "The carrying capacity of a new character is 15 places, and each rank the character holds of „Mocne plecy”, a branch of „Zbieranie małych przedmiotów”, raises it by 1, over 8 ranks up to 23."
   const heights = [];
   let state = game();
   for (let rank = 0; rank <= 8; rank += 1) {
@@ -176,7 +176,7 @@ test("the gathering, the loot, the list „Wynieś” and „Wolne miejsca w ple
   );
   assert.equal(patrol.character.backpack.berry, 17, "gathering");
 
-  const looted = lootBeaten(full.character, "wolf", 1, "forest");
+  const looted = lootBeaten(full.character, "wolf", 1, "forest", []);
   assert.equal(
     looted.event.taken.reduce((sum, entry) => sum + entry.count, 0),
     2,

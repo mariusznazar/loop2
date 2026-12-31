@@ -32,7 +32,9 @@ export type BranchEffect =
   | { kind: "nourishment"; actions: readonly ActionId[]; amount: number }
   /**
    * Adds `amount` to the chance, for each rank, that a finished cooking makes one portion more, with
-   * „Dodatkowa porcja” (D-1026); the cooking draws it, and a portion with no room is lost.
+   * „Dodatkowa porcja” (D-1026); the cooking draws it, and a portion with no room is lost. With
+   * „Dokładne cięcie” it is the chance that a finished dressing gives one piece of meat more, drawn
+   * and lost the same way (D-1312).
    */
   | {
       kind:
@@ -43,10 +45,11 @@ export type BranchEffect =
         | "healing"
         | "healthRegain"
         | "bindingBlows"
-        | "extraPortion";
+        | "extraPortion"
+        | "extraPiece";
       amount: number;
     }
-  /** Raises the character's carrying capacity, the height of its backpack, by `amount` pieces for each rank (D-64). */
+  /** Raises the character's carrying capacity, the height of its backpack, by `amount` places for each rank (D-64). */
   | { kind: "carryingCapacity"; amount: number }
   /**
    * What the ranks add to the branches' own extraction, by `amount` for each rank (D-954): the chance

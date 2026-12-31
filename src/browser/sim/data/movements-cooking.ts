@@ -1,9 +1,10 @@
 /**
- * The movement of the cooking and the plays that give it to both cooking actions (D-720). The character
- * stands at the fire, holds a pot by its handle in the far hand and stirs it with a ladle in the near
- * one.
+ * The movements of the work on food and the plays that give them to its actions (D-720). At a cooking
+ * the character stands at the fire, holds a pot by its handle in the far hand and stirs it with a ladle
+ * in the near one. At a dressing it bends over with a stone knife in the near hand and cuts; the knife
+ * is a picture and no thing of the backpack (D-1313), and no carcass is seen.
  */
-import { STANDING } from "./movement-legs.js";
+import { ASTRIDE, STANDING } from "./movement-legs.js";
 import type { DescribedMovement, MovementImage, Plays } from "./movements.js";
 
 /** The far arm and its pot behind the near arm, whose ladle then lies over the mouth of the pot. */
@@ -92,11 +93,68 @@ const STIRS: DescribedMovement = {
   holds: { near: "ladle", far: "cookingPot" },
 };
 
+/**
+ * Bends over between planted feet, the far hand reaching down to hold, and draws the blade from ahead
+ * back towards itself.
+ */
+const CUTS: DescribedMovement = {
+  kind: "described",
+  images: [
+    {
+      parts: {
+        torso: { drawing: "stooped" },
+        head: { drawing: "bowed" },
+        nearArm: { drawing: "slanted" },
+        farArm: { drawing: "slanted" },
+        ...ASTRIDE,
+      },
+      things: { near: { drawing: "slanted" } },
+    },
+    {
+      parts: {
+        torso: { drawing: "stooped" },
+        head: { drawing: "bowed" },
+        nearArm: { drawing: "bent" },
+        farArm: { drawing: "slanted" },
+        ...ASTRIDE,
+      },
+      things: { near: { drawing: "slanted" } },
+    },
+    {
+      parts: {
+        torso: { drawing: "stooped" },
+        head: { drawing: "bowed" },
+        nearArm: { drawing: "bent" },
+        farArm: { drawing: "slanted" },
+        ...ASTRIDE,
+      },
+      things: { near: { drawing: "straight" } },
+    },
+    {
+      parts: {
+        torso: { drawing: "leaning" },
+        head: { drawing: "bowed" },
+        nearArm: { drawing: "slanted" },
+        farArm: { drawing: "slanted" },
+        ...ASTRIDE,
+      },
+      things: { near: { drawing: "slanted" } },
+    },
+  ],
+  beatMs: 240,
+  repeats: true,
+  still: 0,
+  weaponHand: "busy",
+  holds: { near: "stoneKnife" },
+};
+
 export const COOKING_MOVEMENTS = {
   stir: STIRS,
+  cut: CUTS,
 } satisfies Readonly<Record<string, DescribedMovement>>;
 
 export const COOKING_PLAYS = {
   cookDish: { movements: "stir" },
   cookPot: { movements: "stir" },
+  dress: { movements: "cut" },
 } as const satisfies Plays<keyof typeof COOKING_MOVEMENTS>;

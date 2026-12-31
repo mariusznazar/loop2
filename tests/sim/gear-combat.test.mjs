@@ -245,7 +245,12 @@ test("the map run takes the gear and the backpack its fight left, and the stick 
     // The loot's items are keys of the backpack, as every backpack of the game holds them (D-480).
     character: {
       ...carried.character,
-      backpack: { ...carried.character.backpack, wolfHide: 0, wolfFang: 0 },
+      backpack: {
+        ...carried.character.backpack,
+        wolfHide: 0,
+        wolfFang: 0,
+        wolfCarcass: 0,
+      },
     },
     current: null,
     activeCombat: attack,
@@ -256,11 +261,13 @@ test("the map run takes the gear and the backpack its fight left, and the stick 
 
   assert.equal(resolved.lastCombat.result.outcome, "creatureDefeated");
   assert.deepEqual(resolved.character.gear, STICK_IN_HAND);
-  // The beaten wolf leaves its skin and its fang in the backpack, as its row gives (D-480).
+  // The beaten wolf leaves its skin and its fang in the backpack, as its row gives, and no carcass,
+  // which no list „Wynieś” of this program names (D-480).
   assert.deepEqual(resolved.character.backpack, {
     ...NO_PIECES,
     wolfHide: 1,
     wolfFang: 1,
+    wolfCarcass: 0,
   });
   assert.deepEqual(fighting, before);
 

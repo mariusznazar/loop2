@@ -473,7 +473,7 @@ test("the warning of a cut trip plan follows the current copy's take list", asyn
       await show(changed);
       assert.equal(
         warning().textContent,
-        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 2 sztuk.",
+        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 2 miejsca.",
       );
       const header = container.querySelector(".run-header");
       const names = [...header.children].map((child) => child.textContent);
@@ -492,8 +492,8 @@ test("the warning of a cut trip plan follows the current copy's take list", asyn
 });
 
 test("the height of the backpack, raised by the item worn on „Plecy”, is what the header's clipped-plan warning reads", async () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
-  // decision: D-64 "The carrying capacity of a new character is 15 pieces"
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "The carrying capacity of a new character is 15 places"
   // decision: D-188 "The same line stands on the screen of a map run beside „Restart” for the current copy and map; when the backpack's height itself clips the plan and the map does not, this line is absent"
   await withPage(async ({ document }) => {
     const map = MAPS.forest;
@@ -523,7 +523,7 @@ test("the height of the backpack, raised by the item worn on „Plecy”, is wha
       await show(send(wearing, SENT, 1760000000000).state);
       assert.equal(
         container.querySelector(".trip-warning")?.textContent,
-        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 18 sztuk.",
+        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 18 miejsc.",
       );
     } finally {
       MAPS.forest = map;

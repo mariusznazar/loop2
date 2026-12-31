@@ -1,6 +1,6 @@
 // The backpack and the gear as badges beside the drawing of the map, on the screen of a map run
 // (D-311, D-455, D-467, D-186) on jsdom through tests/view/page-document.mjs (D-264): the element of the
-// two cards under the body row, the first with „Plecak {pieces}/{cap}”, its badges, „Wyposażenie”, its
+// two cards under the body row, the first with „Plecak {places}/{cap}”, its badges, „Wyposażenie”, its
 // badges or „nic”, and the lines below the backpack, the second with „Rysunek mapy”, the drawing and the
 // line of a tile. The words of the badges are held in item-badges.test.mjs; here they are read as the
 // screen draws them. The look and the place of the cards are checked in the browser (D-88).
@@ -115,7 +115,7 @@ function badgesUnder(card, name) {
 // Catches the backpack drawn as a line of text, a heading that drops its cap, a kind split into one badge
 // for each piece, or the items out of the order of the data.
 test("the backpack stands under „Plecak 3/15” as one badge for each kind, with its icon, its count and its name", async () => {
-  // decision: D-311 "The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds, each with the icon of the item, its name and its count, and the gear under the heading „Wyposażenie” as D-930 gives."
+  // decision: D-311 "The backpack stands under its heading „Plecak {places}/{cap}” (D-64) as badges, one for each kind it holds, each with the icon of the item, its name and its count, and the gear under the heading „Wyposażenie” as D-930 gives."
   await withPage(async ({ document }) => {
     const container = await draw(
       document,
@@ -132,7 +132,7 @@ test("the backpack stands under „Plecak 3/15” as one badge for each kind, wi
 
 // Catches a „nic” under an empty backpack, which D-930 gives to the gear alone, or a badge of no kind.
 test("an empty backpack is the heading „Plecak 0/15” alone, with no badge and no „nic”", async () => {
-  // decision: D-311 "The backpack stands under its heading „Plecak {pieces}/{cap}” as badges, one for each kind it holds, each with the icon of the item, its name and its count, and the gear under the heading „Wyposażenie” as D-930 gives."
+  // decision: D-311 "The backpack stands under its heading „Plecak {places}/{cap}” (D-64) as badges, one for each kind it holds, each with the icon of the item, its name and its count, and the gear under the heading „Wyposażenie” as D-930 gives."
   await withPage(async ({ document }) => {
     const container = await draw(document, holding({}));
     const [pack] = cardsOf(container);

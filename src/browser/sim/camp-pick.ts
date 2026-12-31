@@ -20,6 +20,7 @@ import { ARCHETYPES } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ITEMS, type ItemId } from "./data/items.js";
+import { dressingPieces, madeBy } from "./dressing.js";
 import { isGonePart } from "./gone-parts.js";
 import {
   campfireSticks,
@@ -37,7 +38,8 @@ import {
   skillsGrowing,
 } from "./skills.js";
 import { backpackToolKind } from "./tools.js";
-import { pieceCount } from "./trip.js";
+import { placesTaken } from "./places.js";
+import { chestRoom } from "./trip.js";
 import {
   programInRepertoire,
   repertoireOf,
@@ -182,7 +184,7 @@ export function lackOf(
 /**
  * Why a rule that holds cannot start: the stop it would give, or "passed" where it is no stop of the
  * work, as a lighting of a fire that burns or an action no camp program may hold. Below 30 satiety the stop given is hunger whatever it
- * holds, so a making is then only refused.
+ * holds, so a making that hunger stops is then only refused.
  */
 export type Refusal = CampStop | "passed" | null;
 
@@ -213,15 +215,21 @@ export function lightingRefusal(
 }
 
 /**
+ * Whether the archetype of the character grows a skill of the action: only such a character cooks
+ * (D-1026) or dresses (D-479), which the data tell.
+ */
+function growsSkillOf(character: Character, kind: Action["kind"]): boolean {
+  const own: readonly string[] =
+    ARCHETYPES[character.archetypeId].predispositions;
+  return skillsGrowing(kind).some((skill) => own.includes(skill));
+}
+
+/**
  * Whether the character may cook `action` at the camp: a cook, and for „Ugotuj w garnku” the cook with
  * the big pot bought. Any other character passes the rule over (D-126, D-196).
  */
 export function cooksAt(character: Character, action: CookingAction): boolean {
-  // Only an archetype that grows the skill of a cooking cooks (D-1026), which the data tell.
-  const own: readonly string[] =
-    ARCHETYPES[character.archetypeId].predispositions;
-  if (!skillsGrowing(action.kind).some((skill) => own.includes(skill)))
-    return false;
+  if (!growsSkillOf(character, action.kind)) return false;
   return (
     action.kind === "cookDish" ||
     branchActionAvailable(character.skills, action.kind)
@@ -240,7 +248,8 @@ export function cookingMaterialsRefusal(
 ): Refusal {
   if (!cooksAt(character, action)) return "passed";
   const { portions } = (ACTIONS[action.kind] as ActionDef).cooks!;
-  return chestRefusal(store, cookingPieces(action.kind, action.item), portions);
+  const made = { [action.item]: portions };
+  return chestRefusal(store, cookingPieces(action.kind, action.item), made);
 }
 
 /**
@@ -258,6 +267,23 @@ function cookingRefusalAt(
   return cookingMaterialsRefusal(store, character, action);
 }
 
+type CampDressing = Extract<Action, { kind: "dress" }>;
+
+/**
+ * Why the chest does not give a dressing its carcass above what the player leaves, or take its meat once
+ * the carcass left (D-1008); "passed" for a character that cannot dress. Neither hunger nor the fire is
+ * asked, at its start or its end (D-1004, D-1313).
+ */
+export function dressingRefusalAt(
+  store: CampStore,
+  character: Character,
+  action: CampDressing,
+): Refusal {
+  if (!growsSkillOf(character, action.kind)) return "passed";
+  const { item, count } = madeBy(action)!;
+  return chestRefusal(store, dressingPieces(action.item), { [item]: count });
+}
+
 type CampMaking = Extract<Action, { kind: "craft" }>;
 
 function makingRefusal(
@@ -267,7 +293,8 @@ function makingRefusal(
   hungry: boolean,
   action: CampMaking,
 ): Refusal {
-  if (hungry) return { kind: "hunger", cause: "other" };
+  if (hungry && !ITEMS[action.item].recipe!.despiteHunger)
+    return { kind: "hunger", cause: "other" };
   if (store.campfireMinutes <= 0) return { kind: "fire", noEnergy: false };
   return materialsRefusal(store, character, camp, action);
 }
@@ -285,25 +312,28 @@ export function materialsRefusal(
 ): Refusal {
   if (camp.natureEnergy < natureEnergyCost(action, character.skills))
     return { kind: "energy" };
-  return chestRefusal(store, ITEMS[action.item].recipe!.uses, 1);
+  const made = { [action.item]: 1 };
+  return chestRefusal(store, ITEMS[action.item].recipe!.uses, made);
 }
 
 /**
- * Why the chest does not give the `pieces` of a making or a cooking above what the player leaves, or take
- * the `made` pieces once they left (D-1008). An entry the player leaves is named before the room, and the
- * room before the first entry that is missing.
+ * Why the chest does not give the `pieces` of a making or a cooking above what the player leaves,
+ * or take the places of the `made` pieces once they left (D-1008). An entry the player leaves is
+ * named before the room, and the room before the first entry that is missing.
  */
 export function chestRefusal(
   store: Pick<CampStore, "chest" | "leaveAtLeast">,
   pieces: readonly { item: ItemId; count: number }[],
-  made: number,
+  made: Partial<Record<ItemId, number>>,
 ): Refusal {
   const lacks = pieces.map(({ item, count }) => lackOf(store, item, count));
   const left = lacks.find((lack) => lack?.kind === "leave");
   if (left) return left;
-  const used = pieces.reduce((sum, { count }) => sum + count, 0);
-  if (pieceCount(store.chest.pieces) - used + made > BALANCE.chestCapacity)
-    return { kind: "full" };
+  // The room once all the pieces leave, those the chest lacks among them, as for a complete making.
+  const after = { ...store.chest.pieces };
+  for (const { item, count } of pieces)
+    after[item] = (after[item] ?? 0) - count;
+  if (placesTaken(made) > chestRoom({ pieces: after })) return { kind: "full" };
   return lacks.find((lack) => lack !== null) ?? null;
 }
 
@@ -332,6 +362,8 @@ function refusalOf(
     case "cookDish":
     case "cookPot":
       return cookingRefusalAt(store, character, action);
+    case "dress":
+      return dressingRefusalAt(store, character, action);
   }
 }
 

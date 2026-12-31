@@ -80,6 +80,7 @@ export const ORE_ROWS = {
       "Cztery godziny bez jednej zmiany programu i pięć latarenek, zanim skończą się jagody, które tu nie odrastają.",
     completionText: "Zbocze — hala rozwiązana",
     opensAfter: "slope",
-    keepsOut: ["stick", "fiber", "berry", "driedBerry", "mushroom"],
+    keepsOut: ["stick", "fiber"],
+    foodFromChest: "dishesOnly",
   },
 } as const satisfies Record<string, MapRow>;

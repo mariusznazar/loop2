@@ -45,6 +45,7 @@ export const MINUTES_BY_ACTION = {
   split: 0,
   cookDish: 0,
   cookPot: 0,
+  dress: 0,
   walkToWanderers: 0,
   feed: 0,
 };
@@ -61,7 +62,7 @@ export const RUN_RECORD = {
 
 /**
  * What the player saw of the Understanding of `DOCUMENT` (D-531), below the length of each of its lists,
- * which are 20 trees, 25 actions, 11 conditions, 8 items and 1 creature.
+ * which are 21 trees, 26 actions, 11 conditions, 8 items and 1 creature.
  */
 export const SEEN = {
   trees: 5,
@@ -77,13 +78,16 @@ export const SEEN = {
  * whose loops waited, with the switch „Czekaj na komplet”; a camp program, the two assignments of a
  * character and the camp with its cooking, working dish and embers; the lantern with its action and
  * uses, the stop for lack of nature energy, the archetypes that left their first tool, the dishes, the
- * cooking's generators and a program that cooks; the player's functions, two uses of one, those in the
- * copy of a map run and its base, with the counts and a fault of their rules, their variables of
+ * generators of the cooking and of the dressing and a program that cooks; the player's functions, two
+ * uses of one, those in the copy of a map run and its base, with the counts and a fault of their rules, their variables of
  * both kinds, the marks of those and the values of the uses, a gone thing among them. The furnace of a
  * map run and those fed with their counts stand empty here and are filled in `saved-game-documents.mjs`.
+ * No saved game state of version 48 exists on any server yet, so this document and `HEADQUARTERS` are
+ * rewritten without another raise while the version takes its new fields
+ * (`guidelines/coding-saved-game.md`).
  */
 export const DOCUMENT = {
-  version: 47,
+  version: 48,
   game: {
     programs: [
       {
@@ -487,6 +491,7 @@ export const DOCUMENT = {
         "dodging",
         "eating",
         "cooking",
+        "dressing",
         "senseSpell",
         "renewSpell",
         "tending",
@@ -512,6 +517,7 @@ export const DOCUMENT = {
         "feedCampfire",
         "cookDish",
         "cookPot",
+        "dress",
         "tend",
         "craft",
         "equip",
@@ -751,6 +757,10 @@ export const DOCUMENT = {
             dodging: { practice: 0, ranks: {} },
             tending: { practice: 0, ranks: {} },
             cooking: { practice: 40, ranks: { quickCooking: 1 } },
+            dressing: {
+              practice: 10,
+              ranks: { quickDressing: 1, carefulCutting: 1 },
+            },
           },
           generation: 3,
           gear: {
@@ -1073,6 +1083,10 @@ export const DOCUMENT = {
           wolfHide: 0,
           wolfFang: 0,
           bearFur: 0,
+          wolfCarcass: 0,
+          bearCarcass: 0,
+          meat: 0,
+          driedMeat: 0,
           stoneKnife: 0,
           spear: 0,
           fangKnife: 0,
@@ -1417,6 +1431,10 @@ export const DOCUMENT = {
             wolfHide: 0,
             wolfFang: 0,
             bearFur: 0,
+            wolfCarcass: 0,
+            bearCarcass: 0,
+            meat: 0,
+            driedMeat: 0,
             stoneKnife: 0,
             spear: 0,
             fangKnife: 0,
@@ -1820,6 +1838,7 @@ export const DOCUMENT = {
         split: 0,
         cookDish: 0,
         cookPot: 0,
+        dress: 0,
         walkToWanderers: 0,
         feed: 0,
       },
@@ -1832,6 +1851,7 @@ export const DOCUMENT = {
       flintRandom: 1618033988,
       extractionRandom: 3141592653,
       cookingRandom: 1414213562,
+      dressingRandom: 1732050807,
       dish: { item: "berrySoup", minutesLeft: 45 },
       wrap: { kind: "timed", minutesLeft: 40 },
       warmMeal: { minutesLeft: 37 },
@@ -2123,6 +2143,10 @@ export const DOCUMENT = {
               wolfHide: 0,
               wolfFang: 0,
               bearFur: 0,
+              wolfCarcass: 0,
+              bearCarcass: 0,
+              meat: 0,
+              driedMeat: 0,
               stoneKnife: 0,
               spear: 0,
               fangKnife: 0,
@@ -2375,6 +2399,10 @@ export const DOCUMENT = {
                 wolfHide: 0,
                 wolfFang: 0,
                 bearFur: 0,
+                wolfCarcass: 0,
+                bearCarcass: 0,
+                meat: 0,
+                driedMeat: 0,
                 stoneKnife: 0,
                 spear: 0,
                 fangKnife: 0,
@@ -2436,6 +2464,7 @@ export const DOCUMENT = {
           flintRandom: 55,
           extractionRandom: 66,
           cookingRandom: 77,
+          dressingRandom: 88,
           dish: { item: "mossBrew", minutesLeft: 30 },
           wrap: { kind: "lasting", blowsLeft: 2 },
           warmMeal: { minutesLeft: 12 },
@@ -2489,6 +2518,7 @@ export const DOCUMENT = {
           pieceRandom: 7,
           flintRandom: 8,
           cookingRandom: 9,
+          dressingRandom: 12,
           dish: { item: "berrySoup", minutesLeft: 60 },
           current: {
             action: { kind: "eat", item: "berry" },
@@ -2504,6 +2534,7 @@ export const DOCUMENT = {
           pieceRandom: 2,
           flintRandom: 3,
           cookingRandom: 10,
+          dressingRandom: 13,
           dish: null,
           current: null,
           stop: { kind: "hunger", cause: "noFood" },
@@ -2515,6 +2546,7 @@ export const DOCUMENT = {
           pieceRandom: 5,
           flintRandom: 6,
           cookingRandom: 11,
+          dressingRandom: 14,
           dish: null,
           current: null,
           stop: { kind: "fire", noEnergy: true },
@@ -2551,7 +2583,7 @@ export const DOCUMENT = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 47,
+  version: 48,
   game: {
     programs: [
       {
@@ -2891,6 +2923,10 @@ export const HEADQUARTERS = {
               wolfHide: 0,
               wolfFang: 0,
               bearFur: 0,
+              wolfCarcass: 0,
+              bearCarcass: 0,
+              meat: 0,
+              driedMeat: 0,
               stoneKnife: 0,
               spear: 0,
               fangKnife: 0,
@@ -2972,6 +3008,7 @@ export const HEADQUARTERS = {
           flintRandom: 4000000000,
           extractionRandom: 3500000000,
           cookingRandom: 2500000000,
+          dressingRandom: 2100000000,
           dish: null,
           wrap: null,
           warmMeal: null,

@@ -139,7 +139,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 47;
+export const SAVED_GAME_VERSION = 48;
 
 /** The document the game saves: the version of its shape beside the game state. */
 export type SavedGame = { version: number; game: GameState };
@@ -525,6 +525,7 @@ function ruleCounts(value: unknown): Record<RuleId, number> {
 const FAULT_REASONS: Record<RuleFaultReason, true> = {
   contradictory: true,
   covered: true,
+  notBrought: true,
   threshold: true,
 };
 
@@ -1791,6 +1792,7 @@ const MAP_RUN_KEYS = [
   "flintRandom",
   "extractionRandom",
   "cookingRandom",
+  "dressingRandom",
   "streak",
   "defeatedAttacks",
   "death",
@@ -2020,6 +2022,7 @@ function plainMapRun(
     flintRandom: uint32(read.flintRandom),
     extractionRandom: uint32(read.extractionRandom),
     cookingRandom: uint32(read.cookingRandom),
+    dressingRandom: uint32(read.dressingRandom),
     streak,
     defeatedAttacks: count(read.defeatedAttacks),
     ...ended,
@@ -2394,6 +2397,7 @@ function campCharacter(value: unknown): CampCharacter {
     "pieceRandom",
     "flintRandom",
     "cookingRandom",
+    "dressingRandom",
     "dish",
     "current",
     "stop",
@@ -2405,6 +2409,7 @@ function campCharacter(value: unknown): CampCharacter {
     pieceRandom: uint32(read.pieceRandom),
     flintRandom: uint32(read.flintRandom),
     cookingRandom: uint32(read.cookingRandom),
+    dressingRandom: uint32(read.dressingRandom),
     dish: workingDish(read.dish),
     current: campAction(read.current),
     stop: read.stop === null ? null : campStop(read.stop),

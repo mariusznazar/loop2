@@ -72,6 +72,7 @@ import {
 } from "./branch-actions.js";
 import { enchantRefusal } from "./enchanting.js";
 import { cookingRefusal } from "./cooking.js";
+import { dressingRefusal } from "./dressing.js";
 import {
   feedFurnaceRefusal,
   furnaceHere,
@@ -530,6 +531,8 @@ function worldRefusal(run: RunView, action: Action): string | null {
     case "cookDish":
     case "cookPot":
       return cookingRefusal(run, action);
+    case "dress":
+      return dressingRefusal(run.character, action.item);
     case "feed":
       return feedRefusal(run, action.item);
     case "craft":

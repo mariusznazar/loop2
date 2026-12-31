@@ -18,10 +18,11 @@ export type ActionMinutes =
 /**
  * How an action adds an item to the backpack (see `ActionDef.addsToBackpack`): a gathering, a making,
  * the putting back of the piece a gear place held, the giving back of material from a thing taken
- * apart, the bringing of an item from another tile, or none of them.
+ * apart, the bringing of an item from another tile, the dressing of a carcass into meat, or none of
+ * them.
  */
 export type BackpackSource =
-  "gathers" | "makes" | "putsBack" | "returns" | "brings" | "none";
+  "gathers" | "makes" | "putsBack" | "returns" | "brings" | "dresses" | "none";
 
 /**
  * What an action of combat does in its turn: damage of its own, with no item; a strike with its item
@@ -71,7 +72,8 @@ export type ActionDef = {
    * How the action adds an item to the backpack: `gathers` takes pieces from the character's tile,
    * `makes` makes its item target, `putsBack` puts back the piece that lay in the place of its target,
    * `returns` puts in the pieces of the field `returns`, or for „Przekuj” those of the property
-   * `reforge` of its item target, `brings` brings its resource target from a tile,
+   * `reforge` of its item target, `brings` brings its resource target from a tile, `dresses` puts in
+   * the meat of the property `dressing` of its item target,
    * and `none` is every other action. Required, so a new kind says it here.
    */
   addsToBackpack: BackpackSource;
@@ -529,6 +531,22 @@ export const ACTIONS = {
     plate: "fire",
     description:
       "Gotuje w dużym garnku kilka porcji potrawy na płonącym ognisku.",
+  },
+  // „Opraw” takes the targets of the carcasses, uses up a piece of its target and puts its meat into
+  // the backpack (D-1311, D-1313); it asks for no fire and no tool.
+  dress: {
+    label: "Opraw",
+    question: "Co oprawić?",
+    group: "food",
+    status: "Oprawia",
+    minutes: 20,
+    addsToBackpack: "dresses",
+    itemTargets: { property: "dressing" },
+    revealedBy: { kind: "met", archetype: "cook" },
+    icon: "cleaver",
+    plate: "fire",
+    description:
+      "Dzieli tuszę na mięso; tuszę trzeba najpierw wpisać na listę „Wynieś”.",
   },
   // „Nakarm” takes the targets of the items that are food, the dishes among them, and uses up a piece
   // of its target (D-1091).

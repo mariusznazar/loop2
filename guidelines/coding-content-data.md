@@ -21,6 +21,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/balance.ts` | copy | — |
 | `src/browser/sim/data/branch-effects.ts` | copy | — |
 | `src/browser/sim/data/branches-of-cooking.ts` | copy | — |
+| `src/browser/sim/data/branches-of-dressing.ts` | copy | — |
 | `src/browser/sim/data/branches-of-extraction.ts` | copy | — |
 | `src/browser/sim/data/branches-of-furnace.ts` | copy | — |
 | `src/browser/sim/data/branches-of-making.ts` | copy | — |
@@ -42,6 +43,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/gear.ts` | copy | — |
 | `src/browser/sim/data/hints.ts` | copy | — |
 | `src/browser/sim/data/item-rows-dishes.ts` | copy | — |
+| `src/browser/sim/data/item-rows-meat.ts` | copy | — |
 | `src/browser/sim/data/items.ts` | copy | — |
 | `src/browser/sim/data/lands.ts` | copy | — |
 | `src/browser/sim/data/item-rows-clothing.ts` | copy | — |
@@ -59,6 +61,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/landscape-words.ts` | copy | — |
 | `src/browser/sim/data/map-checks.ts` | copy | — |
 | `src/browser/sim/data/map-defs.ts` | copy | — |
+| `src/browser/sim/data/map-food.ts` | copy | — |
 | `src/browser/sim/data/map-rows-cook.ts` | copy | — |
 | `src/browser/sim/data/map-rows-furnace.ts` | copy | — |
 | `src/browser/sim/data/map-rows-mage.ts` | copy | — |

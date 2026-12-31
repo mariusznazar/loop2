@@ -249,10 +249,12 @@ test("the threshold of „Zapas” from a number up is in sight once the gatheri
   for (const [sticks, shows] of [
     [3, false],
     [4, true],
-  ])
+  ]) {
+    const { run } = withSticks(state, sticks);
     assert.equal(
-      faultInSight(withSticks(state, sticks).run, program, reachOf(state), 2),
+      faultInSight(run, program, reachOf(state), 2) !== null,
       shows,
       `${sticks} sticks`,
     );
+  }
 });

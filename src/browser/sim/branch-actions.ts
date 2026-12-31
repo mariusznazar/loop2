@@ -7,6 +7,7 @@ import { WIELDING_SLOT, type GearSlot } from "./data/gear.js";
 import { ITEMS } from "./data/items.js";
 import { RESOURCES, type ResourceId } from "./data/resources.js";
 import { hexDistance, sameHex } from "./hex.js";
+import { piecesFitting } from "./places.js";
 import { wearLimit, type Piece } from "./pieces.js";
 import type { Campfire, MapRun, RunCharacter, Tile } from "./types.js";
 import { isWeapon, lessWorn } from "./wear.js";
@@ -30,7 +31,9 @@ export function dismantleRefusal(run: ActionState): string | null {
   const here = campfireHere(run);
   if (here === undefined) return "tu nie stoi ognisko";
   if (here.minutesLeft > 0) return "ognisko jeszcze płonie";
-  return backpackRoom(run.character, run.mapId) > 0 ? null : "plecak pełny";
+  const { item } = ACTIONS.dismantleCampfire.returns;
+  const room = backpackRoom(run.character, run.mapId);
+  return piecesFitting(item, room) > 0 ? null : "plecak pełny";
 }
 
 /**
@@ -45,7 +48,8 @@ export function dismantled(
   if (dismantleRefusal(run) !== null) return null;
   const { item, count } = ACTIONS.dismantleCampfire.returns;
   const { backpack } = run.character;
-  const taken = Math.min(count, backpackRoom(run.character, run.mapId));
+  const room = backpackRoom(run.character, run.mapId);
+  const taken = Math.min(count, piecesFitting(item, room));
   const here = campfireHere(run);
   return {
     campfires: run.campfires.filter((campfire) => campfire !== here),
@@ -164,7 +168,8 @@ export function summonRefusal(
   const source = summonSource(run, resource);
   if (source === undefined) return unknownPlace([resource]);
   if (source.steps > reach) return `${name} leży za daleko`;
-  return backpackRoom(run.character, run.mapId) > 0 ? null : "plecak pełny";
+  const room = backpackRoom(run.character, run.mapId);
+  return piecesFitting(resource, room) > 0 ? null : "plecak pełny";
 }
 
 /**

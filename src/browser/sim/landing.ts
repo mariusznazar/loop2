@@ -14,11 +14,12 @@ import { equipped } from "./equipping.js";
 import { campfireSticks, natureEnergyCost } from "./action-price.js";
 import { countsAfterPiecesWent, madeOnOrder } from "./made-here.js";
 import { madeInBackpack } from "./pieces.js";
-import { nextRandom } from "./random.js";
+import { drawnUnder } from "./random.js";
 import { backpackTool, backpackToolKind } from "./tools.js";
 import { backpackPieceUsed, patched, repaired, sharpened } from "./mending.js";
 import { campfireHere, dismantled, greatRenewed } from "./branch-actions.js";
 import { cookingLanded, dishEaten } from "./cooking.js";
+import { dressingLanded } from "./dressing.js";
 import { feedLanded } from "./fed.js";
 import { enchanted } from "./enchanting.js";
 import { castWrap, renewed } from "./spells.js";
@@ -91,11 +92,10 @@ function lightingToolUsed(
   const flintLighting =
     action.kind === "flintCampfire" || action.kind === "flintItem";
   const chance = flintLighting ? skillBonus(skills, "flintSpare") : 0;
-  if (chance === 0) return { character: used, flintRandom };
-  const draw = nextRandom(flintRandom);
+  const spared = drawnUnder(chance, flintRandom);
   return {
-    character: draw.value < chance ? character : used,
-    flintRandom: draw.state,
+    character: spared.hit ? character : used,
+    flintRandom: spared.state,
   };
 }
 
@@ -182,6 +182,7 @@ export type Landing = Pick<
   | "pieceRandom"
   | "flintRandom"
   | "cookingRandom"
+  | "dressingRandom"
 >;
 
 /**
@@ -349,11 +350,11 @@ function furnaceUse<T extends Landing>(
 /**
  * The end of crafting, lighting, feeding a fire or those fed, or eating, step 5 of D-71: its effect takes hold and the
  * pieces it uses leave the backpack, together. „Wytwórz” puts its piece in as the last of the
- * backpack and needs no room, since the recipe uses at least one piece (D-470, D-473). Where what
- * the action needs is no longer there, nothing changes, health full at the end of „Opatrz”
- * included. Every bought rank and every level read here comes from `skills`, those of the map
- * run's start that its map lets act (D-120). What „Wytwórz” makes of an item of `asked` is marked or
- * counted as made here (D-136).
+ * backpack and needs no room, since a made thing takes one place and the recipe frees at least one
+ * (D-64, D-470, D-473). Where what the action needs is no longer there, nothing changes, health full
+ * at the end of „Opatrz” included. Every bought rank and every level read here comes from `skills`,
+ * those of the map run's start that its map lets act (D-120). What „Wytwórz” makes of an item of
+ * `asked` is marked or counted as made here (D-136).
  */
 function landUse<T extends Landing>(
   state: T,
@@ -474,6 +475,12 @@ function landUse<T extends Landing>(
         backpackRoom(taken, state.mapId),
       );
       return cooked === null ? state : cooked;
+    }
+    case "dress": {
+      const dressed = dressingLanded(state, action.item, skills, (made) =>
+        backpackRoom(made, state.mapId),
+      );
+      return dressed === null ? state : dressed;
     }
     case "reforge": {
       const kept = reforged(state, action.item);

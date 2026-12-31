@@ -53,7 +53,7 @@ const tile = (at, stock = {}, revealed = true) => ({
 
 /**
  * A run of Las whose character stands on the first tile of the hand-made `tiles`, at `HERE`, with a
- * backpack of 10 pieces holding `sticks`, 50 nature energy and the branch „Przywołanie” bought unless
+ * backpack of 10 places holding `sticks`, 50 nature energy and the branch „Przywołanie” bought unless
  * `skills` says otherwise. The character's own tile holds nothing unless `tiles` gives it.
  */
 function at({ tiles = [], skills = BOUGHT, energy = 50, sticks = 0 } = {}) {

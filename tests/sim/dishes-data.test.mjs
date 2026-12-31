@@ -21,6 +21,9 @@ const store = (pieces, leaveAtLeast = {}) => ({
   leaveAtLeast,
 });
 
+/** `count` portions to be made, of a dish that takes one place each. */
+const soups = (count) => ({ berrySoup: count });
+
 test("a backpack short of a list of pieces names the first entry it lacks", () => {
   const holding = (pieces) => ({ ...newBackpack(), ...pieces });
   assert.equal(lackingFirst(holding({ berry: 2, moss: 3 }), TWO_ENTRIES), null);
@@ -44,14 +47,14 @@ test("a list of pieces leaves the backpack whole or not at all", () => {
 
 test("the chest refuses a list of pieces by the first entry it lacks", () => {
   assert.equal(
-    chestRefusal(store({ berry: 2, moss: 3 }), TWO_ENTRIES, 1),
+    chestRefusal(store({ berry: 2, moss: 3 }), TWO_ENTRIES, soups(1)),
     null,
   );
-  assert.deepEqual(chestRefusal(store({}), TWO_ENTRIES, 1), {
+  assert.deepEqual(chestRefusal(store({}), TWO_ENTRIES, soups(1)), {
     kind: "missing",
     item: "berry",
   });
-  assert.deepEqual(chestRefusal(store({ berry: 2 }), TWO_ENTRIES, 1), {
+  assert.deepEqual(chestRefusal(store({ berry: 2 }), TWO_ENTRIES, soups(1)), {
     kind: "missing",
     item: "moss",
   });
@@ -59,16 +62,20 @@ test("the chest refuses a list of pieces by the first entry it lacks", () => {
 
 test("an entry the player leaves in the chest is named before an earlier entry that is missing", () => {
   assert.deepEqual(
-    chestRefusal(store({ berry: 1, moss: 3 }, { moss: 1 }), TWO_ENTRIES, 1),
+    chestRefusal(
+      store({ berry: 1, moss: 3 }, { moss: 1 }),
+      TWO_ENTRIES,
+      soups(1),
+    ),
     { kind: "leave", item: "moss" },
   );
 });
 
-test("the room of the chest counts the pieces of every entry that leaves it", () => {
-  // A full chest: the five pieces of the list leave it, so five made pieces fit and six do not.
+test("the room of the chest counts the places of every entry that leaves it", () => {
+  // A full chest: the five pieces of the list leave it and free five places, so five portions fit and six do not.
   const full = store({ berry: 2, moss: 3, stick: BALANCE.chestCapacity - 5 });
-  assert.equal(chestRefusal(full, TWO_ENTRIES, 5), null);
-  assert.deepEqual(chestRefusal(full, TWO_ENTRIES, 6), { kind: "full" });
+  assert.equal(chestRefusal(full, TWO_ENTRIES, soups(5)), null);
+  assert.deepEqual(chestRefusal(full, TWO_ENTRIES, soups(6)), { kind: "full" });
 });
 
 test("the soup is a counted food of 3 berries, with 50 satiety in 5 minutes and satiety slower by 50 % for 180 minutes", () => {

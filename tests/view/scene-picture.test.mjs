@@ -479,7 +479,7 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
   // berry for „Zjedz”, the bandage for „Wytwórz”, „Opatrz” and „Ucisk”, the club for „Załóż”, „Napraw” and „Odnów”,
   // the hatchet for „Naostrz” and the tunic for „Załataj” and „Zaklnij ciepłem”, the club for the other three
   // „Zaklnij”, „Dołóż do pieca” takes the stick and „Przekuj” the sword; „Przywołaj” takes the berry as the food it brings (a resource, not an item); „Ugotuj” and
-  // „Ugotuj w garnku” take the soup, a dish the cook cooks; the words of the
+  // „Ugotuj w garnku” take the soup, a dish the cook cooks, and „Opraw” a carcass; the words of the
   // badge read the target of every action that names one, so each is given the one it names.
   const TARGETS = {
     lightItem: "stick",
@@ -504,6 +504,7 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
     enchantWarmth: "fiberTunic",
     feedFurnace: "stick",
     reforge: "sword",
+    dress: "wolfCarcass",
   };
   for (const kind of ordinary) {
     const action = ["walkTo", "gather", "patrol", "sense"].includes(kind)

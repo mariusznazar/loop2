@@ -281,10 +281,10 @@ test("pieces load at the edges of what a piece admits", () => {
 // version held under any of them are discarded with them.
 test("a document of version 13 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(SAVED_GAME_VERSION, 47);
+  assert.equal(SAVED_GAME_VERSION, 48);
   for (const version of [
     13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
-    32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46,
+    32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,
   ])
     assertRefused(
       `the game of the current version held under version ${version}`,
@@ -440,7 +440,7 @@ test("a crafted piece, or a holder of pieces with a key missing or one more, is 
 // invariant: save-version
 // Catches a load that refuses a holder of pieces for holding more than the capacity the data give it, while the
 // count of its kind and its list still agree; the holder's capacity is no check of the load.
-test("a chest, a backpack and a combat result's backpack holding more pieces than their capacity load as they stand", () => {
+test("a chest, a backpack and a combat result's backpack holding more pieces than their capacity has places load as they stand", () => {
   // decision: D-213 "The load refuses a document only where it is badly formed"
   const beyond = {
     "a chest of 61 pieces, with the count of them": (game) => {

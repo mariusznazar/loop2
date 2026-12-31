@@ -394,3 +394,54 @@ test("the held Understanding and the data are not changed", () => {
   completedUnderstanding(heldIn, NEW_GAME, DATA);
   assert.deepEqual(heldIn, snapshot);
 });
+
+// Made-up data for the beating: a hide and a carcass of the wolf alone, and a meat of either animal.
+const BEATING = {
+  actions: {},
+  conditions: {},
+  items: {
+    hide: { revealedBy: { kind: "beaten", creature: "wolf" } },
+    carcass: { revealedBy: { kind: "beaten", creature: "wolf" } },
+    meat: {
+      revealedBy: [
+        { kind: "beaten", creature: "wolf" },
+        { kind: "beaten", creature: "bear" },
+      ],
+    },
+  },
+  creatures: {},
+  skills: {},
+};
+
+test("a held thing revealed by the beating of one creature alone brings what that beating reveals", () => {
+  // decision: D-548 "The first beaten attack of a creature is such an event too: a thing held that the data reveal by that beating alone proves it, so carrying adds also what the same beating reveals, as a held skin of the wolf brings the wolf's carcass (D-121)."
+  const result = completedUnderstanding(
+    held({ items: ["hide"] }),
+    NOTHING,
+    BEATING,
+  );
+  assert.deepEqual(result.items, ["hide", "carcass", "meat"]);
+});
+
+test("a held thing that either of two beatings reveals proves neither, and a held creature no beating", () => {
+  // decision: D-548 "The first beaten attack of a creature is such an event too: a thing held that the data reveal by that beating alone proves it, so carrying adds also what the same beating reveals, as a held skin of the wolf brings the wolf's carcass (D-121)."
+  const lists = { items: ["meat"], creatures: ["wolf"] };
+  const result = completedUnderstanding(held(lists), NOTHING, BEATING);
+  assert.deepEqual(result, held(lists));
+});
+
+test("a carried game with the bear's fur gets the bear's carcass, the meat and the dried meat, and one that only met the bear gets none", () => {
+  // decision: D-548 "The first beaten attack of a creature is such an event too: a thing held that the data reveal by that beating alone proves it, so carrying adds also what the same beating reveals, as a held skin of the wolf brings the wolf's carcass (D-121)."
+  const brought = ["bearCarcass", "meat", "driedMeat"];
+  const beaten = completedUnderstanding(
+    held({ items: ["bearFur"], creatures: ["bear"] }),
+    newUnderstanding(),
+  );
+  for (const id of brought) assert.ok(beaten.items.includes(id), id);
+  assert.ok(!beaten.items.includes("wolfCarcass"));
+  const met = completedUnderstanding(
+    held({ creatures: ["bear"] }),
+    newUnderstanding(),
+  );
+  for (const id of brought) assert.ok(!met.items.includes(id), id);
+});

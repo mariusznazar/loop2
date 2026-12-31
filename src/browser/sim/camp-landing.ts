@@ -4,21 +4,21 @@
 import {
   campView,
   cookingMaterialsRefusal,
+  dressingRefusalAt,
   lackOf,
   lightingRefusal,
   materialsRefusal,
   type CampStore,
   type Refusal,
 } from "./camp-pick.js";
-import { addsBy } from "./action-kinds.js";
 import { campMayHold, type CampAction } from "./camp-programs.js";
 import { cookingLanded } from "./cooking.js";
-import { BALANCE } from "./data/balance.js";
 import { CAMP } from "./data/camp.js";
 import type { ItemId } from "./data/items.js";
+import { dressingLanded, madeBy } from "./dressing.js";
 import { finishUse, type Landing } from "./landing.js";
 import { paidPractice, practiced, targetItem } from "./skills.js";
-import { pieceCount } from "./trip.js";
+import { chestRoom } from "./trip.js";
 import type {
   Backpack,
   CampCharacter,
@@ -64,6 +64,8 @@ function endRefusal(
     case "cookDish":
     case "cookPot":
       return cookingMaterialsRefusal(store, character, action);
+    case "dress":
+      return dressingRefusalAt(store, character, action);
   }
 }
 
@@ -85,6 +87,7 @@ function campLanding(
     pieceRandom: camp.pieceRandom,
     flintRandom: camp.flintRandom,
     cookingRandom: camp.cookingRandom,
+    dressingRandom: camp.dressingRandom,
   };
 }
 
@@ -93,8 +96,8 @@ type CampUse = { landed: Landing; campfireMinutes: number };
 
 /**
  * The end of the action on the camp as `finishUse` gives it for a map run, with the burning time of the
- * campfire by the camp's numbers (D-1007). A cooking is landed here, since the room for its portions is
- * that of the chest, not of a backpack.
+ * campfire by the camp's numbers (D-1007). A cooking and a dressing are landed here, since the room for
+ * their portions and meat is that of the chest, not of a backpack (D-1312).
  */
 function landedUse(
   store: CampStore,
@@ -120,8 +123,18 @@ function landedUse(
           landing,
           action,
           character.skills,
-          ({ backpack }) =>
-            Math.max(0, BALANCE.chestCapacity - pieceCount(backpack)),
+          ({ backpack }) => chestRoom({ pieces: backpack }),
+        )!,
+        campfireMinutes,
+      };
+    case "dress":
+      return {
+        // As for a cooking, the refusal at the end has found the carcass.
+        landed: dressingLanded(
+          landing,
+          action.item,
+          character.skills,
+          ({ backpack }) => chestRoom({ pieces: backpack }),
         )!,
         campfireMinutes,
       };
@@ -186,7 +199,7 @@ export function campLanded(
       ([skill]) => Object.hasOwn(character.skills, skill),
     ),
   );
-  const made = addsBy(action, "makes") ? action.item : null;
+  const made = madeBy(action)?.item ?? null;
   return {
     store: {
       ...store,
@@ -209,6 +222,7 @@ export function campLanded(
       pieceRandom: landed.pieceRandom,
       flintRandom: landed.flintRandom,
       cookingRandom: landed.cookingRandom,
+      dressingRandom: landed.dressingRandom,
       dish: landed.dish,
     },
     made,

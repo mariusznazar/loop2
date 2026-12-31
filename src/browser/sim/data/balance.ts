@@ -1,5 +1,5 @@
 export const BALANCE = {
-  /** Pieces of all items together in the team's chest. */
+  /** Places in the team's chest, for all its things together. */
   chestCapacity: 60,
   /** Game minutes that pass in one real second at the pace 1. */
   gameMinutesPerRealSecond: 1,

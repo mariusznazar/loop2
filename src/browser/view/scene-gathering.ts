@@ -2,6 +2,9 @@
  * Gathering in the scene of a map run: the side the prop of a resource lies on and the effect of a
  * gathering's end. Pure; nothing runs when the module is imported.
  */
+import { actionPrice } from "../sim/action-price.js";
+import { itemTargets } from "../sim/action-targets.js";
+import { ACTIONS, type ActionDef } from "../sim/data/actions.js";
 import type { DoingTarget } from "../sim/data/movements.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import {
@@ -12,7 +15,7 @@ import {
 } from "../sim/data/scene.js";
 import type { ScenePropPlace, ScenePropSpot } from "../sim/data/scene.js";
 import type { GameEvent } from "../sim/run.js";
-import type { GameState } from "../sim/types.js";
+import type { Action, GameState } from "../sim/types.js";
 import { spriteOf } from "./scene-sprite.js";
 import type { ScenePlacedSprite, ScenePoint } from "./scene-sprite.js";
 import type { IconLook } from "./icon-look.js";
@@ -44,46 +47,20 @@ export function propSide(
 }
 
 /**
- * The actions whose end takes pieces out of the backpack (crafting, lighting, feeding a fire or those
- * fed, eating, tending and putting a piece on the gear, D-458, and throwing a piece away, „Wyrzuć”,
- * D-484; mending with „Napraw”, lighting with the flint, „Skrzesaj — ognisko” and
- * „Skrzesaj — {rzecz}”, and sharpening and patching, „Naostrz” and „Załataj”, D-561, which take their
- * pieces from the backpack as well;
- * lighting with the lantern, „Rozpal latarenką — ognisko”, which takes its sticks from it too; the
- * two cookings, „Ugotuj” and „Ugotuj w garnku”, which take their pieces and put their portions into it;
- * the four „Zaklnij”, each of which takes a wolf's fang; taking a campfire apart, „Rozbierz — ognisko”,
- * D-367, which puts sticks into it; lighting, feeding and rekindling the furnace; and „Przekuj”, which
- * takes a weapon and puts ore into it).
+ * Whether the end of an action of `kind` moves pieces of the backpack, so that the net change of a
+ * reading no longer tells whether a gathering hit: its price with no skill bought takes pieces, or
+ * it puts some in by making, putting back or giving back. An action of a fight takes none from the
+ * backpack, and a gathering or a bringing is the change the effect reads.
  */
-const USES_BACKPACK: ReadonlySet<string> = new Set([
-  "craftCampfire",
-  "lightCampfire",
-  "flintCampfire",
-  "lanternCampfire",
-  "cookDish",
-  "cookPot",
-  "lightItem",
-  "flintItem",
-  "feedCampfire",
-  "eat",
-  "feed",
-  "craft",
-  "tend",
-  "equip",
-  "drop",
-  "repair",
-  "sharpen",
-  "patch",
-  "dismantleCampfire",
-  "lightFurnace",
-  "feedFurnace",
-  "rekindleFurnace",
-  "reforge",
-  "enchantFlame",
-  "enchantEmber",
-  "enchantFrost",
-  "enchantWarmth",
-]);
+export function usesBackpack(kind: Action["kind"]): boolean {
+  const { combat, addsToBackpack }: ActionDef = ACTIONS[kind];
+  if (combat !== undefined) return false;
+  if (["makes", "putsBack", "returns"].includes(addsToBackpack)) return true;
+  // The price of the bare verb too: a verb with no item target takes its pieces with none.
+  return [undefined, ...itemTargets(kind)].some(
+    (item) => actionPrice(kind, {}, item).pieces.length > 0,
+  );
+}
 
 /**
  * The effect of the end of a gathering, an effect of an ordinary event (D-317): the icon of the
@@ -135,7 +112,7 @@ export function sceneEffect(
     (e) =>
       e.kind === "activityFinished" &&
       e.activity.kind === "rule" &&
-      USES_BACKPACK.has(e.activity.action.kind),
+      usesBackpack(e.activity.action.kind),
   );
   if (spent) return null;
   const { kind, resource } = ends[0];

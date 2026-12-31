@@ -98,6 +98,34 @@ test("the loot all lost gives „Łup przepada, bo plecak pełny: skóra wilka, 
   );
 });
 
+test("a lost carcass among a loot partly taken gives „za mało miejsca w plecaku” in place of „plecak pełny”", () => {
+  // decision: D-1314 "Where a carcass that the list „Wynieś” asks for (D-480) is among the loot lost for want of room, the entry of the loot gives the reason „za mało miejsca w plecaku” in place of „plecak pełny” of D-340"
+  assert.equal(
+    eventEntry(
+      looted(
+        [entry("wolfHide", 1), entry("wolfFang", 1)],
+        [entry("wolfCarcass", 1)],
+      ),
+      NO_STATE,
+    )?.text,
+    "Bierze łup: skóra wilka, kieł wilka; przepada, bo za mało miejsca w plecaku: tusza wilka",
+  );
+});
+
+test("a lost carcass of a loot all lost gives „Łup przepada, bo za mało miejsca w plecaku: …”", () => {
+  // decision: D-1314 "Where a carcass that the list „Wynieś” asks for (D-480) is among the loot lost for want of room, the entry of the loot gives the reason „za mało miejsca w plecaku” in place of „plecak pełny” of D-340"
+  assert.equal(
+    eventEntry(
+      looted(
+        [],
+        [entry("wolfHide", 1), entry("wolfFang", 1), entry("wolfCarcass", 1)],
+      ),
+      NO_STATE,
+    )?.text,
+    "Łup przepada, bo za mało miejsca w plecaku: skóra wilka, kieł wilka, tusza wilka",
+  );
+});
+
 test("a count above one stands before its name, and a count of one does not", () => {
   // decision: D-340 "Each list holds the names of its things in lower case joined by „, ”, with „{n} × ” before a name only where {n} is above 1"
   assert.equal(
@@ -154,6 +182,7 @@ test("the entry of the loot comes after the paragraph and after the entries of t
 test("a real encounter with a wolf that a character with room in the backpack beats gives the loot after its paragraph", () => {
   // decision: D-340 "The loot a beaten attack leaves (D-480) gives one entry of its own, with no name of an actor, at the game minute the turns of its encounter resolve, after the paragraph of its encounter and the entries of its turns"
   // decision: D-480 "A beaten attack leaves the loot the data of its creature give — from each wolf 1 skin and 1 fang, from the bear 1 fur, always"
+  // decision: D-1314 "Of a carcass that stayed behind because the list does not ask for it the chronicle says nothing."
   const run = wolfEncounter(0);
   const step = stepMinute(run, MAPS.forest, KICK);
   assert.ok(

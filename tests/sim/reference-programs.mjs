@@ -793,7 +793,7 @@ export const wastelandCleanFlame = program({
  * settling program with the group "Walka", that presses a bandage on the wound before the strike
  * below 50 health, and the group "Opatrunek", that dresses with one outside a fight below 70 health.
  * The list of what it takes holds the bandages first, then eight sticks and seven berries; the
- * backpack takes 15 pieces spent in the order of the list, so the berries give way to the bandages
+ * backpack has 15 places, taken in the order of the list, so the berries give way to the bandages
  * and three of them come. It depends on the branch „Ucisk”: a character without it does nothing with
  * the rule of combat, and a bandage in a pocket of the gear is used up by that rule before one of the
  * backpack.
@@ -818,7 +818,7 @@ export const forestBandages = program({
  * knows, or wanders to look for one, until the backpack holds ten, and keeps them to the end. The cold
  * comes before the stone: below 36 degrees it walks back to its campfire, lights it or feeds it, and
  * where it has none it builds one on the tile it stands on, since the sticks and berries of Zbocze lie
- * too sparse to look for a tile that holds both. With ten stones the backpack has room for five pieces
+ * too sparse to look for a tile that holds both. With ten stones the backpack has five places left
  * besides, so it keeps three sticks and two berries, and fetches them from the tiles it knows. It
  * takes eight sticks and seven berries from the chest and brings stone out. The stone of the maps
  * after Zbocze comes from the runs of the best program of Zbocze, `slopeStoneCarrier`, not from it.
@@ -2705,7 +2705,7 @@ export const forestThreeBearsSword = swordCamp({
 
 /**
  * For Pustkowie — głusza, which silences the spells of a fight and holds no stick and no moss:
- * `swordCamp` that takes ten berries, as many pieces as the entry cap lets in, and makes nothing.
+ * `swordCamp` that takes ten berries, as many as the entry cap lets in, and makes nothing.
  */
 export const wastelandHushSword = swordCamp({
   take: [["berry", 10]],

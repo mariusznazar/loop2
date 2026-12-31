@@ -193,6 +193,22 @@ test("a dish says it is cooked of its pieces at a burning campfire, and its base
   );
 });
 
+// Catches meat whose card leaves out one of the carcasses it is dressed from, or writes both on one line.
+test("meat says on a line of its own for each carcass that it comes from „Opraw”", () => {
+  // decision: D-487 "Meat comes from „Opraw”, with a line of its own for each carcass that gives it, as „Skąd: Opraw (1 tusza wilka)”, and the game computes this from the game's data as well."
+  assert.deepEqual(itemOrigins("meat"), [
+    "Skąd: Opraw (1 tusza wilka)",
+    "Skąd: Opraw (1 tusza niedźwiedzia)",
+  ]);
+});
+
+// Catches a carcass whose card leaves out the places it takes in the backpack and the chest.
+test("a carcass says how many places it takes", () => {
+  // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data: for an action its minutes, „Czas”, and what it uses, „Zużywa”; for an item and for the campfire where it comes from (D-487), „Skąd”, and its base values, each number the game's data hold for the thing that the player feels in the game"
+  for (const id of ["wolfCarcass", "bearCarcass"])
+    assert.equal(itemBaseValues(id), joined(`${BASE}zajmuje 5_miejsc`), id);
+});
+
 // Catches a flint whose card gives a shortening it does not have, or drops its uses or its minutes of making.
 test("the flint gives its uses and its minutes of making, with no minutes of shortening", () => {
   // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data: for an action its minutes, „Czas”, and what it uses, „Zużywa”; for an item and for the campfire where it comes from (D-487), „Skąd”, and its base values, each number the game's data hold for the thing that the player feels in the game"

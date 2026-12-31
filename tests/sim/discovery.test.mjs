@@ -810,7 +810,8 @@ test("a weapon or clothing crafted after the other kind brings its own action al
 // D-121: „Wytwórz” comes with the first piece of an item some recipe uses that enters the backpack, by
 // „Zbierz”, by „Obchód” or from a beaten creature. The items the recipes of the data use, as the data
 // list them: the stick, the berry, the moss, the fibre, the herb and the stone gathered, the rope
-// crafted, and the wolf's skin and fang and the bear's fur left by a creature.
+// crafted, the meat dressed from a carcass, and the wolf's skin and fang and the bear's fur left by a
+// creature.
 for (const resource of ["stick", "berry", "moss", "fiber", "herb", "stone"]) {
   test(`the first gathered ${resource}, a piece a recipe uses, brings „Wytwórz” though no moss was gathered before`, () => {
     // decision: D-121 "„Wytwórz” comes with the first piece of any item that some recipe uses to enter a character's backpack, by „Zbierz”, by „Obchód” or as the loot of a beaten creature, and loot lost for want of room (D-480) brings nothing."
@@ -962,6 +963,9 @@ function beatenWolfMinute(backpack) {
 const WOLF_ITEMS = [
   "wolfHide",
   "wolfFang",
+  "wolfCarcass",
+  "meat",
+  "driedMeat",
   "fangKnife",
   "leatherTunic",
   "hideShield",
@@ -969,6 +973,7 @@ const WOLF_ITEMS = [
 ];
 
 test("a wolf beaten with room in the backpack brings „Wytwórz” with its skin and fang, and one whose loot is lost for want of room brings the skin and the fang but not „Wytwórz”", () => {
+  // decision: D-121 "A first beaten wolf or bear brings its carcass, meat and dried meat."
   // decision: D-121 "„Wytwórz” comes with the first piece of any item that some recipe uses to enter a character's backpack, by „Zbierz”, by „Obchód” or as the loot of a beaten creature, and loot lost for want of room (D-480) brings nothing."
   // decision: D-128 "The first beaten attack of a creature is such a kind too, read in the game minute in which the turns of its encounter resolve, whether or not the backpack had room for what the attack leaves (D-480)"
   const rooms = beatenWolfMinute({});
@@ -1659,7 +1664,7 @@ function gatheringWith(held, understanding, body = HEALTHY_BODY) {
   }));
 }
 
-test("the first game minute after which the backpack holds as many pieces as its height brings „Wyrzuć” and „Wolne miejsca w plecaku”, and a minute below that brings nothing", () => {
+test("the first game minute after which the backpack has no free place brings „Wyrzuć” and „Wolne miejsca w plecaku”, and a minute below that brings nothing", () => {
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć” and the condition „Wolne miejsca w plecaku”."
   // decision: D-484 "„Wyrzuć — {rzecz}” is an ordinary action of the character, carried out outside combat"
   // decision: D-290 "The pick of an action sets the actions in seven named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”"

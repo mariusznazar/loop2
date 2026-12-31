@@ -41,6 +41,7 @@ export function campCharacterOf(
     pieceRandom: streamState(seed, "piece"),
     flintRandom: streamState(seed, "sparing"),
     cookingRandom: streamState(seed, "cooking"),
+    dressingRandom: streamState(seed, "dressing"),
     dish: null,
     current: null,
     stop: null,

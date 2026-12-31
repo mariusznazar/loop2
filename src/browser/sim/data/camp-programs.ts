@@ -43,11 +43,15 @@ export const CAMP_ACTIONS = {
     description:
       "Gotuje trzy porcje potrawy w dużym garnku przy ognisku w obozie ze składników ze skrzynki; porcje trafiają do skrzynki.",
   },
+  dress: {
+    description:
+      "Oprawia tuszę ze skrzynki na mięso, które trafia do skrzynki.",
+  },
 } as const satisfies Partial<Record<ActionId, CampAction>>;
 
 /**
  * The closed list of conditions of a camp program; what a row leaves out stands as `CONDITIONS` gives
- * it. A stock is that of the chest, so its number goes up to the pieces the chest holds.
+ * it. A stock is that of the chest, so its number goes up to the places the chest holds.
  */
 export const CAMP_CONDITIONS = {
   always: {},

@@ -2,6 +2,7 @@
 // energy and the use of a tool. It says what an action costs, never whether it can start.
 import { itemTargets, takesItem } from "./action-targets.js";
 import { cookingPieces } from "./cooking.js";
+import { dressingPieces } from "./dressing.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ENCHANTING_PIECE } from "./data/enchanting.js";
@@ -164,6 +165,8 @@ function priceOfKind(
       return {
         pieces: target === undefined ? [] : cookingPieces(kind, target),
       };
+    case "dress":
+      return { pieces: dressingPieces(target) };
     case "lightFurnace":
     case "rekindleFurnace":
       return { pieces: [FURNACE.light] };

@@ -55,6 +55,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/completed-understanding.ts` | copy | — |
 | `src/browser/sim/cooking.ts` | copy | — |
 | `src/browser/sim/document-checks.ts` | copy | — |
+| `src/browser/sim/dressing.ts` | copy | — |
 | `src/browser/sim/element-words.ts` | copy | — |
 | `src/browser/sim/enchanting.ts` | copy | — |
 | `src/browser/sim/equipping.ts` | copy | — |
@@ -97,6 +98,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/pick-reading.ts` | copy | — |
 | `src/browser/sim/piece-keeping.ts` | copy | — |
 | `src/browser/sim/pieces.ts` | copy | — |
+| `src/browser/sim/places.ts` | copy | — |
 | `src/browser/sim/program-check.ts` | copy | — |
 | `src/browser/sim/program-functions.ts` | copy | — |
 | `src/browser/sim/program-lookup.ts` | copy | — |
@@ -214,7 +216,6 @@ albo tabeli w nim:
 - `camp-pick.ts`, `refusalOf` — odmowa startu czynności w obozie
 - `camp-landing.ts`, `endRefusal` — odmowa końca czynności w obozie
 - `camp-landing.ts`, `landedUse` — skutek czynności w obozie
-- `waited-things.ts`, `takenBy` — rzeczy, które czynność zabiera ze skrzynki
 - `program.ts`, `kindHolds` — kiedy warunek jest spełniony
 - `program-check.ts`, `checkKind` — sprawdzenie warunku w regule
 - `rule-conditions.ts`, `LOWEST_READ` — najmniejsza liczba, którą warunek czyta

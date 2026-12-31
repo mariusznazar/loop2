@@ -12,6 +12,7 @@ import {
   reportLinesOf,
   reportSummary,
 } from "../../dist/browser/view/away-report.js";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { completedByAll } from "../sim/understanding-fixture.mjs";
 
 /** A game of Ala (1), Ola (2) and Ela (3), in the order they were created, Las solved. */
@@ -345,7 +346,7 @@ test("an empty report gives no entry", () => {
   assert.deepEqual(entriesOf([]), []);
 });
 
-// Catches a full chest read from the wrong bound: 60 pieces is full, 59 is not, and the pieces of
+// Catches a full chest read from the wrong bound: 60 places taken is full, 59 is not, and the things of
 // every item count.
 test("the chest is full from the capacity of the balance on, counting all items", () => {
   // decision: D-246 "After being away the player reads a report on Siedziba, one line for each character that had an earning loop, a later earning loop of a character whose earning loop a death stopped opening a line of its own, each line standing in the card of its character in „Drużyna”, under a line, with no name before it, the line of an earning loop a death stopped before a later line of that character: an earning loop a death stopped in `danger`, „pętla stanęła po {m} min — śmierć bez wskrzeszenia: postać straciła wprawę i wykupione stopnie. Teraz to pokolenie {n}.”, and the others in `text`, „{m} min · skrzynka: {przedmiot} +{n}, {przedmiot} −{n} · wprawa do odebrania: {umiejętność} +{n}”, with „Odbierz” in `positive` where practice waits, a button that opens no screen, with what is empty left out, with „ · wskrzeszenie zużyte” where a resurrection covered a death, {m} in both lines being the game minutes the catch-up passed"
@@ -353,6 +354,15 @@ test("the chest is full from the capacity of the balance on, counting all items"
   assert.equal(reportChestFull({ pieces: { stick: 60 } }), true);
   assert.equal(reportChestFull({ pieces: { stick: 30, moss: 30 } }), true);
   assert.equal(reportChestFull({ pieces: {} }), false);
+});
+
+// Catches a full chest read from the pieces where its things take places: 55 sticks and one thing of 5
+// places fill the 60, though they are 56 pieces.
+test("the chest is full once the places its things take reach the capacity", (t) => {
+  ITEMS.wolfHide.places = 5;
+  t.after(() => delete ITEMS.wolfHide.places);
+  assert.equal(reportChestFull({ pieces: { stick: 54, wolfHide: 1 } }), false);
+  assert.equal(reportChestFull({ pieces: { stick: 55, wolfHide: 1 } }), true);
 });
 
 // --- the sentence that counts the earning loops ------------------------------------------------

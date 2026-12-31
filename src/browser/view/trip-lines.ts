@@ -5,7 +5,11 @@ import { workingEntries } from "../sim/gone-parts.js";
 import { sameData } from "../sim/program-lookup.js";
 import { sendTake, tripEntryCut, tripKeepsOut, tripLoot } from "../sim/trip.js";
 import type { Chest, GameState, TripEntry, TripPlan } from "../sim/types.js";
+import { countedName } from "./counted-name.js";
 import { keptOutSentence } from "./map-lines.js";
+
+/** The word for a place in the three forms a count takes. */
+const PLACE_FORMS = { one: "miejsce", few: "miejsca", many: "miejsc" };
 
 /**
  * What the trip plan loses at an entry to the map, as sentences in the order they stand (D-188): the
@@ -19,7 +23,7 @@ export function tripWarnings(
   map: MapDef,
 ): string[] {
   const clipped = tripEntryCut(plan, height, map)
-    ? `Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej ${map.carryIn} sztuk.`
+    ? `Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej ${map.carryIn} ${countedName(map.carryIn!, PLACE_FORMS)}.`
     : null;
   const keptOut = tripKeepsOut(plan, map) ? keptOutSentence(map) : null;
   return [clipped, keptOut].filter((sentence) => sentence !== null);

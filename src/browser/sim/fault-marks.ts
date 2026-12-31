@@ -160,7 +160,10 @@ function stillFaulty(
   return kept;
 }
 
-/** `entries` with one at 0 added for each rule whose fault is first in sight in the map run. */
+/**
+ * `entries` with one at 0 added for each rule whose fault is first in sight in the map run, with the
+ * reason in sight: the search, judging with an empty backpack, may name another.
+ */
 function withBegun(
   state: GameState,
   run: MapRun,
@@ -168,11 +171,11 @@ function withBegun(
   entries: Entries,
 ): Entries {
   const next = { ...entries };
-  for (const [key, fault] of Object.entries(search.faults)) {
+  for (const key of Object.keys(search.faults)) {
     const id = Number(key);
     if (next[id] || hasStarted(state, id)) continue;
-    if (faultInSight(run, search.program, search.reach, id))
-      next[id] = { reason: fault.kind, waitedMs: 0 };
+    const reason = faultInSight(run, search.program, search.reach, id);
+    if (reason !== null) next[id] = { reason, waitedMs: 0 };
   }
   return next;
 }
@@ -238,8 +241,11 @@ export function faultsAfterMinute(
   return { state: { ...state, ruleFaults: faults }, search: found };
 }
 
-/** The entries of `state` with a contradiction, in sight from the change that made it, begun at 0. */
-function withContradictions(
+/**
+ * The entries of `state` with a contradiction or a carcass not brought, each in sight from the change
+ * that made it, begun at 0.
+ */
+function withInSightAtOnce(
   state: GameState,
   entries: Entries,
   faults: Record<RuleId, RuleFault>,
@@ -247,7 +253,8 @@ function withContradictions(
   const next = { ...entries };
   for (const [key, { kind }] of Object.entries(faults)) {
     const id = Number(key);
-    if (kind === "contradictory" && !hasStarted(state, id))
+    const atOnce = kind === "contradictory" || kind === "notBrought";
+    if (atOnce && !hasStarted(state, id))
       next[id] ??= { reason: kind, waitedMs: 0 };
   }
   return next;
@@ -265,7 +272,7 @@ export function rejudgedFaults(state: GameState): GameState {
   if (!inputs) return state;
   const faults = ruleFaults(inputs);
   let next = stillFaulty(rules, faults);
-  if (going) next = withContradictions(state, next, faults);
+  if (going) next = withInSightAtOnce(state, next, faults);
   if (sameData(next, rules)) return state;
   const held = Object.keys(next).length > 0;
   return {

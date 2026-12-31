@@ -194,13 +194,14 @@ test("the seven spell trees stand after „Płomyk” and before „Zaklinanie p
     "emberSpell",
     "frostSpell",
   ];
-  assert.deepEqual(ids.slice(-9, -2), spellTrees);
-  assert.equal(ids.at(-2), "enchanting");
-  // The cook's tree „Gotowanie” (D-1026) stands after the trees of all three archetypes.
-  assert.equal(ids.at(-1), "cooking");
+  assert.deepEqual(ids.slice(-10, -3), spellTrees);
+  assert.equal(ids.at(-3), "enchanting");
+  // The cook's trees „Gotowanie” (D-1026) and „Oprawianie” (D-1312) stand after the trees of all three
+  // archetypes.
+  assert.deepEqual(ids.slice(-2), ["cooking", "dressing"]);
   // The character skills of D-495, the trees of the craftsman „Krzesanie ognia” (D-560),
   // „Wydobycie” (D-953) and „Praca przy piecu” (D-995) among them.
-  assert.equal(ids.length, 24);
+  assert.equal(ids.length, 25);
   assert.deepEqual(
     spellTrees.map((id) => [SKILLS[id].name, SKILLS[id].thresholds]),
     [

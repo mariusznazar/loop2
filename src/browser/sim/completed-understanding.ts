@@ -1,13 +1,13 @@
 // The Understanding a carried game holds (D-118, D-195, D-548): the held one joined with that of a new
-// game, then completed by what follows from the discovery itself and from a crafting a held action
-// proves, repeated until nothing new comes.
+// game, then completed by what follows from the discovery itself, from a crafting a held action proves
+// and from a beating a held thing proves, repeated until nothing new comes.
 import { ACTIONS } from "./data/actions.js";
 import {
   CONDITIONS,
   revelationsOf,
   type RevealedBy,
 } from "./data/conditions.js";
-import { CREATURES } from "./data/creatures.js";
+import { CREATURES, type CreatureId } from "./data/creatures.js";
 import type { Revelation } from "./data/revelations.js";
 import { SKILLS, type GrownPair } from "./data/skills.js";
 import type { Understanding } from "./types.js";
@@ -62,8 +62,21 @@ function provenCrafted(source: RevealingSource, lists: Lists): string[] {
 }
 
 /**
- * Whether an event of an entry is the discovery of an entry already held, or a crafting that a held
- * action proves (D-195, D-548).
+ * The creatures the player has beaten for sure: those whose beating alone reveals a held thing, since one
+ * revealed by several events proves none of them (D-548).
+ */
+function provenBeaten(source: RevealingSource, lists: Lists): CreatureId[] {
+  return lists.items.flatMap((id) => {
+    const [only, ...others] = revealedOf(source.items[id] ?? {});
+    return only?.kind === "beaten" && others.length === 0
+      ? [only.creature]
+      : [];
+  });
+}
+
+/**
+ * Whether an event of an entry is the discovery of an entry already held, or a crafting or a beating
+ * that a held entry proves (D-195, D-548).
  */
 function revealedByHeld(
   revelation: Revelation,
@@ -88,6 +101,8 @@ function revealedByHeld(
       return lists.archetypes.includes(revelation.archetype);
     case "tileHolds":
       return lists.items.includes(revelation.item);
+    case "beaten":
+      return provenBeaten(source, lists).includes(revelation.creature);
     default:
       return false;
   }
@@ -143,10 +158,11 @@ function sizeOf(lists: Lists): number {
  * start, so the condition „Zawsze” and the action „Eksploruj” are in it), then completed until a
  * round adds nothing. Only a tree that a held pair of verb and target grows enters, and only an entry
  * one of whose events is the discovery of a held entry, an attack of any creature among these events, which
- * any held creature proves, or a crafting that a held action proves: an action revealed by the crafting
- * of one named item proves that item crafted, while neither an action revealed by the crafting of any
- * item of a list nor a held item proves a crafting (D-548). No other event adds anything. Inputs are not
- * changed.
+ * any held creature proves, a crafting that a held action proves, or a beating that a held thing proves:
+ * an action revealed by the crafting of one named item proves that item crafted, while neither an action
+ * revealed by the crafting of any item of a list nor a held item proves a crafting, and a thing revealed
+ * by the beating of one creature alone proves that beating (D-548). No other event adds anything. Inputs
+ * are not changed.
  */
 export function completedUnderstanding(
   held: Understanding,

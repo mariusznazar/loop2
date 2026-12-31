@@ -54,7 +54,8 @@ import { frozen as deepFreeze } from "./frozen.mjs";
  * the firewood, the torch, the herb and the poultice, and with the six items of the loot and the weapons
  * (D-121, D-128, D-144, D-145): the wolf's skin and fang, the bear's fur, the stone knife, the spear and the
  * fang knife, and with the six of the clothing and the shield (D-121, D-456, D-469): the fibre cap, tunic and
- * leggings, the leather tunic, the fur tunic and the hide shield, and with the breastplate and the three dishes. A backpack of
+ * leggings, the leather tunic, the fur tunic and the hide shield, with the breastplate and the three
+ * dishes, and with the two carcasses, the meat and the dried meat (D-480, D-1311). A backpack of
  * the saved game holds every item of the data, so the counts of a backpack written out here gain these;
  * the chest may hold any subset of the items.
  */
@@ -69,6 +70,10 @@ const withCatalogItems = (counts) => ({
   wolfHide: 0,
   wolfFang: 0,
   bearFur: 0,
+  wolfCarcass: 0,
+  bearCarcass: 0,
+  meat: 0,
+  driedMeat: 0,
   stoneKnife: 0,
   spear: 0,
   fangKnife: 0,
@@ -106,8 +111,8 @@ const withCarrierCount = (backpack) => ({
 // discovery held, counts beside the copy's rules, and a character with an empty gear; a flight and a
 // lost turn in a combat record, an Otulina of minutes and one of blows, hints of the tutorial counted
 // as shown and brought back, and counts of the screen Wiedza; a working dish in the manual map run and
-// at the camp, the stream of cooking of each, the three dishes counted at none in each backpack, and the embers of a
-// campfire and of the camp (D-1024). `HEADQUARTERS` holds the counts beside a
+// at the camp, the streams of cooking and of dressing of each, the three dishes counted at none in each
+// backpack, and the embers of a campfire and of the camp (D-1024). `HEADQUARTERS` holds the counts beside a
 // program of the list, which a game state holds only outside a map run, and an earning loop in a combat
 // going on, with no manual map run, no hint shown and none brought back. Their map runs are written
 // paused, so the load's pause changes nothing in them. A change of the game state's shape makes the
@@ -223,7 +228,7 @@ test("a map run the game starts, told nothing else, has a character with nature 
 });
 
 test("a document of the current version loads into the state it describes", () => {
-  // decision: D-992 "Besides the actions and conditions above, a camp program holds „Ugotuj — {potrawa}” and „Ugotuj w garnku — {potrawa}” with every dish, last on its list of actions, after „Wytwórz”, and the condition „Działanie potrawy” in the group „Ciało”; the program check takes them, and the load counts them among these lists."
+  // decision: D-992 "Besides the actions and conditions above, a camp program holds „Ugotuj — {potrawa}” and „Ugotuj w garnku — {potrawa}” with every dish, on its list of actions after „Wytwórz”, and the condition „Działanie potrawy” in the group „Ciało”; the program check takes them, and the load counts them among these lists."
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   // decision: D-482 "A hint counts as shown once it has stood on the screen, and the steps of a screen together once the player has gone past the last of them or skipped them; a hint shown does not come back in that game on any device unless the player brings the hints back (D-280), the game state holding which hints were shown, once for the game and not for each character."
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
@@ -327,8 +332,12 @@ test("the server's save of the current version loads into the game it holds, its
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 47 is the current version since the raise, so 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27,
+  // D-206: 48 is the current version since the raise, so 47, 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27,
   // 26, 25, 24, 23, 22, 21, 20, 19 and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 47 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 46 }), {
     ok: false,
     reason: "version",
@@ -845,11 +854,11 @@ test("a game with no map run and no faults loads, a fault with no map run and no
 
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 47 is the current version, so 46 and the earlier ones stand in for another one.
+  // D-206: 48 is the current version, so 47 and the earlier ones stand in for another one.
   for (const version of [
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
     21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
-    40, 41, 42, 43, 44, 45, 46, -1,
+    40, 41, 42, 43, 44, 45, 46, 47, -1,
   ]) {
     assertRefused(
       `version ${version}`,
@@ -1017,6 +1026,10 @@ const DOCUMENT_OF_VERSION = {
     version: 46,
     game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
   },
+  47: {
+    version: 47,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
 };
 
 // invariant: save-version
@@ -1046,7 +1059,7 @@ for (const [name, document] of Object.entries(DOCUMENT_OF_VERSION)) {
 
 // invariant: save-version
 test("the document of the current version holds „nosidło ze skóry” on „Plecy” of a character and of its map run, a backpack above 15 pieces and minutes of „Wyrzuć”, and the load gives them back", () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
   const loaded = loadSavedGame(structuredClone(DOCUMENT));
   assert.equal(loaded.ok, true);
   const { state } = loaded;
@@ -5117,7 +5130,7 @@ const loadedAgain = (state) =>
 // of a character who wears „nosidło ze skóry” and carries above 15 pieces, a state the game makes.
 test("a map run whose character wears „nosidło ze skóry” with a backpack above 15 pieces loads back", () => {
   // decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards"
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
   const idle = { condition: ALWAYS, action: { kind: "wander" } };
   // The map run enters with 20 berries, the height of the backpack of the character wearing the item.
   const entered = sentWith({

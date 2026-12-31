@@ -1,10 +1,11 @@
 // The end of a gathering of a map run (D-66, D-71): one draw of the gathering generator, which
 // moves one piece from the character's tile into the backpack on a hit. It returns a new state
 // and changes nothing passed to it.
-import { backpackCap, backpackCount, backpackRoom } from "./character.js";
+import { backpackRoom } from "./character.js";
 import { BALANCE } from "./data/balance.js";
 import { PATROL_LIMIT } from "./data/skills.js";
 import { tileAt } from "./hex.js";
+import { piecesFitting } from "./places.js";
 import { nextRandom } from "./random.js";
 import { skillBonus } from "./skills.js";
 import { toolPocket } from "./tools.js";
@@ -100,19 +101,12 @@ function gatherPieces(
   const hit =
     patrol ||
     draw.value < BALANCE.gatherChance + skillBonus(skills, "gatherChance");
-  if (
-    !hit ||
-    pieces <= 0 ||
-    backpackCount(character.backpack) >= backpackCap(character, state.mapId)
-  )
-    return { ...state, gatherRandom: draw.state };
   // The item of a resource is the item of the same identifier (items.ts).
   const item: ItemId = resource;
-  const amount = Math.min(
-    pieces,
-    backpackRoom(character, state.mapId),
-    gatheringAmount(skills, patrol),
-  );
+  const fitting = piecesFitting(item, backpackRoom(character, state.mapId));
+  if (!hit || pieces <= 0 || fitting === 0)
+    return { ...state, gatherRandom: draw.state };
+  const amount = Math.min(pieces, fitting, gatheringAmount(skills, patrol));
   return {
     tiles: state.tiles.map((tile) =>
       tile === here

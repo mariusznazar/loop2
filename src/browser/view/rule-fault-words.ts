@@ -11,6 +11,7 @@ import { CONDITIONS, type ConditionDef } from "../sim/data/conditions.js";
 import { GEAR_PLACES, type GearPlace } from "../sim/data/gear.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { RESOURCES } from "../sim/data/resources.js";
+import { addsBy } from "../sim/action-kinds.js";
 import { numberText, targetName } from "../sim/element-words.js";
 import type { ConditionPlace } from "../sim/rule-conditions.js";
 import type { RuleFault, ThresholdFault } from "../sim/rule-faults.js";
@@ -205,6 +206,12 @@ function joinedSentence(condition: JoinedCondition): string {
     : text;
 }
 
+/** A carcass that neither list of the program names: it comes into the backpack only by „Wynieś” (D-1315). */
+function notBroughtSentence(carcass: ItemId): string {
+  const written = `Trzeba wpisać ${ITEMS[carcass].accusative} na listę „Wynieś”.`;
+  return `${NEVER} ${written} Zadziała to od następnego przejścia.`;
+}
+
 /** A covered rule: the covering rule is above it and wins whenever this one could go. */
 function coveredSentence(covering: CoveringRow): string {
   const { text, bare } = coveringCondition(covering);
@@ -230,5 +237,11 @@ export function ruleFaultWords(
     return coveredSentence(context.covering);
   }
   if (fault.kind === "contradictory") return contradictionSentence(fault);
-  return thresholdSentence(fault, context.action, context.name);
+  if (fault.kind === "threshold")
+    return thresholdSentence(fault, context.action, context.name);
+  if (fault.kind === "notBrought" && addsBy(context.action, "dresses"))
+    return notBroughtSentence(context.action.item);
+  // A reason added to the faults has no sentence until it gets one here; another reason's sentence
+  // would tell the player something untrue.
+  throw new Error(`no words for the fault ${(fault as RuleFault).kind}`);
 }

@@ -152,7 +152,7 @@ test("the first rule in order whose conditions hold and that can start is picked
 
 // Catches a condition read from anything but the chest, the campfire of the camp and the entry.
 test("conditions read the whole chest, the campfire of the camp and the satiety and energy of the entry", () => {
-  // decision: D-992 "The stock of a camp program is the one of the chest: the condition reads „Zapas w skrzynce”, stands in the group „Skrzynka” and takes numbers from 0 to 60, which is as many pieces as the chest holds."
+  // decision: D-992 "The stock of a camp program is the one of the chest: the condition reads „Zapas w skrzynce”, stands in the group „Skrzynka” and takes numbers from 0 to 60, which is as many places as the chest holds."
   // decision: D-992 "„Czas palenia ogniska” reads the campfire of the camp and takes from 0 to 1440 game minutes."
   const holding = (condition, options = {}) =>
     pick(

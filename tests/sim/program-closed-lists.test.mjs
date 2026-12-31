@@ -34,7 +34,7 @@
 //   `craft`, with the bandage, `strike`, with the stick, `repair` and `renew`, with the club, the
 //   four enchantings, with the club and with the tunic, the
 //   verbs with a target, `drop`, `lightItem`, `feedCampfire` and `feedFurnace` with the stick, `eat` with the
-//   berry, `cookDish` with the berry soup and `cookPot` with the brew of moss, `reforge` with the sword, `sense`, with a resource of the maps (moss), and `chip` and `split`, with the ore, which
+//   berry, `cookDish` with the berry soup and `cookPot` with the brew of moss, `dress` with the carcass of a wolf, `reforge` with the sword, `sense`, with a resource of the maps (moss), and `chip` and `split`, with the ore, which
 //   the check lays on Las -- including fourteen condition kinds on groups, is taken in as offered
 //   (the control that shows refusal is no blanket refusal);
 // - a list of conditions with one connective (D-491) holds the conditions of the closed list in
@@ -160,6 +160,7 @@ const ACTION_KINDS = [
   "feed",
   "cookDish",
   "cookPot",
+  "dress",
   "tend",
   "strike",
   "kick",
@@ -241,6 +242,7 @@ const VALID = programWithRules([
   rule(ALWAYS, { kind: "eat", item: "berry" }),
   rule(ALWAYS, { kind: "cookDish", item: "berrySoup" }),
   rule(ALWAYS, { kind: "cookPot", item: "mossBrew" }),
+  rule(ALWAYS, { kind: "dress", item: "wolfCarcass" }),
   rule(ALWAYS, { kind: "tend", item: "bandage" }),
   rule({ kind: "healthBelow", value: 50 }, { kind: "strike", item: "stick" }),
   rule({ kind: "opponentHealthBelow", value: 10 }, { kind: "kick" }),

@@ -14,7 +14,7 @@ import {
 
 const MAGE_HATCHETS = "Mag nie robi toporków, więc tej mapy nie rozwiąże.";
 const CLIPPED =
-  "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 2 sztuk.";
+  "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 2 miejsca.";
 const KEPT_OUT = "Na tę mapę nie wniesiesz: kamień.";
 
 const order = (solving) => ({ solving: { streak: 480, ...solving } });

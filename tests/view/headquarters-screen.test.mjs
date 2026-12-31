@@ -371,10 +371,10 @@ test("the bar of tabs gives its tabs the side padding of the Siedziba mockup in 
 // Catches a tab without its count under the name, a count that is not declined, a counter of the chest
 // that counts kinds or leaves the cap out, a counter that does not follow the game state, and two tabs
 // that show at once or none that shows, in the computer layout or in the phone layout.
-test("the tabs carry under their names the number of characters declined and the pieces of the chest over its cap, and one tab's content shows at a time", async () => {
+test("the tabs carry under their names the number of characters declined and the places the chest's things take over its cap, and one tab's content shows at a time", async () => {
   // decision: D-502 "The tab „Drużyna” has under its name the number of the characters of the team, as „1 postać”, „2 postacie” or „5 postaci”"
   // decision: D-282 "Each column of a screen is an area of its own that a narrower layout can rearrange, Siedziba holds the team in a tab of its own, „Drużyna”, beside which a further section of Siedziba takes a tab of its own"
-  // decision: D-184 "Siedziba shows the chest's capacity as the counter „{pieces} / {cap}” under the name of the tab „Skrzynka”, such as „12 / 60”"
+  // decision: D-184 "Siedziba shows the chest's capacity as the counter „{places} / {cap}” under the name of the tab „Skrzynka”, such as „12 / 60”"
   // decision: D-276 "The sections of a screen that the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike — Drużyna and Skrzynka of Siedziba, Wyposażenie and Umiejętności of Postać"
   await withPage(async (page) => {
     for (const [count, words] of [
@@ -862,8 +862,20 @@ test("the tab „Skrzynka” holds a grid of tiles, one for each counted item an
 // Catches a bar that counts the counted items alone, that is drawn for a reader of the screen, that
 // takes a least width, whose fill is not in `accent` or whose track is not in `highlight` with its 6 px and
 // its radius, and one that stands under the grid.
-test("the bar at the top of the tab shows the pieces of all items over the cap of 60, is hidden from a reader of the screen, takes no least width, and stands over the grid", async () => {
-  // decision: D-184 "Siedziba shows the chest's capacity as the counter „{pieces} / {cap}” under the name of the tab „Skrzynka”, such as „12 / 60”, and at the top of that tab as a bar of how full the chest is, its fill in `accent`; for an empty chest the counter reads „0 / 60” and the tab holds „Skrzynka jest pusta.” in place of the grid of the chest."
+test("the counter under „Skrzynka” and the bar count the places the things of the chest take, a thing of 5 places as 5", async (t) => {
+  // decision: D-184 "Siedziba shows the chest's capacity as the counter „{places} / {cap}” under the name of the tab „Skrzynka”, such as „12 / 60”, {places} being the places its things take together, and at the top of that tab as a bar of how full the chest is"
+  ITEMS.wolfHide.places = 5;
+  t.after(() => delete ITEMS.wolfHide.places);
+  await withPage(async (page) => {
+    await mount(page, propsOf(withChest(teamOf(1), { wolfHide: 1, berry: 2 })));
+    assert.equal(counterOf(page.root, "Skrzynka"), "7 / 60");
+    const fill = page.root.querySelector(".chest-bar-fill");
+    assert.equal(Number(fill.style.getPropertyValue("--share")), 7 / 60);
+  });
+});
+
+test("the bar at the top of the tab shows the places all items take over the cap of 60, is hidden from a reader of the screen, takes no least width, and stands over the grid", async () => {
+  // decision: D-184 "Siedziba shows the chest's capacity as the counter „{places} / {cap}” under the name of the tab „Skrzynka”, such as „12 / 60”, {places} being the places its things take together, and at the top of that tab as a bar of how full the chest is, its fill in `accent`; for an empty chest the counter reads „0 / 60” and the tab holds „Skrzynka jest pusta.” in place of the grid of the chest."
   await withPage(async (page) => {
     const style = page.document.createElement("style");
     style.textContent = gameStylesheetText();
@@ -881,7 +893,7 @@ test("the bar at the top of the tab shows the pieces of all items over the cap o
     const share = () => fill().style.getPropertyValue("--share");
     assert.equal(counterOf(page.root, "Skrzynka"), "6 / 60");
     assert.equal(bar().getAttribute("aria-hidden"), "true");
-    assert.equal(share(), "0.1", "6 pieces of 60: the clubs count once");
+    assert.equal(share(), "0.1", "6 places of 60: the clubs count once");
     assert.ok(inOrder(bar(), chestTiles(page.root)[0]), "over the grid");
     assert.equal(card().firstElementChild, bar(), "the first thing of the tab");
 
@@ -919,7 +931,7 @@ test("the bar at the top of the tab shows the pieces of all items over the cap o
 // Catches an empty chest with no sentence, a sentence in another role, a grid or a fill left in a chest
 // with nothing in it, and a sentence that does not go once an item comes.
 test("an empty chest stands as the track of the bar alone over „Skrzynka jest pusta.” in text-secondary, with no grid, and the items bring the grid back", async () => {
-  // decision: D-184 "Siedziba shows the chest's capacity as the counter „{pieces} / {cap}” under the name of the tab „Skrzynka”, such as „12 / 60”, and at the top of that tab as a bar of how full the chest is, its fill in `accent`; for an empty chest the counter reads „0 / 60” and the tab holds „Skrzynka jest pusta.” in place of the grid of the chest."
+  // decision: D-184 "Siedziba shows the chest's capacity as the counter „{places} / {cap}” under the name of the tab „Skrzynka”, such as „12 / 60”, {places} being the places its things take together, and at the top of that tab as a bar of how full the chest is, its fill in `accent`; for an empty chest the counter reads „0 / 60” and the tab holds „Skrzynka jest pusta.” in place of the grid of the chest."
   // decision: D-287 "The name of a tab is the heading of the section that stands in it, and no section heading stands inside the tab"
   await withPage(async (page) => {
     const style = page.document.createElement("style");

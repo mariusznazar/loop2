@@ -512,7 +512,7 @@ test("practice appears at the effect minute, once for all tiles of Zwiad, and ne
 });
 
 test("gather miss grants none, an improved chance hits, and full hand respects stock and backpack limits", () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together"
+  // decision: D-64 "The backpack's cap counts the places that all its items take together"
   // decision: D-191 "A character skill grows by practice, which counts only its actions that ended in effect"
   // decision: D-193 "An action ending in effect adds one practice to the character skill its pair of verb and target grows, in the game minute of that effect, even if the effect includes several pieces or tiles"
   // decision: D-197 "„Pełna garść” likewise takes no more pieces than remain on the tile or fit in the backpack"
@@ -557,8 +557,8 @@ test("gather miss grants none, an improved chance hits, and full hand respects s
 test("Obchód is guaranteed, lasts 40 minutes, takes at most 12, available stock and free space, and leaves random stream alone", () => {
   // decision: D-394 "The simulation keeps `actionFeasible`, the function that tells whether an action can start now"
   // decision: D-394 "A clean-up does not remove it because the game has no caller of it"
-  // decision: D-64 "The backpack's cap counts the pieces of all items together"
-  // decision: D-65 "A character carries out a gathering while its backpack holds fewer pieces than its cap"
+  // decision: D-64 "The backpack's cap counts the places that all its items take together"
+  // decision: D-65 "A character carries out a gathering while its backpack has a free place under its cap"
   // decision: D-193 "An action ending in effect adds one practice to the character skill its pair of verb and target grows, in the game minute of that effect, even if the effect includes several pieces or tiles"
   // decision: D-197 "The gathering tree has the branch „Obchód”, which opens „Obchód — {zasób}”: a guaranteed batch of the chosen resource from the current tile, up to the amount in the data, the tile’s remaining stock and the backpack’s remaining capacity"
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"

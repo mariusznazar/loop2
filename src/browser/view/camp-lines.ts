@@ -2,9 +2,12 @@
  * The texts of what a character at the camp does or why its work stops (D-447, D-1004), read from its
  * entry in the camp. Pure; nothing runs when the module is imported.
  */
-import { ITEMS } from "../sim/data/items.js";
+import { addsBy } from "../sim/action-kinds.js";
+import { ITEMS, type ItemDef, type ItemId } from "../sim/data/items.js";
+import { madeBy } from "../sim/dressing.js";
 import { campProgramOf } from "../sim/programs.js";
 import type {
+  Action,
   Camp,
   CampCharacter,
   CampStop,
@@ -43,8 +46,8 @@ export function campStopText(
 
 /**
  * „W obozie”, followed by the action under way or by why the work stands; alone where the character
- * does neither. A making is named by the things it makes, as „suszone jagody”. A working dish comes
- * last, as „zupa 140 min” (D-1028, D-1023).
+ * does neither. A making is named by the things it makes, as „suszone jagody”, and a dressing by its
+ * meat. A working dish comes last, as „zupa 140 min” (D-1028, D-1023).
  */
 export function campLine(state: GameState, characterId: CharacterId): string {
   const { current, stop, dish } = state.camp.characters[characterId] ?? {};
@@ -66,6 +69,19 @@ export function dishWords(dish: WorkingDish): string {
   );
 }
 
+/** How the camp names the things made, whatever their number: the plural, and a mass noun by its name. */
+export function madeName(item: ItemId): string {
+  const { name, plural, mass }: ItemDef = ITEMS[item];
+  return mass ? name : plural.few;
+}
+
+/** The words after „robi:” for an action under way at the camp. */
+function doingWords(action: Action): string {
+  if (action.kind === "craft" || addsBy(action, "dresses"))
+    return madeName(madeBy(action)!.item);
+  return actionSentence(action);
+}
+
 /** What the character does at the camp or why its work stands, without the working dish. */
 function campWork(
   state: GameState,
@@ -73,14 +89,7 @@ function campWork(
   current: CampCharacter["current"] | undefined,
   stop: CampStop | null | undefined,
 ): string {
-  if (current) {
-    const { action } = current;
-    const doing =
-      action.kind === "craft"
-        ? ITEMS[action.item].plural.few
-        : actionSentence(action);
-    return `W obozie · robi: ${doing}`;
-  }
+  if (current) return `W obozie · robi: ${doingWords(current.action)}`;
   if (!stop) return "W obozie";
   // With no camp program there is no work to stand: the character is just hungry (D-1004).
   const hungryAlone =

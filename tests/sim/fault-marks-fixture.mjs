@@ -81,6 +81,21 @@ export function sent(program, skills, ids = SENT) {
   return send(ready(program, skills), ids, REAL_MS).state;
 }
 
+/** Ala, a cook as the dressing asks, sent to a map where a wolf attacks. */
+export function toWolves(program) {
+  const state = ready(program);
+  const [ala] = state.team.characters;
+  return send(
+    {
+      ...state,
+      solvedMaps: ["forestDeep", ...state.solvedMaps],
+      team: { ...state.team, characters: [{ ...ala, archetypeId: "cook" }] },
+    },
+    { ...SENT, mapId: "forestPack" },
+    REAL_MS,
+  ).state;
+}
+
 /** `state` with `count` sticks in the backpack of its map run. */
 export function withSticks(state, count) {
   const { run } = state;

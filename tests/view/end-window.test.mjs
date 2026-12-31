@@ -734,14 +734,14 @@ test("the warning of a cut trip plan stands between „Restart” and „Zakońc
       const warning = container.querySelector(".trip-warning");
       assert.equal(
         warning.textContent,
-        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 2 sztuk.",
+        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 2 miejsca.",
       );
       const names = [...buttonsOf(container).children].map(
         (child) => child.textContent,
       );
       assert.deepEqual(names, [
         "Restart",
-        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 2 sztuk.",
+        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 2 miejsca.",
         "Zakończ",
       ]);
       await show(DIED);
@@ -755,8 +755,8 @@ test("the warning of a cut trip plan stands between „Restart” and „Zakońc
 // Catches the warning of a cut trip plan that reads the carrying capacity where the backpack's
 // height, which the item worn on „Plecy” raises, is the cap (D-64, D-188).
 test("the warning of a cut trip plan reads the height of the backpack, raised by the item worn on „Plecy”", async () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
-  // decision: D-64 "The carrying capacity of a new character is 15 pieces"
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "The carrying capacity of a new character is 15 places"
   // decision: D-188 "The same line stands on the screen of a map run beside „Restart” for the current copy and map; when the backpack's height itself clips the plan and the map does not, this line is absent"
   await withPage(async ({ document }) => {
     const map = MAPS.forest;
@@ -779,7 +779,7 @@ test("the warning of a cut trip plan reads the height of the backpack, raised by
       const { container, show } = await draw(document, cut);
       assert.equal(
         container.querySelector(".trip-warning")?.textContent,
-        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 18 sztuk.",
+        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 18 miejsc.",
       );
       await show(DIED);
       assert.equal(container.querySelector(".trip-warning"), null);

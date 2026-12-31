@@ -184,7 +184,10 @@ test("a creature shows the open maps it attacks on as Skąd and its loot as Łup
         name: "Skąd",
         value: "Las — wataha, Zbocze, Las — jar, Las — wataha II",
       },
-      { name: "Łup", value: joined("1_skóra wilka, 1_kieł wilka") },
+      {
+        name: "Łup",
+        value: joined("1_skóra wilka, 1_kieł wilka, 1_tusza wilka"),
+      },
     ],
     closingSentence: true,
   });
@@ -210,7 +213,12 @@ test("a creature with no loot shows no Łup and no closing sentence", () => {
 // decision: D-416 "The card holds the icon, the name and the description from the game's data and the facts its data hold, computed from those data"
 test("a creature shows no Skąd when no open map attacks it", () => {
   assert.deepEqual(creatureFacts("wolf", []), {
-    facts: [{ name: "Łup", value: joined("1_skóra wilka, 1_kieł wilka") }],
+    facts: [
+      {
+        name: "Łup",
+        value: joined("1_skóra wilka, 1_kieł wilka, 1_tusza wilka"),
+      },
+    ],
     closingSentence: true,
   });
 });

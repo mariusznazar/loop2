@@ -97,6 +97,7 @@ const REGISTER = {
     "rekindleFurnace",
     "reforge",
     "feed",
+    "dress",
   ],
   conditions: [
     "always",
@@ -151,6 +152,10 @@ const REGISTER = {
     "wolfHide",
     "wolfFang",
     "bearFur",
+    "wolfCarcass",
+    "bearCarcass",
+    "meat",
+    "driedMeat",
     "stoneKnife",
     "spear",
     "fangKnife",
@@ -197,6 +202,7 @@ const REGISTER = {
     "extraction",
     "furnaceWork",
     "cooking",
+    "dressing",
   ],
   branches: [
     "keenEye",
@@ -290,6 +296,8 @@ const REGISTER = {
     "extraPortion",
     "bigPot",
     "embersCooking",
+    "quickDressing",
+    "carefulCutting",
   ],
   maps: [
     "forestEdge",

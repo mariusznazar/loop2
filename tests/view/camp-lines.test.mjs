@@ -51,6 +51,26 @@ test("an action under way is named: the thing a making makes, any other action a
   );
 });
 
+// Catches a dressing named by the carcass it takes, or by the sentence of its rule, instead of the meat.
+test("a dressing under way is named by the meat it makes", () => {
+  for (const item of ["wolfCarcass", "bearCarcass"])
+    assert.equal(
+      campLine(atCamp({ current: under({ kind: "dress", item }) }), 1),
+      "W obozie · robi: mięso",
+    );
+});
+
+// Catches meat, which has no plural of one kind, named as several things while it is dried.
+test("a making of meat is named in the singular", () => {
+  assert.equal(
+    campLine(
+      atCamp({ current: under({ kind: "craft", item: "driedMeat" }) }),
+      1,
+    ),
+    "W obozie · robi: suszone mięso",
+  );
+});
+
 // Catches a reason worded wrong, a number of pieces to leave not shown or shown as „undefined”, and
 // the two causes of a dead fire or the three of hunger read as one.
 test("each reason of a stop has its own words", () => {

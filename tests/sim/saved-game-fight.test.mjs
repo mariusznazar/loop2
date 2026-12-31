@@ -145,7 +145,7 @@ test("every fight of the game's own rules loads back as it was saved", () => {
 // invariant: save-version
 test("the document of the current version loads with the rounds of its fights", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(DOCUMENT.version, 47);
+  assert.equal(DOCUMENT.version, 48);
   assert.deepEqual(loadSavedGame(structuredClone(DOCUMENT)), {
     ok: true,
     state: DOCUMENT.game,

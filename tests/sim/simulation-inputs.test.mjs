@@ -491,6 +491,7 @@ for (const seed of SEEDS) {
 }
 // Successful frozen-input calls exercise the public combat operations beyond rejected input.
 const combatProgram = {
+  tripPlan: { take: [], bring: [] },
   groups: [
     {
       condition: { kind: "always" },

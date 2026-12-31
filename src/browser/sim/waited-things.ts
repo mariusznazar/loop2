@@ -2,19 +2,17 @@
 // uses it (D-244). All of it is read from programs, never from what a character does at the moment,
 // which changes all the time. It changes nothing given.
 import { campProgramFor } from "./camp-pick.js";
-import { addsBy } from "./action-kinds.js";
 import { campMayHold, type CampAction } from "./camp-programs.js";
 import { campCharacterOf } from "./camp-state.js";
 import { backpackCap } from "./character.js";
-import { cookingPieces } from "./cooking.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
-import { CAMPFIRE } from "./data/campfire.js";
 import { ITEMS, type ItemId } from "./data/items.js";
+import { madeBy } from "./dressing.js";
 import { MAPS } from "./data/maps.js";
 import { workingEntries } from "./gone-parts.js";
 import { isAtCamp, mapOfLoop, runOfLoop } from "./loop-state.js";
-import { campfireSticks } from "./action-price.js";
-import { backpackToolKind } from "./tools.js";
+import { actionPrice } from "./action-price.js";
+import { targetItem } from "./skills.js";
 import { tripKomplet } from "./trip.js";
 import type { Character, CharacterId, GameState } from "./types.js";
 
@@ -24,7 +22,7 @@ export type WaitedThing = {
   /** How many the chest holds, fewer than `needed`. */
   held: number;
   needed: number;
-  /** Characters at the camp whose camp program makes or cooks it, the waiting one included; team order. */
+  /** Characters at the camp whose camp program makes, cooks or dresses it, the waiting one included; team order. */
   makers: { characterId: CharacterId; stands: boolean }[];
   /** Other characters in an earning loop that brings it and who are no makers; team order. */
   bringers: { characterId: CharacterId; waits: boolean }[];
@@ -56,30 +54,18 @@ function atCamp(state: GameState): AtCamp[] {
     });
 }
 
-/** The things an action at the camp takes from the chest or wears out. */
-function takenBy(action: CampAction, skills: Character["skills"]): ItemId[] {
-  switch (action.kind) {
-    case "eat":
-    case "feedCampfire":
-      return [action.item];
-    case "craft":
-      return ITEMS[action.item].recipe!.uses.map(({ item }) => item);
-    case "cookDish":
-    case "cookPot":
-      return cookingPieces(action.kind, action.item).map(({ item }) => item);
-    case "lightCampfire":
-    case "flintCampfire":
-    case "lanternCampfire": {
-      const tool =
-        backpackToolKind(action.kind) ??
-        (ACTIONS[action.kind] as ActionDef).needsInBackpack;
-      const sticks = campfireSticks(action.kind, skills);
-      return [
-        ...(sticks > 0 ? [CAMPFIRE.light.item] : []),
-        ...(tool === undefined ? [] : [tool]),
-      ];
-    }
-  }
+/**
+ * The things an action at the camp takes from the chest or wears out (D-244): the pieces and the tool
+ * of its price, and the thing it only asks for, the lantern, which no price names.
+ */
+function thingsUsed(action: CampAction, skills: Character["skills"]): ItemId[] {
+  const price = actionPrice(action.kind, skills, targetItem(action));
+  const asked = (ACTIONS[action.kind] as ActionDef).needsInBackpack;
+  return [
+    ...price.pieces.map(({ item }) => item),
+    ...(price.toolUse === undefined ? [] : [price.toolUse.item]),
+    ...(asked === undefined ? [] : [asked]),
+  ];
 }
 
 function campUses(camp: readonly AtCamp[], item: ItemId): boolean {
@@ -87,7 +73,7 @@ function campUses(camp: readonly AtCamp[], item: ItemId): boolean {
     actions === null
       ? ITEMS[item].food !== undefined
       : actions.some((action) =>
-          takenBy(action, character.skills).includes(item),
+          thingsUsed(action, character.skills).includes(item),
         ),
   );
 }
@@ -99,9 +85,7 @@ function makersOf(
 ): WaitedThing["makers"] {
   return camp
     .filter(({ actions }) =>
-      actions?.some(
-        (action) => addsBy(action, "makes") && action.item === item,
-      ),
+      actions?.some((action) => madeBy(action)?.item === item),
     )
     .map(({ character: { id } }) => ({
       characterId: id,

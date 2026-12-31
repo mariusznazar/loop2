@@ -3,6 +3,7 @@ import { BALANCE } from "./data/balance.js";
 import type { MapDef } from "./data/map-defs.js";
 import { workingEntries } from "./gone-parts.js";
 import { movedToBackpack, movedToChest, type Piece } from "./pieces.js";
+import { piecesFitting, placesOf, placesTaken } from "./places.js";
 import type {
   Backpack,
   Chest,
@@ -12,7 +13,7 @@ import type {
 } from "./types.js";
 import type { ItemId } from "./data/items.js";
 
-/** Pieces held across item kinds; absent entries hold none. */
+/** Pieces held across item kinds, for what is reported in pieces; absent entries hold none. */
 export function pieceCount(pieces: Partial<Record<ItemId, number>>): number {
   return Object.values(pieces).reduce((sum, count) => sum + count, 0);
 }
@@ -34,14 +35,18 @@ export function withoutCounted(
 }
 
 /**
- * The pieces the chest has room for: its capacity less the pieces it holds, and 0 for a chest at or above
+ * The free places of the chest: its capacity less the places its things take, and 0 for a chest at or above
  * its capacity, which a lowered capacity or a loaded document leaves and which reads as full (D-386).
  */
 export function chestRoom(chest: Chest): number {
-  return Math.max(0, BALANCE.chestCapacity - pieceCount(chest.pieces));
+  return Math.max(0, BALANCE.chestCapacity - placesTaken(chest.pieces));
 }
 
-/** One shared budget, spent in list order, including a partial row. Sources stay untouched. */
+/**
+ * One shared budget of places, spent in list order, including a partial row: each entry takes the whole
+ * pieces that still fit, and an entry that does not fit does not stop those after it (D-179). Sources
+ * stay untouched.
+ */
 export function clipTrip(
   plan: readonly TripEntry[],
   source: Partial<Record<ItemId, number>>,
@@ -50,10 +55,11 @@ export function clipTrip(
   let room = Math.max(0, budget);
   const result: TripEntry[] = [];
   for (const { item, count } of plan) {
-    const taken = Math.min(count, source[item] ?? 0, room);
+    const fitting = piecesFitting(item, room);
+    const taken = Math.min(count, source[item] ?? 0, fitting);
     if (taken > 0) {
       result.push({ item, count: taken });
-      room -= taken;
+      room -= taken * placesOf(item);
     }
   }
   return result;
@@ -76,7 +82,7 @@ function admittedTake(plan: TripPlan, map: MapDef): TripEntry[] {
   return workingEntries(plan.take).filter((entry) => !keptOut(map, entry.item));
 }
 
-/** The pieces an entry takes at most: the backpack's height (D-64), cut by the map's cap where it has one. */
+/** The places the things of a list take at most: the backpack's height (D-64), cut by the map's cap where it has one. */
 const entryCap = (height: number, map: MapDef): number =>
   Math.min(height, map.carryIn ?? Infinity);
 
@@ -221,7 +227,10 @@ export function tripEntryCut(
     map.carryIn <
       Math.min(
         height,
-        admittedTake(plan, map).reduce((sum, entry) => sum + entry.count, 0),
+        admittedTake(plan, map).reduce(
+          (sum, { item, count }) => sum + count * placesOf(item),
+          0,
+        ),
       )
   );
 }

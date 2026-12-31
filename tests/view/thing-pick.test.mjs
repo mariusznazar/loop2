@@ -149,6 +149,9 @@ test("the pick of more than eight things holds a search field, the names of the 
       "Skóra wilka",
       "Kieł wilka",
       "Futro niedźwiedzia",
+      "Tusza wilka",
+      "Tusza niedźwiedzia",
+      "Mięso",
       "Ruda",
     ]);
   });
@@ -170,6 +173,7 @@ test("a click on the name of a kind shows its things and changes no rule", async
           "Zupa jagodowa",
           "Gorący wywar z mchu",
           "Grzyby z jagodami",
+          "Suszone mięso",
         ],
       ],
       ["Leczenie", ["Opatrunek", "Okład z ziół"]],

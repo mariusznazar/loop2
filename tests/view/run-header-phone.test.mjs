@@ -37,7 +37,7 @@ const CUT_PLAN = {
   bring: [],
 };
 const CUT_WARNING =
-  "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 2 sztuk.";
+  "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 2 miejsca.";
 
 /** A game with a map run of the character „Ala” started under the given program rules. */
 function sent() {

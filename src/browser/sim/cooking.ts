@@ -10,7 +10,8 @@ import { lackingFirst, takenFrom } from "./character.js";
 import { campfireHere } from "./branch-actions.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { type DishNeed, ITEMS, type ItemId } from "./data/items.js";
-import { nextRandom } from "./random.js";
+import { piecesFitting } from "./places.js";
+import { drawnUnder } from "./random.js";
 import { skillBonus, skillsOn } from "./skills.js";
 import type { Action, Campfire, CharacterSkills, MapRun } from "./types.js";
 
@@ -150,11 +151,12 @@ export function campfiresStarted(
 }
 
 /**
- * The character and the cooking generator after a finished cooking of `action`: its pieces gone, and its
- * portions in the backpack, one for each portion of the action and one more where the draw of „Dodatkowa
- * porcja” falls under its chance. The draw is made once for the cooking, and only where a rank is bought;
- * a portion with no room is lost, `roomFor` telling the room once the pieces left: that of the backpack,
- * or at the camp that of the chest. Null where the pieces are no longer there. Inputs are not changed.
+ * The character and the cooking generator after a finished cooking of `action`: its pieces gone,
+ * and its portions in the backpack, one for each portion of the action and one more where the draw
+ * of „Dodatkowa porcja” falls under its chance. The draw is made once for the cooking, and only
+ * where a rank is bought; a portion with no room is lost, `roomFor` telling the free places once
+ * the pieces left: those of the backpack, or at the camp those of the chest. Null where the pieces
+ * are no longer there. Inputs are not changed.
  */
 export function cookingLanded<T extends CookingLanding>(
   state: T,
@@ -170,15 +172,10 @@ export function cookingLanded<T extends CookingLanding>(
   if (backpack === null) return null;
   const { portions } = ACTIONS[action.kind].cooks;
   const chance = skillBonus(skills, "extraPortion");
-  let made = portions;
-  let cookingRandom = state.cookingRandom;
-  if (chance > 0) {
-    const draw = nextRandom(state.cookingRandom);
-    cookingRandom = draw.state;
-    if (draw.value < chance) made += 1;
-  }
+  const extra = drawnUnder(chance, state.cookingRandom);
+  const made = extra.hit ? portions + 1 : portions;
   const taken = { ...character, backpack };
-  const kept = Math.min(made, roomFor(taken));
+  const kept = Math.min(made, piecesFitting(action.item, roomFor(taken)));
   return {
     ...state,
     character: {
@@ -188,6 +185,6 @@ export function cookingLanded<T extends CookingLanding>(
         [action.item]: taken.backpack[action.item] + kept,
       },
     },
-    cookingRandom,
+    cookingRandom: extra.state,
   };
 }

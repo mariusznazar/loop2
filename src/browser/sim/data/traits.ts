@@ -1,5 +1,5 @@
 export type Traits = {
-  /** Pieces of all items together the backpack holds. */
+  /** Places in the backpack, for all its things together. */
   carryingCapacity: number;
 };
 

@@ -589,7 +589,7 @@ test("the seven groups of the pick of an action hold the actions of D-290 in its
     ]);
     assert.deepEqual(
       (await names("Żywność")).map((name) => name.replace(/ \(.*\)$/, "")),
-      ["Zjedz", "Ugotuj", "Ugotuj w garnku", "Nakarm"],
+      ["Zjedz", "Ugotuj", "Ugotuj w garnku", "Opraw", "Nakarm"],
     );
     assert.deepEqual(await names("Czary"), [
       "Otul (25 energii natury)",

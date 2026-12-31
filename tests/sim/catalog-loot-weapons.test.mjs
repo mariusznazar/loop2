@@ -28,6 +28,10 @@ const BEATEN_ITEMS = [
   "wolfHide",
   "wolfFang",
   "bearFur",
+  "wolfCarcass",
+  "bearCarcass",
+  "meat",
+  "driedMeat",
   "fangKnife",
   "leatherTunic",
   "furTunic",
@@ -249,6 +253,9 @@ test("the first beaten wolf reveals the skin, the fang, the fang knife, the leat
   assert.deepEqual(discoveredItems(result.events), [
     "wolfHide",
     "wolfFang",
+    "wolfCarcass",
+    "meat",
+    "driedMeat",
     "fangKnife",
     "leatherTunic",
     "hideShield",
@@ -284,7 +291,13 @@ test("the first beaten bear reveals its fur and the fur tunic, and no minute bef
   const beaten = discover(understanding, run, resolved, [
     { kind: "combatEnded", minute: run.minute, outcome: "creatureDefeated" },
   ]);
-  assert.deepEqual(beaten.revealed.items, ["bearFur", "furTunic"]);
+  assert.deepEqual(beaten.revealed.items, [
+    "bearFur",
+    "bearCarcass",
+    "meat",
+    "driedMeat",
+    "furTunic",
+  ]);
   const unbeaten = discover(understanding, run, resolved, []);
   assert.deepEqual(unbeaten?.revealed.items ?? [], []);
 });

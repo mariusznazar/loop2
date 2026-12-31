@@ -9,7 +9,8 @@ export type Stream =
   | "sparing"
   | "extraction"
   | "cooking"
-  | "dodge";
+  | "dodge"
+  | "dressing";
 
 /** A fixed distinct constant per stream: adding a stream changes no existing one. */
 const STREAM_CONSTANT: Record<Stream, number> = {
@@ -23,6 +24,7 @@ const STREAM_CONSTANT: Record<Stream, number> = {
   extraction: 0x45585452,
   cooking: 0x434f4f4b,
   dodge: 0x444f4447,
+  dressing: 0x44524553,
 };
 
 /** MurmurHash3's 32-bit finaliser. */
@@ -43,6 +45,19 @@ export function nextRandom(state: number): { value: number; state: number } {
   t = Math.imul(t ^ (t >>> 15), t | 1);
   t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
   return { value: ((t ^ (t >>> 14)) >>> 0) / 4294967296, state: next };
+}
+
+/**
+ * The draw of a chance from the generator at `state`, made only where the chance is above 0 (D-22):
+ * whether it falls under the chance, and the state after it, `state` itself where nothing is drawn.
+ */
+export function drawnUnder(
+  chance: number,
+  state: number,
+): { hit: boolean; state: number } {
+  if (chance <= 0) return { hit: false, state };
+  const draw = nextRandom(state);
+  return { hit: draw.value < chance, state: draw.state };
 }
 
 /** Initial state of a stream of the map run with this seed. */

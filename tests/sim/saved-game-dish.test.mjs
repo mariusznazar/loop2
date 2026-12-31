@@ -22,12 +22,13 @@ const NOW = 1_760_000_100_000;
 /** A copy of `source` as the current version writes it: the fields the version adds, at their empty values. */
 function current(source) {
   const document = structuredClone(source);
-  document.version = 47;
+  document.version = 48;
   const { run, loops, camp } = document.game;
   for (const mapRun of [run, ...Object.values(loops).map((loop) => loop.run)]) {
     if (mapRun === null) continue;
     mapRun.dish ??= null;
     mapRun.cookingRandom ??= 11;
+    mapRun.dressingRandom ??= 13;
     for (const campfire of mapRun.campfires) {
       campfire.emberMinutesLeft ??= 0;
       campfire.embersUsed ??= false;
@@ -44,6 +45,7 @@ function current(source) {
   for (const entry of Object.values(camp.characters)) {
     entry.dish ??= null;
     entry.cookingRandom ??= 12;
+    entry.dressingRandom ??= 14;
   }
   return document;
 }
@@ -129,7 +131,7 @@ for (const [place, source, pick] of PLACES) {
     }
   });
 
-  test(`a dish or a stream of cooking badly formed or missing is refused in ${place}`, () => {
+  test(`a dish or a stream of cooking or dressing badly formed or missing is refused in ${place}`, () => {
     for (const dish of WRONG_DISHES)
       refused(
         edited(source, pick, (holder) => {
@@ -137,14 +139,15 @@ for (const [place, source, pick] of PLACES) {
         }),
         JSON.stringify(dish),
       );
-    for (const cookingRandom of WRONG_STREAMS)
-      refused(
-        edited(source, pick, (holder) => {
-          holder.cookingRandom = cookingRandom;
-        }),
-        String(cookingRandom),
-      );
-    for (const field of ["dish", "cookingRandom"])
+    for (const field of ["cookingRandom", "dressingRandom"])
+      for (const stream of WRONG_STREAMS)
+        refused(
+          edited(source, pick, (holder) => {
+            holder[field] = stream;
+          }),
+          `${field} ${stream}`,
+        );
+    for (const field of ["dish", "cookingRandom", "dressingRandom"])
       refused(
         edited(source, pick, (holder) => {
           delete holder[field];
@@ -247,6 +250,7 @@ test("a new map run starts with no dish and with a stream of cooking of its own"
   const { run } = send(fed, { mapId: "forest", characterId: 1 }, NOW).state;
   assert.equal(run.dish, null);
   assert.equal(run.cookingRandom, streamState(run.seed, "cooking"));
+  assert.equal(run.dressingRandom, streamState(run.seed, "dressing"));
 });
 
 test("a game of version 39 with the cook met holds the cooking, both dishes and the tree after the load", () => {

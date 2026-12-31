@@ -67,7 +67,7 @@ export type Condition = Markable<
   | ({ kind: "staminaBelow"; value: number } & Reversible)
   /** „Zapas”: compares the number of pieces of the item in the backpack (D-376). */
   | ({ kind: "itemBelow"; item: ItemId; value: number } & Reversible)
-  /** „Wolne miejsca w plecaku”: compares how many more pieces the backpack takes (D-376). */
+  /** „Wolne miejsca w plecaku”: compares the free places of the backpack (D-376). */
   | ({ kind: "backpackRoomBelow"; value: number } & Reversible)
   | ({ kind: "campfireLeftBelow"; value: number } & Reversible)
   | ({ kind: "healthBelow"; value: number } & Reversible)
@@ -169,6 +169,8 @@ export type Action = Markable<
   | { kind: "cookDish"; item: ItemId }
   /** „Ugotuj w garnku — {potrawa}”: cooks three portions of the dish in the big pot, which the branch „Duży garnek” opens (D-1026). */
   | { kind: "cookPot"; item: ItemId }
+  /** „Opraw — {tusza}”: takes a carcass out of the backpack and puts its meat in (D-1311). */
+  | { kind: "dress"; item: ItemId }
   | { kind: "tend"; item: ItemId }
   /** „Uderz — {rzecz}”: in a combat turn strikes with the weapon, taken from the main hand (D-144). */
   | { kind: "strike"; item: ItemId }
@@ -798,6 +800,11 @@ export type MapRun = {
    */
   cookingRandom: number;
   /**
+   * Generator state of the stream of dressing, a kind of draw of its own (D-22); started from the
+   * seed at the start.
+   */
+  dressingRandom: number;
+  /**
    * The successive game minutes, up to the latest, in which the character lost no health to cold or
    * hunger; 0 at start, and 0 in the game minute of death.
    */
@@ -1176,6 +1183,8 @@ export type CampCharacter = {
   flintRandom: number;
   /** Generator state of the stream of cooking at the camp (D-22). */
   cookingRandom: number;
+  /** Generator state of the stream of dressing at the camp (D-22). */
+  dressingRandom: number;
   /** The dish that works at the camp, or none. */
   dish: WorkingDish | null;
   /** The action under way, or none; `minutesLeft` from 1 up to `minutes`. */
@@ -1209,8 +1218,12 @@ export type Camp = {
   report: CampReportLine[];
 };
 
-/** Why a rule shows a fault: its own condition and that of its group contradict, another rule always covers it, or its stock threshold is too low. */
-export type RuleFaultReason = "contradictory" | "covered" | "threshold";
+/**
+ * Why a rule shows a fault: its own condition and that of its group contradict, another rule always
+ * covers it, no list brings the carcass it dresses, or its stock threshold is too low.
+ */
+export type RuleFaultReason =
+  "contradictory" | "covered" | "notBrought" | "threshold";
 
 /** A fault of a rule: its reason and the real milliseconds it has waited, from 0 to 15 000 (15 000 means the mark stands). */
 export type KeptRuleFault = { reason: RuleFaultReason; waitedMs: number };

@@ -83,7 +83,8 @@ export function faultWords(
 
 /**
  * The rule whose row an explanation sets apart with „Pokaż obie reguły” (D-811): the rule a threshold waits
- * on to gather, or the rule that covers a covered one; null for a contradictory rule, which has no cause.
+ * on to gather, or the rule that covers a covered one; null for a contradictory rule and for one whose
+ * carcass no list names, which no other rule causes.
  */
 export function causeOf(fault: RuleFault): RuleId | null {
   if (fault.kind === "threshold") return fault.gatherer;

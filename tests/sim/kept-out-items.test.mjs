@@ -5,7 +5,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
-import { composeRung, MAPS } from "../../dist/browser/sim/data/maps.js";
+import {
+  composeMaps,
+  composeRung,
+  MAPS,
+  ROWS,
+} from "../../dist/browser/sim/data/maps.js";
 import {
   createCharacter,
   restart,
@@ -27,7 +32,7 @@ import { newKnowingGame, completedByAll } from "./understanding-fixture.mjs";
 const T0 = 1_760_000_000_000;
 const entry = (item, count) => ({ item, count });
 const KEPT_OUT = ["rope", "stoneHatchet", "fiberTunic"];
-/** Las with the list and an entry cap of 5 pieces. */
+/** Las with the list and an entry cap of 5 places. */
 const LAID = { keepsOut: KEPT_OUT, carryIn: 5 };
 const GONE = { gone: "tłuk", count: 3 };
 /** The listed items stand above the others, so a listed one that took room would cut them. */
@@ -40,7 +45,7 @@ const TAKE = [
   entry("stick", 6),
 ];
 const CHEST = { rope: 5, stoneHatchet: 1, fiberTunic: 1, berry: 10, stick: 10 };
-/** What 5 pieces of the cap let in of `TAKE` with the listed items passed over: 4 berries and 1 stick. */
+/** What 5 places of the cap let in of `TAKE` with the listed items passed over: 4 berries and 1 stick. */
 const ENTERS = [entry("berry", 4), entry("stick", 1)];
 
 const chestPieces = () => [
@@ -188,7 +193,7 @@ test("a rung of a map with a list keeps the same items out", () => {
 });
 
 test("the cap is compared with the take list without the listed items", () => {
-  // decision: D-188 "On the page of a map, in the card „Wyślij na wyprawę” for the picked character (D-329), „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program, without the items the map's list keeps out (D-187), and the height of the character's backpack (D-64)."
+  // decision: D-188 "On the page of a map, in the card „Wyślij na wyprawę” for the picked character (D-329), „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} miejsc.” in `warning`, „miejsc” taking the form its number asks for, stands when its entry cap is below the smaller of the places that the things of the take list of that character's chosen program take together, without the items the map's list keeps out (D-187), and the height of the character's backpack (D-64)."
   const plan = { take: TAKE, bring: [] };
   // 15 pieces asked for in all, 10 of them of items the list lets in.
   const listed = { ...MAPS.forest, keepsOut: KEPT_OUT };
@@ -228,17 +233,37 @@ const DATA_LISTS = [
   },
   {
     id: "forestSaplings",
-    listed: ["fiber", "berry", "driedBerry", "mushroom"],
+    listed: [
+      "fiber",
+      "berry",
+      "driedBerry",
+      "mushroom",
+      "wolfCarcass",
+      "bearCarcass",
+      "meat",
+      "driedMeat",
+    ],
     letIn: ["berrySoup", "mossBrew", "mushroomsWithBerries", "stick", "flint"],
     worn: null,
   },
   {
     id: "slopeAlp",
-    listed: ["stick", "fiber", "berry", "driedBerry", "mushroom"],
+    listed: [
+      "stick",
+      "fiber",
+      "berry",
+      "driedBerry",
+      "mushroom",
+      "wolfCarcass",
+      "bearCarcass",
+      "meat",
+      "driedMeat",
+    ],
     letIn: ["berrySoup", "mossBrew", "mushroomsWithBerries", "lantern"],
     worn: null,
   },
-  // Las — rozstaje lists only what can be eaten (D-1092), so no piece in the hand is listed: no worn one.
+  // Las — rozstaje lists only what can be eaten and what is dressed or dried into it (D-1092), so no
+  // piece in the hand is listed: no worn one.
   {
     id: "forestCrossroads",
     listed: [
@@ -248,6 +273,10 @@ const DATA_LISTS = [
       "berrySoup",
       "mossBrew",
       "mushroomsWithBerries",
+      "wolfCarcass",
+      "bearCarcass",
+      "meat",
+      "driedMeat",
     ],
     letIn: ["stick", "moss", "lantern"],
     worn: null,
@@ -258,6 +287,7 @@ for (const { id, listed, letIn, worn: held } of DATA_LISTS) {
   test(`${MAPS[id].name} keeps out ${listed.join(" and ")}, and lets in ${letIn.join(", ")}`, () => {
     // invariant: trip-transfer
     // decision: D-187 "A map's data can also list items that do not go from the chest into a map run on it, each map with a list of its own or none, and the list keeps out no piece the gear holds."
+    // decision: D-1092 "Nothing that can be eaten, neither a food nor a dish, and no carcass and no meat goes from the chest into a map run on a map that asks in its solving condition for those on it to stay fed (D-136)."
     const names = (item) =>
       tripKeepsOut({ take: [entry(item, 1)], bring: [] }, MAPS[id]);
     assert.deepEqual(MAPS[id].keepsOut, listed);
@@ -294,14 +324,20 @@ const DISH_MAPS = ["forestSaplings", "slopeAlp"];
 for (const mapId of DISH_MAPS) {
   // Catches a food added to the data later, such as meat, that nobody put on the list.
   test(`${MAPS[mapId].name} keeps out every food of the data that is no dish, and lets every dish in`, () => {
-    // decision: D-1290 "Of all food, only dishes go from the chest into a map run on a map that asks for a dish (D-1023), and the list of items such a map keeps out (D-187) names every other food of the game's data."
+    // decision: D-1290 "Of all food, carcasses and meat, only dishes go from the chest into a map run on a map that asks for a dish (D-1023), and the list of items such a map keeps out (D-187) names every other food of the game's data, every carcass and meat."
     const foods = Object.keys(ITEMS).filter((id) => ITEMS[id].food);
     const dishes = foods.filter((id) => ITEMS[id].dish);
     assert.ok(dishes.length > 0, "precondition: the data hold a dish");
-    const keptOut = MAPS[mapId].keepsOut.filter((id) => ITEMS[id].food);
+    const carcassesAndMeat = ["wolfCarcass", "bearCarcass", "meat"];
+    const keptOut = MAPS[mapId].keepsOut.filter(
+      (id) => ITEMS[id].food || carcassesAndMeat.includes(id),
+    );
     assert.deepEqual(
       keptOut.toSorted(),
-      foods.filter((id) => !dishes.includes(id)).toSorted(),
+      [
+        ...foods.filter((id) => !dishes.includes(id)),
+        ...carcassesAndMeat,
+      ].toSorted(),
     );
   });
 
@@ -313,3 +349,45 @@ for (const mapId of DISH_MAPS) {
       assert.doesNotMatch(text, /potraw|zup|wywar|grzyb|gotow|kuchar|danie/i);
   });
 }
+
+// Catches a food that a marked map lets in because nobody wrote it on the map's list.
+test("a food added to the data, and what it is made of, stay out of the maps that keep food in the chest with no list touched", () => {
+  // decision: D-1092 "The list of items such a map keeps out (D-187) names every such thing the game's data hold, and the game works that part of the list out from the data of the things, with none of them written by hand at the map."
+  // decision: D-1290 "The game works that part of the list out from the data of the things, with none of them written by hand at the map."
+  // A food that is no dish, made of moss, which nothing else keeps out.
+  ITEMS.trialFood = {
+    ...ITEMS.mushroom,
+    recipe: { uses: [{ item: "moss", count: 1 }], minutes: 5 },
+  };
+  try {
+    const maps = composeMaps(ROWS);
+    assert.deepEqual(maps.forestSaplings.keepsOut, [
+      "fiber",
+      "berry",
+      "moss",
+      "driedBerry",
+      "mushroom",
+      "wolfCarcass",
+      "bearCarcass",
+      "meat",
+      "driedMeat",
+      "trialFood",
+    ]);
+    assert.deepEqual(maps.forestCrossroads.keepsOut, [
+      "berry",
+      "moss",
+      "driedBerry",
+      "mushroom",
+      "berrySoup",
+      "mossBrew",
+      "mushroomsWithBerries",
+      "wolfCarcass",
+      "bearCarcass",
+      "meat",
+      "driedMeat",
+      "trialFood",
+    ]);
+  } finally {
+    delete ITEMS.trialFood;
+  }
+});

@@ -4,7 +4,8 @@
 import {
   campCharacter,
   campEntry,
-  campProgramsOf,
+  campGame,
+  campPassed,
   campStore,
   rule,
   under,
@@ -12,17 +13,10 @@ import {
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { campLanded } from "../../dist/browser/sim/camp-landing.js";
-import {
-  campCharacterMinute,
-  campFrame,
-  campFrameState,
-  campMinuteStarts,
-} from "../../dist/browser/sim/camp-minutes.js";
 import { campPick } from "../../dist/browser/sim/camp-pick.js";
 import { leftCamp, returnedToCamp } from "../../dist/browser/sim/camp-state.js";
-import { createCharacter, withSaveTime } from "../../dist/browser/sim/game.js";
+import { withSaveTime } from "../../dist/browser/sim/game.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
-import { newKnowingGame } from "./understanding-fixture.mjs";
 import { frozen } from "./frozen.mjs";
 
 const EAT_SOUP = { kind: "eat", item: "berrySoup" };
@@ -39,48 +33,25 @@ const ending = (action, rest = {}) =>
 const cook = (ranks = {}) => campCharacter("cook", { cooking: ranks });
 
 /** A game of `people`, cooks unless they say otherwise, with the camp as given. */
-function game(
-  people,
-  { pieces = {}, fire = 0, embers = 0, used = false } = {},
-) {
-  let state = newKnowingGame();
-  for (const { archetype = "cook" } of people)
-    state = createCharacter(state, "Ala", archetype).state;
-  const characters = {};
-  const team = state.team.characters.map((character, index) => {
-    const { ranks, entry = {} } = people[index];
-    characters[character.id] = campEntry(entry);
+function game(people, { pieces, fire = 0, embers = 0, used = false } = {}) {
+  const state = campGame(people, {
+    archetype: "cook",
+    pieces,
+    campfireMinutes: fire,
+    emberMinutesLeft: embers,
+    embersUsed: used,
+  });
+  const characters = state.team.characters.map((character, index) => {
+    const { ranks } = people[index];
     return ranks
       ? { ...character, skills: { ...character.skills, ...ranks } }
       : character;
   });
-  const { programs, campPrograms } = campProgramsOf(people);
-  return {
-    ...state,
-    programs: [...state.programs, ...programs],
-    nextProgramId: 40,
-    campPrograms,
-    team: { ...state.team, characters: team, chest: { pieces } },
-    camp: {
-      campfireMinutes: fire,
-      emberMinutesLeft: embers,
-      embersUsed: used,
-      leaveAtLeast: {},
-      characters,
-      report: [],
-    },
-  };
+  return { ...state, team: { ...state.team, characters } };
 }
 
-function passed(state, minutes, counted = false) {
-  let frame = campFrame(state);
-  for (let minute = 0; minute < minutes; minute += 1) {
-    frame = campMinuteStarts(frame);
-    for (const index of state.team.characters.keys())
-      frame = campCharacterMinute(frame, index, counted);
-  }
-  return campFrameState(frame);
-}
+const passed = (state, minutes, counted = false) =>
+  campPassed(state, minutes, counted);
 
 const entryOf = (state, index = 0) =>
   state.camp.characters[state.team.characters[index].id];
@@ -119,7 +90,7 @@ test("the pot gives 3 portions and one practice, and the extra portion is drawn 
 test("an extra portion with no room left in the chest is lost", () => {
   // A chest above its capacity loads as it stands (D-386), so only there is the room this short.
   const who = cook({ extraPortion: 1 });
-  // 60 pieces fit: 59 others stay once the 3 berries left, so one portion fits and no second one.
+  // The chest has 60 places: 59 others stay once the 3 berries left, so one portion fits and no second one.
   const result = campLanded(
     campStore({ berry: 3, moss: 59 }, { fire: 10 }),
     who,

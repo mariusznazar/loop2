@@ -823,9 +823,9 @@ test("„Wejdzie: …” is what a send takes from the chest for the picked char
 // clipped-plan line read; no map of the data cuts a plan today, so the case gives Las an entry cap for its
 // length. Catches a line that reads the carrying capacity alone.
 test("the height of the backpack, raised by the item worn on „Plecy”, is what „Wejdzie: …” and the clipped-plan warning read", async () => {
-  // decision: D-64 "The backpack's cap counts the pieces of all items together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
-  // decision: D-64 "The carrying capacity of a new character is 15 pieces"
-  // decision: D-188 "On the page of a map, in the card „Wyślij na wyprawę” for the picked character (D-329), „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program, without the items the map's list keeps out (D-187), and the height of the character's backpack (D-64)."
+  // decision: D-64 "The backpack's cap counts the places that all its items take together, and its height is the character's carrying capacity, raised by the item worn on „Plecy” where one is worn."
+  // decision: D-64 "The carrying capacity of a new character is 15 places"
+  // decision: D-188 "On the page of a map, in the card „Wyślij na wyprawę” for the picked character (D-329), „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} miejsc.” in `warning`, „miejsc” taking the form its number asks for, stands when its entry cap is below the smaller of the places that the things of the take list of that character's chosen program take together, without the items the map's list keeps out (D-187), and the height of the character's backpack (D-64)."
   await withPage(async (page) => {
     const map = MAPS.forest;
     MAPS.forest = { ...map, carryIn: 18 };
@@ -864,7 +864,7 @@ test("the height of the backpack, raised by the item worn on „Plecy”, is wha
       );
       assert.equal(
         warning(),
-        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 18 sztuk.",
+        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 18 miejsc.",
       );
     } finally {
       MAPS.forest = map;
@@ -876,7 +876,7 @@ test("the height of the backpack, raised by the item worn on „Plecy”, is wha
 // main button, and a plan that fits shows no line. Catches a line in the wrong place and one that stays.
 test("a map that cuts the plan shows the clipped-plan line and what enters cut, in the order of the card", async () => {
   // decision: D-179 "The backpack is the cap on both sides, a map may add a stricter cap of its own down to zero, and a trip plan over the map's cap does not keep the character from entering the map: it goes in cut, and the player is told so beforehand"
-  // decision: D-188 "On the page of a map, in the card „Wyślij na wyprawę” for the picked character (D-329), „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} sztuk.” in `warning` stands when its entry cap is below the smaller of the take list's requested total in that character's chosen program, without the items the map's list keeps out (D-187), and the height of the character's backpack (D-64)."
+  // decision: D-188 "On the page of a map, in the card „Wyślij na wyprawę” for the picked character (D-329), „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} miejsc.” in `warning`, „miejsc” taking the form its number asks for, stands when its entry cap is below the smaller of the places that the things of the take list of that character's chosen program take together, without the items the map's list keeps out (D-187), and the height of the character's backpack (D-64)."
   const copy = structuredClone(MAPS.forest);
   try {
     MAPS.forest.carryIn = 5;
@@ -895,7 +895,7 @@ test("a map that cuts the plan shows the clipped-plan line and what enters cut, 
       const card = page.root.querySelector(".send-card");
       assert.equal(
         text(card, ".trip-warning"),
-        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 5 sztuk.",
+        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 5 miejsc.",
       );
       assert.equal(text(card, ".send-card-enters"), "Wejdzie: patyk 5");
       assert.deepEqual(kinds(card), [
