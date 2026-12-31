@@ -7942,10 +7942,9 @@ The dressing, „Opraw — {tusza}”, which the cook alone carries out (D-479),
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-120 · derives from D-142 · derives from D-479
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
-  - complies: a cook with an empty main hand and no campfire on its tile that dresses a carcass; the same carcass in the backpack after a wolf broke the dressing off
-  - violates: „Opraw” refused with no stone knife; „Opraw” refused where no campfire burns; the carcass gone at the start of the dressing
+- **Verification:** No invariant and no test checks what the dressing needs at the camp. An agent compares a change with that part:
+  - complies: a cook at the camp that dresses a carcass of the chest while the campfire does not burn
+  - violates: „Opraw” refused at the camp with no stone knife, or where the campfire does not burn
 - **Origin:** none
 
 *Rationale:* The carcass already costs 5 places and a beaten animal, and a tool or a fire more would ask the program for another stock before the first meat. The knife in the hand of the cook is a picture and no thing of the backpack. An attack breaks off a making the same way (D-142). That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -8900,9 +8899,9 @@ Every character may feed those on a map (D-1090), and each portion given with �
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-191 · derives from D-193 · derives from D-953 · derives from D-1026 · derives from D-1091 · derives from D-1312
-- **Verification:** No invariant and no test checks which skill the use of the sword in a fight or the dressing of a carcass grows. An agent compares a change with that part:
-  - complies: a strike of the sword adding practice to „Walka bronią jednoręczną”; one dressing that gives 3 pieces of meat adding 1 practice to „Oprawianie”
-  - violates: a strike of the sword adding practice to „Praca przy piecu”; a dressing adding practice to „Gotowanie”
+- **Verification:** No invariant and no test checks which skill the use of the sword in a fight grows. An agent compares a change with that part:
+  - complies: a strike of the sword adding practice to „Walka bronią jednoręczną”
+  - violates: a strike of the sword adding practice to „Praca przy piecu”
 - **Origin:** none
 
 *Rationale:* The archetypes are to make sense: the mage makes simple food, heals and keeps a fire, but does not know making well enough to make a hatchet, which is the craftsman's work. A skill of its own for weapons, for tools and for clothing lets two craftsmen be different specialists, as two characters of one archetype differ by the branches they bought. The rope goes into the recipes of weapons, tools and the hide carrier and into the repair alone, so it is the craftsman's too. Accepted with it: three trees to design and to balance in place of one, and the mage helping the craftsman only by enchanting and by the loot of combat. Extraction is a trade the craftsman learns and the mage does not, so it has a skill of its own. One skill for all that is done at a furnace is a simple rule, and nothing done there teaches twice. Accepted with it: a grown „Wytwarzanie broni” gives the sword nothing, which may surprise a player, and the choice is dear to undo once players hold levels. For the furnace it is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. The lantern holds the flame of the mage, and „Płomyk” is among the predispositions of the mage alone, so no ban is needed for the others; that too is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. Handing somebody a berry asks for no trade, so every character may do it, and what it teaches is a skill every character has. Accepted with it: a mage with a grown gathering can solve a map of the cook on raw berries and get its recipe with no cook played. That a portion given grows „Jedzenie” is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. A mage does not know how to dress an animal; the cook does, and a later hunter may.
@@ -9892,9 +9891,7 @@ The meeting brings the dressing of carcasses as well, „Opraw” (D-1313), and 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-118 · derives from D-121 · derives from D-541 · derives from D-195 · derives from D-1312 · derives from D-1313
-- **Verification:** No invariant and no test checks that the meeting brings „Opraw” and its tree. An agent compares a change with that part:
-  - complies: a player who meets the cook with no animal beaten yet knowing „Opraw” and „Oprawianie”
-  - violates: „Opraw” brought by the first beaten wolf, or by the first carcass in the backpack
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* work at the camp discovers nothing (D-1006), and lanterns are made there too, so the meeting itself brings the lighting, and not the first lantern made. A character that has lit a fire has to know how to feed it, while a condition on nature energy would never hold for one that has none. What the meeting brings is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. „Opraw” comes with the one who does it, as the cookings do.
@@ -12662,9 +12659,9 @@ Besides these the pick of an action holds the group „Funkcje” with the playe
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-288
-- **Verification:** No invariant and no test checks the columns of the cells of a pick, or the place of „Opraw”. An agent compares a change with that part:
-  - complies: the cells in two columns in the computer layout and in one at a page area 360 px wide; „Opraw” between „Ugotuj w garnku” and „Nakarm”
-  - violates: two columns of cells at a page area 360 px wide; „Opraw” in Wytwarzanie
+- **Verification:** No invariant and no test checks the columns of the cells of a pick. An agent compares a change with that part:
+  - complies: the cells in two columns in the computer layout and in one at a page area 360 px wide
+  - violates: two columns of cells at a page area 360 px wide
 - **Origin:** none
 
 *Rationale:* cells give a condition one click and keep one control for every pick (D-288). The conditions take named groups, as the actions do, so that the player finds a condition by what it asks of — the body, the backpack, the terrain — and „Zdrowie przeciwnika”, which asks of none of them, stands with „Zawsze” under Inne; a pick shows one group at a time, so that it stays short under the row it opens from, which a pick of every cell at once did not. Accepted with it: a condition sought in another group than its own takes a click on the name of its group first. „Wyrzuć” stands
