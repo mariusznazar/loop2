@@ -1,3 +1,4 @@
+import type { ItemId } from "./items.js";
 import type { Gender } from "./resources.js";
 
 /** Who one of those fed on a map is (D-1090), in the forms the sentences about them take. */
@@ -6,10 +7,12 @@ export type FedPersonDef = {
   name: string;
   /** The grammatical gender of the name, which a verb that agrees with it takes. */
   gender: Gender;
-  /** „zjadł” or „zjadła”, as the gender asks. */
+  /** „zjadł”, „zjadła” or „zjadło”, as the gender asks. */
   ate: string;
-  /** „głodny” or „głodna”, as the gender asks. */
+  /** „głodny”, „głodna” or „głodne”, as the gender asks. */
   hungry: string;
+  /** The group it is one of; a map holds those of one group alone. */
+  group: FedGroupId;
 };
 
 export const FED_PEOPLE = {
@@ -18,12 +21,28 @@ export const FED_PEOPLE = {
     gender: "masculine",
     ate: "zjadł",
     hungry: "głodny",
+    group: "wanderers",
   },
   girl: {
     name: "Dziewczynka",
     gender: "feminine",
     ate: "zjadła",
     hungry: "głodna",
+    group: "wanderers",
+  },
+  lynx: {
+    name: "Rysica",
+    gender: "feminine",
+    ate: "zjadła",
+    hungry: "głodna",
+    group: "lynxes",
+  },
+  lynxKitten: {
+    name: "Rysiątko",
+    gender: "neuter",
+    ate: "zjadło",
+    hungry: "głodne",
+    group: "lynxes",
   },
 } as const satisfies Record<string, FedPersonDef>;
 
@@ -40,9 +59,14 @@ export type FedGroupDef = {
   wellFed: string;
   /** The fed of them in the genitive, as a sentence about their time needs it. */
   wellFedOf: string;
+  /**
+   * What they eat (D-1091): "asTheCharacter" for every food of a character, with the satiety it gives
+   * the character, or else the things alone that stand here, each with the satiety a portion gives.
+   */
+  eats: "asTheCharacter" | Partial<Record<ItemId, number>>;
 };
 
-/** The words and the picture of each group of those fed, by the group (D-1090, D-1093). */
+/** The words, the picture and the food of each group of those fed, by the group (D-1090, D-1093). */
 export const FED_GROUPS = {
   wanderers: {
     name: "wędrowcy",
@@ -50,6 +74,7 @@ export const FED_GROUPS = {
     counted: { one: "wędrowiec", few: "wędrowców", many: "wędrowców" },
     wellFed: "najedzeni",
     wellFedOf: "najedzonych wędrowców",
+    eats: "asTheCharacter",
   },
   lynxes: {
     name: "rysie",
@@ -57,8 +82,11 @@ export const FED_GROUPS = {
     counted: { one: "ryś", few: "rysie", many: "rysiów" },
     wellFed: "najedzone",
     wellFedOf: "najedzonych rysiów",
+    eats: { meat: 50, driedMeat: 50 },
   },
 } as const satisfies Record<string, FedGroupDef>;
+
+export type FedGroupId = keyof typeof FED_GROUPS;
 
 /** Another name of the wanderers, for the view, which knows one group. */
 export const FED_GROUP = FED_GROUPS.wanderers;
@@ -67,4 +95,5 @@ export const FED_GROUP = FED_GROUPS.wanderers;
 export const FED_REASONS = {
   absent: "nie ma tu podopiecznych",
   atThem: "już przy podopiecznych",
+  uneaten: "tego tu nie jedzą",
 } as const;

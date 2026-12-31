@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { actionPrice } from "../../dist/browser/sim/action-price.js";
 import { newBackpack } from "../../dist/browser/sim/character.js";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
+import { checkMap } from "../../dist/browser/sim/data/map-checks.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import * as game from "../../dist/browser/sim/game.js";
 import { startLoop, passLoops } from "../../dist/browser/sim/loop.js";
@@ -30,6 +31,8 @@ const feeding = (item) =>
 const IDLE = programFromRules();
 const HERE = { at: { col: 1, row: 1 }, people: ["oldMan", "girl"] };
 const AWAY = { at: { col: 3, row: 3 }, people: ["oldMan", "girl"] };
+const LYNXES = { at: HERE.at, people: ["lynx", "lynxKitten"] };
+const LYNXES_AWAY = { at: AWAY.at, people: LYNXES.people };
 
 /** A test whose map Las holds those fed where `fed` says. */
 const fedTest = (name, body, fed = HERE) =>
@@ -143,6 +146,86 @@ fedTest("the count is read after the portion is given", () => {
   assert.deepEqual(
     events.filter((event) => event.kind === "fedHungry"),
     [],
+  );
+});
+
+for (const meat of ["meat", "driedMeat"]) {
+  fedTest(
+    `the lynxes get 50 satiety of a portion of ${meat}`,
+    () => {
+      // decision: D-1091 "The data of those fed say what they eat and how much satiety a portion of each thing gives them: the wanderers eat everything a character eats, with the satiety it gives a character, and the lynxes eat raw meat and dried meat alone, 50 satiety each, and no dish, „gulasz” included."
+      const { run } = fedOnce(meat, [90], [40]);
+      assert.deepEqual(satieties(run), [87, 87]);
+      assert.equal(run.character.backpack[meat], 0);
+      assert.deepEqual(
+        run.fed.map((person) => person.dish),
+        [null, null],
+      );
+    },
+    LYNXES,
+  );
+}
+
+fedTest("the wanderers eat dried meat as a character does", () => {
+  const { run } = fedOnce("driedMeat", [40], [90]);
+  assert.deepEqual(satieties(run), [87, 87]);
+});
+
+fedTest(
+  "at equal satiety the lynx, the first of the data, takes the meat",
+  () => {
+    const { run } = fedOnce("meat", [40], [40]);
+    assert.deepEqual(satieties(run), [87, 37]);
+  },
+  LYNXES,
+);
+
+for (const item of ["berry", "berrySoup", "mushroomsWithBerries"]) {
+  fedTest(
+    `the lynxes do not eat ${item}, with a portion of it or without`,
+    () => {
+      // decision: D-380 "At „Nakarm” „nie ma tu podopiecznych” stands before „tego tu nie jedzą”, and both stand before the lack of the portion."
+      for (const items of [{}, { [item]: 1 }])
+        assert.equal(
+          actionRefusal(sent(IDLE, items), feed(item)),
+          "tego tu nie jedzą",
+        );
+    },
+    LYNXES,
+  );
+}
+
+fedTest("the wanderers do not eat raw meat", () => {
+  // decision: D-1091 "„Nakarm” does not start with a thing that those on the map do not eat."
+  for (const items of [{}, { meat: 1 }])
+    assert.equal(
+      actionRefusal(sent(IDLE, items), feed("meat")),
+      "tego tu nie jedzą",
+    );
+});
+
+fedTest(
+  "away from the lynxes their absence is named before what they eat",
+  () => {
+    for (const items of [{}, { berry: 1 }])
+      assert.equal(
+        actionRefusal(sent(IDLE, items), feed("berry")),
+        "nie ma tu podopiecznych",
+      );
+  },
+  LYNXES_AWAY,
+);
+
+test("a map that names those of two groups is refused", () => {
+  const map = { ...MAPS.forest, fed: HERE };
+  assert.doesNotThrow(() => checkMap("probe", map));
+  assert.throws(
+    () =>
+      checkMap("probe", {
+        ...map,
+        fed: { at: HERE.at, people: ["lynx", "girl"] },
+      }),
+    /probe.*two groups/,
   );
 });
 

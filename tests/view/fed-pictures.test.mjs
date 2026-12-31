@@ -18,6 +18,8 @@ import { decodePng } from "./png-pixels.mjs";
 const PICTURES = {
   oldMan: { file: "fed-old-man.png", width: 21, height: 34, frames: 2 },
   girl: { file: "fed-girl.png", width: 21, height: 28, frames: 2 },
+  lynx: { file: "fed-lynx.png", width: 27, height: 28, frames: 2 },
+  lynxKitten: { file: "fed-lynx-kitten.png", width: 16, height: 17, frames: 2 },
 };
 const LOG = { file: "fed-log.png", width: 45, height: 10, frames: 1 };
 
@@ -68,6 +70,13 @@ function takesFedColumns(spot) {
   return past > left && first < right;
 }
 
+test("the lynxes take columns among those of the wanderers, and the log is the wanderers' alone", () => {
+  const { people, log } = SCENE_FED;
+  assert.deepEqual(columnsOf(people.lynxKitten), [192, 208]);
+  assert.deepEqual(columnsOf(people.lynx), [210, 237]);
+  assert.equal(log.group, "wanderers");
+});
+
 /** Each resource of a map of those fed whose prop takes a column of theirs, as "map resource". */
 const propsOverFed = () =>
   Object.entries(MAPS)
@@ -112,6 +121,12 @@ test("the scene loads the pictures of those fed and their log for a map of any k
     onFailed: () => {},
   });
   loader.load({ pictures: {}, ground: { file: "made-up-ground.png" } });
-  for (const file of ["fed-log.png", "fed-old-man.png", "fed-girl.png"])
+  for (const file of [
+    "fed-log.png",
+    "fed-old-man.png",
+    "fed-girl.png",
+    "fed-lynx.png",
+    "fed-lynx-kitten.png",
+  ])
     assert.ok(asked.includes(`/sprites/${file}`), file);
 });

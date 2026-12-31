@@ -84,6 +84,8 @@ export type ActionDef = {
    */
   itemTargets?: {
     property: TargetProperty;
+    /** Where present, a second property: the items whose row holds it are targets too. */
+    secondProperty?: TargetProperty;
     /** Where present, narrows the targets to the items kept piece by piece (D-469). */
     keptPieceByPiece?: true;
   };
@@ -548,8 +550,8 @@ export const ACTIONS = {
     description:
       "Dzieli tuszę na mięso; tuszę trzeba najpierw wpisać na listę „Wynieś”.",
   },
-  // „Nakarm” takes the targets of the items that are food, the dishes among them, and uses up a piece
-  // of its target (D-1091).
+  // „Nakarm” takes the targets of the items that are food, the dishes among them, and of the food of
+  // animals alone, and uses up a piece of its target (D-1091).
   feed: {
     label: "Nakarm",
     question: "Czym nakarmić?",
@@ -557,7 +559,7 @@ export const ACTIONS = {
     status: "Karmi",
     minutes: 5,
     addsToBackpack: "none",
-    itemTargets: { property: "food" },
+    itemTargets: { property: "food", secondProperty: "animalFood" },
     revealedBy: { kind: "fedEntered" },
     icon: "feed",
     plate: "fire",
