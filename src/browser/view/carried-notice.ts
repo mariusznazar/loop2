@@ -3,11 +3,14 @@
 // and keeps only the sentences with something to say; the names are plain text of the document, so the
 // view shows them as text and nothing here marks them up. Plain functions that draw nothing.
 import type { CarryingLoss, CarryingReport } from "../sim/carried-save.js";
+import { CONDITIONS } from "../sim/data/conditions.js";
 
 const NEW_VERSION =
   "Gra ma nową wersję. Twoje postacie, skrzynka i programy zostały.";
 const RESCUED = "Zapis był uszkodzony. Gra wczytała z niego to, co się dało.";
 const OUTINGS_ENDED = "Trwające wyprawy i pętle zostały zakończone.";
+/** What changed in the fight and what answers it (D-1244); the condition is named as the game names it. */
+const FIGHT_CHANGED = `Czynności w walce zużywają siły, a część zwierząt broni się przed bronią: odpowiada na to warunek „${CONDITIONS.opponentPrepares.label}”.`;
 
 /** A kept copy of a manual map run has no words of its own in the decision; these are the wording of this notice. */
 const KEPT_PROGRAM = (name: string) =>
@@ -82,6 +85,7 @@ export function carriedNotice(report: CarryingReport): string[] {
     );
   if (report.keptProgram !== null)
     sentences.push(KEPT_PROGRAM(report.keptProgram));
+  if (report.fightChanged) sentences.push(FIGHT_CHANGED);
   if (report.programsPassedOver.length > 0)
     sentences.push(
       PASSED_OVER(report.programsPassedOver, report.passedOverWords),
