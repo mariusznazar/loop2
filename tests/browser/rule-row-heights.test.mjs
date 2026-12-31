@@ -136,6 +136,33 @@ for (const layout of Object.keys(LAYOUTS)) {
     assert.ok(reasons.some((reason) => reason?.length > 50));
   });
 
+  // Catches a long action that breaks into a second line only as a reason comes to stand beside it.
+  test(`a row is as high with its reason as with the reason taken away in the ${layout} layout`, async () => {
+    // decision: D-1371 "In the computer layout the reason stands after the action, on its line, and a long action breaks early enough to leave room for the first letters of a reason, in a map run also where the rule names none."
+    await game.onPage({ layout, player: players.after }, async ({ page }) => {
+      await openProgram(page);
+      await row(page, ACTING_USE).locator(".collapser").click();
+      await settled(page);
+      const rows = await page
+        .locator(`${OPEN_SCREEN} .rule-list-row`)
+        .filter({ has: page.locator(".rule-act > .rule-reason") })
+        .evaluateAll((each) =>
+          each.map((one) => {
+            const height = () => one.getBoundingClientRect().height;
+            const beside = height();
+            const action = one.querySelector(".rule-action").textContent;
+            one.querySelector(".rule-reason").remove();
+            return { action, beside, alone: height() };
+          }),
+        );
+      assert.ok(rows.length > 0, "a row with a reason");
+      assert.deepEqual(
+        rows.filter(({ beside, alone }) => beside !== alone),
+        [],
+      );
+    });
+  });
+
   // Catches a place too low for the longest reason, so that the fields under it move as it comes.
   test(`the longest reason fits the place kept for it in the editing in the ${layout} layout`, async () => {
     // decision: D-1371 "The editing of a rule of the copy shows the whole reason in `warning` under the sentence of the rule (D-288), in a place that has room for the longest reason of the game and stays, empty, where the rule names none."
