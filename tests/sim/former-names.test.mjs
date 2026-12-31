@@ -476,12 +476,14 @@ test("the removed tree of simple tools and its branch answer with the names the 
 });
 
 test("the three removed branches answer with the names the player read", () => {
+  // decision: D-498 "The game has no branch „Parowanie”, „Kop w łapę” or „Zwinny odskok”, and nothing stands in their place."
   for (const [id, name] of [
     ["parry", "Parowanie"],
     ["pawKick", "Kop w łapę"],
     ["agileDodge", "Zwinny odskok"],
   ]) {
     assert.deepEqual(formerIdentifier("branches", id), { kind: "gone", name });
+    assert.equal(Object.hasOwn(BRANCHES, id), false, id);
   }
 });
 

@@ -17,6 +17,7 @@ import {
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
+import { BALANCE } from "../../dist/browser/sim/data/balance.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { emptyProgram } from "../../dist/browser/sim/programs.js";
 import { BodyRowCells } from "../../dist/browser/view/body-row-cells.js";
@@ -102,7 +103,7 @@ const SATIETY_EXPLANATION =
 const TEMPERATURE_EXPLANATION =
   "Poniżej 35 °C postać marznie — traci 0,35 zdrowia na minutę, a passa się zeruje. Otoczenie 0 °C: temperatura spada tu o 0,024 °C na minutę, a ognisko podnosi ją o 0,5 °C na minutę, najwyżej do 37 °C.";
 const ENERGY_EXPLANATION =
-  "Czary kosztują energię natury; pusta energia nie odbiera zdrowia, zamyka tylko czary. Energia wraca o 0,5 na minutę, ale tylko przy sytości od 60 %, najwyżej do 100.";
+  "Czary kosztują energię natury, a w walce także czynności: „Odskocz” po 5, „Uderz” i „Rzuć” po 4, pozostałe czynności nic. W walce energia nie wraca, a czaru ani czynności, na które jej nie starcza, postać nie wykonuje. Pusta energia nie odbiera zdrowia. Poza walką energia wraca o 0,5 na minutę, ale tylko przy sytości od 60 %, najwyżej do 100.";
 // Ala bought no rank of „Szybkie gojenie”, so health comes back by the data's 0.05 a minute (D-387).
 const HEALTH_EXPLANATION =
   "Poza walką zdrowie spada o 0,35 na minutę, gdy postać marznie, i o kolejne 0,35, gdy głoduje, a gdy ani nie marznie, ani nie głoduje, wraca o 0,05 na minutę. W walce spada od ciosów stworzeń. Przy zerze postać ginie.";
@@ -179,6 +180,24 @@ test("an open explanation stands in the flow of the row, between the cells and w
       ["block", "static", "none"],
     );
   });
+});
+
+// Breaks: the explanation says that nothing comes back in a fight where the data give a return.
+test("where the data give nature energy a return in a round, the explanation names it", () => {
+  // decision: D-1260 "The resources come back at the end of a round, after both turns, also in a round in which the creature loses its turn."
+  const { regainPerRound } = BALANCE.natureEnergy;
+  BALANCE.natureEnergy.regainPerRound = 3;
+  try {
+    assert.equal(
+      bodyExplanation("natureEnergy", MAPS.forestEdge),
+      ENERGY_EXPLANATION.replace(
+        "W walce energia nie wraca",
+        "W walce na koniec rundy wraca 3",
+      ),
+    );
+  } finally {
+    BALANCE.natureEnergy.regainPerRound = regainPerRound;
+  }
 });
 
 test("a click on another cell switches the explanation, and at most one stands open", async () => {

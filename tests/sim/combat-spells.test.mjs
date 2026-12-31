@@ -8,7 +8,7 @@ import { programFromRules } from "./program-fixture.mjs";
 const ALWAYS = { kind: "always" };
 const rule = (action) => ({ condition: ALWAYS, action: { kind: action } });
 const HEALTHY = { temperature: 37, satiety: 100, health: 100 };
-// This real generator state draws 0.0074537..., below the 0.01 chance of Las — głębiej.
+// This real generator state draws 0.0074537..., below the 0.028 chance of Las — głębiej.
 const HIT = 35;
 
 /** The skills with one rank of „Mocniejsza iskra”: 10 practice give its 1 point. */

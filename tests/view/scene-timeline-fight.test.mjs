@@ -48,6 +48,8 @@ const turnsOf = (...actions) => ({
   kind: "turns",
   result: {
     exchanges: actions.map((action) => ({
+      announced: 0,
+      defends: false,
       creatureAction: bite,
       characterAction: action.action ? action : did(action),
     })),
@@ -197,7 +199,8 @@ test("the wolf runs in from the right edge in 300 ms divided by the pace, to the
     const at = (share) => wolf(scene.at(1000 + share * lasts));
     assert.deepEqual(at(0), ["wolf-run.png", 0, 336], `${pace}×`);
     assert.deepEqual(at(0.5).toSpliced(1, 1), ["wolf-run.png", 269.5]);
-    assert.deepEqual(at(1), ["wolf-idle.png", 0, 203], `${pace}×`);
+    // It arrives in the pose of the blow it announced.
+    assert.deepEqual(at(1), ["wolf-poses.png", 0, 203], `${pace}×`);
     const running = wolfOf(scene.at(1000));
     assert.deepEqual([running.faces, running.mirrored], ["left", false]);
   }
@@ -233,7 +236,13 @@ test("a spell shows its picture on its way to the wolf, the flash over it, behin
     ["fight-spells.png", 4, 206.9, 136.92, false],
   ]);
   const order = flashing.things.map((thing) => thing.mark ?? fileOf(thing));
-  assert.deepEqual(order.slice(-4, -1), ["wolf-idle.png", "spell", "spell"]);
+  // Over the flash stands the sign of the blow the wolf announced.
+  assert.deepEqual(order.slice(-5, -1), [
+    "wolf-idle.png",
+    "spell",
+    "spell",
+    "sign",
+  ]);
 });
 
 test("a sign stands on the wolf, mirrored with it, behind the mage", () => {
@@ -246,7 +255,12 @@ test("a sign stands on the wolf, mirrored with it, behind the mage", () => {
     const turns = turnsOf(did(GALE, { damage: 0 }), KICK, KICK);
     const scene = attacked(turns, { from, reducedMotion: true });
     const shown = scene.at(2000);
-    assert.deepEqual(marked(shown, "sign").map(placed), [expected]);
+    // Above the stars stands the sign of the blow the wolf announced.
+    const [file, , x, , mirrored] = expected;
+    assert.deepEqual(marked(shown, "sign").map(placed), [
+      expected,
+      [file, 12, x, 88.4, mirrored],
+    ]);
     assert.equal(shown.things.at(-1), shown.character);
   }
 });
@@ -301,7 +315,7 @@ test("after a change of the program the turns from the changed one show the new 
 test("under reduced motion each turn is a still picture, the wolf at its place from the attack", () => {
   // decision: D-317 "The blows and spells of a fight flash at most three times in a second, and under that setting the movements of a fight stand still as pictures."
   const scene = attacked(THREE_KICKS, { reducedMotion: true });
-  assert.deepEqual(wolf(scene.at(1100)), ["wolf-idle.png", 0, 203]);
+  assert.deepEqual(wolf(scene.at(1100)), ["wolf-poses.png", 0, 203]);
   for (const ms of [1400, 2200]) {
     assert.deepEqual(wolf(scene.at(ms)), ["wolf-poses.png", 6, 206]);
     assert.deepEqual(scene.at(ms).character, posed("kick", null));

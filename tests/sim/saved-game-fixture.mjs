@@ -1463,7 +1463,6 @@ export const DOCUMENT = {
             pocket3: null,
             back: null,
           },
-
           natureEnergy: 0.5,
           wrap: { kind: "timed", minutesLeft: 57 },
         },
@@ -2211,7 +2210,6 @@ export const DOCUMENT = {
               characterHealth: 40,
               creatureHealth: 47,
               outcome: "characterFled",
-
               exchanges: [
                 {
                   announced: 0,

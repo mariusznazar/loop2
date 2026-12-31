@@ -45,11 +45,11 @@ const COLD_DEATH_MINUTE = 243;
 const EDGE = { mapId: "forestEdge", characterId: 1 };
 const FOREST_DEEP = { mapId: "forestDeep", characterId: 1 };
 /**
- * A state of the attack generator whose next draw is below the 0.01 chance of the wolf of Las —
+ * A state of the attack generator whose next draw is below the 0.028 chance of the fox of Las —
  * głębiej, so that the attack comes in the first minute the map allows it: game minute 181
  * (`tests/sim/encounters.test.mjs`).
  */
-const WOLF_DRAW = 35;
+const FOX_DRAW = 35;
 const HEALTHY = { temperature: 37, satiety: 100, health: 100 };
 /** One game minute from a death of cold: chilled, with health the next minute takes away. */
 const DYING = { temperature: 30, satiety: 100, health: 0.1 };
@@ -156,7 +156,7 @@ function dyingNext(state, id) {
 /**
  * The game with the earning loop of Ala alone started on Las — głębiej, the map of the wolf, and saved at
  * `S`, her map run in game minute 180 with `body`, an exploration under way and the attack generator
- * at `WOLF_DRAW`: the attack comes in the next game minute.
+ * at `FOX_DRAW`: the attack comes in the next game minute.
  */
 function wolfNext(body = HEALTHY) {
   const solved = completedByAll({
@@ -166,7 +166,7 @@ function wolfNext(body = HEALTHY) {
   const started = withSaveTime(startLoop(solved, FOREST_DEEP, S).state, S);
   const prepared = changingRun(started, 1, {
     minute: 180,
-    attackRandom: WOLF_DRAW,
+    attackRandom: FOX_DRAW,
     body: { ...body },
     streak: 180,
     current: {

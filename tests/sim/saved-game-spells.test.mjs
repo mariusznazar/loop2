@@ -103,7 +103,7 @@ function documentWithFight() {
  * a fight with the wolf resolved in its game minute 0 as her map run's last combat — with what the
  * spells leave written into it by hand: Ala's map run character holds „Druga skóra” and „Zawierucha”
  * bought, the map run an Otulina of 40 minutes, and the result of its last encounter an Otulina of 2
- * blows, 62.5 nature energy, the flight as its result and, in place of the turn that ended the fight, a
+ * blows, 62.5 nature energy, the leaving of the creature as its result and, in place of the turn that ended the fight, a
  * turn of „Zawierucha” and a turn the wolf lost. The load reads these against the skills of the map run's character and not
  * against the turns, so the state is one no turn above leads to, and the load takes it all the same. The
  * map run goes on, so the document holds it paused, as the load gives it back.
@@ -115,7 +115,7 @@ function documentWithSpells() {
   run.character.skills.gustSpell = GALE_BOUGHT;
   run.wrap = { kind: "timed", minutesLeft: 40 };
   const fought = run.lastCombat.result;
-  fought.outcome = "characterFled";
+  fought.outcome = "creatureDeparted";
   // The turn that ended the fight goes, since no turn follows it.
   fought.exchanges.pop();
   fought.exchanges.push(spellTurn("gale", 0), structuredClone(LOST_TURN));
@@ -186,9 +186,18 @@ test("a document of the current version holding an Otulina of minutes, one of bl
   assert.deepEqual(state.run.wrap, { kind: "timed", minutesLeft: 40 });
   const result = state.run.lastCombat.result;
   assert.deepEqual(result.wrap, { kind: "lasting", blowsLeft: 2 });
-  assert.equal(result.outcome, "characterFled");
+  assert.equal(result.outcome, "creatureDeparted");
   assert.equal(result.natureEnergy, 62.5);
   assert.deepEqual(result.exchanges.at(-1), LOST_TURN);
+  assertLoads(
+    "a flight",
+    changed((game) => {
+      // The flight ends the fight before the creature acts.
+      const flight = { ...spellTurn("gust", 0), creatureAction: null };
+      fought(game).exchanges.push(flight);
+      fought(game).outcome = "characterFled";
+    }),
+  );
   // The other way round, and with no Otulina left in the result.
   assertLoads(
     "an Otulina of blows in the map run, and none in the result",

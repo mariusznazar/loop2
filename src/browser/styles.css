@@ -1673,9 +1673,9 @@ a.button {
 }
 
 /*
- * The icon of a thing, a creature, an archetype, a building, an action or a function (D-43): a
- * drawing on a grid of 16 squares a side in its own colours, 16 px or, `large`, 32 px a side, so each of
- * its squares takes whole pixels. The icon of an action stands on the plate of its kind, that of a
+ * The icon of a thing, a creature, an archetype, a building, an action, a move of a creature or a
+ * function (D-43): a drawing on a grid of 16 squares a side in its own colours, 16 px or, `large`,
+ * 32 px a side, so each of its squares takes whole pixels. The icon of an action stands on the plate of its kind, that of a
  * function on `plate-function` (D-291, D-40); a plate goes
  * beyond the drawing and holds room for itself at its sides, not over and under, so no row of text
  * grows by it. In a button that cannot be used now the drawing is grey and the plate takes the

@@ -33,6 +33,7 @@ test("every other archetype fights with a full stamina that gets 20 back a round
 });
 
 test("each action of a fight costs its own amount of each resource", () => {
+  // decision: D-175 "In a fight „Uderz”, „Rzuć” and „Odskocz” take a mage's nature energy too, at costs of their own that are lower than their costs in stamina (D-1260)."
   const rows = [
     [{ kind: "strike", item: "stick" }, 40, 4],
     [{ kind: "throwWeapon", item: "spear" }, 40, 4],

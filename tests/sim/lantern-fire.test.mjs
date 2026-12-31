@@ -175,7 +175,7 @@ test("the lighting that takes the last use breaks the lantern, and the run tells
 test("an attack that interrupts it takes no sticks and no use, and lights nothing", () => {
   // decision: D-560 "It needs a lantern (D-1016) in the backpack, one use of which leaves with the sticks as the lighting finishes, and a lighting an attack interrupts takes neither."
   const start = endingNext({ ...at(), minute: 200 });
-  // This generator state draws 0.0074537..., below the map's 0.01 chance of an attack in a minute.
+  // This generator state draws 0.0074537..., below the map's 0.028 chance of an attack in a minute.
   let run = {
     ...start,
     attackRandom: 35,

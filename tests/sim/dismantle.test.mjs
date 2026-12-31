@@ -220,7 +220,7 @@ test("after the taking apart a new campfire can be made on the tile, and „Idź
 });
 
 test("an attack that interrupts it leaves the campfire and gives no stick", () => {
-  // Attack generator state 35 draws below the 0.01 chance of Las — głębiej, whose start cooldown
+  // Attack generator state 35 draws below the 0.028 chance of Las — głębiej, whose start cooldown
   // lets the first attack fall in minute 181.
   const game = setProgram(
     createCharacter({ ...newKnowingGame(), solvedMaps: ["forest"] }, "Ala")

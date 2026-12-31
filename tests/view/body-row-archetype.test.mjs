@@ -184,7 +184,14 @@ test("the cell of stamina opens its explanation and leaves with the fight, the f
     await show(FIGHT);
     const buttons = () => [...container.querySelectorAll(".body-cells button")];
     const stamina = buttons()[3];
+    // decision: D-1264 "A click on it opens its explanation, which says what an action costs and what comes back in a round, with the numbers of the game's data, and it opens and closes as the explanations of D-450 do."
     await press(stamina);
+    await press(stamina);
+    assert.equal(container.querySelector(".body-explanation"), null);
+    await press(buttons()[2]);
+    await press(stamina);
+    assert.equal(container.querySelectorAll(".body-explanation").length, 1);
+    assert.equal(buttons()[2].getAttribute("aria-expanded"), "false");
     assert.equal(
       container.querySelector(".body-explanation").textContent,
       "W walce czynności zabierają wytrzymałość: „Uderz” i „Rzuć” po 40, „Odskocz” po 10, pozostałe nic. Na koniec rundy wraca 20, najwyżej do 100. Czynności, na którą nie starcza, postać nie wykonuje.",

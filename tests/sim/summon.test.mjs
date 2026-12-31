@@ -364,7 +364,7 @@ test("a summoned berry reveals what a gathered one reveals", () => {
 
 test("an attack that interrupts it takes neither a berry nor nature energy", () => {
   // decision: D-775 "It lasts 5 game minutes and costs 35 nature energy, which leaves when the piece comes, so an attack that interrupts it takes neither energy nor a piece, and „Tańsze wyczucie” does not lower the price."
-  // Attack generator state 35 draws below the 0.01 chance of Las — głębiej, whose start cooldown
+  // Attack generator state 35 draws below the 0.028 chance of Las — głębiej, whose start cooldown
   // lets the first attack fall in minute 181.
   const state = sentWith("forestDeep", {
     current: { startMinute: 180, endMinute: 185 },

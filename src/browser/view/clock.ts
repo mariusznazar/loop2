@@ -32,7 +32,7 @@ import {
   turnEntered,
   type TurnShown,
 } from "./fight-time.js";
-import { sameTurnLook, turnLooks, type TurnLook } from "./scene-turn-looks.js";
+import { firstChanged, turnLooks, type TurnLook } from "./scene-turn-looks.js";
 
 /**
  * The fight under way as the screen follows it (D-830): the turns it shows and which of them is shown,
@@ -103,19 +103,6 @@ function firstShown(
   return turnEntered(1 - fightLeftMs(run, combat, state) / wholeMs, turns);
 }
 
-/** The first turn that shows something else than before; null where none does. */
-function firstChanged(
-  before: readonly TurnLook[],
-  looks: readonly TurnLook[],
-): number | null {
-  const count = Math.max(before.length, looks.length);
-  for (let index = 0; index < count; index += 1) {
-    const [old, read] = [before.at(index), looks.at(index)];
-    if (!old || !read || !sameTurnLook(old, read)) return index;
-  }
-  return null;
-}
-
 /**
  * The fight followed once `state`, returned with `events`, is the game: the one kept, gone back to the
  * first turn a change of the program changed once time goes on (D-830), or a new one, or none. The very
@@ -169,6 +156,12 @@ function heldBackMs(
 const PAST_MS = 1e-6;
 
 /**
+ * The most game minutes one pass of the run takes. A pass that meets an attack is made again up to it,
+ * so without a bound a long gap would be passed anew, whole, at each of its attacks.
+ */
+const PASS_MINUTES = 60;
+
+/**
  * Passes `elapsedMs` of real time to the map run and moves the turn shown by it. An attack on the way
  * splits the time, so that what follows it passes at the rate of the fight it starts.
  */
@@ -183,18 +176,22 @@ function passRun(
   fight.kept = followFight(fight.kept, current, events);
   for (;;) {
     const kept = current.paused ? null : fight.kept;
-    const held = kept === null ? 0 : heldBackMs(kept, current, left);
-    let passed = passRealTime(current, left - held);
+    const span = Math.min(left, usualMs(PASS_MINUTES, current) + PAST_MS);
+    const held = kept === null ? 0 : heldBackMs(kept, current, span);
+    let passed = passRealTime(current, span - held);
     const attack = passed.events.find((event) => event.kind === "attacked");
-    let used = left;
+    let used = span;
     if (attack && current.run) {
       const toAttack =
         usualMs(attack.minute - current.run.minute, current) + PAST_MS;
-      if (toAttack + held < left) {
+      if (toAttack + held < span) {
         used = toAttack + held;
         passed = passRealTime(current, toAttack);
       }
     }
+    // A run that stands still takes the rest of the time at once: none of it passes.
+    const { run, paused } = passed.state;
+    if (!run || paused || mapRunEnded(run)) used = left;
     if (kept !== null) {
       const turn = turnAdvanced(kept.turn, {
         elapsedMs: used,

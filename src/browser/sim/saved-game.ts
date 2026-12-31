@@ -1465,18 +1465,18 @@ function endedByAction(round: CombatExchange): CombatOutcome | undefined {
     : undefined;
 }
 
-/** Whether a side was beaten in the creature's turn: by the fire, the blow or „Kontra”. */
+/** How the creature's turn ended the fight, by the fire, the blow or „Kontra”; undefined where it did not. */
 function endedByCreatureTurn({
   creatureAction,
   creatureEffects: effects,
-}: CombatExchange): boolean {
-  if (effects?.burn?.creatureHealth === 0) return true;
-  if (creatureAction?.kind !== "strike") return false;
+}: CombatExchange): CombatOutcome | undefined {
+  if (effects?.burn?.creatureHealth === 0) return "creatureDefeated";
+  if (creatureAction?.kind !== "strike") return undefined;
   const { characterHealth, defence } = creatureAction;
-  return (
-    characterHealth === 0 ||
-    (defence?.kind === "dodge" && defence.creatureHealth === 0)
-  );
+  if (characterHealth === 0) return "characterDied";
+  return defence?.kind === "dodge" && defence.creatureHealth === 0
+    ? "creatureDefeated"
+    : undefined;
 }
 
 /**
@@ -1496,6 +1496,9 @@ function agreeEnd(
   const burn = round.creatureEffects?.burn;
   if (round.creatureAction !== null) {
     if (byAction || burn?.creatureHealth === 0) refuse();
+    // With both sides standing after the last round, the limit of turns made the creature leave.
+    const end = endedByCreatureTurn(round) ?? "creatureDeparted";
+    if (last && outcome !== end) refuse();
     return;
   }
   if (!last) refuse();

@@ -298,6 +298,12 @@ test("rounds whose fields agree load, whatever numbers the data give", () => {
       "characterDied",
     ),
     "a flight": endedBy(act({ kind: "gust" }), "characterFled"),
+    "a creature that left after its blow": (all, result) =>
+      firstRoundAlone(all, result, "creatureDeparted"),
+    "a blow that beat the character": (all, result) => {
+      firstRoundAlone(all, result, "characterDied");
+      all[0].creatureAction.characterHealth = 0;
+    },
     "a dodge against „Iskra”": (all) =>
       (all[1].characterAction.action = { kind: "spark" }),
     "a rule with „Odskocz” that the resource did not reach": (all) =>
@@ -519,6 +525,22 @@ const DISAGREEING = {
     all[3].creatureEffects = {
       burn: { damage: 3, creatureHealth: 0, ends: true },
     };
+  },
+  "a creature beaten by a last round it stands after": (all, result) =>
+    firstRoundAlone(all, result, "creatureDefeated"),
+  "a flight after the blow of the creature": (all, result) =>
+    firstRoundAlone(all, result, "characterFled"),
+  "a creature that left after a blow that beat the character": (
+    all,
+    result,
+  ) => {
+    firstRoundAlone(all, result, "creatureDeparted");
+    all[0].creatureAction.characterHealth = 0;
+  },
+  "a creature that left after „Kontra” beat it": (all, result) => {
+    all.length = 2;
+    all[1].creatureAction.defence.creatureHealth = 0;
+    result.outcome = "creatureDeparted";
   },
   "a rule of a function in a game without functions": (all) =>
     (all[0].creatureAction.defence.ruleId = innerRuleId(1, 1)),

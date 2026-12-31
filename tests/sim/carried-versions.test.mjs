@@ -1332,10 +1332,17 @@ for (const older of [DOCUMENT_OF_44, DOCUMENT_OF_45, DOCUMENT_OF_46]) {
   test(`a map run of version ${older.version} in a fight ends as one with no fight`, () => {
     // invariant: saved-game-reader
     // decision: D-546 "The manual map run and the earning loops of a carried game (D-206) end: every character gets its gear back as at the end of a map run"
-    const document = edited(older, (game) => {
-      const fight = game.run.lastCombat;
-      assert.ok(fight.result.exchanges.length > 0, "precondition");
-      game.run.activeCombat = { ...fight, resolveMinute: game.run.minute + 5 };
+    // The shape a run in a fight had: no action under way, and a last fight with no result yet.
+    const document = edited(older, ({ run }) => {
+      const { minute } = run;
+      const fight = {
+        creatureId: "wolf",
+        attackMinute: minute,
+        resolveMinute: minute + 5,
+      };
+      run.current = null;
+      run.activeCombat = fight;
+      run.lastCombat = { ...fight, result: null };
     });
     const answer = carried(document);
     assert.equal(answer.report.outingEnded, true);

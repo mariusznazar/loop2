@@ -259,7 +259,7 @@ function roundWords(
 ): string[] {
   const subject = capitalized(creature.name);
   const parts: string[] = [];
-  if (typeof exchange.announced === "number") {
+  if (exchange.announced !== null) {
     const ready = exchange.defends ? ", ma siły na obronę" : "";
     const { announced } = announcedMove(exchange, creature);
     parts.push(`${subject} ${announced}${ready}`);

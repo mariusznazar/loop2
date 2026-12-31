@@ -516,7 +516,7 @@ test("the explanation of nature energy gives what empty energy does, how fast it
   // decision: D-450 "A click on the cell of temperature, satiety or nature energy (D-337) opens, right under the cells of the body row and above the backpack, the explanation of its value — its threshold, what happens to the character below it and how fast the value changes, with the numbers of the game's data"
   // decision: D-377 "In a game minute outside combat in which the mage's satiety, taken after its fall in that minute, is at least 60, the mage's nature energy comes back by 0.5, up to its cap"
   const text = bodyExplanation("natureEnergy", EDGE);
-  for (const word of ["czary", "0,5 na minutę", "60 %", "100"])
+  for (const word of ["Czary", "0,5 na minutę", "60 %", "100"])
     assert.ok(text.includes(word), `${word} in ${text}`);
   withData(
     [

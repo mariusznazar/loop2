@@ -57,11 +57,11 @@ function afterCharacter(
         reaction?.kind === "counterattack"
           ? reaction.characterHealth
           : (action?.characterHealth ?? character.health),
-      ...resourceLeft(character, strengths?.afterCharacter.character),
+      ...resourceLeft(character, strengths.afterCharacter.character),
     },
     creature: {
       health: action?.creatureHealth ?? creature.health,
-      stamina: strengths?.afterCharacter.creature ?? creature.stamina,
+      stamina: strengths.afterCharacter.creature ?? creature.stamina,
     },
   };
 }
@@ -76,14 +76,14 @@ function afterCreature(
   return {
     character: {
       health: strike?.characterHealth ?? character.health,
-      ...resourceLeft(character, strengths?.afterCreature.character),
+      ...resourceLeft(character, strengths.afterCreature.character),
     },
     creature: {
       health:
         defence?.kind === "dodge"
           ? defence.creatureHealth
           : (creatureEffects?.burn?.creatureHealth ?? creature.health),
-      stamina: strengths?.afterCreature.creature ?? creature.stamina,
+      stamina: strengths.afterCreature.creature ?? creature.stamina,
     },
   };
 }
@@ -93,7 +93,6 @@ function afterReturn(
   { character, creature }: Sides,
   { strengths }: CombatExchange,
 ): Sides {
-  if (strengths === undefined) return { character, creature };
   const { character: own, creature: other } = strengths.afterReturn;
   return {
     character: {

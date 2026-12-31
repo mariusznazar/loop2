@@ -245,7 +245,7 @@ test("it lasts 40 game minutes, whatever the branches of „Odnów”", () => {
 
 test("an attack that interrupts it leaves the wear and the nature energy", () => {
   // decision: D-773 "The whole effect comes in the last game minute, and the nature energy leaves with it, so an attack that interrupts the action loses the work done and takes no energy"
-  // Attack generator state 35 draws below the 0.01 chance of Las — głębiej, whose start cooldown
+  // Attack generator state 35 draws below the 0.028 chance of Las — głębiej, whose start cooldown
   // lets the first attack fall in minute 181.
   const game = setProgram(
     createCharacter({ ...newKnowingGame(), solvedMaps: ["forest"] }, "Ala")

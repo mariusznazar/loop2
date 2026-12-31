@@ -8,7 +8,6 @@ import {
   CREATURE_BOXES,
   CREATURE_MOVEMENTS,
   CREATURE_POSES,
-  CREATURE_SIGN_SHIFTS,
 } from "../../dist/browser/sim/data/creature-movements.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
 import { EFFECT_SIGNS } from "../../dist/browser/sim/data/fight-effects.js";
@@ -241,8 +240,4 @@ test("the wolf dodges in the pose of the fourth frame of its poses, which nothin
   assert.deepEqual(showing, ["dodge"]);
   const { images, still } = CREATURE_MOVEMENTS.wolf.dodge;
   assert.deepEqual([images[still].sheet, images[still].frame], ["poses", 3]);
-});
-
-test("no sign at a part of a creature goes with a part of a drawing, since no effect stands at one", () => {
-  assert.deepEqual(CREATURE_SIGN_SHIFTS, {});
 });

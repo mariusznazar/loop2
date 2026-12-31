@@ -413,6 +413,8 @@ test("a spell and a throw hit a wolf that would dodge, and take none of its stam
 });
 
 test("a bear strikes back at a strike at once, at most every other round", () => {
+  // decision: D-140 "In each turn the other side reacts at once, and the reaction takes no turn of its own."
+  // decision: D-1240 "Its blows cost the creature no stamina, so an announced blow takes nothing to carry out."
   const result = fight([rule(CLUB)], {
     creature: "bear",
     pieces: { mainHand: club(5) },
@@ -593,6 +595,7 @@ test("a waiting „płomyk” waits on where a blow missed", () => {
 });
 
 test("lost turns count from the next one, put the blow off and are not renewed while they last", () => {
+  // decision: D-140 "In a turn it loses the creature announces nothing, and then it returns to the move that would have fallen in that turn, so that a lost turn puts the move off and does not skip it."
   // decision: D-140 "„Loses turns” is one effect, whatever brings it: it takes the creature's turns from the next one on, so that a move already announced is carried out, and it is not renewed while it lasts."
   // decision: D-582 "„Żar” is not carried out while the creature burns, and neither „Szron” nor „Zawierucha” is cast while the creature loses turns, whatever took them."
   const gale = fight([rule(does("gale"))], { mage: true });
@@ -749,6 +752,7 @@ test("the description of „Odskocz” gives the chance the fight draws with", (
 });
 
 test("the signs of the rules at an attack know the announcement of the first round, in a function too", () => {
+  // decision: D-309 "The signs of the first turn read the first move the creature announces (D-1242)."
   const program = programFromRules(
     rule(does("kick"), prepares("strongBlow")),
     { condition: ALWAYS, action: { use: 1 } },

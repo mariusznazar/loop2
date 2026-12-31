@@ -44,8 +44,9 @@ true satisfies Exclude<
  * A new condition of `kind`, made from what the data say it points at and whether it takes a number:
  * a number starts at the data's default, a resource is the first of `resources`, an item the one the
  * data name as the kind's default where `items` holds it, otherwise the first of `items`, a place
- * of the gear the first some item fits (D-459) and a kind of a move the first of the data. Null where there is nothing to name, and where the
- * data give no number to a kind that points at a resource or an item.
+ * of the gear the first some item fits (D-459) and a kind of a move the first of the data. Null where
+ * there is nothing to name, and where the data give no number to a kind that points at a resource or
+ * an item.
  */
 export function newCondition(
   kind: ConditionKind,

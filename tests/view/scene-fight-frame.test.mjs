@@ -299,6 +299,8 @@ const poweredTurn = (power, answer, creatureEffects, kind = "strike") => {
   const looks = turnLooks({
     exchanges: [
       {
+        announced: 0,
+        defends: false,
         creatureAction: answer,
         characterAction: {
           ruleId: 1,

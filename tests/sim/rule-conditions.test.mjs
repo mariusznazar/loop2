@@ -324,6 +324,7 @@ test("a number nothing is below switches the rule off, so there is no answer", a
     hereBelow("stick", 0),
     below("satietyBelow", 0),
     below("natureEnergyBelow", 0),
+    below("staminaBelow", 0),
     below("healthBelow", 0),
     below("opponentHealthBelow", 0),
     below("campfireLeftBelow", 0),

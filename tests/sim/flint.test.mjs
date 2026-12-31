@@ -269,7 +269,7 @@ test("an attack that interrupts „Skrzesaj” takes neither the pieces nor the 
       { ...at({ campfires: unlit() }), minute: 200 },
       action,
     );
-    // This generator state draws 0.0074537..., below the map's 0.01 chance of an attack in a minute.
+    // This generator state draws 0.0074537..., below the map's 0.028 chance of an attack in a minute.
     let run = {
       ...start,
       attackRandom: 35,

@@ -1,9 +1,9 @@
 /**
  * The pictures of the spells of a fight, the signs of the effects that last over turns or to the end of
  * the fight (D-833) and the signs of a round, of the announced blow and of the creature's defence
- * (D-1243), by the identifiers of the data. A place is told as a share of the way to the creature and of its body, so that one row serves a
- * creature of any size and a new one needs no line here (D-18). Every row is drawn with the caster on
- * the left; with the caster on the right it is mirrored.
+ * (D-1243), by the identifiers of the data. A place is told as a share of the way to the creature and
+ * of its body, so that one row serves a creature of any size and a new one needs no line here (D-18).
+ * Every row is drawn with the caster on the left; with the caster on the right it is mirrored.
  */
 import type { WeaponPower } from "../types.js";
 import type { ActionId, LastingEffect } from "./actions.js";

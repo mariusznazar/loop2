@@ -77,9 +77,9 @@ export type CharacterStep = Dressed & {
   signs: Sign[];
   /**
    * Present only at a blow or a throw at which a power of the weapon left a sign: the signs that stand
-   * until the blow lands. No power takes the turn of the same round, so `takesTurn` is never set.
+   * until the blow lands.
    */
-  power?: { signsBefore: Sign[]; takesTurn?: boolean };
+  power?: { signsBefore: Sign[] };
 };
 
 /** The turn of a character that found no action: it stands, and the announcement goes on. */
@@ -227,14 +227,14 @@ function turnOf(
  */
 function roundTurns(standing: Standing, exchange: CombatExchange): Turn[] {
   const { creatureAction, characterAction, creatureEffects } = exchange;
-  const move = exchange.announced ?? null;
-  const lost = exchange.announced === null;
+  const move = exchange.announced;
+  const lost = move === null;
   // The stars stand through a round the creature loses, and after a spell that leaves them.
   standing.signs.delete("stun");
   if (lost) standing.signs.add("stun");
   const announced = (defends: boolean): Announcement | null =>
     move === null ? null : { move, defends };
-  const defends = exchange.defends ?? false;
+  const { defends } = exchange;
   const character = turnOf(standing, "character", announced(defends), () => [
     characterAction === null
       ? { side: "waits", answer: "stands", signs: shown(standing) }
@@ -300,6 +300,19 @@ export function turnLooks(
       };
     });
   });
+}
+
+/** The first turn that shows something else than before; null where none does. */
+export function firstChanged(
+  before: readonly TurnLook[],
+  looks: readonly TurnLook[],
+): number | null {
+  const count = Math.max(before.length, looks.length);
+  for (let index = 0; index < count; index += 1) {
+    const [old, read] = [before.at(index), looks.at(index)];
+    if (!old || !read || !sameTurnLook(old, read)) return index;
+  }
+  return null;
 }
 
 /** Whether two turns show the same: exactly when their looks are equal. */

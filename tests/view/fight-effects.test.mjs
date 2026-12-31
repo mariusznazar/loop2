@@ -253,23 +253,21 @@ const outlineOf = (drawn) => [
   ),
 ];
 
-// Breaks: a defence sign in another cell than the two new ones, with no outline or a light one.
-test("the sign of each kind of a defence is one of the two new cells and has a dark outline", () => {
+// Breaks: the sign of a dodge and that of a counterattack swapped or in another cell, with no outline
+// or a light one.
+test("a dodge and a counterattack each have their own sign, with a dark outline", () => {
   const cells = Object.entries(DEFENCE_SIGNS).map(([kind, row]) => {
     assert.equal(row.images.length, 1, kind);
     const { cell } = row.images[row.still];
     const outline = outlineOf(cellSquares(row, cell));
     assert.equal(outline.length, 1, kind);
     assert.ok(isDark(outline[0]), `${kind}: ${outline[0]} is not dark`);
-    return [cell, row.picture.frames];
+    return [kind, [cell, row.picture.frames]];
   });
-  assert.deepEqual(
-    cells.sort(([a], [b]) => a - b),
-    [
-      [15, 17],
-      [16, 17],
-    ],
-  );
+  assert.deepEqual(Object.fromEntries(cells), {
+    dodge: [15, 17],
+    counterattack: [16, 17],
+  });
 });
 
 /**

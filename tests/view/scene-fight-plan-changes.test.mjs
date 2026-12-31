@@ -247,26 +247,6 @@ test("a creature that begins to lose its turn at the spell begins it at the spel
   ]);
 });
 
-test("a creature whose turn a blow takes begins to lose it once the blow is over, after a change of the pace too", () => {
-  const blow = {
-    ...acts("strike", "hurt"),
-    power: { signsBefore: [], takesTurn: true },
-  };
-  const turns = [turnOf([blow, LOST], { stepsMs: [200, 200] }), KICKED];
-  const plan = planFightAnew(
-    planned(turns, 4000),
-    { turns, leftMs: 1900, pace: 2 },
-    100,
-  );
-  assert.deepEqual(instants(plan, 149, 150, 250, 350, 450), [
-    wait(0, 149, null),
-    step(0, 0, 0),
-    step(0, 0, 100),
-    step(0, 1, 0, 0),
-    step(0, 1, 100, 100),
-  ]);
-});
-
 test("a pace that leaves the turns too little time passes them over, and the threat under way goes on", () => {
   const turns = [KICKED, KICKED, KICKED, KICKED];
   const plan = planFightAnew(

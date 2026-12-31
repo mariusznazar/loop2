@@ -360,6 +360,20 @@ test("on Martwa strefa, what only a suppressed skill gives loads as it stands", 
   });
   assertAdmitted("a flight there", base, (game) => {
     game.run.lastCombat = structuredClone(fight);
+    // The flight ends the fight before the creature acts.
+    const turn = game.run.lastCombat.result.exchanges.at(-1);
+    turn.creatureAction = null;
+    turn.characterAction = {
+      ruleId: 1,
+      action: { kind: "gust" },
+      refill: false,
+      damage: 0,
+      creatureHealth: 24,
+      characterHealth: game.run.body.health,
+      broke: false,
+      missed: false,
+      reaction: null,
+    };
     game.run.lastCombat.result.outcome = "characterFled";
   });
 });

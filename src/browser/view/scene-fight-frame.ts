@@ -11,10 +11,8 @@ import {
   CREATURE_BACKS,
   CREATURE_MOVEMENTS,
   CREATURE_POSES,
-  CREATURE_SIGN_SHIFTS,
   type CreatureDoing,
   type CreatureImage,
-  type SignShifts,
 } from "../sim/data/creature-movements.js";
 import {
   CREATURES,
@@ -97,8 +95,6 @@ export type FightCreature = {
   shift: { forward: number; up: number };
   /** How much lower its back lies than where it stands. */
   sunk: number;
-  /** How far the signs at a part of it go with that part in the drawing of the frame, by their effect. */
-  signShifts: SignShifts;
 };
 
 /**
@@ -157,8 +153,7 @@ function imageOf(id: CreatureId, image: CreatureImage): FightCreature {
     sheet === "poses" ? CREATURE_POSES[id] : SCENE_CREATURES[id][sheet];
   const shift = image.shift ?? { forward: 0, up: 0 };
   const sunk = CREATURE_BACKS[id][sheet]?.[frame] ?? 0;
-  const signShifts = CREATURE_SIGN_SHIFTS[id]?.[sheet]?.[frame] ?? {};
-  return { picture: spriteOf(picture), frame, shift, sunk, signShifts };
+  return { picture: spriteOf(picture), frame, shift, sunk };
 }
 
 export function creatureImage(

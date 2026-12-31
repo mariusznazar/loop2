@@ -5,7 +5,7 @@ import {
   type TemperatureNote,
 } from "../sim/body.js";
 import { dishHaste, dishSlowing } from "../sim/cooking.js";
-import { ACTIONS } from "../sim/data/actions.js";
+import { ACTIONS, type ActionDef } from "../sim/data/actions.js";
 import { BALANCE } from "../sim/data/balance.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { ENCHANTMENTS } from "../sim/data/enchanting.js";
@@ -467,23 +467,45 @@ function furnaceWords(run: WarmedRun | undefined): string {
 }
 
 /**
+ * The actions whose row of the data names a cost in a fight and take some of the resource, those of
+ * one cost together, the dearest first. A spell and a making have their prices elsewhere.
+ */
+function fightPrices(hasNatureEnergy: boolean): string {
+  const kinds = Object.keys(ACTIONS) as Action["kind"][];
+  const names = new Map<number, string[]>();
+  for (const kind of kinds) {
+    if ((ACTIONS[kind] as ActionDef).fightCost === undefined) continue;
+    const cost = fightCost({ kind } as Action, hasNatureEnergy, {});
+    if (cost === 0) continue;
+    names.set(cost, [...(names.get(cost) ?? []), `„${ACTIONS[kind].label}”`]);
+  }
+  return [...names]
+    .sort(([one], [other]) => other - one)
+    .map(([cost, labels]) => `${labels.join(" i ")} po ${plain(cost)}`)
+    .join(", ");
+}
+
+/**
  * What a fight takes of stamina and gives back, with the numbers of the data (D-1264): the actions that
  * cost some, those of one cost together, the return of a round and the maximum.
  */
 function staminaExplanation(): string {
-  const kinds = Object.keys(ACTIONS) as Action["kind"][];
-  const names = new Map<number, string[]>();
-  for (const kind of kinds) {
-    const cost = fightCost({ kind } as Action, false, {});
-    if (cost === 0) continue;
-    names.set(cost, [...(names.get(cost) ?? []), `„${ACTIONS[kind].label}”`]);
-  }
-  const costs = [...names]
-    .sort(([one], [other]) => other - one)
-    .map(([cost, labels]) => `${labels.join(" i ")} po ${plain(cost)}`)
-    .join(", ");
   const { max, regain } = characterFightPool(false, 0);
-  return `W walce czynności zabierają wytrzymałość: ${costs}, pozostałe nic. Na koniec rundy wraca ${plain(regain)}, najwyżej do ${plain(max)}. Czynności, na którą nie starcza, postać nie wykonuje.`;
+  return `W walce czynności zabierają wytrzymałość: ${fightPrices(false)}, pozostałe nic. Na koniec rundy wraca ${plain(regain)}, najwyżej do ${plain(max)}. Czynności, na którą nie starcza, postać nie wykonuje.`;
+}
+
+/**
+ * What takes nature energy, in a fight too, what comes back there and what happens without it, then
+ * the return outside a fight, with the numbers of the data (D-450, D-1260).
+ */
+function natureEnergyExplanation(): string {
+  const { regain: back, wellFedFrom } = BALANCE.natureEnergy;
+  const { regain } = characterFightPool(true, 0);
+  const inFight =
+    regain === 0
+      ? "W walce energia nie wraca"
+      : `W walce na koniec rundy wraca ${plain(regain)}`;
+  return `Czary kosztują energię natury, a w walce także czynności: ${fightPrices(true)}, pozostałe czynności nic. ${inFight}, a czaru ani czynności, na które jej nie starcza, postać nie wykonuje. Pusta energia nie odbiera zdrowia. Poza walką energia wraca o ${plain(back)} na minutę, ale tylko przy sytości od ${plain(wellFedFrom)} %, najwyżej do ${plain(natureEnergyMax())}.`;
 }
 
 /**
@@ -527,10 +549,8 @@ export function bodyExplanation(
       return `Poniżej ${plain(rules.starvingBelow)} % postać głoduje — traci ${plain(rules.healthLossStarving)} zdrowia na minutę, a passa się zeruje. Sytość spada o ${plain(rules.satietyLossPerMinute)} % na minutę, tak samo na każdej mapie.${soupSentence(run?.dish ?? null)}`;
     case "stamina":
       return staminaExplanation();
-    case "natureEnergy": {
-      const energy = BALANCE.natureEnergy;
-      return `Czary kosztują energię natury; pusta energia nie odbiera zdrowia, zamyka tylko czary. Energia wraca o ${plain(energy.regain)} na minutę, ale tylko przy sytości od ${plain(energy.wellFedFrom)} %, najwyżej do ${plain(natureEnergyMax())}.${hasteSentence(run?.dish ?? null)}`;
-    }
+    case "natureEnergy":
+      return `${natureEnergyExplanation()}${hasteSentence(run?.dish ?? null)}`;
     case "health": {
       const regain =
         rules.healthRegain + skillBonus(character.skills ?? {}, "healthRegain");

@@ -1,7 +1,8 @@
 /**
- * The row of those fed on the screen of a map run (D-311): right under the body row, one value for each
- * of them, from the first game minute and without a click. They are values and no buttons. A map without
- * them gets no element, so no height of the screen changes there. Its look stands in fed-row.css.
+ * The row of those fed on the screen of a map run (D-311): under the body row and, in a fight, the
+ * creature's row, one value for each of them, from the first game minute and without a click. They are
+ * values and no buttons. A map without them gets no element, so no height of the screen changes there.
+ * Its look stands in fed-row.css.
  * Nothing runs when the module is imported.
  */
 import type { MapRun } from "../sim/types.js";
