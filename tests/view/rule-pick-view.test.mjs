@@ -270,6 +270,7 @@ test("a click on the row of a condition unfolds under it the names of the four g
         "Sytość wędrowców",
         "Zdrowie",
         "Energia natury",
+        "Wytrzymałość",
         "Miejsce wyposażenia",
         "Działanie potrawy",
       ],
@@ -284,6 +285,7 @@ test("a click on the row of a condition unfolds under it the names of the four g
         "Sytość wędrowców",
         "Zdrowie",
         "Energia natury",
+        "Wytrzymałość",
         "Miejsce wyposażenia",
         "Działanie potrawy",
       ],
@@ -304,7 +306,12 @@ test("a click on the row of a condition unfolds under it the names of the four g
     [
       ALWAYS,
       "Inne",
-      ["Zawsze", "Zdrowie przeciwnika", "Czas do możliwej napaści"],
+      [
+        "Zawsze",
+        "Zdrowie przeciwnika",
+        "Przeciwnik szykuje",
+        "Czas do możliwej napaści",
+      ],
       [],
     ],
   ]) {
@@ -362,6 +369,19 @@ test("a click on the row of a condition unfolds under it the names of the four g
       ),
       "Patyk",
     );
+  });
+  // decision: D-1242 "The condition „Przeciwnik szykuje” asks for the kind of the blow the creature announced in the round, an ordinary blow or a strong blow, or for „obronę”"
+  await withPage(async (page) => {
+    await mountPanel(
+      page,
+      programWith({ kind: "opponentPrepares", move: "blow" }, EXPLORE),
+    );
+    await press(rowsOf(page.root)[0]);
+    assert.deepEqual(cellsIn(gridOf(page.root, "Cel warunku")).map(nameOf), [
+      "zwykły cios",
+      "mocny cios",
+      "obronę",
+    ]);
   });
 });
 
@@ -549,7 +569,6 @@ test("the seven groups of the pick of an action hold the actions of D-290 in its
         "Uderz",
         "Rzuć",
         "Kopnij",
-        "Kopnij w łapę",
         "Odskocz",
         "Iskra",
         "Podmuch",

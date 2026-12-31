@@ -5,7 +5,7 @@ import { DAMAGE_LESS_UNIT, type BranchEffect } from "./branch-effects.js";
  * numbers. `into` names the property of an item's row that a kind kept piece by piece has where the
  * power goes into it: a weapon or a piece of clothing. `value` is the number a piece keeps: for
  * `flame` the damage taken off the creature's nearest blow, for `ember` the damage of the burn a turn,
- * for `frost` the turns of the slowing, for `warmth` the minutes of a map run it lasts. `raisedBy`
+ * for `frost` the turns the creature loses, for `warmth` the minutes of a map run it lasts. `raisedBy`
  * names the effect of a branch that adds to that number (D-793).
  */
 export const ENCHANTMENTS = {

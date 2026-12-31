@@ -32,6 +32,7 @@ import {
 } from "./page-setup.mjs";
 import { mock, test } from "node:test";
 import { DOCUMENT_OF_24 } from "../sim/carried-documents.mjs";
+import { DOCUMENT_OF_46 } from "../sim/carried-document-46.mjs";
 import { send } from "../../dist/browser/sim/game.js";
 
 const NEW_VERSION =
@@ -40,6 +41,8 @@ const RESCUED = "Zapis był uszkodzony. Gra wczytała z niego to, co się dało.
 const DISCARDED =
   "Zapis pochodził z innej wersji gry i nie dał się wczytać. Zaczynasz od nowa.";
 const CONFIRMATION = "Adres e-mail potwierdzony.";
+const FIGHT_CHANGED =
+  "Czynności w walce zużywają siły, a część zwierząt broni się przed bronią: odpowiada na to warunek „Przeciwnik szykuje”.";
 
 /** The paragraphs of the notice above a carried game, in order. */
 const carriedParagraphs = (root) =>
@@ -89,6 +92,30 @@ test("a save of version 24 answered by the server opens its game under the notic
       "the programs of the document are there",
     );
   });
+});
+
+// Catches the sentence on the changed fight missing from the page's notice, shown twice, or shown to a
+// player who knows no creature.
+test("a game from before the announced moves says the fight changed, once, only to a player who knows a creature", async () => {
+  // decision: D-1244 "It is true for a player who knows a creature and whose game is older than the fight with announced moves"
+  for (const [creatures, times] of [
+    [["wolf"], 1],
+    [[], 0],
+  ]) {
+    const document = structuredClone(DOCUMENT_OF_46);
+    document.game.understanding.creatures = creatures;
+    await onPage(async ({ root }) => {
+      const held = heldClient();
+      await openedWith(held, { ok: true, value: { ...document, revision: 7 } });
+      const paragraphs = carriedParagraphs(root);
+      assert.equal(paragraphs[0], NEW_VERSION, `${creatures}`);
+      assert.equal(
+        paragraphs.filter((text) => text === FIGHT_CHANGED).length,
+        times,
+        `creatures [${creatures}]`,
+      );
+    });
+  }
 });
 
 // Catches a damaged save of the current version lost whole, the sentence of a new version for it,

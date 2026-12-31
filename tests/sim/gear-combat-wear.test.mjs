@@ -1,11 +1,11 @@
-// The action „Załóż — {rzecz}” in combat: it takes one turn of the character, in which the wolf acts as
+// The action „Załóż — {rzecz}” in combat: it takes one turn of the character, in which the creature acts as
 // in any turn, and changes the gear and the backpack of that turn as it does outside combat; the
 // combat pick takes it with the refusals of its own, the condition „Miejsce wyposażenia puste” sees the gear as the turn
 // before left it, the stick it puts on wears with the strikes after it, and the signs of its rule are
 // neither „trwa walka” nor „tylko w walce”. The expectations come from D-140 (its turn), D-144, D-458
 // (what it does), D-459 (the condition), D-145 (the wear), D-380 (the reasons) and D-309 (the signs)
 // in foundations/decisions.md; every gear, backpack and health
-// expected is written out here, and the wolf's numbers are those of D-144: a strike of 7 each turn.
+// expected is written out here: the fox has 24 health, no defence and bites for 3 and 8.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
@@ -20,6 +20,8 @@ import { judgeProgram } from "../../dist/browser/sim/program.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
+// The fox of this file, 24 health and bites of 3 and 8, is the one the fixture lays.
+import "./small-fox-fixture.mjs";
 
 const mapId = "forest";
 const map = MAPS[mapId];
@@ -82,32 +84,45 @@ function acts(result) {
 
 const FIGHT = { combat: { health: 100, opponentHealth: 24 } };
 
-test("„Załóż — patyk” in a combat turn puts the stick into the hand in that turn, and the wolf strikes in it as in any turn", () => {
-  // decision: D-140 "„Załóż” can be carried out in combat and out of it, and like every action it takes the one rule that a free minute or a turn of combat starts: in combat one turn of the character, in which the wolf acts as in any turn, and out of combat 1 minute."
+test("„Załóż — patyk” in a combat turn puts the stick into the hand in that turn, and the fox bites in it as in any turn", () => {
+  // decision: D-140 "„Załóż” can be carried out in combat and out of it, and like every action it takes the one rule that a free minute or a turn of combat starts: in combat the character's turn of a round, after which the creature's turn follows as in any round, and out of combat 1 minute."
   // decision: D-144 "In combat the character can use „Załóż — {rzecz}” (D-458) as well, which takes one of its turns"
   // decision: D-458 "The action „Załóż — {rzecz}”, one for all slots, takes one piece of its item from the backpack into the slot the item fits, into the first empty pocket for an item of a pocket, and puts the piece that slot held, if any, into the backpack, so that the count of the backpack's pieces never rises."
   const program = programFromRules({ condition: ALWAYS, action: EQUIP_STICK });
   const run = carrying(program, { stick: 2 });
   const runBefore = structuredClone(run);
   const programBefore = structuredClone(program);
-  const result = resolveCombat(run, "wolf", program);
+  const result = resolveCombat(run, "fox", program);
 
-  assert.deepEqual(result.exchanges[0], {
-    creatureAction: { kind: "strike", damage: 7, characterHealth: 93 },
+  const parts = ({ creatureAction, characterAction }) => ({
+    creatureAction,
+    characterAction,
+  });
+  const bite = (damage, characterHealth) => ({
+    kind: "strike",
+    damage,
+    characterHealth,
+    missed: false,
+    defence: null,
+  });
+  assert.deepEqual(parts(result.exchanges[0]), {
     characterAction: {
       ruleId: 1,
       action: EQUIP_STICK,
       refill: false,
       damage: 0,
       creatureHealth: 24,
-      characterHealth: 93,
+      characterHealth: 100,
       broke: false,
+      missed: false,
+      reaction: null,
     },
+    creatureAction: bite(3, 97),
   });
-  // The next turns find the stick on: the rule is passed over, the wolf strikes all the same.
-  assert.deepEqual(result.exchanges[1], {
-    creatureAction: { kind: "strike", damage: 7, characterHealth: 86 },
+  // The next turns find the stick on: the rule is passed over, the fox bites all the same.
+  assert.deepEqual(parts(result.exchanges[1]), {
     characterAction: null,
+    creatureAction: bite(8, 89),
   });
   assert.deepEqual(result.gear, { ...EMPTY_GEAR, mainHand: "stick" });
   assert.deepEqual(result.backpack, { ...NO_PIECES, stick: 1 });
@@ -118,7 +133,7 @@ test("„Załóż — patyk” in a combat turn puts the stick into the hand in 
 });
 
 test("each turn starts one rule: „Miejsce wyposażenia puste” sees the gear and the backpack as the turn before left them, and the program does not pass to the next rule in the turn of „Załóż”", () => {
-  // decision: D-140 "„Załóż” can be carried out in combat and out of it, and like every action it takes the one rule that a free minute or a turn of combat starts: in combat one turn of the character, in which the wolf acts as in any turn, and out of combat 1 minute."
+  // decision: D-140 "„Załóż” can be carried out in combat and out of it, and like every action it takes the one rule that a free minute or a turn of combat starts: in combat the character's turn of a round, after which the creature's turn follows as in any round, and out of combat 1 minute."
   // decision: D-459 "The condition „Miejsce wyposażenia puste — {miejsce}” holds when the place it names holds nothing; „Miejsce wyposażenia puste — Kieszeń” holds when at least one pocket is empty."
   // decision: D-23 "A character acts only by its program: in each free game minute and immediately before its action in each combat turn it carries out the first program rule whose condition holds and whose action of the character can be carried out then"
   const program = programFromRules(
@@ -165,11 +180,7 @@ test("a stick put on in a turn is the stick the strike of the next turn takes an
     { condition: EMPTY_HAND, action: EQUIP_STICK },
     { condition: ALWAYS, action: STRIKE },
   );
-  const result = resolveCombat(
-    carrying(program, { stick: 2 }),
-    "wolf",
-    program,
-  );
+  const result = resolveCombat(carrying(program, { stick: 2 }), "fox", program);
 
   assert.deepEqual(acts(result).slice(0, 3), [
     "equip stick",
@@ -185,34 +196,14 @@ test("a stick put on in a turn is the stick the strike of the next turn takes an
   assert.equal(result.exchanges[1].characterAction.damage, 6);
   assert.deepEqual(result.gear, { ...EMPTY_GEAR, mainHand: "stick" });
   assert.deepEqual(result.backpack, { ...NO_PIECES, stick: 1 });
-  // The wolf's 24 health takes four strikes of the stick put on, each a blow of its wear.
+  // The fox's 24 health takes four strikes of the stick put on, each a blow of its wear.
   assert.deepEqual(acts(result).slice(1), Array(4).fill("strike stick"));
   assert.deepEqual(result.wear, { stick: 4 });
 });
 
-test("a character the wolf kills before its action puts nothing on", () => {
-  // decision: D-140 "„Załóż” can be carried out in combat and out of it, and like every action it takes the one rule that a free minute or a turn of combat starts: in combat one turn of the character, in which the wolf acts as in any turn, and out of combat 1 minute."
-  const program = programFromRules({ condition: ALWAYS, action: EQUIP_STICK });
-  const result = resolveCombat(
-    carrying(program, { stick: 1 }, EMPTY_GEAR, 7),
-    "wolf",
-    program,
-  );
-
-  assert.equal(result.outcome, "characterDied");
-  assert.deepEqual(result.exchanges, [
-    {
-      creatureAction: { kind: "strike", damage: 7, characterHealth: 0 },
-      characterAction: null,
-    },
-  ]);
-  assert.deepEqual(result.gear, EMPTY_GEAR);
-  assert.deepEqual(result.backpack, { ...NO_PIECES, stick: 1 });
-});
-
 test("the combat pick takes „Załóż” with the refusals of its reasons, none of them „trwa walka”", () => {
   // decision: D-380 "Among the reasons of the world and the backpack that refuse the action of a program rule, one about the state of things stands before one about a lack in the backpack."
-  // decision: D-140 "„Załóż” can be carried out in combat and out of it, and like every action it takes the one rule that a free minute or a turn of combat starts: in combat one turn of the character, in which the wolf acts as in any turn, and out of combat 1 minute."
+  // decision: D-140 "„Załóż” can be carried out in combat and out of it, and like every action it takes the one rule that a free minute or a turn of combat starts: in combat the character's turn of a round, after which the creature's turn follows as in any round, and out of combat 1 minute."
   // decision: D-458 "For an item of a pocket kept piece by piece, such as the hatchet, „Załóż — {rzecz}” puts no piece on while a pocket holds a piece of that item, also with every pocket taken, and is refused „już założone: {rzecz}” (D-380), while an item of a pocket counted in pieces, such as the bandage or the poultice, fills the pockets one by one."
   const program = programFromRules(
     { condition: ALWAYS, action: EQUIP_STICK },
@@ -325,7 +316,7 @@ test("a rule the combat pick passes over for its refusal gives way to the next r
   );
   const result = resolveCombat(
     carrying(program, {}, { ...EMPTY_GEAR, mainHand: "stick" }),
-    "wolf",
+    "fox",
     program,
   );
 

@@ -24,9 +24,9 @@ const DODGE = programFromRules({
 const SAVED_MS = 1_760_000_000_000;
 /** A map each creature attacks on; a creature added to the data needs its row here. */
 const MAP_OF = {
-  wolf: "forestDeep",
+  wolf: "forestPack",
   bear: "forestLair",
-  fox: "forestRavine",
+  fox: "forestDeep",
 };
 
 /** The game in the minute of an attack on `mapId`, the program `program` running. */

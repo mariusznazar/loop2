@@ -348,11 +348,14 @@ test("the page shows a row for each weapon and each picture of a spell and a sig
     "Iskra · spokojny",
     "Iskra · błysk",
   ]);
+  // One sign for the lost turns, whichever spell took them, then those of the blows and the defences.
   assert.deepEqual(labels("signs"), [
-    "Zawierucha",
+    "Zawierucha, Szron",
     "Żar",
-    "Szron",
-    "Kopnij w łapę",
+    "zwykły cios",
+    "mocny cios",
+    "unik",
+    "kontratak",
   ]);
 });
 
@@ -428,7 +431,6 @@ test("the names of the present data label the groups and their motions", () => {
       "Rzuć · włócznia",
       "Rzuć · nóż z kła",
       "Rzuć · miecz",
-      "Kopnij w łapę",
       "Ugotuj, Ugotuj w garnku",
     ],
   );

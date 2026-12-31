@@ -20,15 +20,6 @@ export const BRANCHES_WITHOUT_NUMBER = {
     costs: [3],
     effect: { kind: "action", action: "throwWeapon" },
   },
-  pawKick: {
-    skill: "kicking",
-    tier: 4,
-    name: "Kop w łapę",
-    description:
-      "Kop bez obrażeń, po którym stworzenie do końca walki bije słabiej",
-    costs: [3],
-    effect: { kind: "action", action: "kickPaw" },
-  },
   vigilance: {
     skill: "dodging",
     tier: 4,

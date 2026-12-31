@@ -2,11 +2,16 @@ import type { ItemId } from "./items.js";
 import type { Revelation } from "./revelations.js";
 import type { SkillId } from "./skills.js";
 
+/** What the actions of a fight use up (D-1260): the mage's nature energy or stamina. */
+export type FightResource = "natureEnergy" | "stamina";
+
 export type ArchetypeDef = {
   name: string;
   /** The word by which the archetype stands in the game's sentences, such as „robi to mag”, in lower case. */
   word: string;
-  /** Whether the archetype has nature energy, which its spells cost (D-175); the cook and the craftsman have none. */
+  /** The resource a character of the archetype fights with (D-1260). */
+  resource: FightResource;
+  /** Whether the archetype has nature energy, which its spells cost (D-175): read from `resource`. */
   hasNatureEnergy: boolean;
   /**
    * File name in assets/icons, without the extension: the sign of the archetype beside its name on
@@ -21,11 +26,18 @@ export type ArchetypeDef = {
   firstTool?: ItemId;
 };
 
+/** A row with `hasNatureEnergy` read from its resource, so the two cannot disagree. */
+function withEnergyFlag<const Row extends { resource: FightResource }>(
+  row: Row,
+) {
+  return { ...row, hasNatureEnergy: row.resource === "natureEnergy" };
+}
+
 const archetypes = {
-  elementalMage: {
+  elementalMage: withEnergyFlag({
     name: "Mag żywiołów",
     word: "mag",
-    hasNatureEnergy: true,
+    resource: "natureEnergy",
     icon: "elemental-mage",
     predispositions: [
       "exploration",
@@ -46,11 +58,11 @@ const archetypes = {
       "frostSpell",
       "enchanting",
     ],
-  },
-  cook: {
+  }),
+  cook: withEnergyFlag({
     name: "Kucharz",
     word: "kucharz",
-    hasNatureEnergy: false,
+    resource: "stamina",
     icon: "cook",
     predispositions: [
       "exploration",
@@ -66,11 +78,11 @@ const archetypes = {
     ],
     revealedBy: { kind: "met", archetype: "cook" },
     firstTool: "lantern",
-  },
-  craftsman: {
+  }),
+  craftsman: withEnergyFlag({
     name: "Rzemieślnik",
     word: "rzemieślnik",
-    hasNatureEnergy: false,
+    resource: "stamina",
     icon: "craftsman",
     predispositions: [
       "exploration",
@@ -93,7 +105,7 @@ const archetypes = {
     ],
     revealedBy: { kind: "met", archetype: "craftsman" },
     firstTool: "flint",
-  },
+  }),
 } as const;
 
 // Read from the rows before they are checked: the revelation of `ArchetypeDef` names an `ArchetypeId`.

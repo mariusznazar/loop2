@@ -64,10 +64,9 @@ function faultOf(program, ruleId, lacking = {}, skills = {}) {
   return ruleConditionFault(program, ruleId, reach, skills);
 }
 
-/** The branches that open „Rzuć”, „Kopnij w łapę” and „Czas do możliwej napaści”, bought. */
+/** The branches that open „Rzuć” and „Czas do możliwej napaści”, bought. */
 const OPENED = {
   oneHandedCombat: { practice: 0, ranks: { weaponThrow: 1 } },
-  kicking: { practice: 0, ranks: { pawKick: 1 } },
   dodging: { practice: 0, ranks: { vigilance: 1 } },
 };
 
@@ -297,7 +296,6 @@ test("a rule that can start in combat is never covered, but can contradict itsel
     { kind: "kick" },
     { kind: "equip", item: "club" },
     { kind: "throwWeapon", item: "club" },
-    { kind: "kickPaw" },
   ];
   for (const action of actions)
     await t.test(action.kind, () => {
@@ -326,6 +324,7 @@ test("a number nothing is below switches the rule off, so there is no answer", a
     hereBelow("stick", 0),
     below("satietyBelow", 0),
     below("natureEnergyBelow", 0),
+    below("staminaBelow", 0),
     below("healthBelow", 0),
     below("opponentHealthBelow", 0),
     below("campfireLeftBelow", 0),

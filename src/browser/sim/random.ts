@@ -8,7 +8,8 @@ export type Stream =
   | "piece"
   | "sparing"
   | "extraction"
-  | "cooking";
+  | "cooking"
+  | "dodge";
 
 /** A fixed distinct constant per stream: adding a stream changes no existing one. */
 const STREAM_CONSTANT: Record<Stream, number> = {
@@ -21,6 +22,7 @@ const STREAM_CONSTANT: Record<Stream, number> = {
   sparing: 0x464c4e54,
   extraction: 0x45585452,
   cooking: 0x434f4f4b,
+  dodge: 0x444f4447,
 };
 
 /** MurmurHash3's 32-bit finaliser. */
@@ -62,4 +64,24 @@ export function mixSeed(previous: number, realMs: number): number {
  */
 export function nextSeed(seed: number): number {
   return Math.floor(nextRandom(streamState(seed, "next")).value * 4294967296);
+}
+
+/** Who dodges in a fight. */
+export type DodgeSide = "character" | "creature";
+
+/**
+ * The draw of a dodge of the `side` in the `round`, counted from 1, of the attack at `minute` of the
+ * map run with this seed: a number in [0, 1). Made anew from these four alone, so neither the program
+ * nor the draws before it change it, and it moves no other draw (D-1261, D-22).
+ */
+export function dodgeDraw(
+  seed: number,
+  minute: number,
+  round: number,
+  side: DodgeSide,
+): number {
+  let state = streamState(seed, "dodge");
+  for (const part of [minute, round, side === "creature" ? 1 : 0])
+    state = fmix32(state ^ part);
+  return nextRandom(state).value;
 }

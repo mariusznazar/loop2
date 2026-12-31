@@ -37,21 +37,23 @@ const KICK = programFromRules({
   condition: { kind: "always" },
   action: { kind: "kick" },
 });
-// The generator state of a hit of the forest's wolf attack, as the encounter tests use it.
+// The generator state of a hit of an attack, as the encounter tests use it.
 const HIT = 35;
 
-/** A sent character on Gęsty las (forestDeep), whose Understanding is `understanding`. */
+/** A sent character on Las — wataha (forestPack), whose Understanding is `understanding`. */
 function sent(understanding) {
   const game = setProgram(
-    createCharacter({ ...newKnowingGame(), solvedMaps: ["forest"] }, "Ala")
-      .state,
+    createCharacter(
+      { ...newKnowingGame(), solvedMaps: ["forest", "forestDeep"] },
+      "Ala",
+    ).state,
     KICK,
   ).state;
-  const state = send(game, { mapId: "forestDeep", characterId: 1 }, 1000).state;
+  const state = send(game, { mapId: "forestPack", characterId: 1 }, 1000).state;
   return { ...state, understanding };
 }
 
-/** The map run one minute before the wolf attack of the forest, the explore that the attack interrupts. */
+/** The map run one minute before the wolf attacks, the explore that the attack interrupts. */
 function beforeAttack(understanding) {
   const state = sent(understanding);
   return {

@@ -2,18 +2,19 @@
 // „Teraz” and „Potem”, and the turns of the attack under way. They read the state and change
 // nothing, so they change with the screen and not with the commands of `game.ts`, from which they
 // take only the span of the game, to read ahead.
-import { attackContext, type TurnGear } from "./combat.js";
-import { advanceMinutes } from "./game.js";
+import { attackContext, firstDefenceTurn, type TurnGear } from "./combat.js";
+import { advanceMinutes, programOf } from "./game.js";
 import { nowLine, type NextLine, type NowAndNext } from "./now-next.js";
 import { goneRuleReason } from "./gone-parts.js";
 import {
   judgeProgram,
+  turnOfRule,
   type ProgramJudgement,
   type RuleJudgement,
 } from "./program.js";
 import { expandedProgram, useJudgement } from "./program-functions.js";
 import { mapRunEnded } from "./run-end.js";
-import { reachOf } from "./understanding.js";
+import { reachOf, type Reach } from "./understanding.js";
 import { BALANCE } from "./data/balance.js";
 import type {
   CombatResult,
@@ -48,7 +49,19 @@ export function judgedRow(
  * use, under the composed numbers of `expandedProgram`.
  */
 export type RuleSigns = {
+  /**
+   * Every rule judged in the turn it works in: in the minutes of an attack a rule that defends on the
+   * state the character's first turn leaves, every other on the state at the attack. Its winner is the
+   * rule of the character's turn.
+   */
   judgement: ProgramJudgement;
+  /** The judging of the pick: in the minutes of an attack that of the character's first turn alone. */
+  pick: ProgramJudgement;
+  /**
+   * The rule the defence picks in the creature's turn of the first round, beside the winner (D-309);
+   * null where none defends and outside the minutes of an attack.
+   */
+  defence: ProgramJudgement["winner"];
   /**
    * The rule whose action is being carried out, where it is not the rule that wins now; null where
    * no action is being carried out or it is the winner's.
@@ -58,7 +71,7 @@ export type RuleSigns = {
 
 /**
  * The signs of the copy of the map run as it stands now, from `judgeProgram` over the whole copy.
- * In the minutes of an attack they are what the first turn would judge at the health as it stands,
+ * In the minutes of an attack they are what the first round would judge at the health as it stands,
  * so no action is being carried out; after the map run ended they are counted on the stopped
  * minute. Null without a map run.
  */
@@ -66,10 +79,11 @@ export function ruleSigns(state: GameState): RuleSigns | null {
   const run = state.run;
   if (!run) return null;
   const { program, functions } = run.copy;
-  const judgement = judgeProgram(run, expandedProgram(program, functions), {
-    reach: reachOf(state),
-    combat: attackContext(run),
-  });
+  const expanded = expandedProgram(program, functions);
+  const reach = reachOf(state);
+  const combat = attackContext(run);
+  const pick = judgeProgram(run, expanded, { reach, combat });
+  const { judgement, defence } = bothTurns(state, run, expanded, reach, pick);
   const current = run.current;
   const carried =
     current?.activity.kind === "rule" &&
@@ -78,7 +92,62 @@ export function ruleSigns(state: GameState): RuleSigns | null {
       : null;
   return {
     judgement,
+    pick,
+    defence,
     running: carried === judgement.winner?.id ? null : carried,
+  };
+}
+
+/**
+ * `pick` with the rules that defend judged in the creature's turn, and the rule its defence picks;
+ * outside the minutes of an attack `pick` as it is. A group takes the creature's turn's judging where
+ * it holds there alone or holds nothing but rules that defend.
+ */
+function bothTurns(
+  state: GameState,
+  run: GameMapRun,
+  expanded: Program,
+  reach: Reach,
+  pick: ProgramJudgement,
+): Pick<RuleSigns, "judgement" | "defence"> {
+  if (!run.activeCombat) return { judgement: pick, defence: null };
+  const { id, skills } = run.character;
+  const turn = firstDefenceTurn(
+    run,
+    run.activeCombat.creatureId,
+    programOf(state, expanded, id, skills, run.mapId),
+  );
+  const after = judgeProgram(turn.view, expanded, {
+    reach,
+    combat: turn.context,
+  });
+  const groups = { ...pick.groups };
+  const rules = { ...pick.rules };
+  const marks = {
+    groups: { ...pick.marks.groups },
+    rules: { ...pick.marks.rules },
+  };
+  for (const group of expanded.groups) {
+    const defending = group.rules.filter(
+      (rule) => turnOfRule(rule) === "creature",
+    );
+    if (defending.length === 0) continue;
+    for (const rule of defending) {
+      rules[rule.id] = after.rules[rule.id];
+      marks.rules[rule.id] = after.marks.rules[rule.id];
+    }
+    const holdsAfterAlone =
+      pick.groups[group.id] === "unmet" && after.groups[group.id] !== "unmet";
+    if (holdsAfterAlone || defending.length === group.rules.length) {
+      groups[group.id] = after.groups[group.id];
+      marks.groups[group.id] = after.marks.groups[group.id];
+    }
+    if (defending.some((rule) => rules[rule.id].bar === "go"))
+      groups[group.id] = "go";
+  }
+  return {
+    judgement: { groups, rules, winner: pick.winner, marks },
+    defence: turn.strikes ? after.winner : null,
   };
 }
 

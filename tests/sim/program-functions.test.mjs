@@ -73,9 +73,12 @@ function functionOf(id, rules, kind = "map") {
   };
 }
 
-/** A game that knows everything, with one character, `program` as its first program and `functions`. */
-function gameWith(program, functions, game = newKnowingGame()) {
-  const state = createCharacter(withEdgeSolved(game), "Ala").state;
+/**
+ * A game that knows everything, with one character, a mage where no archetype is named, `program` as its
+ * first program and `functions`.
+ */
+function gameWith(program, functions, game = newKnowingGame(), archetypeId) {
+  const state = createCharacter(withEdgeSolved(game), "Ala", archetypeId).state;
   const [first] = state.programs;
   return {
     ...state,
@@ -249,7 +252,7 @@ function withVariables(held, ...initials) {
 }
 
 // „Przerób” (a material, what is made of it, how much to gather), „Znajdź miejsce” with three things
-// in one condition, and a blow with a weapon. What stands under a mark is never what a use hands in.
+// in one condition, a blow with a weapon, and a dodge with enough stamina. What stands under a mark is never what a use hands in.
 const REWORK = withVariables(
   functionOf(1, [
     rule(thing(1, number(3, stock("moss", 1))), thing(1, walkTo("moss"))),
@@ -299,6 +302,11 @@ const BLOW = withVariables(
   "spear",
   ["opponentHealthBelow", 1],
 );
+const enough = (value) => ({ ...below("staminaBelow", value), opposite: true });
+const DODGE = withVariables(
+  functionOf(4, [rule(number(1, enough(100)), { kind: "dodge" })]),
+  ["staminaBelow", 100],
+);
 const VARIED = programWithRules([
   rule(ALWAYS, { use: 3, values: { 1: "club", 2: 100 } }),
   rule(below("healthBelow", 101), { use: 3, values: { 1: "stick", 2: 70 } }),
@@ -308,6 +316,7 @@ const VARIED = programWithRules([
   rule(ALWAYS, { use: 2, values: { 1: "stick", 2: "stick", 3: "berry" } }),
   rule(ALWAYS, EXPLORE),
   rule(ALWAYS, WANDER),
+  rule(ALWAYS, { use: 4, values: { 1: 60 } }),
 ]);
 const craft = (item) => ({ kind: "craft", item });
 const sense = (resource) => ({ kind: "sense", resource });
@@ -333,6 +342,7 @@ const VARIED_TWIN = programWithRules([
   rule(all(here("stick", 1), here("stick", 1), here("berry", 1)), WANDER),
   rule(ALWAYS, EXPLORE),
   rule(ALWAYS, WANDER),
+  rule(enough(60), { kind: "dodge" }),
 ]);
 const VARIED_NUMBERS = twinNumbers({
   "1/1": 1,
@@ -350,6 +360,7 @@ const VARIED_NUMBERS = twinNumbers({
   "6/2": 13,
   7: 14,
   8: 15,
+  "9/1": 16,
 });
 
 test("functions with variables give on a map and in a fight the course of the rules with the values written in", () => {
@@ -357,19 +368,26 @@ test("functions with variables give on a map and in a fight the course of the ru
   // invariant: program-functions-as-rules
   const started = new Set();
   const struck = new Set();
-  for (const [mapId, seedMs, minutes] of [
+  const defended = new Set();
+  // The mage has spent its nature energy when it is attacked; the craftsman fights with stamina.
+  for (const [mapId, seedMs, minutes, archetypeId] of [
     ["forest", 1000, 300],
     ["forest", 2000, 300],
     ["forestDeep", 1000, 500],
     ["forestDeep", 3000, 500],
+    ["forestDeep", 1000, 500, "craftsman"],
   ]) {
     const solved = {
       ...newKnowingGame(),
       solvedMaps: ["forestEdge", "forest"],
     };
     const play = { mapId, seedMs, minutes };
-    const twin = course(gameWith(VARIED_TWIN, undefined, solved), play);
-    const used = course(gameWith(VARIED, [REWORK, FIND, BLOW], solved), {
+    const twin = course(
+      gameWith(VARIED_TWIN, undefined, solved, archetypeId),
+      play,
+    );
+    const functions = [REWORK, FIND, BLOW, DODGE];
+    const used = course(gameWith(VARIED, functions, solved, archetypeId), {
       ...play,
       named: VARIED_NUMBERS,
     });
@@ -378,8 +396,10 @@ test("functions with variables give on a map and in a fight the course of the ru
       for (const event of events) {
         if (event.kind === "activityStarted")
           started.add(event.activity.ruleId);
-        if (event.kind === "combatExchange")
+        if (event.kind === "combatExchange") {
           struck.add(event.exchange.characterAction?.ruleId);
+          defended.add(event.exchange.creatureAction?.defence?.ruleId);
+        }
       }
   }
   // Precondition: both uses of „Przerób” gathered and made, and both conditions of „Znajdź miejsce” held.
@@ -388,6 +408,7 @@ test("functions with variables give on a map and in a fight the course of the ru
     [],
   );
   assert.ok(struck.has(2), "no blow of a function in a fight");
+  assert.ok(defended.has(16), "no dodge of a function in a fight");
 });
 
 const CAMP_EAT = functionOf(

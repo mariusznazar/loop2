@@ -424,6 +424,9 @@ A pose the sheets lack is drawn from the drawing of that same animal (D-834) and
 4. put the images in the row, and in `CREATURE_BACKS` say how many pixels the animal's back lies lower
    than standing in the new frame, which lowers the sign of an effect.
 
+Among what it does are its dodge, the row `dodge` (the wolf's is the pose it circles in), and its
+counterattack, which has no row of its own: it plays the bite, `bite` or `biteHeldOff`.
+
 A new creature needs its sheets in `SCENE_CREATURES` and its `sink` in `SCENE_FIGHT`
 (`src/browser/sim/data/scene.ts`), a row for every `CreatureDoing`, its sheet of poses in
 `CREATURE_POSES`, its box standing in `CREATURE_BOXES` and its backs in `CREATURE_BACKS`.
@@ -459,6 +462,18 @@ its height. No file of the view names a spell or an effect.
 - A sign is a row of `EFFECT_SIGNS` under the `kind` of a lasting effect of the actions' data: a place, a
   beat and the cells that repeat for as long as the effect lasts. Its cells, 28 × 16 px, stand in
   `assets/sprites/fight-signs.png`: append them and raise `frames` of `SIGNS`.
+- The signs of a round stand over the head of the animal, above the stars of a lost turn (D-1243):
+  the sign of the announced blow, a row of `MOVE_SIGNS` under the kind of the blow (one exclamation
+  mark for an ordinary blow, two for a strong one), and beside it the sign of the defence, a row of
+  `DEFENCE_SIGNS` under its kind (a green hop for a dodge, an orange blow thrown back for a
+  counterattack). Their cells stand in the same sheet, and a row names the `columns` its outline
+  fills, by which `roundSigns` sets the two side by side, 2 pixels apart and centred. The sign of a
+  blow is the drawing of its icon too (`MOVE_KINDS` in `src/browser/sim/data/creatures.ts`), and the
+  same sign over the head and at the condition „Przeciwnik szykuje…” counts as one meaning. The
+  shield, `assets/icons/guard-sign.svg`, is the icon of „obronę” at that condition alone and stands
+  over no animal; it is a drawing of its own, so the shield of hide stays the icon of that thing and
+  neither stands for the other. A later kind of defence gets no sign by that alone (D-1243). The
+  icons of these signs stand on no plate and have no dark edge.
 - A power of a weapon (D-791) draws nothing of its own: its row of `POWER_SIGNS` names the sign it leaves
   and whether the sign stands while an effect lasts or to the end of the turn of the blow (D-833).
 
@@ -690,8 +705,8 @@ script needs two.
 
 ## Icons
 
-An icon of a thing, a creature, an archetype, a building, an action or a function is the game's own
-drawing.
+An icon of a thing, a creature, an archetype, a building, an action, a function or a move of a
+creature is the game's own drawing.
 The task that adds the thing or the action draws its icon, by the rules below; no icon is drawn ahead
 for a thing that is only planned.
 

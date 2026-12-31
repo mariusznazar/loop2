@@ -122,7 +122,8 @@ test("„+{n} pkt czeka w pętli” stands on a spell tree where its practice wa
 test("the numeric branches of the spell trees read their name, rank, description, value before and after the purchase, and price at each rank", () => {
   // decision: D-199 "A numerical branch gives „teraz {wartość} → po kupnie {wartość}” and, on a line of its own, its price „cena {cena}”, while a branch whose data give no number gives the price and omits numerical before-and-after values"
   // decision: D-199 "A fully bought branch keeps its present value if numerical and omits the next value and price"
-  // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Wprawne oko” +5 percentage points of the chance of a gathering, prices 1, 1, 1; „Pełna garść” 2 pieces in place of 1 from a successful gathering, price 3; „Obchód” 40 minutes and 12 pieces, price 3; „Oszczędne dorzucanie” +5 minutes of burning from a piece fed to a campfire, prices 1, 1, 2; „Zgrabna konstrukcja” −5 minutes of making a campfire, prices 1, 2, 2; „Szybka ręka” −1 minute of „Zapal — ognisko” and of every „Zapal — {rzecz}”, prices 1, 1, 1; „Czysty płomień”, price 3; „Wprawny krok” −3 minutes of exploring, prices 1, 1, 1; „Długi krok” −2 minutes of each step between tiles, prices 1, 2; „Zwiad”, price 3; „Mocniejszy cios” +2 damage of a blow with any weapon, prices 1, 1, 1, 1; „Cięższy kop” +1 damage of a kick, prices 1, 1; „Zwinny odskok” 1 more taken from a blow by a dodge, price 2; „Szybki posiłek” −1 minute of „Zjedz” with every food, prices 1, 1, 1; „Dłuższa otulina” +20 minutes of Otulina, prices 1, 1; „Tańsza otulina” −5 nature energy of „Otul”, prices 1, 1; „Mocniejsza iskra” +2 damage of „Iskra”, prices 1, 1, 1; „Dalsze wyczucie” +1 step of the radius, prices 1, 2; „Szersze wyczucie” +1 tile revealed at once, prices 1, 2; „Głębsza odnowa” +2 blows given back, prices 1, 1, 1; „Druga skóra”, „Rozbłysk” and „Zawierucha”, price 3 each. These numbers stand in the data of the character skills (D-18)."
+  // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Wprawne oko” +5 percentage points of the chance of a gathering, prices 1, 1, 1; „Pełna garść” 2 pieces in place of 1 from a successful gathering, price 3; „Obchód” 40 minutes and 12 pieces, price 3; „Oszczędne dorzucanie” +5 minutes of burning from a piece fed to a campfire, prices 1, 1, 2; „Zgrabna konstrukcja” −5 minutes of making a campfire, prices 1, 2, 2; „Szybka ręka” −1 minute of „Zapal — ognisko” and of every „Zapal — {rzecz}”, prices 1, 1, 1; „Czysty płomień”, price 3; „Wprawny krok” −3 minutes of exploring, prices 1, 1, 1; „Długi krok” −2 minutes of each step between tiles, prices 1, 2; „Zwiad”, price 3; „Mocniejszy cios” +2 damage of a blow with any weapon, prices 1, 1, 1, 1; „Cięższy kop” +1 damage of a kick, prices 1, 1; „Szybki posiłek” −1 minute of „Zjedz” with every food, prices 1, 1, 1; „Dłuższa otulina” +20 minutes of Otulina, prices 1, 1; „Tańsza otulina” −5 nature energy of „Otul”, prices 1, 1; „Mocniejsza iskra” +2 damage of „Iskra”, prices 1, 1, 1; „Dalsze wyczucie” +1 step of the radius, prices 1, 2; „Szersze wyczucie” +1 tile revealed at once, prices 1, 2; „Głębsza odnowa” +2 blows given back, prices 1, 1, 1; „Druga skóra”, „Rozbłysk” and „Zawierucha”, price 3 each. These numbers stand in the data of the character skills (D-18)."
+  // decision: D-144 "„Iskra” deals 12 damage, 2 more for each bought rank of „Mocniejsza iskra”"
   assert.equal(
     branchWords(skilled("wrapSpell"), "longerWrap"),
     "Dłuższa otulina 0/2 — Otulina trwa dłużej niż zwykłe 60 min · teraz 0 min dłużej → po kupnie 20 min dłużej · cena 1",
@@ -149,28 +150,28 @@ test("the numeric branches of the spell trees read their name, rank, description
   );
   assert.equal(
     branchWords(skilled("sparkSpell"), "strongerSpark"),
-    "Mocniejsza iskra 0/3 — Większe obrażenia Iskrą · teraz 6 obrażeń → po kupnie 8 obrażeń · cena 1",
+    "Mocniejsza iskra 0/3 — Większe obrażenia Iskrą · teraz 12 obrażeń → po kupnie 14 obrażeń · cena 1",
   );
   assert.equal(
     branchWords(
       skilled("sparkSpell", 0, { strongerSpark: 1 }),
       "strongerSpark",
     ),
-    "Mocniejsza iskra 1/3 — Większe obrażenia Iskrą · teraz 8 obrażeń → po kupnie 10 obrażeń · cena 1",
+    "Mocniejsza iskra 1/3 — Większe obrażenia Iskrą · teraz 14 obrażeń → po kupnie 16 obrażeń · cena 1",
   );
   assert.equal(
     branchWords(
       skilled("sparkSpell", 0, { strongerSpark: 2 }),
       "strongerSpark",
     ),
-    "Mocniejsza iskra 2/3 — Większe obrażenia Iskrą · teraz 10 obrażeń → po kupnie 12 obrażeń · cena 1",
+    "Mocniejsza iskra 2/3 — Większe obrażenia Iskrą · teraz 16 obrażeń → po kupnie 18 obrażeń · cena 1",
   );
   assert.equal(
     branchWords(
       skilled("sparkSpell", 0, { strongerSpark: 3 }),
       "strongerSpark",
     ),
-    "Mocniejsza iskra 3/3 — Większe obrażenia Iskrą · teraz 12 obrażeń",
+    "Mocniejsza iskra 3/3 — Większe obrażenia Iskrą · teraz 18 obrażeń",
   );
   assert.equal(
     branchWords(skilled("senseSpell"), "furtherSense"),
@@ -228,11 +229,11 @@ test("the branches with no number of the spell trees give their description and 
   );
   assert.equal(
     branchWords(skilled("sparkSpell"), "firstBlow"),
-    "Rozbłysk 0/1 — Pierwszy cios starcia zawsze należy do postaci, także napadniętej · cena 3",
+    "Rozbłysk 0/1 — Iskra zabiera stworzeniu siły na obronę, jak kopnięcie · cena 3",
   );
   assert.equal(
     branchWords(skilled("gustSpell"), "galeOpening"),
-    "Zawierucha 0/1 — Odbiera stworzeniu dwie najbliższe tury, a starcie trwa · cena 3",
+    "Zawierucha 0/1 — Odbiera stworzeniu dwie następne tury, a starcie trwa · cena 3",
   );
 });
 
@@ -315,11 +316,11 @@ test("the five spell trees from „Otulina” to „Odnowa” stand in the scree
           "3 stopnie",
           "1 · 1 · 1 pkt",
           {
-            without: "6 obrażeń",
+            without: "12 obrażeń",
             steps: [
-              { numeral: "I", value: "8 obrażeń", price: "1 pkt" },
-              { numeral: "II", value: "10 obrażeń", price: "1 pkt" },
-              { numeral: "III", value: "12 obrażeń", price: "1 pkt" },
+              { numeral: "I", value: "14 obrażeń", price: "1 pkt" },
+              { numeral: "II", value: "16 obrażeń", price: "1 pkt" },
+              { numeral: "III", value: "18 obrażeń", price: "1 pkt" },
             ],
           },
         ],
@@ -490,8 +491,8 @@ test("the branches of „Żar” and „Szron” read their values and prices on
       "Dłuższy żar 0/2 — Żar tli się dłużej · teraz 4 tury → po kupnie 5 tur · cena 1",
       "Podsycenie 0/1 — Iskra podsyca żar · cena 3",
       "Tańszy szron 0/2 — Szron kosztuje mniej energii natury · teraz 25 energii natury → po kupnie 20 energii natury · cena 1",
-      "Dłuższy szron 0/2 — Szron trzyma dłużej · teraz 2 tury → po kupnie 4 tury · cena 1",
-      "Kruchy lód 0/1 — Iskra mocniej rani spowolnione stworzenie · cena 3",
+      "Dłuższy szron 0/2 — Szron odbiera stworzeniu więcej tur · teraz 1 tura → po kupnie 2 tury · cena 1",
+      "Kruchy lód 0/1 — Iskra mocniej rani stworzenie, które traci tury · cena 3",
     ],
   );
 });
@@ -525,7 +526,7 @@ test("the trees of „Żar” and „Szron” stand in the screen Wiedza with ti
             "1 · 1 pkt",
             ["20 energii natury", "15 energii natury"],
           ],
-          ["Dłuższy szron", "1 · 2 pkt", ["4 tury", "6 tur"]],
+          ["Dłuższy szron", "1 · 2 pkt", ["2 tury", "3 tury"]],
           ["Kruchy lód", "3 pkt", null],
         ],
       ],

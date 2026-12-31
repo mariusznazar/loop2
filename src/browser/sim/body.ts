@@ -2,6 +2,7 @@ import { dishHaste } from "./cooking.js";
 import { BALANCE } from "./data/balance.js";
 import type { MapDef } from "./data/map-defs.js";
 import { clothingWarmthLeft } from "./enchanting.js";
+import { natureEnergyMax } from "./fight-resources.js";
 import { wrapLeft } from "./spells.js";
 import type {
   Body,
@@ -45,7 +46,7 @@ export function startingBody(): Body {
 
 /** The nature energy of a character entering a map run: the cap, a new run and a restart alike. */
 export function startingNatureEnergy(): number {
-  return BALANCE.natureEnergy.max;
+  return natureEnergyMax();
 }
 
 /**
@@ -62,7 +63,7 @@ export function regainedNatureEnergy(
   if (satiety < rules.wellFedFrom) return energy;
   const haste = dish === null ? 0 : dishHaste(dish.item);
   const regain = (rules.regain * (100 + haste)) / 100;
-  return Math.min(rules.max, decimal(energy + regain));
+  return Math.min(natureEnergyMax(), decimal(energy + regain));
 }
 
 /**

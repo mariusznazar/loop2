@@ -1,12 +1,10 @@
 // What the spells leave in the game state and in the saved game state: Otulina of a map run and of the
 // result of an encounter, held as the whole game minutes left of it or, with „Druga skóra”, the blows
 // left; the result of an encounter that „Podmuch” ended in flight; a turn of the creature lost to
-// „Zawierucha”; the order of the turns with „Rozbłysk” and the last turn with no action of the creature
-// it gives; and the nature energy the turns of an encounter left. The expectations come from D-58
+// „Zawierucha”; the last turn with no part of the creature; and the nature energy the turns of an encounter left. The expectations come from D-58
 // (Otulina gives 60 minutes, ends with the map run, and with „Druga skóra” breaks after 3 blows), D-146
 // (the flight is a result of its own, other than the leaving of the creature at the limit of turns),
-// D-140 (the creature loses its next two turns to „Zawierucha”, and the character with „Rozbłysk” acts
-// first in every turn), D-141 (the turns take the nature
+// D-140 (the creature loses its next two turns to „Zawierucha”), D-141 (the turns take the nature
 // energy), D-206 (a document of another version is discarded whole) and D-213 (a crafted document is
 // refused, and no value a document can hold makes the load throw) in foundations/decisions.md, and the
 // ranges from the data: „Dłuższa otulina” lengthens Otulina by 20 minutes for each of its two ranks,
@@ -50,26 +48,33 @@ function sentToKick() {
   ).state;
 }
 
+/** The strength of both sides at the three moments of a turn written by hand. */
+const STRENGTHS = {
+  afterCharacter: { character: 50, creature: 0 },
+  afterCreature: { character: 50, creature: 0 },
+  afterReturn: { character: 50, creature: 0 },
+};
+
 /** The turn of an encounter in which the creature lost its turn to „Zawierucha” and the character did nothing. */
-const LOST_TURN = { creatureAction: { kind: "lost" }, characterAction: null };
+const LOST_TURN = {
+  announced: null,
+  defends: false,
+  strengths: STRENGTHS,
+  creatureAction: { kind: "lost" },
+  characterAction: null,
+};
 
 /** The skills of a mage that bought „Druga skóra”: 35 practice of „Rzucanie czaru Otulina” give its 3 points. */
 const SECOND_SKIN_BOUGHT = { practice: 35, ranks: { secondSkin: 1 } };
 
 /**
- * The saved document of the current version of a game state the game made — Ala sent to Las to kick,
- * a fight with the wolf resolved in its game minute 0 as her map run's last combat — with what the
- * spells leave written into it by hand: Ala's map run character holds „Druga skóra” and „Zawierucha”
- * bought, the map run an Otulina of 40 minutes, and the result of its last encounter an Otulina of 2
- * blows, 62.5 nature energy, the flight as its result and, after its turns, a turn of „Zawierucha” and a
- * turn the wolf lost. The load reads these against the skills of the map run's character and not
- * against the turns, so the state is one no turn above leads to, and the load takes it all the same. The
- * map run goes on, so the document holds it paused, as the load gives it back.
+ * The saved document of the current version of that game, paused, with the wolf fight of `KICKING`
+ * resolved in its game minute 0 as her map run's last combat.
  */
-function documentWithSpells() {
+function documentWithFight() {
   const sent = sentToKick();
   const result = resolveCombat(sent.run, "wolf", KICKING);
-  const document = JSON.parse(
+  return JSON.parse(
     JSON.stringify(
       savedGame(
         withSaveTime(
@@ -91,12 +96,29 @@ function documentWithSpells() {
       ),
     ),
   );
+}
+
+/**
+ * The saved document of the current version of a game state the game made — Ala sent to Las to kick,
+ * a fight with the wolf resolved in its game minute 0 as her map run's last combat — with what the
+ * spells leave written into it by hand: Ala's map run character holds „Druga skóra” and „Zawierucha”
+ * bought, the map run an Otulina of 40 minutes, and the result of its last encounter an Otulina of 2
+ * blows, 62.5 nature energy, the leaving of the creature as its result and, in place of the turn
+ * that ended the fight, a turn of „Zawierucha” and a turn the wolf lost. The load reads these against
+ * the skills of the map run's character and not against the turns, so the state is one no turn above
+ * leads to, and the load takes it all the same. The map run goes on, so the document holds it paused,
+ * as the load gives it back.
+ */
+function documentWithSpells() {
+  const document = documentWithFight();
   const { run } = document.game;
   run.character.skills.wrapSpell = SECOND_SKIN_BOUGHT;
   run.character.skills.gustSpell = GALE_BOUGHT;
   run.wrap = { kind: "timed", minutesLeft: 40 };
   const fought = run.lastCombat.result;
-  fought.outcome = "characterFled";
+  fought.outcome = "creatureDeparted";
+  // The turn that ended the fight goes, since no turn follows it.
+  fought.exchanges.pop();
   fought.exchanges.push(spellTurn("gale", 0), structuredClone(LOST_TURN));
   fought.natureEnergy = 62.5;
   fought.wrap = { kind: "lasting", blowsLeft: 2 };
@@ -165,9 +187,18 @@ test("a document of the current version holding an Otulina of minutes, one of bl
   assert.deepEqual(state.run.wrap, { kind: "timed", minutesLeft: 40 });
   const result = state.run.lastCombat.result;
   assert.deepEqual(result.wrap, { kind: "lasting", blowsLeft: 2 });
-  assert.equal(result.outcome, "characterFled");
+  assert.equal(result.outcome, "creatureDeparted");
   assert.equal(result.natureEnergy, 62.5);
   assert.deepEqual(result.exchanges.at(-1), LOST_TURN);
+  assertLoads(
+    "a flight",
+    changed((game) => {
+      // The flight ends the fight before the creature acts.
+      const flight = { ...spellTurn("gust", 0), creatureAction: null };
+      fought(game).exchanges.push(flight);
+      fought(game).outcome = "characterFled";
+    }),
+  );
   // The other way round, and with no Otulina left in the result.
   assertLoads(
     "an Otulina of blows in the map run, and none in the result",
@@ -227,10 +258,10 @@ test("Otulina and the nature energy of a result load at the edges of their range
 // D-206: the document of version 14 is discarded whole, whatever it holds; its map runs and the results
 // of their encounters hold no Otulina and the results no nature energy and no order of the turns, and its
 // record of a manual map run no minutes of „Otul”, „Wyczuj” or „Odnów”. Version 15 is the one after it,
-// and versions 17 to 45 are earlier versions the current version 46 refuses too.
+// and versions 17 to 46 are earlier versions the current version 47 refuses too.
 test("a document of version 14 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-  assert.equal(SAVED_GAME_VERSION, 46);
+  assert.equal(SAVED_GAME_VERSION, 47);
   assertRefused(
     "the game of the current version held under version 14",
     { ...documentWithSpells(), version: 14 },
@@ -376,11 +407,16 @@ test("a document of version 14 is refused as version, whatever its game holds", 
     { ...documentWithSpells(), version: 43 },
     "version",
   );
+  for (const version of [44, 45, 46])
+    assertRefused(
+      `the game of the current version held under version ${version}`,
+      { ...documentWithSpells(), version },
+      "version",
+    );
   const withoutSpells = changed((game) => {
     delete game.run.wrap;
     delete fought(game).wrap;
     delete fought(game).natureEnergy;
-    delete fought(game).characterFirst;
     fought(game).outcome = "creatureDeparted";
     fought(game).exchanges.splice(-2, 2);
     for (const kind of ["wrap", "sense", "renew"]) {
@@ -671,12 +707,22 @@ test("the result of the turns holds the nature energy and the Otulina as the map
 const GALE_BOUGHT = { practice: 55, ranks: { galeOpening: 1 } };
 
 /**
- * A turn of an encounter in which the creature dodged and the character carried out `kind`, a spell of
- * combat that names nothing, as it dealt `damage`; `extra` is written over the character's action.
+ * A turn of an encounter in which the character carried out `kind`, a spell of combat that names
+ * nothing, as it dealt `damage`, and the wolf struck for nothing; `extra` is written over the
+ * character's action.
  */
 function spellTurn(kind, damage, extra = {}) {
   return {
-    creatureAction: { kind: "dodge" },
+    announced: 0,
+    defends: false,
+    strengths: STRENGTHS,
+    creatureAction: {
+      kind: "strike",
+      damage: 0,
+      characterHealth: 100,
+      missed: false,
+      defence: null,
+    },
     characterAction: {
       ruleId: 1,
       action: { kind },
@@ -685,6 +731,8 @@ function spellTurn(kind, damage, extra = {}) {
       creatureHealth: 14,
       characterHealth: 100,
       broke: false,
+      missed: false,
+      reaction: null,
       ...extra,
     },
   };
@@ -716,7 +764,7 @@ function documentWithSpellTurns(gustSpell) {
 // won with „Iskra”, fled with „Podmuch” or held with „Zawierucha” is refused at the first reload.
 test("a turn of „Iskra”, one of „Podmuch” and one of „Zawierucha” load into the same state, the last for a character that bought its branch", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  assert.equal(SAVED_GAME_VERSION, 46, "no second raise of the version");
+  assert.equal(SAVED_GAME_VERSION, 47, "the version of the record of a turn");
   const document = documentWithSpellTurns(GALE_BOUGHT);
   assertLoads("the three turns", structuredClone(document));
   const { state } = loadSavedGame(structuredClone(document));
@@ -800,6 +848,8 @@ test("a crafted turn of a spell of combat is refused whole as shape", () => {
     "creatureHealth",
     "characterHealth",
     "broke",
+    "missed",
+    "reaction",
   ])
     assertRefused(
       `a turn of „Iskra” without ${key}`,
@@ -865,182 +915,17 @@ test("a record of minutes with a count for a spell of combat is refused whole as
     );
 });
 
-/** The skills of a mage that bought „Rozbłysk”: 130 practice of „Rzucanie czaru Iskra” give its 3 points, the level of its tier 5. */
-const FLARE_BOUGHT = { practice: 130, ranks: { firstBlow: 1 } };
-
-/**
- * The saved document of the current version of a game state the game made: Ala, who bought „Rozbłysk”,
- * sent to Las to kick, and a fight with the wolf resolved in its game minute 0 as her map run's last
- * combat. She acted first in every turn, and the kick that beat the wolf ended the last turn with no
- * action of the wolf. The map run goes on, so the document holds it paused, as the load gives it back.
- */
-function documentWithFlare() {
-  const sent = sentToKick();
-  const character = {
-    ...sent.run.character,
-    skills: { ...sent.run.character.skills, sparkSpell: FLARE_BOUGHT },
-  };
-  const run = { ...sent.run, character };
-  const result = resolveCombat(run, "wolf", KICKING);
-  return JSON.parse(
-    JSON.stringify(
-      savedGame(
-        withSaveTime(
-          {
-            ...sent,
-            paused: true,
-            run: {
-              ...run,
-              lastCombat: {
-                creatureId: "wolf",
-                attackMinute: 0,
-                resolveMinute: 0,
-                result,
-              },
-            },
-          },
-          SAVE_MS,
-        ),
-      ),
-    ),
-  );
-}
-
-/** The document of `documentWithFlare` with `change` made to its game in place. */
-function changedFlare(change) {
-  const document = documentWithFlare();
-  change(document.game);
-  return document;
-}
-
-/** The last turn of the result of the document's last encounter. */
-const lastTurn = (game) => fought(game).exchanges.at(-1);
-
-/** The flight by „Podmuch” in place of the kick that beat the wolf in the last turn. */
-function fledFirst(game) {
-  fought(game).outcome = "characterFled";
-  Object.assign(lastTurn(game).characterAction, {
-    action: { kind: "gust" },
-    damage: 0,
-  });
-}
-
 // invariant: save-version
-// Catches a load that drops the order of the turns or refuses the last turn that „Rozbłysk” leaves with
-// no action of the creature, so that a fight the mage won or fled first is refused at the first reload.
-test("a result in which the mage with „Rozbłysk” acted first, its last turn with no action of the wolf, loads into the same state, beaten or fled", () => {
-  // decision: D-140 "An exception to the first strike of the side that attacked is the character with „Rozbłysk” bought: it acts first in every turn of the encounter, also when the creature attacked."
+// Fault: a value of a turn with no part of the creature that no JSON rule stops makes the reading throw
+// something other than its own refusal.
+test("no value a document can hold, in a turn with no action of the creature, throws out of the load", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  const document = documentWithFlare();
-  assert.equal(fought(document.game).characterFirst, true, "precondition");
+  const document = documentWithFight();
   assert.equal(
-    fought(document.game).outcome,
-    "creatureDefeated",
-    "precondition",
+    fought(document.game).exchanges.at(-1).creatureAction,
+    null,
+    "precondition: the last turn holds no part of the wolf",
   );
-  assert.equal(lastTurn(document.game).creatureAction, null, "precondition");
-  assertLoads("the kick that beat the wolf", structuredClone(document));
-  const { state } = loadSavedGame(structuredClone(document));
-  assert.equal(fought(state).characterFirst, true);
-  assert.equal(lastTurn(state).creatureAction, null);
-  assertLoads("the flight by „Podmuch”", changedFlare(fledFirst));
-  // The mage first in every turn, and the wolf's bite killing it after its action.
-  assertLoads(
-    "the mage dead of the wolf's bite after its action",
-    changedFlare((game) => {
-      fought(game).outcome = "characterDied";
-      lastTurn(game).creatureAction = {
-        kind: "strike",
-        damage: 7,
-        characterHealth: 0,
-      };
-    }),
-  );
-  // The order of the turns as the wolf that attacked gives it, for a mage with „Rozbłysk” too.
-  assertLoads(
-    "a result of the wolf first, for a mage with „Rozbłysk”",
-    changedFlare((game) => {
-      fought(game).characterFirst = false;
-      lastTurn(game).creatureAction = { kind: "dodge" };
-    }),
-  );
-  // The order the branch gives is not checked against the character's skills: the mage first loads with no
-  // „Rozbłysk”, with „Mocniejsza iskra” alone, and the flight of a mage with no „Rozbłysk” loads too.
-  assertLoads(
-    "the mage first with no „Rozbłysk”",
-    changedFlare((game) => delete game.run.character.skills.sparkSpell),
-  );
-  assertLoads(
-    "the mage first with „Mocniejsza iskra” alone",
-    changedFlare((game) => {
-      game.run.character.skills.sparkSpell = {
-        practice: 70,
-        ranks: { strongerSpark: 3 },
-      };
-    }),
-  );
-  assertLoads(
-    "the flight with no action of the creature and no „Rozbłysk”",
-    changedFlare((game) => {
-      fledFirst(game);
-      delete game.run.character.skills.sparkSpell;
-    }),
-  );
-});
-
-// invariant: save-version
-// Catches a load that takes an order that is no truth value, or a turn with no action of the creature that
-// no order of the turns gives, so that a crafted save gives a mage turns the game never gives.
-test("a crafted order of the turns or a turn with no action of the creature where none can stand is refused whole as shape", () => {
-  // decision: D-146 "The encounter ends immediately when either side reaches zero health"
-  assert.equal(
-    loadSavedGame(documentWithFlare()).ok,
-    true,
-    "precondition: the document unchanged loads",
-  );
-  const crafted = {
-    // The order, a truth value.
-    "an order of 1": (game) => (fought(game).characterFirst = 1),
-    "an order of 0": (game) => (fought(game).characterFirst = 0),
-    "an order as text": (game) => (fought(game).characterFirst = "true"),
-    "an order of none": (game) => (fought(game).characterFirst = null),
-    "an order as a list": (game) => (fought(game).characterFirst = [true]),
-    "an order as an object": (game) => (fought(game).characterFirst = {}),
-    "a result without its order": (game) => delete fought(game).characterFirst,
-    // A turn with no action of the creature: only the last, ended by the mage acting first.
-    "no action of the creature with the wolf first": (game) =>
-      (fought(game).characterFirst = false),
-    "no action of the creature in a turn before the last": (game) =>
-      fought(game).exchanges.push(
-        structuredClone(fought(game).exchanges.at(-2)),
-      ),
-    "no action of the creature in the first turn of a longer encounter": (
-      game,
-    ) => (fought(game).exchanges[0].creatureAction = null),
-    "no action of the creature where the wolf left at the limit of turns": (
-      game,
-    ) => (fought(game).outcome = "creatureDeparted"),
-    "no action of the creature where the mage died": (game) =>
-      (fought(game).outcome = "characterDied"),
-    "no action of either side in the last turn": (game) =>
-      (lastTurn(game).characterAction = null),
-  };
-  for (const [name, change] of Object.entries(crafted))
-    assertRefused(name, changedFlare(change), "shape");
-  // A turn with no action of the creature in a document whose mage has no „Rozbłysk”.
-  assertRefused(
-    "no action of the creature in a result of the wolf first",
-    changed((game) => (fought(game).exchanges.at(-1).creatureAction = null)),
-    "shape",
-  );
-});
-
-// invariant: save-version
-// Fault: a value of the order of the turns or of a turn with no action of the creature that no JSON rule
-// stops makes the reading throw something other than its own refusal.
-test("no value a document can hold, at the order of the turns or in a turn with no action of the creature, throws out of the load", () => {
-  // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  const document = documentWithFlare();
   const result = ["game", "run", "lastCombat", "result"];
   const last = [
     ...result,
@@ -1049,7 +934,6 @@ test("no value a document can hold, at the order of the turns or in a turn with 
   ];
   const valueAt = (path) => path.reduce((holder, key) => holder[key], document);
   const places = [
-    [...result, "characterFirst"],
     [...result, "outcome"],
     last,
     ...placesIn(valueAt(last), last),

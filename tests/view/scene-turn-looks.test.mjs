@@ -1,5 +1,6 @@
-// What the scene shows of the turns of a fight: the steps of each turn, the signs of the effects that
-// last and how the fight ended. Every record of a turn and every expected look is written out here.
+// What the scene shows of the turns of a fight: the announcement, the step of each turn with the other
+// side's reaction, the signs of the effects that last and how the fight ended. Every record of a round
+// and every expected look is written out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -7,14 +8,23 @@ import {
   turnLooks,
 } from "../../dist/browser/view/scene-turn-looks.js";
 
-/** The creature's strike that takes `damage` of the character's health. */
-const bite = (damage = 7, characterHealth = 50) => ({
+/** The creature's blow that takes `damage`, with the character's defence. */
+const bite = (damage = 7, defence = null, missed = false) => ({
   kind: "strike",
   damage,
-  characterHealth,
+  characterHealth: 50,
+  missed,
+  defence,
 });
-const DODGE = { kind: "dodge" };
 const LOST = { kind: "lost" };
+const dodged = (avoided, damage = 0) => ({
+  kind: "dodge",
+  ruleId: 2,
+  avoided,
+  damage,
+  creatureHealth: 20,
+});
+const NO_STRENGTH = { kind: "noStrength" };
 
 /** The character's action, as the record holds it. */
 const did = (action, more = {}) => ({
@@ -25,6 +35,8 @@ const did = (action, more = {}) => ({
   creatureHealth: 20,
   characterHealth: 50,
   broke: false,
+  missed: false,
+  reaction: null,
   ...more,
 });
 
@@ -33,27 +45,44 @@ const KICK = { kind: "kick" };
 const GUST = { kind: "gust" };
 const GALE = { kind: "gale" };
 const EMBER = { kind: "ember" };
-const FROST = { kind: "frost" };
-const WAIT_DODGE = { kind: "dodge" };
 const PUT_ON = { kind: "equip", item: "stick" };
 
-const turn = (creatureAction, characterAction, creatureEffects) => ({
-  creatureAction,
-  characterAction,
-  ...(creatureEffects && { creatureEffects }),
+const AVOIDED = { kind: "dodge", avoided: true };
+const FAILED = { kind: "dodge", avoided: false };
+const counter = (damage) => ({
+  kind: "counterattack",
+  damage,
+  characterHealth: 40,
 });
 
-const looksOf = (
-  exchanges,
-  { characterFirst = false, outcome = "creatureDeparted" } = {},
-) => turnLooks({ exchanges, characterFirst, outcome });
+/** A round with the announced blow of place 0, which the creature can defend against. */
+const round = (creatureAction, characterAction, more = {}) => ({
+  announced: 0,
+  defends: true,
+  creatureAction,
+  characterAction,
+  ...more,
+});
+/** A round the creature loses. */
+const lost = (characterAction, more = {}) =>
+  round(characterAction === undefined ? null : LOST, characterAction ?? null, {
+    announced: null,
+    defends: false,
+    ...more,
+  });
 
-const creature = (action, tookHealth, answer, signs = []) => ({
+const looksOf = (exchanges, outcome = "creatureDeparted") =>
+  turnLooks({ exchanges, outcome });
+
+const creature = (action, tookHealth, answer, more = {}) => ({
   side: "creature",
   action,
   tookHealth,
   answer,
-  signs,
+  dodge: null,
+  hurt: false,
+  signs: [],
+  ...more,
 });
 const character = (action, answer, more = {}) => ({
   side: "character",
@@ -62,204 +91,227 @@ const character = (action, answer, more = {}) => ({
   tookHealth: false,
   broke: false,
   answer,
+  counter: null,
   signs: [],
   ...more,
 });
+const waits = (signs = []) => ({ side: "waits", answer: "stands", signs });
 const fall = (signs = []) => ({ side: "fall", signs });
 
 const stepsOf = (looks) => looks.map(({ steps }) => steps);
+const signsOf = (looks) =>
+  looks.map(({ steps }) => steps.map(({ signs }) => signs.join(",")));
+/** The first step of the character's turn of a round. */
+const own = (characterAction, more) =>
+  looksOf([round(bite(), characterAction, more)])[0].steps[0];
+/** The step of the creature's turn of a round. */
+const theirs = (creatureAction) =>
+  looksOf([round(creatureAction, did(KICK))])[1].steps[0];
 
-test("a bite that takes health gets the hurt and one that takes none is held off", () => {
-  // decision: D-831 "In a turn of a fight the scene plays the action of each side together with the other side's answer to it, in the order the fight took them"
-  const looks = looksOf([turn(bite(7), did(KICK)), turn(bite(0), did(KICK))]);
-  assert.deepEqual(
-    looks.map(({ steps }) => steps[0]),
-    [
-      creature("strike", true, "hitTaken"),
-      creature("strike", false, "hitHeldOff"),
-    ],
-  );
-});
-
-test("at a dodge or a lost turn of the creature the character stands ready, or stands with no action of its own", () => {
+test("a round gives two looks, the character's turn and then the creature's", () => {
+  // decision: D-831 "In a turn of a fight the scene plays the action of one side together with the other side's answer to it, the turns in the order the fight took them"
   const looks = looksOf([
-    turn(DODGE, did(KICK)),
-    turn(LOST, did(KICK)),
-    turn(DODGE, null),
-    turn(LOST, null),
+    round(bite(), did(KICK, { damage: 3 })),
+    round(bite(0), did(KICK)),
   ]);
+  assert.deepEqual(stepsOf(looks), [
+    [character("kick", "hurt", { tookHealth: true })],
+    [creature("strike", true, "hitTaken")],
+    [character("kick", "stands")],
+    [creature("strike", false, "hitHeldOff")],
+  ]);
+});
+
+test("the announcement stands in both turns of a round, with the sign of the defence only while it can still come", () => {
+  // decision: D-831 "A round begins with the creature's announcement, which stands through both of its turns, and each turn shows its action and the reaction to it"
+  const announcedOf = (action, more) =>
+    looksOf([round(bite(), action, more)]).map(({ announced }) => announced);
+  const stands = (defends) => ({ move: 2, defends });
+  assert.deepEqual(announcedOf(did(KICK), { announced: 2 }), [
+    stands(true),
+    stands(true),
+  ]);
+  assert.deepEqual(announcedOf(did(KICK), { announced: 2, defends: false }), [
+    stands(false),
+    stands(false),
+  ]);
+  for (const reaction of [AVOIDED, FAILED, counter(5), { kind: "drained" }])
+    assert.deepEqual(
+      announcedOf(did(KICK, { reaction }), { announced: 2 }),
+      [stands(true), stands(false)],
+      reaction.kind,
+    );
+});
+
+test("the creature's dodge lets the strike pass, and one that failed shows as a blow taken", () => {
   assert.deepEqual(
-    looks.map(({ steps }) => steps[0]),
-    [
-      creature("dodge", false, "readiness"),
-      creature("lost", false, "readiness"),
-      creature("dodge", false, "stands"),
-      creature("lost", false, "stands"),
-    ],
+    own(did(STICK, { missed: true, reaction: AVOIDED })),
+    character("strike", "dodge", { thing: "stick" }),
+  );
+  assert.deepEqual(
+    own(did(STICK, { damage: 5, reaction: FAILED })),
+    character("strike", "hurt", { thing: "stick", tookHealth: true }),
   );
 });
 
-test("an action of the character that takes health hurts the creature, „Podmuch” takes its balance and any other leaves it standing", () => {
-  const looks = looksOf(
-    [
-      turn(bite(), did(KICK, { damage: 3 })),
-      turn(bite(), did(WAIT_DODGE)),
-      turn(bite(), did(GUST)),
-    ],
-    { outcome: "characterFled" },
-  );
-  assert.deepEqual(
-    looks.map(({ steps }) => steps[1]),
-    [
-      character("kick", "hurt", { tookHealth: true }),
-      character("dodge", "stands"),
-      character("gust", "balanceLost"),
-    ],
-  );
-});
-
-test("a strike names the weapon it is made with and says whether it broke, and „Załóż” names no thing", () => {
-  const looks = looksOf([
-    turn(bite(), did(STICK, { damage: 5, broke: true })),
-    turn(bite(), did(PUT_ON)),
-  ]);
-  assert.deepEqual(
-    looks.map(({ steps }) => steps[1]),
-    [
+test("a counterattack comes in the character's turn, after the creature takes the blow", () => {
+  for (const [damage, taken] of [
+    [15, "hitTaken"],
+    [0, "hitHeldOff"],
+  ])
+    assert.deepEqual(
+      own(did(STICK, { damage: 5, reaction: counter(damage) })),
       character("strike", "hurt", {
         thing: "stick",
         tookHealth: true,
-        broke: true,
+        counter: taken,
       }),
-      character("equip", "stands"),
-    ],
+    );
+  assert.deepEqual(
+    own(did(KICK, { reaction: { kind: "drained" } })),
+    character("kick", "stands"),
   );
 });
 
-test("a turn with no action of the character holds the creature's step alone", () => {
-  assert.deepEqual(stepsOf(looksOf([turn(bite(), null)])), [
+test("the character's defence shows with the creature's blow, and none without the strength for it", () => {
+  assert.deepEqual(
+    theirs(bite(0, dodged(true), true)),
+    creature("strike", false, "readiness", { dodge: "avoided" }),
+  );
+  assert.deepEqual(
+    theirs(bite(7, dodged(false))),
+    creature("strike", true, "hitTaken", { dodge: "failed" }),
+  );
+  assert.deepEqual(
+    theirs(bite(7, NO_STRENGTH)),
+    creature("strike", true, "hitTaken"),
+  );
+});
+
+test("„Kontra” that wounds the creature at a dodge hurts it in its own turn, and its defeat by it brings the fall", () => {
+  const looks = looksOf(
+    [round(bite(0, dodged(true, 4), true), did(KICK))],
+    "creatureDefeated",
+  );
+  assert.deepEqual(looks[1].steps, [
+    creature("strike", false, "readiness", { dodge: "avoided", hurt: true }),
+    fall(),
+  ]);
+});
+
+test("a turn of a character with no action shows it standing, and the creature's turn as ever", () => {
+  assert.deepEqual(stepsOf(looksOf([round(bite(), null)])), [
+    [waits()],
     [creature("strike", true, "hitTaken")],
   ]);
 });
 
-test("where the character acts first its step comes before the creature's", () => {
-  const looks = looksOf([turn(bite(), did(KICK, { damage: 3 }))], {
-    characterFirst: true,
-  });
-  assert.deepEqual(stepsOf(looks), [
-    [
-      character("kick", "hurt", { tookHealth: true }),
-      creature("strike", true, "hitTaken"),
-    ],
-  ]);
+test("a lost round shows the stars alone in both turns, with no announcement", () => {
+  // decision: D-833 "An effect that lasts over turns (D-140) stands as a sign of its own on the creature for as long as it lasts, every lost turn having one sign, the stars, whatever took it"
+  // decision: D-831 "A creature that loses its turn does not threaten in it: the whole turn shows that it loses it, and only the character stands ready."
+  const looks = looksOf([lost(did(KICK)), lost(did(STICK))]);
+  assert.deepEqual(signsOf(looks), [["stun"], ["stun"], ["stun"], ["stun"]]);
+  assert.deepEqual(
+    looks.map(({ announced }) => announced),
+    [null, null, null, null],
+  );
+  assert.deepEqual(looks[0].startsWith, ["stun"]);
+  assert.equal(looks[0].steps[0].answer, "losingTurn");
+  assert.deepEqual(
+    looks[1].steps[0],
+    creature("lost", false, "readiness", { signs: ["stun"] }),
+  );
 });
 
-test("the creature's defeat adds the fall as the last step of the last turn and the outcome to it alone", () => {
+test("„Zawierucha” leaves the stars from the spell through the rounds it takes, and takes no move of its own round", () => {
+  // decision: D-831 "No spell and no power of a weapon takes the move of the same round."
+  const looks = looksOf([
+    round(bite(), did(GALE)),
+    lost(did(KICK)),
+    lost(did(KICK)),
+    round(bite(), did(KICK)),
+  ]);
+  assert.deepEqual(signsOf(looks), [
+    ["stun"],
+    ["stun"],
+    ["stun"],
+    ["stun"],
+    ["stun"],
+    ["stun"],
+    [""],
+    [""],
+  ]);
+  assert.equal(looks[0].steps[0].answer, "stands");
+  assert.deepEqual(looks[1].steps[0].action, "strike");
+  assert.deepEqual(looks[6].startsWith, []);
+});
+
+test("the creature's defeat in the character's turn gives the round that turn alone, with the fall", () => {
   const looks = looksOf(
     [
-      turn(bite(), did(KICK, { damage: 3 })),
-      turn(bite(), did(KICK, { damage: 3 })),
+      round(bite(), did(KICK, { damage: 3 })),
+      round(null, did(KICK, { damage: 30 })),
     ],
-    { outcome: "creatureDefeated" },
+    "creatureDefeated",
   );
   assert.deepEqual(
     looks.map(({ steps, outcome }) => [steps.length, outcome]),
     [
-      [2, null],
-      [3, "creatureDefeated"],
+      [1, null],
+      [1, null],
+      [2, "creatureDefeated"],
     ],
   );
-  assert.deepEqual(looks[1].steps[2], fall());
+  assert.deepEqual(looks[2].steps[1], fall());
 });
 
-test("a fight that ends with the character dead or the creature leaving has no fall", () => {
+test("a fight that ends with the character dead, fled or left has no fall", () => {
   for (const outcome of ["characterDied", "creatureDeparted"]) {
-    const [look] = looksOf([turn(bite(), null)], { outcome });
+    const [, look] = looksOf([round(bite(), null)], outcome);
     assert.deepEqual(look, {
       startsWith: [],
+      announced: { move: 0, defends: true },
       steps: [creature("strike", true, "hitTaken")],
       outcome,
     });
   }
+  const fled = looksOf([round(null, did(GUST))], "characterFled");
+  assert.deepEqual(stepsOf(fled), [[character("gust", "balanceLost")]]);
 });
-
-/** A turn in which the fire takes the creature's last health. */
-const fireKills = (characterAction) =>
-  turn(null, characterAction, {
-    burn: { damage: 3, creatureHealth: 0, ends: false },
-  });
-
-test("where the fire beats the creature, the fall is the only step with the creature first and follows the character's action with the character first", () => {
-  // decision: D-833 "Health that the fire takes is shown by that sign and by no hit, and a creature the fire beats falls from it"
-  const lit = turn(bite(), did(EMBER));
-  const creatureFirst = looksOf([lit, fireKills(null)], {
-    outcome: "creatureDefeated",
-  });
-  assert.deepEqual(creatureFirst[1].steps, [fall(["burn"])]);
-
-  const characterFirst = looksOf([lit, fireKills(did(KICK, { damage: 3 }))], {
-    characterFirst: true,
-    outcome: "creatureDefeated",
-  });
-  assert.deepEqual(characterFirst[1].steps, [
-    character("kick", "hurt", { tookHealth: true, signs: ["burn"] }),
-    fall(["burn"]),
-  ]);
-});
-
-const signsOf = (looks) =>
-  looks.map(({ steps }) => steps.map(({ signs }) => signs.join(",")));
 
 const burn = (ends) => ({
-  burn: { damage: 3, creatureHealth: 10, ends },
+  creatureEffects: { burn: { damage: 3, creatureHealth: 10, ends } },
 });
-const slow = (takesTurn, ends) => ({ slow: { takesTurn, ends } });
 
-test("the stun stands from the spell that leaves it through the second turn the creature loses to it", () => {
+test("where the fire beats the creature, the fall is the only step of its turn", () => {
+  // decision: D-833 "Health that the fire takes is shown by that sign and by no hit, and a creature the fire beats falls from it"
+  const looks = looksOf(
+    [round(bite(), did(EMBER)), round(null, did(KICK), burn(false))],
+    "creatureDefeated",
+  );
+  assert.deepEqual(looks[2].steps, [
+    character("kick", "stands", { signs: ["burn"] }),
+  ]);
+  assert.deepEqual(looks[3].steps, [fall(["burn"])]);
+});
+
+test("the burning stands from its spell through the creature's turn whose record says it ends", () => {
   const looks = looksOf([
-    turn(bite(), did(GALE)),
-    turn(LOST, did(KICK)),
-    turn(LOST, did(KICK)),
-    turn(bite(), did(KICK)),
+    round(bite(), did(EMBER), burn(false)),
+    round(bite(), did(KICK), burn(true)),
+    round(bite(), did(KICK)),
   ]);
   assert.deepEqual(signsOf(looks), [
-    ["", "stun"],
-    ["stun", "stun"],
-    ["stun", "stun"],
-    ["", ""],
+    ["burn"],
+    ["burn"],
+    ["burn"],
+    ["burn"],
+    [""],
+    [""],
   ]);
-});
-
-test("a creature that loses its turn goes on losing it while the character acts, save at the spell that takes it in the same turn", () => {
-  const looks = looksOf(
-    [turn(LOST, did(GALE)), turn(LOST, did(KICK)), turn(bite(), did(KICK))],
-    { characterFirst: true },
-  );
   assert.deepEqual(
-    looks.map(({ steps }) => steps[0].answer),
-    ["stands", "losingTurn", "stands"],
-  );
-  assert.deepEqual(signsOf(looks), [
-    ["stun", "stun"],
-    ["stun", "stun"],
-    ["", ""],
-  ]);
-});
-
-test("„Szron” that slows the creature in the turn it is cast in takes that turn, and one cast at a stunned creature does not", () => {
-  // decision: D-831 "Where the character acts first and its spell takes the turn of the creature away in that same turn, the creature stands still until the spell and shows the loss from the spell on."
-  const looks = looksOf(
-    [
-      turn(LOST, did(FROST), slow(true, false)),
-      turn(bite(), did(KICK), slow(false, true)),
-      turn(LOST, did(GALE)),
-      turn(LOST, did(FROST), slow(false, false)),
-    ],
-    { characterFirst: true },
-  );
-  assert.deepEqual(
-    looks.map(({ steps }) => steps[0].answer),
-    ["stands", "stands", "stands", "losingTurn"],
+    looks.map(({ startsWith }) => startsWith),
+    [[], ["burn"], ["burn"], ["burn"], [], []],
   );
 });
 
@@ -267,60 +319,38 @@ test("„Szron” that slows the creature in the turn it is cast in takes that t
 const powered = (power) =>
   did({ kind: "strike", item: "club" }, { damage: 5, power });
 
-test("the power of a weapon that acts at a blow leaves the sign its spell leaves, for as long as its effect lasts", () => {
+test("the power of a weapon leaves the sign of its effect from the blow, „szron” that of the stars", () => {
   // decision: D-833 "An effect the power of a weapon leaves (D-791) stands as the same sign as after the spell, from the moment the blow or the throw lands"
-  const embers = looksOf([
-    turn(bite(), powered("ember")),
-    turn(bite(), did(KICK), burn(false)),
-    turn(bite(), did(KICK), burn(true)),
-    turn(bite(), did(KICK)),
-  ]);
-  assert.deepEqual(signsOf(embers), [
-    ["", "burn"],
-    ["burn", "burn"],
-    ["burn", "burn"],
-    ["", ""],
-  ]);
+  const embers = looksOf([round(bite(), powered("ember"), burn(true))]);
+  assert.deepEqual(signsOf(embers), [["burn"], ["burn"]]);
+  assert.deepEqual(embers[0].steps[0].power, { signsBefore: [] });
   const frosts = looksOf([
-    turn(bite(), powered("frost")),
-    turn(LOST, did(KICK), slow(true, true)),
-    turn(bite(), did(KICK)),
+    round(bite(), powered("frost")),
+    lost(did(KICK)),
+    round(bite(), did(KICK)),
   ]);
   assert.deepEqual(signsOf(frosts), [
-    ["", "slow"],
-    ["slow", "slow"],
-    ["", ""],
+    ["stun"],
+    ["stun"],
+    ["stun"],
+    ["stun"],
+    [""],
+    [""],
   ]);
+  assert.equal(frosts[0].steps[0].answer, "hurt");
 });
 
-test("„płomyk” shows the fire from its blow to the end of that turn alone, and takes away no fire that burns already", () => {
+test("„płomyk” shows the fire from its blow to the end of the character's turn alone, and nothing more on a burning creature", () => {
   // decision: D-833 "„Płomyk”, whose weakening no sign of a spell means, shows the fire of „Żar” from then to the end of that turn alone"
-  for (const [characterFirst, first] of [
-    [false, ["", "burn"]],
-    [true, ["burn", "burn"]],
-  ]) {
-    const looks = looksOf(
-      [turn(bite(), powered("flame")), turn(bite(), did(KICK))],
-      { characterFirst },
-    );
-    assert.deepEqual(signsOf(looks), [first, ["", ""]]);
-    assert.deepEqual(looks[1].startsWith, []);
-  }
+  const looks = looksOf([round(bite(), powered("flame"))]);
+  assert.deepEqual(signsOf(looks), [["burn"], [""]]);
+  assert.deepEqual(looks[1].startsWith, []);
   const burning = looksOf([
-    turn(bite(), did(EMBER)),
-    turn(bite(), powered("flame"), burn(false)),
-    turn(bite(), did(KICK), burn(true)),
+    round(bite(), did(EMBER), burn(false)),
+    round(bite(), powered("flame"), burn(false)),
   ]);
-  assert.deepEqual(signsOf(burning)[2], ["burn", "burn"]);
-});
-
-test("„żar” of a weapon that acts in the turn the fire of the spell ends keeps the fire on", () => {
-  const looks = looksOf([
-    turn(bite(), did(EMBER)),
-    turn(bite(), powered("ember"), burn(true)),
-    turn(bite(), did(KICK), burn(false)),
-  ]);
-  assert.deepEqual(signsOf(looks)[2], ["burn", "burn"]);
+  assert.deepEqual(signsOf(burning)[2], ["burn"]);
+  assert.equal("power" in burning[2].steps[0], false);
 });
 
 test("a throw of an enchanted weapon leaves the sign a blow with it leaves", () => {
@@ -329,125 +359,56 @@ test("a throw of an enchanted weapon leaves the sign a blow with it leaves", () 
       { kind: "throwWeapon", item: "club" },
       { damage: 15, power },
     );
-    const [[byThrow], [byBlow]] = [thrown, powered(power)].map((action) =>
-      looksOf([turn(bite(), action)]),
-    );
-    const [, own] = byThrow.steps;
-    assert.equal(own.thing, "club");
-    assert.deepEqual(own, { ...byBlow.steps[1], action: "throwWeapon" }, power);
+    const byThrow = own(thrown);
+    const byBlow = own(powered(power));
+    assert.equal(byThrow.thing, "club");
+    assert.deepEqual(byThrow, { ...byBlow, action: "throwWeapon" }, power);
   }
 });
 
 test("a blow at which no power acted leaves no sign, and one at which a power acted looks different", () => {
   const plain = did({ kind: "strike", item: "club" }, { damage: 5 });
-  const [bare] = looksOf([turn(bite(), plain)]);
-  assert.deepEqual(signsOf([bare]), [["", ""]]);
+  const [bare] = looksOf([round(bite(), plain)]);
+  assert.deepEqual(signsOf([bare]), [[""]]);
   for (const power of ["flame", "ember", "frost"]) {
-    const [look] = looksOf([turn(bite(), powered(power))]);
+    const [look] = looksOf([round(bite(), powered(power))]);
     assert.equal(sameTurnLook(bare, look), false, power);
   }
 });
 
-test("a second „Zawierucha” during the stun counts its two turns anew", () => {
-  const looks = looksOf([
-    turn(bite(), did(GALE)),
-    turn(LOST, did(GALE)),
-    turn(LOST, did(KICK)),
-    turn(LOST, did(KICK)),
-    turn(bite(), did(KICK)),
-  ]);
-  assert.deepEqual(
-    looks.map(({ steps }) => steps[0].signs),
-    [[], ["stun"], ["stun"], ["stun"], []],
-  );
-});
-
-test("a turn that a stun and slowing both take counts against the stun", () => {
-  const looks = looksOf([
-    turn(bite(), did(GALE)),
-    turn(LOST, did(FROST)),
-    turn(LOST, did(KICK), slow(false, false)),
-    turn(bite(), did(KICK), slow(false, true)),
-  ]);
-  assert.deepEqual(
-    looks.map(({ steps }) => steps[0].signs),
-    [[], ["stun"], ["stun", "slow"], ["slow"]],
-  );
-});
-
-test("the burning and the slowing stand from their spell through the turn whose record says they end", () => {
-  const looks = looksOf([
-    turn(bite(), did(EMBER)),
-    turn(bite(), did(FROST), burn(false)),
-    turn(LOST, did(KICK), { ...burn(true), ...slow(true, false) }),
-    turn(bite(), did(KICK), slow(false, true)),
-    turn(bite(), did(KICK)),
-  ]);
-  assert.deepEqual(signsOf(looks), [
-    ["", "burn"],
-    ["burn", "burn,slow"],
-    ["burn,slow", "burn,slow"],
-    ["slow", "slow"],
-    ["", ""],
-  ]);
-});
-
-test("a burning cast again in the turn the old one ends stays on", () => {
-  const looks = looksOf([
-    turn(bite(), did(EMBER)),
-    turn(bite(), did(EMBER), burn(true)),
-    turn(bite(), did(KICK), burn(false)),
-  ]);
-  assert.deepEqual(signsOf(looks)[2], ["burn", "burn"]);
-});
-
-test("a turn begins with the signs the turns before it left, and not with those they ended", () => {
-  const looks = looksOf(
-    [
-      turn(bite(), did(EMBER)),
-      turn(bite(), did(KICK), burn(false)),
-      turn(bite(), did(KICK), burn(true)),
-      turn(bite(), did(EMBER)),
-    ],
-    { characterFirst: true },
-  );
-  assert.deepEqual(
-    looks.map(({ startsWith }) => startsWith),
-    [[], ["burn"], ["burn"], []],
-  );
-});
-
 test("turns that differ in a rule number or an amount of health alone look the same", () => {
   const looks = looksOf([
-    turn(bite(7, 50), did(KICK, { damage: 3 })),
-    turn(bite(2, 11), {
-      ...did(KICK, { damage: 9, creatureHealth: 1, characterHealth: 11 }),
-      ruleId: 4,
-      refill: true,
-    }),
-    turn(bite(), null),
+    round(bite(7), did(KICK, { damage: 3 })),
+    round(
+      { ...bite(2), characterHealth: 11 },
+      did(KICK, { damage: 9, creatureHealth: 1, ruleId: 4, refill: true }),
+      { strengths: {} },
+    ),
+    round(bite(), null),
   ]);
-  assert.equal(sameTurnLook(looks[0], looks[1]), true);
+  assert.equal(sameTurnLook(looks[0], looks[2]), true);
+  assert.equal(sameTurnLook(looks[1], looks[3]), true);
 });
 
-test("turns do not look the same where the thing, the health taken, the break, the sign or the end differs", () => {
-  const lastOf = (first, second, options) =>
-    looksOf([turn(bite(), did(first)), second], options)[1];
-  const hit = turn(bite(), did(STICK, { damage: 5 }));
-  const plain = lastOf(KICK, hit);
+test("turns do not look the same where the thing, the health taken, the break, the reaction, the announced blow or the end differs", () => {
+  const first = (action, more) => looksOf([round(bite(), action, more)])[0];
+  const hit = did(STICK, { damage: 5 });
+  const plain = first(hit);
   const others = [
-    lastOf(
-      KICK,
-      turn(bite(), did({ kind: "strike", item: "spear" }, { damage: 5 })),
-    ),
-    lastOf(KICK, turn(bite(0), did(STICK, { damage: 5 }))),
-    lastOf(KICK, turn(bite(), did(STICK, { damage: 5, broke: true }))),
-    lastOf(EMBER, hit),
-    lastOf(KICK, hit, { outcome: "characterDied" }),
+    first(did({ kind: "strike", item: "spear" }, { damage: 5 })),
+    first(did(STICK)),
+    first(did(STICK, { damage: 5, broke: true })),
+    first(did(STICK, { damage: 5, reaction: counter(5) })),
+    first(hit, { announced: 1 }),
   ];
+  const ends = (outcome) => looksOf([round(bite(), hit)], outcome)[1];
   assert.deepEqual(
     others.map((other) => sameTurnLook(plain, other)),
-    [false, false, false, false, false],
+    others.map(() => false),
+  );
+  assert.equal(
+    sameTurnLook(ends("creatureDeparted"), ends("characterDied")),
+    false,
   );
 });
 
@@ -461,22 +422,24 @@ const GEAR = {
 };
 const CAPPED = { ...GEAR, head: "fiberCap" };
 const BROKEN = { ...CAPPED, secondHand: null };
-/** The turns of a fight in which the creature acts first, told with the gear each side leaves. */
+/** The turns of a fight, told with the gear each side's turn leaves in each round. */
 const dressedLooks = (after) =>
   turnLooks(
     {
-      exchanges: [turn(bite(), did(PUT_ON)), turn(bite(), did(KICK))],
-      characterFirst: false,
+      exchanges: [
+        round(bite(), did(PUT_ON)),
+        round(null, did(KICK, { damage: 30 })),
+      ],
       outcome: "creatureDefeated",
     },
     GEAR,
     after,
   );
 
-test("a look holds what the character shows of its gear before its first step and as each step leaves it", () => {
+test("a look holds what the character shows of its gear before its step and as each step leaves it", () => {
   const looks = dressedLooks([
-    { creature: GEAR, character: CAPPED },
-    { creature: BROKEN, character: BROKEN },
+    { character: CAPPED, creature: BROKEN },
+    { character: BROKEN, creature: GEAR },
   ]);
   const mainHand = "stick";
   const shield = { mainHand, secondHand: "hideShield" };
@@ -485,31 +448,19 @@ test("a look holds what the character shows of its gear before its first step an
   assert.deepEqual(
     looks.map(({ worn, steps }) => [worn, steps.map((step) => step.worn)]),
     [
-      [shield, [shield, both]],
+      [shield, [both]],
+      [both, [cap]],
       // The fall changes nothing.
-      [both, [cap, cap, cap]],
+      [cap, [cap, cap]],
     ],
   );
 });
 
-test("turns that differ in the clothes alone do not look the same", () => {
+test("turns that differ in the clothes or the weapon alone do not look the same", () => {
   const kept = { creature: GEAR, character: GEAR };
-  const capped = { creature: GEAR, character: CAPPED };
   const [one] = dressedLooks([kept, kept]);
-  const [other] = dressedLooks([capped, capped]);
-  assert.equal(sameTurnLook(one, other), false);
-});
-
-test("turns that differ in the weapon in the hand alone do not look the same", () => {
-  const kept = { creature: GEAR, character: GEAR };
-  const armed = { ...GEAR, mainHand: "spear" };
-  const [one] = dressedLooks([kept, kept]);
-  const [other] = dressedLooks([kept, { creature: GEAR, character: armed }]);
-  assert.equal(sameTurnLook(one, other), true, "precondition: the first turn");
-  const [, after] = dressedLooks([kept, kept]);
-  const [, afterArmed] = dressedLooks([
-    kept,
-    { creature: GEAR, character: armed },
-  ]);
-  assert.equal(sameTurnLook(after, afterArmed), false);
+  for (const character of [CAPPED, { ...GEAR, mainHand: "spear" }]) {
+    const [other] = dressedLooks([{ creature: GEAR, character }, kept]);
+    assert.equal(sameTurnLook(one, other), false);
+  }
 });

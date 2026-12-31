@@ -55,6 +55,19 @@ const creature = {
   result: null,
 };
 
+/** What the paragraph gives of the wolf before the turns (D-147). */
+const WOLF_INTRO =
+  "Napada wilk (24/24). Wilk: gryzie (zwykły cios) → skacze (mocny cios). Wilk unika ciosu bronią i kopnięcia.";
+
+/** The bite of the wolf that ends a round, with no dodge of the character. */
+const BITE = {
+  kind: "strike",
+  damage: 4,
+  characterHealth: 93,
+  missed: false,
+  defence: null,
+};
+
 test("Teraz writes „Zakłada {rzecz}” for „Załóż”, the status of the action and the name of its target", () => {
   // decision: D-334 "„Załóż” alone reads otherwise, as „Zakłada {rzecz}”, {rzecz} being the name of the thing in the accusative, such as „Zakłada włócznię”."
   assert.equal(ACTIONS.equip.status, "Zakłada");
@@ -94,7 +107,7 @@ test("the chronicle writes „Zakłada {rzecz}” when „Załóż” starts", (
   );
 });
 
-// decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
+// decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and its whole sequence of moves (D-1240) with the kind of each, and after them it gives the turns in order, followed by the encounter's result"
 test("a turn of „Załóż” gives „Mag zakłada {rzecz}” with no health of the creature", () => {
   assert.equal(
     mageText({
@@ -105,21 +118,11 @@ test("a turn of „Załóż” gives „Mag zakłada {rzecz}” with no health o
         outcome: "creatureDeparted",
         ruleStarts: { 1: 1 },
         exchanges: [
-          {
-            creatureAction: { kind: "strike", damage: 7, characterHealth: 93 },
-            characterAction: {
-              ruleId: 1,
-              action: EQUIP_STICK,
-              refill: false,
-              damage: 0,
-              creatureHealth: 24,
-              characterHealth: 93,
-            },
-          },
+          turnOf({ action: EQUIP_STICK, damage: 0, creatureHealth: 24 }),
         ],
       },
     }),
-    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag zakłada patyk · Wilk odszedł.",
+    `${WOLF_INTRO} Wilk szykuje się do ugryzienia · Mag zakłada patyk · Wilk gryzie: −4 · Wilk odszedł.`,
   );
 });
 
@@ -168,19 +171,25 @@ test("„Teraz” and the chronicle name the item of „Załóż” in the accus
   assert.equal(started.text, "Zakłada włócznię");
 });
 
-/** A turn of the mage with the wolf's strike before it, the character's action as given. */
-const turnOf = (characterAction) => ({
-  creatureAction: { kind: "strike", damage: 7, characterHealth: 93 },
-  characterAction: {
-    ruleId: 1,
-    refill: false,
-    damage: 6,
-    creatureHealth: 18,
-    characterHealth: 93,
-    broke: false,
-    ...characterAction,
-  },
-});
+/** A round that announces the bite, with the character's action as given and then the bite. */
+function turnOf(characterAction) {
+  return {
+    announced: 0,
+    defends: false,
+    characterAction: {
+      ruleId: 1,
+      refill: false,
+      damage: 6,
+      creatureHealth: 18,
+      characterHealth: 93,
+      broke: false,
+      missed: false,
+      reaction: null,
+      ...characterAction,
+    },
+    creatureAction: BITE,
+  };
+}
 
 /** The elements of the paragraph of an encounter of one turn that are the character's own. */
 const ownWords = (characterAction) =>
@@ -262,25 +271,14 @@ test("a strike that refilled the empty main hand reads its refill as an element 
       result: {
         characterHealth: 93,
         creatureHealth: 18,
-        outcome: "creatureDefeated",
+        outcome: "creatureDeparted",
         ruleStarts: { 1: 1 },
         exchanges: [
-          {
-            creatureAction: { kind: "strike", damage: 7, characterHealth: 93 },
-            characterAction: {
-              ruleId: 1,
-              action: { kind: "strike", item: "stick" },
-              refill: true,
-              damage: 6,
-              creatureHealth: 18,
-              characterHealth: 93,
-              broke: false,
-            },
-          },
+          turnOf({ action: { kind: "strike", item: "stick" }, refill: true }),
         ],
       },
     }),
-    "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz. Wilk gryzie: −7 · Mag bierze patyk z plecaka do ręki · Mag uderza patykiem: wilk 18/24 · Wilk pokonany.",
+    `${WOLF_INTRO} Wilk szykuje się do ugryzienia · Mag bierze patyk z plecaka do ręki · Mag uderza patykiem: wilk 18/24 · Wilk gryzie: −4 · Wilk odszedł.`,
   );
 });
 
@@ -293,7 +291,7 @@ test("the chronicle writes the refill of an empty main hand as a line of its own
     kind: "combatExchange",
     minute: 15,
     exchange: {
-      creatureAction: { kind: "strike", damage: 7, characterHealth: 93 },
+      creatureAction: BITE,
       characterAction,
     },
   });
@@ -330,7 +328,7 @@ test("the chronicle writes the refill of an empty pocket by „Ucisk” as a lin
     kind: "combatExchange",
     minute: 15,
     exchange: {
-      creatureAction: { kind: "strike", damage: 7, characterHealth: 93 },
+      creatureAction: BITE,
       characterAction: {
         ruleId: 1,
         action: { kind: "pressure", item: "bandage" },

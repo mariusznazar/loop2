@@ -249,7 +249,7 @@ test("a campfire going out, a death and a completion give entries of the kind Ś
 // Catches an entry for the end of an action, a step, a tile, an exchange of blows or an end of an
 // encounter: none of them is a kind of the chronicle (D-340, D-147).
 test("the end of an action, a step, a revealed tile, an exchange and the end of an encounter give no entry and change nothing", () => {
-  // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
+  // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and its whole sequence of moves (D-1240) with the kind of each, and after them it gives the turns in order, followed by the encounter's result"
   // decision: D-340 "The start of each action of the character gives an entry of the chronicle"
   const { chronicle, state } = sentChronicle();
   const version = chronicle.snapshot().version;
@@ -267,7 +267,7 @@ test("the end of an action, a step, a revealed tile, an exchange and the end of 
 // Catches the paragraph kept apart from the order of time, an earlier attack's paragraph kept beside
 // the later one, or an entry for each attack (D-147).
 test("an attack places the paragraph at its minute among the entries, and the next attack moves it", () => {
-  // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
+  // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and its whole sequence of moves (D-1240) with the kind of each, and after them it gives the turns in order, followed by the encounter's result"
   // decision: D-147 "The paragraph stands through „Wznów”, editing, a load of the saved game state and the frozen death or completion screen until another attack replaces it as the last one or „Restart” or „Zakończ” removes its map run; a completion before the turns keeps the attack description and leaves the outcome absent"
   // decision: D-338 "A manual map run keeps a chronicle of what happened in it"
   // decision: D-343 "Over the list of the chronicle stands a row of small rounded filter buttons, one picked at a time"
@@ -581,7 +581,7 @@ function loadedWithEncounter(state) {
 // Catches the paragraph lost at a load, standing at the minute of the load, or entries invented for
 // what came before (D-339).
 test("a chronicle built from a loaded state holds the paragraph of the last encounter alone, at the attack's minute", () => {
-  // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
+  // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and its whole sequence of moves (D-1240) with the kind of each, and after them it gives the turns in order, followed by the encounter's result"
   // decision: D-147 "The paragraph stands through „Wznów”, editing, a load of the saved game state and the frozen death or completion screen until another attack replaces it as the last one or „Restart” or „Zakończ” removes its map run; a completion before the turns keeps the attack description and leaves the outcome absent"
   // decision: D-339 "After a load of a saved game state"
   // decision: D-346 "The tab „Kronika” or „Teren” the player picks"
@@ -860,7 +860,7 @@ test("a filter's window holds its newest entries up to its size, newest first, a
 // Catches the paragraph drawn in a window that ends before its place, or left out of one that reaches
 // it.
 test("the paragraph stands in the window of Wszystko only where the window reaches its place", () => {
-  // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and program formatted from its action pairs, and after them it gives each action and its outcome in order, followed by the encounter's result"
+  // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and its whole sequence of moves (D-1240) with the kind of each, and after them it gives the turns in order, followed by the encounter's result"
   // decision: D-382 "The list of the chronicle draws the entries of the filter picked"
   const { chronicle, state } = sentChronicle();
   recordEvents(chronicle, state, [started(3, { kind: "explore" })]);

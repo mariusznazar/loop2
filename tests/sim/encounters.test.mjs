@@ -2,6 +2,7 @@
 // with frozen needs, current rules and completion after the combat result.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
   advanceMinutes,
@@ -25,11 +26,14 @@ import {
   completeUnderstanding,
   newKnowingGame,
 } from "./understanding-fixture.mjs";
+import "./rare-attack-fixture.mjs";
+// The fox of this file, 24 health and bites of 3 and 8, is the one the fixture lays.
+import "./small-fox-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
 const KICK = programFromRules({ condition: ALWAYS, action: { kind: "kick" } });
 const HEALTHY = { temperature: 37, satiety: 100, health: 100 };
-// This real generator state draws 0.0074537..., below the map's 0.01 chance.
+// This real generator state draws 0.0074537..., below the chance of 0.01.
 const HIT = 35;
 /** A real moment of the browser's clock at which a state is settled and saved, in ms. */
 const SAVED_MS = 1_760_000_000_000;
@@ -64,7 +68,7 @@ function prepared(program = KICK) {
 test("an eligible attack interrupts a long exploration before it finishes", () => {
   // decision: D-20 "An attack interrupts the character's action still in progress, and that action is lost"
   // decision: D-71 "Outside combat a game minute takes effect in this order"
-  // decision: D-140 "A creature acts by pairs of condition and action kept in its data, of the same form as program rules, and an attack interrupts the action under way, which is lost"
+  // decision: D-140 "A creature acts by its fixed sequence of moves (D-1240), and an attack interrupts the action under way, which is lost."
   // decision: D-141 "An encounter is scheduled for five game minutes after its attack minute M, with its turns resolved together in M+5 using the program as it stands then, unless the map run completes earlier as D-71 gives, and the player reads their record afterwards"
   // decision: D-142 "Each eligible ordinary game minute tries its attack after the ending action's effect and the completion check, including a minute inside a longer action; an action still running is lost on an attack, while a finished action keeps its effect"
   const state = prepared();
@@ -79,7 +83,7 @@ test("an eligible attack interrupts a long exploration before it finishes", () =
 function fighting(program = KICK, attackMinute = 181) {
   const state = prepared(program);
   const activeCombat = {
-    creatureId: "wolf",
+    creatureId: "fox",
     attackMinute,
     resolveMinute: attackMinute + 5,
   };
@@ -96,7 +100,7 @@ function fighting(program = KICK, attackMinute = 181) {
 }
 
 test("start cooldown protects minute 180 and the first draw can attack at 181", () => {
-  // decision: D-142 "An attack uses the per-game-minute chance and cooldown in its map's data, with the cooldown counted from the start of the map run and from the end of each encounter; for Las — głębiej the chance is 0.01 and the cooldown protects the full 180 minutes after either point, so the first eligible minute is 181 or E+181 after an encounter ending in E"
+  // decision: D-142 "An attack uses the per-game-minute chance and cooldown in its map's data, with the cooldown counted from the start of the map run and from the end of each encounter"
   // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing runs on one seed meet their first attack in the same minute"
   const state = prepared();
   state.run.minute = 179;
@@ -110,7 +114,7 @@ test("start cooldown protects minute 180 and the first draw can attack at 181", 
 
 test("cooldown starts at combat end E and protects E+180, but not E+181", () => {
   // decision: D-71 "In each game minute of combat the body, the return of nature energy and Otulina stand still"
-  // decision: D-142 "An attack uses the per-game-minute chance and cooldown in its map's data, with the cooldown counted from the start of the map run and from the end of each encounter; for Las — głębiej the chance is 0.01 and the cooldown protects the full 180 minutes after either point, so the first eligible minute is 181 or E+181 after an encounter ending in E"
+  // decision: D-142 "An attack uses the per-game-minute chance and cooldown in its map's data, with the cooldown counted from the start of the map run and from the end of each encounter"
   // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing runs on one seed meet their first attack in the same minute"
   // decision: D-146 "A character that finds no feasible rule whose action it can carry out in combat gives up its action of that turn; every resolved encounter starts the cooldown again, and combat wounds leave the streak as it stands"
   const done = advanceMinutes(fighting(), 5).state;
@@ -172,7 +176,7 @@ test("death, completion and a map without attackers consume no attack draw", () 
 test("an action ending in attack minute lands, while an interrupted move leaves no target or later movement", () => {
   // decision: D-20 "An attack interrupts the character's action still in progress, and that action is lost"
   // decision: D-71 "Outside combat a game minute takes effect in this order"
-  // decision: D-140 "A creature acts by pairs of condition and action kept in its data, of the same form as program rules, and an attack interrupts the action under way, which is lost"
+  // decision: D-140 "A creature acts by its fixed sequence of moves (D-1240), and an attack interrupts the action under way, which is lost."
   // decision: D-142 "Each eligible ordinary game minute tries its attack after the ending action's effect and the completion check, including a minute inside a longer action; an action still running is lost on an attack, while a finished action keeps its effect"
   const ending = prepared();
   ending.run.current.endMinute = 181;
@@ -211,7 +215,7 @@ test("five combat minutes freeze needs and recovery while fire, renewal and stre
   // decision: D-60 "During the game minutes of combat the character's needs and health stand still until the combat actions change its health"
   // decision: D-67 "A tile holding fewer pieces of a resource than its starting stock gains one piece of it in each game minute of the map run that is a whole multiple of the resource's time to renew one piece"
   // decision: D-136 "A streak counts the successive game minutes in which the character loses no health to cold or hunger: a game minute with such a loss sets it to zero, wounds taken in combat do not"
-  // decision: D-140 "Combat goes in turns, the sides exchanging one action each, and the side that attacked strikes first; the needs stand still during combat, and the whole combat costs a fixed number of game minutes"
+  // decision: D-140 "Combat goes in rounds, the sides exchanging one action each in a round; the needs stand still during combat, and the whole combat costs a fixed number of game minutes."
   // decision: D-141 "An encounter is scheduled for five game minutes after its attack minute M, with its turns resolved together in M+5 using the program as it stands then, unless the map run completes earlier as D-71 gives, and the player reads their record afterwards"
   // decision: D-141 "During M+1 through M+5 the needs, automatic health recovery, the return of nature energy and Otulina stand still, burning and resource renewal continue and the streak grows; the turns change health in M+5"
   // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing runs on one seed meet their first attack in the same minute"
@@ -239,7 +243,7 @@ test("five combat minutes freeze needs and recovery while fire, renewal and stre
     assert.equal(state.run.minute, 235 + elapsed);
     assert.equal(state.run.body.temperature, 30);
     assert.equal(state.run.body.satiety, 0);
-    assert.equal(state.run.body.health, elapsed === 5 ? 58 : 100);
+    assert.equal(state.run.body.health, elapsed === 5 ? 64 : 100);
     assert.equal(state.run.streak, 12 + elapsed);
     assert.equal(state.run.campfires[0].minutesLeft, 10 - elapsed);
     assert.equal(state.run.attackRandom, HIT);
@@ -278,7 +282,7 @@ test("nature energy stands through the five combat minutes and comes back after 
 test("a lighting interrupted by an attack takes neither its sticks nor its nature energy", () => {
   // decision: D-20 "An attack interrupts the character's action still in progress, and that action is lost"
   // decision: D-63 "The pieces and the nature energy leave together when the lighting finishes, and a lighting an attack interrupts takes neither"
-  // decision: D-140 "A creature acts by pairs of condition and action kept in its data, of the same form as program rules, and an attack interrupts the action under way, which is lost"
+  // decision: D-140 "A creature acts by its fixed sequence of moves (D-1240), and an attack interrupts the action under way, which is lost."
   // decision: D-142 "Each eligible ordinary game minute tries its attack after the ending action's effect and the completion check, including a minute inside a longer action; an action still running is lost on an attack, while a finished action keeps its effect"
   // D-63. Satiety 50 falls below 60, so no energy comes back meanwhile and the energy shows only
   // a payment.
@@ -370,13 +374,13 @@ test("combat death in M+5 wins over completion and keeps the streak", () => {
   state.run.minute = 185;
   state.run.streak = 539;
   state.run.defeatedAttacks = 2;
-  state.run.body.health = 7;
+  state.run.body.health = 3;
   const result = advanceMinutes(state, 5);
   assert.deepEqual(result.state.run.death, { minute: 186, cause: "combat" });
   assert.equal(result.state.run.completion, null);
   assert.equal(result.state.run.streak, 540);
   assert.equal(result.state.run.defeatedAttacks, 2);
-  assert.deepEqual(result.state.ruleCounts, { 1: 0 });
+  assert.deepEqual(result.state.ruleCounts, { 1: 1 });
   assert.deepEqual(
     result.events.map((event) => event.kind),
     ["combatExchange", "combatEnded", "characterDied"],
@@ -399,9 +403,8 @@ test("M+5 starts ordinary work immediately, counts every combat action once and 
   assert.deepEqual(result.state.ruleCounts, { 1: 8, 2: 2 }); // one move at run start, one after combat
   assert.equal(result.state.run.current.startMinute, 186);
   assert.equal(result.state.run.current.endMinute, 191);
-  // The beaten wolf's loot comes after the turns and before the next action starts (D-480, D-340).
-  assert.equal(result.events.at(-3).kind, "combatEnded");
-  assert.equal(result.events.at(-2).kind, "looted");
+  // The fox leaves no loot (D-480), so the next action starts right after the turns.
+  assert.equal(result.events.at(-2).kind, "combatEnded");
   assert.equal(result.events.at(-1).kind, "activityStarted");
   // D-147: „Teraz” names the action from the resolution minute on.
   assert.deepEqual(nowAndNext(result.state).now, {
@@ -447,7 +450,7 @@ test("editing during the wait preserves encounter state and resolves with the ne
   assert.equal(edited.run.streak, 0);
   assert.equal(edited.run.defeatedAttacks, 0);
   const result = advanceMinutes(edited, 3).state;
-  assert.equal(result.run.body.health, 79);
+  assert.equal(result.run.body.health, 86);
   assert.equal(result.run.streak, 3);
   assert.equal(result.run.defeatedAttacks, 1);
   assert.deepEqual(result.ruleCounts, { 1: 4 });
@@ -459,7 +462,7 @@ test("editing during the wait preserves encounter state and resolves with the ne
 
 test("combat filters unavailable actions and group conditions through the current repertoire", () => {
   // decision: D-92 "One firing of a program rule is the start of its action, so an action lasting many game minutes counts once, and in combat each turn in which the program rule starts a combat action adds one firing to that rule's count"
-  // decision: D-151 "A side chooses its rule immediately before its action, with the creature using its ordered data pairs and the character using the ordered groups and repertoire of its program"
+  // decision: D-151 "The character chooses its rule immediately before its action, from the ordered groups and repertoire of its program, and the creature chooses nothing: it follows its sequence of moves (D-1240)."
   for (const blocked of ["action", "group"]) {
     const program = programFromRules(
       { condition: ALWAYS, action: { kind: "strike", item: "stick" } },
@@ -492,7 +495,7 @@ test("combat filters unavailable actions and group conditions through the curren
         (kind) => kind !== "healthBelow",
       );
     const result = advanceMinutes(state, 5).state;
-    assert.equal(result.run.body.health, 58, blocked);
+    assert.equal(result.run.body.health, 64, blocked);
     assert.deepEqual(result.ruleCounts, { 1: 0, 2: 8 }, blocked);
     assert.deepEqual(
       result.run.copy.program,
@@ -516,7 +519,7 @@ test("a creature-only discovery pauses before turns and does not write a combat 
   assert.equal(result.state.paused, true);
   assert.deepEqual(
     result.state.discovery,
-    completeRevelation({ creatures: ["wolf"] }),
+    completeRevelation({ creatures: ["fox"] }),
   );
   assert.deepEqual(result.state.run.copy.program, state.run.copy.program);
   assert.equal(result.state.run.lastCombat.result, null);
@@ -533,6 +536,9 @@ test("at the discovery pause of the minute an attack resolves, Teraz and Potem n
     { condition: ALWAYS, action: { kind: "wander" } },
   );
   const initial = fighting(program);
+  // The wolf, whose loot the turns bring into the Understanding.
+  initial.run.activeCombat.creatureId = "wolf";
+  initial.run.lastCombat.creatureId = "wolf";
   initial.understanding.items = [];
   const result = advanceMinutes(initial, 5);
   assert.equal(result.state.run.minute, 186, "precondition");
@@ -550,9 +556,9 @@ test("at the discovery pause of the minute an attack resolves, Teraz and Potem n
   });
 });
 
-// D-118, D-119, D-143: the first attack permanently teaches the wolf, so the
+// D-118, D-119, D-143: the first attack permanently teaches the fox, so the
 // next attack must use that very knowledge, not an independently knowing game.
-test("the discovered wolf stays known through another attack, restart and end", () => {
+test("the discovered fox stays known through another attack, restart and end", () => {
   // decision: D-118 "The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game; every other action, item, condition, creature, archetype and branch enters the Understanding only when discovered in play, each by the need, action, item, encounter or revealed tile that reveals it"
   // decision: D-119 "The Understanding belongs to the player"
   // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie” and „Zdrowie przeciwnika” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
@@ -560,10 +566,10 @@ test("the discovered wolf stays known through another attack, restart and end", 
   const initial = prepared();
   initial.understanding.creatures = [];
   const discovered = advanceMinutes(initial, 1).state;
-  assert.deepEqual(discovered.understanding.creatures, ["wolf"]);
+  assert.deepEqual(discovered.understanding.creatures, ["fox"]);
   const resolved = advanceMinutes(setPaused(discovered, false).state, 5).state;
   assert.equal(resolved.run.lastCombat.result.outcome, "creatureDefeated");
-  assert.deepEqual(resolved.understanding.creatures, ["wolf"]);
+  assert.deepEqual(resolved.understanding.creatures, ["fox"]);
 
   // Prepare only the next eligible minute and a real hit draw. Keep the
   // knowledge and completed encounter obtained above throughout this lifecycle.
@@ -580,15 +586,15 @@ test("the discovered wolf stays known through another attack, restart and end", 
   assert.ok(!repeated.events.some((event) => event.kind === "discovered"));
   assert.equal(repeated.state.paused, false);
   assert.equal(repeated.state.discovery, null);
-  assert.deepEqual(repeated.state.understanding.creatures, ["wolf"]);
+  assert.deepEqual(repeated.state.understanding.creatures, ["fox"]);
   const restarted = restart(repeated.state).state;
-  assert.deepEqual(restarted.understanding.creatures, ["wolf"]);
+  assert.deepEqual(restarted.understanding.creatures, ["fox"]);
   const ended = end(restarted).state;
   assert.equal(ended.run, null);
-  assert.deepEqual(ended.understanding.creatures, ["wolf"]);
+  assert.deepEqual(ended.understanding.creatures, ["fox"]);
 });
 
-test("an ending exploration and first wolf produce one catalog-ordered discovery", () => {
+test("an ending exploration and first fox produce one catalog-ordered discovery", () => {
   // decision: D-71 "Outside combat a game minute takes effect in this order"
   // decision: D-71 "Discoveries of a manual map run enter the Understanding where their cause occurs"
   // decision: D-121 "The first game minute in which a character is chilled brings „Wędruj” and the condition „Temperatura”, and the first finished exploration brings „Idź”, „Zbierz”, the conditions „Tu leży” and „Zapas” and the items lying on the tile it reveals"
@@ -623,7 +629,6 @@ test("an ending exploration and first wolf produce one catalog-ordered discovery
         "strike",
         "throwWeapon",
         "kick",
-        "kickPaw",
         "dodge",
         "spark",
         "gust",
@@ -634,9 +639,11 @@ test("an ending exploration and first wolf produce one catalog-ordered discovery
       ],
       conditions: [
         "hereBelow",
+        "staminaBelow",
         "itemBelow",
         "healthBelow",
         "opponentHealthBelow",
+        "opponentPrepares",
         "emptyPlace",
         "attackPossibleWithin",
       ],
@@ -650,7 +657,7 @@ test("an ending exploration and first wolf produce one catalog-ordered discovery
         "gustSpell",
         "senseSpell",
       ],
-      creatures: ["wolf"],
+      creatures: ["fox"],
     }),
   );
   assert.deepEqual(result.state.run.copy.program, state.run.copy.program);
@@ -688,7 +695,6 @@ test("first chill and attack in one minute keep the automatic exploration rule b
       "strike",
       "throwWeapon",
       "kick",
-      "kickPaw",
       "dodge",
       "spark",
       "gust",
@@ -698,8 +704,10 @@ test("first chill and attack in one minute keep the automatic exploration rule b
     ],
     conditions: [
       "temperatureBelow",
+      "staminaBelow",
       "healthBelow",
       "opponentHealthBelow",
+      "opponentPrepares",
       "emptyPlace",
       "attackPossibleWithin",
     ],
@@ -712,7 +720,7 @@ test("first chill and attack in one minute keep the automatic exploration rule b
       "sparkSpell",
       "gustSpell",
     ],
-    creatures: ["wolf"],
+    creatures: ["fox"],
     archetypes: [],
   });
   assert.equal(
@@ -724,21 +732,26 @@ test("first chill and attack in one minute keep the automatic exploration rule b
 
 test("a departed creature starts cooldown but adds no defeated attack", () => {
   // decision: D-92 "One firing of a program rule is the start of its action, so an action lasting many game minutes counts once, and in combat each turn in which the program rule starts a combat action adds one firing to that rule's count"
-  // decision: D-140 "Combat goes in turns, the sides exchanging one action each, and the side that attacked strikes first; the needs stand still during combat, and the whole combat costs a fixed number of game minutes"
+  // decision: D-140 "Combat goes in rounds, the sides exchanging one action each in a round; the needs stand still during combat, and the whole combat costs a fixed number of game minutes."
   // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
-  // decision: D-144 "Another dodge refreshes that reduction"
-  // decision: D-146 "The current data limits an encounter to 40 combat turns, each an exchange with at most one action of each side; if both survive that limit the creature leaves and the attack remains unbeaten"
+  // decision: D-146 "The current data limits an encounter to 40 rounds, in each of which the character has an action and a defence; if both survive that limit the creature leaves and the attack remains unbeaten."
   // decision: D-146 "A character that finds no feasible rule whose action it can carry out in combat gives up its action of that turn; every resolved encounter starts the cooldown again, and combat wounds leave the streak as it stands"
-  const state = fighting(
-    programFromRules({ condition: ALWAYS, action: { kind: "dodge" } }),
-  );
+  const state = fighting();
   state.run.defeatedAttacks = 1;
-  const result = advanceMinutes(state, 5).state;
-  assert.equal(result.run.lastCombat.result.outcome, "creatureDeparted");
-  assert.equal(result.run.body.health, 15);
-  assert.equal(result.run.defeatedAttacks, 1);
-  assert.equal(result.run.attackCooldownStart, 186);
-  assert.deepEqual(result.ruleCounts, { 1: 40 });
+  // Forty kicks of 3 leave this fox alive, and twenty pairs of its bites of 3 and 8 take 220 health.
+  state.run.body.health = 1000;
+  const { health } = CREATURES.fox;
+  CREATURES.fox.health = 1000;
+  try {
+    const result = advanceMinutes(state, 5).state;
+    assert.equal(result.run.lastCombat.result.outcome, "creatureDeparted");
+    assert.equal(result.run.body.health, 780);
+    assert.equal(result.run.defeatedAttacks, 1);
+    assert.equal(result.run.attackCooldownStart, 186);
+    assert.deepEqual(result.ruleCounts, { 1: 40 });
+  } finally {
+    CREATURES.fox.health = health;
+  }
 });
 
 test("known attacks do not pause and restart clears combat while reproducing its attack stream", () => {
@@ -827,7 +840,7 @@ test("M+5 counts the second defeated attack before checking both map requirement
   state.run.streak = 539;
   state.run.defeatedAttacks = 1;
   state.run.activeCombat = {
-    creatureId: "wolf",
+    creatureId: "fox",
     attackMinute: 181,
     resolveMinute: 186,
   };
@@ -836,7 +849,7 @@ test("M+5 counts the second defeated attack before checking both map requirement
   assert.equal(result.state.run.defeatedAttacks, 2);
   assert.deepEqual(result.state.run.completion, { minute: 186 });
   assert.deepEqual(result.state.solvedMaps, ["forest", "forestDeep"]);
-  assert.equal(result.state.run.body.health, 58);
+  assert.equal(result.state.run.body.health, 64);
   assert.equal(result.state.run.activeCombat, null);
   assert.equal(result.state.run.lastCombat.result.outcome, "creatureDefeated");
 });
@@ -863,7 +876,7 @@ function traceChunks(initial, chunks, advance = advanceMinutes) {
 
 const COMBAT_SPLITS = [
   {
-    name: "first wolf discovery",
+    name: "first fox discovery",
     creatures: [],
     streak: 0,
     defeats: 0,
@@ -873,7 +886,7 @@ const COMBAT_SPLITS = [
   },
   {
     name: "known attack and M+5",
-    creatures: ["wolf"],
+    creatures: ["fox"],
     streak: 0,
     defeats: 0,
     program: KICK,
@@ -882,7 +895,7 @@ const COMBAT_SPLITS = [
   },
   {
     name: "combat death",
-    creatures: ["wolf"],
+    creatures: ["fox"],
     streak: 0,
     defeats: 0,
     program: programFromRules(),
@@ -892,17 +905,17 @@ const COMBAT_SPLITS = [
   // Starting at 537 yields 538 in M, 539 in M+1 and completion in M+2.
   {
     name: "completion before turns",
-    creatures: ["wolf"],
+    creatures: ["fox"],
     streak: 537,
     defeats: 2,
     program: KICK,
     stop: 183,
     outcome: null,
   },
-  // Starting at 534 reaches 540 in M+5, when the second wolf is defeated.
+  // Starting at 534 reaches 540 in M+5, when the second fox is defeated.
   {
     name: "completion after turns",
-    creatures: ["wolf"],
+    creatures: ["fox"],
     streak: 534,
     defeats: 1,
     program: KICK,
@@ -917,7 +930,6 @@ for (const scenario of COMBAT_SPLITS) {
     // decision: D-141 "An encounter is scheduled for five game minutes after its attack minute M, with its turns resolved together in M+5 using the program as it stands then, unless the map run completes earlier as D-71 gives, and the player reads their record afterwards"
     // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie” and „Zdrowie przeciwnika” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
     // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
-    // decision: D-144 "The wolf has 24 health and a strike of 7 damage, follows „Zdrowie poniżej 8 → Odskocz; Zawsze → Uderz”, and its dodge gives up its action with no protection"
     // decision: D-146 "The encounter ends immediately when either side reaches zero health: a creature at zero makes a beaten attack, and a character at zero dies of combat in the minute of the turns, before it can answer a lethal strike"
     // decision: D-146 "A character that finds no feasible rule whose action it can carry out in combat gives up its action of that turn; every resolved encounter starts the cooldown again, and combat wounds leave the streak as it stands"
     // decision: D-147 "The paragraph stands through „Wznów”, editing, a load of the saved game state and the frozen death or completion screen until another attack replaces it as the last one or „Restart” or „Zakończ” removes its map run; a completion before the turns keeps the attack description and leaves the outcome absent"
@@ -933,7 +945,7 @@ for (const scenario of COMBAT_SPLITS) {
     assert.deepEqual(final.events[0], {
       kind: "attacked",
       minute: 181,
-      creature: "wolf",
+      creature: "fox",
     });
     assert.equal(
       final.state.run.lastCombat.result?.outcome ?? null,
@@ -944,7 +956,7 @@ for (const scenario of COMBAT_SPLITS) {
         final.events.map((event) => event.kind),
         ["attacked", "discovered"],
       );
-      assert.deepEqual(final.state.understanding.creatures, ["wolf"]);
+      assert.deepEqual(final.state.understanding.creatures, ["fox"]);
       assert.equal(final.state.paused, true);
     } else if (scenario.outcome === "characterDied") {
       assert.deepEqual(final.state.run.death, { minute: 186, cause: "combat" });
@@ -956,13 +968,13 @@ for (const scenario of COMBAT_SPLITS) {
     const exchanges = final.events.filter(
       (event) => event.kind === "combatExchange",
     );
-    // D-144: 24 / 3 = 8 kicks; without a reply, ceil(100 / 7) = 15 bites.
+    // D-1240: 24 / 3 = 8 kicks; without a reply, nine pairs of bites of 3 and 8 and one more.
     assert.equal(
       exchanges.length,
       scenario.outcome === null
         ? 0
         : scenario.outcome === "characterDied"
-          ? 15
+          ? 19
           : 8,
     );
     assert.ok(exchanges.every((event) => event.minute === 186));
@@ -996,11 +1008,11 @@ test("restart replays the actual attack stream and combat minute by minute", () 
   // decision: D-141 "An encounter is scheduled for five game minutes after its attack minute M, with its turns resolved together in M+5 using the program as it stands then, unless the map run completes earlier as D-71 gives, and the player reads their record afterwards"
   // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing runs on one seed meet their first attack in the same minute"
   // decision: D-146 "The encounter ends immediately when either side reaches zero health: a creature at zero makes a beaten attack, and a character at zero dies of combat in the minute of the turns, before it can answer a lethal strike"
-  const initial = sent();
+  const initial = sent(programFromRules());
   const reference = traceChunks(initial, Array(250).fill(1000), passRealTime);
   const final = reference.at(-1);
   const attacks = final.events.filter((event) => event.kind === "attacked");
-  assert.equal(attacks.length, 1, "precondition: this seed reaches a wolf");
+  assert.equal(attacks.length, 1, "precondition: this seed reaches a fox");
   assert.ok(final.events.some((event) => event.kind === "combatExchange"));
   assert.equal(final.state.run.death.cause, "combat");
   assert.equal(final.state.run.death.minute, attacks[0].minute + 5);

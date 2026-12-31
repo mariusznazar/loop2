@@ -1,7 +1,6 @@
 // The sentence the paragraph of an encounter gives the power of an enchanted weapon (D-147, D-791):
 // right after the blow at which the power acted, with the accusative of the creature's name, and
-// none for a power that waited. Every paragraph is written out by hand: the wolf strikes 7 and has 24
-// health, the bear strikes 12 and has 70 health.
+// none for a power that waited. Every paragraph is written out by hand.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveCombat } from "../../dist/browser/sim/combat.js";
@@ -16,9 +15,11 @@ const mageText = (combat) =>
   combatText(combat, archetypeWords("elementalMage"));
 
 const WOLF_INTRO =
-  "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz.";
-const BEAR_INTRO = "Napada niedźwiedź (70/70). Niedźwiedź: Zawsze → Uderz.";
-const FOX_INTRO = "Napada lis (36/36). Lis: Zawsze → Uderz.";
+  "Napada wilk (24/24). Wilk: gryzie (zwykły cios) → skacze (mocny cios). Wilk unika ciosu bronią i kopnięcia.";
+const BEAR_INTRO =
+  "Napada niedźwiedź (66/66). Niedźwiedź: bije łapą (zwykły cios) → bije łapą (zwykły cios) → przygniata (mocny cios). Niedźwiedź na cios bronią odpowiada ciosem.";
+const FOX_INTRO =
+  "Napada lis (30/30). Lis: kąsa (zwykły cios) → mocno kąsa (mocny cios). Lis się nie broni.";
 
 /** A blow of the club that leaves the creature at `creatureHealth`, with the power it carried. */
 const blow = (creatureHealth, more = {}) => ({
@@ -32,7 +33,7 @@ const blow = (creatureHealth, more = {}) => ({
   ...more,
 });
 
-/** An encounter written out by hand, the creature acting first in every turn. */
+/** An encounter written out by hand. */
 const encounter = (creatureId, exchanges) => ({
   creatureId,
   attackMinute: 10,
@@ -41,13 +42,14 @@ const encounter = (creatureId, exchanges) => ({
     characterHealth: 88,
     creatureHealth: 1,
     outcome: "creatureDeparted",
-    characterFirst: false,
     ruleStarts: { 1: 1 },
     exchanges,
   },
 });
 
 const turn = (characterAction, creatureAction = null) => ({
+  announced: creatureAction?.kind === "lost" ? null : 0,
+  defends: false,
   creatureAction,
   characterAction,
 });
@@ -60,20 +62,20 @@ test("each power of a weapon has its own sentence right after the blow, with the
     [
       "wolf",
       "flame",
-      `${WOLF_INTRO} Mag uderza tłukiem: wilk 22/24 · Płomyk z broni oślepia wilka · Wilk odszedł.`,
+      `${WOLF_INTRO} Wilk szykuje się do ugryzienia · Mag uderza tłukiem: wilk 22/24 · Płomyk z broni oślepia wilka · Wilk odszedł.`,
       22,
     ],
     [
       "bear",
       "ember",
-      `${BEAR_INTRO} Mag uderza tłukiem: niedźwiedź 68/70 · Broń podpala niedźwiedzia · Niedźwiedź odszedł.`,
-      68,
+      `${BEAR_INTRO} Niedźwiedź szykuje się do ciosu łapą · Mag uderza tłukiem: niedźwiedź 64/66 · Broń podpala niedźwiedzia · Niedźwiedź odszedł.`,
+      64,
     ],
     [
       "fox",
       "frost",
-      `${FOX_INTRO} Mag uderza tłukiem: lis 34/36 · Broń mrozi lisa · Lis odszedł.`,
-      34,
+      `${FOX_INTRO} Lis szykuje się do ukąszenia · Mag uderza tłukiem: lis 28/30 · Broń mrozi lisa · Lis odszedł.`,
+      28,
     ],
   ];
   for (const [creatureId, power, words, health] of cases)
@@ -93,27 +95,25 @@ test("a throw of an enchanted weapon reads the sentence of the power right after
   });
   assert.equal(
     mageText(encounter("bear", [turn(thrown)])),
-    `${BEAR_INTRO} Mag rzuca tłukiem: niedźwiedź 34/70 · Broń podpala niedźwiedzia · Niedźwiedź odszedł.`,
+    `${BEAR_INTRO} Niedźwiedź szykuje się do ciosu łapą · Mag rzuca tłukiem: niedźwiedź 34/66 · Broń podpala niedźwiedzia · Niedźwiedź odszedł.`,
   );
 });
 
-// Catches the sentence of the power put after the break of the weapon or after the creature's part of
-// the next turn, and the sentences of the frost's turns changed by the power.
+// Catches the sentence of the power put after the break of the weapon or after the creature's blow.
 // decision: D-147 "The power of an enchanted weapon (D-791) has a sentence of its own right after the blow at which it acts, „Płomyk z broni oślepia {creature}”, „Broń podpala {creature}” or „Broń mrozi {creature}”, with the form of the creature's name that its data give, as „Broń mrozi niedźwiedzia”, while of a power that only waits the paragraph says nothing."
-test("a frost blow at the bear that breaks the weapon reads the power, the break and then the turn the frost takes", () => {
-  const bite = { kind: "strike", damage: 12, characterHealth: 88 };
-  const frozen = {
-    ...turn(null, { kind: "lost" }),
-    creatureEffects: { slow: { takesTurn: true, ends: true } },
+test("a frost blow at the bear that breaks the weapon reads the power, then the break, then the creature's blow", () => {
+  const paw = {
+    kind: "strike",
+    damage: 7,
+    characterHealth: 88,
+    missed: false,
+    defence: null,
   };
   assert.equal(
     mageText(
-      encounter("bear", [
-        turn(blow(68, { broke: true, power: "frost" }), bite),
-        frozen,
-      ]),
+      encounter("bear", [turn(blow(64, { broke: true, power: "frost" }), paw)]),
     ),
-    `${BEAR_INTRO} Niedźwiedź gryzie: −12 · Mag uderza tłukiem: niedźwiedź 68/70 · Broń mrozi niedźwiedzia · Tłuk pękł · Niedźwiedź grzęźnie w szronie · Niedźwiedź otrząsa się ze szronu · Niedźwiedź odszedł.`,
+    `${BEAR_INTRO} Niedźwiedź szykuje się do ciosu łapą · Mag uderza tłukiem: niedźwiedź 64/66 · Broń mrozi niedźwiedzia · Tłuk pękł · Niedźwiedź bije łapą: −7 · Niedźwiedź odszedł.`,
   );
 });
 
@@ -141,8 +141,8 @@ test("a fight in which the power of the weapon only waited says nothing of it", 
   const result = resolveCombat(
     {
       ...run,
-      // One „Zawierucha”, which costs 30.
-      natureEnergy: 30,
+      // One „Zawierucha”, which costs 30, and two blows of „Uderz”, which cost a mage 4 each.
+      natureEnergy: 38,
       character: {
         ...run.character,
         gear: { ...run.character.gear, mainHand: "club" },
@@ -160,6 +160,6 @@ test("a fight in which the power of the weapon only waited says nothing of it", 
       resolveMinute: 15,
       result,
     }),
-    `${WOLF_INTRO} Wilk gryzie: −7 · Mag rzuca zawieruchę: wilk 24/24 · Wilk zbiera się z ziemi · Mag uderza tłukiem: wilk 12/24 · Wilk zbiera się z ziemi · Mag uderza tłukiem: wilk 0/24 · Wilk pokonany.`,
+    `${WOLF_INTRO} Wilk szykuje się do ugryzienia, ma siły na obronę · Mag rzuca zawieruchę: wilk 24/24 · Wilk gryzie: −4 · Mag uderza tłukiem: wilk 12/24 · Wilk traci turę · Mag uderza tłukiem: wilk 0/24 · Wilk pokonany.`,
   );
 });

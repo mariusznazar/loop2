@@ -42,7 +42,7 @@ test("importing the map lines touches no DOM: Node has no document and the impor
 
 // D-327: the short sentence of „Cel” is written by hand in each map's data, and it
 // gives the hours of the streak and the attacks to beat of the map's own solving condition: 480 minutes are
-// eight hours, 540 nine and 600 ten; Las — głębiej asks two beaten attacks of the wolf, Las — wataha six and
+// eight hours, 540 nine and 600 ten; Las — głębiej asks two beaten attacks of the fox, Las — wataha six and
 // Las — matecznik one of the bear. The beaten attacks of Las — jar are a free number of its data (D-449), so
 // its sentence is read from its data. Catches a sentence taken from another map, and the long solving text
 // in its place.
@@ -61,7 +61,7 @@ test("the short sentence of each map's demand comes from its data and gives the 
     [
       "Osiem godzin bez jednej zmiany programu.",
       "Osiem godzin bez jednej zmiany programu.",
-      "Dziewięć godzin bez zmiany programu i dwa pokonane wilki.",
+      "Dziewięć godzin bez zmiany programu i dwa pokonane lisy.",
       "Dziewięć godzin bez zmiany programu i sześć pokonanych wilków.",
       "Osiem godzin bez jednej zmiany programu, z dziesięcioma kamieniami w plecaku.",
       "Dziesięć godzin bez zmiany programu i jeden pokonany niedźwiedź.",
@@ -493,18 +493,28 @@ test("a resource that does not renew says so apart, in warning, in place of its 
   ]);
 });
 
-// D-327, D-142: the wolf's name, which the page draws in `danger` apart from the rest, its health and blow;
-// its chance per minute, its cooldown and its mean gap: 180 + 1 / 0.01 = 280 minutes. Catches a wrong creature field, a name left in the line of
-// health and blow, a cooldown or gap left out, and a mean gap that counts the chance alone.
+// D-327, D-142: the creature's name, which the page draws in `danger` apart from the rest, its health and the
+// blow of its strongest move (D-1240); its chance per minute, its cooldown and its mean gap: 54 + 1 / 0.028 =
+// 89.7, so 90 minutes for the fox of Las — głębiej, and 45 + 1 / 0.034 = 74.4, so 74 for the wolf of Las — jar.
+// Catches a wrong creature field, a name left in the line of health and blow, a cooldown or gap left out, and
+// a mean gap that counts the chance alone.
 test("an attacker gives its icon, name, health and blow, and its chance, quiet time and mean gap", () => {
   // decision: D-327 "„Co tu jest” holds each resource with its icon, name, approximate number of tiles that hold it, stock and renewal, or „nie odnawia się” in `warning`, and after them each creature that attacks there with its icon, its name in `danger`, its health and blow, the chance of an attack in a minute, the quiet time and one total number, the mean gap between attacks counted with it, and, at the creature a map's data name for the record, the number of D-440."
   // decision: D-333 "The minutes without fire are the game minutes that a body"
   assert.deepEqual(attackerLines(forestDeep), [
     {
+      icon: "fox",
+      name: "lis",
+      strength: "30 zdrowia · cios 10",
+      odds: "2,8 % szansy na minutę, 54 min spokoju od wejścia i po każdej walce — średnio co ≈ 90 min",
+    },
+  ]);
+  assert.deepEqual(attackerLines(forestRavine), [
+    {
       icon: "wolf",
       name: "wilk",
-      strength: "24 zdrowia · cios 7",
-      odds: "1 % szansy na minutę, 180 min spokoju od wejścia i po każdej walce — średnio co ≈ 280 min",
+      strength: "24 zdrowia · cios 10",
+      odds: "3,4 % szansy na minutę, 45 min spokoju od wejścia i po każdej walce — średnio co ≈ 74 min",
     },
   ]);
   assert.deepEqual(attackerLines(forest), []);
@@ -512,15 +522,15 @@ test("an attacker gives its icon, name, health and blow, and its chance, quiet t
 
 // D-327, D-440: at the creature the map's data name for the record the line of the record stands, with its
 // number of the most health a judging took, once a judging has made one; the bear of Las — matecznik is
-// that creature, the wolf of Las — głębiej is not, and no number given means no line, before the first
+// that creature, the wolf of Las — jar is not, and no number given means no line, before the first
 // judging. Catches the record on every attacker, a record before any judging, and the record of a map
 // that names no creature for it.
 test("the record stands at the creature the map's data name for it alone, and only once a judging made one", () => {
   // decision: D-327 "„Co tu jest” holds each resource with its icon, name, approximate number of tiles that hold it, stock and renewal, or „nie odnawia się” in `warning`, and after them each creature that attacks there with its icon, its name in `danger`, its health and blow, the chance of an attack in a minute, the quiet time and one total number, the mean gap between attacks counted with it, and, at the creature a map's data name for the record, the number of D-440."
-  assert.equal(attackerLines(forestLair, 24)[0].record, "niedźwiedź: 24 z 70");
+  assert.equal(attackerLines(forestLair, 24)[0].record, "niedźwiedź: 24 ze 66");
   assert.equal(attackerLines(forestLair, null)[0].record, undefined);
   assert.equal(attackerLines(forestLair)[0].record, undefined);
-  assert.equal(attackerLines(forestDeep, 24)[0].record, undefined);
+  assert.equal(attackerLines(forestRavine, 24)[0].record, undefined);
 });
 
 // D-327: a part the map lacks gives nothing: a map with no requirement gives no bar, with no attacker no
@@ -668,7 +678,7 @@ test("Zbocze — żleb and its rung hold their texts, their ore bar and their wo
     [
       [
         "wilk",
-        "24 zdrowia · cios 7",
+        "24 zdrowia · cios 10",
         "0,4 % szansy na minutę, 240 min spokoju od wejścia i po każdej walce — średnio co ≈ 490 min",
       ],
     ],

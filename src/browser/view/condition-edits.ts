@@ -8,16 +8,11 @@
  * it would leave the stored condition as it is, leave it empty or take it past the depth the check
  * reads.
  */
-import {
-  CONDITIONS,
-  type ConditionDef,
-  type ConnectiveId,
-} from "../sim/data/conditions.js";
+import { CONDITIONS, type ConnectiveId } from "../sim/data/conditions.js";
+import type { MoveKind } from "../sim/data/creatures.js";
 import type { GearPlace } from "../sim/data/gear.js";
 import { isGonePart } from "../sim/gone-parts.js";
-import { conditionTarget } from "../sim/action-targets.js";
-import { fittedPlaces } from "../sim/gear-places.js";
-import { conditionNumber } from "../sim/program.js";
+import { newCondition } from "../sim/new-condition.js";
 import { CONDITION_DEPTH_BOUND } from "../sim/program-check.js";
 import { sameData } from "../sim/program-lookup.js";
 import type {
@@ -33,32 +28,6 @@ import type { ItemId } from "../sim/data/items.js";
 import type { ResourceId } from "../sim/data/resources.js";
 
 type ConditionKind = Condition["kind"];
-
-/** Every key that some condition of the closed list has. */
-type ConditionKey = Condition extends infer C
-  ? C extends C
-    ? keyof C
-    : never
-  : never;
-
-/**
- * `newCondition` writes these keys and leaves out `opposite` and the marks of variables, which stand
- * only in a rule of a function (D-1200). Its casts hide a missing key from the compiler, so a
- * condition of the closed list with a further key fails the type check here.
- */
-true satisfies Exclude<
-  ConditionKey,
-  | "kind"
-  | "value"
-  | "resource"
-  | "item"
-  | "place"
-  | "opposite"
-  | "thingVariable"
-  | "numberVariable"
-> extends never
-  ? true
-  : never;
 
 /**
  * Where a row or a list stands in a condition: the index of the part in each list from the top down;
@@ -99,42 +68,6 @@ export function replaceRule(
     groupId,
     group.rules.map((each, at) => (at === index ? rule : each)),
   );
-}
-
-/**
- * A new condition of `kind`, made from what the data say it points at and whether it takes a number:
- * a number starts at the data's default, a resource is the first of `resources`, an item the one the
- * data name as the kind's default where `items` holds it, otherwise the first of `items`, and a place
- * of the gear the first some item fits (D-459). Null where there is nothing to name, and where the
- * data give no number to a kind that points at a resource or an item.
- */
-function newCondition(
-  kind: ConditionKind,
-  resources: readonly ResourceId[],
-  items: readonly ItemId[],
-): Condition | null {
-  const value = conditionNumber(kind)?.defaultValue;
-  switch (conditionTarget(kind)) {
-    case "none":
-      return (value === undefined ? { kind } : { kind, value }) as Condition;
-    case "gear": {
-      const place = fittedPlaces()[0];
-      return place === undefined ? null : ({ kind, place } as Condition);
-    }
-    case "resource": {
-      const resource = resources[0];
-      return resource === undefined || value === undefined
-        ? null
-        : ({ kind, resource, value } as Condition);
-    }
-    case "item": {
-      const preferred = (CONDITIONS[kind] as ConditionDef).defaultItem;
-      const item = items.find((each) => each === preferred) ?? items[0];
-      return item === undefined || value === undefined
-        ? null
-        : ({ kind, item, value } as Condition);
-    }
-  }
 }
 
 /** The condition of a rule, or the group's own for a null index. */
@@ -301,6 +234,27 @@ export function withConditionKind(
   return withPart(program, groupId, index, path, () => condition);
 }
 
+/**
+ * The row at `path` with `value` under `key`; a null index selects the group. Null when the row has no
+ * such key or holds the value already. The type of each exported edit ties its value to its key.
+ */
+function withRowKey(
+  program: Program,
+  groupId: GroupId,
+  index: number | null,
+  key: "resource" | "place" | "item" | "move" | "value",
+  value: string | number,
+  path: ConditionPath,
+): Program | null {
+  const previous = rowAt(program, groupId, index, path);
+  if (!previous || !(key in previous)) return null;
+  if ((previous as Record<string, unknown>)[key] === value) return null;
+  return withPart(program, groupId, index, path, () => ({
+    ...previous,
+    [key]: value,
+  }));
+}
+
 /** The resource of the row at `path`; a null index selects the group. Null result when unchanged or absent. */
 export function withConditionResource(
   program: Program,
@@ -309,13 +263,7 @@ export function withConditionResource(
   resource: ResourceId,
   path: ConditionPath = [],
 ): Program | null {
-  const previous = rowAt(program, groupId, index, path);
-  if (!previous || !("resource" in previous) || previous.resource === resource)
-    return null;
-  return withPart(program, groupId, index, path, () => ({
-    ...previous,
-    resource,
-  }));
+  return withRowKey(program, groupId, index, "resource", resource, path);
 }
 
 /** The place of the gear of the row at `path`; a null index selects the group. Null result when unchanged or absent. */
@@ -326,13 +274,18 @@ export function withConditionPlace(
   place: GearPlace,
   path: ConditionPath = [],
 ): Program | null {
-  const previous = rowAt(program, groupId, index, path);
-  if (!previous || !("place" in previous) || previous.place === place)
-    return null;
-  return withPart(program, groupId, index, path, () => ({
-    ...previous,
-    place,
-  }));
+  return withRowKey(program, groupId, index, "place", place, path);
+}
+
+/** The kind of the move the row at `path` asks for; a null index selects the group. Null result when unchanged or absent. */
+export function withConditionMove(
+  program: Program,
+  groupId: GroupId,
+  index: number | null,
+  move: MoveKind,
+  path: ConditionPath = [],
+): Program | null {
+  return withRowKey(program, groupId, index, "move", move, path);
 }
 
 /** The item of the row at `path`; a null index selects the group. Null result when unchanged or absent. */
@@ -343,9 +296,7 @@ export function withConditionItem(
   item: ItemId,
   path: ConditionPath = [],
 ): Program | null {
-  const previous = rowAt(program, groupId, index, path);
-  if (!previous || !("item" in previous) || previous.item === item) return null;
-  return withPart(program, groupId, index, path, () => ({ ...previous, item }));
+  return withRowKey(program, groupId, index, "item", item, path);
 }
 
 /**
@@ -377,13 +328,7 @@ export function withConditionValue(
   value: number,
   path: ConditionPath = [],
 ): Program | null {
-  const previous = rowAt(program, groupId, index, path);
-  if (!previous || !("value" in previous) || previous.value === value)
-    return null;
-  return withPart(program, groupId, index, path, () => ({
-    ...previous,
-    value,
-  }));
+  return withRowKey(program, groupId, index, "value", value, path);
 }
 
 /**

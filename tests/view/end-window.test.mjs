@@ -89,7 +89,7 @@ const WOLF = {
   result: null,
 };
 const WOLF_PARAGRAPH =
-  "Napada wilk (24/24). Wilk: Zdrowie poniżej 8 pkt → Odskocz; Zawsze → Uderz.";
+  "Napada wilk (24/24). Wilk: gryzie (zwykły cios) → skacze (mocny cios). Wilk unika ciosu bronią i kopnięcia.";
 
 const LAST_MINUTES = [
   { kind: "action", minute: 309, text: "Zbierz — Patyk", role: "text" },

@@ -515,7 +515,7 @@ test("a row of „Co daje” holds under the name the line of the facts of its m
       assert.equal(facts.textContent, factsInPostep(lairInPostep));
       assert.deepEqual(
         texts(facts, ".maps-catalog-record"),
-        ["niedźwiedź: 24 z 70"],
+        ["niedźwiedź: 24 ze 66"],
         "the record is the last fact of the facts line",
       );
       assert.deepEqual(
@@ -728,8 +728,8 @@ test("every row of the lists and every circle of an open map is a link to the ad
 
 // D-325, D-440: the row of the lair draws the record as a fact of its own in the role text, in „Postęp”;
 // a new record shows at the next draw. Catches a record drawn outside the facts' element, or in no element
-// of its own, or one that does not follow the record. The bear's health is 70 in creatures.ts
-// (CREATURES.bear), so the record reads „z 70”: the bear's data, not the old game's 120 (D-438). The
+// of its own, or one that does not follow the record. The bear's health is 66 in creatures.ts
+// (CREATURES.bear), so the record reads „ze 66”: the bear's data, not the old game's 120 (D-438). The
 // record in the rows of „Co daje” is the case above.
 test("the record is drawn among the facts of the lair's row in „Postęp”, in an element of its own; a new number shows at the next draw, and none draws nothing", async () => {
   // decision: D-325 "A map whose data name a creature for the record shows the number of D-440 in its row."
@@ -743,10 +743,10 @@ test("the record is drawn among the facts of the lair's row in „Postęp”, in
       all(page.root, ".maps-list-item").find(
         (row) => row.getAttribute("href") === "#/mapy/forestLair",
       );
-    assert.deepEqual(records(), ["niedźwiedź: 24 z 70"]);
+    assert.deepEqual(records(), ["niedźwiedź: 24 ze 66"]);
     assert.deepEqual(
       texts(lair(), ".maps-catalog-fact").at(-1),
-      "niedźwiedź: 24 z 70",
+      "niedźwiedź: 24 ze 66",
       "the last fact of the row, in the facts' element",
     );
     assert.equal(
@@ -756,7 +756,7 @@ test("the record is drawn among the facts of the lair's row in „Postęp”, in
     );
     held = 30;
     await draw({ ...props, recordOf: () => held });
-    assert.deepEqual(records(), ["niedźwiedź: 30 z 70"]);
+    assert.deepEqual(records(), ["niedźwiedź: 30 ze 66"]);
     held = null;
     await draw({ ...props, recordOf: () => held });
     assert.deepEqual(records(), []);

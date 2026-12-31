@@ -77,7 +77,6 @@ test("each new action stands in its place in the groups of the pick, „Rozbierz
   assert.equal(valuesOf(groups, "fire").at(-1), "dismantleCampfire");
   const combat = valuesOf(groups, "combat");
   assert.equal(after(combat, "strike"), "throwWeapon");
-  assert.equal(after(combat, "kick"), "kickPaw");
   const spells = valuesOf(groups, "spells");
   assert.equal(after(spells, "sense"), "summon");
   assert.equal(after(spells, "renew"), "greatRenewal");

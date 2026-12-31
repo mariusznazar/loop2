@@ -12,6 +12,7 @@ import {
   CONNECTIVES,
   type ConnectiveId,
 } from "./data/conditions.js";
+import { MOVE_KINDS, type MoveKind } from "./data/creatures.js";
 import { goneInCondition, goneParts, type GonePlaces } from "./gone-parts.js";
 import { fittedPlaces } from "./gear-places.js";
 import { conditionNumber, onStep } from "./program.js";
@@ -153,6 +154,15 @@ function checkPlace(value: unknown): GearPlace {
     );
   }
   return value as GearPlace;
+}
+
+/** A kind of a creature's move that the condition „Przeciwnik szykuje” names (D-1242). */
+function checkMoveKind(value: unknown): MoveKind {
+  if (typeof value !== "string" || !Object.hasOwn(MOVE_KINDS, value))
+    throw new ProgramCheckError(
+      `program: ${shown(value)} is not a kind of a move`,
+    );
+  return value as MoveKind;
 }
 
 /**
@@ -339,15 +349,17 @@ function checkKind(
       const number = reading.number("itemBelow", value.value);
       return { kind: "itemBelow", item: checkItem(value.item), value: number };
     }
-    // The body's conditions, nature energy's, that on the free places, those on the campfire and
-    // the furnace, on those fed and on the next attack name nothing: the simulation reads the
-    // character's body, energy and backpack, the campfire on its tile or the nearest one, the furnace
-    // of the map, those fed on it, the quiet of the map run and the working dish.
+    // The body's conditions, nature energy's, stamina's, that on the free places, those on the
+    // campfire and the furnace, on those fed and on the next attack name nothing: the simulation reads
+    // the character's body, energy and backpack, its stamina in a turn of a fight, the campfire on its
+    // tile or the nearest one, the furnace of the map, those fed on it, the quiet of the map run and
+    // the working dish.
     case "temperatureBelow":
     case "satietyBelow":
     case "fedSatietyBelow":
     case "dishBelow":
     case "natureEnergyBelow":
+    case "staminaBelow":
     case "backpackRoomBelow":
     case "campfireLeftBelow":
     case "furnaceLeftBelow":
@@ -364,6 +376,8 @@ function checkKind(
       return { kind: "awayFromFurnace" };
     case "emptyPlace":
       return { kind: "emptyPlace", place: reading.place(value.place) };
+    case "opponentPrepares":
+      return { kind: "opponentPrepares", move: checkMoveKind(value.move) };
     default:
       throw new ProgramCheckError(
         `program: condition kind ${shown(kind satisfies never)} is not on the closed list`,
@@ -585,8 +599,6 @@ export function checkAction(
       return { kind };
     case "kick":
       return { kind: "kick" };
-    case "kickPaw":
-      return { kind: "kickPaw" };
     case "dodge":
       return { kind: "dodge" };
     // The spells that name nothing: „Otul”, „Wielka odnowa” and those of combat.

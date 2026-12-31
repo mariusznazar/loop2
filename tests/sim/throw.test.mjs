@@ -1,7 +1,8 @@
-// „Rzuć — {broń}” (D-772, D-774): the throw that the branch „Rzut bronią” opens. It deals three times
-// the damage of the piece thrown, and the piece is lost. Every number below is written out by hand:
-// a club deals 12, a stone knife 8, a fang knife 10 and a spear 14, so they throw for 36, 24, 30 and
-// 42; the wolf, the fox and the bear start with 24, 36 and 70 health and strike for 7, 8 and 12.
+// „Rzuć — {broń}” (D-772, D-774): the throw that the branch „Rzut bronią” opens. It always hits, deals
+// twice the damage of the piece thrown, and the piece is lost. Every number below is written out by
+// hand: a club deals 12, a stone knife 8, a fang knife 10 and a spear 14, so they throw for 24, 16, 20
+// and 28; the fox has 24 health, no defence and bites for 3 and 8; the bear has 66, strikes for 7, 7
+// and 24 and strikes back for 15 at a strike, while its 100 stamina last, of which 50 come back a round.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { itemTargets } from "../../dist/browser/sim/action-targets.js";
@@ -23,6 +24,8 @@ import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { suppressedActionOn } from "../../dist/browser/sim/understanding.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame } from "./understanding-fixture.mjs";
+// The fox of this file, 24 health and bites of 3 and 8, is the one the fixture lays.
+import "./small-fox-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
 const throwing = (item) => ({ kind: "throwWeapon", item });
@@ -82,16 +85,16 @@ const healths = (result) =>
     turn.characterAction ? [turn.characterAction.creatureHealth] : [],
   );
 
-test("a thrown stone knife takes three times its damage from the bear and is gone", () => {
-  // decision: D-150 "„Kopnij w łapę” grows „Kopanie”, and „Rzuć — {broń}”, with every target, grows „Walka bronią jednoręczną”."
-  // decision: D-774 "It deals three times the damage of the piece thrown, to which neither „Mocniejszy cios” nor „Parowanie” adds anything and from which the wear of the piece takes nothing."
+test("a thrown stone knife takes twice its damage from the bear and is gone", () => {
+  // decision: D-150 "„Rzuć — {broń}”, with every target, grows „Walka bronią jednoręczną”."
+  // decision: D-774 "It deals twice the damage of the piece thrown, to which „Mocniejszy cios” adds nothing and from which the wear of the piece takes nothing."
   // decision: D-774 "The piece is lost, whatever comes of the encounter: it goes to no backpack, to no chest and onto no tile."
   const program = rules(throwing("stoneKnife"));
   const result = fight("bear", program, { hand: piece("stoneKnife") });
 
   const [first, second] = result.exchanges;
-  assert.equal(first.characterAction.damage, 24);
-  assert.equal(first.characterAction.creatureHealth, 46);
+  assert.equal(first.characterAction.damage, 16);
+  assert.equal(first.characterAction.creatureHealth, 50);
   assert.equal(first.characterAction.refill, false);
   assert.equal(first.characterAction.broke, false);
   assert.equal(second.characterAction, null);
@@ -105,10 +108,10 @@ test("a thrown stone knife takes three times its damage from the bear and is gon
 test("each made weapon of wood, stone and fang can be thrown and the stick cannot", () => {
   const lost = ["club", "stoneKnife", "fangKnife", "spear"].map((kind) => {
     const result = fight("bear", rules(throwing(kind)), { hand: piece(kind) });
-    return 70 - result.creatureHealth;
+    return 66 - result.creatureHealth;
   });
 
-  assert.deepEqual(lost, [36, 24, 30, 42]);
+  assert.deepEqual(lost, [24, 16, 20, 28]);
   assert.deepEqual([...itemTargets("throwWeapon")].sort(), [
     "club",
     "fangKnife",
@@ -131,7 +134,7 @@ test("an empty hand takes the weapon that came first, and the next throw takes t
   const [first, second] = result.exchanges;
   assert.equal(first.characterAction.refill, true);
   assert.equal(second.characterAction.refill, true);
-  assert.deepEqual(healths(result), [46, 19]);
+  assert.deepEqual(healths(result), [50, 32]);
   assert.equal(result.backpack.stoneKnife, 0);
   assert.deepEqual(result.backpackPieces, []);
 });
@@ -163,29 +166,28 @@ test("the throw is refused as „Uderz” is, and outside a fight it is refused 
   );
 });
 
-test("„Mocniejszy cios” and „Parowanie” do nothing for a throw", () => {
+test("„Mocniejszy cios” does nothing for a throw", () => {
   const program = rules(throwing("stoneKnife"));
   const result = fight("bear", program, {
     hand: piece("stoneKnife"),
-    ranks: { strongerStrike: 4, parry: 2 },
+    ranks: { strongerStrike: 4 },
   });
 
-  assert.equal(result.exchanges[0].characterAction.damage, 24);
-  assert.equal(result.exchanges[1].creatureAction.damage, 12);
+  assert.equal(result.exchanges[0].characterAction.damage, 16);
 });
 
 test("a piece with one blow left throws for its full damage", () => {
   const worn = piece("club", { wear: 19 });
   const result = fight("bear", rules(throwing("club")), { hand: worn });
 
-  assert.equal(result.exchanges[0].characterAction.damage, 36);
+  assert.equal(result.exchanges[0].characterAction.damage, 24);
   assert.equal(result.gearPieces.mainHand, null);
   assert.deepEqual(result.backpackPieces, []);
 });
 
 test("throwing first and then striking with a club loses what the table says", () => {
   const lost = (kind, count) =>
-    ["wolf", "fox", "bear"].map((creature) => {
+    ["fox", "bear"].map((creature) => {
       const program = rules(throwing(kind), { kind: "strike", item: "club" });
       const thrown = Array.from({ length: count }, () => piece(kind));
       // The club to strike with is held back where the thrown weapons are knives.
@@ -195,9 +197,10 @@ test("throwing first and then striking with a club loses what the table says", (
       return 500 - result.characterHealth;
     });
 
-  assert.deepEqual(lost("club", 2), [7, 8, 24]);
-  assert.deepEqual(lost("stoneKnife", 3), [7, 16, 36]);
-  assert.deepEqual(lost("stoneKnife", 1), [7, 16, 60]);
+  // Three clubs beat the bear before its third blow; after knives the club strikes meet its blows back.
+  assert.deepEqual(lost("club", 3), [0, 14]);
+  assert.deepEqual(lost("stoneKnife", 3), [3, 60]);
+  assert.deepEqual(lost("stoneKnife", 1), [3, 82]);
 });
 
 test("the record of a fight with a throw is saved and loaded as it was", () => {
@@ -236,7 +239,9 @@ test("a throw that carried the power of the weapon is loaded, and refused where 
     program,
   ).state;
   const sent = send(game, { mapId: "forestDeep", characterId: 1 }, 1000).state;
+  // The throw deals 24: less than the health of the bear and all that the fox has.
   const thrown = piece("stoneKnife", {
+    numbers: { damage: 12, blows: 20 },
     enchantment: { kind: "ember", value: 5 },
   });
   const recordOf = (creatureId) => ({
@@ -260,14 +265,14 @@ test("a throw that carried the power of the weapon is loaded, and refused where 
       ),
     );
 
-  const survived = recordOf("fox");
+  const survived = recordOf("bear");
   assert.equal(
     survived.result.exchanges[0].characterAction.power,
     "ember",
     "precondition",
   );
   assert.deepEqual(load(survived).state?.run.lastCombat, survived);
-  const beaten = recordOf("wolf");
+  const beaten = recordOf("fox");
   assert.equal(beaten.result.outcome, "creatureDefeated", "precondition");
   assert.ok(load(beaten).ok, "precondition");
   beaten.result.exchanges[0].characterAction.power = "ember";
@@ -275,14 +280,14 @@ test("a throw that carried the power of the weapon is loaded, and refused where 
 });
 
 test("the branch „Rzut bronią” is tier 4 of the one-handed tree for 3 points and opens the throw", () => {
-  // decision: D-496 "Each of the seven branches of D-772 stands in the tier of level 4 of its skill"
+  // decision: D-496 "Each of the six branches of D-772 stands in the tier of level 4 of its skill"
   // decision: D-772 "Each branch below is no number, has one rank at the price of 3 points and gives what follows its name"
   const branch = BRANCHES.weaponThrow;
   assert.equal(branch.skill, "oneHandedCombat");
   assert.equal(branch.tier, 4);
   assert.deepEqual(branch.costs, [3]);
   assert.deepEqual(branch.effect, { kind: "action", action: "throwWeapon" });
-  assert.deepEqual(SKILLS.oneHandedCombat.thresholds.slice(-2), [1270, 1760]);
+  assert.deepEqual(SKILLS.oneHandedCombat.thresholds.slice(-2), [550, 870]);
   assert.deepEqual(ACTIONS.throwWeapon.revealedBy, {
     kind: "treeDiscovered",
     skill: "oneHandedCombat",

@@ -9,6 +9,7 @@
  * holds which pick stands open and draws the editing with these.
  * Nothing runs when the module is imported.
  */
+import { MOVE_KINDS, type MoveKind } from "../sim/data/creatures.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { conditionNumber } from "../sim/program.js";
 import { programActionDef, programConditionDef } from "../sim/camp-programs.js";
@@ -54,7 +55,7 @@ import { type MarkedField, WalkFields } from "./walk-fields.js";
 import { ThingPick } from "./thing-pick.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import { GameIcon } from "./controls/react-game-icon.js";
-import { actionLook, functionLook } from "./icon-look.js";
+import { actionLook, functionLook, type IconLook } from "./icon-look.js";
 import { FUNCTION_GROUP, functionPickGroup } from "./function-picks.js";
 import type { VariableCell, VariablePicks } from "./variable-picks.js";
 import { useVariableWords } from "./variable-words.js";
@@ -103,8 +104,8 @@ export function focusTarget(
 /**
  * The description each cell of the grid of `field` shows under its name while the switch „Objaśnienia”
  * is on (D-486): an action's or a condition's from its row of the data, and a target's from the row of
- * its item, a resource's being the item's of the same identifier (D-444); none for a place of the gear,
- * the target of „Miejsce wyposażenia”, whose data hold no description. A camp program has its own
+ * its item, a resource's being the item's of the same identifier (D-444); none for a place of the gear
+ * or a move, the targets of „Miejsce wyposażenia” and „Przeciwnik szykuje”, whose data hold no description. A camp program has its own
  * where the camp is another place than a map.
  */
 function cellDescriptions(
@@ -124,7 +125,8 @@ function cellDescriptions(
       if (
         condition !== null &&
         !isGonePart(condition) &&
-        condition.kind === "emptyPlace"
+        (condition.kind === "emptyPlace" ||
+          condition.kind === "opponentPrepares")
       )
         return () => null;
       return (value) => ITEMS[value as ItemId].description;
@@ -134,6 +136,11 @@ function cellDescriptions(
     case "number":
       return () => null;
   }
+}
+
+/** The sign of a move, the one the scene shows over the creature (D-1243), with no plate. */
+function moveLook(value: string): IconLook {
+  return { icon: MOVE_KINDS[value as MoveKind].icon };
 }
 
 /**
@@ -313,9 +320,12 @@ export function ConditionPickView({
   const shown = group ?? groups.find((each) => each.shown)?.id ?? "";
   const targets = conditionTargetPick(state, condition);
   const things = variables?.cells("conditionTarget") ?? [];
-  // A place of the gear is no thing, so its pick has no kinds and no search.
+  // A place of the gear and a move are no things, so their picks have no kinds and no search.
+  const asksMove = !isGonePart(condition) && "move" in condition;
   const ConditionTarget =
-    !isGonePart(condition) && "place" in condition ? PickGrid : ThingPick;
+    asksMove || (!isGonePart(condition) && "place" in condition)
+      ? PickGrid
+      : ThingPick;
   return (
     <>
       <GroupPills
@@ -357,6 +367,7 @@ export function ConditionPickView({
           <ConditionTarget
             key={isGonePart(condition) ? "" : condition.kind}
             label={FIELD_LABELS.conditionTarget}
+            {...(asksMove ? { look: moveLook } : null)}
             cells={unmarkedOf(
               targets.map((cell) => ({ ...cell, time: null, note: null })),
               things,

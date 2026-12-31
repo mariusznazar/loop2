@@ -1,5 +1,5 @@
 // The body row of a character whose archetype has no nature energy (D-178, D-337, D-509, D-450) in React,
-// on jsdom through tests/view/page-document.mjs (D-264): the row ends with health, its three cells each
+// on jsdom through tests/view/page-document.mjs (D-264): outside a fight the row ends with health, its three cells each
 // a button that opens its explanation, and no cell of nature energy stands in it. The layout of the three
 // cells, one line on the computer and two lines on the phone, is read in the browser (D-87, D-88).
 import { assert, inAct, press, withPage } from "./page-document.mjs";
@@ -131,5 +131,77 @@ test("the pair of two of the three cells starts from its inner gap, so the three
     assert.equal(declared(two, "gap"), "var(--space-s)");
     assert.equal(declared(two, "flex"), "2 1 var(--space-s)");
     assert.match(declared(one, "flex") ?? "", /^1 1 0(px|%)?$/);
+  });
+});
+
+/** The row of a craftsman in a fight with 90 health and 60 stamina at the turn shown. */
+const FIGHT = { health: 90, stamina: 60 };
+
+// Catches a cell of stamina standing elsewhere than after health, a bar that is not full at the maximum,
+// an alarm on it, or a health cell that does not follow the turn the scene shows (D-1264).
+test("in a fight the cell of stamina stands after health, with a bar full at its maximum", async () => {
+  // decision: D-178 "In the minutes of a fight alone the body row of such a character holds the cell „Wytrzymałość” (D-1264)"
+  // decision: D-1264 "The cell „Wytrzymałość” stands after health with its whole number and a bar full at the maximum, with no note and no alarm"
+  const run = withNatureEnergy(sent(), false).run;
+  const cells = bodyRowCells(run, MAPS[run.mapId], FIGHT);
+  assert.deepEqual(
+    cells.map((cell) => cell.id),
+    ["temperature", "satiety", "health", "stamina"],
+  );
+  const [, , health, stamina] = cells;
+  assert.equal(health.number, "90");
+  assert.deepEqual(health.meter, { kind: "bar", share: 90 });
+  assert.deepEqual(
+    [stamina.name, stamina.number, stamina.meter, stamina.alarm, stamina.note],
+    ["Wytrzymałość", "60", { kind: "bar", share: 60 }, false, null],
+  );
+  // A mage keeps its four cells: the row has no stamina for it, and its energy is that of the turn.
+  const mage = bodyRowCells(withNatureEnergy(sent(), true).run, MAPS.forest, {
+    health: 90,
+    stamina: null,
+    natureEnergy: 40,
+  });
+  const energy = mage.at(-1);
+  assert.deepEqual(
+    [energy.id, energy.number, energy.meter],
+    ["natureEnergy", "40", { kind: "bar", share: 40 }],
+  );
+});
+
+// Catches an explanation with other numbers than those the fight takes, one that stays after the fight
+// has ended, and a focus that falls to the page when the cell leaves with the fight.
+test("the cell of stamina opens its explanation and leaves with the fight, the focus going to health", async () => {
+  // decision: D-1264 "A click on it opens its explanation, which says what an action costs and what comes back in a round, with the numbers of the game's data"
+  await withPage(async ({ document }) => {
+    const run = withNatureEnergy(sent(), false).run;
+    const container = document.createElement("div");
+    document.body.append(container);
+    const root = createRoot(container);
+    const show = (fight) =>
+      inAct(() =>
+        root.render(createElement(BodyRowCells, { run, fight, ...STILL })),
+      );
+    await show(FIGHT);
+    const buttons = () => [...container.querySelectorAll(".body-cells button")];
+    const stamina = buttons()[3];
+    // decision: D-1264 "A click on it opens its explanation, which says what an action costs and what comes back in a round, with the numbers of the game's data, and it opens and closes as the explanations of D-450 do."
+    await press(stamina);
+    await press(stamina);
+    assert.equal(container.querySelector(".body-explanation"), null);
+    await press(buttons()[2]);
+    await press(stamina);
+    assert.equal(container.querySelectorAll(".body-explanation").length, 1);
+    assert.equal(buttons()[2].getAttribute("aria-expanded"), "false");
+    assert.equal(
+      container.querySelector(".body-explanation").textContent,
+      "W walce czynności zabierają wytrzymałość: „Uderz” i „Rzuć” po 40, „Odskocz” po 10, pozostałe nic. Na koniec rundy wraca 20, najwyżej do 100. Czynności, na którą nie starcza, postać nie wykonuje.",
+    );
+    await inAct(() => stamina.focus());
+    await show(null);
+    assert.equal(buttons().length, 3);
+    assert.equal(container.querySelector(".body-explanation"), null);
+    assert.equal(document.activeElement, buttons()[2]);
+    await show(FIGHT);
+    assert.equal(container.querySelector(".body-explanation"), null);
   });
 });

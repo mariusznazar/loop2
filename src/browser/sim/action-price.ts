@@ -204,7 +204,6 @@ function priceOfKind(
     case "dismantleCampfire":
     case "strike":
     case "kick":
-    case "kickPaw":
     case "dodge":
     case "spark":
     case "gust":

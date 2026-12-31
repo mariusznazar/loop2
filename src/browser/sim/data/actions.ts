@@ -1,3 +1,4 @@
+import type { FightResource } from "./archetypes.js";
 import type { EnchantmentKind } from "./enchanting.js";
 import type { GearPlace } from "./gear.js";
 import type { Revelation } from "./revelations.js";
@@ -25,34 +26,32 @@ export type BackpackSource =
 /**
  * What an action of combat does in its turn: damage of its own, with no item; a strike with its item
  * target, whose piece the main hand holds (D-456) and whose damage the item's data give (D-144); a
- * reduction of the next damaging strike; or the healing of its item target, whose piece it takes from
- * a slot of the place named and uses up (D-144, D-457); a spell that ends the encounter in flight
- * (D-146); a throw of its item target, whose piece the main hand holds, for the damage of that piece
- * times `multiplier`, the piece lost (D-774). Beside that, or alone, `leaves` is the lasting
- * effect the action leaves on the creature; an action whose combat holds `leaves` alone deals no damage.
+ * dodge, which `avoids` the blow of the creature's turn (D-1263); or the healing of its item target, whose
+ * piece it takes from a slot of the place named and uses up (D-144, D-457); a spell that ends the
+ * encounter in flight (D-146); a throw of its item target, whose piece the main hand holds, for the
+ * damage of that piece times `multiplier`, the piece lost (D-774). Beside that, or alone, `leaves` is
+ * the lasting effect the action leaves on the creature; an action whose combat holds `leaves` alone
+ * deals no damage.
  */
 export type CombatEffect = (
   | { damage: number }
   | { strikes: "target" }
   | { throws: "target"; multiplier: number }
-  | { reducesNextDamageBy: number }
+  | { avoids: true }
   | { heals: "target"; place: GearPlace }
   | { endsInFlight: true }
   | { leaves: LastingEffect }
 ) & { leaves?: LastingEffect };
 
 /**
- * An effect that stays on the creature (D-140). For `turns` of its turns a stun takes them, a burn
- * takes `damage` health in each and a slow takes every other one. A cut of its blows has no number of
- * turns and lasts to the end of the fight: each blow loses the strength the creature's data give it
- * divided by `divisor`, rounded down (D-771). `recast` says what a second cast does while the effect
- * lasts: it sets the effect anew, or it cannot be carried out.
+ * An effect that stays on the creature (D-140). A stun is the one effect of lost turns, whatever brings
+ * it: it takes `turns` turns of the creature, from the one after it was left. A burn takes `damage`
+ * health in each of `turns` turns, from the one it was left in. `recast` says what a second cast does
+ * while the effect lasts: it sets the effect anew, or it cannot be carried out.
  */
 export type LastingEffect = { recast: "refreshes" | "refused" } & (
   | { kind: "stun"; turns: number }
   | { kind: "burn"; turns: number; damage: number }
-  | { kind: "slow"; turns: number }
-  | { kind: "blowCut"; divisor: number }
 );
 
 export type ActionDef = {
@@ -110,6 +109,13 @@ export type ActionDef = {
    * Absent for an action that costs none.
    */
   natureEnergy?: number;
+  /**
+   * What an action of a fight costs a character in each resource (D-1260). Its own field, since a
+   * price in `natureEnergy` tells a spell; a spell of combat has none and costs that price.
+   */
+  fightCost?: Record<FightResource, number>;
+  /** The chance in percent that the dodge of the action succeeds (D-1261). */
+  dodgeChance?: number;
   /**
    * Present for an action that only an archetype with no nature energy can do, though another has the
    * skill the action grows too (D-120).
@@ -204,6 +210,9 @@ export const ACTION_GROUPS = {
 } as const satisfies Record<string, { label: string }>;
 
 export type ActionGroupId = keyof typeof ACTION_GROUPS;
+
+/** The chance of „Odskocz” in percent: the fight draws with it and its description names it (D-487). */
+const DODGE_CHANCE = 70;
 
 /**
  * The closed list of actions of the character. What an action uses and gives — which item is
@@ -549,6 +558,7 @@ export const ACTIONS = {
     itemTargets: { property: "weapon" },
     revealedBy: { kind: "attackedByAny" },
     combat: { strikes: "target" },
+    fightCost: { stamina: 40, natureEnergy: 4 },
     icon: "strike",
     plate: "combat",
     description: "W walce uderza stworzenie bronią trzymaną w ręce głównej.",
@@ -564,11 +574,12 @@ export const ACTIONS = {
     addsToBackpack: "none",
     itemTargets: { property: "weapon", keptPieceByPiece: true },
     revealedBy: { kind: "treeDiscovered", skill: "oneHandedCombat" },
-    combat: { throws: "target", multiplier: 3 },
+    combat: { throws: "target", multiplier: 2 },
+    fightCost: { stamina: 40, natureEnergy: 4 },
     icon: "throw-weapon",
     plate: "combat",
     description:
-      "W walce rzuca w stworzenie zrobioną bronią, która rani dużo mocniej niż cios i przepada.",
+      "W walce rzuca w stworzenie zrobioną bronią, która rani mocniej niż cios i zawsze przepada.",
   },
   kick: {
     label: "Kopnij",
@@ -578,26 +589,11 @@ export const ACTIONS = {
     addsToBackpack: "none",
     revealedBy: { kind: "attackedByAny" },
     combat: { damage: 3 },
+    fightCost: { stamina: 0, natureEnergy: 0 },
     icon: "kick",
     plate: "combat",
-    description: "W walce kopie stworzenie, bez żadnej broni.",
-  },
-  // „Kopnij w łapę”, which the branch „Kop w łapę” opens, deals no damage and leaves the creature
-  // striking weaker by a third of its blow to the end of the fight (D-771).
-  kickPaw: {
-    label: "Kopnij w łapę",
-    group: "combat",
-    status: "Kopie w łapę",
-    minutes: null,
-    addsToBackpack: "none",
-    revealedBy: { kind: "treeDiscovered", skill: "kicking" },
-    combat: {
-      leaves: { kind: "blowCut", divisor: 3, recast: "refused" },
-    },
-    icon: "kick-paw",
-    plate: "combat",
     description:
-      "W walce kopie stworzenie w łapę, bez obrażeń, tak że do końca walki bije ono słabiej.",
+      "W walce kopie stworzenie, bez żadnej broni, i zabiera mu siły na obronę.",
   },
   dodge: {
     label: "Odskocz",
@@ -606,10 +602,12 @@ export const ACTIONS = {
     minutes: null,
     addsToBackpack: "none",
     revealedBy: { kind: "attackedByAny" },
-    combat: { reducesNextDamageBy: 5 },
+    combat: { avoids: true },
+    fightCost: { stamina: 10, natureEnergy: 5 },
+    dodgeChance: DODGE_CHANCE,
     icon: "dodge",
     plate: "combat",
-    description: "W walce odskakuje, osłabiając następny cios stworzenia.",
+    description: `W walce odskakuje w turze stworzenia i z szansą ${DODGE_CHANCE} % unika ciosu, ale najpierw płaci twoja tura, więc na odskok może zabraknąć sił.`,
   },
   // The spells of combat (D-144): „Iskra” deals its own damage; „Podmuch” ends the encounter in flight
   // (D-146); „Zawierucha” takes the creature's next two turns (D-140). Each takes no target.
@@ -621,7 +619,7 @@ export const ACTIONS = {
     addsToBackpack: "none",
     natureEnergy: 10,
     revealedBy: { kind: "attackedByAny" },
-    combat: { damage: 6 },
+    combat: { damage: 12 },
     icon: "spark",
     plate: "spells",
     description: "Czar walki, który rani stworzenie iskrą.",
@@ -648,13 +646,13 @@ export const ACTIONS = {
     addsToBackpack: "none",
     natureEnergy: 30,
     revealedBy: { kind: "treeDiscovered", skill: "gustSpell" },
-    combat: { leaves: { kind: "stun", turns: 2, recast: "refreshes" } },
+    combat: { leaves: { kind: "stun", turns: 2, recast: "refused" } },
     icon: "gale",
     plate: "spells",
     description:
-      "Czar walki, który na chwilę odbiera stworzeniu ruch, a rzucony znowu, zanim stworzenie się pozbiera, odbiera mu go od nowa.",
+      "Czar walki, który na chwilę odbiera stworzeniu ruch, a póki stworzenie traci tury, zawieruchy nie da się rzucić.",
   },
-  // „Żar” burns and „Szron” slows the creature; neither is cast again while its effect lasts (D-582).
+  // „Żar” burns the creature and „Szron” takes its turns; neither is cast while its effect lasts (D-582).
   ember: {
     label: "Żar",
     group: "combat",
@@ -669,7 +667,7 @@ export const ACTIONS = {
     icon: "ember",
     plate: "spells",
     description:
-      "Czar walki, który podpala stworzenie, tak że przez kilka jego tur traci zdrowie, a póki płonie, żaru nie da się rzucić znowu.",
+      "Czar walki, który podpala stworzenie, tak że przez kilka tur traci ono zdrowie, a póki płonie, żaru nie da się rzucić znowu.",
   },
   frost: {
     label: "Szron",
@@ -679,11 +677,11 @@ export const ACTIONS = {
     addsToBackpack: "none",
     natureEnergy: 25,
     revealedBy: { kind: "attacked", creature: "bear" },
-    combat: { leaves: { kind: "slow", turns: 2, recast: "refused" } },
+    combat: { leaves: { kind: "stun", turns: 1, recast: "refused" } },
     icon: "frost",
     plate: "spells",
     description:
-      "Czar walki, który spowalnia stworzenie, tak że przez kilka jego tur traci co drugą, a póki szron trzyma, nie da się go rzucić znowu.",
+      "Czar walki, który odbiera stworzeniu następny ruch, a póki stworzenie traci tury, szronu nie da się rzucić.",
   },
   // „Ucisk” takes the targets of the items that hold a healing property, as „Opatrz” does, and in a
   // turn of combat uses up a piece of its target from a pocket of the belt.
@@ -697,6 +695,7 @@ export const ACTIONS = {
     itemTargets: { property: "healing" },
     revealedBy: { kind: "treeDiscovered", skill: "tending" },
     combat: { heals: "target", place: "pocket" },
+    fightCost: { stamina: 0, natureEnergy: 0 },
     icon: "pressure",
     plate: "combat",
     description:
@@ -728,6 +727,7 @@ export const ACTIONS = {
     itemTargets: { property: "fits" },
     revealedBy: { kind: "attackedByAny" },
     alsoInCombat: true,
+    fightCost: { stamina: 0, natureEnergy: 0 },
     icon: "equip",
     plate: "combat",
     description:

@@ -54,6 +54,8 @@ export type ProgramElement = {
   kind: string;
   answer: FormerAnswer;
   value: unknown;
+  /** The kind of a move a condition names; it has no former names. */
+  move: unknown;
   /**
    * A condition's key of its second direction: as the document holds it, turned where the former
    * name of its kind names a direction.
@@ -95,6 +97,7 @@ export function element(
     kind,
     answer,
     value: ownField(value, "value"),
+    move: ownField(value, "move"),
     opposite: turned ? turnedDirection(held) : held,
     // A value that is no direction leaves the direction the kind itself names.
     namedOpposite: turned ? held !== true : held === true,
@@ -111,7 +114,7 @@ function turnedDirection(held: unknown): unknown {
 
 /** An element under today's identifiers; one the data lack stays, for the check to refuse. */
 export function translated(read: ProgramElement): object {
-  const { kind, answer, value, opposite, targets } = read;
+  const { kind, answer, value, move, opposite, targets } = read;
   const now = (held: FormerAnswer, id: string) =>
     held.kind === "today" ? held.id : id;
   const named = Object.entries(targets).map(([field, target]) => [
@@ -122,6 +125,7 @@ export function translated(read: ProgramElement): object {
     ...(Object.fromEntries(named) as Partial<Record<TargetField, string>>),
     kind: now(answer, kind),
     value,
+    ...(move === undefined ? {} : { move }),
     // Left out where the document has none: the check refuses the key on a kind of one direction.
     ...(opposite === undefined ? {} : { opposite }),
   };
@@ -179,7 +183,8 @@ function conditionField(
     return (Object.keys(TARGET_CATALOGUES) as TargetField[]).find(
       (field) => targets[field],
     );
-  if (def.target === "none") return undefined;
+  // A kind of a move is no element of a catalogue, so a gone condition is named without it.
+  if (def.target === "none" || def.target === "move") return undefined;
   return def.target === "gear" ? "place" : def.target;
 }
 

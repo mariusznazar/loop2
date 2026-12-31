@@ -4,16 +4,6 @@ A picture here is taken: no icon of the game shows it for another meaning. The s
 `SKILL.md` gives the rules. `tests/view/icons.test.mjs` reads the drawings below and compares each with
 the icons of the game.
 
-## The signs of a fight
-
-They have no drawing here and stand on no plate. The same sign over the head of the animal and at the
-condition „Przeciwnik szykuje…” counts as one meaning.
-
-- An exclamation mark: an ordinary blow.
-- Two exclamation marks: a strong blow.
-- A shield: cover. It is a drawing of its own: the shield of hide stays the icon of that thing, and
-  neither stands for the other.
-
 ## The drawings of things
 
 Each drawing is 16 lines of 16 characters: `.` is transparent, every other character is the colour the

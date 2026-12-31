@@ -3,10 +3,15 @@
 // found here, only where the lacking item can come by gathering alone. It holds no words.
 import { addsBy, type ActionsWith } from "./action-kinds.js";
 import { actionPrice } from "./action-price.js";
-import { judgeProgram, joinedConditionHolds, type RunView } from "./program.js";
+import {
+  judgeProgram,
+  joinedConditionHolds,
+  turnOfRule,
+  type RunView,
+} from "./program.js";
 import { newGear } from "./character.js";
 import { combatPiece } from "./combat-pieces.js";
-import { attackContext } from "./combat.js";
+import { attackContext, firstDefenceTurn } from "./combat.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { CREATURES } from "./data/creatures.js";
 import { GEAR_SLOTS } from "./data/gear.js";
@@ -26,7 +31,7 @@ import {
   type RuleConditionFault,
 } from "./rule-conditions.js";
 import { skillsOn, targetItem } from "./skills.js";
-import { type Reach } from "./understanding.js";
+import { programInRepertoire, type Reach } from "./understanding.js";
 import type {
   Action,
   Backpack,
@@ -335,21 +340,48 @@ function readPastStock(
     : condition;
 }
 
+/**
+ * The map run and the context the rule `ruleId` is judged by as the run stands: in the minutes of an
+ * attack a rule that defends is read on the state the character's first turn leaves (D-1263), and
+ * null where the creature does not get to strike after it.
+ */
+function judgedIn(
+  run: MapRun,
+  program: Program,
+  reach: Reach,
+  ruleId: RuleId,
+): { view: RunView; combat: ReturnType<typeof attackContext> } | null {
+  const rule = program.groups
+    .flatMap((group) => group.rules)
+    .find((each) => each.id === ruleId)!;
+  if (!run.activeCombat || turnOfRule(rule) !== "creature")
+    return { view: run, combat: attackContext(run) };
+  const turn = firstDefenceTurn(
+    run,
+    run.activeCombat.creatureId,
+    programInRepertoire(program, reach.repertoire),
+  );
+  return turn.strikes ? { view: turn.view, combat: turn.context } : null;
+}
+
 /** Whether the rule would start now, were the pieces it lacks in the backpack. */
 function wouldStart(
-  run: RunView & Pick<MapRun, "activeCombat">,
+  run: MapRun,
   program: Program,
   reach: Reach,
   ruleId: RuleId,
   lacks: Lack[],
 ): boolean {
-  const backpack = { ...run.character.backpack };
+  const judgedBy = judgedIn(run, program, reach, ruleId);
+  if (judgedBy === null) return false;
+  const { view, combat } = judgedBy;
+  const backpack = { ...view.character.backpack };
   for (const { item, needed } of lacks)
     backpack[item] = Math.max(backpack[item], needed);
   const items = lacks.map((each) => each.item);
   const read = <T extends { condition: JoinedCondition }>(each: T): T => ({
     ...each,
-    condition: readPastStock(run, each.condition, items),
+    condition: readPastStock(view, each.condition, items),
   });
   const judgedProgram = {
     ...program,
@@ -364,11 +396,8 @@ function wouldStart(
         : group,
     ),
   };
-  const raised = { ...run, character: { ...run.character, backpack } };
-  const judgement = judgeProgram(raised, judgedProgram, {
-    reach,
-    combat: attackContext(run),
-  });
+  const raised = { ...view, character: { ...view.character, backpack } };
+  const judgement = judgeProgram(raised, judgedProgram, { reach, combat });
   return judgement.rules[ruleId]?.bar === "go";
 }
 
@@ -378,7 +407,7 @@ function wouldStart(
  * gathering rule gathers a lacking item any more and the rule would start with those pieces.
  */
 export function faultInSight(
-  run: RunView & Pick<MapRun, "activeCombat">,
+  run: MapRun,
   program: Program,
   reach: Reach,
   ruleId: RuleId,

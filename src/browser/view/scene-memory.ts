@@ -13,7 +13,6 @@
  * and no clock: the place the mage has reached and the times at which things start come in from whoever
  * advances it. Nothing runs when the module is imported.
  */
-import { BALANCE } from "../sim/data/balance.js";
 import type { CreatureId } from "../sim/data/creatures.js";
 import { SCENE } from "../sim/data/scene.js";
 import type { GameEvent } from "../sim/run.js";
@@ -25,7 +24,9 @@ import { sceneEffect } from "./scene-gathering.js";
 import type { SceneEffect } from "./scene-gathering.js";
 import { viewRead } from "./scene-closer-view.js";
 import type { CloserView } from "./scene-closer-view.js";
-import { fightTurns } from "./scene-fight-frame.js";
+import { fightLeftMs, fightLooks } from "./clock.js";
+import { turnMs, type TurnShown } from "./fight-time.js";
+import { fightTurns } from "./scene-fight-steps.js";
 import { flashesShown, planFight, planFightAnew } from "./scene-fight-plan.js";
 import type { FightPlan, FightRead, PlanMadeAt } from "./scene-fight-plan.js";
 import { momentBegins } from "./scene-moments.js";
@@ -40,7 +41,6 @@ import type { PropKept } from "./scene-props.js";
 import { roundBegins, roundGoesOn } from "./scene-round.js";
 import type { SceneRound } from "./scene-round.js";
 import type { SceneStanding } from "./scene-sprite.js";
-import { turnLooks } from "./scene-turn-looks.js";
 
 /** The way the mage faces; its sheets face right. */
 export type Facing = "right" | "left";
@@ -125,8 +125,11 @@ export type SceneMemory = {
   view: CloserView | null;
 };
 
-/** The times of a reading; `late` is how long the scene has gone on since its state was returned. */
-export type ReadingTimes = SceneTimes & { late?: number };
+/**
+ * The times of a reading; `late` is how long the scene has gone on since its state was returned, and
+ * `turn` the turn of the fight shown at that state, as the clock goes by it.
+ */
+export type ReadingTimes = SceneTimes & { late?: number; turn?: TurnShown };
 
 /**
  * A reading as the memory takes it: the game state, the scene's drawing of it, the events of the
@@ -530,17 +533,9 @@ function fightRead(
   run: GameMapRun,
   combat: ActiveCombat,
 ): FightRead {
-  const looks =
-    turns.kind === "turns"
-      ? turnLooks(turns.result, run.character.gear, turns.gearAfterTurns)
-      : [];
-  const leftMinutes = combat.resolveMinute - run.minute;
   return {
-    turns: fightTurns(looks, combat.creatureId, data),
-    leftMs:
-      (leftMinutes * 1000 - state.realMsCarry) /
-        (BALANCE.gameMinutesPerRealSecond * state.pace) -
-      (times.late ?? 0),
+    turns: fightTurns(fightLooks(run, turns), combat.creatureId, data),
+    leftMs: fightLeftMs(run, combat, state) - (times.late ?? 0),
     minutes: combat.resolveMinute - combat.attackMinute,
     pace: state.pace,
   };
@@ -560,6 +555,56 @@ function planMadeAt(
   return fresh && events.some((e) => e.kind === "attacked")
     ? "attack"
     : "fightUnderWay";
+}
+
+/** A difference of the plan and the clock too small to be told from the time between their readings. */
+const DRIFT_MS = 50;
+
+/** How many turns of `plan` have passed at the scene time `now`, below 0 before the first one. */
+function planPosition({ turnsFrom, turns, pace }: FightPlan, now: number) {
+  const length = turnMs(pace);
+  if (now < turnsFrom) return (now - turnsFrom) / length;
+  const under = turns.findIndex(({ ends }) => now < ends);
+  if (under === -1) return turns.length;
+  // Counted from its end, which a change of the pace moves and its beginning does not.
+  return under + 1 - (turns[under].ends - now) / length;
+}
+
+/** `plan` with all that is still to be shown `by` milliseconds later. */
+function planMoved(plan: FightPlan, by: number): FightPlan {
+  const { runIn, turnsFrom, turns, threatFrom } = plan;
+  const span = <T extends { begins: number; ends: number }>(of: T): T => ({
+    ...of,
+    begins: of.begins + by,
+    ends: of.ends + by,
+  });
+  return {
+    ...plan,
+    runIn: runIn && span(runIn),
+    turnsFrom: turnsFrom + by,
+    threatFrom: threatFrom + by,
+    turns: turns.map((turn) => ({
+      ...span(turn),
+      threatFrom: turn.threatFrom + by,
+      loses: turn.loses && { ...turn.loses, begins: turn.loses.begins + by },
+      steps: turn.steps.map((step) => ({
+        ...span(step),
+        flashFrom: step.flashFrom === null ? null : step.flashFrom + by,
+        stillEnds: step.stillEnds + by,
+      })),
+    })),
+  };
+}
+
+/** `plan` showing at this reading the turn the clock goes by (D-830), where the two differ. */
+function alignedPlan(plan: FightPlan, times: ReadingTimes): FightPlan {
+  const { turn: shown, scene: now, late = 0 } = times;
+  const count = plan.turns.length;
+  if (shown === undefined || count === 0) return plan;
+  const length = turnMs(plan.pace);
+  const target = Math.min(count, shown.turn + shown.share + late / length);
+  const by = (planPosition(plan, now) - target) * length;
+  return Math.abs(by) <= DRIFT_MS ? plan : planMoved(plan, by);
 }
 
 /**
@@ -626,7 +671,10 @@ function fightAfter(
   const same = fight?.attackMinute === combat.attackMinute ? fight : null;
   const creature = same?.place.creature ?? creatureStands(drawing, shown);
   if (creature === null) return null;
-  const plan = planAfter(memory, reading, run, combat);
+  const plan = alignedPlan(
+    planAfter(memory, reading, run, combat),
+    reading.times,
+  );
   if (same !== null && plan === same.plan) return same;
   const place = same?.place ?? { x: shown.x, creature };
   return { attackMinute: combat.attackMinute, place, plan };

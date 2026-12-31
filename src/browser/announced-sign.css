@@ -1,0 +1,16 @@
+/*
+ * The sign of an announced move at the condition „Przeciwnik szykuje” (D-1243), in the sentence of
+ * a condition wherever a screen draws one (`SentenceParts` of `view/rule-row.tsx`). The icon itself,
+ * and its grey in a button that cannot be used now, are those of every icon of the game (styles.css
+ * `.game-icon`, D-291).
+ */
+
+/* The sign never stands on another line than its words. */
+.announced-words {
+  white-space: nowrap;
+}
+
+.announced-sign {
+  margin-right: var(--space-2xs);
+  vertical-align: text-bottom;
+}

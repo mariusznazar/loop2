@@ -9,10 +9,9 @@
 // tests of the saved game do, and a crafted document is a copy of one of those documents with one value
 // changed. Each crafted value is also made in a document of the same kind of Las — jar, which suppresses
 // nothing, so that the two maps take the same crafted value. The expectations come from D-58 („Otul” gives
-// Otulina), D-69 and D-71 („Dorzuć” adds to the campfire there), D-140 („Rozbłysk” acts first,
-// „Zawierucha” is its branch), D-146 („Podmuch” ends the encounter in flight), D-386 (the load admits
-// every game state the game's own functions make) and D-213 (a crafted document is refused only where it is
-// badly built) in foundations/decisions.md.
+// Otulina), D-69 and D-71 („Dorzuć” adds to the campfire there), D-146 („Podmuch” ends the encounter in
+// flight), D-386 (the load admits every game state the game's own functions make) and D-213 (a crafted
+// document is refused only where it is badly built) in foundations/decisions.md.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -197,7 +196,7 @@ const looping = (program, mapId, seed = 0) =>
 const COMPLETER = { [WASTELAND]: LIVING, [DEAD_ZONE]: BANDAGING };
 
 /** On each map a seed from which its program of `COMPLETER` completes it. */
-const COMPLETING = { [WASTELAND]: 2, [DEAD_ZONE]: 8 };
+const COMPLETING = { [WASTELAND]: 2, [DEAD_ZONE]: 12 };
 
 /** The manual map run of `state` passed minute by minute until `done` holds of it. */
 function passed(state, done) {
@@ -371,6 +370,8 @@ function cast(run, action, damage) {
     refill: false,
     damage,
     broke: false,
+    missed: false,
+    reaction: null,
   };
 }
 
@@ -378,8 +379,8 @@ function cast(run, action, damage) {
  * What only a suppressed skill gives, each a change of a map run that goes on past an encounter: the
  * activities of the spells and of „Dorzuć”, which starts only over a campfire a spell lit; an Otulina;
  * a campfire that burns and a burning item; practice of a spell tree; and in the result of the
- * encounter the turns of the spells of combat, the flight of „Podmuch”, the order of „Rozbłysk”, an
- * Otulina and practice of a spell tree.
+ * encounter the turns of the spells of combat, the flight of „Podmuch”, an Otulina and practice of a
+ * spell tree.
  */
 const SPELL_LEAVES = {
   ...Object.fromEntries(
@@ -423,9 +424,19 @@ const SPELL_LEAVES = {
   "a turn of „Zawierucha”": (run) => cast(run, { kind: "gale" }, 0),
   "a turn of „Żar”": (run) => cast(run, { kind: "ember" }, 0),
   "a turn of „Szron”": (run) => cast(run, { kind: "frost" }, 0),
-  "a flight by „Podmuch”": (run) =>
-    (run.lastCombat.result.outcome = "characterFled"),
-  "the character first": (run) => (run.lastCombat.result.characterFirst = true),
+  "a flight by „Podmuch”": (run) => {
+    const { result } = run.lastCombat;
+    const turn = result.exchanges.at(-1);
+    cast(
+      { lastCombat: { result: { exchanges: [turn] } } },
+      { kind: "gust" },
+      0,
+    );
+    delete turn.characterAction.power;
+    turn.characterAction.creatureHealth = 1;
+    turn.creatureAction = null;
+    result.outcome = "characterFled";
+  },
   "an Otulina in the result": (run) =>
     (run.lastCombat.result.wrap = { kind: "timed", minutesLeft: 10 }),
   "practice of a spell tree in the result": (run) =>
@@ -577,13 +588,7 @@ test("no value a document can hold, at any place the load compares with the supp
     "practice",
   ];
   const result = ["lastCombat", "result"];
-  const inResult = [
-    "practice",
-    "outcome",
-    "characterFirst",
-    "exchanges",
-    "wrap",
-  ];
+  const inResult = ["practice", "outcome", "exchanges", "wrap"];
   const runPlaces = (run) => [
     ...inRun.map((key) => [...run, key]),
     ...inResult.map((key) => [...run, ...result, key]),

@@ -39,7 +39,6 @@ const ALWAYS = { kind: "always" };
 const EXPLORE = { kind: "explore" };
 const WANDER = { kind: "wander" };
 const KICK = { kind: "kick" };
-const DODGE = { kind: "dodge" };
 // A map run starts with an empty backpack, so this one does not hold.
 const NO = { kind: "itemBelow", item: "stick", value: 1, opposite: true };
 const GONE_ACTION = { gone: "Wytwórz — tłuk" };
@@ -129,7 +128,7 @@ test("a combat turn passes over a rule with a gone part", () => {
   const carried = program(
     group(1, ALWAYS, [
       rule(11, any(GONE_STOCK, ALWAYS), KICK),
-      rule(12, ALWAYS, DODGE),
+      rule(12, ALWAYS, KICK),
     ]),
   );
   const { run } = carrying(carried);

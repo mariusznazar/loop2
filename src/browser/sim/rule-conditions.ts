@@ -55,6 +55,7 @@ const LOWEST_READ: Record<BelowKind, number | null> = {
   satietyBelow: 0,
   fedSatietyBelow: 0,
   natureEnergyBelow: 0,
+  staminaBelow: 0,
   dishBelow: 0,
   itemBelow: 0,
   backpackRoomBelow: 0,
@@ -138,6 +139,7 @@ function pairRank({ plain, opposite }: Contradiction): number {
 function pointedAt(condition: Condition): string | undefined {
   if ("resource" in condition) return condition.resource;
   if ("item" in condition) return condition.item;
+  if ("move" in condition) return condition.move;
   return "place" in condition ? condition.place : undefined;
 }
 

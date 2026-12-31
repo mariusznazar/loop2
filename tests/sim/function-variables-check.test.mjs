@@ -70,6 +70,30 @@ test("a function with a thing and a number comes out of both checks as it stands
   for (const check of CHECKS) assert.deepEqual(check(emptied, "map"), emptied);
 });
 
+test("a number of „Wytrzymałość” may be a variable beside „Przeciwnik szykuje”, which takes none", () => {
+  // decision: D-1200 "A function may have at most ten variables, each with a name, and a variable is a thing or a number: a thing stands where a condition or an action takes a thing, and a number where a condition takes a number."
+  const prepares = { kind: "opponentPrepares", move: "guard" };
+  const stamina = { kind: "staminaBelow", value: 50, opposite: true };
+  const dodging = (first, second) =>
+    content(
+      [
+        rule(
+          0,
+          { connective: "all", parts: [first, second] },
+          { kind: "dodge" },
+        ),
+      ],
+      [numberVariable(1, "staminaBelow", 50), thingVariable(2, "moss")],
+    );
+  const held = dodging(prepares, number(1, stamina));
+  for (const check of CHECKS) {
+    assert.deepEqual(check(held, "map"), held);
+    refused(() => check(dodging(number(1, prepares), stamina), "map"));
+    refused(() => check(dodging(thing(2, prepares), stamina), "map"));
+    refused(() => check(content([], held.variables), "camp"));
+  }
+});
+
 const things = (count) =>
   Array.from({ length: count }, (_, at) => thingVariable(at + 1, "moss"));
 

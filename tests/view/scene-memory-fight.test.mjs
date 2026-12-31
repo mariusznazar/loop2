@@ -1,6 +1,7 @@
 // What the scene's memory keeps of a fight (D-532, D-831, D-835): its plan, the place it is fought at
 // and the move of the view. The fight is written into a sent game by hand: attacked at minute 2,
-// resolved at minute 7, at pace 1, so 5000 ms of real time are left at the attack.
+// resolved at minute 7, at pace 1, so 5000 ms of real time are left at the attack. Each exchange of the
+// turns given is two turns of 1000 ms, the creature's and the character's.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -30,10 +31,11 @@ const turnsOf = (...actions) => ({
   kind: "turns",
   result: {
     exchanges: actions.map((action) => ({
+      announced: 0,
+      defends: false,
       creatureAction: bite,
       characterAction: did(action),
     })),
-    characterFirst: false,
     outcome: "creatureDeparted",
   },
 });
@@ -87,7 +89,7 @@ const attacked = (minute = 2) => [
 const read = (
   memory,
   state,
-  { scene = 0, moment = scene, events = [], turns = TWO_TURNS } = {},
+  { scene = 0, moment = scene, events = [], turns = TWO_TURNS, turn } = {},
 ) =>
   advanceMemory(
     memory,
@@ -95,7 +97,7 @@ const read = (
     sceneDrawing(state),
     events,
     () => REACHED,
-    { scene, moment },
+    { scene, moment, turn },
     undefined,
     turns,
   );
@@ -112,7 +114,7 @@ function before() {
 const steps = ({ plan }) =>
   plan.turns.map((turn) => turn.steps.map(({ lengthMs }) => lengthMs));
 
-test("at the attack the plan runs the creature in and divides the rest of the fight", () => {
+test("at the attack the plan runs the creature in and lays the turns one after another", () => {
   const { fight } = read(before(), fighting(), {
     scene: 1000,
     events: attacked(),
@@ -122,15 +124,15 @@ test("at the attack the plan runs the creature in and divides the rest of the fi
   assert.deepEqual(
     fight.plan.turns.map(({ begins, ends }) => [begins, ends]),
     [
-      [1300, 3650],
-      [3650, 6000],
+      [1300, 2300],
+      [2300, 3300],
+      [3300, 4300],
+      [4300, 5300],
     ],
   );
-  // The kick of 400 ms hits after 100, and the wolf's flinch of 400 begins there.
-  assert.deepEqual(steps(fight), [
-    [400, 500],
-    [400, 500],
-  ]);
+  // Each turn holds one side's action of 500 ms: the kick of 400 ms hits after 100 and the wolf's
+  // flinch of 400 begins there, and the wolf's bite takes 500.
+  assert.deepEqual(steps(fight), [[500], [500], [500], [500]]);
 });
 
 test("the run-in of an attack at 8× lasts an eighth of 300 ms", () => {
@@ -146,7 +148,7 @@ test("at an attack that is a discovery the turns wait for „Wznów” and keep 
   });
   assert.equal(stopped.fight.plan.runIn, null);
   assert.equal(stopped.fight.plan.turnsFrom, 1000);
-  assert.equal(stopped.fight.plan.turns[1].ends, 6000);
+  assert.equal(stopped.fight.plan.turns[3].ends, 5000);
   const resumed = read(stopped, fighting(), { scene: 1000, moment: 4000 });
   assert.equal(resumed.fight.plan, stopped.fight.plan);
 });
@@ -155,15 +157,15 @@ test("a load at the stop of the attack plans the turns as the stop does", () => 
   const { fight } = loaded(atStop(fighting()));
   assert.equal(fight.plan.runIn, null);
   assert.equal(fight.plan.turnsFrom, 0);
-  assert.equal(fight.plan.turns[1].ends, 5000);
+  assert.equal(fight.plan.turns[3].ends, 4000);
 });
 
-test("a load in the fight divides its whole time after the run-in's share, up to the end the clock gives", () => {
-  // Three minutes of the five are left: the turns began 4700 ms before the end at 3000.
+test("a load in the fight enters the turns at the part of the fight that has passed", () => {
+  // Three minutes of the five are left: two fifths of the 4 turns have passed, 1.6 of them.
   const { fight } = loaded(fighting(4));
   assert.equal(fight.plan.runIn, null);
-  assert.equal(fight.plan.turnsFrom, -1700);
-  assert.equal(fight.plan.turns[1].ends, 3000);
+  assert.equal(fight.plan.turnsFrom, -1600);
+  assert.equal(fight.plan.turns[3].ends, 2400);
 });
 
 test("a reading that changes nothing of the turns keeps the very plan", () => {
@@ -244,7 +246,7 @@ test("a flash shown shortly before a fight counts in the limit of the next one",
     events: attacked(),
     turns: turnsOf(SPARK),
   });
-  const [, spell] = first.fight.plan.turns[0].steps;
+  const [spell] = first.fight.plan.turns[0].steps;
   const over = read(first, fought(), { scene: spell.flashFrom + 100 });
   const again = read(over, fighting(8, { attacked: 8 }), {
     scene: spell.flashFrom + 500,
@@ -258,7 +260,7 @@ test("a flash shown shortly before a map run started counts in the limit of its 
     events: attacked(),
     turns: turnsOf(SPARK),
   });
-  const [, spell] = first.fight.plan.turns[0].steps;
+  const [spell] = first.fight.plan.turns[0].steps;
   const restarted = restartedMemory(
     read(first, fought(), { scene: spell.flashFrom + 100 }),
     withRun(sent(), { current: null, minute: 1 }),
@@ -283,6 +285,44 @@ test("a scene told to end what runs ends the fight's parts, and the next reading
   assert.deepEqual([cut.fight, cut.view], [null, null]);
   const back = read(cut, fighting(4), { scene: 2000 });
   assert.equal(back.fight.plan.runIn, null);
-  assert.equal(back.fight.plan.turns[1].ends, 5000);
+  assert.equal(back.fight.plan.turns[3].ends, 4400);
   assert.deepEqual([back.view.from.width, back.view.to.width], [262.5, 262.5]);
+});
+
+test("a scene plans its turns where the turn the clock goes by stands", () => {
+  const state = fighting(4);
+  const { fight } = read(firstMemory(state, []), state, {
+    scene: 2000,
+    turn: { turn: 1, share: 0.5 },
+  });
+  assert.ok(Math.abs(fight.plan.turnsFrom - 500) < 0.001);
+});
+
+test("a run-in the clock is already in began that much earlier", () => {
+  const { fight } = read(before(), fighting(), {
+    scene: 1000,
+    events: attacked(),
+    turn: { turn: 0, share: -0.1 },
+  });
+  assert.deepEqual(fight.plan.runIn, { begins: 800, ends: 1100 });
+  assert.equal(fight.plan.turnsFrom, 1100);
+});
+
+test("a plan the clock has left behind moves to it, and one a frame apart stays", () => {
+  const first = read(before(), fighting(), { events: attacked() });
+  // The plan has 0.5 of its first turn behind it at 800 ms.
+  const near = read(first, fighting(3), {
+    scene: 800,
+    turn: { turn: 0, share: 0.52 },
+  });
+  assert.equal(near.fight.plan, first.fight.plan);
+  const slow = read(first, fighting(3), {
+    scene: 800,
+    turn: { turn: 0, share: 0.25 },
+  });
+  assert.equal(slow.fight.plan.turnsFrom, first.fight.plan.turnsFrom + 250);
+  assert.equal(
+    slow.fight.plan.turns[1].ends,
+    first.fight.plan.turns[1].ends + 250,
+  );
 });

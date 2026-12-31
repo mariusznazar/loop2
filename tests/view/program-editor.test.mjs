@@ -185,6 +185,8 @@ test("group conditions offer the same kinds and editable fields while preserving
     ["satietyBelow", { kind: "satietyBelow", value: 50 }],
     // D-376: „Energia natury poniżej” starts at 30.
     ["natureEnergyBelow", { kind: "natureEnergyBelow", value: 30 }],
+    ["staminaBelow", { kind: "staminaBelow", value: 50 }],
+    ["opponentPrepares", { kind: "opponentPrepares", move: "blow" }],
     ["itemBelow", { kind: "itemBelow", item: "stick", value: 8 }],
     ["campfireLeftBelow", { kind: "campfireLeftBelow", value: 20 }],
     ["healthBelow", { kind: "healthBelow", value: 50 }],
@@ -856,11 +858,13 @@ test("every program the editor builds passes setProgram, before sending and duri
     "satietyBelow",
     "fedSatietyBelow",
     "natureEnergyBelow",
+    "staminaBelow",
     "itemBelow",
     "backpackRoomBelow",
     "campfireLeftBelow",
     "healthBelow",
     "opponentHealthBelow",
+    "opponentPrepares",
     "awayFromCampfire",
     "furnaceLeftBelow",
     "awayFromFurnace",
@@ -887,7 +891,6 @@ test("every program the editor builds passes setProgram, before sending and duri
     "strike",
     "throwWeapon",
     "kick",
-    "kickPaw",
     "dodge",
     "spark",
     "gust",
@@ -1216,7 +1219,6 @@ test("the actions of the pick stand in seven named groups, in the order of D-290
           "Uderz",
           "Rzuć",
           "Kopnij",
-          "Kopnij w łapę",
           "Odskocz",
           "Iskra (10 energii natury)",
           "Podmuch (20 energii natury)",
@@ -1268,8 +1270,9 @@ test("the conditions of the pick stand in four named groups, in the order of D-2
   // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Miejsce wyposażenia; Plecak — Zapas, Wolne miejsca w plecaku; Teren — Tu leży, Czas palenia ogniska, Ognisko tutaj; and Inne — Zawsze, Zdrowie przeciwnika."
   // decision: D-290 "„Ugotuj” and „Ugotuj w garnku” stand in this order right after „Zjedz” in Żywność, and the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało."
   // decision: D-376 "Every character has „Działanie potrawy”: 0 to 240 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1023), 0 where none works."
-  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary, and the condition „Czas do możliwej napaści” last in Inne."
+  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” in Walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary, and the condition „Czas do możliwej napaści” last in Inne."
   // decision: D-290 "„Idź — piec” stands right after „Idź — ognisko” in Ruch, „Rozpal — piec”, „Dołóż do pieca” and „Rozdmuchaj — piec” in this order right after „Zasil” in Ogień, „Przekuj” in Wytwarzanie, and the conditions „Czas palenia pieca” and „Piec tutaj” right after those of the campfire in Teren."
+  // decision: D-290 "„Przeciwnik szykuje” stands right after „Zdrowie przeciwnika” in Inne. „Wytrzymałość” stands right after „Energia natury” in Ciało."
   const groups = conditionPickGroups(newKnowingGame(), ALWAYS);
   assert.deepEqual(
     groups.map((group) => [group.label, group.cells.map((cell) => cell.label)]),
@@ -1282,6 +1285,7 @@ test("the conditions of the pick stand in four named groups, in the order of D-2
           "Sytość wędrowców",
           "Zdrowie",
           "Energia natury",
+          "Wytrzymałość",
           "Miejsce wyposażenia",
           "Działanie potrawy",
         ],
@@ -1297,7 +1301,15 @@ test("the conditions of the pick stand in four named groups, in the order of D-2
           "Piec tutaj",
         ],
       ],
-      ["Inne", ["Zawsze", "Zdrowie przeciwnika", "Czas do możliwej napaści"]],
+      [
+        "Inne",
+        [
+          "Zawsze",
+          "Zdrowie przeciwnika",
+          "Przeciwnik szykuje",
+          "Czas do możliwej napaści",
+        ],
+      ],
     ],
   );
   assert.deepEqual(
@@ -1556,6 +1568,18 @@ test("a target is picked from the resources of the Understanding alone, and an a
     [
       ["Patyk", false],
       ["Jagoda", true],
+    ],
+  );
+  // decision: D-1242 "The condition „Przeciwnik szykuje” asks for the kind of the blow the creature announced in the round, an ordinary blow or a strong blow, or for „obronę”"
+  assert.deepEqual(
+    conditionTargetPick(state, {
+      kind: "opponentPrepares",
+      move: "strongBlow",
+    }).map((cell) => [cell.label, cell.chosen, cell.greyed]),
+    [
+      ["zwykły cios", false, false],
+      ["mocny cios", true, false],
+      ["obronę", false, false],
     ],
   );
   assert.equal(targetCells(state, EXPLORE), null);

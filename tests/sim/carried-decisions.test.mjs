@@ -19,6 +19,7 @@ import { advanceLoopRun, startLoop } from "../../dist/browser/sim/loop.js";
 import { chooseCombatRule } from "../../dist/browser/sim/program.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { DOCUMENT_OF_33 } from "./carried-document-33.mjs";
+import "./rare-attack-fixture.mjs";
 
 /** The real moment of the carrying, after the save of the document. */
 const NOW = 1_760_000_100_000;
@@ -329,8 +330,10 @@ for (const [label, conditions] of Object.entries(KNOWN_BEFORE))
     saved.game.understanding.conditions = [...conditions];
     const { state, report } = carried(saved);
     assert.deepEqual(report.lost, []);
+    // The carrying adds „Przeciwnik szykuje” and „Wytrzymałość”, which an attack of the creature held
+    // proves (D-548).
     assert.deepEqual(
       [...state.understanding.conditions].sort(),
-      [...OTHERS, "itemBelow"].sort(),
+      [...OTHERS, "itemBelow", "opponentPrepares", "staminaBelow"].sort(),
     );
   });

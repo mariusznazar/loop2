@@ -1,3 +1,4 @@
+import { BALANCE } from "../sim/data/balance.js";
 import {
   passRealTime,
   settleCompletion,
@@ -12,15 +13,201 @@ import {
   type LoopPass,
 } from "../sim/loop.js";
 import { sendPlayer } from "../sim/tutorial.js";
+import { mapRunEnded } from "../sim/run-end.js";
+import { encounterTurns, type EncounterTurns } from "../sim/run-readouts.js";
 import type { GameEvent } from "../sim/run.js";
-import type { CharacterId, GameState, ProgramId } from "../sim/types.js";
+import type {
+  ActiveCombat,
+  CharacterId,
+  GameMapRun,
+  GameState,
+  ProgramId,
+} from "../sim/types.js";
 import type { MapId } from "../sim/data/maps.js";
+import {
+  ATTACK_SHOWN,
+  clockRate,
+  needMs,
+  turnAdvanced,
+  turnEntered,
+  type TurnShown,
+} from "./fight-time.js";
+import { firstChanged, turnLooks, type TurnLook } from "./scene-turn-looks.js";
 
-/** Access to the one game state the app holds; `apply` replaces it with a simulation result. */
+/**
+ * The fight under way as the screen follows it (D-830): the turns it shows and which of them is shown,
+ * kept beside the game state, no part of it and never saved.
+ */
+export type FightFollowed = {
+  attackMinute: number;
+  looks: readonly TurnLook[];
+  turn: TurnShown;
+};
+
+/** Where the one value of the fight under way is kept; null without a fight. */
+export type FightBox = { kept: FightFollowed | null };
+
+/**
+ * Access to the one game state the app holds; `apply` replaces it with a simulation result. `fight` is
+ * the store's one value of the fight under way; the clock keeps its own for a holder without one.
+ */
 export type GameStore = {
   get(): GameState;
   apply(result: GameResult): void;
+  readonly fight?: FightBox;
 };
+
+/** The real time left of the fight under way at the usual rate of the clock. */
+export function fightLeftMs(
+  run: GameMapRun,
+  combat: ActiveCombat,
+  { realMsCarry, pace }: GameState,
+): number {
+  return usualMs(combat.resolveMinute - run.minute, { realMsCarry, pace });
+}
+
+/** The real time the next `minutes` of the map run take at the usual rate. */
+function usualMs(
+  minutes: number,
+  { realMsCarry, pace }: Pick<GameState, "realMsCarry" | "pace">,
+): number {
+  return (
+    (minutes * 1000 - realMsCarry) / (BALANCE.gameMinutesPerRealSecond * pace)
+  );
+}
+
+/** What each turn of the fight shows; none where the turns are not counted or no blow falls. */
+export function fightLooks(run: GameMapRun, turns: EncounterTurns): TurnLook[] {
+  return turns.kind === "turns"
+    ? turnLooks(turns.result, run.character.gear, turns.gearAfterTurns)
+    : [];
+}
+
+/** The turn a fight is at when the screen first follows it: at its attack, or later in it, as after a load. */
+function firstShown(
+  state: GameState,
+  run: GameMapRun,
+  combat: ActiveCombat,
+  events: readonly GameEvent[],
+  turns: number,
+): TurnShown {
+  // At a discovery in the minute of the attack the turns wait for „Wznów” with no run-in.
+  if (state.discovery !== null && run.minute === combat.attackMinute)
+    return { turn: 0, share: 0 };
+  if (events.some((event) => event.kind === "attacked")) return ATTACK_SHOWN;
+  const minutes = Math.min(
+    combat.resolveMinute - combat.attackMinute,
+    BALANCE.combatMinutes,
+  );
+  const wholeMs = usualMs(minutes, { realMsCarry: 0, pace: state.pace });
+  return turnEntered(1 - fightLeftMs(run, combat, state) / wholeMs, turns);
+}
+
+/**
+ * The fight followed once `state`, returned with `events`, is the game: the one kept, gone back to the
+ * first turn a change of the program changed once time goes on (D-830), or a new one, or none. The very
+ * one kept where nothing changes in it.
+ */
+export function followFight(
+  kept: FightFollowed | null,
+  state: GameState,
+  events: readonly GameEvent[],
+): FightFollowed | null {
+  const { run } = state;
+  const combat = run?.activeCombat;
+  if (!run || !combat || mapRunEnded(run)) return null;
+  const same = kept?.attackMinute === combat.attackMinute ? kept : null;
+  if (same !== null && state.paused) return same;
+  const looks = fightLooks(run, encounterTurns(state));
+  const { attackMinute } = combat;
+  if (same === null) {
+    const turn = firstShown(state, run, combat, events, looks.length);
+    return { attackMinute, looks, turn };
+  }
+  const changed = firstChanged(same.looks, looks);
+  if (changed === null) return same;
+  const turn = turnAdvanced(same.turn, {
+    elapsedMs: 0,
+    pace: state.pace,
+    turns: looks.length,
+    changed,
+  });
+  return { attackMinute, looks, turn };
+}
+
+/**
+ * The part of `elapsedMs` that the map run does not pass because the turns still to be shown need more
+ * time than the fight has left (D-830). The rate holds while they are shown, since what is needed and
+ * what is left fall together; the time beyond them passes as usual.
+ */
+function heldBackMs(
+  { looks, turn }: FightFollowed,
+  state: GameState,
+  elapsedMs: number,
+): number {
+  const { run } = state;
+  if (!run?.activeCombat) return 0;
+  const need = needMs(turn, looks.length, state.pace);
+  const rate = clockRate(fightLeftMs(run, run.activeCombat, state), need);
+  return Math.min(elapsedMs, need) * (1 - rate);
+}
+
+/** Past the rounding of a time, so that a span up to a minute reaches it. */
+const PAST_MS = 1e-6;
+
+/**
+ * The most game minutes one pass of the run takes. A pass that meets an attack is made again up to it,
+ * so without a bound a long gap would be passed anew, whole, at each of its attacks.
+ */
+const PASS_MINUTES = 60;
+
+/**
+ * Passes `elapsedMs` of real time to the map run and moves the turn shown by it. An attack on the way
+ * splits the time, so that what follows it passes at the rate of the fight it starts.
+ */
+function passRun(
+  fight: FightBox,
+  state: GameState,
+  elapsedMs: number,
+): GameResult {
+  let current = state;
+  let left = elapsedMs;
+  const events: GameEvent[] = [];
+  fight.kept = followFight(fight.kept, current, events);
+  for (;;) {
+    const kept = current.paused ? null : fight.kept;
+    const span = Math.min(left, usualMs(PASS_MINUTES, current) + PAST_MS);
+    const held = kept === null ? 0 : heldBackMs(kept, current, span);
+    let passed = passRealTime(current, span - held);
+    const attack = passed.events.find((event) => event.kind === "attacked");
+    let used = span;
+    if (attack && current.run) {
+      const toAttack =
+        usualMs(attack.minute - current.run.minute, current) + PAST_MS;
+      if (toAttack + held < span) {
+        used = toAttack + held;
+        passed = passRealTime(current, toAttack);
+      }
+    }
+    // A run that stands still takes the rest of the time at once: none of it passes.
+    const { run, paused } = passed.state;
+    if (!run || paused || mapRunEnded(run)) used = left;
+    if (kept !== null) {
+      const turn = turnAdvanced(kept.turn, {
+        elapsedMs: used,
+        pace: current.pace,
+        turns: kept.looks.length,
+        changed: null,
+      });
+      fight.kept = { ...kept, turn };
+    }
+    fight.kept = followFight(fight.kept, passed.state, passed.events);
+    events.push(...passed.events);
+    current = passed.state;
+    left -= used;
+    if (left <= 0) return { state: current, events };
+  }
+}
 
 export type Clock = {
   /**
@@ -171,6 +358,8 @@ function passCatchUp(options: CatchUpOptions): () => void {
  * milliseconds elapsed since its previous reading, which go to `passRealTime`, and of `Date.now()`
  * for the moment `settleDeath` settles a death at, `settleCompletion` settles the return of a use of
  * the team's resurrection by a first completion of a map at, and for the camp and the earning loops.
+ * While the turns of a fight need more time than it has left, the map run passes slower (D-830), and
+ * the camp and the earning loops go by the real clock as before.
  * The clock holds the loop clock, a date up to which the whole minutes of both have been passed
  * (D-242); a reading passes the manual run, then the camp and the earning loops, which take the
  * team's uses of the resurrection at the minutes' own moments, none after the reading, and then
@@ -200,6 +389,7 @@ export function startClock(
   let stopCatchUp: () => void = () => undefined;
   // The save time of a loaded state until its catch-up is done; null where none is owed.
   let owedFrom = store.get().saveTimeMs;
+  const fight = store.fight ?? { kept: null };
   const reads = (): boolean => running && !catchingUp && !stands();
   const flush = (): void => {
     if (!reads()) return;
@@ -207,7 +397,7 @@ export function startClock(
     const elapsed = now - previous;
     previous = now;
     moment = Date.now();
-    const passed = passRealTime(store.get(), elapsed);
+    const passed = passRun(fight, store.get(), elapsed);
     const loops = passLoops(passed.state, loopClock, moment);
     loopClock = loops.clockMs;
     // The earning loops' ends lie at the minutes' own moments, none after the reading, so they take the

@@ -130,13 +130,22 @@ const shield = () => ({
 /** The turns of the fight of a document's map run. */
 const turnsOf = (game) => game.run.lastCombat.result.exchanges;
 
-/** The first turn of the fight, its action of the character replaced by `action` with `more`. */
+/**
+ * The first turn of the fight, its action of the character replaced by `action` with `more`: a turn the
+ * wolf stood and took, whose dodge the program of the fight carried out in the wolf's own turn.
+ */
 function firstTurnActs(game, action, more = {}) {
   const [turn] = turnsOf(game);
   turn.characterAction = {
-    ...turn.characterAction,
+    ruleId: 1,
     action,
+    refill: false,
     damage: 0,
+    creatureHealth: 24,
+    characterHealth: game.run.body.health,
+    broke: false,
+    missed: false,
+    reaction: null,
     ...more,
   };
 }
@@ -277,21 +286,26 @@ test("an Otulina beyond what the character's skills give loads as it stands", ()
   });
 });
 
-// Catches a load that judges the turns of a fight by what the data of the actions and the branches give
-// today: the damage of „Odskocz” without „Kontra”, the mage first without „Rozbłysk”, a lost turn without
-// „Zawierucha”, a spell a branch opens without the branch, damage of „Podmuch”, which the data give none, and
-// the mark of a refill on an action the data give no item.
+// Catches a load that judges the turns of a fight by what the data of the actions, the branches and the
+// creatures give today: the damage of a dodge without „Kontra”, a lost turn without „Zawierucha”, a blow
+// beyond the wolf's sequence, a spell a branch opens without the branch, damage of „Podmuch”, which the data
+// give none, and the mark of a refill on an action the data give no item.
 test("turns of a fight that today's actions and branches would not give load as they stand", () => {
   // decision: D-213 "The load refuses a document only where it is badly formed"
   const base = foughtDocument();
   assertAdmitted("a dodge dealing 3 without „Kontra”", base, (game) => {
-    turnsOf(game)[0].characterAction.damage = 3;
-  });
-  assertAdmitted("the mage first without „Rozbłysk”", base, (game) => {
-    game.run.lastCombat.result.characterFirst = true;
+    const avoided = turnsOf(game).find((turn) => turn.creatureAction.missed);
+    avoided.creatureAction.defence.damage = 3;
   });
   assertAdmitted("a turn the wolf lost without „Zawierucha”", base, (game) => {
-    turnsOf(game)[0].creatureAction = { kind: "lost" };
+    Object.assign(turnsOf(game)[0], {
+      announced: null,
+      defends: false,
+      creatureAction: { kind: "lost" },
+    });
+  });
+  assertAdmitted("a blow the wolf's sequence does not hold", base, (game) => {
+    turnsOf(game)[0].announced = 9;
   });
   assertAdmitted("„Zawierucha” without its branch", base, (game) => {
     firstTurnActs(game, { kind: "gale" });
@@ -346,6 +360,20 @@ test("on Martwa strefa, what only a suppressed skill gives loads as it stands", 
   });
   assertAdmitted("a flight there", base, (game) => {
     game.run.lastCombat = structuredClone(fight);
+    // The flight ends the fight before the creature acts.
+    const turn = game.run.lastCombat.result.exchanges.at(-1);
+    turn.creatureAction = null;
+    turn.characterAction = {
+      ruleId: 1,
+      action: { kind: "gust" },
+      refill: false,
+      damage: 0,
+      creatureHealth: 24,
+      characterHealth: game.run.body.health,
+      broke: false,
+      missed: false,
+      reaction: null,
+    };
     game.run.lastCombat.result.outcome = "characterFled";
   });
 });

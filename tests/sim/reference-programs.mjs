@@ -19,6 +19,12 @@ const temperatureAtLeast = (value) => ({
 export const satietyBelow = (value) => ({ kind: "satietyBelow", value });
 export const fedSatietyBelow = (value) => ({ kind: "fedSatietyBelow", value });
 export const energyBelow = (value) => ({ kind: "natureEnergyBelow", value });
+const energyAtLeast = (value) => ({ ...energyBelow(value), opposite: true });
+export const staminaAtLeast = (value) => ({
+  kind: "staminaBelow",
+  value,
+  opposite: true,
+});
 export const healthBelow = (value) => ({ kind: "healthBelow", value });
 export const opponentBelow = (value) => ({
   kind: "opponentHealthBelow",
@@ -44,6 +50,8 @@ export const awayFromFire = { kind: "awayFromCampfire" };
 const atFire = { ...awayFromFire, opposite: true };
 const fireBurns = { ...fireLeftBelow(1), opposite: true };
 export const emptyPlace = (place) => ({ kind: "emptyPlace", place });
+/** „Przeciwnik szykuje”: whether the creature announced a move of this kind (D-1242). */
+export const prepares = (move) => ({ kind: "opponentPrepares", move });
 /** A list of two or more conditions that all have to hold, and one of which any has to. */
 export const all = (...parts) => ({ connective: "all", parts });
 export const any = (...parts) => ({ connective: "any", parts });
@@ -205,22 +213,61 @@ export const forestDecent = program({
   ],
 });
 
-const FIGHT = {
+// The rules of a fight (D-1263): „Odskocz” answers the creature's turn and stands on top; the others
+// answer the character's turn, the first feasible one acting, so „Kopnij”, which costs nothing, is
+// the last resort. No program of a map with a wolf kicks into its defence, which is back every round.
+
+/** The nature energy a mage keeps for its fire: one „Otul”, or two campfires lit by a spell. */
+const FIRE_RESERVE = 25;
+
+/**
+ * A rule of a fight of a mage that lives by the fire of its nature energy: it takes `action`, which
+ * costs `price`, while the reserve stays whole, and below 50 health whatever stays.
+ */
+const sparing = (price, action) => [
+  any(energyAtLeast(FIRE_RESERVE + price), healthBelow(50)),
+  action,
+];
+
+const MAGE_DODGE = sparing(5, dodge);
+
+/** What a mage strikes with where it casts no spell: a stick, else a kick. */
+const MAGE_STRIKES = [sparing(4, strike), [always, kick]];
+
+const FIGHT = { name: "Walka", rules: [MAGE_DODGE, ...MAGE_STRIKES] };
+
+/** The strikes of a mage with no fire to keep energy for. */
+const FIRELESS_STRIKES = [
+  [always, strike],
+  [always, kick],
+];
+
+const FIRELESS_FIGHT = {
   name: "Walka",
-  rules: [
-    [always, strike],
-    [always, kick],
-  ],
+  rules: [[always, dodge], ...FIRELESS_STRIKES],
+};
+
+/**
+ * What a character of stamina strikes with: a stick while its stamina reaches the strike and a dodge
+ * after it, else a kick.
+ */
+const STAMINA_STRIKES = [
+  [staminaAtLeast(50), strike],
+  [always, kick],
+];
+
+const STAMINA_FIGHT = {
+  name: "Walka",
+  rules: [[always, dodge], ...STAMINA_STRIKES],
 };
 
 /**
  * The group of combat of a program that carries bandages: below 50 health it presses a bandage on
- * the wound before the strike, which takes one turn and gives back 25 health, while a bite of the
- * wolf takes 7. The rule uses the action that the branch „Ucisk” opens.
+ * the wound before the strike, which takes one turn and gives back 25 health. The rule uses the action that the branch „Ucisk” opens.
  */
 const FIGHT_WITH_BANDAGES = {
   name: "Walka",
-  rules: [[healthBelow(50), pressure("bandage")], ...FIGHT.rules],
+  rules: [MAGE_DODGE, [healthBelow(50), pressure("bandage")], ...MAGE_STRIKES],
 };
 
 /**
@@ -309,7 +356,7 @@ function roamingGroups({ fight }) {
  * the character stands away from a campfire: it walks back to a campfire if one stands somewhere,
  * else explores the tile, walks on where a resource is missing, and builds where both lie. The
  * thresholds are open: the stock of sticks and berries it gathers up to, and the temperature
- * below which it lights. So are the rules of eating, the action that lights and what is done by the
+ * below which it lights. So are the group of combat `fight`, none where false, the rules of eating, the action that lights and what is done by the
  * campfire before the stock is gathered, which another archetype does its own way.
  */
 function settlingGroups({
@@ -324,7 +371,7 @@ function settlingGroups({
 }) {
   return [
     { name: "Jedzenie", rules: eating },
-    ...(fight ? [bandages ? FIGHT_WITH_BANDAGES : FIGHT] : []),
+    ...(fight ? [fight] : []),
     ...(bandages ? [DRESSING] : []),
     {
       name: "Głód",
@@ -404,14 +451,14 @@ export const forestLoopWithStockV1 = program({
   groups: settlingGroups({ fight: false, berries: 7 }),
 });
 
-/** Naive on Las - głębiej: the decent program of Las with a strike added, nothing taken along. */
+/** Naive on Las - głębiej: the decent program of Las with the rules of a fight added, nothing taken along. */
 export const forestDeepNaive = program({
   bring: ALL_OUT,
   groups: [
     {
       name: "Program",
       rules: [
-        [always, strike],
+        ...FIGHT.rules,
         [satietyBelow(50), eat],
         [satietyBelow(50), gather("berry")],
         [satietyBelow(50), walkTo("berry")],
@@ -452,13 +499,13 @@ export const forestDeepBest = program({
     ["berry", 7],
   ],
   bring: ALL_OUT,
-  groups: settlingGroups({ fight: true, berries: 4 }),
+  groups: settlingGroups({ fight: FIGHT, berries: 4 }),
 });
 
 /** The same rules with nothing taken from the chest: what the best program is worth without it. */
 export const forestDeepBestNoStock = program({
   bring: ALL_OUT,
-  groups: settlingGroups({ fight: true, berries: 4 }),
+  groups: settlingGroups({ fight: FIGHT, berries: 4 }),
 });
 
 /**
@@ -694,7 +741,7 @@ export const forestWorkingS4B2M4F4 = workingProgram({
 export const deadZoneNoFire = program({
   groups: [
     { name: "Jedzenie", rules: [[satietyBelow(60), eat]] },
-    FIGHT,
+    FIRELESS_FIGHT,
     {
       name: "Zapasy",
       rules: [
@@ -758,7 +805,11 @@ export const forestBandages = program({
     ["berry", 7],
   ],
   bring: ALL_OUT,
-  groups: settlingGroups({ fight: true, berries: 4, bandages: true }),
+  groups: settlingGroups({
+    fight: FIGHT_WITH_BANDAGES,
+    berries: 4,
+    bandages: true,
+  }),
 });
 
 /**
@@ -847,10 +898,10 @@ export const ravineClub = program({
     {
       name: "Walka",
       rules: [
+        MAGE_DODGE,
         [always, equip("club")],
-        [always, strikeWith("club")],
-        [always, strike],
-        [always, kick],
+        sparing(4, strikeWith("club")),
+        ...MAGE_STRIKES,
       ],
     },
     {
@@ -910,19 +961,35 @@ function withWrapWhenCold(groups) {
   ];
 }
 
+/** The nature energy each spell of a fight costs. */
+const SPELL_PRICES = new Map([
+  [spark, 10],
+  [gust, 20],
+  [ember, 15],
+  [frost, 25],
+]);
+
 /**
- * The settling program with spells in combat: its group "Walka" casts `spells`, in their order, before
- * the strike, each while the game lets it be cast; the rules of the group stand as they do in the
- * settling program with the fight.
+ * The rules of a fight with `spells`, in their order, above the strikes. With `bear` the program
+ * kicks into its defence, which takes its stamina and provokes no counterattack, before it would
+ * strike.
+ */
+function spellFight(spells, { bear = false } = {}) {
+  return [
+    MAGE_DODGE,
+    ...spells.map((action) => sparing(SPELL_PRICES.get(action), action)),
+    ...(bear ? [[prepares("guard"), kick]] : []),
+    ...MAGE_STRIKES,
+  ];
+}
+
+/**
+ * The settling program with spells in combat: its group "Walka" casts `spells` as `spellFight` orders
+ * them, each while the game lets it be cast and the reserve of the fire allows.
  */
 function withSpellsInCombat(groups, spells) {
   return groups.map((group) =>
-    group.name === "Walka"
-      ? {
-          ...group,
-          rules: [...spells.map((spell) => [always, spell]), ...group.rules],
-        }
-      : group,
+    group.name === "Walka" ? { ...group, rules: spellFight(spells) } : group,
   );
 }
 
@@ -936,7 +1003,7 @@ export const forestSettledWrap = program({
 });
 
 /**
- * The settling program with the group "Walka" that casts `spells` first, with eight sticks and seven
+ * The settling program with the group "Walka" that casts `spells`, with eight sticks and seven
  * berries taken from the chest.
  */
 function settledSpellProgram(spells) {
@@ -947,7 +1014,7 @@ function settledSpellProgram(spells) {
     ],
     bring: ALL_OUT,
     groups: withSpellsInCombat(
-      settlingGroups({ fight: true, berries: 4 }),
+      settlingGroups({ fight: FIGHT, berries: 4 }),
       spells,
     ),
   });
@@ -955,8 +1022,8 @@ function settledSpellProgram(spells) {
 
 /**
  * The settling program with the group "Walka" on Las - głębiej, with eight sticks and seven berries
- * taken from the chest, as the program of the same fight; its group "Walka" casts „Iskra” first,
- * while the nature energy reaches its price.
+ * taken from the chest, as the program of the same fight; its group "Walka" casts „Iskra” before the
+ * strike, as `sparing` gives.
  */
 export const forestDeepSparkBest = settledSpellProgram([spark]);
 
@@ -986,10 +1053,11 @@ export const deadZoneClubAndBandages = program({
     {
       name: "Walka",
       rules: [
+        [always, dodge],
         [healthBelow(50), pressure("bandage")],
         [always, equip("club")],
         [always, strikeWith("club")],
-        ...FIGHT.rules,
+        ...FIRELESS_STRIKES,
       ],
     },
     {
@@ -1090,11 +1158,12 @@ export const slopeToporekKeeper = program({
 
 /**
  * The groups of the two programs of Las — wyręb, whose fields do not renew: the settling program
- * with the group "Walka" that casts „Iskra” first and the spell of Otulina below 36 degrees.
+ * with the group "Walka" that casts „Iskra” before the strike and the spell of Otulina below 36
+ * degrees.
  */
 function clearcutGroups() {
   return withSpellsInCombat(
-    withWrapWhenCold(settlingGroups({ fight: true, berries: 4 })),
+    withWrapWhenCold(settlingGroups({ fight: FIGHT, berries: 4 })),
     [spark],
   );
 }
@@ -1190,12 +1259,11 @@ export const wastelandWrap = program({
   groups: wrapGroups(),
 });
 
-/** What a mage fights a creature with where it strikes with no club. */
-const SPARK_FIGHT = [
-  [always, spark],
-  [always, strike],
-  [always, kick],
-];
+/** What a mage fights a wolf with where it strikes with no club. */
+const SPARK_FIGHT = spellFight([spark]);
+
+/** A fight of Pustkowie — legowisko with `spells`, against the bear. */
+const denFight = (...spells) => spellFight(spells, { bear: true });
 
 /**
  * A program of Pustkowie — legowisko: that of Pustkowie with „Otul” that fights the bear by the rules
@@ -1212,29 +1280,30 @@ function denProgram(fight) {
 }
 
 /**
- * For Pustkowie — legowisko, the program without „Podmuch”: it fights the bear with „Iskra”, with a
- * stick where it has no energy for the spell, and with a kick where it has neither.
+ * For Pustkowie — legowisko, the program without „Podmuch”: it fights the bear with „Iskra”, kicks
+ * into its defence where it casts none, else strikes with a stick, and kicks where it has no energy
+ * to spare for any of them.
  */
-export const wastelandDenFight = denProgram(SPARK_FIGHT);
+export const wastelandDenFight = denProgram(denFight(spark));
 
 /**
  * For Pustkowie — legowisko, `wastelandDenFight` that ends each encounter with „Podmuch” while its
- * nature energy reaches the price, before it would strike.
+ * nature energy allows, before it would strike.
  */
-export const wastelandDenGust = denProgram([[always, gust], ...SPARK_FIGHT]);
+export const wastelandDenGust = denProgram(denFight(gust, spark));
 
 /** For Pustkowie — legowisko, `wastelandDenFight` that casts „Żar” before „Iskra”. */
-export const wastelandDenEmber = denProgram([[always, ember], ...SPARK_FIGHT]);
+export const wastelandDenEmber = denProgram(denFight(ember, spark));
 
 /** For Pustkowie — legowisko, `wastelandDenFight` that casts „Szron” before „Iskra”. */
-export const wastelandDenFrost = denProgram([[always, frost], ...SPARK_FIGHT]);
+export const wastelandDenFrost = denProgram(denFight(frost, spark));
 
 /**
  * For Las — wyręb: the program that beats the wolves and brings out four of their raw hides, two for the
  * carrier and two for the tunic that the maps after it wear, and one of their fangs, which the stock keeps
  * for the enchantment of that tunic on Zbocze — grań (D-794). It makes neither; the balance instrument
  * makes both from these hides (D-477). It lives with „Otul” and no campfire
- * and fights as `wastelandDenFight` does. It keeps one fang of the wolves and throws out the rest, which
+ * and fights with „Iskra”, else with a stick. It keeps one fang of the wolves and throws out the rest, which
  * keeps room in the backpack. It takes eight berries and two sticks, gathers up to as many of each and up
  * to three fibres, and wears nothing.
  */
@@ -1301,7 +1370,7 @@ export const forestClearcut2Bandages = program({
 
 /**
  * For Zbocze, with „nosidło ze skóry” on „Plecy”, which raises the height of the backpack (D-64): the
- * program that lives with „Otul” and no campfire, fights as `wastelandDenFight` does, dresses below 90
+ * program that lives with „Otul” and no campfire, fights with „Iskra”, else with a stick, dresses below 90
  * health with a bandage, so after each bite of a wolf, and gathers stone up to ten, keeping them to the
  * end. While it holds fewer than ten stones it throws the loot of a wolf out with „Wyrzuć — skóra wilka”
  * and „Wyrzuć — kieł wilka”, so that the loot leaves room for the stones. It makes nothing and brings no
@@ -1367,7 +1436,7 @@ export const slopeBandages = stoneCarrier();
 /**
  * For Zbocze — grań, a map of deep frost with few sticks: the program that lives with „Otul” and,
  * once its body falls below 35.6 degrees, lights a campfire, walks back to one it knows or builds one,
- * and gathers sticks up to eight for it. It fights as `wastelandDenFight` does, takes seven berries
+ * and gathers sticks up to eight for it. It fights with „Iskra”, else with a stick, takes seven berries
  * and two sticks, and keeps seven berries and four sticks.
  */
 function ridgeProgram() {
@@ -1426,9 +1495,9 @@ export const slopeRidgeWarmTunic = ridgeProgram();
 
 /**
  * For Las — matecznik, whose entry cap is 0: the program that goes in with „tłuk” in the hand and a
- * bandage in each of the three pockets, as its needs below name, and strikes the bear with the club
- * first, with „Iskra” where it cannot strike with the club, with a stick where it has no energy for the
- * spell, and with a kick where it has neither. Below 50 health it presses a bandage of a pocket on the
+ * bandage in each of the three pockets, as its needs below name, kicks into the defence of the bear,
+ * and else strikes it with the club first, with „Iskra” where it cannot strike with the club, with a
+ * stick where it has no energy for the spell, and with a kick where it has none to spare. Below 50 health it presses a bandage of a pocket on the
  * wound in a fight, with a rule that acts only for a character that bought „Ucisk”, which the practice
  * of dressing that the programs of Las — wyręb II and of Zbocze II pay into it buys. Outside a fight it
  * dresses below 70 health with a bandage of the backpack, which it makes from the moss of the map
@@ -1457,9 +1526,12 @@ function lairClubProgram() {
       {
         name: "Walka",
         rules: [
+          MAGE_DODGE,
           [healthBelow(50), pressure("bandage")],
-          [always, strikeWith("club")],
-          ...SPARK_FIGHT,
+          [prepares("guard"), kick],
+          sparing(4, strikeWith("club")),
+          sparing(10, spark),
+          ...MAGE_STRIKES,
         ],
       },
       {
@@ -1519,13 +1591,7 @@ export const slopeFlintCamp = program({
         [always, eat],
       ],
     },
-    {
-      name: "Walka",
-      rules: [
-        [always, strike],
-        [always, kick],
-      ],
-    },
+    STAMINA_FIGHT,
     { name: "Krzesiwo", rules: [[itemBelow("flint", 1), craft("flint")]] },
     {
       name: "Miejsce na kamień",
@@ -1618,7 +1684,7 @@ function orderCamp({
   makeWhen = left,
   bring,
   weapon,
-  fight = FIGHT.rules,
+  fight = STAMINA_STRIKES,
   leaves = ["wolfHide", "wolfFang"],
   dish,
   dries = true,
@@ -1647,7 +1713,11 @@ function orderCamp({
       },
       {
         name: "Walka",
-        rules: [...(weapon ? [[always, strikeWith(weapon)]] : []), ...fight],
+        rules: [
+          [always, dodge],
+          ...(weapon ? [[staminaAtLeast(50), strikeWith(weapon)]] : []),
+          ...fight,
+        ],
       },
       {
         name: "Miejsce w plecaku",
@@ -1867,15 +1937,19 @@ export const forestWolfTrailKnives = knivesCamp(5);
 export const forestWolfTrailSixKnives = knivesCamp(6);
 
 /**
- * The fight of a craftsman who holds a tool: a stick strikes only from an empty hand, so he takes one in
- * place of the tool.
+ * The strikes of a craftsman who holds a tool: a stick strikes only from an empty hand, so he takes one
+ * in place of the tool.
  */
-const TOOL_FIGHT = [
-  [always, strike],
+const TOOL_STRIKES = [
+  [staminaAtLeast(50), strike],
   // „Załóż” acts outside a fight too, where nothing has health, so this condition holds it to a fight.
-  [all(opponentBelow(100), itemAtLeast("stick", 1)), equip("stick")],
+  [
+    all(staminaAtLeast(50), opponentBelow(100), itemAtLeast("stick", 1)),
+    equip("stick"),
+  ],
   [always, kick],
 ];
+const TOOL_FIGHT = [[always, dodge], ...TOOL_STRIKES];
 
 /**
  * For a map of ore that lays no stone and keeps out ore and a spare pickaxe, and asks for `count` pieces
@@ -1899,7 +1973,7 @@ const oreCamp = (count, whet) =>
     ],
     material: [[itemBelow("ore", count), "ore"]],
     takes: chip,
-    fight: TOOL_FIGHT,
+    fight: TOOL_STRIKES,
   });
 
 /**
@@ -2080,9 +2154,10 @@ const longSlopeSwords = (pickaxe, { remakes = false } = {}) => {
       {
         name: "Walka",
         rules: [
-          [always, strikeWith("club")],
+          [always, dodge],
+          [staminaAtLeast(50), strikeWith("club")],
           [opponentBelow(100), equip("club")],
-          ...TOOL_FIGHT,
+          ...TOOL_STRIKES,
         ],
       },
       {
@@ -2200,7 +2275,14 @@ export const slopeForgeArms = program({
     ["berry", 3],
   ],
   groups: [
-    { name: "Walka", rules: [[always, strikeWith("club")], ...FIGHT.rules] },
+    {
+      name: "Walka",
+      rules: [
+        [always, dodge],
+        [staminaAtLeast(50), strikeWith("club")],
+        ...STAMINA_STRIKES,
+      ],
+    },
     { name: "Jedzenie", rules: [[satietyBelow(70), eat]] },
     {
       name: "Miejsce w plecaku",
@@ -2248,11 +2330,13 @@ export const slopeForgeArms = program({
  * For Martwa strefa, which asks for bandages in the backpack and lets no bandage, poultice, moss or herb in
  * from the chest: a mage who strikes with a club, makes bandages from the moss of the map and holds up to
  * `full` of them. He dresses before he gathers stock: below 70 health while he holds the full number, so
- * that the bandage leaves him one fewer, and below 35 health always. In a fight, below 50 health, he
- * presses a bandage however few he holds, one of a pocket first and then one of the backpack, also one put
- * by for the goal. His pockets hold three bandages and he carries a hide shield, as his needs below name.
+ * that the bandage leaves him one fewer, and below 35 health always. Where `presses`, in a fight, below
+ * 50 health, he presses a bandage however few he holds, one of a pocket first and then one of the
+ * backpack, also one put by for the goal; „Ucisk” opens with a branch that the character built for the
+ * first map of the dead zone cannot buy yet (D-488). His pockets hold three bandages and he carries a
+ * hide shield, as his needs below name.
  */
-const bandageGoalCamp = (full) =>
+const bandageGoalCamp = (full, { presses }) =>
   program({
     take: [
       ["berry", 7],
@@ -2264,9 +2348,10 @@ const bandageGoalCamp = (full) =>
       {
         name: "Walka",
         rules: [
-          [healthBelow(50), pressure("bandage")],
+          [always, dodge],
+          ...(presses ? [[healthBelow(50), pressure("bandage")]] : []),
           [always, strikeWith("club")],
-          ...FIGHT.rules,
+          ...FIRELESS_STRIKES,
         ],
       },
       {
@@ -2315,10 +2400,10 @@ const bandageGoalCamp = (full) =>
   });
 
 /** `bandageGoalCamp` that holds up to seven bandages. */
-export const deadZoneSevenBandages = bandageGoalCamp(7);
+export const deadZoneSevenBandages = bandageGoalCamp(7, { presses: false });
 
 /** `bandageGoalCamp` that holds up to ten bandages. */
-export const deadZoneTenBandages = bandageGoalCamp(10);
+export const deadZoneTenBandages = bandageGoalCamp(10, { presses: true });
 
 /**
  * For „Las — głębiej” with a cook: the settling program with the group "Walka", which lights with the
@@ -2333,7 +2418,7 @@ export const forestDeepSoup = program({
   ],
   bring: ALL_OUT,
   groups: settlingGroups({
-    fight: true,
+    fight: STAMINA_FIGHT,
     berries: 6,
     eating: [
       [satietyBelow(65), eatItem("berrySoup")],

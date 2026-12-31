@@ -12,11 +12,15 @@ export type BranchEffect =
   | { kind: "grownDuration"; actions: readonly ActionId[]; amount: number }
   | { kind: "damage"; actions: readonly ActionId[]; amount: number }
   /**
-   * Weakens the creature's next damaging strike after the actions named carry out a blow, by `amount` for
-   * each rank, as „Odskocz” sets its reduction; the strike takes it, and it gives no practice of the dodge
-   * (D-144, D-498).
+   * Adds `amount` turns for each rank to those the actions named make the creature lose, „Dłuższy szron”
+   * to „Szron” (D-581).
    */
-  | { kind: "weakening"; actions: readonly ActionId[]; amount: number }
+  | { kind: "lostTurns"; actions: readonly ActionId[]; amount: number }
+  /**
+   * An action named that hits a creature preparing a defence against it, one it did not dodge, takes
+   * `amount` of its next turns for each rank, „Podcięcie” (D-498).
+   */
+  | { kind: "throwsOver"; actions: readonly ActionId[]; amount: number }
   /**
    * Lowers the nature energy the actions named cost, by `amount` for each rank, never below 0 (D-497).
    */
@@ -36,7 +40,6 @@ export type BranchEffect =
         | "gatherAmount"
         | "fuel"
         | "furnaceFuel"
-        | "reduction"
         | "healing"
         | "healthRegain"
         | "bindingBlows"
@@ -60,16 +63,19 @@ export type BranchEffect =
   | { kind: "flintSpare"; amount: number }
   /**
    * What the ranks add to the lasting effect a spell leaves on the creature, by `amount` for each rank:
-   * the health a burning takes each turn, its turns, and the turns of a slowing (D-581).
+   * the health a burning takes each turn and its turns (D-581).
    */
-  | { kind: "burnDamage" | "burnTurns" | "slowTurns"; amount: number }
+  | { kind: "burnDamage" | "burnTurns"; amount: number }
   /**
    * Adds `amount` turns for each rank to the burning when an action named hits a burning creature and
    * does not beat it, „Podsycenie” (D-581).
    */
   | { kind: "burnFeed"; actions: readonly ActionId[]; amount: number }
-  /** Damage more, `amount` for each rank, of the actions named to a slowed creature, „Kruchy lód” (D-581). */
-  | { kind: "slowedDamage"; actions: readonly ActionId[]; amount: number }
+  /**
+   * Damage more, `amount` for each rank, of the actions named to a creature that loses turns, whatever
+   * took them, „Kruchy lód” (D-581).
+   */
+  | { kind: "losingDamage"; actions: readonly ActionId[]; amount: number }
   /**
    * Raises the number `number` of each piece that the making of its kind grows and whose row draws that
    * number, by `amount` for each rank its maker holds at the making (D-473); `otherNumber` is raised
@@ -83,8 +89,8 @@ export type BranchEffect =
       amount: number;
     }
   /**
-   * Damage that „Odskocz” also deals to the creature at the moment of the dodge, `amount` for each rank,
-   * only while the character holds no shield in the second hand (D-144, D-498).
+   * Damage that „Odskocz” also deals to the creature at the moment of a dodge that avoids its blow,
+   * `amount` for each rank, only while the character holds no shield in the second hand (D-144, D-498).
    */
   | { kind: "dodgeDamage"; amount: number }
   | {
@@ -107,7 +113,12 @@ export type BranchEffect =
    * game minutes, under the cap of clothing, „Ciepły posiłek” (D-58).
    */
   | { kind: "warmMeal"; percent: number; minutes: number }
-  | { kind: "cleanFlame" | "scout" | "firstStrike" }
+  | { kind: "cleanFlame" | "scout" }
+  /**
+   * The actions named take the stamina of one defence from a creature that can afford it and provoke
+   * nothing else, „Rozbłysk” (D-379, D-1262).
+   */
+  | { kind: "drainsDefence"; actions: readonly ActionId[] }
   /** Lights the campfire of „Skrzesaj — ognisko” with no sticks, as „Czysty płomień” does for „Zapal” (D-562). */
   | { kind: "cleanFlint" }
   /**

@@ -1,11 +1,13 @@
 /**
- * The pictures of the spells of a fight and the signs of the effects that last over turns or to the end of the fight (D-833), by
- * the identifiers of the data. A place is told as a share of the way to the creature and of its body, so
- * that one row serves a creature of any size and a new one needs no line here (D-18). Every row is drawn
- * with the caster on the left; with the caster on the right it is mirrored.
+ * The pictures of the spells of a fight, the signs of the effects that last over turns or to the end of
+ * the fight (D-833) and the signs of a round, of the announced blow and of the creature's defence
+ * (D-1243), by the identifiers of the data. A place is told as a share of the way to the creature and
+ * of its body, so that one row serves a creature of any size and a new one needs no line here (D-18).
+ * Every row is drawn with the caster on the left; with the caster on the right it is mirrored.
  */
 import type { WeaponPower } from "../types.js";
 import type { ActionId, LastingEffect } from "./actions.js";
+import type { BlowKind, CreatureDefence } from "./creatures.js";
 import type { CellPixel } from "./figures.js";
 import type { TimedMovement } from "./movements.js";
 import type { ScenePicture } from "./scene.js";
@@ -62,7 +64,7 @@ const SIGNS = {
   file: "fight-signs.png",
   width: 28,
   height: 16,
-  frames: 12,
+  frames: 17,
 } as const satisfies ScenePicture;
 
 const MIDDLE: CellPixel = { x: 24, y: 20 };
@@ -188,16 +190,73 @@ const sign = (
 });
 
 /**
- * The sign of each effect that lasts on a creature: stars round its head, fire on its back, ice at its
- * feet, and short strokes round a hurt fore paw where its blows are cut.
+ * The sign of each effect that lasts on a creature: stars round its head and fire on its back.
  */
 export const EFFECT_SIGNS: Readonly<
   Record<LastingEffect["kind"], EffectPicture<SignPlace>>
 > = {
   stun: sign({ along: 0.2, up: 1 }, 150, 0, 1, 2, 3),
   burn: sign({ along: 0.6, up: 0.75 }, 150, 4, 5, 6),
-  slow: sign({ along: 0.5, up: 0 }, 300, 7, 8, 9),
-  blowCut: sign({ along: 0.33, up: 0 }, 300, 10, 11),
+};
+
+/**
+ * Over the head, above the stars of a lost turn: the sign says whose move it is, and signs on a
+ * creature do not cover each other (D-833). The stars span the whole head, so there is no room beside
+ * them over it.
+ */
+const OVER_THE_HEAD: SignPlace = { along: 0.2, up: 1.55 };
+
+/**
+ * A sign of a round. Its `columns` are those of its cell that the drawing fills with its outline, by
+ * which two signs are set side by side.
+ */
+export type RoundSign = EffectPicture<SignPlace> & {
+  columns: { from: number; count: number };
+};
+
+/** A sign over the head; it stands still, so its beat is never seen. */
+const overTheHead = (cell: number, from: number, count: number): RoundSign => ({
+  ...sign(OVER_THE_HEAD, 300, cell),
+  columns: { from, count },
+});
+
+/** The sign of each kind of an announced blow, the same drawing as the icon the kind names (D-1243). */
+export const MOVE_SIGNS: Readonly<Record<BlowKind, RoundSign>> = {
+  blow: overTheHead(12, 10, 7),
+  strongBlow: overTheHead(13, 6, 15),
+};
+
+/** The sign of each kind of a creature's defence: a hop for a dodge, a blow thrown back for a counterattack. */
+export const DEFENCE_SIGNS: Readonly<
+  Record<CreatureDefence["kind"], RoundSign>
+> = {
+  dodge: overTheHead(15, 5, 17),
+  counterattack: overTheHead(16, 6, 16),
+};
+
+/** Pixels between the two signs of a round. */
+const GAP = 2;
+
+/** The sign with the first column of its drawing `left` pixels from its place. */
+const beside = (row: RoundSign, left: number): RoundSign => ({
+  ...row,
+  anchor: { x: row.columns.from - left, y: row.anchor.y },
+});
+
+/**
+ * The signs over the head in a round: that of the blow and, where the creature can afford its defence,
+ * that of the defence after it, the two centred together on the place a lone sign has.
+ */
+export const roundSigns = (
+  blow: BlowKind,
+  defence?: CreatureDefence["kind"],
+): readonly RoundSign[] => {
+  const first = MOVE_SIGNS[blow];
+  if (defence === undefined) return [first];
+  const second = DEFENCE_SIGNS[defence];
+  const step = first.columns.count + GAP;
+  const left = -Math.floor((step + second.columns.count) / 2);
+  return [beside(first, left), beside(second, left + step)];
 };
 
 /**
@@ -210,5 +269,5 @@ export const POWER_SIGNS: Readonly<
 > = {
   flame: { sign: "burn", lasts: false },
   ember: { sign: "burn", lasts: true },
-  frost: { sign: "slow", lasts: true },
+  frost: { sign: "stun", lasts: true },
 };

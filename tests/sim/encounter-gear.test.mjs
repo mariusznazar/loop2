@@ -1,6 +1,6 @@
 // D-141, D-481, D-830: the gear each side of a turn leaves, told beside the turns of an attack under
 // way, so that the scene can dress the character turn by turn. Every expected gear and turn is written
-// out here: the wolf bites in each of its first turns, and a shield of 3 blows breaks at the third.
+// out here: the fox strikes in each of its turns, and a shield of 3 blows breaks at the third.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
@@ -9,6 +9,8 @@ import { encounterTurns } from "../../dist/browser/sim/run-readouts.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { attackedRun, shieldedWithCap } from "./attack-fixture.mjs";
 import { programFromRules } from "./program-fixture.mjs";
+// The fox of this file, 24 health and bites of 3 and 8, is the one the fixture lays.
+import "./small-fox-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
 const KICK = programFromRules({ condition: ALWAYS, action: { kind: "kick" } });
@@ -16,11 +18,9 @@ const PUT_ON_CAP = programFromRules(
   { condition: ALWAYS, action: { kind: "equip", item: "fiberCap" } },
   { condition: ALWAYS, action: { kind: "kick" } },
 );
-/** „Rozbłysk” bought: the character acts first in every turn (D-140). */
-const FIRST = { sparkSpell: { practice: 70, ranks: { firstBlow: 1 } } };
 const SAVED_MS = 1_760_000_000_000;
 /** A map each creature attacks on; a creature added to the data needs its row here. */
-const MAP_OF = { wolf: "forestDeep", bear: "forestLair", fox: "forestRavine" };
+const MAP_OF = { wolf: "forestRavine", bear: "forestLair", fox: "forestDeep" };
 
 const shield = (blows, reduction = 2) => ({
   kind: "hideShield",
@@ -35,14 +35,14 @@ const CAP = {
 
 /**
  * The game in the minute of an attack on `mapId` with `program`, the character holding `worn` in its
- * second hand, a fibre cap in its backpack and `skills` bought.
+ * second hand, a fibre cap in its backpack and no branch bought.
  */
-function attacked(program, { worn = null, skills = {}, mapId = "forestDeep" }) {
+function attacked(program, { worn = null, mapId = "forestDeep" }) {
   return attackedRun(program, {
     mapId,
     change: (character) => ({
       ...shieldedWithCap(character, worn, CAP),
-      skills,
+      skills: {},
     }),
   });
 }
@@ -54,13 +54,13 @@ function told(turns, turn) {
   return { creature: places(creature), character: places(character) };
 }
 
-test("„Załóż” in a turn before the last is told after the character's side of that turn", () => {
+test("„Załóż” in a turn before the last is told after the character's side of that turn and stays", () => {
   const turns = encounterTurns(attacked(PUT_ON_CAP, {}));
 
   assert.equal(turns.result.exchanges[0].characterAction.action.kind, "equip");
   assert.ok(turns.result.exchanges.length > 1, "precondition: not the last");
   assert.deepEqual(told(turns, 0), {
-    creature: [null, null],
+    creature: ["fiberCap", null],
     character: ["fiberCap", null],
   });
   assert.deepEqual(told(turns, 1), {
@@ -70,7 +70,7 @@ test("„Załóż” in a turn before the last is told after the character's sid
 });
 
 for (const [name, reduction, damage] of [
-  ["a blow that took health", 2, 5],
+  ["a blow that took health", 2, 1],
   ["a blow that took no health", 9, 0],
 ]) {
   test(`a shield that breaks in the middle at ${name} is gone from the creature's side of that turn`, () => {
@@ -84,52 +84,41 @@ for (const [name, reduction, damage] of [
       creature: [null, "hideShield"],
       character: [null, "hideShield"],
     });
+    // The character's turn comes before the blow that breaks the shield.
     assert.deepEqual(told(turns, 2), {
+      creature: [null, null],
+      character: [null, "hideShield"],
+    });
+    assert.deepEqual(told(turns, 3), {
       creature: [null, null],
       character: [null, null],
     });
   });
 }
 
-test("with the character acting first, a shield broken by the bite is still told on the character's side before it", () => {
-  const turns = encounterTurns(
-    attacked(KICK, { worn: shield(3), skills: FIRST }),
-  );
-
-  assert.equal(turns.result.characterFirst, true, "precondition");
-  assert.deepEqual(told(turns, 2), {
-    creature: [null, null],
-    character: [null, "hideShield"],
-  });
-});
-
-test("the gear told for the last turn is the gear of the run once the fight is resolved, for every creature and either side first", () => {
+test("the gear told for the last turn is the gear of the run once the fight is resolved, for every creature", () => {
   assert.deepEqual(Object.keys(CREATURES).sort(), Object.keys(MAP_OF).sort());
   for (const [creature, mapId] of Object.entries(MAP_OF)) {
-    for (const skills of [{}, FIRST]) {
-      const label = `${creature}, ${skills === FIRST ? "character" : "creature"} first`;
-      const state = attacked(PUT_ON_CAP, { worn: shield(1), skills, mapId });
-      const turns = encounterTurns(state);
-      const after = advanceMinutes(state, 5).state.run;
+    const state = attacked(PUT_ON_CAP, { worn: shield(1), mapId });
+    assert.equal(state.run.activeCombat.creatureId, creature, "precondition");
+    const turns = encounterTurns(state);
+    const after = advanceMinutes(state, 5).state.run;
 
-      assert.equal(turns.result.characterFirst, skills === FIRST, label);
-      assert.deepEqual(
-        [after.character.gear.head, after.character.gear.secondHand],
-        ["fiberCap", null],
-        `precondition: the fight changed the gear, ${label}`,
-      );
-      assert.equal(
-        turns.gearAfterTurns?.length,
-        turns.result.exchanges.length,
-        label,
-      );
-      const later = turns.result.characterFirst ? "creature" : "character";
-      assert.deepEqual(
-        turns.gearAfterTurns.at(-1)[later],
-        after.character.gear,
-        label,
-      );
-    }
+    assert.deepEqual(
+      [after.character.gear.head, after.character.gear.secondHand],
+      ["fiberCap", null],
+      `precondition: the fight changed the gear, ${creature}`,
+    );
+    assert.equal(
+      turns.gearAfterTurns?.length,
+      turns.result.exchanges.length,
+      creature,
+    );
+    assert.deepEqual(
+      turns.gearAfterTurns.at(-1).creature,
+      after.character.gear,
+      creature,
+    );
   }
 });
 
@@ -161,7 +150,6 @@ test("a fight that broke a shield leaves the saved game, the events and the reco
   assert.deepEqual(Object.keys(state.run.lastCombat.result).sort(), [
     "backpack",
     "backpackPieces",
-    "characterFirst",
     "characterHealth",
     "creatureHealth",
     "exchanges",
@@ -175,7 +163,7 @@ test("a fight that broke a shield leaves the saved game, the events and the reco
     "wrap",
   ]);
   const exchanges = events.filter((event) => event.kind === "combatExchange");
-  // The third bite breaks the shield; its record holds the blow alone.
+  // The third blow, a bite of 3 less the shield's 2, breaks the shield; its record holds the blow alone.
   assert.deepEqual(Object.keys(exchanges[2]).sort(), [
     "exchange",
     "kind",
@@ -183,8 +171,10 @@ test("a fight that broke a shield leaves the saved game, the events and the reco
   ]);
   assert.deepEqual(exchanges[2].exchange.creatureAction, {
     kind: "strike",
-    damage: 5,
-    characterHealth: 85,
+    damage: 1,
+    characterHealth: 92,
+    missed: false,
+    defence: null,
   });
   assert.equal(
     events.some((event) => event.kind === "pieceBroke"),

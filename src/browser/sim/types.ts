@@ -3,7 +3,7 @@ import type { BALANCE } from "./data/balance.js";
 import type { CAMPFIRE } from "./data/campfire.js";
 import type { FURNACE } from "./data/furnace.js";
 import type { ConnectiveId } from "./data/conditions.js";
-import type { CreatureId } from "./data/creatures.js";
+import type { BlowKind, CreatureId, MoveKind } from "./data/creatures.js";
 import type { GearPlace, GearSlot } from "./data/gear.js";
 import type { HintId } from "./data/hints.js";
 import type { CountedWeaponId, ItemId } from "./data/items.js";
@@ -63,6 +63,8 @@ export type Condition = Markable<
   /** „Sytość wędrowców”: compares the lowest satiety of those fed on the map (D-1095). */
   | ({ kind: "fedSatietyBelow"; value: number } & Reversible)
   | ({ kind: "natureEnergyBelow"; value: number } & Reversible)
+  /** „Wytrzymałość”: compares the character's stamina in a turn of a fight (D-151). */
+  | ({ kind: "staminaBelow"; value: number } & Reversible)
   /** „Zapas”: compares the number of pieces of the item in the backpack (D-376). */
   | ({ kind: "itemBelow"; item: ItemId; value: number } & Reversible)
   /** „Wolne miejsca w plecaku”: compares how many more pieces the backpack takes (D-376). */
@@ -70,6 +72,8 @@ export type Condition = Markable<
   | ({ kind: "campfireLeftBelow"; value: number } & Reversible)
   | ({ kind: "healthBelow"; value: number } & Reversible)
   | ({ kind: "opponentHealthBelow"; value: number } & Reversible)
+  /** „Przeciwnik szykuje”: the kind of the move announced in the turn; one direction (D-1242). */
+  | { kind: "opponentPrepares"; move: MoveKind }
   | ({ kind: "awayFromCampfire" } & Reversible)
   /** „Czas palenia pieca”: compares the minutes left of the furnace of the map, on any tile. */
   | ({ kind: "furnaceLeftBelow"; value: number } & Reversible)
@@ -98,10 +102,21 @@ export type ConditionList = {
  */
 export type JoinedCondition = Condition | ConditionList | GonePart;
 
-/** Health values for the side whose rule is being checked and its opponent, when present. */
+/** Whose turn of a round of a fight it is (D-140). */
+export type FightTurn = "character" | "creature";
+
+/** What a turn of a fight is judged by, beside the map run. */
 export type ConditionContext = {
   health: number;
   opponentHealth?: number;
+  /** The kind of the blow the opponent announced; absent where it announces none. */
+  announced?: BlowKind;
+  /** Whether the opponent announced that it can defend; it holds to the end of the round (D-1242). */
+  defends?: boolean;
+  /** Whose turn it is, which tells the rules that work in it (D-1263); the character's where absent. */
+  turn?: FightTurn;
+  /** The stamina of the character; absent for one that fights with nature energy (D-1260). */
+  stamina?: number;
 };
 
 /** One thing of „Idź”, or what stands under the mark of a variable there. */
@@ -160,8 +175,6 @@ export type Action = Markable<
   /** „Rzuć — {broń}”: in a combat turn throws the weapon of the main hand, which is lost (D-774). */
   | { kind: "throwWeapon"; item: ItemId }
   | { kind: "kick" }
-  /** „Kopnij w łapę”: in a combat turn weakens every later blow of the creature, with no damage (D-771). */
-  | { kind: "kickPaw" }
   | { kind: "dodge" }
   /** „Ucisk — {rzecz}”: in a combat turn uses up a piece of the item from a pocket and heals (D-144). */
   | { kind: "pressure"; item: ItemId }
@@ -184,7 +197,7 @@ export type Action = Markable<
   | { kind: "gale" }
   /** „Żar”: a spell of combat that sets the creature burning and names nothing (D-582). */
   | { kind: "ember" }
-  /** „Szron”: a spell of combat that slows the creature and names nothing (D-582). */
+  /** „Szron”: a spell of combat that takes the creature's next turn and names nothing (D-582). */
   | { kind: "frost" }
   /** „Wyczuj — {rzecz}”: reveals the nearest unrevealed tile within its radius that the resource lies on (D-25). */
   | { kind: "sense"; resource: ResourceId }
@@ -361,12 +374,42 @@ export type CombatOutcome =
   "creatureDefeated" | "characterDied" | "creatureDeparted" | "characterFled";
 
 /**
- * The creature's part of a turn: its strike, its dodge, or its turn lost to „Zawierucha” or to slowing,
- * an entry of its own among the turns (D-140).
+ * The character's defence against the blow of the creature's turn: the rule with „Odskocz” that acted,
+ * whether the blow missed, and what „Kontra” dealt with the creature's health after it; or that such a
+ * rule held and the character's resource did not reach its cost.
+ */
+export type CombatDefence =
+  | {
+      kind: "dodge";
+      ruleId: RuleId;
+      avoided: boolean;
+      damage: number;
+      creatureHealth: number;
+    }
+  | { kind: "noStrength" };
+
+/**
+ * What the creature did at once in the character's turn (D-1262): a dodge, a counterattack with the
+ * character's health after it, or a defence that the action provoked and that only took its stamina.
+ */
+export type CombatReaction =
+  | { kind: "dodge"; avoided: boolean }
+  | { kind: "counterattack"; damage: number; characterHealth: number }
+  | { kind: "drained" };
+
+/**
+ * The creature's turn: the blow it announced, or its lost turn, an entry of its own among the turns
+ * (D-140). `missed` is true of a blow that a dodge avoided, whose damage is 0.
  */
 export type CombatCreatureAction =
-  | { kind: "strike"; damage: number; characterHealth: number }
-  | { kind: "dodge" }
+  | {
+      kind: "strike";
+      damage: number;
+      characterHealth: number;
+      missed: boolean;
+      /** Null where no rule with „Odskocz” held. */
+      defence: CombatDefence | null;
+    }
   | { kind: "lost" };
 
 /**
@@ -386,7 +429,6 @@ export type CombatVerbKind =
   | "strike"
   | "throwWeapon"
   | "kick"
-  | "kickPaw"
   | "dodge"
   | "pressure"
   | "spark"
@@ -412,11 +454,12 @@ export type CombatCharacterAction = {
    */
   refill: boolean;
   /**
-   * The damage the action dealt: 0 for one that deals none, „Ucisk” and „Załóż”, and for „Odskocz”
-   * unless the character bought „Kontra” and holds no shield in the second hand (D-144).
+   * The damage the action dealt: 0 for one that deals none, „Ucisk” and „Załóż”, and for one the
+   * creature dodged.
    */
   damage: number;
   creatureHealth: number;
+  /** The character's health after the action and before a counterattack, whose reaction holds the next. */
   characterHealth: number;
   /**
    * Whether the strike of the turn broke its weapon, the blow that reached the weapon's limit (D-145);
@@ -428,44 +471,63 @@ export type CombatCharacterAction = {
    * left the creature alive.
    */
   power?: WeaponPower;
+  /** Whether the creature dodged the action, which then did nothing but take its cost (D-1262). */
+  missed: boolean;
+  /** Null where the creature did not react. */
+  reaction: CombatReaction | null;
 };
 
 /**
- * What burning and slowing did to the creature in a turn, each absent where that effect did not act.
- * `ends` is true in the effect's last turn, and never where that part of the creature ended the fight.
+ * What burning did to the creature in a turn. `ends` is true in the effect's last turn, and never where
+ * that part of the creature ended the fight.
  */
 export type CombatCreatureEffects = {
   /** The health the fire took and the creature's health after it. */
   burn?: { damage: number; creatureHealth: number; ends: boolean };
-  /** `takesTurn` is true where slowing alone took the turn: one a stun took too is the stun's. */
-  slow?: { takesTurn: boolean; ends: boolean };
 };
 
 /**
- * A combat turn: the action of each side, at most one (D-146). The creature's part is none only in the
- * last turn of an encounter, where the character, acting first, beat the creature or fled by „Podmuch”
- * before its response (D-140), or where the fire beat the creature before its action.
+ * What each side has to pay with (D-1260): the character its stamina or its nature energy, the creature
+ * its stamina, null for one without a defence.
+ */
+export type CombatStrength = { character: number; creature: number | null };
+
+/**
+ * A round of a fight: the creature's announcement, the character's turn and the creature's turn, each with
+ * the other side's reaction (D-140, D-146). The creature's turn is none only in the last round of an
+ * encounter, where the character's turn ended the fight or where the fire beat the creature before its
+ * blow.
  */
 export type CombatExchange = {
+  /** The place of the announced blow in the creature's sequence, counted from 0; null in a lost turn. */
+  announced: number | null;
+  /** Whether the creature had the stamina for a defence at the announcement; false in a lost turn. */
+  defends: boolean;
+  /**
+   * The strength after the character's turn, after the creature's and after the return at the end of the
+   * round, which a round that ended the fight does not give.
+   */
+  strengths: {
+    afterCharacter: CombatStrength;
+    afterCreature: CombatStrength;
+    afterReturn: CombatStrength;
+  };
   creatureAction: CombatCreatureAction | null;
   characterAction: CombatCharacterAction | null;
-  /** Present only for a turn in which burning or slowing acted on the creature. */
+  /** Present only for a turn in which burning acted on the creature. */
   creatureEffects?: CombatCreatureEffects;
 };
 
 /**
  * What an encounter gave: besides the health of both sides, the exchanges and the starts of rules,
  * the gear, backpack, pieces, blows lost, nature energy and Otulina of the character as its turns
- * left them, which the map run takes when the turns resolve (D-141). Whether the character acted
- * first in every turn, as „Rozbłysk” gives it, or the creature that attacked did (D-140) says how
- * the exchanges are read in the order they took place (D-147).
+ * left them, which the map run takes when the turns resolve (D-141).
  */
 export type CombatResult = {
   practice: Practice;
   characterHealth: number;
   creatureHealth: number;
   outcome: CombatOutcome;
-  characterFirst: boolean;
   exchanges: CombatExchange[];
   ruleStarts: Record<RuleId, number>;
   gear: Gear;

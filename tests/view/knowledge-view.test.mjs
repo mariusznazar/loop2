@@ -258,11 +258,11 @@ test("the card of a creature names the open maps its attackers stand on, as the 
       page,
       {
         ...stateKnowing({ creatures: [CREATURE] }),
-        solvedMaps: ["forestEdge", "forest"],
+        solvedMaps: ["forestEdge", "forest", "forestDeep"],
       },
       noCounts,
     );
-    assert.deepEqual(skąd(page.root), ["Las — głębiej"]);
+    assert.deepEqual(skąd(page.root), ["Las — wataha, Zbocze"]);
   });
   await withPage(async (page) => {
     Object.defineProperty(page.window, "innerWidth", {

@@ -15,13 +15,20 @@
 // - the lookup in src/browser/sim/former-names-lookup.ts: today's identifier, a removal, a chain of
 //   `became` rows, an identifier with no row, a chain that ends in an unknown identifier, a circle,
 //   own keys only, the catalogues kept apart, and the direction a row names, alone and in a chain;
-// - the former stock from a number up answers as „Zapas” in the second direction.
+// - the former stock from a number up answers as „Zapas” in the second direction;
+// - the removed branches answer with the names the player read;
+// - a rule with the former action „Kopnij w łapę” is carried as „Kopnij”, in a program and in a
+//   function.
 //
 // Does NOT cover: the full document of version 24, which is compared with the data in Slice 20.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { FORMER_NAMES } from "../../dist/browser/sim/data/former-names.js";
 import { formerIdentifier } from "../../dist/browser/sim/former-names-lookup.js";
+import {
+  carriedFunctions,
+  carriedPrograms,
+} from "../../dist/browser/sim/carried-programs.js";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import {
   CONDITIONS,
@@ -98,6 +105,7 @@ const REGISTER = {
     "satietyBelow",
     "fedSatietyBelow",
     "natureEnergyBelow",
+    "staminaBelow",
     "itemBelow",
     "backpackRoomBelow",
     "itemAtLeast",
@@ -110,6 +118,7 @@ const REGISTER = {
     "furnaceLeftBelow",
     "awayFromFurnace",
     "dishBelow",
+    "opponentPrepares",
   ],
   connectives: ["all", "any"],
   gearPlaces: [
@@ -464,6 +473,45 @@ test("the removed tree of simple tools and its branch answer with the names the 
     kind: "gone",
     name: "Sprawne ręce",
   });
+});
+
+test("the three removed branches answer with the names the player read", () => {
+  // decision: D-498 "The game has no branch „Parowanie”, „Kop w łapę” or „Zwinny odskok”, and nothing stands in their place."
+  for (const [id, name] of [
+    ["parry", "Parowanie"],
+    ["pawKick", "Kop w łapę"],
+    ["agileDodge", "Zwinny odskok"],
+  ]) {
+    assert.deepEqual(formerIdentifier("branches", id), { kind: "gone", name });
+    assert.equal(Object.hasOwn(BRANCHES, id), false, id);
+  }
+});
+
+test("a rule with „Kopnij w łapę” is carried as „Kopnij”, in a program and in a function", () => {
+  // decision: D-1244 "A game carried from before that fight holds „Kopnij” wherever its programs held „Kopnij w łapę”."
+  const always = { kind: "always" };
+  const rules = [{ id: 1, condition: always, action: { kind: "kickPaw" } }];
+  const functions = carriedFunctions(
+    [{ id: 1, name: "Łapa", kind: "map", rules, nextRuleId: 2 }],
+    2,
+    undefined,
+    (_taken, name) => name,
+  );
+  const program = {
+    tripPlan: { take: [], bring: [] },
+    groups: [{ id: 1, name: "Walka", condition: always, rules }],
+    nextGroupId: 2,
+    nextRuleId: 2,
+  };
+  const carried = carriedPrograms(
+    [{ id: 1, name: "Las", program }],
+    2,
+    undefined,
+    functions,
+  );
+  const carriedKick = [{ id: 1, condition: always, action: { kind: "kick" } }];
+  assert.deepEqual(carried.programs[0].program.groups[0].rules, carriedKick);
+  assert.deepEqual(functions.list.functions[0].rules, carriedKick);
 });
 
 test("the stock from a number up answers as „Zapas” in the direction „co najmniej”", () => {

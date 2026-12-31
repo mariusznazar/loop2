@@ -35,6 +35,8 @@ import { buyBranch } from "../../dist/browser/sim/branch-ranks.js";
 import { editorRepertoire } from "../../dist/browser/sim/understanding.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { fullUnderstanding, withEdgeSolved } from "./understanding-fixture.mjs";
+// The fox of this file, 24 health and bites of 3 and 8, is the one the fixture lays.
+import "./small-fox-fixture.mjs";
 
 const ids = { mapId: "forest", characterId: 1 };
 const empty = programFromRules();
@@ -118,7 +120,7 @@ test("new characters own independent zero practice and empty ranks, with level o
 });
 
 test("all cumulative thresholds of D-495 grant exactly one point and level each, then stop", () => {
-  // decision: D-495 "Seven of these skills give a level and a point at two amounts more, in the same data"
+  // decision: D-495 "Five of these skills give a level and a point at two amounts more, in the same data"
   // decision: D-191 "A character skill has one practice counter and one curve, and what is saved of it is its practice and the ranks of branches bought, its level, free points and every effect being computed from these two"
   // decision: D-191 "Each level gives points that buy ranks of branches of its own tree, at prices that differ from branch to branch, and each next level needs more practice than the one before"
   // decision: D-495 "The twenty-two character skills give a level and a point at each of these amounts of practice"
@@ -130,8 +132,8 @@ test("all cumulative thresholds of D-495 grant exactly one point and level each,
     campfireCrafting: [20, 55, 110, 190, 300, 450, 650, 900, 1200],
     flameSpell: [2, 6, 14, 30, 60],
     exploration: [15, 45, 100, 200, 340, 540, 820],
-    oneHandedCombat: [15, 40, 100, 300, 550, 870, 1270, 1760],
-    kicking: [10, 30, 60, 105, 170, 260],
+    oneHandedCombat: [15, 40, 100, 300, 550, 870],
+    kicking: [10, 30, 60, 105],
     dodging: [4, 15, 35, 65, 110, 175],
     eating: [15, 40, 80, 140, 230, 360, 540],
     tending: [10, 28, 60, 110, 180, 275, 400, 560, 760],
@@ -660,13 +662,13 @@ test("crafting, feeding, item lighting and eating grant one only when their effe
   }
 });
 
-test("combat practice counts damaging effects and effective dodges, not last or unused dodge requests", () => {
-  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
-  // decision: D-144 "Another dodge refreshes that reduction, the strike consumes it with damage floored at zero"
+test("combat practice counts damaging effects and each successful dodge, not a failed one", () => {
+  // decision: D-1261 "A dodge of the character and a dodge of a creature succeed with a chance in percent that the game's data give, and nothing else of a fight is drawn."
   // decision: D-191 "A character skill grows by practice, which counts only its actions that ended in effect"
   // decision: D-193 "An action ending in effect adds one practice to the character skill its pair of verb and target grows, in the game minute of that effect, even if the effect includes several pieces or tiles"
-  // decision: D-193 "Eating has its effect when the food is eaten, even at full satiety; a dodge has its effect when it removes some damage from an enemy strike, counted in the turn of that strike"
+  // decision: D-193 "Eating has its effect when the food is eaten, even at full satiety; a dodge has its effect when any blow of a creature missed by it, counted in the turn of that blow."
   // decision: D-379 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order"
+  // The fox has no defence, so every blow of the character lands.
   const stick = {
     ...base(ranks("oneHandedCombat", { strongerStrike: 4 })),
     character: {
@@ -676,28 +678,36 @@ test("combat practice counts damaging effects and effective dodges, not last or 
   };
   const hit = resolveCombat(
     stick,
-    "wolf",
+    "fox",
     program({ kind: "strike", item: "stick" }),
   );
   assert.equal(hit.exchanges[0].characterAction.damage, 14);
   assert.deepEqual(hit.practice, { oneHandedCombat: 2 });
   const kick = resolveCombat(
     base(ranks("kicking", { heavierKick: 1 }, 20)),
-    "wolf",
+    "fox",
     program({ kind: "kick" }),
   );
   assert.equal(kick.exchanges[0].characterAction.damage, 4);
-  const dodged = resolveCombat(
-    base(ranks("dodging", { agileDodge: 1 }, 30)),
-    "wolf",
-    program({ kind: "dodge" }),
-  );
-  // The first bite takes 7 and each of the 39 after a dodge takes 7 - 6 = 1.
-  assert.equal(dodged.characterHealth, 54);
-  assert.deepEqual(dodged.practice, { dodging: 39 });
+  // 15 nature energy pays three dodges of 5. The draws of the seeds (D-1261): 1 succeeds in all three
+  // rounds, 2 in the first and third, 24 in the third alone.
+  const dodged = (seed) =>
+    resolveCombat(
+      { ...base(), seed, natureEnergy: 15 },
+      "fox",
+      program({ kind: "dodge" }),
+    ).practice;
+  assert.deepEqual(dodged(1), { dodging: 3 });
+  assert.deepEqual(dodged(2), { dodging: 2 });
+  assert.deepEqual(dodged(24), { dodging: 1 });
+  // The first bite of 3 kills before any later dodge.
   const dead = resolveCombat(
-    { ...base(), body: { temperature: 37, satiety: 100, health: 7 } },
-    "wolf",
+    {
+      ...base(),
+      seed: 24,
+      body: { temperature: 37, satiety: 100, health: 3 },
+    },
+    "fox",
     program({ kind: "dodge" }),
   );
   assert.deepEqual(dead.practice, {});

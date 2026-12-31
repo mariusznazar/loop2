@@ -4,7 +4,8 @@
  * frame „Teraz / Potem”, one card with no title that holds the scene and the rows „Teraz” and „Potem”
  * (D-334), and the body row on the page with no card round it, each value in a
  * cell of its own with the minutes its need lasts under temperature and satiety (D-337), and right under it,
- * on a map with those fed, their row (`FedRow`, D-311); and the goods of
+ * in the minutes of a fight, the row of the creature (`OpponentRow`, D-1264), then, on a map with those
+ * fed, their row (`FedRow`, D-311); and the goods of
  * the world (`WorldGoods`), one element of two cards (D-311, D-455); the world itself is no card, so no card
  * stands in another (styleguide, Section headings, group headings and cards): the first card with the backpack and the gear as the
  * badges of their items, each under its heading, and under them the lines of a solved map, of the
@@ -28,17 +29,21 @@
 import type { Ref } from "react";
 import type { GameEvent } from "../sim/run.js";
 import type { GameState, RuleId } from "../sim/types.js";
+import { encounterTurns } from "../sim/run-readouts.js";
 import { backpackBadges } from "./backpack-badges.js";
 import { BodyRowCells } from "./body-row-cells.js";
 import { practiceText } from "./character-skills.js";
 import { ReactItemBadge, type ItemBadge } from "./controls/react-item-badge.js";
 import { FedRow } from "./fed-row.js";
+import { fightStrength } from "./fight-strength.js";
 import { gearBadges } from "./gear-lines.js";
 import { MapCard, type MapCardHandle } from "./map-card.js";
 import { NowRows } from "./now-rows.js";
+import { OpponentRow } from "./opponent-row.js";
 import type { RunScreenScene } from "./run-screen.js";
 import { standingOf } from "./scene-picture.js";
 import { SceneView } from "./scene-view.js";
+import { shownTurnOf } from "./state-store.js";
 import { solvedRunText, tripTexts } from "./trip-lines.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 
@@ -86,6 +91,7 @@ export function WorldArea({
 }: WorldAreaProps) {
   const run = state.run;
   if (run === null) return null;
+  const fight = fightStrength(run, encounterTurns(state), shownTurnOf(state));
   return (
     <div className="world-area">
       <div
@@ -111,7 +117,9 @@ export function WorldArea({
         pace={state.pace}
         standing={standingOf(state, run)}
         mark="runBodyRow"
+        fight={fight?.character ?? null}
       />
+      <OpponentRow strength={fight} />
       <FedRow run={run} />
     </div>
   );

@@ -38,10 +38,11 @@ const turnsOf = (...actions) => ({
   kind: "turns",
   result: {
     exchanges: actions.map((action) => ({
+      announced: 0,
+      defends: false,
       creatureAction: { kind: "strike", damage: 3, characterHealth: 50 },
       characterAction: did(action),
     })),
-    characterFirst: false,
     outcome: "creatureDeparted",
   },
 });

@@ -112,8 +112,7 @@ export function insulatedCooling(cooling: number, insulation: number): number {
 }
 
 /**
- * The reduction of the damage of each blow of a creature that the shield in the second hand gives
- * (D-144): the reduction of its piece, and 0 where the hand holds no shield. A shield in the backpack
+ * What the shield in the second hand takes off each blow of a creature (D-144): the reduction of its piece, and 0 where the hand holds no shield. A shield in the backpack
  * gives none.
  */
 export function shieldReduction(
@@ -125,8 +124,7 @@ export function shieldReduction(
 }
 
 /**
- * The character after a blow of a creature reached the shield in its second hand with damage above 0
- * after any waiting reduction (D-481): the shield one blow more worn at its piece, and broken out of its
+ * The character after a blow of a creature reached the shield in its second hand (D-481): the shield one blow more worn at its piece, and broken out of its
  * slot and the game where that blow reaches its blows, with no event and no mark of the break (D-481). The
  * very character where the hand holds no shield. The character passed is not changed.
  */
@@ -140,19 +138,20 @@ export function shieldBlow<C extends Pick<RunCharacter, "gear" | "gearPieces">>(
 }
 
 /**
- * What a blow of `damage` still takes past the armour worn (D-1021): less the reductions of its
- * pieces, but at least 1 of a blow that would take at least 1 without them.
+ * What a blow of `damage` still takes past the shield and the armour worn, whose reductions are one sum
+ * (D-144, D-1021): the shield alone may stop a whole blow, and the armour never takes its last point.
  */
-export function throughArmour(
+export function throughProtection(
   character: Pick<RunCharacter, "gearPieces">,
   damage: number,
 ): number {
-  if (damage === 0) return 0;
-  const reduction = piecesOn(character.gearPieces, "armour").reduce(
+  const shield = shieldReduction(character);
+  if (shield >= damage) return 0;
+  const protection = piecesOn(character.gearPieces, "armour").reduce(
     (total, { piece }) => total + piece.numbers.reduction!,
-    0,
+    shield,
   );
-  return Math.max(1, damage - reduction);
+  return Math.max(1, damage - protection);
 }
 
 /**

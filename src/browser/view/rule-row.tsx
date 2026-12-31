@@ -27,7 +27,7 @@ import {
   passedOverPart,
 } from "../sim/gone-parts.js";
 import { innerRuleOf, isFunctionUse } from "../sim/program-functions.js";
-import type { ConditionBar } from "../sim/program.js";
+import { turnOfRule, type ConditionBar } from "../sim/program.js";
 import type { RuleSigns } from "../sim/run-readouts.js";
 import type { PickRow } from "../sim/pick-reading.js";
 import type { RuleFault } from "../sim/rule-faults.js";
@@ -185,10 +185,18 @@ function pieceClass({ gone, variable }: SentencePiece): string {
 /**
  * A sentence in pieces (`conditionParts`): plain text, the words of an element the game no longer
  * has in the warning role, where it stands (D-547, styleguide rule "Program editor and the editing of a rule"),
- * and the value or the name that stands in the place of a variable of a function (D-1147, D-1208).
+ * the value or the name that stands in the place of a variable of a function (D-1147, D-1208), and
+ * the words of an announced move after their sign (D-1243), which the words say for a reader of the screen.
  */
 export function SentenceParts({ pieces }: { pieces: SentencePiece[] }) {
   return pieces.map((piece, index) => {
+    if (piece.icon !== undefined)
+      return (
+        <span className="announced-words" key={index}>
+          <GameIcon icon={piece.icon} className="announced-sign" />
+          {piece.text}
+        </span>
+      );
     const name = pieceClass(piece);
     return name === "" ? (
       piece.text
@@ -427,29 +435,40 @@ function Grip() {
   );
 }
 
+/** The caption of a rule of a fight, by the turn it works in (D-1263). */
+const TURN_CAPTIONS = {
+  character: "Twoja tura",
+  creature: "tura zwierzęcia",
+} as const;
+
 /**
  * The column at the right of a row: the plaques „teraz” and „potem” where the row carries them, over its
- * time and its count, one under the other, set to the right (D-334, D-335, D-93, D-293). It stands beside
- * the sentence, not in it, so a sentence that breaks or an action with a long name never takes the
- * plaques, the time or the count under it. Nothing is drawn where the row has none of the three.
+ * time, its count and the caption of its turn, one under the other, set to the right (D-334, D-335, D-93,
+ * D-293, D-1263). It stands beside the sentence, not in it, so a sentence that breaks or an action with a
+ * long name never takes this column under it, and a reader of the screen reads it after the sentence.
+ * Nothing is drawn where the row has none of these.
  */
 function RuleSide({
   plaqueWords,
   mark,
   time,
   count,
+  turn,
 }: {
   plaqueWords: string[];
   /** The mark of the rule's fault, or null where it stands none (D-305). */
   mark: ReactNode;
   time: string | null;
   count: number | null;
+  /** Whose turn of a fight the rule works in, or null for a rule that bears no caption. */
+  turn: ReturnType<typeof turnOfRule>;
 }) {
   if (
     plaqueWords.length === 0 &&
     mark === null &&
     time === null &&
-    count === null
+    count === null &&
+    turn === null
   )
     return null;
   return (
@@ -471,6 +490,9 @@ function RuleSide({
       {count === null ? null : (
         <span className="rule-count">{countText(count)}</span>
       )}
+      {turn === null ? null : (
+        <span className="rule-turn">{TURN_CAPTIONS[turn]}</span>
+      )}
     </span>
   );
 }
@@ -491,6 +513,8 @@ type FrameProps = {
   mark: ReactNode;
   time: string | null;
   count: number | null;
+  /** The turn the caption of the row names; left out on the row of a use of a function. */
+  turn?: ReturnType<typeof turnOfRule>;
   /** Opens the editing. */
   open: () => void;
   /** The control that unfolds and folds the function of the row. */
@@ -532,6 +556,7 @@ export function RuleFrame({
   mark,
   time,
   count,
+  turn = null,
   open,
   collapser,
   below,
@@ -607,6 +632,7 @@ export function RuleFrame({
           mark={mark}
           time={time}
           count={count}
+          turn={turn}
         />
       </RowText>
     </li>
@@ -624,14 +650,17 @@ export function plaqueWordsOf(
   ].filter((word) => word !== null);
 }
 
-/** The background of a row: that of the rule that wins now, or of the one whose action runs (D-308). */
+/**
+ * The background of a row: that of a rule that wins now, or of the one whose action runs (D-308). In the
+ * minutes of an attack two rules win, that of the character's turn and that of its defence (D-309).
+ */
 export function standingOf(
   signs: RuleSigns | null,
   names: (id: RuleId) => boolean,
 ): "" | " winning" | " running" {
   if (signs === null) return "";
-  if (signs.judgement.winner && names(signs.judgement.winner.id))
-    return " winning";
+  const winners = [signs.judgement.winner, signs.defence];
+  if (winners.some((winner) => winner && names(winner.id))) return " winning";
   return signs.running !== null && names(signs.running) ? " running" : "";
 }
 
@@ -745,6 +774,7 @@ export function RuleRow({ parts, groupId, rule, id, number }: RuleRowProps) {
         }
         time={time}
         count={counts === null ? null : (counts[id] ?? 0)}
+        turn={turnOfRule(rule)}
         open={() => onOpen({ groupId, ruleId: id })}
       />
       {explained && words !== null ? (

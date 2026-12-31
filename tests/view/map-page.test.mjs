@@ -217,7 +217,7 @@ test("„Cel” of Las — głębiej holds the bars of the streak and of the bea
     const screen = await mountPage(page, propsOf("forestDeep"));
     assert.equal(
       text(page.root, ".map-page-goal"),
-      "Dziewięć godzin bez zmiany programu i dwa pokonane wilki.",
+      "Dziewięć godzin bez zmiany programu i dwa pokonane lisy.",
     );
     assert.deepEqual(bars(page.root), [
       ["Passa", "0 / 9 h"],
@@ -315,9 +315,9 @@ test("„Teren” holds the grid, the entry, the step with its note and the minu
 
 // D-327: „Co tu jest” holds each resource with its icon, name, tiles, stock and renewal, and after them
 // each attacker with its icon, its name in danger and its numbers. Zbocze's stone does not renew, which
-// stands in warning; the wolf of Las — głębiej is named to a player whose Understanding holds no wolf, and
+// stands in warning; the fox of Las — głębiej is named to a player whose Understanding holds no fox, and
 // the Understanding stays as it was (D-328).
-test("„Co tu jest” holds the resources with their icons and then the wolf with its name in danger and its numbers, a stone that does not renew in warning, and the Understanding stays as it was", async () => {
+test("„Co tu jest” holds the resources with their icons and then the fox with its name in danger and its numbers, a stone that does not renew in warning, and the Understanding stays as it was", async () => {
   // decision: D-327 "„Co tu jest” holds each resource with its icon, name, approximate number of tiles that hold it, stock and renewal, or „nie odnawia się” in `warning`, and after them each creature that attacks there with its icon, its name in `danger`, its health and blow, the chance of an attack in a minute, the quiet time and one total number, the mean gap between attacks counted with it, and, at the creature a map's data name for the record, the number of D-440."
   // decision: D-328 "The page of a map shows all that the map's data holds, whatever the player has discovered, save a figure the player has not met (D-541), of which the page says only that somebody is there (D-986), and the Understanding does not change by it: the program editor still offers no action or condition that the player has not discovered."
   await withPage(async (page) => {
@@ -331,14 +331,14 @@ test("„Co tu jest” holds the resources with their icons and then the wolf wi
       "≈ 15 z 25 kafelków · po 12 · +1 co 30 min",
     ]);
     assert.deepEqual(listed[listed.length - 1], [
-      "wilk",
-      "24 zdrowia · cios 7 | 1 % szansy na minutę, 180 min spokoju od wejścia i po każdej walce — średnio co ≈ 280 min",
+      "lis",
+      "30 zdrowia · cios 10 | 2,8 % szansy na minutę, 54 min spokoju od wejścia i po każdej walce — średnio co ≈ 90 min",
     ]);
     const icons = iconFiles(here);
     assert.equal(icons[0], 'url("/icons/stick.svg")');
     assert.equal(
       icons[icons.length - 1],
-      'url("/icons/wolf.svg")',
+      'url("/icons/fox.svg")',
       "the attacker stands after the resources with the icon its data name",
     );
     assert.equal(here.querySelector("img"), null, "no icon is a picture");

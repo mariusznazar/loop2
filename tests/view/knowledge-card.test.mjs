@@ -180,7 +180,7 @@ test("the card of a creature shows its open maps as Skąd and its loot as Łup, 
   await withPage(async ({ document }) => {
     const { host, root } = await drawCard(document, {
       thing: { kind: "creature", id: "wolf" },
-      solvedMaps: ["forestEdge", "forest"],
+      solvedMaps: ["forestEdge", "forest", "forestDeep"],
       isNew: true,
     });
     assert.deepEqual(readCard(host), {
@@ -191,7 +191,7 @@ test("the card of a creature shows its open maps as Skąd and its loot as Łup, 
       count: [],
       piece: [],
       facts: [
-        { name: "Skąd", value: "Las — głębiej" },
+        { name: "Skąd", value: "Las — wataha, Zbocze" },
         { name: "Łup", value: joined("1_skóra wilka, 1_kieł wilka") },
       ],
       closing: ["Liczby bazowe, bez wprawy i umiejętności."],

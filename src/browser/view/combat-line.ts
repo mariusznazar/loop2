@@ -1,6 +1,11 @@
 import { ACTIONS, type ActionDef } from "../sim/data/actions.js";
 import { BALANCE } from "../sim/data/balance.js";
-import { CREATURES } from "../sim/data/creatures.js";
+import {
+  CREATURES,
+  MOVE_KINDS,
+  type CreatureDef,
+  type CreatureMove,
+} from "../sim/data/creatures.js";
 import {
   GEAR_PLACES,
   GEAR_SLOTS,
@@ -13,12 +18,12 @@ import { combatItem } from "../sim/combat-pieces.js";
 import type { ArchetypeWords } from "./archetype-words.js";
 import { whole } from "./body-row.js";
 import { capitalized } from "./capitalized.js";
-import { conditionSentence } from "./rule-sentence.js";
 import type {
   CombatCharacterAction,
-  CombatCreatureAction,
+  CombatDefence,
   CombatExchange,
   CombatOutcome,
+  CombatReaction,
   LastCombat,
   WeaponPower,
 } from "../sim/types.js";
@@ -84,65 +89,101 @@ export function breakWords(action: CombatCharacterAction["action"]): string {
   return brokenItemWords(namedItem(action));
 }
 
-function creatureActionName(action: "strike" | "dodge"): string {
-  return action === "strike" ? "Uderz" : ACTIONS.dodge.label;
-}
-
-function programText(creatureId: LastCombat["creatureId"]): string {
-  const creature = CREATURES[creatureId];
-  return creature.rules
-    .map(
-      (rule) =>
-        `${conditionSentence(rule.condition)} → ${creatureActionName(rule.action.kind)}`,
-    )
-    .join("; ");
-}
-
 /**
- * The words of what the creature does in a turn: its strike with the health it took, or as a blocked
- * blow where it took none (D-147), its dodge, or the turn it loses. A turn that slowing alone took
- * reads the frost holding it; any other lost turn reads its getting up from the ground (D-140).
+ * What the player reads of a creature before the turns (D-147): the sequence of blows it repeats, each
+ * with its kind, and the sentence of its data on its defence.
  */
-function creatureActionWords(
-  blow: CombatCreatureAction,
-  subject: string,
-  slowingTook: boolean,
-): string {
-  if (blow.kind === "strike") {
-    const taken = blow.damage === 0 ? "cios zablokowany" : `−${blow.damage}`;
-    return `${subject} gryzie: ${taken}`;
-  }
-  if (blow.kind === "dodge") return `${subject} odskakuje`;
-  return slowingTook
-    ? `${subject} grzęźnie w szronie`
-    : `${subject} zbiera się z ziemi`;
+function creatureLore(creature: CreatureDef): string {
+  const subject = capitalized(creature.name);
+  const sequence = creature.moves
+    .map((move) => `${move.carriedOut} (${MOVE_KINDS[move.kind].label})`)
+    .join(" → ");
+  return `${subject}: ${sequence}. ${subject} ${creature.defenceWords}.`;
+}
+
+/** The health a blow took, or that it was blocked where it took none (D-147). */
+function damageWords(damage: number): string {
+  return damage === 0 ? "cios zablokowany" : `−${damage}`;
 }
 
 /**
- * The words of the creature's part of a turn, none where the turn holds none (D-146): the fire before
- * its action, the frost a slowed creature goes through to act, the action, and then the end of each
- * effect whose last turn this is, the fire's first (D-147).
+ * What the creature did at once after the character's action (D-1262): it dodged or failed to, it struck
+ * back, or the action only took its stamina.
+ */
+function reactionWords(reaction: CombatReaction, subject: string): string {
+  if (reaction.kind === "counterattack")
+    return `${subject} oddaje: ${damageWords(reaction.damage)}`;
+  if (reaction.kind === "drained") return `${subject} traci siły na obronę`;
+  return reaction.avoided
+    ? `${subject} uskakuje, cios chybia`
+    : `${subject} nie zdąża uskoczyć`;
+}
+
+/**
+ * The character's defence against the creature's blow (D-147): its dodge made the blow miss, with the
+ * creature's health after „Kontra” where that dealt damage, the dodge failed, or the character had no
+ * strength for it.
+ */
+function defenceWords(
+  defence: CombatDefence,
+  creature: CreatureDef,
+  words: ArchetypeWords,
+): string[] {
+  if (defence.kind === "noStrength") return ["Brak sił na unik"];
+  if (!defence.avoided) return ["Unik się nie udał"];
+  const dodge = `${words.capital} odskakuje, cios chybia`;
+  if (defence.damage === 0) return [dodge];
+  return [
+    dodge,
+    `Kontra: ${creature.name} ${defence.creatureHealth}/${creature.health}`,
+  ];
+}
+
+/**
+ * The words of the creature's turn, none where the round holds none (D-146): the fire before its blow,
+ * the blow in the words of its move or the turn it loses, the character's defence, and the end of the
+ * fire whose last turn this is (D-147). A blow that a dodge avoided reads with no damage.
  */
 function creatureTurnWords(
   exchange: CombatExchange,
-  creature: { name: string; health: number },
+  creature: CreatureDef,
+  words: ArchetypeWords,
 ): string[] {
   const blow = exchange.creatureAction;
-  const { burn, slow } = exchange.creatureEffects ?? {};
+  const burn = exchange.creatureEffects?.burn;
   const subject = capitalized(creature.name);
   const parts: string[] = [];
   if (burn)
     parts.push(
       `${subject} płonie: ${creature.name} ${burn.creatureHealth}/${creature.health}`,
     );
-  if (blow !== null) {
-    if (slow && blow.kind !== "lost")
-      parts.push(`${subject} brnie przez szron`);
-    parts.push(creatureActionWords(blow, subject, slow?.takesTurn === true));
+  if (blow?.kind === "lost") parts.push(`${subject} traci turę`);
+  else if (blow?.kind === "strike") {
+    const { carriedOut } = announcedMove(exchange, creature);
+    const taken = blow.missed ? "" : `: ${damageWords(blow.damage)}`;
+    parts.push(`${subject} ${carriedOut}${taken}`);
+    if (blow.defence)
+      parts.push(...defenceWords(blow.defence, creature, words));
   }
   if (burn?.ends) parts.push(`${subject} gaśnie`);
-  if (slow?.ends) parts.push(`${subject} otrząsa się ze szronu`);
   return parts;
+}
+
+/** The words of a blow of any creature. */
+type MoveWords = Pick<CreatureMove, "announced" | "carriedOut">;
+
+/** The words of a blow the creature's sequence does not hold, which a loaded record can name (D-213). */
+const UNKNOWN_MOVE: MoveWords = {
+  announced: "szykuje się do ataku",
+  carriedOut: "atakuje",
+};
+
+/** The words of the blow the creature announced in the round. */
+function announcedMove(
+  { announced }: CombatExchange,
+  creature: CreatureDef,
+): MoveWords {
+  return creature.moves[announced ?? -1] ?? UNKNOWN_MOVE;
 }
 
 /**
@@ -153,18 +194,14 @@ function creatureTurnWords(
  */
 function characterTurnWords(
   character: CombatCharacterAction,
-  creature: { name: string; accusative: string; health: number },
+  creature: CreatureDef,
   words: ArchetypeWords,
 ): string[] {
   const actions: string[] = [];
   // The refill of an empty slot is an element of its own, before the turn's action (D-457).
   if (character.refill)
     actions.push(`${words.capital} ${refillWords(character.action)}`);
-  // A dodge that deals no damage reads as it always did; one that dealt the damage of „Kontra” reads the
-  // creature's health after it, as a strike does (D-144, D-147).
-  if (character.action.kind === "dodge" && character.damage === 0) {
-    actions.push(`${words.capital} odskakuje`);
-  } else if (character.action.kind === "pressure") {
+  if (character.action.kind === "pressure") {
     // „Ucisk” gives the character's own health after its turn, not the creature's (D-144, D-147).
     actions.push(
       `${words.capital} ${ACTIONS.pressure.status.toLowerCase()}: zdrowie ${whole(character.characterHealth)}/${BALANCE.body.startHealth}`,
@@ -195,6 +232,49 @@ function characterTurnWords(
 }
 
 /**
+ * Whether the kick of the round threw the creature over, by „Podcięcie” (D-498): the kick met a defence
+ * of the creature, which did not dodge it, and the creature loses its next turn.
+ */
+function threwOver(
+  { characterAction }: CombatExchange,
+  next: CombatExchange | undefined,
+): boolean {
+  return (
+    characterAction?.action.kind === "kick" &&
+    !characterAction.missed &&
+    Boolean(characterAction.reaction) &&
+    next?.creatureAction?.kind === "lost"
+  );
+}
+
+/**
+ * The words of one round (D-147): the announcement, with that the creature is ready to defend, none in a
+ * round it loses; the character's action and the creature's reaction; and the creature's turn.
+ */
+function roundWords(
+  exchange: CombatExchange,
+  next: CombatExchange | undefined,
+  creature: CreatureDef,
+  words: ArchetypeWords,
+): string[] {
+  const subject = capitalized(creature.name);
+  const parts: string[] = [];
+  if (exchange.announced !== null) {
+    const ready = exchange.defends ? ", ma siły na obronę" : "";
+    const { announced } = announcedMove(exchange, creature);
+    parts.push(`${subject} ${announced}${ready}`);
+  }
+  const action = exchange.characterAction;
+  if (action !== null) {
+    parts.push(...characterTurnWords(action, creature, words));
+    if (action.reaction) parts.push(reactionWords(action.reaction, subject));
+  }
+  if (threwOver(exchange, next))
+    parts.push(`${subject} przewraca się na ziemię`);
+  return [...parts, ...creatureTurnWords(exchange, creature, words)];
+}
+
+/**
  * The words that end the paragraph of an encounter, by its result (D-146, D-147): „Podmuch” ends it
  * in flight, which is no leaving of the creature's own. The character's death starts with its
  * archetype's word.
@@ -215,19 +295,11 @@ function outcomeWords(
 function actionText(combat: LastCombat, words: ArchetypeWords): string[] {
   const result = combat.result;
   if (!result) return [];
-  const creature = CREATURES[combat.creatureId];
-  const lines = result.exchanges.flatMap((exchange) => {
-    const creatureWords = creatureTurnWords(exchange, creature);
-    const characterWords =
-      exchange.characterAction === null
-        ? []
-        : characterTurnWords(exchange.characterAction, creature, words);
-    // A turn gives its actions in the order it took them: the character first where it acts first,
-    // the creature first otherwise (D-140, D-147).
-    return result.characterFirst
-      ? [...characterWords, ...creatureWords]
-      : [...creatureWords, ...characterWords];
-  });
+  const creature: CreatureDef = CREATURES[combat.creatureId];
+  const { exchanges } = result;
+  const lines = exchanges.flatMap((exchange, index) =>
+    roundWords(exchange, exchanges[index + 1], creature, words),
+  );
   return [...lines, outcomeWords(result.outcome, creature.name, words)];
 }
 
@@ -236,8 +308,8 @@ function actionText(combat: LastCombat, words: ArchetypeWords): string[] {
  * archetype's words of the character the attack names, which begin its rows.
  */
 export function combatText(combat: LastCombat, words: ArchetypeWords): string {
-  const creature = CREATURES[combat.creatureId];
-  const intro = `Napada ${creature.name} (${creature.health}/${creature.health}). ${capitalized(creature.name)}: ${programText(combat.creatureId)}.`;
+  const creature: CreatureDef = CREATURES[combat.creatureId];
+  const intro = `Napada ${creature.name} (${creature.health}/${creature.health}). ${creatureLore(creature)}`;
   const actions = actionText(combat, words);
   return actions.length === 0 ? intro : `${intro} ${actions.join(" · ")}`;
 }

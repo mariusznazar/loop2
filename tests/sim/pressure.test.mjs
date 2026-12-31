@@ -1,8 +1,8 @@
 // „Ucisk — {rzecz}”, the action of combat that the bought branch „Ucisk” of „Opatrywanie małych ran”
 // opens: its row of the data, its targets, its price, its refusals out of combat and in a combat turn,
 // its turns in an encounter with the pocket it takes its bandage from, the character's branch, and a
-// turn of it read from a saved game state. The wolf's numbers are those of D-144 (24 health, a bite of
-// 7, „Zdrowie poniżej 8 → Odskocz; Zawsze → Uderz”), a strike with a stick deals 6 (D-144), a bandage
+// turn of it read from a saved game state. The wolf's numbers are those of D-1240 (24 health, a bite of
+// 4 and a leap of 10 in turn, a dodge with a chance of 30 %), a strike with a stick deals 6 (D-144), a bandage
 // gives back 25 and 5 more a rank of „Mocniejszy zwój” (D-145, D-379), and full health is 100. Every
 // health, gear and backpack expected is written out here.
 import assert from "node:assert/strict";
@@ -115,7 +115,6 @@ test("„Ucisk” stands in „Walka” after „Odskocz” and before „Opatrz
       "strike",
       "throwWeapon",
       "kick",
-      "kickPaw",
       "dodge",
       "spark",
       "gust",
@@ -451,29 +450,34 @@ test("„Ucisk” uses up the bandage of the first pocket holding one, and with 
   const runBefore = structuredClone(run);
   const result = resolveCombat(run, "wolf", program);
 
-  // Bites of 7: 40 → 33, a bandage of the second pocket → 58; 51, 44 with two strikes, the wolf at 12;
-  // 37, a bandage from the backpack → 62; 55 and a strike, the wolf at 6; it dodges, the last strike.
+  // The wolf dodges the strikes of turns 0 and 2 on this seed. A strike at 40, the bite → 36; the bandage
+  // of the second pocket → 61; the leap, a bite → 47; a strike, the wolf at 18, the leap → 37; a bandage
+  // from the backpack → 62; then three strikes, the last beating the wolf before its blow.
   assert.equal(result.outcome, "creatureDefeated");
-  assert.equal(result.exchanges.length, 6);
-  assert.deepEqual(result.exchanges[0].characterAction, {
+  assert.equal(result.exchanges.length, 8);
+  assert.deepEqual(result.exchanges[1].characterAction, {
     ruleId: 1,
     action: PRESSURE,
     refill: false,
     damage: 0,
     creatureHealth: 24,
-    characterHealth: 58,
+    characterHealth: 61,
     broke: false,
+    missed: false,
+    reaction: null,
   });
-  assert.deepEqual(result.exchanges[3].characterAction, {
+  assert.deepEqual(result.exchanges[4].characterAction, {
     ruleId: 1,
     action: PRESSURE,
     refill: true,
     damage: 0,
-    creatureHealth: 12,
+    creatureHealth: 18,
     characterHealth: 62,
     broke: false,
+    missed: false,
+    reaction: null,
   });
-  assert.equal(result.characterHealth, 55);
+  assert.equal(result.characterHealth, 44);
   assert.deepEqual(result.gear, { ...EMPTY_GEAR, mainHand: "stick" });
   assert.deepEqual(result.backpack, { ...NO_PIECES, bandage: 1 });
   assert.deepEqual(result.practice, { tending: 2, oneHandedCombat: 4 });
@@ -495,56 +499,57 @@ test("„Ucisk” gives back what the bandage gives with the bought ranks of „
     "wolf",
     program,
   );
-  // 40 − 7 = 33, and 25 + 2 × 5 = 35 back.
-  assert.equal(stronger.exchanges[0].characterAction.characterHealth, 68);
-  // Full before the fight: 100 − 7 = 93, and 93 + 25 stops at 100.
+  // 25 + 2 × 5 = 35 back, in the character's turn, before the first bite.
+  assert.equal(stronger.exchanges[0].characterAction.characterHealth, 75);
+  // Full before the fight: two kicks, a bite of 4 and a leap of 10 → 86, and 86 + 25 stops at 100.
   const capped = resolveCombat(
     fighter({ health: 100, gear: { pocket1: "bandage" } }),
     "wolf",
     program,
   );
-  assert.equal(capped.exchanges[0].characterAction.action.kind, "pressure");
-  assert.equal(capped.exchanges[0].characterAction.characterHealth, 100);
+  assert.equal(capped.exchanges[2].characterAction.action.kind, "pressure");
+  assert.equal(capped.exchanges[2].characterAction.characterHealth, 100);
 });
 
 test("at full health in a turn „Ucisk” is passed over for the next rule and uses up nothing", () => {
   // decision: D-144 "In one combat turn it gives back what „Opatrz” gives back with the same item, the bought ranks of „Mocniejszy zwój” included, never above full health, and at full health it is not carried out."
   const program = programFromRules(
-    rule({ kind: "opponentHealthBelow", value: 8 }, PRESSURE),
+    rule(ALWAYS, PRESSURE),
     rule(ALWAYS, STRIKE),
   );
   const result = resolveCombat(
     fighter({
       health: 100,
-      backpack: { bandage: 1 },
       gear: { mainHand: "stick", pocket1: "bandage" },
     }),
     "wolf",
     program,
   );
-  // 93, 86, 79 with three strikes, the wolf at 6; it dodges, the bandage gives 79 + 25, stopped at 100;
-  // it dodges again, and at 100 the strike comes in place of „Ucisk”.
-  assert.equal(result.exchanges.length, 5);
-  assert.deepEqual(result.exchanges[3].characterAction, {
+  // At 100 the strike, which the wolf dodges, comes in place of „Ucisk”; after the bite, at 96, „Ucisk”
+  // takes the bandage still in the pocket, and 96 + 25 stops at 100.
+  assert.deepEqual(result.exchanges[0].characterAction, {
+    ruleId: 2,
+    action: STRIKE,
+    refill: false,
+    damage: 0,
+    creatureHealth: 24,
+    characterHealth: 100,
+    broke: false,
+    missed: true,
+    reaction: { kind: "dodge", avoided: true },
+  });
+  assert.deepEqual(result.exchanges[1].characterAction, {
     ruleId: 1,
     action: PRESSURE,
     refill: false,
     damage: 0,
-    creatureHealth: 6,
+    creatureHealth: 24,
     characterHealth: 100,
     broke: false,
-  });
-  assert.deepEqual(result.exchanges[4].characterAction, {
-    ruleId: 2,
-    action: STRIKE,
-    refill: false,
-    damage: 6,
-    creatureHealth: 0,
-    characterHealth: 100,
-    broke: false,
+    missed: false,
+    reaction: null,
   });
   assert.deepEqual(result.gear, { ...EMPTY_GEAR, mainHand: "stick" });
-  assert.deepEqual(result.backpack, { ...NO_PIECES, bandage: 1 });
 });
 
 /**
@@ -623,10 +628,12 @@ test("without the bought branch a rule with „Ucisk” is passed over in the fi
     refill: false,
     damage: 0,
     creatureHealth: 24,
-    characterHealth: 58,
+    characterHealth: 65,
     broke: false,
+    missed: false,
+    reaction: null,
   });
-  // „Ucisk” at 33 and at 44; at 48 no bandage is left, and the kick comes in its place.
+  // „Ucisk” at 40 and at 47; later no bandage is left, and the kick comes in its place.
   assert.equal(acted.practice.tending, 2);
 });
 
@@ -644,24 +651,29 @@ test("a saved game whose fight holds turns of „Ucisk”, one taking its bandag
   const turns = document.game.run.lastCombat.result.exchanges.map(
     (exchange) => exchange.characterAction,
   );
-  // 40 → 33 and a bandage of the pocket → 58; 51 and a kick; 44 and a bandage from the backpack → 69.
+  // A bandage of the pocket at 40 → 65; a bite, two kicks, a leap and a bite → 47; a bandage from the
+  // backpack → 72.
   assert.deepEqual(turns[0], {
     ruleId: 1,
     action: PRESSURE,
     refill: false,
     damage: 0,
     creatureHealth: 24,
-    characterHealth: 58,
+    characterHealth: 65,
     broke: false,
+    missed: false,
+    reaction: null,
   });
-  assert.deepEqual(turns[2], {
+  assert.deepEqual(turns[3], {
     ruleId: 1,
     action: PRESSURE,
     refill: true,
     damage: 0,
-    creatureHealth: 21,
-    characterHealth: 69,
+    creatureHealth: 18,
+    characterHealth: 72,
     broke: false,
+    missed: false,
+    reaction: null,
   });
   const loaded = loadSavedGame(document);
   assert.equal(loaded.ok, true);

@@ -1,11 +1,47 @@
-import type { Condition, TripEntry } from "../types.js";
+import type { TripEntry } from "../types.js";
 
-export type CreatureAction = { kind: "strike" } | { kind: "dodge" };
+/**
+ * What a creature announces, in the order of the pick of „Przeciwnik szykuje” (D-1242): the two kinds of
+ * its blow, and `guard`, that it can defend; a new condition asks for the first. Each label stands after
+ * „szykuje”, hence its case. The icon is its sign, a file name in assets/icons without the extension
+ * (D-1243).
+ */
+export const MOVE_KINDS = {
+  blow: { label: "zwykły cios", icon: "blow-sign" },
+  strongBlow: { label: "mocny cios", icon: "strong-blow-sign" },
+  guard: { label: "obronę", icon: "guard-sign" },
+} as const satisfies Record<string, { label: string; icon: string }>;
 
-export type CreatureRule = {
-  condition: Condition;
-  action: CreatureAction;
+export type MoveKind = keyof typeof MOVE_KINDS;
+
+/** The kinds of a blow a creature announces. */
+export type BlowKind = Exclude<MoveKind, "guard">;
+
+/** One blow of the fixed sequence of a creature (D-1240). */
+export type CreatureMove = {
+  /** Names the move; a move that stands twice in a sequence keeps one name. */
+  id: string;
+  /** The frame of the creature's sheet of poses that announces it, counted from 0. */
+  frame: number;
+  /** The words the chronicle puts after the name of the creature: at the announcement and at the move. */
+  announced: string;
+  carriedOut: string;
+  kind: BlowKind;
+  damage: number;
 };
+
+/**
+ * What a creature does in the character's turn against the actions of `against` (D-1262): a dodge
+ * that succeeds with a chance in percent, or a counterattack with a damage. It defends while its
+ * stamina reaches `cost`, starts a fight with `max` and gets `regain` back a round.
+ */
+export type CreatureDefence = {
+  /** Named here, since `ActionId` would make the types of the two tables circular. */
+  against: readonly ("strike" | "kick")[];
+  stamina: { max: number; cost: number; regain: number };
+} & (
+  { kind: "dodge"; chance: number } | { kind: "counterattack"; damage: number }
+);
 
 export type CreatureDef = {
   name: string;
@@ -20,13 +56,19 @@ export type CreatureDef = {
   /** The event that reveals the creature to the player. */
   revealedBy: { kind: "attacked"; creature: string };
   health: number;
+  /** The damage of the strongest move of its sequence. */
   strikeDamage: number;
-  rules: readonly CreatureRule[];
+  /** The sequence the creature repeats from its first move in every fight (D-1240). */
+  moves: readonly CreatureMove[];
+  /** Absent for a creature that does not defend. */
+  defence?: CreatureDefence;
+  /** What the chronicle says of the defence before the fight, after the creature's name (D-147). */
+  defenceWords: string;
   /** The loot a beaten attack leaves, in pieces, in the order of the row (D-480). */
   loot: readonly TripEntry[];
 };
 
-/** The creatures that can attack the character, with their ordered combat rules. */
+/** The creatures that can attack the character, with the moves they repeat. */
 export const CREATURES = {
   wolf: {
     name: "wilk",
@@ -36,14 +78,32 @@ export const CREATURES = {
     description: "Zwinny drapieżnik, który napada postać.",
     revealedBy: { kind: "attacked", creature: "wolf" },
     health: 24,
-    strikeDamage: 7,
-    rules: [
+    strikeDamage: 10,
+    moves: [
       {
-        condition: { kind: "healthBelow", value: 8 },
-        action: { kind: "dodge" },
+        id: "bite",
+        kind: "blow",
+        damage: 4,
+        frame: 0,
+        announced: "szykuje się do ugryzienia",
+        carriedOut: "gryzie",
       },
-      { condition: { kind: "always" }, action: { kind: "strike" } },
+      {
+        id: "leap",
+        kind: "strongBlow",
+        damage: 10,
+        frame: 4,
+        announced: "szykuje się do skoku",
+        carriedOut: "skacze",
+      },
     ],
+    defence: {
+      kind: "dodge",
+      chance: 30,
+      against: ["strike", "kick"],
+      stamina: { max: 30, cost: 30, regain: 30 },
+    },
+    defenceWords: "unika ciosu bronią i kopnięcia",
     loot: [
       { item: "wolfHide", count: 1 },
       { item: "wolfFang", count: 1 },
@@ -56,12 +116,43 @@ export const CREATURES = {
     icon: "bear",
     description: "Ciężki i groźny drapieżnik, który napada postać.",
     revealedBy: { kind: "attacked", creature: "bear" },
-    // Weaker than in the predecessor game (120 health, strike 20), so that Las — matecznik can be solved
-    // with what the maps before it gave (D-438); the same bear is the attacker of Pustkowie — legowisko.
-    health: 70,
-    strikeDamage: 12,
-    // The bear has one rule, a strike: its only lever against the character is its numbers.
-    rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
+    // Las — matecznik has to be solved with what the maps before it gave (D-438), and the same bear is the
+    // attacker of Pustkowie — legowisko.
+    health: 66,
+    strikeDamage: 24,
+    moves: [
+      {
+        id: "paw",
+        kind: "blow",
+        damage: 7,
+        frame: 0,
+        announced: "szykuje się do ciosu łapą",
+        carriedOut: "bije łapą",
+      },
+      {
+        id: "paw",
+        kind: "blow",
+        damage: 7,
+        frame: 0,
+        announced: "szykuje się do ciosu łapą",
+        carriedOut: "bije łapą",
+      },
+      {
+        id: "crush",
+        kind: "strongBlow",
+        damage: 24,
+        frame: 5,
+        announced: "szykuje się do przygniecenia",
+        carriedOut: "przygniata",
+      },
+    ],
+    defence: {
+      kind: "counterattack",
+      damage: 15,
+      against: ["strike", "kick"],
+      stamina: { max: 100, cost: 100, regain: 50 },
+    },
+    defenceWords: "na cios bronią odpowiada ciosem",
     loot: [{ item: "bearFur", count: 1 }],
   },
   fox: {
@@ -71,10 +162,27 @@ export const CREATURES = {
     icon: "fox",
     description: "Chytry drapieżnik, który napada postać.",
     revealedBy: { kind: "attacked", creature: "fox" },
-    health: 36,
-    strikeDamage: 8,
-    // The fox has one rule, a strike, as the bear has.
-    rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
+    health: 30,
+    strikeDamage: 10,
+    moves: [
+      {
+        id: "bite",
+        kind: "blow",
+        damage: 4,
+        frame: 0,
+        announced: "szykuje się do ukąszenia",
+        carriedOut: "kąsa",
+      },
+      {
+        id: "strongBite",
+        kind: "strongBlow",
+        damage: 10,
+        frame: 0,
+        announced: "szykuje się do mocnego ukąszenia",
+        carriedOut: "mocno kąsa",
+      },
+    ],
+    defenceWords: "się nie broni",
     loot: [],
   },
 } as const satisfies Record<string, CreatureDef>;

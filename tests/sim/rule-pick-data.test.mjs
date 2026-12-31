@@ -36,11 +36,13 @@ test("each condition names the group of the pick it stands in", () => {
     satietyBelow: "body",
     fedSatietyBelow: "body",
     natureEnergyBelow: "body",
+    staminaBelow: "body",
     itemBelow: "backpack",
     backpackRoomBelow: "backpack",
     campfireLeftBelow: "terrain",
     healthBelow: "body",
     opponentHealthBelow: "other",
+    opponentPrepares: "other",
     awayFromCampfire: "terrain",
     furnaceLeftBelow: "terrain",
     awayFromFurnace: "terrain",
@@ -51,7 +53,7 @@ test("each condition names the group of the pick it stands in", () => {
   });
 });
 
-test("each condition names what it points at: a resource, an item, a place of the gear or nothing, read through conditionTarget", () => {
+test("each condition names what it points at: a resource, an item, a place of the gear, a kind of a move or nothing, read through conditionTarget", () => {
   // decision: D-290 "The pick of a condition sets the conditions in four named groups"
   // „Miejsce wyposażenia” points at a place of the gear the player picks, not at an item or a resource.
   const expected = {
@@ -61,11 +63,13 @@ test("each condition names what it points at: a resource, an item, a place of th
     satietyBelow: "none",
     fedSatietyBelow: "none",
     natureEnergyBelow: "none",
+    staminaBelow: "none",
     itemBelow: "item",
     backpackRoomBelow: "none",
     campfireLeftBelow: "none",
     healthBelow: "none",
     opponentHealthBelow: "none",
+    opponentPrepares: "move",
     awayFromCampfire: "none",
     furnaceLeftBelow: "none",
     awayFromFurnace: "none",

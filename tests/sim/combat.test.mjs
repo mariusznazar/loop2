@@ -14,6 +14,8 @@ import {
 } from "../../dist/browser/sim/program-check.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
 import { programFromRules } from "./program-fixture.mjs";
+// The fox of this file, 24 health and bites of 3 and 8, is the one the fixture lays.
+import "./small-fox-fixture.mjs";
 
 const mapId = "forest";
 const map = MAPS[mapId];
@@ -54,24 +56,23 @@ function runWithProgram(program, backpack = {}) {
   return { ...run, character: holding(run.character, backpack) };
 }
 
-test("four stick strikes defeat the wolf after three bites, leaving 79 health", () => {
-  // decision: D-140 "Combat goes in turns, the sides exchanging one action each, and the side that attacked strikes first; the needs stand still during combat, and the whole combat costs a fixed number of game minutes"
-  // decision: D-140 "A creature acts by pairs of condition and action kept in its data, of the same form as program rules, and an attack interrupts the action under way, which is lost"
+// A strike takes 40 of the 100 stamina and 20 come back a round, which pays for four strikes in a row.
+test("four stick strikes defeat the fox after three bites, leaving 86 health", () => {
+  // decision: D-140 "A round is an announcement and two turns: the creature announces its move, the character's turn follows and then the creature's turn, also when it was the creature that attacked."
+  // decision: D-140 "A creature that the character's action beats carries out no move."
   // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
-  // decision: D-144 "The wolf has 24 health and a strike of 7 damage, follows „Zdrowie poniżej 8 → Odskocz; Zawsze → Uderz”, and its dodge gives up its action with no protection"
   // decision: D-146 "The encounter ends immediately when either side reaches zero health: a creature at zero makes a beaten attack, and a character at zero dies of combat in the minute of the turns, before it can answer a lethal strike"
-  // decision: D-151 "A side chooses its rule immediately before its action, with the creature using its ordered data pairs and the character using the ordered groups and repertoire of its program"
   const { run, program } = encounter(STICK_STRIKE, { stick: 1 });
   const runBefore = structuredClone(run);
   const programBefore = structuredClone(program);
   const mapBefore = structuredClone(map);
-  const result = resolveCombat(run, "wolf", program);
+  const result = resolveCombat(run, "fox", program);
 
   assert.equal(result.creatureHealth, 0);
-  assert.equal(result.characterHealth, 79);
+  assert.equal(result.characterHealth, 86);
   assert.equal(result.outcome, "creatureDefeated");
   assert.equal(result.exchanges.length, 4);
-  assert.equal(result.exchanges[3].creatureAction.kind, "dodge");
+  assert.equal(result.exchanges[3].creatureAction, null);
   assert.equal(result.ruleStarts[1], 4);
   // The empty main hand takes the one stick at the first strike, and the stick stays in the hand.
   assert.equal(result.gear.mainHand, "stick");
@@ -81,26 +82,12 @@ test("four stick strikes defeat the wolf after three bites, leaving 79 health", 
   assert.deepEqual(run, runBefore);
   assert.deepEqual(program, programBefore);
   assert.deepEqual(map, mapBefore);
-  assert.equal(CREATURES.wolf.health, 24);
+  assert.equal(CREATURES.fox.health, 24);
 });
 
-test("eight kicks defeat the wolf after six bites, leaving 58 health", () => {
-  // decision: D-140 "Combat goes in turns, the sides exchanging one action each, and the side that attacked strikes first; the needs stand still during combat, and the whole combat costs a fixed number of game minutes"
-  // decision: D-140 "A creature acts by pairs of condition and action kept in its data, of the same form as program rules, and an attack interrupts the action under way, which is lost"
-  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
-  // decision: D-144 "The wolf has 24 health and a strike of 7 damage, follows „Zdrowie poniżej 8 → Odskocz; Zawsze → Uderz”, and its dodge gives up its action with no protection"
-  // decision: D-146 "The encounter ends immediately when either side reaches zero health: a creature at zero makes a beaten attack, and a character at zero dies of combat in the minute of the turns, before it can answer a lethal strike"
-  const { run, program } = encounter("kick");
-  const result = resolveCombat(run, "wolf", program);
-
-  assert.equal(result.creatureHealth, 0);
-  assert.equal(result.characterHealth, 58);
-  assert.equal(result.outcome, "creatureDefeated");
-  assert.equal(result.exchanges.length, 8);
-});
-
-test("no feasible combat rule loses each action and the fifteenth bite kills", () => {
-  // decision: D-144 "The wolf has 24 health and a strike of 7 damage, follows „Zdrowie poniżej 8 → Odskocz; Zawsze → Uderz”, and its dodge gives up its action with no protection"
+// Seven pairs of a bite of 4 and a leap of 10 take 98 of the 100 health.
+test("no feasible combat rule loses each action and the fifteenth blow kills", () => {
+  // decision: D-1240 "The wolf has 24 health and its moves are a bite of 4, an ordinary blow, and a leap of 10, a strong blow"
   // decision: D-146 "The encounter ends immediately when either side reaches zero health: a creature at zero makes a beaten attack, and a character at zero dies of combat in the minute of the turns, before it can answer a lethal strike"
   // decision: D-146 "A character that finds no feasible rule whose action it can carry out in combat gives up its action of that turn; every resolved encounter starts the cooldown again, and combat wounds leave the streak as it stands"
   const program = programFromRules();
@@ -117,39 +104,18 @@ test("no feasible combat rule loses each action and the fifteenth bite kills", (
   assert.deepEqual(result.ruleStarts, {});
 });
 
-test("a lethal opening strike ends the exchange before the character can act", () => {
-  // decision: D-140 "Combat goes in turns, the sides exchanging one action each, and the side that attacked strikes first; the needs stand still during combat, and the whole combat costs a fixed number of game minutes"
-  // decision: D-146 "The encounter ends immediately when either side reaches zero health: a creature at zero makes a beaten attack, and a character at zero dies of combat in the minute of the turns, before it can answer a lethal strike"
-  const { run, program } = encounter("kick");
-  const woundedRun = { ...run, body: { ...run.body, health: 7 } };
-  const result = resolveCombat(woundedRun, "wolf", program);
-
-  assert.equal(result.outcome, "characterDied");
-  assert.equal(result.characterHealth, 0);
-  assert.equal(result.exchanges.length, 1);
-  assert.equal(result.exchanges[0].characterAction, null);
-  assert.deepEqual(result.ruleStarts, {});
-});
-
-test("forty dodges use one refreshed reduction and leave the wolf at 15 health", () => {
-  // decision: D-140 "Combat goes in turns, the sides exchanging one action each, and the side that attacked strikes first; the needs stand still during combat, and the whole combat costs a fixed number of game minutes"
-  // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
-  // decision: D-144 "Another dodge refreshes that reduction"
-  // decision: D-144 "The wolf has 24 health and a strike of 7 damage, follows „Zdrowie poniżej 8 → Odskocz; Zawsze → Uderz”, and its dodge gives up its action with no protection"
-  // decision: D-146 "The current data limits an encounter to 40 combat turns, each an exchange with at most one action of each side; if both survive that limit the creature leaves and the attack remains unbeaten"
-  const { run, program } = encounter("dodge");
-  const result = resolveCombat(run, "wolf", program);
+// Twenty pairs of a bite of 4 and a leap of 10 take 280 of the 1000 health.
+test("an encounter that neither side ends in 40 rounds is left by the creature", () => {
+  // decision: D-146 "The current data limits an encounter to 40 rounds, in each of which the character has an action and a defence; if both survive that limit the creature leaves and the attack remains unbeaten."
+  const program = programFromRules();
+  const run = runWithProgram(program);
+  const sturdy = { ...run, body: { ...run.body, health: 1000 } };
+  const result = resolveCombat(sturdy, "wolf", program);
 
   assert.equal(result.outcome, "creatureDeparted");
   assert.equal(result.creatureHealth, 24);
-  assert.equal(result.characterHealth, 15);
+  assert.equal(result.characterHealth, 720);
   assert.equal(result.exchanges.length, 40);
-  assert.equal(result.exchanges[0].creatureAction.damage, 7);
-  assert.ok(
-    result.exchanges
-      .slice(1)
-      .every((exchange) => exchange.creatureAction.damage === 2),
-  );
 });
 
 test("a stick strike without a stick is skipped in favor of the next combat rule", () => {
@@ -159,7 +125,7 @@ test("a stick strike without a stick is skipped in favor of the next combat rule
     { condition: { kind: "always" }, action: STICK_STRIKE },
     { condition: { kind: "always" }, action: { kind: "kick" } },
   );
-  const result = resolveCombat(runWithProgram(program), "wolf", program);
+  const result = resolveCombat(runWithProgram(program), "fox", program);
 
   assert.deepEqual(result.exchanges[0].characterAction, {
     ruleId: 2,
@@ -167,8 +133,10 @@ test("a stick strike without a stick is skipped in favor of the next combat rule
     refill: false,
     damage: 3,
     creatureHealth: 21,
-    characterHealth: 93,
+    characterHealth: 100,
     broke: false,
+    missed: false,
+    reaction: null,
   });
   assert.deepEqual(result.ruleStarts, { 2: 8 });
 });
@@ -179,32 +147,33 @@ test("ordinary actions cannot be carried out during combat", () => {
     condition: { kind: "always" },
     action: { kind: "explore" },
   });
-  const result = resolveCombat(runWithProgram(program), "wolf", program);
+  const result = resolveCombat(runWithProgram(program), "fox", program);
 
   assert.equal(result.exchanges[0].characterAction, null);
   assert.deepEqual(result.ruleStarts, {});
 });
 
-test("character health conditions are checked after the creature's strike", () => {
-  // decision: D-20 "The program chooses again at the next free game minute, and before the character's action in each combat turn"
-  // decision: D-92 "One firing of a program rule is the start of its action, so an action lasting many game minutes counts once, and in combat each turn in which the program rule starts a combat action adds one firing to that rule's count"
+// The fox moves after the character, so its first bite of 3 counts from the second round.
+test("a health condition is read before each of the character's turns", () => {
+  // decision: D-20 "The program chooses again at the next free game minute, and before the character's action in each combat turn."
   // decision: D-151 "The condition „Zdrowie” compares the acting side’s current health points, and „Zdrowie przeciwnika” compares its opponent’s current health points, with strict less-than comparison in the direction „poniżej”"
-  // decision: D-151 "A side chooses its rule immediately before its action, with the creature using its ordered data pairs and the character using the ordered groups and repertoire of its program"
+  // decision: D-151 "The character chooses its rule immediately before its action, from the ordered groups and repertoire of its program, and the creature chooses nothing: it follows its sequence of moves (D-1240)."
   const program = programFromRules({
-    condition: { kind: "healthBelow", value: 94 },
+    condition: { kind: "healthBelow", value: 98 },
     action: { kind: "kick" },
   });
-  const result = resolveCombat(runWithProgram(program), "wolf", program);
+  const result = resolveCombat(runWithProgram(program), "fox", program);
 
-  assert.equal(result.exchanges[0].creatureAction.characterHealth, 93);
-  assert.equal(result.exchanges[0].characterAction.action.kind, "kick");
+  assert.equal(result.exchanges[0].characterAction, null);
+  assert.equal(result.exchanges[0].creatureAction.characterHealth, 97);
+  assert.equal(result.exchanges[1].characterAction.action.kind, "kick");
   assert.equal(result.ruleStarts[1], 8);
 });
 
-test("combat checks group conditions in order against post-strike health", () => {
+test("combat checks group conditions in order against the health of each turn", () => {
   // decision: D-92 "One firing of a program rule is the start of its action, so an action lasting many game minutes counts once, and in combat each turn in which the program rule starts a combat action adds one firing to that rule's count"
   // decision: D-151 "The condition „Zdrowie” compares the acting side’s current health points, and „Zdrowie przeciwnika” compares its opponent’s current health points, with strict less-than comparison in the direction „poniżej”"
-  // decision: D-151 "A side chooses its rule immediately before its action, with the creature using its ordered data pairs and the character using the ordered groups and repertoire of its program"
+  // decision: D-151 "The character chooses its rule immediately before its action, from the ordered groups and repertoire of its program, and the creature chooses nothing: it follows its sequence of moves (D-1240)."
   const always = { kind: "always" };
   const kick = { kind: "kick" };
   const program = {
@@ -212,7 +181,7 @@ test("combat checks group conditions in order against post-strike health", () =>
       {
         id: 1,
         name: "Wounded",
-        condition: { kind: "healthBelow", value: 94 },
+        condition: { kind: "healthBelow", value: 98 },
         rules: [{ id: 11, condition: always, action: kick }],
       },
       {
@@ -225,23 +194,32 @@ test("combat checks group conditions in order against post-strike health", () =>
     nextGroupId: 3,
     nextRuleId: 23,
   };
-  const result = resolveCombat(runWithProgram(program), "wolf", program);
+  const result = resolveCombat(runWithProgram(program), "fox", program);
 
-  assert.equal(result.exchanges[0].characterAction.ruleId, 11);
-  assert.equal(result.ruleStarts[11], 8);
-  assert.equal(result.ruleStarts[22], undefined);
+  // Before the fox's first bite the health is 100, after it 97.
+  assert.equal(result.exchanges[0].characterAction.ruleId, 22);
+  assert.equal(result.exchanges[1].characterAction.ruleId, 11);
+  assert.deepEqual(result.ruleStarts, { 11: 7, 22: 1 });
 });
 
+/** The character's first action against the fox, its health `health` at the attack. */
+function firstAction(program, health) {
+  const run = runWithProgram(program, { stick: 1 });
+  const wounded = { ...run, body: { ...run.body, health } };
+  return resolveCombat(wounded, "fox", program).exchanges[0].characterAction;
+}
+
 // invariant: program-rule-pick
-// A false group must be skipped, while a true
-// earlier group wins. The first bite leaves 100 - 7 = 93 health.
+// A false group must be skipped, while a true earlier group wins: the health is 90 before the
+// character's first action.
 // Sources: D-23, D-144.
 test("combat skips a false first group and selects it when its condition holds", () => {
   // decision: D-151 "The condition „Zdrowie” compares the acting side’s current health points, and „Zdrowie przeciwnika” compares its opponent’s current health points, with strict less-than comparison in the direction „poniżej”"
-  // decision: D-151 "A side chooses its rule immediately before its action, with the creature using its ordered data pairs and the character using the ordered groups and repertoire of its program"
-  for (const [threshold, expectedAction, expectedWolfHealth] of [
+  // decision: D-151 "The character chooses its rule immediately before its action, from the ordered groups and repertoire of its program, and the creature chooses nothing: it follows its sequence of moves (D-1240)."
+  // decision: D-1263 "A program is one list of rules: in the character's turn the first feasible rule with an action other than „Odskocz” acts, and in the creature's turn the first feasible rule with „Odskocz”, its condition read on the state after the character's turn."
+  for (const [threshold, expectedAction, expectedFoxHealth] of [
     [50, "kick", 21],
-    [94, "dodge", 24],
+    [94, "strike", 18],
   ]) {
     const program = {
       groups: [
@@ -249,57 +227,45 @@ test("combat skips a false first group and selects it when its condition holds",
           id: 1,
           name: "Wounded",
           condition: { kind: "healthBelow", value: threshold },
-          rules: [
-            { id: 1, condition: { kind: "always" }, action: { kind: "dodge" } },
-          ],
+          rules: [{ id: 1, condition: ALWAYS, action: STICK_STRIKE }],
         },
         {
           id: 2,
           name: "Fallback",
-          condition: { kind: "always" },
-          rules: [
-            { id: 2, condition: { kind: "always" }, action: { kind: "kick" } },
-          ],
+          condition: ALWAYS,
+          rules: [{ id: 2, condition: ALWAYS, action: { kind: "kick" } }],
         },
       ],
       nextGroupId: 3,
       nextRuleId: 3,
     };
-    const result = resolveCombat(runWithProgram(program), "wolf", program);
-    const first = result.exchanges[0];
-    assert.equal(first.creatureAction.characterHealth, 93);
-    assert.equal(first.characterAction.action.kind, expectedAction);
-    assert.equal(first.characterAction.creatureHealth, expectedWolfHealth);
+    const first = firstAction(program, 90);
+    assert.equal(first.action.kind, expectedAction);
+    assert.equal(first.creatureHealth, expectedFoxHealth);
   }
 });
 
 // invariant: program-rule-pick
-// A false rule passes to the next rule within the
-// same group. The wolf still has 24 health before the character's first action.
+// A false rule passes to the next rule within the same group. The fox has 24 health before the
+// character's first action.
 // Sources: D-23, D-144.
 test("combat skips a false first rule and selects it when its condition holds", () => {
   // decision: D-151 "The condition „Zdrowie” compares the acting side’s current health points, and „Zdrowie przeciwnika” compares its opponent’s current health points, with strict less-than comparison in the direction „poniżej”"
-  // decision: D-151 "A side chooses its rule immediately before its action, with the creature using its ordered data pairs and the character using the ordered groups and repertoire of its program"
-  for (const [threshold, expectedAction, expectedWolfHealth] of [
+  // decision: D-151 "The character chooses its rule immediately before its action, from the ordered groups and repertoire of its program, and the creature chooses nothing: it follows its sequence of moves (D-1240)."
+  for (const [threshold, expectedAction, expectedFoxHealth] of [
     [10, "kick", 21],
-    [25, "dodge", 24],
+    [25, "strike", 18],
   ]) {
     const program = programFromRules(
       {
         condition: { kind: "opponentHealthBelow", value: threshold },
-        action: { kind: "dodge" },
+        action: STICK_STRIKE,
       },
-      { condition: { kind: "always" }, action: { kind: "kick" } },
+      { condition: ALWAYS, action: { kind: "kick" } },
     );
-    const result = resolveCombat(runWithProgram(program), "wolf", program);
-    assert.equal(
-      result.exchanges[0].characterAction.action.kind,
-      expectedAction,
-    );
-    assert.equal(
-      result.exchanges[0].characterAction.creatureHealth,
-      expectedWolfHealth,
-    );
+    const first = firstAction(program, 100);
+    assert.equal(first.action.kind, expectedAction);
+    assert.equal(first.creatureHealth, expectedFoxHealth);
   }
 });
 
@@ -328,22 +294,21 @@ const strongerStrike = (ranks) => ({
   oneHandedCombat: { practice: 0, ranks: { strongerStrike: ranks } },
 });
 
-/** The first rule of `program` as the combat pick judges it at the wolf's full health. */
+/** The first rule of `program` as the combat pick judges it at a creature's full health. */
 function judgedInCombat(run, program) {
   return judgeProgram(run, program, {
     combat: { health: 100, opponentHealth: 24 },
   }).rules[1];
 }
 
-test("a club strike deals 12, so two strikes defeat the wolf after two bites, leaving 86 health", () => {
+test("a club strike deals 12, so two strikes defeat the fox after one bite, leaving 97 health", () => {
   // decision: D-144 "The character uses „Uderz — {rzecz}”, whose targets are the items the game's data describe as a weapon, the stick, the club, the stone knife, the spear and the fang knife, which requires the weapon it names in the main hand of its gear, taken there from the backpack where the hand is empty (D-457), is not carried out while another weapon stands in the hand, and deals the damage"
-  // decision: D-144 "The wolf has 24 health and a strike of 7 damage, follows „Zdrowie poniżej 8 → Odskocz; Zawsze → Uderz”, and its dodge gives up its action with no protection"
   const program = programFromRules({ condition: ALWAYS, action: CLUB_STRIKE });
   const run = armed(program, { gear: { mainHand: "club" } });
-  const result = resolveCombat(run, "wolf", program);
+  const result = resolveCombat(run, "fox", program);
 
   assert.equal(result.outcome, "creatureDefeated");
-  assert.equal(result.characterHealth, 86);
+  assert.equal(result.characterHealth, 97);
   assert.deepEqual(
     result.exchanges.map((exchange) => exchange.characterAction.damage),
     [12, 12],
@@ -380,7 +345,7 @@ test("each bought rank of „Mocniejszy cios” adds 2 damage to a strike with a
       gear: { mainHand: weapon },
       skills: strongerStrike(ranks),
     });
-    const first = resolveCombat(run, "wolf", program).exchanges[0]
+    const first = resolveCombat(run, "fox", program).exchanges[0]
       .characterAction;
 
     assert.equal(first.damage, damage, `${weapon} with ${ranks} ranks`);
@@ -399,7 +364,7 @@ test("a strike grows „Walka bronią jednoręczną” with every target, one pr
       action: { kind: "strike", item: weapon },
     });
     const run = armed(program, { gear: { mainHand: weapon } });
-    const result = resolveCombat(run, "wolf", program);
+    const result = resolveCombat(run, "fox", program);
 
     assert.deepEqual(result.practice, { oneHandedCombat: strikes }, weapon);
   }
@@ -421,7 +386,7 @@ test("a strike with another weapon in the main hand is not carried out, and its 
       gear: { mainHand: inHand },
       backpack: pieces,
     });
-    const result = resolveCombat(run, "wolf", program);
+    const result = resolveCombat(run, "fox", program);
 
     assert.deepEqual(judgedInCombat(run, program), { bar: "blocked", reason });
     assert.deepEqual(result.exchanges[0].characterAction, {
@@ -430,8 +395,10 @@ test("a strike with another weapon in the main hand is not carried out, and its 
       refill: false,
       damage: 3,
       creatureHealth: 21,
-      characterHealth: 93,
+      characterHealth: 100,
       broke: false,
+      missed: false,
+      reaction: null,
     });
     assert.deepEqual(result.ruleStarts, { 2: 8 });
     // The strike swaps no weapon: the hand and the backpack stay as they were.
@@ -456,7 +423,7 @@ test("a strike names the lack of its weapon only where it lies neither in the ma
   ]) {
     const program = programFromRules({ condition: ALWAYS, action: named });
     const run = armed(program, { gear, backpack });
-    const result = resolveCombat(run, "wolf", program);
+    const result = resolveCombat(run, "fox", program);
 
     assert.deepEqual(
       judgedInCombat(run, program),
@@ -478,7 +445,7 @@ test("a strike at an empty main hand takes the weapon it names from the backpack
   ]) {
     const program = programFromRules({ condition: ALWAYS, action: named });
     const run = armed(program, { backpack: { stick: 1, club: 1 } });
-    const result = resolveCombat(run, "wolf", program);
+    const result = resolveCombat(run, "fox", program);
 
     assert.deepEqual(result.exchanges[0].characterAction, {
       ruleId: 1,
@@ -486,14 +453,16 @@ test("a strike at an empty main hand takes the weapon it names from the backpack
       refill: true,
       damage,
       creatureHealth: wolf,
-      characterHealth: 93,
+      characterHealth: 100,
       broke: false,
+      missed: false,
+      reaction: null,
     });
     assert.equal(result.exchanges[1].characterAction.refill, false);
     assert.equal(result.gear.mainHand, taken);
     assert.equal(result.backpack[taken], 0);
     assert.equal(result.backpack[left], 1);
-    // A club taken into the hand takes its piece with it, worn by the two blows the wolf's 24 health
+    // A club taken into the hand takes its piece with it, worn by the two blows the fox's 24 health
     // took (D-145); a stick has none to take.
     assert.deepEqual(
       result.gearPieces.mainHand,
@@ -538,7 +507,7 @@ test("a weapon laid on the data is a target of the strike and deals the damage i
       backpack: { mace: 1 },
       skills: strongerStrike(1),
     });
-    const first = resolveCombat(run, "wolf", program).exchanges[0]
+    const first = resolveCombat(run, "fox", program).exchanges[0]
       .characterAction;
 
     assert.equal(first.damage, 22);

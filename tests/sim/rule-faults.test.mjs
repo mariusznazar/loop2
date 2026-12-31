@@ -13,6 +13,8 @@ import {
 import { reachOf } from "../../dist/browser/sim/understanding.js";
 import { all, any } from "./reference-programs.mjs";
 import { newKnowingGame } from "./understanding-fixture.mjs";
+// The fox of this file, 24 health and bites of 3 and 8, is the one the fixture lays.
+import "./small-fox-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
 const stockBelow = (value, item = "stick") => ({
@@ -360,7 +362,7 @@ test("a threshold is silent where the item can come another way", async (t) => {
   await t.test("a creature of the map leaves it", () => {
     const loot = [{ item: "stick", count: 1 }];
     withData(CREATURES.wolf, "loot", loot, () => {
-      assert.equal(faultsOf(program, { mapId: "forestDeep" })[2], undefined);
+      assert.equal(faultsOf(program, { mapId: "forestPack" })[2], undefined);
       assert.deepEqual(faultsOf(program)[2], threshold(6, 4));
     });
   });
@@ -507,4 +509,19 @@ test("in the minutes of an attack a threshold is judged as a turn of combat", ()
   assert.equal(inSight(program, 2, attacked), true);
   assert.equal(inSight(program, 3, attacked), false);
   assert.equal(inSight(program, 3, runWith({ stick: 4 })), true);
+});
+
+test("in the minutes of an attack a threshold of a rule that defends is judged in the creature's turn", () => {
+  // decision: D-1263 "A program is one list of rules: in the character's turn the first feasible rule with an action other than „Odskocz” acts, and in the creature's turn the first feasible rule with „Odskocz”, its condition read on the state after the character's turn."
+  const attacked = runWith(
+    { stick: 4 },
+    { activeCombat: { creatureId: "fox" } },
+  );
+  // The fox has 24 health points, so only the state after the kick is below 24.
+  const wounded = { kind: "opponentHealthBelow", value: 24 };
+  const dodge = rule(all(atLeast(6), wounded), { kind: "dodge" });
+  const kicking = oneGroup(gather(4), dodge, rule(ALWAYS, { kind: "kick" }));
+  assert.equal(inSight(kicking, 2, attacked), true);
+  assert.equal(inSight(oneGroup(gather(4), dodge), 2, attacked), false);
+  assert.equal(inSight(kicking, 2, runWith({ stick: 4 })), false);
 });

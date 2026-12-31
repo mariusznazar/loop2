@@ -186,7 +186,7 @@ test("the first attack brings the condition into the Understanding with the tree
 });
 
 test("„Czujność” is tier 4 of „Unik przed ciosem” for 3 points and opens the condition", () => {
-  // decision: D-496 "Each of the seven branches of D-772 stands in the tier of level 4 of its skill"
+  // decision: D-496 "Each of the six branches of D-772 stands in the tier of level 4 of its skill"
   // decision: D-772 "Each branch below is no number, has one rank at the price of 3 points and gives what follows its name"
   const branch = BRANCHES.vigilance;
   assert.equal(branch.skill, "dodging");

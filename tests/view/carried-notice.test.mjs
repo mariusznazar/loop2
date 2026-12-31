@@ -9,6 +9,8 @@ import { carriedNotice } from "../../dist/browser/view/carried-notice.js";
 const NEW_VERSION =
   "Gra ma nową wersję. Twoje postacie, skrzynka i programy zostały.";
 const RESCUED = "Zapis był uszkodzony. Gra wczytała z niego to, co się dało.";
+const FIGHT_CHANGED =
+  "Czynności w walce zużywają siły, a część zwierząt broni się przed bronią: odpowiada na to warunek „Przeciwnik szykuje”.";
 
 /** A report with nothing carried away: nothing lost, no outing ended, no tree emptied. */
 const NOTHING = {
@@ -20,6 +22,7 @@ const NOTHING = {
   programsPassedOver: [],
   passedOverWords: { mageWord: "mag", makerWord: "rzemieślnik" },
   keptProgram: null,
+  fightChanged: false,
 };
 
 /** The report with the parts of `change` put over `NOTHING`. */
@@ -131,6 +134,14 @@ test("the programs whose rules the mage passes over are named in the last senten
   );
 });
 
+// decision: D-1244 "The notice above a carried game (D-96) holds one more sentence, which says that actions of a fight use up strength, that part of the animals defends against a weapon and that the condition „Przeciwnik szykuje” answers it."
+test("a game whose fight changed gets one sentence on strength, defence and the condition", () => {
+  assert.deepEqual(carriedNotice(reportWith({ fightChanged: true })), [
+    NEW_VERSION,
+    FIGHT_CHANGED,
+  ]);
+});
+
 // The sentence that names the program kept from the copy of a manual map run is no sentence of D-96,
 // so its wording is this notice's own and no decision line holds it.
 test("the program kept from the copy of a run is named in its own sentence", () => {
@@ -145,6 +156,7 @@ test("the program kept from the copy of a run is named in its own sentence", () 
 
 // decision: D-96 "After it stand, in this order, only those sentences that are true:"
 test("a full notice gives its sentences in the order of D-96", () => {
+  // decision: D-1244 "It is true for a player who knows a creature and whose game is older than the fight with announced moves, and it stands before the sentence of D-563."
   const report = {
     rescued: true,
     outingEnded: true,
@@ -169,6 +181,7 @@ test("a full notice gives its sentences in the order of D-96", () => {
     programsPassedOver: ["Tłuk i sznur", "Naprawa"],
     passedOverWords: { mageWord: "mag", makerWord: "rzemieślnik" },
     keptProgram: "Las nocą (z wyprawy)",
+    fightChanged: true,
   };
   assert.deepEqual(carriedNotice(report), [
     RESCUED,
@@ -177,6 +190,7 @@ test("a full notice gives its sentences in the order of D-96", () => {
     "Przepadło: tłuk × 2, umiejętność Wytwarzanie prostych narzędzi (Mag Jan).",
     "Programy z elementami, które nie działają w tej wersji: Las nocą.",
     "Niezapisane zmiany z wyprawy zapisano jako program „Las nocą (z wyprawy)”.",
+    FIGHT_CHANGED,
     "Broń, narzędzia i ubrania robi i naprawia teraz rzemieślnik. Mag pominie te reguły w programach: Tłuk i sznur, Naprawa.",
   ]);
 });

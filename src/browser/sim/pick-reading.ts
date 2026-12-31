@@ -24,7 +24,8 @@ export function readPick(state: GameState): PickRow[] | null {
   const run = state.run;
   const signs = ruleSigns(state);
   if (!run || !signs) return null;
-  const { groups, rules, winner } = signs.judgement;
+  // The reading is of the character's turn alone, so a rule that defends cannot start in it.
+  const { groups, rules, winner } = signs.pick;
   const rows: PickRow[] = [];
   const { program, functions } = run.copy;
   for (const group of expandedProgram(program, functions).groups) {

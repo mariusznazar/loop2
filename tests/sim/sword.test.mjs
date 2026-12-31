@@ -1,7 +1,7 @@
 // The sword, „miecz” (D-996): its row of the data with the place of its recipe, what a strike, a throw,
 // „Załóż” and „Wielka odnowa” do with it, and that „Napraw” and „Odnów” do not take it. Every number
-// below is written out by hand: it deals 18 and withstands 40 blows, so a throw deals 54, and the bear
-// starts with 70 health.
+// below is written out by hand: it deals 18 and withstands 40 blows, so a throw deals 36, and the bear
+// starts with 66 health.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { itemTargets } from "../../dist/browser/sim/action-targets.js";
@@ -100,11 +100,11 @@ test("a strike with the sword deals its damage and uses one blow", () => {
   });
   const [first] = result.exchanges;
   assert.equal(first.characterAction.damage, 18);
-  assert.equal(first.characterAction.creatureHealth, 52);
+  assert.equal(first.characterAction.creatureHealth, 48);
   assert.equal(result.gearPieces.mainHand.kind, "sword");
 });
 
-test("a thrown sword deals three times its damage and is gone", () => {
+test("a thrown sword deals twice its damage and is gone", () => {
   // decision: D-996 "„Uderz”, „Załóż”, „Rzuć”, „Wielka odnowa” and the enchantings of a weapon (D-792) act on the sword as on every other weapon."
   // decision: D-774 "The sword is a weapon kept piece by piece (D-996) and is thrown by the same rules."
   const skills = {
@@ -114,8 +114,8 @@ test("a thrown sword deals three times its damage and is gone", () => {
     hand: sword(),
     skills,
   });
-  assert.equal(result.exchanges[0].characterAction.damage, 54);
-  assert.equal(result.exchanges[0].characterAction.creatureHealth, 16);
+  assert.equal(result.exchanges[0].characterAction.damage, 36);
+  assert.equal(result.exchanges[0].characterAction.creatureHealth, 30);
   assert.equal(result.gearPieces.mainHand, null);
 });
 

@@ -15,7 +15,10 @@ import { ITEM_GROUPS } from "../../dist/browser/sim/data/item-groups.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { CAMPFIRE } from "../../dist/browser/sim/data/campfire.js";
 import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
-import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
+import {
+  CREATURES,
+  MOVE_KINDS,
+} from "../../dist/browser/sim/data/creatures.js";
 import { TRAITS } from "../../dist/browser/sim/data/traits.js";
 import {
   actionMinutes,
@@ -98,7 +101,7 @@ test("Las — głębiej has the map data, attacker, solving requirements and ope
   // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below 20 °C, and the ambient temperature stands in the game map's data"
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-133 "The page of each open map shows the sentence of its solving condition from the map's data in its section „Cel”"
-  // decision: D-142 "An attack uses the per-game-minute chance and cooldown in its map's data, with the cooldown counted from the start of the map run and from the end of each encounter; for Las — głębiej the chance is 0.01 and the cooldown protects the full 180 minutes after either point, so the first eligible minute is 181 or E+181 after an encounter ending in E"
+  // decision: D-142 "An attack uses the per-game-minute chance and cooldown in its map's data, with the cooldown counted from the start of the map run and from the end of each encounter; for Las — głębiej the chance is 0.028 and the cooldown protects the full 54 minutes after either point, so the first eligible minute is 55 or E+55 after an encounter ending in E"
   assert.deepEqual(MAPS.forestDeep, {
     name: "Las — głębiej",
     region: "Las",
@@ -115,15 +118,24 @@ test("Las — głębiej has the map data, attacker, solving requirements and ope
       { id: "stick", density: 0.6, stock: 12, renewMinutes: 30 },
       ...MAPS.forest.resources.slice(1),
     ],
-    attackers: [{ id: "wolf", chancePerMinute: 0.01, cooldownMinutes: 180 }],
+    attackers: [{ id: "fox", chancePerMinute: 0.028, cooldownMinutes: 54 }],
     solving: { streak: 540, defeatedAttacks: 2 },
     solvingText:
-      "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz dwie pokonane napaści wilka",
-    goalText: "Dziewięć godzin bez zmiany programu i dwa pokonane wilki.",
+      "540 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz dwie pokonane napaści lisa",
+    goalText: "Dziewięć godzin bez zmiany programu i dwa pokonane lisy.",
     completionText: "Las — głębiej rozwiązany",
     opensAfter: "forest",
     figure: { archetype: "cook", at: "entrance" },
   });
+});
+
+test("a fox attacks Las — głębiej and its rungs, and a wolf Las — jar and its rungs", () => {
+  // decision: D-388 "A fox attacks on the rungs of Las — głębiej too, and a wolf on Las — jar and its rungs."
+  const attackers = (id) => MAPS[id].attackers.map((attacker) => attacker.id);
+  for (const id of ["forestDeep", "forestDeep2", "forestDeep3", "forestDeep4"])
+    assert.deepEqual(attackers(id), ["fox"], id);
+  for (const id of ["forestRavine", "forestRavine2", "forestRavine3"])
+    assert.deepEqual(attackers(id), ["wolf"], id);
 });
 
 test("each map's data name its region, and the region stands in the list of regions", () => {
@@ -842,7 +854,6 @@ test("the actions the branches open carry their groups, labels, status texts and
   // decision: D-773 "„Wielka odnowa”, a spell with no target that the bought branch of the same name opens, mends outside combat, in 40 game minutes and for 30 nature energy, both the weapon kept piece by piece in the main hand and the shield in the second hand."
   // decision: D-775 "It lasts 5 game minutes and costs 35 nature energy, which leaves when the piece comes"
   // decision: D-774 "„Rzuć — {broń}”, an action of combat that the bought branch „Rzut bronią” opens, throws a weapon kept piece by piece"
-  // decision: D-771 "„Kopnij w łapę”, an action of combat with no target and no item that the bought branch „Kop w łapę” opens"
   // The words, the groups and the prices written out from the task's words for each action (D-290).
   assert.equal(ACTIONS.dismantleCampfire.label, "Rozbierz — ognisko");
   assert.equal(ACTIONS.dismantleCampfire.group, "fire");
@@ -854,15 +865,16 @@ test("the actions the branches open carry their groups, labels, status texts and
   assert.equal(ACTIONS.throwWeapon.minutes, null);
   assert.equal(
     ACTIONS.throwWeapon.description,
-    "W walce rzuca w stworzenie zrobioną bronią, która rani dużo mocniej niż cios i przepada.",
+    "W walce rzuca w stworzenie zrobioną bronią, która rani mocniej niż cios i zawsze przepada.",
   );
   assert.deepEqual(ACTIONS.throwWeapon.combat, {
     throws: "target",
-    multiplier: 3,
+    multiplier: 2,
   });
-  assert.equal(ACTIONS.kickPaw.label, "Kopnij w łapę");
-  assert.equal(ACTIONS.kickPaw.group, "combat");
-  assert.equal(ACTIONS.kickPaw.combat.leaves.divisor, 3);
+  assert.deepEqual(ACTIONS.throwWeapon.fightCost, {
+    stamina: 40,
+    natureEnergy: 4,
+  });
   assert.equal(ACTIONS.summon.label, "Przywołaj");
   assert.equal(ACTIONS.summon.group, "spells");
   assert.equal(ACTIONS.summon.question, "Co przywołać?");
@@ -1062,6 +1074,7 @@ test("combat actions carry their item requirement, combat effect and attack reve
     itemTargets: { property: "weapon" },
     revealedBy: { kind: "attackedByAny" },
     combat: { strikes: "target" },
+    fightCost: { stamina: 40, natureEnergy: 4 },
     icon: "strike",
     plate: "combat",
   });
@@ -1073,6 +1086,7 @@ test("combat actions carry their item requirement, combat effect and attack reve
     addsToBackpack: "none",
     revealedBy: { kind: "attackedByAny" },
     combat: { damage: 3 },
+    fightCost: { stamina: 0, natureEnergy: 0 },
     icon: "kick",
     plate: "combat",
   });
@@ -1083,32 +1097,58 @@ test("combat actions carry their item requirement, combat effect and attack reve
     minutes: null,
     addsToBackpack: "none",
     revealedBy: { kind: "attackedByAny" },
-    combat: { reducesNextDamageBy: 5 },
+    combat: { avoids: true },
+    fightCost: { stamina: 10, natureEnergy: 5 },
+    dodgeChance: 70,
     icon: "dodge",
     plate: "combat",
   });
+  assert.equal(
+    ACTIONS.kick.description,
+    "W walce kopie stworzenie, bez żadnej broni, i zabiera mu siły na obronę.",
+  );
+  assert.equal(
+    ACTIONS.dodge.description,
+    "W walce odskakuje w turze stworzenia i z szansą 70 % unika ciosu, ale najpierw płaci twoja tura, więc na odskok może zabraknąć sił.",
+  );
 });
 
-test("the wolf has its icon, 24 health, bites for 7 and keeps its ordered combat rules", () => {
+test("the wolf has its icon, 24 health, a bite and a leap, and dodges with its stamina", () => {
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
-  // decision: D-140 "A creature acts by pairs of condition and action kept in its data, of the same form as program rules"
-  // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie” and „Zdrowie przeciwnika” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
+  // decision: D-1240 "The wolf has 24 health and its moves are a bite of 4, an ordinary blow, and a leap of 10, a strong blow; its defence is a dodge with a chance of 30 %, and of its 30 stamina a defence costs 30 and 30 come back in a round."
   // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name, in the order of discovery with the newest thing last, the campfire among the items and the wolf among the creatures"
-  // decision: D-144 "The wolf has 24 health and a strike of 7 damage, follows „Zdrowie poniżej 8 → Odskocz; Zawsze → Uderz”, and its dodge gives up its action with no protection"
   assert.deepEqual(withoutPinnedWords(CREATURES.wolf), {
     name: "wilk",
     nameWith: "wilkiem",
     icon: "wolf",
     revealedBy: { kind: "attacked", creature: "wolf" },
     health: 24,
-    strikeDamage: 7,
-    rules: [
+    strikeDamage: 10,
+    moves: [
       {
-        condition: { kind: "healthBelow", value: 8 },
-        action: { kind: "dodge" },
+        id: "bite",
+        kind: "blow",
+        damage: 4,
+        frame: 0,
+        announced: "szykuje się do ugryzienia",
+        carriedOut: "gryzie",
       },
-      { condition: { kind: "always" }, action: { kind: "strike" } },
+      {
+        id: "leap",
+        kind: "strongBlow",
+        damage: 10,
+        frame: 4,
+        announced: "szykuje się do skoku",
+        carriedOut: "skacze",
+      },
     ],
+    defence: {
+      kind: "dodge",
+      chance: 30,
+      against: ["strike", "kick"],
+      stamina: { max: 30, cost: 30, regain: 30 },
+    },
+    defenceWords: "unika ciosu bronią i kopnięcia",
     // The loot a beaten wolf leaves, in pieces, in the order of its row (D-480).
     loot: [
       { item: "wolfHide", count: 1 },
@@ -1117,20 +1157,115 @@ test("the wolf has its icon, 24 health, bites for 7 and keeps its ordered combat
   });
 });
 
-test("the bear has its icon, 70 health, strikes for 12 and keeps one rule, a strike", () => {
+test("the bear has its icon, 66 health, two paw blows and a crush, and counterattacks with its stamina", () => {
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
-  // decision: D-140 "A creature acts by pairs of condition and action kept in its data, of the same form as program rules"
+  // decision: D-1240 "The bear has 66 health and its moves are a paw blow of 7 and again a paw blow of 7, both ordinary, and a crush of 24, a strong blow; its defence is a counterattack of 15, and of its 100 stamina a defence costs 100 and 50 come back in a round."
   // decision: D-416 "In the tab of a kind each thing stands as a tile with its icon from the game's data and its name"
+  const paw = {
+    id: "paw",
+    kind: "blow",
+    damage: 7,
+    frame: 0,
+    announced: "szykuje się do ciosu łapą",
+    carriedOut: "bije łapą",
+  };
   assert.deepEqual(withoutPinnedWords(CREATURES.bear), {
     name: "niedźwiedź",
     nameWith: "niedźwiedziem",
     icon: "bear",
     revealedBy: { kind: "attacked", creature: "bear" },
-    health: 70,
-    strikeDamage: 12,
-    rules: [{ condition: { kind: "always" }, action: { kind: "strike" } }],
+    health: 66,
+    strikeDamage: 24,
+    moves: [
+      paw,
+      paw,
+      {
+        id: "crush",
+        kind: "strongBlow",
+        damage: 24,
+        frame: 5,
+        announced: "szykuje się do przygniecenia",
+        carriedOut: "przygniata",
+      },
+    ],
+    defence: {
+      kind: "counterattack",
+      damage: 15,
+      against: ["strike", "kick"],
+      stamina: { max: 100, cost: 100, regain: 50 },
+    },
+    defenceWords: "na cios bronią odpowiada ciosem",
     // The loot a beaten bear leaves: one fur (D-480).
     loot: [{ item: "bearFur", count: 1 }],
+  });
+});
+
+test("the fox has its icon, 30 health, a bite and a strong bite, and no defence", () => {
+  // decision: D-1240 "The fox has 30 health and its moves are a bite of 4, an ordinary blow, and a strong bite of 10, a strong blow; it has no defence."
+  assert.deepEqual(withoutPinnedWords(CREATURES.fox), {
+    name: "lis",
+    nameWith: "lisem",
+    icon: "fox",
+    revealedBy: { kind: "attacked", creature: "fox" },
+    health: 30,
+    strikeDamage: 10,
+    moves: [
+      {
+        id: "bite",
+        kind: "blow",
+        damage: 4,
+        frame: 0,
+        announced: "szykuje się do ukąszenia",
+        carriedOut: "kąsa",
+      },
+      {
+        id: "strongBite",
+        kind: "strongBlow",
+        damage: 10,
+        frame: 0,
+        announced: "szykuje się do mocnego ukąszenia",
+        carriedOut: "mocno kąsa",
+      },
+    ],
+    defenceWords: "się nie broni",
+    loot: [],
+  });
+});
+
+test("„Przeciwnik szykuje” picks an ordinary blow, a strong blow or „obronę”", () => {
+  // decision: D-1242 "The condition „Przeciwnik szykuje” asks for the kind of the blow the creature announced in the round, an ordinary blow or a strong blow, or for „obronę”"
+  assert.deepEqual(
+    Object.entries(MOVE_KINDS).map(([kind, { label }]) => [kind, label]),
+    [
+      ["blow", "zwykły cios"],
+      ["strongBlow", "mocny cios"],
+      ["guard", "obronę"],
+    ],
+  );
+});
+
+test("„Podcięcie” and „Kontra” carry their ranks, prices, effects and descriptions", () => {
+  // decision: D-498 "Each rank of a branch gives the effect below, and the ranks of a branch cost the points listed, in order: „Podcięcie” has one rank for 3 points, with which a creature that was preparing a defence at the announcement and was hit by „Kopnij” still deals the blow it announced and loses the next round, with no attack and no defence, while without it „Kopnij” throws nothing over; „Kontra” +2 damage to the creature at each successful „Odskocz”, prices 2, 2."
+  const read = (id) => {
+    const { skill, tier, name, description, costs, effect } = BRANCHES[id];
+    return { skill, tier, name, description, costs, effect };
+  };
+  assert.deepEqual(read("legSweep"), {
+    skill: "kicking",
+    tier: 4,
+    name: "Podcięcie",
+    description:
+      "Kopnięte stworzenie, które szykowało obronę, leży przez następną rundę",
+    costs: [3],
+    effect: { kind: "throwsOver", actions: ["kick"], amount: 1 },
+  });
+  assert.deepEqual(read("counter"), {
+    skill: "dodging",
+    tier: 1,
+    name: "Kontra",
+    description: "Każdy udany odskok bez tarczy w ręce rani stworzenie",
+    costs: [2, 2],
+    effect: { kind: "dodgeDamage", amount: 2 },
   });
 });
 
@@ -1140,7 +1275,8 @@ test("each action names its group and each condition its group in the pick", () 
   // decision: D-290 "The pick of an action sets the actions in seven named groups: Ruch — „Eksploruj”, „Wędruj”, „Idź”, „Idź — ognisko”; Zbieranie — „Zbierz”, „Obchód”, „Odłup”, „Rozłup”, „Wyrzuć”; Ogień — „Wytwórz — ognisko”, „Zapal — ognisko”, „Zapal”, „Skrzesaj — ognisko”, „Skrzesaj”, „Zasil”; Żywność — „Zjedz”; Walka — „Uderz”, „Kopnij”, „Odskocz”, „Iskra”, „Podmuch”, „Zawierucha”, „Żar”, „Szron”, „Ucisk”, „Opatrz”, „Załóż”; Wytwarzanie — „Wytwórz”, „Napraw”"
   // decision: D-290 "The pick of an action sets the actions in seven named groups"
   // decision: D-290 "„Rozpal latarenką — ognisko” stands right after both „Skrzesaj” in Ogień."
-  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” and „Kopnij w łapę” right after „Kopnij” in Walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary, and the condition „Czas do możliwej napaści” last in Inne."
+  // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” in Walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary, and the condition „Czas do możliwej napaści” last in Inne."
+  // decision: D-290 "„Przeciwnik szykuje” stands right after „Zdrowie przeciwnika” in Inne."
   // decision: D-290 "„Idź — piec” stands right after „Idź — ognisko” in Ruch, „Rozpal — piec”, „Dołóż do pieca” and „Rozdmuchaj — piec” in this order right after „Zasil” in Ogień, „Przekuj” in Wytwarzanie, and the conditions „Czas palenia pieca” and „Piec tutaj” right after those of the campfire in Teren."
   // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Miejsce wyposażenia; Plecak — Zapas, Wolne miejsca w plecaku; Teren — Tu leży, Czas palenia ogniska, Ognisko tutaj; and Inne — Zawsze, Zdrowie przeciwnika."
   assert.deepEqual(
@@ -1175,7 +1311,6 @@ test("each action names its group and each condition its group in the pick", () 
       ["strike", "combat"],
       ["throwWeapon", "combat"],
       ["kick", "combat"],
-      ["kickPaw", "combat"],
       ["dodge", "combat"],
       ["spark", "combat"],
       ["gust", "combat"],
@@ -1208,6 +1343,7 @@ test("each action names its group and each condition its group in the pick", () 
     fedSatietyBelow: "body",
     healthBelow: "body",
     natureEnergyBelow: "body",
+    staminaBelow: "body",
     itemBelow: "backpack",
     backpackRoomBelow: "backpack",
     hereBelow: "terrain",
@@ -1219,6 +1355,7 @@ test("each action names its group and each condition its group in the pick", () 
     // D-290 places the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało.
     dishBelow: "body",
     opponentHealthBelow: "other",
+    opponentPrepares: "other",
     attackPossibleWithin: "other",
   };
   assert.deepEqual(
@@ -1230,7 +1367,12 @@ test("each action names its group and each condition its group in the pick", () 
   // D-290: „Czas do możliwej napaści” stands last in Inne.
   assert.deepEqual(
     Object.keys(CONDITIONS).filter((id) => CONDITIONS[id].group === "other"),
-    ["always", "opponentHealthBelow", "attackPossibleWithin"],
+    [
+      "always",
+      "opponentHealthBelow",
+      "opponentPrepares",
+      "attackPossibleWithin",
+    ],
   );
 });
 
@@ -1248,6 +1390,7 @@ test("each condition carries its name, the words of its two directions and its g
     fedSatietyBelow: ["Sytość wędrowców", "body", ...below],
     healthBelow: ["Zdrowie", "body", ...below],
     natureEnergyBelow: ["Energia natury", "body", ...below],
+    staminaBelow: ["Wytrzymałość", "body", ...below],
     emptyPlace: ["Miejsce wyposażenia", "body", "puste", "zajęte", "plain"],
     dishBelow: ["Działanie potrawy", "body", ...below],
     itemBelow: ["Zapas", "backpack", ...below],
@@ -1264,6 +1407,7 @@ test("each condition carries its name, the words of its two directions and its g
     furnaceLeftBelow: ["Czas palenia pieca", "terrain", ...below],
     awayFromFurnace: ["Piec tutaj", "terrain", "nie ma", "jest", "opposite"],
     opponentHealthBelow: ["Zdrowie przeciwnika", "other", ...below],
+    opponentPrepares: ["Przeciwnik szykuje", "other"],
     attackPossibleWithin: ["Czas do możliwej napaści", "other", ...below],
   };
   assert.deepEqual(
@@ -1295,6 +1439,7 @@ test("each condition suggests the action it writes or the group it opens in each
     // D-988: „Sytość wędrowców” below a number opens „Żywność”, and „co najmniej” suggests nothing.
     fedSatietyBelow: { plain: "food" },
     natureEnergyBelow: { opposite: "spells" },
+    staminaBelow: undefined,
     itemBelow: {
       plain: [
         "gather",
@@ -1315,6 +1460,7 @@ test("each condition suggests the action it writes or the group it opens in each
     campfireLeftBelow: { plain: "fire" },
     healthBelow: { plain: "combat" },
     opponentHealthBelow: { plain: "combat", opposite: "combat" },
+    opponentPrepares: { plain: "combat" },
     awayFromCampfire: { plain: "fire", opposite: "fire" },
     furnaceLeftBelow: { plain: "fire" },
     awayFromFurnace: { plain: "fire", opposite: "fire" },
@@ -2253,7 +2399,7 @@ test("the character skills grow the listed pairs of verb and target, and the wal
         "Walka bronią jednoręczną",
         [{ action: "strike" }, { action: "throwWeapon" }],
       ],
-      ["Kopanie", [{ action: "kick" }, { action: "kickPaw" }]],
+      ["Kopanie", [{ action: "kick" }]],
       ["Unik przed ciosem", [{ action: "dodge" }]],
       [
         "Opatrywanie małych ran",
@@ -2745,7 +2891,13 @@ const ROWS = [
     // place and the action that puts a piece on the gear (D-143, D-458, D-459).
     event: { kind: "attackedByAny" },
     actions: ["strike", "kick", "dodge", "spark", "gust", "equip"],
-    conditions: ["healthBelow", "opponentHealthBelow", "emptyPlace"],
+    conditions: [
+      "staminaBelow",
+      "healthBelow",
+      "opponentHealthBelow",
+      "opponentPrepares",
+      "emptyPlace",
+    ],
     items: [],
   },
   {
@@ -2813,13 +2965,6 @@ const ROWS = [
     // D-772: the branch „Rozbiórka” opens „Rozbierz — ognisko”, which its tree reveals with it.
     event: { kind: "treeDiscovered", skill: "campfireCrafting" },
     actions: ["dismantleCampfire"],
-    conditions: [],
-    items: [],
-  },
-  {
-    // D-772: the branch „Kop w łapę” opens „Kopnij w łapę”, which its tree reveals with it.
-    event: { kind: "treeDiscovered", skill: "kicking" },
-    actions: ["kickPaw"],
     conditions: [],
     items: [],
   },
@@ -2946,6 +3091,7 @@ test("each revealing event reveals exactly the actions, conditions and items of 
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie” and „Zdrowie przeciwnika” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
   // decision: D-143 "It brings the action „Załóż” and the condition „Miejsce wyposażenia” into the Understanding with them."
+  // decision: D-143 "The first attack of any creature brings the condition „Przeciwnik szykuje” (D-1242) into the Understanding as well. The first attack of any creature brings the condition „Wytrzymałość” (D-151) into the Understanding too, to every character."
   // decision: D-195 "A character skill tree with all its branches enters the Understanding in the game minute in which the player discovers the first action grown by that skill, together with any action a branch of that tree opens, and a tree whose first action the Understanding holds from the start enters with the first finished action of that skill"
   // decision: D-121 "The first gathered stone also brings the hatchet, the flint and the pickaxe."
   // decision: D-121 "The first beaten attack of a wolf (D-128) brings the hide carrier too, and the first game minute in which a character's backpack is full brings „Wyrzuć” and the condition „Wolne miejsca w plecaku”."

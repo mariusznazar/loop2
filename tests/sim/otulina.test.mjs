@@ -23,7 +23,8 @@ import { wrapLeft } from "../../dist/browser/sim/spells.js";
 import { programFromRules } from "./program-fixture.mjs";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 
-const cold = { ...MAPS.forestDeep, ambientTemperature: -10 };
+// No attack comes: the character of these cases fights none, and a fight would hold the Otulina still.
+const cold = { ...MAPS.forestDeep, ambientTemperature: -10, attackers: [] };
 const characterId = 1;
 const REAL_MS = 1760000000000;
 

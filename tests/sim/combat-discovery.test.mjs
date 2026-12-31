@@ -31,7 +31,6 @@ const SET_ACTIONS = [
   "strike",
   "throwWeapon",
   "kick",
-  "kickPaw",
   "dodge",
   "spark",
   "gust",
@@ -39,8 +38,10 @@ const SET_ACTIONS = [
   "equip",
 ];
 const SET_CONDITIONS = [
+  "staminaBelow",
   "healthBelow",
   "opponentHealthBelow",
+  "opponentPrepares",
   "emptyPlace",
   "attackPossibleWithin",
 ];
@@ -63,7 +64,6 @@ const BEAR_WITH_SET = {
     "strike",
     "throwWeapon",
     "kick",
-    "kickPaw",
     "dodge",
     "spark",
     "gust",
@@ -80,8 +80,8 @@ const BEAR_WITH_SET = {
 /** Each map by its attacker: the maps the player has solved to reach it and its protected minutes. */
 const MAPS_BY_CREATURE = {
   bear: { mapId: "wastelandDen", solved: ["wasteland"], cooldown: 50 },
-  wolf: { mapId: "forestDeep", solved: ["forest"], cooldown: 180 },
-  fox: { mapId: "forestRavine", solved: ["forestPack"], cooldown: 90 },
+  wolf: { mapId: "forestPack", solved: ["forestDeep"], cooldown: 90 },
+  fox: { mapId: "forestDeep", solved: ["forest"], cooldown: 54 },
 };
 
 /** A manual map run one game minute before the first attack of `creature`. */
@@ -120,7 +120,9 @@ test("the first attack of the bear, met before any wolf, brings the set of comba
   // decision: D-143 "It brings the action „Załóż” and the condition „Miejsce wyposażenia” into the Understanding with them."
   // decision: D-143 "The discovery leaves writing combat rules to the player; the game adds no rule at this attack"
   // decision: D-143 "The first attack of any creature brings the spells „Iskra” and „Podmuch” into the Understanding as well."
-  // decision: D-143 "With them come „Kopnij w łapę”, „Rzuć” and the condition „Czas do możliwej napaści”, which branches of the trees that enter then open (D-195)."
+  // decision: D-143 "With them come „Rzuć” and the condition „Czas do możliwej napaści”, which branches of the trees that enter then open (D-195)."
+  // decision: D-143 "The first attack of any creature brings the condition „Przeciwnik szykuje” (D-1242) into the Understanding as well."
+  // decision: D-143 "The first attack of any creature brings the condition „Wytrzymałość” (D-151) into the Understanding too, to every character."
   // decision: D-121 "The first attack of the bear brings the bear and the spells „Żar” and „Szron”, beside what the first attack of any creature brings (D-143)."
   const { before, state } = attackedBy("bear", START);
   assert.deepEqual(state.discovery, completeRevelation(BEAR_WITH_SET));

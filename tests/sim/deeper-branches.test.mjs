@@ -113,10 +113,9 @@ test("each new branch stands after the branches of its tree, in the order of the
   assert.deepEqual(orderOf("oneHandedCombat"), [
     "strongerStrike",
     "weaponThrow",
-    "parry",
   ]);
-  assert.deepEqual(orderOf("kicking"), ["heavierKick", "legSweep", "pawKick"]);
-  assert.deepEqual(orderOf("dodging"), ["agileDodge", "counter", "vigilance"]);
+  assert.deepEqual(orderOf("kicking"), ["heavierKick", "legSweep"]);
+  assert.deepEqual(orderOf("dodging"), ["counter", "vigilance"]);
   assert.deepEqual(orderOf("campfireCrafting"), [
     "carefulFeeding",
     "neatConstruction",

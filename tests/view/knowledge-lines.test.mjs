@@ -70,7 +70,7 @@ test("the known trees stand in the order of the data, each with its branches, th
     [
       ["Eksploracja", "4 gałęzie"],
       ["Zbieranie małych przedmiotów", "5 gałęzi"],
-      ["Kopanie", "3 gałęzie"],
+      ["Kopanie", "2 gałęzie"],
     ],
   );
   assert.deepEqual(
@@ -187,6 +187,8 @@ test("a branch with a number gives its value with no step bought and each step i
       { numeral: "II", value: "5 obrażeń", price: "1 pkt" },
     ],
   });
+  // Podcięcie throws the creature over and raises no number.
+  assert.equal(stepsOf("kicking", "legSweep"), null);
   // Szybkie gojenie: 0.05 and +0.05 a step, prices 2 · 3.
   assert.deepEqual(stepsOf("tending", "quickHealing"), {
     without: "0,05 zdrowia na minutę",
@@ -226,6 +228,11 @@ test("a branch of a tier above the first gives its level as „od poziomu {n}”
     ["Obchód", "od poziomu 4"],
     ["Mocne plecy", "od poziomu 5"],
     ["Zwinne palce", "od poziomu 6"],
+  ]);
+  // decision: D-496 "Each branch stands in the tier of the level of its character skill given after its name:"
+  assert.deepEqual(tiersOf("dodging"), [
+    ["Kontra", null],
+    ["Czujność", "od poziomu 4"],
   ]);
 });
 

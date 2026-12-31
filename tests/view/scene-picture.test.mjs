@@ -92,7 +92,6 @@ const COMBAT_KINDS = [
   "strike",
   "throwWeapon",
   "kick",
-  "kickPaw",
   "dodge",
   "spark",
   "gust",

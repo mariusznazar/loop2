@@ -22,6 +22,7 @@ import {
   withEdgeSolved,
   completedByAll,
 } from "./understanding-fixture.mjs";
+import "./rare-attack-fixture.mjs";
 
 const ALWAYS = { kind: "always" };
 const REAL_MS = 1760000000000;

@@ -240,7 +240,7 @@
  * draws it and, in the phone layout, the sentence of the hold. In a row the condition, content to read,
  * stands in `text`, one sentence that breaks with the width, the „→” in `text-label`, the action in
  * `text-strong` at the weight of emphasis under the condition, and the number in `text-label` in a column
- * of its own; at the right of the row stands its column of the plaques, the time and the count in
+ * of its own; at the right of the row stands its column of the plaques, the time, the count and the caption in
  * `text-label` at the size of a label, one under the other, so the connective words inside the sentence
  * and the action stand in the lightness of the text. A header is set apart from the rows under it: its
  * number and name, its heading, stand in `text-strong` at the size of a heading and the weight of
@@ -258,7 +258,8 @@
  * header a bar of `--bar-width` says what the condition is — `positive` where it holds and the rule
  * can start (of a header, one of its rules can), `warning` where it holds and the rule cannot,
  * `condition-unmet` where it does not hold. The bar says a state and takes no colour from the text
- * beside it, so it is no line at a text in the sense of D-279. A row that wins now stands on
+ * beside it, so it is no line at a text in the sense of D-279. A row that wins now, in the minutes of
+ * an attack one of each turn of a round (D-309), stands on
  * `rule-winning`, a row whose action is being carried out, where another rule wins, on
  * `rule-running`, the reason a rule cannot start in `warning`. The order of the rules below is the
  * order of strength: the state under the pointer, then the state of the rule, and the state of a row
@@ -498,8 +499,8 @@
 
 /*
  * The column at the right of a row (D-288; `RuleSide` in `rule-row.tsx`), as the mockup draws it
- * (`program.html`, line 77): the plaques, the time of one carrying out and the count, one under the
- * other, set to the right, at the size of a label in `text-label`. It stands beside the sentence, not
+ * (`program.html`, line 77): the plaques, the time of one carrying out, the count and the caption of
+ * the turn of a rule of a fight (D-1263), one under the other, set to the right, at the size of a label in `text-label`. It stands beside the sentence, not
  * in it, and does not shrink, so a long sentence breaks in its own column and never takes this one
  * under it.
  */

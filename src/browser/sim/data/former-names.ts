@@ -26,13 +26,18 @@ export type FormerCatalogue =
 export const FORMER_NAMES: Readonly<
   Record<FormerCatalogue, Readonly<Record<string, FormerEntry>>>
 > = {
-  actions: {},
+  actions: { kickPaw: { became: "kick" } },
   conditions: { itemAtLeast: { became: "itemBelow", opposite: true } },
   connectives: {},
   gearPlaces: {},
   items: {},
   skills: { toolmaking: { removed: "Wytwarzanie prostych narzędzi" } },
-  branches: { nimbleHands: { removed: "Sprawne ręce" } },
+  branches: {
+    nimbleHands: { removed: "Sprawne ręce" },
+    parry: { removed: "Parowanie" },
+    pawKick: { removed: "Kop w łapę" },
+    agileDodge: { removed: "Zwinny odskok" },
+  },
   maps: {},
   creatures: {},
   archetypes: {},

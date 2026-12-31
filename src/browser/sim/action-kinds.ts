@@ -20,7 +20,6 @@ const COMBAT_VERBS: Record<CombatVerbKind, true> = {
   strike: true,
   throwWeapon: true,
   kick: true,
-  kickPaw: true,
   dodge: true,
   pressure: true,
   spark: true,

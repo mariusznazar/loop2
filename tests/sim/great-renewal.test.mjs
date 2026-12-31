@@ -245,7 +245,7 @@ test("it lasts 40 game minutes, whatever the branches of „Odnów”", () => {
 
 test("an attack that interrupts it leaves the wear and the nature energy", () => {
   // decision: D-773 "The whole effect comes in the last game minute, and the nature energy leaves with it, so an attack that interrupts the action loses the work done and takes no energy"
-  // Attack generator state 35 draws below the 0.01 chance of Las — głębiej, whose start cooldown
+  // Attack generator state 35 draws below the 0.028 chance of Las — głębiej, whose start cooldown
   // lets the first attack fall in minute 181.
   const game = setProgram(
     createCharacter({ ...newKnowingGame(), solvedMaps: ["forest"] }, "Ala")
@@ -292,7 +292,7 @@ test("the program takes „Wielka odnowa”, which names nothing", () => {
 });
 
 test("the branch „Wielka odnowa” is tier 4 of „Rzucanie czaru Odnowa” for 3 points, opens it and is closed with its tree on Martwa strefa", () => {
-  // decision: D-496 "Each of the seven branches of D-772 stands in the tier of level 4 of its skill"
+  // decision: D-496 "Each of the six branches of D-772 stands in the tier of level 4 of its skill"
   // decision: D-772 "Each branch below is no number, has one rank at the price of 3 points and gives what follows its name"
   const branch = BRANCHES.greatRenewing;
   assert.equal(branch.skill, "renewSpell");

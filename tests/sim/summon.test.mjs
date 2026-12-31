@@ -364,7 +364,7 @@ test("a summoned berry reveals what a gathered one reveals", () => {
 
 test("an attack that interrupts it takes neither a berry nor nature energy", () => {
   // decision: D-775 "It lasts 5 game minutes and costs 35 nature energy, which leaves when the piece comes, so an attack that interrupts it takes neither energy nor a piece, and „Tańsze wyczucie” does not lower the price."
-  // Attack generator state 35 draws below the 0.01 chance of Las — głębiej, whose start cooldown
+  // Attack generator state 35 draws below the 0.028 chance of Las — głębiej, whose start cooldown
   // lets the first attack fall in minute 181.
   const state = sentWith("forestDeep", {
     current: { startMinute: 180, endMinute: 185 },
@@ -379,7 +379,7 @@ test("an attack that interrupts it takes neither a berry nor nature energy", () 
 });
 
 test("the branch „Przywołanie” closes tier 4 of „Rzucanie czaru Wyczucie” for 3 points and opens „Przywołaj” of the group Czary, after „Wyczuj”", () => {
-  // decision: D-496 "Each of the seven branches of D-772 stands in the tier of level 4 of its skill"
+  // decision: D-496 "Each of the six branches of D-772 stands in the tier of level 4 of its skill"
   // decision: D-772 "Each branch below is no number, has one rank at the price of 3 points and gives what follows its name"
   const branch = BRANCHES.summoning;
   assert.equal(branch.skill, "senseSpell");

@@ -2,7 +2,7 @@
 // empty hand takes one stick from the backpack at the strike, in the same turn, the stick stays in the
 // hand, and the turns of an encounter read the gear and the backpack as the turns before left them,
 // which the map run takes when the turns resolve. Every gear, backpack and health expected is written
-// out here; the wolf's numbers are those of D-144.
+// out here: the fox has 24 health, no defence and bites for 3 and 8.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
@@ -14,6 +14,8 @@ import {
 } from "../../dist/browser/sim/program.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import { programFromRules } from "./program-fixture.mjs";
+// The fox of this file, 24 health and bites of 3 and 8, is the one the fixture lays.
+import "./small-fox-fixture.mjs";
 
 const mapId = "forest";
 const map = MAPS[mapId];
@@ -60,11 +62,11 @@ test("a strike with a stick in the main hand takes that stick and leaves the bac
   // decision: D-456 "„Uderz — {rzecz}” takes its weapon from the main hand and from no other slot."
   const program = programFromRules({ condition: ALWAYS, action: STRIKE });
   const run = carrying(program, 2, STICK_IN_HAND);
-  const result = resolveCombat(run, "wolf", program);
+  const result = resolveCombat(run, "fox", program);
 
   assert.equal(result.outcome, "creatureDefeated");
   assert.equal(result.exchanges.length, 4);
-  assert.equal(result.characterHealth, 79);
+  assert.equal(result.characterHealth, 86);
   assert.equal(refills(result), 0);
   assert.deepEqual(result.gear, STICK_IN_HAND);
   assert.deepEqual(result.backpack, { ...NO_PIECES, stick: 2 });
@@ -78,20 +80,22 @@ test("a strike at an empty main hand takes one stick from the backpack into the 
   const run = carrying(program, 3, EMPTY_GEAR);
   const runBefore = structuredClone(run);
   const programBefore = structuredClone(program);
-  const result = resolveCombat(run, "wolf", program);
+  const result = resolveCombat(run, "fox", program);
 
-  // The four strikes of a stick held from the start: 24 − 6 × 3 = 6, then the wolf at 6 dodges.
+  // Four strikes of 6 beat the fox, which bites after each of the first three: 100 - 3 - 8 - 3 = 86.
   assert.equal(result.outcome, "creatureDefeated");
   assert.equal(result.exchanges.length, 4);
-  assert.equal(result.characterHealth, 79);
+  assert.equal(result.characterHealth, 86);
   assert.deepEqual(result.exchanges[0].characterAction, {
     ruleId: 1,
     action: STRIKE,
     refill: true,
     damage: 6,
     creatureHealth: 18,
-    characterHealth: 93,
+    characterHealth: 100,
     broke: false,
+    missed: false,
+    reaction: null,
   });
   assert.equal(refills(result), 1);
   assert.deepEqual(result.gear, STICK_IN_HAND);
@@ -328,7 +332,7 @@ test("a hatchet in a pocket of the belt leaves the damage of a strike as it is",
   const program = programFromRules({ condition: ALWAYS, action: STRIKE });
   const withoutHatchet = resolveCombat(
     holding(program, 2, STICK_IN_HAND, {}),
-    "wolf",
+    "fox",
     program,
   );
   const withHatchet = resolveCombat(
@@ -338,14 +342,14 @@ test("a hatchet in a pocket of the belt leaves the damage of a strike as it is",
       { ...STICK_IN_HAND, pocket1: "stoneHatchet" },
       { pocket1: HATCHET_PIECE },
     ),
-    "wolf",
+    "fox",
     program,
   );
 
   assert.equal(withHatchet.exchanges[0].characterAction.damage, 6);
   assert.equal(withHatchet.outcome, withoutHatchet.outcome);
   assert.equal(withHatchet.characterHealth, withoutHatchet.characterHealth);
-  assert.equal(withHatchet.characterHealth, 79);
+  assert.equal(withHatchet.characterHealth, 86);
   assert.deepEqual(
     withHatchet.exchanges.map((exchange) => exchange.characterAction?.damage),
     withoutHatchet.exchanges.map(
@@ -354,11 +358,11 @@ test("a hatchet in a pocket of the belt leaves the damage of a strike as it is",
   );
 });
 
-// A shield in the second hand takes 2 off each blow of the wolf (7 − 2 = 5). A hatchet in a pocket must
+// A shield in the second hand takes 2 off each bite of the fox: 3 and 8 become 1 and 6. A hatchet in a pocket must
 // take nothing more off and nothing less, so the blows and the character's health come out the same.
 test("a hatchet in a pocket of the belt leaves what the shield of the second hand takes off a blow as it is", () => {
   // decision: D-456 "The hatchet fits a pocket of the belt too and is no weapon: it is no target of „Uderz — {rzecz}”, and it leaves the strike, the weapon of the main hand and the shield of the second hand as they are without it."
-  // decision: D-144 "A shield in the second hand lowers the damage of each blow of a creature by the reduction of its piece, a fixed number, taken after any waiting reduction and never below zero"
+  // decision: D-144 "A shield in the second hand lowers the damage of each blow of a creature by the reduction of its piece, a fixed number, never below zero"
   const program = programFromRules({ condition: ALWAYS, action: KICK });
   const shieldOnly = resolveCombat(
     holding(
@@ -367,7 +371,7 @@ test("a hatchet in a pocket of the belt leaves what the shield of the second han
       { ...EMPTY_GEAR, secondHand: "hideShield" },
       { secondHand: SHIELD_PIECE },
     ),
-    "wolf",
+    "fox",
     program,
   );
   const shieldAndHatchet = resolveCombat(
@@ -377,7 +381,7 @@ test("a hatchet in a pocket of the belt leaves what the shield of the second han
       { ...EMPTY_GEAR, secondHand: "hideShield", pocket1: "stoneHatchet" },
       { secondHand: SHIELD_PIECE, pocket1: HATCHET_PIECE },
     ),
-    "wolf",
+    "fox",
     program,
   );
 
@@ -386,8 +390,7 @@ test("a hatchet in a pocket of the belt leaves what the shield of the second han
       .map((exchange) => exchange.creatureAction)
       .filter((record) => record?.kind === "strike")
       .map((record) => record.damage);
-  assert.ok(blows(shieldOnly).length > 0);
-  assert.ok(blows(shieldOnly).every((damage) => damage === 5));
+  assert.deepEqual(blows(shieldOnly), [1, 6, 1, 6, 1, 6, 1]);
   assert.deepEqual(blows(shieldAndHatchet), blows(shieldOnly));
   assert.equal(shieldAndHatchet.outcome, shieldOnly.outcome);
   assert.equal(shieldAndHatchet.characterHealth, shieldOnly.characterHealth);

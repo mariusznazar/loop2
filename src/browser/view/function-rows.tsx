@@ -28,7 +28,7 @@ import {
   type ListParts,
   type UseRowProps,
 } from "./rule-row.js";
-import { actionSentence, conditionSentence } from "./rule-sentence.js";
+import { actionSentence, conditionParts } from "./rule-sentence.js";
 import { valuePieces } from "./variable-words.js";
 
 /**
@@ -60,7 +60,9 @@ function ActingLines({
     const { condition, action } = filledRule(rules[at], held, use);
     return (
       <span className="rule-use-line" key={word}>
-        {`${word}: ${at + 1}. ${conditionSentence(condition, programKind)} → ${actionSentence(action)}`}
+        {`${word}: ${at + 1}. `}
+        <SentenceParts pieces={conditionParts(condition, programKind)} />
+        {` → ${actionSentence(action)}`}
       </span>
     );
   });

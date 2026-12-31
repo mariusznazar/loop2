@@ -24,6 +24,8 @@ import {
   newKnowingGame,
   withEdgeSolved,
 } from "./understanding-fixture.mjs";
+// The fox of this file, 24 health and bites of 3 and 8, is the one the fixture lays.
+import "./small-fox-fixture.mjs";
 
 const T0 = 1_760_000_000_000;
 const SENT = { mapId: "forest", characterId: 1 };
@@ -164,10 +166,10 @@ test("in a combat turn the character takes a rule only where its whole condition
   const rules = program(
     group(1, all(ALWAYS, any(hurt, weakFoe)), [
       rule(11, all(hurt, weakFoe), KICK),
-      rule(12, any(NO, all(YES, weakFoe)), DODGE),
+      rule(12, any(NO, all(YES, weakFoe)), KICK),
       rule(13, all(YES, any(NO, hurt)), KICK),
     ]),
-    group(2, ALWAYS, [rule(21, all(YES, any(NO, ALWAYS)), DODGE)]),
+    group(2, ALWAYS, [rule(21, all(YES, any(NO, ALWAYS)), KICK)]),
   );
   const { run } = sentWith([]);
   const cases = [
@@ -186,9 +188,10 @@ test("in a combat turn the character takes a rule only where its whole condition
 
 test("an encounter carries out the rule whose whole condition holds, turn by turn", () => {
   const { run } = sentWith([]);
+  // The fox has no defence: eight kicks of 3 take its 24 health.
   const result = resolveCombat(
     run,
-    "wolf",
+    "fox",
     program(
       group(1, ALWAYS, [
         rule(11, all(ALWAYS, NO), DODGE),
