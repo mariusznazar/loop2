@@ -1346,7 +1346,6 @@ for (const older of [DOCUMENT_OF_44, DOCUMENT_OF_45, DOCUMENT_OF_46]) {
   test(`a player of version ${older.version} who knows a creature knows „Przeciwnik szykuje” and „Wytrzymałość” after the carrying, and one who knows none does not`, () => {
     // invariant: saved-game-reader
     // decision: D-548 "An attack of any creature (D-128) is such an event of an entry too, and any creature the Understanding holds proves it."
-    // decision: D-143 "The first attack of any creature brings the condition „Wytrzymałość” (D-151) into the Understanding too, to every character."
     const ofFight = ["opponentPrepares", "staminaBelow"];
     const knownWith = (creatures) => {
       const document = edited(older, (game) => {
