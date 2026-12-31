@@ -532,7 +532,7 @@ test("a target of a striking action or a crafting action carries no note in a ma
   assert.equal(targetOf(craft, "rope").time, "10 min");
 });
 
-test("a condition freshly picked as „Sytość wędrowców” holds 50", () => {
+test("a condition freshly picked as „Sytość podopiecznych” holds 50", () => {
   // decision: D-1095 "„Sytość podopiecznych” reads the lowest satiety among those fed on the map (D-1090) and takes the range, the step and the first number of „Sytość”, from 0 to 100 % in steps of 1 with 50 at first"
   const program = withConditionKind(
     programFromRules({

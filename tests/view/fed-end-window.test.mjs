@@ -128,7 +128,7 @@ test("a recipe the completion brought stands in a sentence of its own, not in �
   assert.equal(text(["stick"]), "Odkryto: Patyk.");
 });
 
-test("the minutes of „Idź — wędrowcy” count in „W drodze”, those of „Nakarm” in their own piece", () => {
+test("the minutes of „Idź — podopieczni” count in „W drodze”, those of „Nakarm” in their own piece", () => {
   // decision: D-368 "Each section of why stands only where it has content: „Ostatnie minuty” only after a death, the four last entries of the chronicle other than the paragraph of the last encounter, ending with the entry of the death, each with its game minute as in the chronicle; the paragraph of the last encounter, in the words of the chronicle, in a section of its own (D-147); „Nie zadziałały ani razu”, the rules of the copy with the counter „Wykonano 0×” (D-93), each with its number, such as „2.2”, and the sentence of its row; „Na co poszedł czas”, one bar with a legend and percentages, with a piece of its own for each action of at least 8 % of the time, at most five, the rest in „reszta”, where „Idź”, „Idź — ognisko”, „Idź — piec”, „Idź — podopieczni” and „Wędruj” join as „W drodze”"
   const run = {
     ...sent().run,

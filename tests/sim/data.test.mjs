@@ -1445,7 +1445,7 @@ test("each condition carries its name, the words of its two directions and its g
     always: ["Zawsze", "other"],
     temperatureBelow: ["Temperatura", "body", ...below],
     satietyBelow: ["Sytość", "body", ...below],
-    fedSatietyBelow: ["Sytość wędrowców", "body", ...below],
+    fedSatietyBelow: ["Sytość podopiecznych", "body", ...below],
     healthBelow: ["Zdrowie", "body", ...below],
     natureEnergyBelow: ["Energia natury", "body", ...below],
     staminaBelow: ["Wytrzymałość", "body", ...below],
@@ -1494,7 +1494,7 @@ test("each condition suggests the action it writes or the group it opens in each
     hereBelow: { plain: ["walkTo"], opposite: ["gather", "chip"] },
     temperatureBelow: { plain: "fire" },
     satietyBelow: { plain: "food" },
-    // D-988: „Sytość wędrowców” below a number opens „Żywność”, and „co najmniej” suggests nothing.
+    // D-988: „Sytość podopiecznych” below a number opens „Żywność”, and „co najmniej” suggests nothing.
     fedSatietyBelow: { plain: "food" },
     natureEnergyBelow: { opposite: "spells" },
     staminaBelow: undefined,
@@ -2882,7 +2882,7 @@ test("the tree of Eksploracja, whose first action is held from the start, is rev
 /** The rows of D-121, by the revealing event: what each reveals. */
 const ROWS = [
   {
-    // D-1093: the first game minute on a map with those fed brings „Idź — wędrowcy”, „Nakarm” and „Sytość wędrowców”.
+    // D-1093: the first game minute on a map with those fed brings „Idź — podopieczni”, „Nakarm” and „Sytość podopiecznych”.
     event: { kind: "fedEntered" },
     actions: ["walkToWanderers", "feed"],
     conditions: ["fedSatietyBelow"],

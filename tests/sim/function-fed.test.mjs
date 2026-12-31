@@ -1,4 +1,4 @@
-// The walk to those fed, the feeding and „Sytość wędrowców” (D-1090) inside a function (D-1140):
+// The walk to those fed, the feeding and „Sytość podopiecznych” (D-1090) inside a function (D-1140):
 // they act in a map function, a camp function takes none of them (D-992), and a change of a function
 // in the map run sets the count of those fed to zero (D-131).
 import assert from "node:assert/strict";
@@ -24,7 +24,7 @@ import { withLaidMap } from "./laid-map.mjs";
 
 const TO_WANDERERS = { kind: "walkToWanderers" };
 const FEED = { kind: "feed", item: "berry" };
-/** „Sytość wędrowców co najmniej 50”, which holds while nobody there is hungry. */
+/** „Sytość podopiecznych co najmniej 50”, which holds while nobody there is hungry. */
 const NOT_HUNGRY = { kind: "fedSatietyBelow", value: 50, opposite: true };
 const FED = { at: { col: 3, row: 3 }, people: ["oldMan", "girl"] };
 

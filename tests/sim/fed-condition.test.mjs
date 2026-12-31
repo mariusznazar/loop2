@@ -1,5 +1,5 @@
-// What the player writes about those fed on a map (D-1090): „Sytość wędrowców”, which reads the
-// lowest satiety among them, and „Idź — wędrowcy”, the walk to their tile, over tiles not revealed.
+// What the player writes about those fed on a map (D-1090): „Sytość podopiecznych”, which reads the
+// lowest satiety among them, and „Idź — podopieczni”, the walk to their tile, over tiles not revealed.
 // Each case lays them on a map of its choice for its own time.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -43,7 +43,7 @@ const fedWith = (run, ...satieties) => ({
   fed: satieties.map((satiety) => ({ satiety, dish: null })),
 });
 
-/** Whether „Sytość wędrowców” 50 holds „poniżej” and „co najmniej”. */
+/** Whether „Sytość podopiecznych” 50 holds „poniżej” and „co najmniej”. */
 const holds = (run, value = 50) => {
   const condition = { kind: "fedSatietyBelow", value };
   return [
@@ -52,24 +52,27 @@ const holds = (run, value = 50) => {
   ];
 };
 
-fedTest("„Sytość wędrowców” compares the lowest satiety of those fed", () => {
-  // decision: D-1095 "„Sytość podopiecznych” reads the lowest satiety among those fed on the map (D-1090)"
-  const run = sent(programFromRules());
-  assert.deepEqual(holds(fedWith(run, 49, 49)), [true, false]);
-  assert.deepEqual(holds(fedWith(run, 50, 50)), [false, true]);
-  assert.deepEqual(holds(fedWith(run, 40, 90)), [true, false]);
-  assert.deepEqual(holds(fedWith(run, 90, 40)), [true, false]);
-  assert.deepEqual(holds(fedWith(run, 60, 90)), [false, true]);
-});
+fedTest(
+  "„Sytość podopiecznych” compares the lowest satiety of those fed",
+  () => {
+    // decision: D-1095 "„Sytość podopiecznych” reads the lowest satiety among those fed on the map (D-1090)"
+    const run = sent(programFromRules());
+    assert.deepEqual(holds(fedWith(run, 49, 49)), [true, false]);
+    assert.deepEqual(holds(fedWith(run, 50, 50)), [false, true]);
+    assert.deepEqual(holds(fedWith(run, 40, 90)), [true, false]);
+    assert.deepEqual(holds(fedWith(run, 90, 40)), [true, false]);
+    assert.deepEqual(holds(fedWith(run, 60, 90)), [false, true]);
+  },
+);
 
-test("„Sytość wędrowców” holds in neither direction on a map with nobody to feed", () => {
+test("„Sytość podopiecznych” holds in neither direction on a map with nobody to feed", () => {
   // decision: D-1095 "On a map with nobody to feed it holds in neither direction."
   const run = sent(programFromRules());
   assert.deepEqual(holds(run), [false, false]);
   assert.deepEqual(holds(run, 0), [false, false]);
 });
 
-test("a program takes „Sytość wędrowców” from 0 to 100 and a camp program does not", () => {
+test("a program takes „Sytość podopiecznych” from 0 to 100 and a camp program does not", () => {
   // decision: D-1095 "„Sytość podopiecznych” reads the lowest satiety among those fed on the map (D-1090) and takes the range, the step and the first number of „Sytość”, from 0 to 100 % in steps of 1 with 50 at first"
   const withValue = (value) =>
     programFromRules({
@@ -120,15 +123,15 @@ fedTest(
   },
 );
 
-test("„Idź — wędrowcy” does not start on their tile or on a map without them", () => {
+test("„Idź — podopieczni” does not start on their tile or on a map without them", () => {
   assert.equal(
     actionRefusal(sent(programFromRules()), TO_WANDERERS),
-    "nie ma tu wędrowców",
+    "nie ma tu podopiecznych",
   );
   withLaidMap("forest", { fed: FED }, () => {
     const run = sent(programFromRules());
     assert.equal(actionRefusal(run, TO_WANDERERS), null);
     const there = { ...run, character: { ...run.character, at: fedAt } };
-    assert.equal(actionRefusal(there, TO_WANDERERS), "już przy wędrowcach");
+    assert.equal(actionRefusal(there, TO_WANDERERS), "już przy podopiecznych");
   });
 });

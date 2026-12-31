@@ -267,7 +267,7 @@ test("a click on the row of a condition unfolds under it the names of the four g
       [
         "Temperatura",
         "Sytość",
-        "Sytość wędrowców",
+        "Sytość podopiecznych",
         "Zdrowie",
         "Energia natury",
         "Wytrzymałość",
@@ -282,7 +282,7 @@ test("a click on the row of a condition unfolds under it the names of the four g
       [
         "Temperatura",
         "Sytość",
-        "Sytość wędrowców",
+        "Sytość podopiecznych",
         "Zdrowie",
         "Energia natury",
         "Wytrzymałość",
@@ -514,7 +514,7 @@ test("a click on the row of the action unfolds under it step „1 Czynność” 
       "Idź",
       "Idź — ognisko",
       "Idź — piec",
-      "Idź — wędrowcy",
+      "Idź — podopieczni",
     ]);
     assert.equal(gridOf(page.root, "Cel czynności"), null, "no step 2");
     const text = squashed(panelOf(page.root));

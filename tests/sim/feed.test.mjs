@@ -146,14 +146,14 @@ fedTest("the count is read after the portion is given", () => {
   );
 });
 
-test("„nie ma tu wędrowców” is named before the missing portion", () => {
+test("„nie ma tu podopiecznych” is named before the missing portion", () => {
   // decision: D-380 "At „Nakarm” „nie ma tu podopiecznych” stands before „tego tu nie jedzą”, and both stand before the lack of the portion."
   const reasons = (items) => actionRefusal(sent(IDLE, items), feed("berry"));
-  assert.equal(reasons({}), "nie ma tu wędrowców");
-  assert.equal(reasons({ berry: 1 }), "nie ma tu wędrowców");
+  assert.equal(reasons({}), "nie ma tu podopiecznych");
+  assert.equal(reasons({ berry: 1 }), "nie ma tu podopiecznych");
   withLaidMap("forest", { fed: AWAY }, () => {
-    assert.equal(reasons({}), "nie ma tu wędrowców");
-    assert.equal(reasons({ berry: 1 }), "nie ma tu wędrowców");
+    assert.equal(reasons({}), "nie ma tu podopiecznych");
+    assert.equal(reasons({ berry: 1 }), "nie ma tu podopiecznych");
   });
   withLaidMap("forest", { fed: HERE }, () => {
     assert.equal(reasons({}), "brakuje 1 × jagoda");

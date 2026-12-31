@@ -1194,7 +1194,7 @@ test("the actions of the pick stand in seven named groups, in the order of D-290
           "Idź",
           "Idź — ognisko",
           "Idź — piec",
-          "Idź — wędrowcy",
+          "Idź — podopieczni",
         ],
       ],
       ["Zbieranie", ["Zbierz", "Obchód", "Odłup", "Rozłup", "Wyrzuć"]],
@@ -1284,7 +1284,7 @@ test("the conditions of the pick stand in four named groups, in the order of D-2
         [
           "Temperatura",
           "Sytość",
-          "Sytość wędrowców",
+          "Sytość podopiecznych",
           "Zdrowie",
           "Energia natury",
           "Wytrzymałość",

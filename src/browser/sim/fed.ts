@@ -6,7 +6,7 @@ import { eatenBody, satietyAfterMinute, satietyFallOf } from "./body.js";
 import { shortOfOne, using } from "./character.js";
 import { dishEaten } from "./cooking.js";
 import { BALANCE } from "./data/balance.js";
-import { FED_GROUP, type FedPersonId } from "./data/fed-people.js";
+import { FED_REASONS, type FedPersonId } from "./data/fed-people.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import type { MapDef } from "./data/map-defs.js";
 import { MAPS } from "./data/maps.js";
@@ -103,12 +103,12 @@ export function standsOnFedTile(
   return tile !== null && sameHex(tile, run.character.at);
 }
 
-/** Why „Idź — wędrowcy” cannot start, in the words of the player; null where it can. */
+/** Why „Idź — podopieczni” cannot start, in the words of the player; null where it can. */
 export function walkToFedRefusal(
   run: Pick<MapRun, "fed" | "mapId" | "character">,
 ): string | null {
-  if (!run.fed) return FED_GROUP.absent;
-  return standsOnFedTile(run) ? FED_GROUP.atThem : null;
+  if (!run.fed) return FED_REASONS.absent;
+  return standsOnFedTile(run) ? FED_REASONS.atThem : null;
 }
 
 /** The lowest satiety among those fed; undefined on a map without them. */
@@ -124,7 +124,7 @@ export function feedRefusal(
   item: ItemId,
 ): string | null {
   // Nobody there to be fed stands before the lack of the portion (D-380).
-  if (!standsOnFedTile(run)) return FED_GROUP.absent;
+  if (!standsOnFedTile(run)) return FED_REASONS.absent;
   return shortOfOne(run.character.backpack, item);
 }
 

@@ -281,15 +281,15 @@ export const ACTIONS = {
     description: "Idzie do pieca na mapie.",
   },
   walkToWanderers: {
-    label: "Idź — wędrowcy",
+    label: "Idź — podopieczni",
     group: "move",
-    status: "Idzie do wędrowców",
+    status: "Idzie do podopiecznych",
     minutes: null,
     addsToBackpack: "none",
     revealedBy: { kind: "fedEntered" },
     icon: "walk-to-wanderers",
     plate: "move",
-    description: "Idzie do wędrowców na mapie.",
+    description: "Idzie do podopiecznych na mapie.",
   },
   gather: {
     label: "Zbierz",
@@ -562,7 +562,7 @@ export const ACTIONS = {
     icon: "feed",
     plate: "fire",
     description:
-      "Podaje porcję jedzenia temu z wędrowców, kto ma najniższą sytość.",
+      "Podaje porcję jedzenia temu z podopiecznych, kto ma najniższą sytość.",
   },
   // „Uderz” takes the targets of the items that hold a weapon property, and in a turn of combat strikes
   // with the piece of its target that the main hand holds, for the damage that property gives.
