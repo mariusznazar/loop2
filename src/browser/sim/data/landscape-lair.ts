@@ -1,6 +1,6 @@
 /**
  * The lair: fallen trees and great root plates with a dark hollow under one of them, on snow and dark litter
- * before a tangle of storm-broken forest, and the layout of its one map (D-314, D-622).
+ * before a tangle of storm-broken forest, and the layouts of its two maps (D-314, D-622).
  */
 import type { ScenePicture } from "./scene.js";
 import type { SceneKind, SceneLayout } from "./scene-landscape.js";
@@ -78,5 +78,49 @@ export const LAIR_LAYOUTS = {
     walls: [],
     groundEnd: null,
     plaques: { left: { x: 70, y: 50 }, right: { x: 227, y: 56 } },
+  },
+  /** The hollow on the right, the smaller root plate at the left edge and a snapped trunk between fallen ones. */
+  lair2: {
+    kind: "lair",
+    strips: [{ picture: PICTURES.wall, x: 168, y: 80, mirrored: false }],
+    marks: [
+      {
+        picture: PICTURES.litterSmall,
+        x: 70,
+        near: 120,
+        far: 111,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.litterBroad,
+        x: 244,
+        near: 132,
+        far: 117,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.litterBroad,
+        x: 120,
+        near: 148,
+        far: 131,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.litterSmall,
+        x: 236,
+        near: 150,
+        far: 140,
+        mirrored: true,
+      },
+    ],
+    things: [
+      { picture: PICTURES.fallen, x: 134, y: 107, mirrored: false },
+      { picture: PICTURES.snapped, x: 190, y: 108, mirrored: false },
+      { picture: PICTURES.uprooted, x: 66, y: 113, mirrored: false },
+      { picture: PICTURES.den, x: 258, y: 109, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: null,
+    plaques: { left: { x: 22, y: 64 }, right: { x: 258, y: 56 } },
   },
 } as const satisfies Record<string, SceneLayout>;

@@ -1,6 +1,6 @@
 /**
  * The deeper forest: thick trunks cut by the upper edge of the frame before a dark wall of spruces, on snow,
- * and the layouts of its four maps (D-314, D-622).
+ * and the layouts of its five maps (D-314, D-622).
  */
 import type { ScenePicture } from "./scene.js";
 import type { SceneKind, SceneLayout } from "./scene-landscape.js";
@@ -135,5 +135,25 @@ export const DEEP_FOREST_LAYOUTS = {
     walls: [],
     groundEnd: null,
     plaques: { left: { x: 120, y: 30 }, right: { x: 216, y: 30 } },
+  },
+  /** The hunting ground: the trunks stand toward both sides, a broad one near on the left and one on the right, and a row of small spruces closes the open middle. */
+  deepForest5: {
+    kind: "deepForest",
+    strips: [{ picture: PICTURES.wall, x: 168, y: 80, mirrored: false }],
+    marks: [],
+    things: [
+      { picture: PICTURES.spruceNarrow, x: 150, y: 108, mirrored: false },
+      { picture: PICTURES.trunkSlender, x: 264, y: 108, mirrored: false },
+      { picture: PICTURES.spruceWide, x: 176, y: 109, mirrored: false },
+      { picture: PICTURES.trunkSlender, x: 122, y: 110, mirrored: false },
+      { picture: PICTURES.spruceNarrow, x: 204, y: 110, mirrored: false },
+      { picture: PICTURES.spruceWide, x: 236, y: 111, mirrored: false },
+      { picture: PICTURES.trunkBoughs, x: 82, y: 111, mirrored: false },
+      { picture: PICTURES.trunkBroad, x: 290, y: 113, mirrored: false },
+      { picture: PICTURES.trunkBroad, x: 44, y: 119, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: null,
+    plaques: { left: { x: 82, y: 30 }, right: { x: 290, y: 30 } },
   },
 } as const satisfies Record<string, SceneLayout>;
