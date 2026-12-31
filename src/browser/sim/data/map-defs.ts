@@ -179,6 +179,7 @@ export type MapDef = {
   /**
    * Which food goes from the chest into a map run on the map: `none` on one that asks for the feeding
    * of others (D-1092), `dishesOnly` on one that requires a dish (D-1290); left out, all food does.
+   * With the mark, no carcass and no meat goes in either.
    */
   foodFromChest?: "none" | "dishesOnly";
   /**

@@ -233,17 +233,37 @@ const DATA_LISTS = [
   },
   {
     id: "forestSaplings",
-    listed: ["fiber", "berry", "driedBerry", "mushroom"],
+    listed: [
+      "fiber",
+      "berry",
+      "driedBerry",
+      "mushroom",
+      "wolfCarcass",
+      "bearCarcass",
+      "meat",
+      "driedMeat",
+    ],
     letIn: ["berrySoup", "mossBrew", "mushroomsWithBerries", "stick", "flint"],
     worn: null,
   },
   {
     id: "slopeAlp",
-    listed: ["stick", "fiber", "berry", "driedBerry", "mushroom"],
+    listed: [
+      "stick",
+      "fiber",
+      "berry",
+      "driedBerry",
+      "mushroom",
+      "wolfCarcass",
+      "bearCarcass",
+      "meat",
+      "driedMeat",
+    ],
     letIn: ["berrySoup", "mossBrew", "mushroomsWithBerries", "lantern"],
     worn: null,
   },
-  // Las — rozstaje lists only what can be eaten (D-1092), so no piece in the hand is listed: no worn one.
+  // Las — rozstaje lists only what can be eaten and what is dressed or dried into it (D-1092), so no
+  // piece in the hand is listed: no worn one.
   {
     id: "forestCrossroads",
     listed: [
@@ -253,6 +273,10 @@ const DATA_LISTS = [
       "berrySoup",
       "mossBrew",
       "mushroomsWithBerries",
+      "wolfCarcass",
+      "bearCarcass",
+      "meat",
+      "driedMeat",
     ],
     letIn: ["stick", "moss", "lantern"],
     worn: null,
@@ -263,6 +287,7 @@ for (const { id, listed, letIn, worn: held } of DATA_LISTS) {
   test(`${MAPS[id].name} keeps out ${listed.join(" and ")}, and lets in ${letIn.join(", ")}`, () => {
     // invariant: trip-transfer
     // decision: D-187 "A map's data can also list items that do not go from the chest into a map run on it, each map with a list of its own or none, and the list keeps out no piece the gear holds."
+    // decision: D-1092 "Nothing that can be eaten, neither a food nor a dish, and no carcass and no meat goes from the chest into a map run on a map that asks in its solving condition for those on it to stay fed (D-136)."
     const names = (item) =>
       tripKeepsOut({ take: [entry(item, 1)], bring: [] }, MAPS[id]);
     assert.deepEqual(MAPS[id].keepsOut, listed);
@@ -303,10 +328,16 @@ for (const mapId of DISH_MAPS) {
     const foods = Object.keys(ITEMS).filter((id) => ITEMS[id].food);
     const dishes = foods.filter((id) => ITEMS[id].dish);
     assert.ok(dishes.length > 0, "precondition: the data hold a dish");
-    const keptOut = MAPS[mapId].keepsOut.filter((id) => ITEMS[id].food);
+    const carcassesAndMeat = ["wolfCarcass", "bearCarcass", "meat"];
+    const keptOut = MAPS[mapId].keepsOut.filter(
+      (id) => ITEMS[id].food || carcassesAndMeat.includes(id),
+    );
     assert.deepEqual(
       keptOut.toSorted(),
-      foods.filter((id) => !dishes.includes(id)).toSorted(),
+      [
+        ...foods.filter((id) => !dishes.includes(id)),
+        ...carcassesAndMeat,
+      ].toSorted(),
     );
   });
 
@@ -336,6 +367,10 @@ test("a food added to the data, and what it is made of, stay out of the maps tha
       "moss",
       "driedBerry",
       "mushroom",
+      "wolfCarcass",
+      "bearCarcass",
+      "meat",
+      "driedMeat",
       "trialFood",
     ]);
     assert.deepEqual(maps.forestCrossroads.keepsOut, [
@@ -346,6 +381,10 @@ test("a food added to the data, and what it is made of, stay out of the maps tha
       "berrySoup",
       "mossBrew",
       "mushroomsWithBerries",
+      "wolfCarcass",
+      "bearCarcass",
+      "meat",
+      "driedMeat",
       "trialFood",
     ]);
   } finally {

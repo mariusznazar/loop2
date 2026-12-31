@@ -962,6 +962,9 @@ function beatenWolfMinute(backpack) {
 const WOLF_ITEMS = [
   "wolfHide",
   "wolfFang",
+  "wolfCarcass",
+  "meat",
+  "driedMeat",
   "fangKnife",
   "leatherTunic",
   "hideShield",

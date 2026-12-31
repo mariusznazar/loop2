@@ -114,12 +114,13 @@ test("Las — rozstaje stands right after Zbocze III and before the maps that as
   assert.equal(ids[at + 1], "forestGlade");
 });
 
-test("Las — rozstaje keeps out everything of the data that can be eaten", () => {
+test("Las — rozstaje keeps out everything of the data that can be eaten, the carcasses and the meat", () => {
   // decision: D-1092 "The list of items such a map keeps out (D-187) names every such thing the game's data hold"
   precondition();
   const eaten = Object.keys(ITEMS).filter((id) => ITEMS[id].food);
   assert.ok(eaten.includes(DISH), "precondition: the data hold food");
-  assert.deepEqual([...MAPS.forestCrossroads.keepsOut].sort(), eaten.sort());
+  const keptOut = [...eaten, "wolfCarcass", "bearCarcass", "meat"];
+  assert.deepEqual([...MAPS.forestCrossroads.keepsOut].sort(), keptOut.sort());
 });
 
 test("a map that asks for those fed and lets food come from the chest is refused", () => {

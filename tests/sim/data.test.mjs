@@ -746,12 +746,16 @@ test("Las — rozstaje is a forest map that Las — głębiej opens, asks for th
   assert.deepEqual(map.solving, { streak: 240, fedStreak: 240 });
   assert.ok(map.solvingText.startsWith("240 minut "), map.solvingText);
   assert.deepEqual([...map.keepsOut].sort(), [
+    "bearCarcass",
     "berry",
     "berrySoup",
     "driedBerry",
+    "driedMeat",
+    "meat",
     "mossBrew",
     "mushroom",
     "mushroomsWithBerries",
+    "wolfCarcass",
   ]);
   assert.equal(
     Object.values(MAPS).some(
@@ -1705,6 +1709,10 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
     "wolfHide",
     "wolfFang",
     "bearFur",
+    "wolfCarcass",
+    "bearCarcass",
+    "meat",
+    "driedMeat",
     "stoneKnife",
     "spear",
     "fangKnife",
@@ -1834,7 +1842,7 @@ test("each item stands under its one kind", () => {
     [
       "food",
       "Jedzenie",
-      "berry driedBerry mushroom berrySoup mossBrew mushroomsWithBerries",
+      "berry driedBerry mushroom berrySoup mossBrew mushroomsWithBerries driedMeat",
     ],
     ["healing", "Leczenie", "bandage poultice"],
     ["weapons", "Broń", "club stoneKnife spear fangKnife sword"],
@@ -1851,7 +1859,7 @@ test("each item stands under its one kind", () => {
     [
       "materials",
       "Materiały i opał",
-      "stick moss fiber stone rope firewood herb wolfHide wolfFang bearFur ore",
+      "stick moss fiber stone rope firewood herb wolfHide wolfFang bearFur ore wolfCarcass bearCarcass meat",
     ],
   ]) {
     assert.equal(ITEM_GROUPS[group].label, label);
@@ -1866,6 +1874,55 @@ test("each item stands under its one kind", () => {
     "clothing",
     "materials",
   ]);
+});
+
+// Catches a carcass with another meat or number, one that does not take 5 places, meat that somebody
+// can eat, dried meat with another price, and a making that hunger stops as it stops that of the
+// dried berry.
+test("the carcasses, the meat and the dried meat hold their data", () => {
+  // decision: D-1311 "There is one „mięso” and one „suszone mięso”, the same from a wolf and from a bear, and the carcass of a bear gives more pieces of meat than that of a wolf."
+  // decision: D-1311 "How many each gives stands in the game's data (D-18), so that with no branch bought the meat fits in the places its carcass leaves (D-64)."
+  // decision: D-1310 "No character eats raw meat, on a map or at the camp."
+  // decision: D-1310 "Every character, whatever its archetype, dries it with „Wytwórz” into dried meat, as it dries berries, on a map and at the camp, and dried meat is simple food and no dish (D-1023)."
+  const carcasses = [
+    ["wolfCarcass", "wolf-carcass", "wolf", "tusza wilka", 3],
+    ["bearCarcass", "bear-carcass", "bear", "tusza niedźwiedzia", 5],
+  ];
+  for (const [id, icon, creature, name, count] of carcasses) {
+    const item = ITEMS[id];
+    assert.equal(item.name, name);
+    assert.equal(item.icon, icon);
+    assert.equal(item.keeping, "counted");
+    assert.equal(item.places, 5);
+    assert.deepEqual(item.dressing, { item: "meat", count });
+    assert.ok(item.dressing.count <= item.places, `${id} meat fits`);
+    assert.deepEqual(item.revealedBy, { kind: "beaten", creature });
+    assert.match(item.description, /„Wynieś”/);
+    assert.equal(item.food, undefined);
+  }
+  const fromEither = [
+    { kind: "beaten", creature: "wolf" },
+    { kind: "beaten", creature: "bear" },
+  ];
+  const { meat, driedMeat, driedBerry } = ITEMS;
+  assert.equal(meat.name, "mięso");
+  assert.equal(meat.icon, "meat");
+  assert.equal(meat.keeping, "counted");
+  assert.deepEqual(meat.revealedBy, fromEither);
+  for (const absent of ["food", "dish", "places", "dressing"])
+    assert.equal(meat[absent], undefined, `meat ${absent}`);
+  assert.equal(driedMeat.name, "suszone mięso");
+  assert.equal(driedMeat.icon, "dried-meat");
+  assert.equal(driedMeat.keeping, "counted");
+  assert.deepEqual(driedMeat.revealedBy, fromEither);
+  assert.deepEqual(driedMeat.food, { satiety: 50, minutes: 5 });
+  assert.equal(driedMeat.dish, undefined);
+  assert.deepEqual(driedMeat.recipe, {
+    uses: [{ item: "meat", count: 1 }],
+    minutes: 5,
+    despiteHunger: true,
+  });
+  assert.equal(driedBerry.recipe.despiteHunger, undefined);
 });
 
 // Catches ore taken as a gathered material is, without the mark of extraction, and a mark with other
@@ -2233,6 +2290,10 @@ test("every item of a resource takes its words from the resource, and every item
         "wolfHide",
         "wolfFang",
         "bearFur",
+        "wolfCarcass",
+        "bearCarcass",
+        "meat",
+        "driedMeat",
         "stoneKnife",
         "spear",
         "fangKnife",
@@ -2306,6 +2367,10 @@ test("every item carries the gender, the accusative and the instrumental of its 
       wolfHide: ["feminine", "skórę wilka", "skórą wilka"],
       wolfFang: ["masculine", "kieł wilka", "kłem wilka"],
       bearFur: ["neuter", "futro niedźwiedzia", "futrem niedźwiedzia"],
+      wolfCarcass: ["feminine", "tuszę wilka", "tuszą wilka"],
+      bearCarcass: ["feminine", "tuszę niedźwiedzia", "tuszą niedźwiedzia"],
+      meat: ["neuter", "mięso", "mięsem"],
+      driedMeat: ["neuter", "suszone mięso", "suszonym mięsem"],
       stoneKnife: ["masculine", "kamienny nóż", "kamiennym nożem"],
       spear: ["feminine", "włócznię", "włócznią"],
       fangKnife: ["masculine", "nóż z kła", "nożem z kła"],
@@ -2438,6 +2503,8 @@ test("the character skills grow the listed pairs of verb and target, and the wal
         [
           { action: "eat" },
           { action: "craft", item: "driedBerry" },
+          // decision: D-479 "The making of simple food, dried meat included, grows „Jedzenie”, which the archetypes share."
+          { action: "craft", item: "driedMeat" },
           { action: "feed" },
         ],
       ],
@@ -2960,6 +3027,9 @@ const ROWS = [
     items: [
       "wolfHide",
       "wolfFang",
+      "wolfCarcass",
+      "meat",
+      "driedMeat",
       "fangKnife",
       "leatherTunic",
       "hideShield",
@@ -2970,7 +3040,7 @@ const ROWS = [
     event: { kind: "beaten", creature: "bear" },
     actions: [],
     conditions: [],
-    items: ["bearFur", "furTunic"],
+    items: ["bearFur", "bearCarcass", "meat", "driedMeat", "furTunic"],
   },
   {
     // D-998: the actions of the branches of the tree of the furnace come with the tree.
@@ -3233,6 +3303,10 @@ test("the campfire is revealed by the first gathered stick and has an identifier
     "wolfHide",
     "wolfFang",
     "bearFur",
+    "wolfCarcass",
+    "bearCarcass",
+    "meat",
+    "driedMeat",
     "stoneKnife",
     "spear",
     "fangKnife",

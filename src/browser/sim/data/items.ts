@@ -4,6 +4,7 @@ import type { GearPlace } from "./gear.js";
 import type { ItemGroupId } from "./item-groups.js";
 import { CLOTHING_ROWS } from "./item-rows-clothing.js";
 import { DISH_ROWS } from "./item-rows-dishes.js";
+import { MEAT_ROWS } from "./item-rows-meat.js";
 import type { RevealedBy } from "./conditions.js";
 import { RESOURCES, type Gender, type ResourceId } from "./resources.js";
 
@@ -171,7 +172,14 @@ export type ItemDef = {
      * absent where it takes none.
      */
     natureEnergy?: number;
+    /** Present for a making that hunger at the camp does not stop. */
+    despiteHunger?: true;
   };
+  /**
+   * Present for a carcass: the meat its dressing gives and the number of its pieces (D-1311), the mark
+   * of a thing that is dressed.
+   */
+  dressing?: { item: ItemId; count: number };
   /** Present for an item that can be used with „Opatrz”. */
   healing?: {
     /** Health one piece restores. */
@@ -308,7 +316,8 @@ export type ItemDef = {
  * targets (D-144) and „Rzuć” those of them kept piece by piece (D-774), and `repair`, the mark of a
  * repair with a piece, gives „Napraw” its targets (D-145), and `sharpen`, the mark of a sharpening,
  * gives „Naostrz” its targets (D-561), and `patch`, the mark of a patching, gives „Załataj” its
- * targets (D-561), and `reforge` gives „Przekuj” its targets (D-995). `food`, `fuel`
+ * targets (D-561), and `reforge` gives „Przekuj” its targets (D-995), and `dressing`, the mark of a
+ * carcass, gives the dressing its targets. `food`, `fuel`
  * and `lightable` give „Zjedz”, „Zasil” and „Zapal” theirs (D-443), `fuel` „Dołóż do pieca” too, and `keeping`, the mark every row
  * carries (D-469), gives „Wyrzuć” every item (D-484). `enchantable`, the mark of a weapon that can be
  * enchanted, and `clothing` name the two lists of things an enchantment goes into (D-792), by which an
@@ -326,6 +335,7 @@ export type TargetProperty =
   | "sharpen"
   | "patch"
   | "reforge"
+  | "dressing"
   | "food"
   | "fuel"
   | "lightable"
@@ -389,8 +399,10 @@ type ItemRow = Omit<
   | "standsInFor"
   | "reforge"
   | "dish"
+  | "dressing"
 > & {
   dish?: Dish<string>;
+  dressing?: { item: string; count: number };
   standsInFor?: string;
   reforge?: { returns: { item: string; count: number } };
   revealedBy: RevealedByRow | readonly RevealedByRow[];
@@ -404,6 +416,7 @@ type ItemRow = Omit<
     minutes: number;
     workplace?: string;
     natureEnergy?: number;
+    despiteHunger?: true;
   };
   repair?: {
     uses: { item: string; count: number };
@@ -631,6 +644,7 @@ const ITEM_ROWS = {
     revealedBy: { kind: "beaten", creature: "bear" },
     keeping: "counted",
   },
+  ...MEAT_ROWS,
   stoneKnife: {
     group: "weapons",
     name: "kamienny nóż",

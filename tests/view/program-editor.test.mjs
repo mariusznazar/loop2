@@ -1512,6 +1512,10 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Skóra wilka", false, null],
         ["Kieł wilka", false, null],
         ["Futro niedźwiedzia", false, null],
+        ["Tusza wilka", false, null],
+        ["Tusza niedźwiedzia", false, null],
+        ["Mięso", false, null],
+        ["Suszone mięso", false, null],
         ["Kamienny nóż", false, null],
         ["Włócznia", false, null],
         ["Nóż z kła", false, null],
@@ -1615,6 +1619,7 @@ test("the pick of the target of „Wytwórz” and „Opatrz” holds the bandag
       ["firewood", false, false, null],
       ["torch", false, false, null],
       ["poultice", false, false, null],
+      ["driedMeat", false, false, null],
       ["stoneKnife", false, false, null],
       ["spear", false, false, null],
       ["fangKnife", false, false, null],
@@ -1872,6 +1877,7 @@ test("a second item with a recipe and a healing property becomes a target of bot
         ["firewood", false, false],
         ["torch", false, false],
         ["poultice", false, false],
+        ["driedMeat", false, false],
         ["stoneKnife", false, false],
         ["spear", false, false],
         ["fangKnife", false, false],
@@ -1969,6 +1975,7 @@ test("a second item with a recipe and a healing property becomes a target of bot
       "firewood",
       "torch",
       "poultice",
+      "driedMeat",
       "stoneKnife",
       "spear",
       "fangKnife",
@@ -2155,6 +2162,7 @@ test("the pick of the target of „Zjedz”, „Zasil” and „Zapal” names e
       ["Zupa jagodowa (1 zupa jagodowa)", false],
       ["Gorący wywar z mchu (1 gorący wywar z mchu)", false],
       ["Grzyby z jagodami (1 porcja grzybów z jagodami)", false],
+      ["Suszone mięso (1 suszone mięso)", false],
     ],
   );
   assert.deepEqual(
@@ -2189,6 +2197,7 @@ test("the pick of the target of „Zjedz”, „Zasil” and „Zapal” names e
       ["Zupa jagodowa (1 zupa jagodowa)", false],
       ["Gorący wywar z mchu (1 gorący wywar z mchu)", false],
       ["Grzyby z jagodami (1 porcja grzybów z jagodami)", false],
+      ["Suszone mięso (1 suszone mięso)", false],
     ],
   );
 });

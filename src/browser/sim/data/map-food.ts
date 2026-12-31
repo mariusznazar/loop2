@@ -8,8 +8,9 @@ import { ITEMS, type ItemId } from "./items.js";
 
 /**
  * The map with its `keepsOut` completed where it has the mark `foodFromChest`: its own list, then in
- * the order of the items every food, a dish left out under `dishesOnly`, and every ingredient of the
- * recipe of a food that is no dish, since it gives that food on the spot.
+ * the order of the items every food, a dish left out under `dishesOnly`, every ingredient of the
+ * recipe of a food that is no dish, since it gives that food on the spot, and every carcass, since it
+ * gives the meat of such a recipe (D-1092, D-1290).
  */
 export function withFoodKeptOut(map: MapDef): MapDef {
   const { foodFromChest } = map;
@@ -21,10 +22,10 @@ export function withFoodKeptOut(map: MapDef): MapDef {
       .flatMap(([, { recipe }]) => recipe?.uses.map(({ item }) => item) ?? []),
   );
   const fromData = items
-    .filter(([id, { food, dish }]) => {
+    .filter(([id, { food, dish, dressing }]) => {
       const eaten =
         food !== undefined && (foodFromChest === "none" || dish === undefined);
-      return eaten || ingredients.has(id);
+      return eaten || ingredients.has(id) || dressing !== undefined;
     })
     .map(([id]) => id);
   const keepsOut = [...new Set([...(map.keepsOut ?? []), ...fromData])];
