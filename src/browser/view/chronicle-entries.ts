@@ -13,7 +13,8 @@ import { MAPS } from "../sim/data/maps.js";
 import type { Gender } from "../sim/data/resources.js";
 import { sameVariable } from "../sim/function-uses.js";
 import { filledRule } from "../sim/function-variables.js";
-import { isCarcass, type LootEvent } from "../sim/loot.js";
+import type { LootEvent } from "../sim/loot.js";
+import { placesOf } from "../sim/places.js";
 import { innerRuleOf, isFunctionUse } from "../sim/program-functions.js";
 import { sameData } from "../sim/program-lookup.js";
 import type { GameEvent, StreakLossCause } from "../sim/run.js";
@@ -651,12 +652,12 @@ function lootList(pieces: TripEntry[]): string {
 }
 
 /**
- * Why the lost part of a loot was lost. A carcass takes several places, so it can be lost while the
+ * Why the lost part of a loot was lost. A thing of several places, as a carcass is, can be lost while the
  * backpack still has room, and „plecak pełny” would then be untrue (D-1314). The simulation gives a
  * carcass as lost only where the list „Wynieś” asked for it. Pure.
  */
 function lossReason({ lost }: LootEvent): string {
-  return lost.some(({ item }) => isCarcass(item))
+  return lost.some(({ item }) => placesOf(item) > 1)
     ? "za mało miejsca w plecaku"
     : "plecak pełny";
 }
@@ -665,7 +666,7 @@ function lossReason({ lost }: LootEvent): string {
  * The entry of the loot of a beaten attack (D-340, D-480), with no actor, at the game minute the turns
  * of its encounter resolve: „Bierze łup: {lista}” where all of it goes into the backpack, „Bierze łup:
  * {wzięte}; przepada, bo plecak pełny: {stracone}” where a part of it does, and „Łup przepada, bo plecak
- * pełny: {lista}” where none does, with another reason in both where a carcass is lost (`lossReason`).
+ * pełny: {lista}” where none does, with another reason in both where a thing of several places is lost (`lossReason`).
  * It is an action's entry, as the refill of the hand is. Null for a
  * loot with nothing taken and nothing lost. Pure.
  */
