@@ -5,7 +5,7 @@
 // catalog-lines.test.mjs and the strips in region-strips.test.mjs; this file holds what the catalog adds:
 // what it draws from them, and what a click or a typed text changes. The tab and the text live in the
 // screen (maps-screen.test.mjs), so the cases here hold them in a small parent, as the screen does. The
-// expected values are written out by hand from the data of Las and its maps. Real focus and rendering
+// expected values are written out by hand from the data of the regions and their maps. Real focus and rendering
 // are the browser check's (D-88).
 import { assert, inAct, press, typeInto, withPage } from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";

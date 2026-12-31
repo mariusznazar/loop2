@@ -5663,8 +5663,9 @@ at least 3:1 against the ground it lies on.
 - **Relations:** none
 - **Verification:** invariants: sprite-file-content · loop2-container-sprites · sprite-credits. No
   invariant and no test checks where the pixels of a picture come from, that a picture of the pack
-  gives way only to a drawing the human chose, what the picture of the region Martwa strefa shows and
-  that the merge of its drawing waits for no choice, that the campfire behind the login card is dimmed
+  gives way only to a drawing the human chose, that the picture of the region Pustkowie stands on
+  dry ground, what the picture of the region Martwa strefa shows, that it is the one the human chose, that
+  the merge of its drawing waits for no choice and that one chosen later takes its place, that the campfire behind the login card is dimmed
   with the rest of the picture, what the view draws without a file, and that the colour of an effect
   other than the frost stands out from the ground. An
   agent compares a change with that part:
@@ -5751,7 +5752,7 @@ pictures, while the mockup gives each region another; for the region Martwa stre
 strip of Pustkowie and on its picture, with „kraina: Martwa strefa” under the name of each and on its
 page — the heading of the strip says another thing than the note, and on a phone the note breaks over
 two lines; the cracked earth with the trunks seen from above, with no sky, as the other regions stand —
-no cost to the product known; the merge waiting until the human sees or chooses the drawing — no cost to the product
+its slabs of earth look a little like paving; the merge waiting until the human sees or chooses the drawing — no cost to the product
 known; for the chest of the picture band: an icon of game-icons.net drawn by a mask — a smooth drawing beside pixels, the reason this decision gives for refusing shapes the browser draws in the scene, and a new
 row in the game's credits; for the licence of the wolf: CC BY 4.0 — nothing the game needed beyond
 3.0 for the wolf, whose terms the game already kept for its icons; OGA-BY 3.0 — the same cost, and

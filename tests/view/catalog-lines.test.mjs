@@ -1,5 +1,5 @@
 // The catalog's pure functions, tested without a browser. Importing the module must not touch the DOM.
-// The expected values are written out by hand from the data of Las and its maps and from the
+// The expected values are written out by hand from the data of the regions and their maps and from the
 // rules they follow; a made-up case changes one field of a map that keeps its identifier.
 import assert from "node:assert/strict";
 import { test } from "node:test";
