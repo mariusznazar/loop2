@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { isCombatSpell } from "../../dist/browser/sim/combat-spells.js";
 import { MAPS, composeMaps } from "../../dist/browser/sim/data/maps.js";
 import { REGIONS } from "../../dist/browser/sim/data/map-defs.js";
 import { RESOURCES } from "../../dist/browser/sim/data/resources.js";
@@ -24,6 +25,7 @@ import {
   actionMinutes,
   pieceNumberBonusOf,
 } from "../../dist/browser/sim/skills.js";
+import { suppressedPair } from "../../dist/browser/sim/understanding.js";
 import { programFromRules, programWithRules } from "./program-fixture.mjs";
 import { withEdgeSolved } from "./understanding-fixture.mjs";
 
@@ -339,6 +341,21 @@ test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each run
   assert.deepEqual(openedBy("deadZone3"), []);
   assert.deepEqual(openedBy("forestRavine2"), ["forestRavine3"]);
   assert.deepEqual(openedBy("forestRavine3"), []);
+});
+
+// Catches a combat spell of the data that works on Pustkowie — głusza, which asks for a fight without the
+// combat spells (D-1340): a new one that a skill the map leaves working grows, or that no skill grows.
+test("Pustkowie — głusza suppresses every combat spell of the data", () => {
+  const spells = Object.keys(ACTIONS).filter((kind) => isCombatSpell(kind));
+  assert.ok(
+    spells.includes("spark"),
+    "precondition: „Iskra” is a combat spell",
+  );
+  assert.deepEqual(
+    spells.filter((kind) => !suppressedPair("wastelandHush", kind)),
+    [],
+    "the combat spells that work on the map",
+  );
 });
 
 /** A made-up map that opens made-up rungs: its numbers are the test's, not the game's. */
