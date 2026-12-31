@@ -157,7 +157,7 @@ export type ItemDef = {
   /**
    * Present for an item that is made with „Wytwórz”: the pieces one making uses up and the game
    * minutes it takes. One making gives one piece of the item. It uses at least one piece, so a
-   * making never raises the count of the backpack.
+   * making never raises the number of pieces in the backpack.
    */
   recipe?: {
     /** The pieces used, at least one entry, in the order of the reasons a rule gives for lacking them. */
@@ -180,7 +180,7 @@ export type ItemDef = {
   /** Present for an item a slot of the gear can hold: the one place of the gear it fits (D-456). */
   fits?: GearPlace;
   /**
-   * Present for an item that raises the backpack's height while it is worn on „Plecy”: the pieces by
+   * Present for an item that raises the backpack's height while it is worn on „Plecy”: the places by
    * which it raises it (D-64). The raise is fixed, drawn at no making, and such an item does not wear
    * (D-481).
    */
