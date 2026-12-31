@@ -1,0 +1,18 @@
+forestHunt with                     92% {"ok":462,"combat":28,"cold":10} min 488 att 14.7 beat 14.7 dmg 27.5 end 519.3
+forestHunt without any thing         0% {"combat":468,"cold":32} min - att 9.2 beat 8.2 dmg 126.3 end 320.5
+forestHunt ember                   100% {"ok":498,"combat":2} min 486 att 14.3 beat 14.2 dmg 7.9 end 503.1
+forestHunt unenchanted              92% {"ok":460,"combat":35,"cold":5} min 488 att 14.7 beat 14.6 dmg 41.8 end 518.6
+forestThreeBears with               89% {"ok":446,"combat":52,"cold":1,"hunger":1} min 540 att 9.7 beat 9.5 dmg 108.6 end 548.7
+forestThreeBears without any thing   0% {"combat":500} min - att 2.2 beat 1.2 dmg 109.8 end 120.5
+forestThreeBears ember              53% {"hunger":14,"combat":216,"ok":264,"cold":6} min 540 att 9.6 beat 9.1 dmg 137.7 end 538.3
+forestThreeBears unenchanted        53% {"combat":229,"ok":264,"hunger":4,"cold":3} min 540 att 9.6 beat 9.1 dmg 138.0 end 537.3
+wastelandHush with                  98% {"ok":492,"combat":8} min 300 att 12.5 beat 12.4 dmg 6.8 end 343.8
+wastelandHush without any thing      0% {"combat":497,"cold":3} min - att 4.7 beat 3.7 dmg 99.3 end 127.0
+wastelandHush ember                 98% {"ok":492,"combat":8} min 300 att 12.5 beat 12.4 dmg 6.8 end 343.8
+wastelandHush unenchanted           98% {"ok":492,"combat":8} min 300 att 12.5 beat 12.4 dmg 6.8 end 343.8
+forestHides with                    94% {"ok":470,"combat":22,"cold":8} min 600 att 15.5 beat 15.3 dmg 8.1 end 631.7
+forestHides without the carrier     93% {"ok":463,"cold":10,"combat":23,"hunger":4} min 600 att 15.5 beat 15.4 dmg 8.5 end 631.9
+forestHides ember                   94% {"ok":470,"combat":22,"cold":8} min 600 att 15.5 beat 15.3 dmg 8.1 end 631.7
+forestHides unenchanted             94% {"ok":470,"combat":22,"cold":8} min 600 att 15.5 beat 15.3 dmg 8.1 end 631.7
+slopeBlizzard with                  77% {"ok":387,"cold":111,"combat":2} min 625 att 1.2 beat 1.2 dmg 1.3 end 570.5
+slopeBlizzard without any thing     66% {"ok":331,"cold":168,"combat":1} min 601 att 1.1 beat 1.1 dmg 1.2 end 532.3
