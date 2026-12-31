@@ -21,6 +21,7 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/sim/data/balance.ts` | copy | — |
 | `src/browser/sim/data/branch-effects.ts` | copy | — |
 | `src/browser/sim/data/branches-of-cooking.ts` | copy | — |
+| `src/browser/sim/data/branches-of-dressing.ts` | copy | — |
 | `src/browser/sim/data/branches-of-extraction.ts` | copy | — |
 | `src/browser/sim/data/branches-of-furnace.ts` | copy | — |
 | `src/browser/sim/data/branches-of-making.ts` | copy | — |
