@@ -19,6 +19,7 @@ import {
   MARKED_USE,
   MOMENTS,
   PLAIN_WALK,
+  UNMARKED,
 } from "./rule-row-states.mjs";
 
 const players = {};
@@ -47,47 +48,59 @@ const row = (page, id) => page.locator(`${OPEN_SCREEN} [data-rule="${id}"]`);
 
 /**
  * Every row of the open list by its number: its height, what it says besides its sentence, and what of it
- * lies where it must not: a plaque over the number, the words, the collapser or the edge of the row, and
- * a count, a time or a caption that is cut.
+ * lies where it must not: a plaque over the number, the words, the collapser or the edge of the row, a
+ * count, a time or a caption that is cut, and, with `beside`, a reason of a plain rule that does not stand
+ * after its action on the line of it.
  */
-const readRows = (page) =>
-  page.locator(`${OPEN_SCREEN} .rule-list-row`).evaluateAll((rows) =>
-    rows.map((each) => {
-      const box = (part) => part.getBoundingClientRect();
-      const meets = (one, other) =>
-        one.left < other.right &&
-        other.left < one.right &&
-        one.top < other.bottom &&
-        other.top < one.bottom;
-      const all = (selector) => [...each.querySelectorAll(selector)];
-      const beside = all(
-        ".rule-number, .rule-condition, .rule-line, .rule-reason, .rule-use-line, .button",
-      );
-      const wrong = [];
-      for (const plaque of all(".rule-plaque").map(box)) {
-        for (const part of beside)
-          if (meets(plaque, box(part))) wrong.push(`over ${part.className}`);
-        const { left, top, bottom } = box(each);
-        if (plaque.left < left || plaque.top < top || plaque.bottom > bottom)
-          wrong.push("over the edge");
-      }
-      for (const part of all(".rule-count, .rule-time, .rule-turn"))
-        if (part.scrollWidth > part.clientWidth + 1 && part.clientWidth > 0)
-          wrong.push(`${part.className} cut`);
-      return {
-        number: each.querySelector(".rule-number").textContent,
-        height: Math.round(box(each).height * 10) / 10,
-        plaques: all(".rule-plaque").map((part) => part.textContent),
-        reason: each.querySelector(".rule-reason")?.textContent ?? null,
-        lost: all(".rule-reason")
-          .filter(
-            (part) =>
-              part.scrollWidth > part.clientWidth && part.clientWidth < 48,
+const readRows = (page, beside) =>
+  page.locator(`${OPEN_SCREEN} .rule-list-row`).evaluateAll(
+    (rows, inLine) =>
+      rows.map((each) => {
+        const box = (part) => part.getBoundingClientRect();
+        const meets = (one, other) =>
+          one.left < other.right &&
+          other.left < one.right &&
+          one.top < other.bottom &&
+          other.top < one.bottom;
+        const all = (selector) => [...each.querySelectorAll(selector)];
+        const texts = all(
+          ".rule-number, .rule-condition, .rule-line, .rule-reason, .rule-use-line, .button",
+        );
+        const wrong = [];
+        for (const plaque of all(".rule-plaque").map(box)) {
+          for (const part of texts)
+            if (meets(plaque, box(part))) wrong.push(`over ${part.className}`);
+          const { left, top, bottom } = box(each);
+          if (plaque.left < left || plaque.top < top || plaque.bottom > bottom)
+            wrong.push("over the edge");
+        }
+        for (const part of all(".rule-count, .rule-time, .rule-turn"))
+          if (part.scrollWidth > part.clientWidth + 1 && part.clientWidth > 0)
+            wrong.push(`${part.className} cut`);
+        const [reason] = all(".rule-act > .rule-reason").map(box);
+        const [action] = all(".rule-line").map(box);
+        if (inLine && reason !== undefined)
+          if (
+            reason.left < action.right ||
+            reason.top >= action.bottom ||
+            reason.bottom <= action.top
           )
-          .map((part) => `${each.textContent}: ${part.clientWidth} px`),
-        wrong,
-      };
-    }),
+            wrong.push("the reason off the line of the action");
+        return {
+          number: each.querySelector(".rule-number").textContent,
+          height: Math.round(box(each).height * 10) / 10,
+          plaques: all(".rule-plaque").map((part) => part.textContent),
+          reason: each.querySelector(".rule-reason")?.textContent ?? null,
+          lost: all(".rule-reason")
+            .filter(
+              (part) =>
+                part.scrollWidth > part.clientWidth && part.clientWidth < 48,
+            )
+            .map((part) => `${each.textContent}: ${part.clientWidth} px`),
+          wrong,
+        };
+      }),
+    beside,
   );
 
 for (const layout of Object.keys(LAYOUTS)) {
@@ -95,15 +108,19 @@ for (const layout of Object.keys(LAYOUTS)) {
   test(`every row of a map run is as high before, in and after a fight in the ${layout} layout`, async () => {
     // decision: D-1370 "In the program of the screen of a map run the row of a rule is as high while the rule names a reason it cannot start (D-308), while it carries the plaque „teraz” or „potem” (D-334, D-335) and while a fight goes on as it is without them, in both layouts, whether the row is that of a plain rule, of a folded function or of a rule of an unfolded one."
     // decision: D-1371 "In the computer layout the reason stands after the action, on its line, and a long action breaks early enough to leave room for the first letters of a reason, in a map run also where the rule names none."
+    // decision: D-1371 "In both a reason that does not fit is cut with „…” and never goes to a new line, and the count, the time and the caption are never cut."
     // decision: D-1372 "In the computer layout every row of the program of a map run is therefore at least 62 px high."
     const read = {};
     for (const name of Object.keys(MOMENTS))
       await game.onPage({ layout, player: players[name] }, async ({ page }) => {
         await openProgram(page);
-        const folded = await readRows(page);
+        const folded = await readRows(page, layout === "computer");
         await row(page, ACTING_USE).locator(".collapser").click();
         await settled(page);
-        read[name] = { folded, unfolded: await readRows(page) };
+        read[name] = {
+          folded,
+          unfolded: await readRows(page, layout === "computer"),
+        };
       });
     const heights = (name, fold) =>
       read[name][fold].map(({ number, height }) => `${number}: ${height}`);
@@ -273,16 +290,21 @@ test("the count of a function stands at the end of the line of its condition in 
   const phone = { layout: "phone", player: players.after };
   await game.onPage(phone, async ({ page }) => {
     await openProgram(page);
-    const [count, condition, name] = await row(page, ACTING_USE).evaluate(
-      (each) =>
-        [".rule-count", ".rule-condition", ".rule-line"].map((selector) => {
+    const [count, condition, name, whole] = await row(
+      page,
+      ACTING_USE,
+    ).evaluate((each) =>
+      [".rule-count", ".rule-condition", ".rule-line", ".rule-content"].map(
+        (selector) => {
           const { left, right, top, bottom } = each
             .querySelector(selector)
             .getBoundingClientRect();
           return { left, right, top, bottom };
-        }),
+        },
+      ),
     );
     assert.ok(count.left >= condition.right, "after the condition");
+    assert.ok(Math.abs(count.right - whole.right) <= 1, "at the end");
     assert.ok(count.top < condition.bottom && count.bottom <= name.top);
   });
 });
@@ -293,6 +315,13 @@ test("the mark of a fault stands at the right beside the whole sentence in the p
   const phone = { layout: "phone", player: players.marked };
   await game.onPage(phone, async ({ page }) => {
     await openProgram(page);
+    const box = (id, part) => row(page, id).locator(part).boundingBox();
+    const plain = await box(UNMARKED, ".rule-content");
+    const place = await box(MARKED_FIGHT, ".rule-fault-mark .button");
+    assert.ok(
+      plain.x + plain.width > place.x + place.width / 2,
+      "a row with no mark keeps its whole width",
+    );
     for (const id of [MARKED_FIGHT, MARKED_USE]) {
       const [mark, words, whole] = await row(page, id).evaluate((each) => {
         const box = (part) => {

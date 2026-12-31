@@ -161,6 +161,7 @@ function moments() {
 /** The three moments by name; before the fight two rules of the function act, after it one alone. */
 export const MOMENTS = moments();
 
+export const UNMARKED = 1;
 export const MARKED_FIGHT = 2;
 export const MARKED_USE = 3;
 
@@ -171,7 +172,7 @@ function markedRun() {
     ...PROGRAM,
     groups: [
       group(1, "Walka", [
-        rule(1, ALWAYS, longestAction(ofFight[0])),
+        rule(UNMARKED, ALWAYS, longestAction(ofFight[0])),
         rule(MARKED_FIGHT, CONTRADICTORY, longestAction(avoids)),
       ]),
       group(2, "Praca", [rule(MARKED_USE, ALWAYS, { use: 1 })]),

@@ -184,6 +184,8 @@ test("a folded row that acts next, not now, names its next rule", async () =>
 
 test("a folded row none of whose rules can start gives the reason of the first whose condition holds", async () =>
   withPage(async (page) => {
+    // decision: D-1147 "During a manual map run and on its screen after its end, until „Restart” or „Zakończ”, a rule of the copy with a function is one folded row, with one line under the name of the function that says why it cannot start or which of its rules acts (D-1373)."
+    // decision: D-1373 "Under the name of a folded function (D-1147) the program of a map run keeps one line, which gives the reason of the row (D-310), and where the row names none, the number and the action of the rule of the function that acts now, such as „4. Eksploruj”, or of the next one where none of them acts now; where there is none of these the line stands empty."
     // decision: D-1147 "The bar of the row is green when a rule of the function can start and amber when the condition holds and none can, and the mark of D-305 of a rule of the function stands on the folded row too."
     // decision: D-1147 "Where the condition of the rule that uses the function holds and no rule of the function has a condition that holds, as in an empty function, the folded row shows as that of a plain rule whose condition does not hold, with no reason."
     const stuck = functionOf(7, "Jedz", [

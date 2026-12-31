@@ -10818,7 +10818,7 @@ Under the name of a folded function (D-1147) the program of a map run keeps one 
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-1147 · derives from D-1370 · narrows D-335
+- **Relations:** derives from D-1147 · derives from D-1370 · narrows D-335 · narrows D-1371
 - **Verification:** none
 - **Origin:** none
 

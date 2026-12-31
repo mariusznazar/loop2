@@ -45,6 +45,7 @@ async function reasonIn(root, id) {
 
 test("the editing of a rule of the copy gives the reason the rule cannot start", async () =>
   withPage(async (page) => {
+    // decision: D-288 "The editing of a rule, on `panel` framed in `accent`, holds at its top „← Program” and the breadcrumb „Grupa {n} „{nazwa}” › Reguła {n.m}”, under them the rule as one sentence on `highlight`, „Gdy {warunek}, postać robi: {czynność}.”, under it, in the copy, what stops it (D-1371), then the sections „Kiedy”, holding the condition, and „Co robi”, holding the action, each under a small `accent` heading, and at its bottom „Usuń regułę”, „Kopiuj regułę” (D-987) and the main button „Gotowe” (D-306); that of a rule group holds its name and condition in the same form (D-296)."
     // decision: D-1371 "The editing of a rule of the copy shows the whole reason in `warning` under the sentence of the rule (D-288), in a place that has room for the longest reason of the game and stays, empty, where the rule names none."
     const state = sent([], rule(1, ALWAYS, EAT), rule(2, ALWAYS, EXPLORE));
     const { root } = await wired(page, state, "run");

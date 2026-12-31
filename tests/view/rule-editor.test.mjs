@@ -255,8 +255,9 @@ test("on a phone, and only there, „Przytrzymaj regułę, żeby ją przenieść
 });
 
 // Breaks: a row whose number stands inside its sentence or after it, or whose parts are read in another
-// order than the number with its plaques, the sentence with its action, the time and the count. The markup this holds is the one of tests/view/condition-lines.test.mjs
-// (`.rule-condition`, `.rule-action`), and the plaques, the time and the count in their own elements.
+// order than the number with its plaques, the sentence with its action, the time and the count. The markup
+// this holds is the one of tests/view/condition-lines.test.mjs (`.rule-condition`, `.rule-action`), and the
+// plaques, the time and the count in their own elements.
 test("a row stands as its number with its plaques, its sentence with the action under it and, after them, the time and the count", async () => {
   // decision: D-288 "The row of a rule and the header of a rule group show a condition of several as one sentence that wraps with the width, such as „A i (B lub C)”, the word of the connective, „i” or „lub”, between its parts and a bracket in round brackets in the text, and in the row of a rule the action „→ …” under the condition."
   await withPage(async (page) => {
