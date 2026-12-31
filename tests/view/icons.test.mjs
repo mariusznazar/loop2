@@ -831,6 +831,8 @@ const PACK_OF_SPRITE = {
   "forest-tree-snow.png": "Pixel Crawler",
   "fed-girl.png": OWN_DRAWING,
   "fed-log.png": OWN_DRAWING,
+  "fed-lynx-kitten.png": OWN_DRAWING,
+  "fed-lynx.png": OWN_DRAWING,
   "fed-old-man.png": OWN_DRAWING,
   "fox-bite.png": OWN_DRAWING,
   "fox-death.png": OWN_DRAWING,
