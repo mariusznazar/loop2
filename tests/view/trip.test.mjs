@@ -26,6 +26,7 @@ import {
 } from "../../dist/browser/view/trip-lines.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { BALANCE } from "../../dist/browser/sim/data/balance.js";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
   withEdgeSolved,
@@ -163,7 +164,25 @@ test("map warning appears below desired load and backpack capacity, including a 
   assert.deepEqual(tripWarnings(plan, 3, { ...MAPS.forest, carryIn: 3 }), []);
   assert.deepEqual(tripWarnings(plan, 15, { ...MAPS.forest, carryIn: 5 }), []);
   assert.deepEqual(tripWarnings(plan, 15, { ...MAPS.forest, carryIn: 0 }), [
-    "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 0 sztuk.",
+    "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 0 miejsc.",
+  ]);
+});
+
+// Catches a line that compares the entry cap with the pieces the take list names instead of their places,
+// and one that leaves „miejsc” in one form whatever the number.
+test("the map warning stands for a thing of more than one place, „miejsce” in the form its number asks for", (t) => {
+  // decision: D-188 "On the page of a map, in the card „Wyślij na wyprawę” for the picked character (D-329), „Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej {n} miejsc.” in `warning`, „miejsc” taking the form its number asks for, stands when its entry cap is below the smaller of the places that the things of the take list of that character's chosen program take together, without the items the map's list keeps out (D-187), and the height of the character's backpack (D-64)"
+  ITEMS.wolfHide.places = 5;
+  t.after(() => delete ITEMS.wolfHide.places);
+  const carcass = { take: [entry("wolfHide", 1)], bring: [] };
+  const warnings = (carryIn) =>
+    tripWarnings(carcass, 15, { ...MAPS.forest, carryIn });
+  assert.deepEqual(warnings(5), []);
+  assert.deepEqual(warnings(4), [
+    "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 4 miejsca.",
+  ]);
+  assert.deepEqual(warnings(1), [
+    "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 1 miejsce.",
   ]);
 });
 

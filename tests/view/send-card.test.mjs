@@ -864,7 +864,7 @@ test("the height of the backpack, raised by the item worn on „Plecy”, is wha
       );
       assert.equal(
         warning(),
-        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 18 sztuk.",
+        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 18 miejsc.",
       );
     } finally {
       MAPS.forest = map;
@@ -895,7 +895,7 @@ test("a map that cuts the plan shows the clipped-plan line and what enters cut, 
       const card = page.root.querySelector(".send-card");
       assert.equal(
         text(card, ".trip-warning"),
-        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 5 sztuk.",
+        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 5 miejsc.",
       );
       assert.equal(text(card, ".send-card-enters"), "Wejdzie: patyk 5");
       assert.deepEqual(kinds(card), [

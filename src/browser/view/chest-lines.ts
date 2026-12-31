@@ -6,7 +6,7 @@ import { BALANCE } from "../sim/data/balance.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { type Piece } from "../sim/pieces.js";
 import { keptPieceByPiece } from "../sim/piece-keeping.js";
-import { pieceCount } from "../sim/trip.js";
+import { placesTaken } from "../sim/places.js";
 import type { Chest } from "../sim/types.js";
 import { capitalized } from "./capitalized.js";
 import { pieceWords } from "./gear-lines.js";
@@ -59,12 +59,12 @@ export function chestTiles(
 }
 
 /**
- * The share of the chest's cap the chest fills (D-184): the pieces of all items together over the chest's
+ * The share of the chest's cap the chest fills (D-184): the places its things take together over the chest's
  * capacity from the balance data. The counts of the chest hold the pieces of the kinds kept piece by piece
- * too, one for each piece, so their sum is that number, the one the counter under the name of the tab reads
- * (`pieceCount`), and the pieces are not added again. A chest above its capacity, which a loaded document
- * may hold (D-386), reads as full: the share stops at 1. Pure.
+ * too, one for each piece, so the pieces are not added again, and the number is the one the counter under
+ * the name of the tab reads. A chest above its capacity, which a loaded document may hold (D-386), reads as
+ * full: the share stops at 1. Pure.
  */
 export function chestShare(chest: Chest): number {
-  return Math.min(pieceCount(chest.pieces) / BALANCE.chestCapacity, 1);
+  return Math.min(placesTaken(chest.pieces) / BALANCE.chestCapacity, 1);
 }

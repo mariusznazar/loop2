@@ -41,7 +41,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { BALANCE } from "../sim/data/balance.js";
 import { ARCHETYPE_WINDOWS } from "../sim/hints.js";
-import { pieceCount } from "../sim/trip.js";
+import { placesTaken } from "../sim/places.js";
 import type { CharacterId, GameState, Team } from "../sim/types.js";
 import type { ItemId } from "../sim/data/items.js";
 import type { PieceChoice } from "../sim/gear.js";
@@ -342,7 +342,7 @@ function HeadquartersView({
       key: "chest",
       text: "Skrzynka",
       counter: {
-        text: `${pieceCount(chest.pieces)} / ${BALANCE.chestCapacity}`,
+        text: `${placesTaken(chest.pieces)} / ${BALANCE.chestCapacity}`,
       },
     },
   ];

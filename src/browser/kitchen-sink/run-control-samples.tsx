@@ -134,7 +134,7 @@ function moreItems(warned: boolean): readonly MoreMenuItem[] {
   const warning: MoreMenuItem = {
     kind: "line",
     key: "cut",
-    text: "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 12 sztuk.",
+    text: "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 12 miejsc.",
     warning: true,
   };
   const end: MoreMenuItem = {

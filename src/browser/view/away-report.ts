@@ -5,11 +5,10 @@
  * cards, `team-cards.tsx`, draw them; nothing here touches the document. Nothing runs when the module
  * is imported.
  */
-import { BALANCE } from "../sim/data/balance.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { SKILLS, type SkillId } from "../sim/data/skills.js";
 import { waitingPractice } from "../sim/loop.js";
-import { pieceCount } from "../sim/trip.js";
+import { chestRoom } from "../sim/trip.js";
 import { campReportText } from "./camp-report.js";
 import { countedName } from "./counted-name.js";
 import { reportWaitedText } from "./waiting-lines.js";
@@ -237,7 +236,7 @@ export function reportSummary(
   };
 }
 
-/** Whether the chest holds as many pieces as it can; read at drawing, never stored. Pure. */
+/** Whether the things of the chest take every place of it; read at drawing, never stored. Pure. */
 export function reportChestFull(chest: Chest): boolean {
-  return pieceCount(chest.pieces) >= BALANCE.chestCapacity;
+  return chestRoom(chest) === 0;
 }

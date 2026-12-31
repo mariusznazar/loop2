@@ -473,7 +473,7 @@ test("the warning of a cut trip plan follows the current copy's take list", asyn
       await show(changed);
       assert.equal(
         warning().textContent,
-        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 2 sztuk.",
+        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 2 miejsca.",
       );
       const header = container.querySelector(".run-header");
       const names = [...header.children].map((child) => child.textContent);
@@ -523,7 +523,7 @@ test("the height of the backpack, raised by the item worn on „Plecy”, is wha
       await show(send(wearing, SENT, 1760000000000).state);
       assert.equal(
         container.querySelector(".trip-warning")?.textContent,
-        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 18 sztuk.",
+        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 18 miejsc.",
       );
     } finally {
       MAPS.forest = map;

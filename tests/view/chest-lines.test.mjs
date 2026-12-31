@@ -3,6 +3,7 @@
 // computed by the code under test (D-73).
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { chestShare, chestTiles } from "../../dist/browser/view/chest-lines.js";
 
 /** A club of the data as the chest keeps it: its damage, its blows and the wear the blows it has borne. */
@@ -62,10 +63,19 @@ test("a chest holding nothing gives no tile, and an item counted at zero gives n
 
 // Catches a share that counts the pieces of the kinds kept piece by piece twice: the counts of the chest
 // already hold one for each piece of such a kind (two clubs make `club: 2`), so a chest of 4 sticks and two
-// clubs holds 6 pieces of its cap of 60, the number the counter under the name of the tab reads, and not 8.
-test("the share of the chest is the pieces of all items together over its cap of 60, the pieces of the kinds kept piece by piece counted once", () => {
+// clubs takes 6 places of its cap of 60, the number the counter under the name of the tab reads, and not 8.
+test("the share of the chest is the places all items take together over its cap of 60, the pieces of the kinds kept piece by piece counted once", () => {
   // decision: D-184 "Siedziba shows the chest's capacity as the counter „{places} / {cap}” under the name of the tab „Skrzynka”"
   assert.equal(chestShare({ pieces: { stick: 4, club: 2 } }), 6 / 60);
   assert.equal(chestShare({ pieces: { stick: 12 } }), 12 / 60);
   assert.equal(chestShare({ pieces: {} }), 0);
+});
+
+// Catches a bar filled by the pieces of the chest where its things take places: one thing of 5 places and
+// 2 berries take 7 places of the 60, not 3.
+test("the share of the chest counts the places its things take, a thing of 5 places as 5", (t) => {
+  // decision: D-184 "Siedziba shows the chest's capacity as the counter „{places} / {cap}” under the name of the tab „Skrzynka”, such as „12 / 60”, {places} being the places its things take together, and at the top of that tab as a bar of how full the chest is"
+  ITEMS.wolfHide.places = 5;
+  t.after(() => delete ITEMS.wolfHide.places);
+  assert.equal(chestShare({ pieces: { wolfHide: 1, berry: 2 } }), 7 / 60);
 });

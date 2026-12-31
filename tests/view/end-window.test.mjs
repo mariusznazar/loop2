@@ -734,14 +734,14 @@ test("the warning of a cut trip plan stands between „Restart” and „Zakońc
       const warning = container.querySelector(".trip-warning");
       assert.equal(
         warning.textContent,
-        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 2 sztuk.",
+        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 2 miejsca.",
       );
       const names = [...buttonsOf(container).children].map(
         (child) => child.textContent,
       );
       assert.deepEqual(names, [
         "Restart",
-        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 2 sztuk.",
+        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 2 miejsca.",
         "Zakończ",
       ]);
       await show(DIED);
@@ -779,7 +779,7 @@ test("the warning of a cut trip plan reads the height of the backpack, raised by
       const { container, show } = await draw(document, cut);
       assert.equal(
         container.querySelector(".trip-warning")?.textContent,
-        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 18 sztuk.",
+        "Plan wyprawy wejdzie przycięty: mapa wpuszcza najwyżej 18 miejsc.",
       );
       await show(DIED);
       assert.equal(container.querySelector(".trip-warning"), null);
