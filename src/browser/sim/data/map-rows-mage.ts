@@ -9,7 +9,7 @@ import type { MapRow } from "./map-defs.js";
 
 export const MAGE_ROWS = {
   // Wolves without a break: the pause between two attacks gives the mage back the nature energy of about
-  // one spell, so spells alone do not carry the fights, and a weapon, which costs none, does.
+  // one spell, so spells alone do not carry the fights, and a weapon, whose strike costs less, does.
   forestHunt: {
     name: "Las — naganka",
     region: "Las",

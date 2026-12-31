@@ -2625,8 +2625,9 @@ const SWORD_GEAR = [
  * The rules of a fight with „miecz” of a mage whose shield and breastplate take most of a common blow: it
  * dodges the strong blow alone, and below 40 health each one, which saves the nature energy for
  * „Otul”; below 60 health it presses a bandage of a pocket on the wound; then it strikes with the sword,
- * with a stick where the sword has worn out, and else kicks. It strikes into the defence of a bear too: the
- * blow that answers takes less than one more round of the fight would.
+ * with a stick where the sword has worn out, and else kicks. It strikes into the defence of a bear too and
+ * takes the blow that answers, which keeps one fight for every creature; a rule that dodges while the bear
+ * prepares its defence would solve a few more map runs of Las — trzy niedźwiedzie.
  */
 const SWORD_FIGHT = [
   [any(prepares("strongBlow"), healthBelow(40)), dodge],
