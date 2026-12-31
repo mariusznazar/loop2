@@ -6,6 +6,7 @@ import { newGear } from "../../dist/browser/sim/character.js";
 import { CREATURES } from "../../dist/browser/sim/data/creatures.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { createCharacter, send } from "../../dist/browser/sim/game.js";
+import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import {
   faultInSight,
   ruleFaults,
@@ -535,6 +536,32 @@ test("in the minutes of an attack a threshold of a rule that defends is judged i
   assert.equal(inSight(kicking, 2, attacked), true);
   assert.equal(inSight(oneGroup(gather(4), dodge), 2, attacked), false);
   assert.equal(inSight(kicking, 2, runWith({ stick: 4 })), false);
+});
+
+test("a threshold of a rule that defends is not in sight where the creature does not get to strike", () => {
+  // decision: D-1263 "A program is one list of rules: in the character's turn the first feasible rule with an action other than „Odskocz” acts, and in the creature's turn the first feasible rule with „Odskocz”, its condition read on the state after the character's turn."
+  const dodge = rule(atLeast(6), { kind: "dodge" });
+  const strike = rule(ALWAYS, { kind: "strike", item: "club" });
+  const program = oneGroup(gather(4), dodge, strike);
+  const attacked = runWith(
+    { stick: 4 },
+    { activeCombat: { creatureId: "fox" } },
+  );
+  const club = pieceOfKind("club");
+  const armedWith = (damage) => ({
+    ...attacked,
+    character: {
+      ...attacked.character,
+      gear: { ...attacked.character.gear, mainHand: "club" },
+      gearPieces: {
+        ...attacked.character.gearPieces,
+        mainHand: { ...club, numbers: { ...club.numbers, damage } },
+      },
+    },
+  });
+  // The fox has 24 health points: it survives a blow of 1 and not one of 100.
+  assert.equal(inSight(program, 2, armedWith(1)), true, "precondition");
+  assert.equal(inSight(program, 2, armedWith(100)), false);
 });
 
 // decision: D-1315 "In a manual map run the mark of D-305 stands also at a rule „Opraw — {tusza}” whose carcass neither „Wynieś” nor „Zabierz” of the program that the map run carries out names, while the backpack holds none, though a creature of the map leaves such a carcass."

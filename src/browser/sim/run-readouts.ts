@@ -4,7 +4,7 @@
 // take only the span of the game, to read ahead.
 import { attackContext, firstDefenceTurn, type TurnGear } from "./combat.js";
 import { turnOfRule } from "./combat-rules.js";
-import { advanceMinutes, programOf } from "./game.js";
+import { advanceMinutes } from "./game.js";
 import { nowLine, type NextLine, type NowAndNext } from "./now-next.js";
 import { goneRuleReason } from "./gone-parts.js";
 import {
@@ -16,7 +16,6 @@ import { expandedProgram, useJudgement } from "./program-functions.js";
 import { mapRunEnded } from "./run-end.js";
 import { reachOf, type Reach } from "./understanding.js";
 import { BALANCE } from "./data/balance.js";
-import { suppressedHere } from "./surroundings.js";
 import type {
   CombatResult,
   GameMapRun,
@@ -84,7 +83,7 @@ export function ruleSigns(state: GameState): RuleSigns | null {
   const reach = reachOf(state);
   const combat = attackContext(run);
   const pick = judgeProgram(run, expanded, { reach, combat });
-  const { judgement, defence } = bothTurns(state, run, expanded, reach, pick);
+  const { judgement, defence } = bothTurns(run, expanded, reach, pick);
   const current = run.current;
   const carried =
     current?.activity.kind === "rule" &&
@@ -105,18 +104,17 @@ export function ruleSigns(state: GameState): RuleSigns | null {
  * it holds there alone or holds nothing but rules that defend.
  */
 function bothTurns(
-  state: GameState,
   run: GameMapRun,
   expanded: Program,
   reach: Reach,
   pick: ProgramJudgement,
 ): Pick<RuleSigns, "judgement" | "defence"> {
   if (!run.activeCombat) return { judgement: pick, defence: null };
-  const { id, skills } = run.character;
   const turn = firstDefenceTurn(
     run,
     run.activeCombat.creatureId,
-    programOf(state, expanded, id, skills, suppressedHere(run)),
+    expanded,
+    reach.repertoire,
   );
   const after = judgeProgram(turn.view, expanded, {
     reach,

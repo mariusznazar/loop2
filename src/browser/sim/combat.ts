@@ -38,6 +38,7 @@ import { putOn } from "./pieces.js";
 import { dodgeDraw, type DodgeSide } from "./random.js";
 import { healingOf, practiced, skillBonus } from "./skills.js";
 import { skillsHere, suppressedHere } from "./surroundings.js";
+import { programInRepertoire, type Repertoire } from "./understanding.js";
 import type {
   Body,
   CharacterSkills,
@@ -674,17 +675,20 @@ function startingFight(run: OutingRun, creatureId: CreatureId): Fight {
 }
 
 /**
- * What the defence of the first round is picked from: the map run and the context of the creature's
- * turn as the character's first turn by `program` leaves them, and whether the creature gets to
+ * What a rule of the defence is judged by in the first round: the map run and the context of the
+ * creature's turn as the character's first turn leaves them, and whether the creature gets to
  * strike, which it does not where that turn ended the fight or the fire beats it first (D-309).
+ * That turn is picked from `program` as far as `repertoire`, that of the character, holds it.
  */
 export function firstDefenceTurn(
   run: OutingRun,
   creatureId: CreatureId,
   program: Program,
+  repertoire: Repertoire,
 ): { view: RunView; context: ConditionContext; strikes: boolean } {
   const acting = actingIn(run);
-  const round = { run: acting, program, creatureId, number: 1 };
+  const usable = programInRepertoire(program, repertoire);
+  const round = { run: acting, program: usable, creatureId, number: 1 };
   const fight = startingFight(acting, creatureId);
   const { moves }: CreatureDef = CREATURES[creatureId];
   const move = moves[fight.nextMove];

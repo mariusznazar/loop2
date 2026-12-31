@@ -46,7 +46,6 @@ import {
   programInRepertoire,
   repertoireThrough,
   unmetFigure,
-  withRecipe,
 } from "./understanding.js";
 import { BALANCE, INITIAL_SEED } from "./data/balance.js";
 import { MAPS, type MapId } from "./data/maps.js";
@@ -65,6 +64,7 @@ import {
 } from "./programs.js";
 import { expandedProgram } from "./program-functions.js";
 import { programById } from "./program-lookup.js";
+import { withRecipe } from "./map-recipe.js";
 import { mixSeed } from "./random.js";
 import { isOnJourney } from "./loop-state.js";
 import { mapRunEnded } from "./run-end.js";
@@ -847,15 +847,15 @@ export function passMinutes<Run extends OutingRun>(
         event.kind === "returnedToCamp",
     );
     events.push(...finished.events.filter((event) => !ending.includes(event)));
-    // Only a completion by hand passes here; an earning loop and the camp give no recipe (D-1006).
+    // A journey goes over no map, so it gives no recipe (D-1006).
     const given =
-      finished.run.completion && map?.teaches !== undefined
-        ? withRecipe(
-            together?.understanding ?? current.understanding,
-            together?.revealed ?? null,
-            map.teaches,
-          )
-        : null;
+      map &&
+      withRecipe(
+        finished.run,
+        map,
+        together?.understanding ?? current.understanding,
+        together?.revealed ?? null,
+      );
     const shown = given ?? together;
     if (shown) {
       current = { ...current, understanding: shown.understanding };
