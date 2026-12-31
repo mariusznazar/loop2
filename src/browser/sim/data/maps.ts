@@ -8,7 +8,7 @@ import type {
   MapRow,
 } from "./map-defs.js";
 import type { ItemId } from "./items.js";
-import { COOK_ROWS } from "./map-rows-cook.js";
+import { COOK_ROWS, LYNX_ROWS } from "./map-rows-cook.js";
 import { FURNACE_ROWS } from "./map-rows-furnace.js";
 import { MAGE_ROWS } from "./map-rows-mage.js";
 import { ORE_ROWS } from "./map-rows-ore.js";
@@ -657,7 +657,7 @@ export const ROWS = {
       "Dziewięć i pół godziny bez jednej zmiany programu, z dziesięcioma kamieniami w plecaku.",
     completionText: "Zbocze III rozwiązane",
   },
-  // The maps of the cook; Las — głębiej, where she is met, opens the first of them (D-466).
+  // The first map of the cook; Las — głębiej, where she is met, opens it (D-466).
   ...COOK_ROWS,
   // The order maps of the craftsman; Zbocze, where the craftsman is met, opens each (D-542) but
   // Las — młodnik, which Las — polana opens.
@@ -879,6 +879,8 @@ export const ROWS = {
       "Dziesięć i pół godziny bez zmiany programu i dziesięć pokonanych wilków.",
     completionText: "Las — wataha III rozwiązany",
   },
+  // The second map of the cook, which Las — wataha opens; it stands after the line of its rungs (D-466).
+  ...LYNX_ROWS,
   // The maps for a mage with the things of the craftsman; Las — wataha III opens two of them (D-466).
   ...MAGE_ROWS,
 } as const satisfies Record<string, MapRow>;
