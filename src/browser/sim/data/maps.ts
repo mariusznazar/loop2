@@ -737,7 +737,7 @@ export const ROWS = {
   // in the pockets of the gear do go in, and count nothing toward the goal (D-455).
   deadZone: {
     name: "Martwa strefa",
-    region: "Pustkowie",
+    region: "Martwa strefa",
     kind: "deadZone",
     layout: "deadZone1",
     time: "noon",

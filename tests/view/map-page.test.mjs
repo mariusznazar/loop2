@@ -75,6 +75,13 @@ test("the page of a map opens with the picture of its region at twice its pixels
     ["forestEdge", "Skraj lasu", "Las", "region-las.png"],
     ["slope", "Zbocze", "Zbocze", "region-zbocze.png"],
     ["wasteland", "Pustkowie", "Pustkowie", "region-pustkowie.png"],
+    ["deadZone", "Martwa strefa", "Martwa strefa", "region-martwa-strefa.png"],
+    [
+      "deadZone3",
+      "Martwa strefa III",
+      "Martwa strefa",
+      "region-martwa-strefa.png",
+    ],
   ];
   await withPage(async (page) => {
     const screen = await mountPage(page, propsOf("forestEdge"));

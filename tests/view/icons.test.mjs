@@ -894,6 +894,7 @@ const PACK_OF_SPRITE = {
   "mushrooms.png": OWN_DRAWING,
   "ore.png": OWN_DRAWING,
   "region-las.png": "Pixel Crawler",
+  "region-martwa-strefa.png": OWN_DRAWING,
   "region-pustkowie.png": "Pixel Crawler",
   "region-zbocze.png": "Pixel Crawler",
   "sticks.png": OWN_DRAWING,
@@ -1024,22 +1025,35 @@ test("the pictures, the tile and the still picture of a kind of place are own dr
 });
 
 // invariant: sprite-credits
-test("each region of the data has its picture file in assets/sprites, Las, Zbocze and Pustkowie each with its own file, every one from the pack Pixel Crawler", () => {
-  // decision: D-271 "The picture of each region on the screen Mapy and at the top of the page of a map"
-  // Precondition: the regions of the data are the three of the task; the names of their files are the sample's, as the Choices of the task give them.
-  assert.deepEqual(maps.REGIONS, ["Las", "Zbocze", "Pustkowie"]);
+test("each region of the data has a picture file of its own in assets/sprites, those of Las, Zbocze and Pustkowie from the pack Pixel Crawler and that of Martwa strefa the game's own drawing", () => {
+  // decision: D-271 "The picture of each region but Martwa strefa, on the screen Mapy and at the top of the page of a map"
+  // decision: D-271 "The picture of the region Martwa strefa is the game's own drawing"
+  // Precondition: the regions of the data are these four; the names of their files are the sample's, as the Choices of the task give them.
+  assert.deepEqual(maps.REGIONS, [
+    "Las",
+    "Zbocze",
+    "Pustkowie",
+    "Martwa strefa",
+  ]);
   assert.deepEqual(maps.REGION_PICTURES, {
     Las: "region-las.png",
     Zbocze: "region-zbocze.png",
     Pustkowie: "region-pustkowie.png",
+    "Martwa strefa": "region-martwa-strefa.png",
   });
+  const origins = {
+    Las: "Pixel Crawler",
+    Zbocze: "Pixel Crawler",
+    Pustkowie: "Pixel Crawler",
+    "Martwa strefa": OWN_DRAWING,
+  };
   for (const region of maps.REGIONS) {
     const file = maps.REGION_PICTURES[region];
     assert.ok(
       existsSync(`${SPRITES}${file}`),
       `${region}: ${file} in assets/sprites`,
     );
-    assert.equal(PACK_OF_SPRITE[file], "Pixel Crawler", file);
+    assert.equal(PACK_OF_SPRITE[file], origins[region], file);
   }
 });
 

@@ -5639,11 +5639,16 @@ and copied into it when the application is built. A sprite file holds pixels alo
 each pack whose licence asks for a credit as long as a picture of that pack, or one altered from it,
 stands in the game.
 
-The picture of each region on the screen Mapy and at the top of the page of a map, the clearing of
-Siedziba with its chest, one still picture whatever it holds, and the picture behind the login card
-stay as they are, composed of the pictures of Pixel Crawler, save the campfire behind the login card,
+The picture of each region but Martwa strefa, on the screen Mapy and at the top of the page of a map,
+the clearing of Siedziba with its chest, one still picture whatever it holds, and the picture behind
+the login card stay as they are, composed of the pictures of Pixel Crawler, save the campfire behind the login card,
 which is the one the scene draws in full flame, dimmed with the rest of the picture, the regions
 differing by their pictures and Pustkowie standing on dry ground.
+
+The picture of the region Martwa strefa is the game's own drawing, the one the human chose, made after
+the landscape the scene shows there: cracked ash-grey earth with charred, dead trunks and no snow, under
+the sky with a burnt forest on the horizon. The merge of a drawing of this region does not wait for the
+human to choose it, and one the human chooses later takes its place.
 
 The landscapes of the scene, that of the forest (D-314) aside, are the game's own drawings, drawn in the spirit of the pictures of the pack Pixel Crawler and traced from no picture of a pack, and kept in `assets/sprites/` as the other sprites are. The landscape of the forest is composed of trees and a tile of snow that the predecessor game, loop, cut from Pixel Crawler, until the human chooses the own drawings that take their place (D-415).
 
@@ -5658,7 +5663,8 @@ at least 3:1 against the ground it lies on.
 - **Relations:** none
 - **Verification:** invariants: sprite-file-content · loop2-container-sprites · sprite-credits. No
   invariant and no test checks where the pixels of a picture come from, that a picture of the pack
-  gives way only to a drawing the human chose, that the campfire behind the login card is dimmed
+  gives way only to a drawing the human chose, what the picture of the region Martwa strefa shows and
+  that the merge of its drawing waits for no choice, that the campfire behind the login card is dimmed
   with the rest of the picture, what the view draws without a file, and that the colour of an effect
   other than the frost stands out from the ground. An
   agent compares a change with that part:
@@ -5674,12 +5680,15 @@ at least 3:1 against the ground it lies on.
     after a completion and the frost on the edges of the frame drawn by the code of the view with no
     picture file; the mushrooms of the scene drawn from nothing for the game, in the outline and the
     few colours the pack's things have; the specks standing out from the ground they rise over, snow
-    or dark earth; the picture of each region composed of sprites of Pixel Crawler, every pixel of
-    them moved unchanged, the picture of Pustkowie on dry, rust-coloured ground
+    or dark earth; the pictures of Las, Zbocze and Pustkowie composed of sprites of Pixel Crawler, every
+    pixel of them moved unchanged, that of Pustkowie on dry, rust-coloured ground; the picture of the
+    region Martwa strefa drawn for the game, with trunks, cracks, a sky and a far burnt forest like those of its landscape; a new drawing of it
+    merged before the human looked at it, and changed later because the human chose another
   - violates: a rock of Zbocze traced from a picture of a pack or cut from its sheet; a green forest, or a tree of the
-    forest cut anew from the pack's sheets; a picture of a region made from the forest of the scene
+    forest cut anew from the pack's sheets; a picture of Las, Zbocze or Pustkowie made from the forest of the scene
     recoloured by a filter of the
-    browser, or from sprites with a pixel changed; the picture of Pustkowie on snow; a picture taken from a
+    browser, or from sprites with a pixel changed; the picture of the region Martwa strefa made of that
+    of Pustkowie recoloured, composed of the pack's sprites or laid on snow; the picture of Pustkowie on snow; a picture taken from a
     further pack or traced from a picture of a pack; a picture of a pack replaced by a drawing the
     human did not choose; the cloud of dust in a colour that does not stand out from the ground it
     stands on; the hooded figure of loop as the mage of the scene; a mage, a creature, a prop, a
@@ -5721,22 +5730,29 @@ same style, so the chest is cut out of its sheet as the trees were, the clearing
 same pictures as the forest, and the pack asks for no credit of a game with no saxophone solo, so
 the game's credits stay as they are. The chest is one picture because how much it holds is said by
 the heading of the chest's section, not by the picture; accepted with it: one more cut from the
-pack's sheet. The pictures of the regions are composed from the pack the scene and the picture band
+pack's sheet. The pictures of Las, Zbocze and Pustkowie are composed from the pack the scene and the picture band
 already stand on, so no licence and no line of the credits comes with them, and each region has a
 picture of its own, as the mockup of the screen Mapy gives each region another, so that the regions
 read as
 different places; Pustkowie stands on dry, rust-coloured ground, so that it tells from Zbocze by
-more than what stands on snow. What lies on the ground of the scene of a map is a matter of the
+more than what stands on snow. The picture of the region Martwa strefa is drawn for the game after the
+landscape of its scene, so the strip and the page of its maps show the place the player enters there.
+It replaces no picture of a pack, so the merge of its drawing waits for no choice; accepted with it:
+players may see a picture the human does not like. What lies on the ground of the scene of a map is a matter of the
 scene (D-314) and not of the picture of its region.
 *Rejected:* for the forest: a green forest — another forest than the one behind the login card, and
 pictures cut from the pack's sheets; for the pictures of the regions: Pustkowie on snow, with dead
 trees, withered bushes and
-brown rocks — Zbocze and Pustkowie differ only by what stands on the snow, and Martwa strefa, a map
-of Pustkowie at 37 °C, stands on a picture of snow; the forest of the scene recoloured by a filter
+brown rocks — Zbocze and Pustkowie differ only by what stands on the snow; the forest of the scene recoloured by a filter
 of the browser for each region, as the mockup draws it — the filter makes colours no pack holds, and
 Zbocze and Pustkowie look like the same forest in another hue, with no rocks and no dead trees; one
 picture of the forest of the scene, unchanged, for every region — the regions do not differ by their
-pictures, while the mockup gives each region another; for the chest of the picture band: an icon of game-icons.net drawn by a mask — a smooth drawing beside pixels, the reason this decision gives for refusing shapes the browser draws in the scene, and a new
+pictures, while the mockup gives each region another; for the region Martwa strefa: its maps kept on the
+strip of Pustkowie and on its picture, with „kraina: Martwa strefa” under the name of each and on its
+page — the heading of the strip says another thing than the note, and on a phone the note breaks over
+two lines; the cracked earth with the trunks seen from above, with no sky, as the other regions stand —
+no cost to the product known; the merge waiting until the human sees or chooses the drawing — no cost to the product
+known; for the chest of the picture band: an icon of game-icons.net drawn by a mask — a smooth drawing beside pixels, the reason this decision gives for refusing shapes the browser draws in the scene, and a new
 row in the game's credits; for the licence of the wolf: CC BY 4.0 — nothing the game needed beyond
 3.0 for the wolf, whose terms the game already kept for its icons; OGA-BY 3.0 — the same cost, and
 few readers know the name; GPL 2.0 and GPL 3.0 — they put on distribution terms of copyleft that the
