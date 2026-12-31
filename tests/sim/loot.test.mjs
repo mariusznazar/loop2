@@ -240,8 +240,9 @@ test("a beaten wolf with the backpack at the height the item worn on „Plecy”
 
 test("a beaten bear puts its fur into the backpack", () => {
   // decision: D-480 "A beaten attack leaves the loot the data of its creature give — from each wolf 1 skin and 1 fang, from the bear 1 fur, always — as pieces of counted items, which come by themselves at the beating, with no action of the character, into the backpack in the order of the creature's row of data."
-  // The club of 12 damage and 20 blows beats the bear's 70 health in 6 strikes; the bear's 12 damage a turn
-  // needs the character's 300 health to last them, so the beating is the one this test reads.
+  // The club of 12 damage and 20 blows beats the bear's 66 health in 6 strikes; the bear's blows of 7, 7 and 24
+  // and its counterattack of 15 need the character's 300 health to last them, so the beating is the one this
+  // test reads.
   const { run, events } = resolve({
     program: CLUB,
     creature: "bear",
@@ -309,7 +310,7 @@ test("an attack the character does not beat leaves nothing: a flight by „Podmu
 
 test("an attack that leaves its creature at the limit of turns leaves nothing", () => {
   // decision: D-146 "The current data limits an encounter to 40 rounds, in each of which the character has an action and a defence; if both survive that limit the creature leaves and the attack remains unbeaten."
-  // The character holds 1000 health, so the wolf's 40 strikes of 7 damage do not kill it, and no rule is feasible.
+  // The character holds 1000 health, so the wolf's 40 blows of 4 and 10 in turn do not kill it, and no rule is feasible.
   const { run, events } = resolve({ program: NOTHING, health: 1000 });
 
   assert.equal(
