@@ -23,6 +23,15 @@ const OPEN = {
     "forestPack",
     "forestRavine",
   ],
+  deadZone3: [
+    "forestEdge",
+    "forest",
+    "forestDeep",
+    "forestPack",
+    "forestRavine",
+    "deadZone",
+    "deadZone2",
+  ],
 };
 
 /** A game whose team holds Ala and whose solved maps are the given ones. */

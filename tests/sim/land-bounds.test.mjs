@@ -61,6 +61,45 @@ test("a map belongs to a land by its kind of place, or else by its region", () =
   assert.equal(landOf("slopeRidge3"), undefined);
 });
 
+/** The words by which the player reads the lands of the journeys, those of D-1161. */
+const LAND_WORDS = {
+  forest: "Las",
+  wasteland: "Pustkowie",
+  deadZone: "Martwa strefa",
+};
+
+/** The maps whose region is another word than their land's, or a land's word while they are of no such land. */
+const misnamed = (maps) =>
+  Object.entries(maps)
+    .filter(([, map]) => {
+      const land = landOfMap(map);
+      return land === undefined
+        ? Object.values(LAND_WORDS).includes(map.region)
+        : map.region !== LAND_WORDS[land];
+    })
+    .map(([id]) => id);
+
+// The strip and the page of a map name its region, so a region that differs from the land would tell the
+// player another land than the one the map belongs to. Catches a map left in the region of another land.
+test("each map of a land names that land by its region, its rungs included, and no other map takes the word of a land", () => {
+  assert.deepEqual(
+    Object.keys(LAND_WORDS).sort(),
+    Object.keys(LANDS).sort(),
+    "precondition: every land has its word",
+  );
+  assert.deepEqual(misnamed(MAPS), []);
+});
+
+test("control: a map in the region of another land, or of no land in the region of one, is misnamed", () => {
+  const maps = {
+    right: { kind: "deadZone", region: "Martwa strefa" },
+    noLand: { kind: "slope", region: "Zbocze" },
+    otherRegion: { kind: "deadZone", region: "Pustkowie" },
+    otherKind: { kind: "wasteland", region: "Martwa strefa" },
+  };
+  assert.deepEqual(misnamed(maps), ["otherRegion", "otherKind"]);
+});
+
 const MAP = {
   ambientTemperature: -1,
   resources: [{ id: "stick", density: 0.7, stock: 12, renewMinutes: 30 }],

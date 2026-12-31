@@ -101,6 +101,13 @@ test("a send picks „Program” on the phone and „Kronika” on the computer,
   const ended = end(state);
   chronicle.record(ended, state);
   assert.deepEqual(picks(chronicle), { tab: "terrain", phoneTab: "backpack" });
+  chronicle.pickPhoneTab("terrain");
+  chronicle.record(restart(state), state);
+  assert.deepEqual(
+    picks(chronicle),
+    { tab: "terrain", phoneTab: "terrain" },
+    "„Teren” of each layout holds through „Restart”",
+  );
   chronicle.record(send(ended.state, SENT, REAL_MS + 1), ended.state);
   assert.deepEqual(picks(chronicle), { tab: "chronicle", phoneTab: "program" });
 });

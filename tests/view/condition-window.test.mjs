@@ -304,7 +304,7 @@ function declared(page, element, property) {
 // under the condition.
 test("the field „Warunek” of a joined condition: the shared switch of joined buttons over each list of two parts, its rows with their sentences, the connective's word before each part after the first, a bracket in the list it is in, and the action under it", async () => {
   // decision: D-516 "The switch „wszystkie / którykolwiek” of a list of a condition is the shared switch of joined buttons, and „⋯” of a row of a condition is the shared button „⋯” with its menu (D-501)."
-  // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over a list of two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”"
+  // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”"
   // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/`"
   await withPage(async (page) => {
     await mountWindow(page, programWith(COLD_OR_FIRE_AND_STICK, GATHER_STICK), {
@@ -570,7 +570,7 @@ test("in the editing of a group a pick in a row changes that row alone and the e
 // was.
 test("a tap on another row opens its pick of a condition and folds the pick open before", async () => {
   // decision: D-306 "A click on a row of a condition opens under it the pick of that condition"
-  // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over a list of two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”"
+  // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”"
   await withPage(async (page) => {
     await mountWindow(page, programWith(COLD_OR_FIRE_AND_STICK, GATHER_STICK), {
       groupId: 1,
@@ -613,7 +613,7 @@ test("a tap on another row opens its pick of a condition and folds the pick open
 // Breaks: the switch whose other half changes nothing or the connective of another list; the chosen
 // half committing a program that is the same; the words before the rows left as they were.
 test("the other half of a switch joins its own list by the other connective, and the chosen half changes nothing", async () => {
-  // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over a list of two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”"
+  // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”"
   await withPage(async (page) => {
     const shown = await mountWindow(
       page,
@@ -657,7 +657,7 @@ test("the other half of a switch joins its own list by the other connective, and
 // of one row left with none; the two drawn in the dashed look of „+ nowa postać” or as a button of the
 // screen's own.
 test("„+ warunek” and „+ nawias” stand under every list, the whole condition and each bracket, at its indent after its parts, as the small shared button", async () => {
-  // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over a list of two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”"
+  // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”"
   // decision: D-44 "The screens of the browser view build every button, select list, number field, text field and cell of a pick from the shared controls of `src/browser/view/controls/`"
   await withPage(async (page) => {
     await mountWindow(page, programWith(COLD_OR_FIRE_AND_STICK, GATHER_STICK), {
@@ -833,7 +833,7 @@ test("„+ warunek” and „+ nawias” under a bracket append at the end of th
 // Breaks: the pair of the editing of a group changing a rule, or missing there; the editing of a group
 // leaving the new row closed.
 test("in the editing of a group „+ warunek” appends to the group's condition and opens the new row", async () => {
-  // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over a list of two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”"
+  // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”"
   await withPage(async (page) => {
     const shown = await mountWindow(
       page,
@@ -1533,8 +1533,8 @@ function staircase(depth, level = 1) {
 // wider than its frame (measured, D-396); a deeper list that shows nothing of its depth; a list of the
 // fourth level or above drawn as a deeper one; a deeper frame with the look of a bracket lost.
 test("the indent of a list in a list grows to the fourth list and no further; a deeper list stands at the indent of the list it is in, its frame set back onto that list's frame, with its depth written at its top", async () => {
-  // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over a list of two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”"
-  // decision: D-288 "From the fifth list on, the whole condition counting as the first, the indent grows no more: such a list stands at the indent of the list it is in, with „poziom {n}” at its top."
+  // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”"
+  // decision: D-288 "From the fifth list on, the whole condition counting as the first, a list stands at the indent of the list it is in, with „poziom {n}” at its top."
   // decision: D-396 "In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch."
   await withPage(async (page) => {
     await mountWindow(page, programWith(staircase(6), EXPLORE), {

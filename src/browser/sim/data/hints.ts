@@ -17,6 +17,12 @@ export type HintRole = "running" | "positive" | "warning" | "strong";
  */
 export const NAME_PLACE = "{imię}";
 
+/**
+ * The name of the tab that holds the table of revealed tiles in either layout of the screen of a map
+ * run: the word of the tab itself, and the one the hint of the first discovery sends the player to.
+ */
+export const TERRAIN_TAB_NAME = "Teren";
+
 /** A run of a text with one role; the name of the character stands in it as `{imię}`, nominative alone (D-530). */
 export type HintPart = {
   text: string;
@@ -641,7 +647,7 @@ export const HINTS = {
   ),
   discovery: later({ kind: "discoveryBand" }, "discoveryBand", "Odkrycie", [
     {
-      text: "Przy każdym odkryciu gra staje, żeby można było dopisać regułę z tym, co postać poznała. Co leży na odkrytych polach, pokazuje tabela odkrytych kafelków — w zakładce „Teren”, a gdy jej nie ma, w zakładce „Plecak”.",
+      text: `Przy każdym odkryciu gra staje, żeby można było dopisać regułę z tym, co postać poznała. Co leży na odkrytych polach, pokazuje tabela odkrytych kafelków — w zakładce „${TERRAIN_TAB_NAME}”.`,
     },
   ]),
   chill: later({ kind: "chilled" }, "temperatureCell", "Postać marznie", [

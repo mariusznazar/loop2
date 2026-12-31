@@ -106,7 +106,7 @@ test("the layer is a part of the picture, which stands under every circle, name 
   await withPage(async (page) => {
     const host = await mountStrips(page);
     const tracks = [...host.querySelectorAll(".region-track")];
-    assert.equal(tracks.length, 3, "a strip for each of the three regions");
+    assert.equal(tracks.length, 4, "a strip for each of the four regions");
     for (const track of tracks) {
       const picture = track.querySelector(".region-picture");
       assert.ok(picture, "the picture");

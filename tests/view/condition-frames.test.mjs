@@ -188,7 +188,7 @@ function frameLook(page, element) {
 // bracket; a bracket drawn on `highlight` with the edge of the whole condition, or solid, or with an
 // edge below the 3:1 of `control-border`; a bracket standing outside the frame of the list it is in.
 test("the condition is a frame on `highlight` with its edge in `divider`, and a bracket a frame set in its list on `bracket` with a dashed edge in `bracket-border`", async () => {
-  // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over a list of two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”, and a list within it, a bracket, as a frame set in, on `bracket`, with a dashed edge in `bracket-border` (D-40), its own switch and line and „Usuń nawias”."
+  // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”, and a list within it, a bracket, as a frame set in, on `bracket`, with a dashed edge in `bracket-border` (D-40), its own switch and line and „Usuń nawias”."
   // decision: D-40 "Its background, lighter than the background `highlight` of the frame of the whole condition, means that this list is a bracket set into the condition."
   // decision: D-40 "The frame of a bracket means, within a bracket, what `control-border` means elsewhere, that something can be clicked or typed into"
   await withPage(async (page) => {
@@ -220,7 +220,7 @@ test("the condition is a frame on `highlight` with its edge in `divider`, and a 
 // line, or before the switch; a switch drawn under the rows; a list of two parts with no top line, or
 // a list of one part with a switch or a line; the line left as it was after the other half is chosen.
 test("the top line of a list of two parts or more holds its switch of joined buttons and the line „muszą być spełnione naraz” or „wystarczy jeden” after it, and the line follows the chosen half", async () => {
-  // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over a list of two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”"
+  // decision: D-288 "In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”"
   await withPage(async (page) => {
     const shown = await mountWindow(
       page,
@@ -362,7 +362,7 @@ function staircase(depth, level = 1) {
 // writing one, or a deeper list none; the depth of a list counted from the second and not from the
 // whole condition as the first.
 test("from the fifth list, the whole condition counting as the first, „poziom {n}” stands at the top of its frame, in its top line before its switch", async () => {
-  // decision: D-288 "From the fifth list on, the whole condition counting as the first, the indent grows no more: such a list stands at the indent of the list it is in, with „poziom {n}” at its top."
+  // decision: D-288 "From the fifth list on, the whole condition counting as the first, a list stands at the indent of the list it is in, with „poziom {n}” at its top."
   await withPage(async (page) => {
     await mountWindow(page, programWith(staircase(6), EXPLORE), {
       groupId: 1,

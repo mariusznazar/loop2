@@ -7,6 +7,9 @@ import unittest
 
 from gate_fixture import PASSES, ROOT, GateFixture, gate_parts
 
+# Enough small Node test files for every part that takes Node tests to hold some.
+NODE_FILES = 30
+
 
 class GateParts(unittest.TestCase):
     def setUp(self):
@@ -85,6 +88,26 @@ class GateParts(unittest.TestCase):
             self.gate.stages_run(), ["browser-install", "foundation-stage", "instructions-stage"]
         )
 
+    def test_a_new_node_test_file_moves_no_other_to_another_part(self):
+        # Breaking it: deal the files out by their places in the list of names, so that a new file
+        # moves each one after it and can bring the longest ones together on one machine.
+        for number in range(NODE_FILES):
+            self.gate.node_test(f"tests/file-{number}.test.mjs")
+        self.gate.track_files()
+        parts = gate_parts()
+        name = max(parts, key=lambda name: len(parts[name].node_shares))
+
+        def held():
+            result = self.run_part(name)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            return {line for line in result.stdout.splitlines() if line.startswith("test file: ")}
+
+        before = held()
+        self.assertGreater(len(before), 1, "precondition: the part holds several Node test files")
+        # Its name stands before every other.
+        self.gate.node_test("tests/a-new.test.mjs")
+        self.assertEqual(held() - {"test file: tests/a-new.test.mjs"}, before)
+
     def test_a_part_with_no_test_file_fails(self):
         # decision: D-77 "A part whose name is none of the parts, or that holds no test file, fails"
         # Breaking it: let a part with nothing to run end as the empty list of stages does, with 0.
@@ -125,8 +148,11 @@ class GateParts(unittest.TestCase):
         # decision: D-405 "A part of the full gate (D-77) runs the stages it holds in the same order and ends at the first that fails, and builds the game only where it holds Node tests or browser tests"
         # Breaking it: run the Node tests of a part without the build, or let the part go on and pass
         # whatever they gave.
-        names = [f"tests/{name}.test.mjs" for name in ("one", "two", "three", "browser/page")]
+        node = [f"tests/file-{number}.test.mjs" for number in range(NODE_FILES)]
+        browser = "tests/browser/page.test.mjs"
+        names = [*node, browser]
         parts = [name for name, part in gate_parts().items() if part.node_shares or part.rest]
+        rest = [name for name, part in gate_parts().items() if part.rest]
         for name in names:
             self.gate.node_test(name)
         self.gate.track_files()
@@ -136,17 +162,20 @@ class GateParts(unittest.TestCase):
                 result = self.run_part(part)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual([n for n in names if not (self.gate.root / (n + ".ran")).exists()], [])
-        for name in names:
-            self.gate.write(
-                name,
-                'import test from "node:test"; test("fails", () => { throw new Error("no"); });',
-            )
-        (self.gate.root / "stages-run").unlink()
-        for part in parts:
-            with self.subTest(part=part, tests="fail"):
-                result = self.run_part(part)
-                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertEqual(self.gate.stages_run(), ["browser-install"])
+        for failing, run, stages in ((node, parts, []), ([browser], rest, ["browser-install"])):
+            for name in names:
+                self.gate.node_test(name)
+            for name in failing:
+                self.gate.write(
+                    name,
+                    'import test from "node:test"; test("fails", () => { throw new Error("no"); });',
+                )
+            (self.gate.root / "stages-run").unlink(missing_ok=True)
+            for part in run:
+                with self.subTest(part=part, fail=failing):
+                    result = self.run_part(part)
+                    self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(self.gate.stages_run(), stages)
 
     def test_a_part_runs_its_directories_of_python_tests_one_after_another(self):
         # decision: D-406 "A part of the full gate (D-77) runs its directories of Python tests one after another and starts none after one that fails"

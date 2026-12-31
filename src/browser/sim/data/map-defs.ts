@@ -15,7 +15,7 @@ import type { SkillId } from "./skills.js";
  * The regions of the maps, in the order the catalog shows them. A map names its region in its data,
  * so a typo is a type error and a region the list lacks cannot be named.
  */
-export const REGIONS = ["Las", "Zbocze", "Pustkowie"] as const;
+export const REGIONS = ["Las", "Zbocze", "Pustkowie", "Martwa strefa"] as const;
 
 export type RegionName = (typeof REGIONS)[number];
 
@@ -27,6 +27,7 @@ export const REGION_PICTURES = {
   Las: "region-las.png",
   Zbocze: "region-zbocze.png",
   Pustkowie: "region-pustkowie.png",
+  "Martwa strefa": "region-martwa-strefa.png",
 } as const satisfies Record<RegionName, string>;
 
 export type MapResourceDef = {

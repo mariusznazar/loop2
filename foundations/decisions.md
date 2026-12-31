@@ -5012,7 +5012,7 @@ narrower layout is the phone layout (D-396).
 - **Based on:** none
 - **Relations:** derives from D-280
 - **Verification:** No invariant and no test checks that a narrower layout can rearrange the areas, or that a further section of Siedziba takes a tab of its own. An agent compares a change with that part:
-  - complies: the phone layout placing the header of the screen of a map run, its scene with „Teraz / Potem” and its body row above the tabs „Program”, „Kronika” and „Plecak”; on the page of a map,
+  - complies: the phone layout placing the header of the screen of a map run, its scene with „Teraz / Potem” and its body row above the tabs „Program”, „Kronika”, „Plecak” and „Teren”; on the page of a map,
     what the map is and the card „Wyślij na wyprawę” each an area of its own; a further section of
     Siedziba, such as its buildings, standing as a third tab
   - violates: what a map is and the card „Wyślij na wyprawę” of the page of a map drawn as one block
@@ -5641,11 +5641,16 @@ and copied into it when the application is built. A sprite file holds pixels alo
 each pack whose licence asks for a credit as long as a picture of that pack, or one altered from it,
 stands in the game.
 
-The picture of each region on the screen Mapy and at the top of the page of a map, the clearing of
-Siedziba with its chest, one still picture whatever it holds, and the picture behind the login card
-stay as they are, composed of the pictures of Pixel Crawler, save the campfire behind the login card,
+The picture of each region but Martwa strefa, on the screen Mapy and at the top of the page of a map,
+the clearing of Siedziba with its chest, one still picture whatever it holds, and the picture behind
+the login card stay as they are, composed of the pictures of Pixel Crawler, save the campfire behind the login card,
 which is the one the scene draws in full flame, dimmed with the rest of the picture, the regions
 differing by their pictures and Pustkowie standing on dry ground.
+
+The picture of the region Martwa strefa is the game's own drawing, the one the human chose, made after
+the landscape the scene shows there: cracked ash-grey earth with charred, dead trunks and no snow, under
+the sky with a burnt forest on the horizon. The merge of a drawing of this region does not wait for the
+human to choose it, and one the human chooses later takes its place.
 
 The landscapes of the scene, that of the forest (D-314) aside, are the game's own drawings, drawn in the spirit of the pictures of the pack Pixel Crawler and traced from no picture of a pack, and kept in `assets/sprites/` as the other sprites are. The landscape of the forest is composed of trees and a tile of snow that the predecessor game, loop, cut from Pixel Crawler, until the human chooses the own drawings that take their place (D-415).
 
@@ -5660,7 +5665,9 @@ at least 3:1 against the ground it lies on.
 - **Relations:** none
 - **Verification:** invariants: sprite-file-content · loop2-container-sprites · sprite-credits. No
   invariant and no test checks where the pixels of a picture come from, that a picture of the pack
-  gives way only to a drawing the human chose, that the campfire behind the login card is dimmed
+  gives way only to a drawing the human chose, that the picture of the region Pustkowie stands on
+  dry ground, what the picture of the region Martwa strefa shows, that it is the one the human chose, that
+  the merge of its drawing waits for no choice and that one chosen later takes its place, that the campfire behind the login card is dimmed
   with the rest of the picture, what the view draws without a file, and that the colour of an effect
   other than the frost stands out from the ground. An
   agent compares a change with that part:
@@ -5676,12 +5683,15 @@ at least 3:1 against the ground it lies on.
     after a completion and the frost on the edges of the frame drawn by the code of the view with no
     picture file; the mushrooms of the scene drawn from nothing for the game, in the outline and the
     few colours the pack's things have; the specks standing out from the ground they rise over, snow
-    or dark earth; the picture of each region composed of sprites of Pixel Crawler, every pixel of
-    them moved unchanged, the picture of Pustkowie on dry, rust-coloured ground
+    or dark earth; the pictures of Las, Zbocze and Pustkowie composed of sprites of Pixel Crawler, every
+    pixel of them moved unchanged, that of Pustkowie on dry, rust-coloured ground; the picture of the
+    region Martwa strefa drawn for the game, with trunks, cracks, a sky and a far burnt forest like those of its landscape; a new drawing of it
+    merged before the human looked at it, and changed later because the human chose another
   - violates: a rock of Zbocze traced from a picture of a pack or cut from its sheet; a green forest, or a tree of the
-    forest cut anew from the pack's sheets; a picture of a region made from the forest of the scene
+    forest cut anew from the pack's sheets; a picture of Las, Zbocze or Pustkowie made from the forest of the scene
     recoloured by a filter of the
-    browser, or from sprites with a pixel changed; the picture of Pustkowie on snow; a picture taken from a
+    browser, or from sprites with a pixel changed; the picture of the region Martwa strefa made of that
+    of Pustkowie recoloured, composed of the pack's sprites or laid on snow; the picture of Pustkowie on snow; a picture taken from a
     further pack or traced from a picture of a pack; a picture of a pack replaced by a drawing the
     human did not choose; the cloud of dust in a colour that does not stand out from the ground it
     stands on; the hooded figure of loop as the mage of the scene; a mage, a creature, a prop, a
@@ -5723,22 +5733,29 @@ same style, so the chest is cut out of its sheet as the trees were, the clearing
 same pictures as the forest, and the pack asks for no credit of a game with no saxophone solo, so
 the game's credits stay as they are. The chest is one picture because how much it holds is said by
 the heading of the chest's section, not by the picture; accepted with it: one more cut from the
-pack's sheet. The pictures of the regions are composed from the pack the scene and the picture band
+pack's sheet. The pictures of Las, Zbocze and Pustkowie are composed from the pack the scene and the picture band
 already stand on, so no licence and no line of the credits comes with them, and each region has a
 picture of its own, as the mockup of the screen Mapy gives each region another, so that the regions
 read as
 different places; Pustkowie stands on dry, rust-coloured ground, so that it tells from Zbocze by
-more than what stands on snow. What lies on the ground of the scene of a map is a matter of the
+more than what stands on snow. The picture of the region Martwa strefa is drawn for the game after the
+landscape of its scene, so the strip and the page of its maps show the place the player enters there.
+It replaces no picture of a pack, so the merge of its drawing waits for no choice; accepted with it:
+players may see a picture the human does not like. What lies on the ground of the scene of a map is a matter of the
 scene (D-314) and not of the picture of its region.
 *Rejected:* for the forest: a green forest — another forest than the one behind the login card, and
 pictures cut from the pack's sheets; for the pictures of the regions: Pustkowie on snow, with dead
 trees, withered bushes and
-brown rocks — Zbocze and Pustkowie differ only by what stands on the snow, and Martwa strefa, a map
-of Pustkowie at 37 °C, stands on a picture of snow; the forest of the scene recoloured by a filter
+brown rocks — Zbocze and Pustkowie differ only by what stands on the snow; the forest of the scene recoloured by a filter
 of the browser for each region, as the mockup draws it — the filter makes colours no pack holds, and
 Zbocze and Pustkowie look like the same forest in another hue, with no rocks and no dead trees; one
 picture of the forest of the scene, unchanged, for every region — the regions do not differ by their
-pictures, while the mockup gives each region another; for the chest of the picture band: an icon of game-icons.net drawn by a mask — a smooth drawing beside pixels, the reason this decision gives for refusing shapes the browser draws in the scene, and a new
+pictures, while the mockup gives each region another; for the region Martwa strefa: its maps kept on the
+strip of Pustkowie and on its picture, with „kraina: Martwa strefa” under the name of each and on its
+page — the heading of the strip says another thing than the note, and on a phone the note breaks over
+two lines; the cracked earth with the trunks seen from above, with no sky, as the other regions stand —
+its slabs of earth look a little like paving; the merge waiting until the human sees or chooses the drawing — no cost to the product
+known; for the chest of the picture band: an icon of game-icons.net drawn by a mask — a smooth drawing beside pixels, the reason this decision gives for refusing shapes the browser draws in the scene, and a new
 row in the game's credits; for the licence of the wolf: CC BY 4.0 — nothing the game needed beyond
 3.0 for the wolf, whose terms the game already kept for its icons; OGA-BY 3.0 — the same cost, and
 few readers know the name; GPL 2.0 and GPL 3.0 — they put on distribution terms of copyleft that the
@@ -5949,19 +5966,21 @@ the screens drift apart, and „Usuń” or „Zakończ” could look like a har
 
 A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`, such as „51 / 60” or „4 z 9 miejsc”, and a description in `text-secondary`. A tab keeps the HTML element, `aria-pressed` and keyboard of the button selected in its group — Tab reaches each, Enter or Space switches — with neither arrow keys nor the roles of tabs. The switch of the login card stands as tabs, and the switch of the pace (D-130) keeps the look of joined buttons, the one in force selected in its group.
 
-The sections of a screen that the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike — Drużyna and Skrzynka of Siedziba, Wyposażenie and Umiejętności of Postać, Krainy, Co daje and Postęp of Mapy, Czynności, Przedmioty, Stworzenia and Umiejętności of Wiedza, Kronika and Teren under the world of a map run and, in the phone layout, Program, Kronika and Plecak of a map run —, while sections read together, such as the goal, the terrain and what is here on the page of a map, stand as cards beside or under one another. The bar of tabs stays at the top of the window while the content under it scrolls.
+The sections of a screen that the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike — Drużyna and Skrzynka of Siedziba, Wyposażenie and Umiejętności of Postać, Krainy, Co daje and Postęp of Mapy, Czynności, Przedmioty, Stworzenia and Umiejętności of Wiedza, Kronika and Teren under the world of a map run and, in the phone layout, Program, Kronika, Plecak and Teren of a map run —, while sections read together, such as the goal, the terrain and what is here on the page of a map, stand as cards beside or under one another. The bar of tabs stays at the top of the window while the content under it scrolls.
 
 A bar whose tabs do not fit its width scrolls sideways inside its frame, snapping to whole tabs, with no scrollbar, with a fade and a chevron at each edge beyond which tabs remain, and with the chosen tab scrolled into view by itself.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-44 · derives from D-96 · derives from D-499
-- **Verification:** tests: a tab, in the React form of the shared button and as „Kronika” and „Teren” of the screen of a map run, a button with `aria-pressed`, `true` on the chosen one alone, which a click switches; the look of a tab, the chosen one with its text in `text-strong` and a line in `accent` at its bottom and an unchosen one in `text-secondary`, its counter under its name in `text-label` and in `text-disabled` while the tab is locked, and its description under its name in `text-secondary` on the chosen tab and the others, read apart from the name and the counter, as „tabela odkrytych kafelków” under „Teren” of the screen of a map run; the bar of tabs staying at the top of the window on the surface it stands on and scrolling its tabs sideways, whole, with no scrollbar, with a fade and a chevron at each edge beyond which tabs remain and with the chosen tab scrolled into view; Drużyna and Skrzynka of Siedziba and Wyposażenie and Umiejętności of Postać as two tabs each, the content of one shown at a time. For the absence of arrow keys and of the roles of tabs, the switch of the login card drawn as tabs, the look of the switch of the pace, the tabs of a map run in the phone layout, the four tabs of Wiedza and a further section of Siedziba, an agent compares a change with the part no test holds:
-  - complies: „Załóż konto” chosen in the switch with its text in `text-strong` and a line in `accent` at its bottom, and Space on „Zaloguj się” switching and moving focus to its address field; Drużyna and Skrzynka of Siedziba as two tabs in the computer layout too; the four tabs of Wiedza at a page area 360 px wide scrolling sideways, with a fade and a chevron at the edge beyond which a tab remains; „Program”, „Kronika” and „Plecak” of a map run as three tabs at a page area 360 px wide, the content of one shown at a time
-  - violates: arrow keys moving between tabs, or `role="tab"`, with no change of this decision; the chosen tab marked by a line in `positive` or in `selected`; the switch of the pace drawn as tabs; a new section of Siedziba standing under its tabs rather than as a tab; a bar of four tabs on a phone wrapping to a second line
+- **Verification:** No invariant and no test checks the absence of arrow keys and of the roles of
+  tabs, the switch of the login card drawn as tabs, the look of the switch of the pace, the four
+  tabs of Wiedza, or that a further section of Siedziba takes a tab of its own. An agent compares a change with that part:
+  - complies: „Załóż konto” chosen in the switch with its text in `text-strong` and a line in `accent` at its bottom, and Space on „Zaloguj się” switching and moving focus to its address field; the four tabs of Wiedza at a page area 360 px wide scrolling sideways, with a fade and a chevron at the edge beyond which a tab remains
+  - violates: arrow keys moving between tabs, or `role="tab"`, with no change of this decision; the switch of the pace drawn as tabs; a new section of Siedziba standing under its tabs rather than as a tab; the bar of the four tabs of Wiedza on a phone wrapping to a second line
 - **Origin:** none
 
-*Rationale:* the switch and the button that sends the form both read „Zaloguj się”, so the switch takes a look that says it chooses rather than sends. Sections one under another left a screen with no order a new player could read — on Siedziba the team, the resurrections, the chest and the credits stood one below the other —, so the sections a player uses one at a time stand in tabs, a new section of a screen becomes one more tab rather than one more block lower down, and one bar on every screen and in both layouts is learnt once. The line takes `accent`, which leads the eye to where the player is, rather than `selected`, which means a value chosen in a setting (D-40), or green, which means that something works or is active now. The tabs stand without frames: the chosen one in `text-strong` over a thick line in `accent`, the others in `text-secondary`, under the pointer on `highlight`, in `text-disabled` while the form waits for the server, with the line of the choice staying, and a thin line in `divider` runs under all of them. The counter tells what a section holds before the player opens it, and takes `accent` while it invites the player to act; a description under the name takes the role of a description (D-40), not the grey of a counter, since it counts nothing. The bar stays at the top while a long section scrolls, so the player changes section without scrolling back. Four tabs do not fit the width of a phone, so the bar scrolls sideways inside its frame while the page keeps the width of the window, and the fade and the chevron say that more tabs lie beyond the edge. A tab here names a look, not the tabs of WAI-ARIA: the requirements of accessibility the browser view keeps ask for no arrow keys, and a screen that needs them adds them. Accepted with it: a reader who knows the tabs of WAI-ARIA finds pressed buttons under that name; what a section in a tab holds shows only in its counter until the player opens it, also on a wide screen with room for every section at once; a description under the name of a tab counts nothing and never changes.
+*Rationale:* the switch and the button that sends the form both read „Zaloguj się”, so the switch takes a look that says it chooses rather than sends. Sections one under another left a screen with no order a new player could read — on Siedziba the team, the resurrections, the chest and the credits stood one below the other —, so the sections a player uses one at a time stand in tabs, a new section of a screen becomes one more tab rather than one more block lower down, and one bar on every screen and in both layouts is learnt once. The line takes `accent`, which leads the eye to where the player is, rather than `selected`, which means a value chosen in a setting (D-40), or green, which means that something works or is active now. The tabs stand without frames: the chosen one in `text-strong` over a thick line in `accent`, the others in `text-secondary`, under the pointer on `highlight`, in `text-disabled` while the form waits for the server, with the line of the choice staying, and a thin line in `divider` runs under all of them. The counter tells what a section holds before the player opens it, and takes `accent` while it invites the player to act; a description under the name takes the role of a description (D-40), not the grey of a counter, since it counts nothing. The bar stays at the top while a long section scrolls, so the player changes section without scrolling back. The four tabs of Wiedza do not fit the width of a phone, so such a bar scrolls sideways inside its frame while the page keeps the width of the window, and the fade and the chevron say that more tabs lie beyond the edge. A tab here names a look, not the tabs of WAI-ARIA: the requirements of accessibility the browser view keeps ask for no arrow keys, and a screen that needs them adds them. Accepted with it: a reader who knows the tabs of WAI-ARIA finds pressed buttons under that name; what a section in a tab holds shows only in its counter until the player opens it, also on a wide screen with room for every section at once; a description under the name of a tab counts nothing and never changes.
 *Rejected:* under the tabs of the area under the world of a map run, a counter alone, the tab „Teren” counting the revealed tiles as „{n} z {m}” — less than the mockup gives, which writes a description there; no words under those tabs — less than the mockup gives, and a player who looks at „Teren” does not see that new entries came into the chronicle; the line in `selected` — `selected` means a value chosen in a setting (D-40), while the tab the player is on leads the eye as the accent does; a green underline, as the current place of loop's menu has — green is a colour of text that means that something works or is active, not that it is chosen; the sections of a screen one under another, as the team, the resurrections, the chest and the credits stood on Siedziba — a screen with no order a new player can read; Drużyna and Skrzynka of Siedziba as two cards side by side in the computer layout, with tabs in the phone layout alone — two orders of one screen, one for each layout; the tabs as a segment with the chosen one framed in `accent`, or as the pictures of the camp over their names — no cost to the product known; a tab grown into the form — a frame inside a card that is a frame already, less room for the fields and another background for the tab not chosen; no tabs, with „Załóż konto” as text under the form — changes of D-96 and D-259, a heading and a way back for the state „Załóż konto”, no tabs in the styleguide, and the visitor no longer sees the two ways side by side at once; leaving it — two „Zaloguj się” one above the other in one look; real tabs with arrow keys and activation by Enter — keyboard handling written by hand in the control's React component and its tests, which D-42 does not ask for, while W3C and Carbon advise switching at once on an arrow for a quick panel, which here would empty what was typed; the nouns „Logowanie” and „Nowe konto” as the tabs' labels — changes of D-96 and D-259, and „Logowanie” collides with the waiting text „Logowanie…”.
 
 ### D-277 — How does the menu bar show where the player is?
@@ -10837,13 +10856,13 @@ A function is of the kind „na mapę” or „obóz”, that of the program fro
 
 ### D-1147 — How does a rule with a function show during a map run?
 
-During a manual map run and on its screen after its end, until „Restart” or „Zakończ”, a rule of the copy with a function is one folded row, under which stand the rule of the function that acts now and the one that is next, each only where that rule belongs to this use. The player unfolds the row into all rules of the function, numbered as D-292 gives, with the signs and the mark of D-305 of a plain rule, judged with the condition of the rule that uses the function, and it stays unfolded until the player folds it, a change of the action folding nothing. The bar of the row is green when a rule of the function can start and amber when the condition holds and none can, and the mark of D-305 of a rule of the function stands on the folded row too.
+During a manual map run and on its screen after its end, until „Restart” or „Zakończ”, a rule of the copy with a function is one folded row, with one line under the name of the function that says why it cannot start or which of its rules acts (D-1373). The player unfolds the row into all rules of the function, numbered as D-292 gives, with the signs and the mark of D-305 of a plain rule, judged with the condition of the rule that uses the function, and it stays unfolded until the player folds it, a change of the action folding nothing. The bar of the row is green when a rule of the function can start and amber when the condition holds and none can, and the mark of D-305 of a rule of the function stands on the folded row too.
 
 The row of a rule with a function holds what unfolds and folds it, an exception to D-288, by which the mark of D-305 is a row's only button. A click on the mark of D-305 on the folded row opens no editing and unfolds the row, with the explanation of the first rule from the top that has the mark; otherwise only the collapser folds and unfolds that row, and a click elsewhere on it opens the editing of the rule (D-288), an exception to D-500, by which the whole row of a collapser folds and unfolds.
 
 Where the condition of the rule that uses the function holds and no rule of the function has a condition that holds, as in an empty function, the folded row shows as that of a plain rule whose condition does not hold, with no reason.
 
-The lines under the folded row number a rule by its place in the function alone, such as „potem: 4.”. The plaques „teraz” (D-334) and „potem” (D-335) of a rule of a function stand on the folded row, and once the function is unfolded on the row of that rule.
+The line under the name numbers a rule by its place in the function alone, such as „4. Eksploruj”. The plaques „teraz” (D-334) and „potem” (D-335) of a rule of a function stand on the folded row, save „potem” where another rule of the function acts now (D-1373), and once the function is unfolded on the row of that rule.
 
 On Programy as in a map run, the row of a rule with a function shows the values of the use right after the name, in the order of the variables, a number with its unit, such as „Przerób — Patyk · Szczapa · 3 szt.”. Where the variables are more than three, the folded row gives the first three values and „+ {n} więcej”, and the unfolded row and the editing of the rule give all, with the names of the variables. The rules of the unfolded function stand with the values of that use written in and underlined.
 
@@ -10858,6 +10877,69 @@ On Programy as in a map run, the row of a rule with a function shows the values 
 
 *Rationale:* folded, the program stays short, and unfolded, the player sees which rule of the function acts and why another does not. The values read as the target of any other action does. Accepted with it: the row does not say what a bare number means, and the player opens the rule to learn it.
 *Rejected:* the acting function unfolding by itself — the list jumps at every change of the action; for the row with nothing to hold, the numbers in its lines, its plaques and the click beside its collapser, what was weighed is unknown; for the values in the row, a line of its own with the names, „surowiec: Patyk · wyrób: Szczapa · ile naraz: 3 szt.” — a longer text at every use, and more lines still on a phone; for the three values of the folded row and the underline, what was weighed is unknown.
+
+### D-1370 — Does what happens in a map run change the height of a rule's row?
+
+In the program of the screen of a map run the row of a rule is as high while the rule names a reason it cannot start (D-308), while it carries the plaque „teraz” or „potem” (D-334, D-335) and while a fight goes on as it is without them, in both layouts, whether the row is that of a plain rule, of a folded function or of a rule of an unfolded one. A row that carries the mark of D-305 may be higher, and so may one the player unfolds or changes.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-308 · derives from D-396
+- **Verification:** No invariant and no test checks the height of a row on the screen after the end of a map run. An
+  agent compares a change with that part:
+  - complies: the reason of a rule standing after a death on the line it has during the map run
+  - violates: a line added to the row of the winning rule once the map run has ended
+- **Origin:** none
+
+*Rationale:* the player watches the program while the run goes on, and a row that grows moves every row under it, away from the eye and from the finger. At the start of a fight almost every rule took the reason „trwa walka” at once, so the whole list jumped: at a page area 360 px wide the row of „Zawsze → Wędruj” went from 51 to 76 px, as the product's own agents measured in the game, a measurement whose record is not open to a reader of the repository. Accepted with it: a row keeps room it does not always fill.
+*Rejected:* unknown
+
+### D-1371 — Where does the reason a rule cannot start stand?
+
+In the phone layout the row of a rule has no column at the right: at the end of the line of the action stands its time or the caption of its turn (D-293), and on the line under it the reason of D-308 and at its end „Wykonano {n}×” (D-93), a line that stands in the program of a map run with no reason too. In the computer layout the reason stands after the action, on its line, and a long action breaks early enough to leave room for the first letters of a reason, in a map run also where the rule names none. In both a reason that does not fit is cut with „…” and never goes to a new line, and the count, the time and the caption are never cut.
+
+The editing of a rule of the copy shows the whole reason in `warning` under the sentence of the rule (D-288), in a place that has room for the longest reason of the game and stays, empty, where the rule names none.
+
+In the phone layout the mark of D-305 stands at the right beside the whole sentence, which is narrower for it in a row with the mark alone.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-1370 · derives from D-308 · derives from D-288
+- **Verification:** No invariant and no test checks that the place in the editing has room for a new kind of
+  reason longer than the one of a walk to things whose place is not known. An agent compares a change with that
+  part:
+  - complies: a new kind of reason of two lines at a page area 360 px wide
+  - violates: a new kind of reason of three lines there with the place of two lines left as it was
+- **Origin:** none
+
+*Rationale:* the count stands at every rule of a map run, so its line has a place for the reason that costs no height, and without the column at the right the sentence of a rule on a phone has the whole width of the row. A reason that names three things is longer than any line of a row, so it is read whole where the rule is open. Accepted with it: a cut reason takes one tap more to read, and in a row with the mark of D-305 the caption of the turn may go to a line of its own and more of the reason is cut.
+*Rejected:* a line always kept under every rule — the list longer by about 110–130 px on a phone and 230–270 px on a computer, with many empty places; the reason at the right in place of the time and the count — a blocked rule does not say how many times it fired, long reasons are cut, and on a phone more actions break into two lines; shorter words in the game, such as „nieznane miejsce: patyk” — a reason with several things does not fit all the same, and says less clearly what it means; the whole reason nowhere — the player does not learn what is missing where the end of the sentence is cut; for the mark, the line under the action, after the count — the reason is cut as well, and the row grows more, to 101 px in place of 95 px.
+
+### D-1372 — Where in the row of a rule do the plaques „teraz” and „potem” stand?
+
+The plaques „teraz” (D-334) and „potem” (D-335) stand at the left of the row, under the number of the rule, one under the other where a row carries both, and one that comes or goes moves nothing. In the computer layout every row of the program of a map run is therefore at least 62 px high.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-1370 · derives from D-334 · derives from D-335
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* under the number the row has a place that nothing else takes, so the plaques need no line of their own, and they stand beside the bar of the row, which speaks of the same state. Accepted with it: in the computer layout the lowest rows grow from 52–53 to 62 px, and a plaque stands farther from the right edge.
+*Rejected:* the plaques left in the column at the right — the rules move by about 20 px at every change of the action.
+
+### D-1373 — What does the folded row of a function say of its rules during a map run?
+
+Under the name of a folded function (D-1147) the program of a map run keeps one line, which gives the reason of the row (D-310), and where the row names none, the number and the action of the rule of the function that acts now, such as „4. Eksploruj”, or of the next one where none of them acts now; where there is none of these the line stands empty. Where the rule that acts now and the next one are two rules of that function, the folded row carries the plaque „teraz” alone. In the phone layout „Wykonano {n}×” (D-93) of the row stands at the end of the line of its condition.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-1147 · derives from D-1370 · narrows D-335 · narrows D-1371
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* one line that always stands keeps the height of the row, and the action with its number says enough to follow the run: the condition and the next rule are read by unfolding the function. The count stands beside the condition so that on a phone the name of the function, which the player gives, and the line under it have the whole width. Accepted with it: where now and next are two rules of the function, only the one that acts now is in sight.
+*Rejected:* two lines always kept, for the rule that acts now and for the next one — every folded row is higher by one line that is mostly empty; no change — a program with functions goes on jumping by about 90 px.
 
 ### D-1148 — Where does the player see and change the functions?
 
@@ -12026,9 +12108,9 @@ How the player writes, groups, folds, moves and deletes program rules in the pro
 
 ### D-288 — How does the player write a program rule?
 
-One program editor stands on Programy and on the screen of a map run. A rule's row reads as a sentence, and a click on it or on the header of a rule group puts the editing of that rule or group in place of the list of rules, in the area of the program on both screens and in both layouts, and where another entry names the rule panel or the window of a rule or rule group, it is this editing. The editing of a rule, on `panel` framed in `accent`, holds at its top „← Program” and the breadcrumb „Grupa {n} „{nazwa}” › Reguła {n.m}”, under them the rule as one sentence on `highlight`, „Gdy {warunek}, postać robi: {czynność}.”, then the sections „Kiedy”, holding the condition, and „Co robi”, holding the action, each under a small `accent` heading, and at its bottom „Usuń regułę”, „Kopiuj regułę” (D-987) and the main button „Gotowe” (D-306); that of a rule group holds its name and condition in the same form (D-296).
+One program editor stands on Programy and on the screen of a map run. A rule's row reads as a sentence, and a click on it or on the header of a rule group puts the editing of that rule or group in place of the list of rules, in the area of the program on both screens and in both layouts, and where another entry names the rule panel or the window of a rule or rule group, it is this editing. The editing of a rule, on `panel` framed in `accent`, holds at its top „← Program” and the breadcrumb „Grupa {n} „{nazwa}” › Reguła {n.m}”, under them the rule as one sentence on `highlight`, „Gdy {warunek}, postać robi: {czynność}.”, under it, in the copy, what stops it (D-1371), then the sections „Kiedy”, holding the condition, and „Co robi”, holding the action, each under a small `accent` heading, and at its bottom „Usuń regułę”, „Kopiuj regułę” (D-987) and the main button „Gotowe” (D-306); that of a rule group holds its name and condition in the same form (D-296).
 
-In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over a list of two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”, and a list within it, a bracket, as a frame set in, on `bracket`, with a dashed edge in `bracket-border` (D-40), its own switch and line and „Usuń nawias”. Under „⋯” of a row of a condition stand its moves one place up and down within its list, „W nawias” and „Usuń warunek”, so that a row, or a list of two parts or more, goes into a new bracket, and a row moves or is deleted, without picking a condition again, and „Usuń nawias” of a bracket holding the whole condition takes off only its parentheses. From the fifth list on, the whole condition counting as the first, the indent grows no more: such a list stands at the indent of the list it is in, with „poziom {n}” at its top.
+In the section „Kiedy” the condition is a frame on `highlight` with its edge in `divider` holding its list: at its top, over two parts or more, the switch „wszystkie / którykolwiek” with the line „muszą być spełnione naraz” or „wystarczy jeden”, between its rows the word of the connective, „i” or „lub”, under them „+ warunek” and „+ nawias”, and a list within it, a bracket, as a frame set in, on `bracket`, with a dashed edge in `bracket-border` (D-40), its own switch and line and „Usuń nawias”. Under „⋯” of a row of a condition stand its moves one place up and down within its list, „W nawias” and „Usuń warunek”, so that a row, or a list of two parts or more, goes into a new bracket, and a row moves or is deleted, without picking a condition again, and „Usuń nawias” of a bracket holding the whole condition takes off only its parentheses. From the fifth list on, the whole condition counting as the first, a list stands at the indent of the list it is in, with „poziom {n}” at its top.
 
 A condition’s open row, holding its direction’s switch (D-306), the line left of its pick and the chosen group name and cell of a pick stand in `selected`. The frames of the editing, a condition and a bracket set no text apart (D-279).
 
@@ -12115,7 +12197,8 @@ beside „Teraz”, the row under the scene of a map run.
 
 Beside a program rule's action, in its row and in the rule panel, stands the time one carrying out
 of the action takes, such as „10 min”, „tura” for an action of combat, for a movement during a map
-run the time of a step on that map, and nothing for a movement outside a map run.
+run the time of a step on that map, and nothing for a movement outside a map run. In the phone layout
+the row of a rule of a fight shows the caption of its turn (D-1263) in the place of „tura”.
 
 The cell „Wytwórz” of the pick of actions shows no time, since the recipe of its target gives the time, and the cell „Opatrz” shows its own; an action whose time its target gives shows that time at each target of the pick of its target, beside the price, such as „Opatrunek (2 mchy)” and „10 min” beside it.
 
@@ -12135,12 +12218,14 @@ Where a variable stands in the place of the target, the row of the rule on the p
 *Rationale:* with the time the player compares actions without playing them, also in the panel,
 where the action is picked. Outside a map run no map gives a movement its step. Where the time of
 an action comes from its target, the player compares the targets at the pick of the target, before
-choosing one. Accepted with it: the cell of a target in the narrow grid of the pick grows longer,
-and while a verb has a single target that gives the player nothing.
+choosing one. On a phone the line of the action ends in one short word, and whose turn it is says also
+that the action takes a turn. Accepted with it: the cell of a target in the narrow grid of the pick
+grows longer, and while a verb has a single target that gives the player nothing.
 *Rejected:* no time — the player cannot compare actions without playing; the time in the row alone
 — the time is not seen where the action is picked; the price alone at a target, the time only at
 the chosen action and in the row of the rule — the player sees the time of a target only after
-choosing it; for the sentences on functions, what was weighed is unknown.
+choosing it; for the sentences on functions and for the caption in the place of „tura” in the phone
+layout, what was weighed is unknown.
 
 ### D-294 — Where does the program editor keep which rule groups are folded?
 
@@ -14428,9 +14513,9 @@ The icon of those fed on a map (D-1090) stands on `tile-hidden` too.
 
 ### D-515 — How is the screen of a map run laid out in the phone layout?
 
-In the phone layout (D-396) the screen of a map run has one column, in which the header, the scene with the frame „Teraz / Potem” under it, the body row and the explanation of a value open under it (D-450) stand above the tabs „Program”, „Kronika” and „Plecak”, whichever tab is picked. The tabs hold one content at a time: „Program” the program, whose list of rules the editing of a rule or a rule group replaces while it stands (D-288), „Kronika” the chronicle, and „Plecak” the backpack, the gear and the lines below them (D-186), the drawing of the map with the line of a tile and the table of revealed tiles under it. „Program” stands picked when the character is sent to the map and after a reload of the page, and a pick holds through the whole map run, through leaving its screen and coming back and through „Restart”.
+In the phone layout (D-396) the screen of a map run has one column, in which the header, the scene with the frame „Teraz / Potem” under it, the body row and the explanation of a value open under it (D-450) stand above the tabs „Program”, „Kronika”, „Plecak” and „Teren”, whichever tab is picked. The tabs hold one content at a time: „Program” the program, whose list of rules the editing of a rule or a rule group replaces while it stands (D-288), „Kronika” the chronicle, and „Plecak” and „Teren” what D-1420 gives them. „Program” stands picked when the character is sent to the map and after a reload of the page, and a pick holds through the whole map run, through leaving its screen and coming back and through „Restart”.
 
-Under the name of each tab stands its counter: the number of rule groups of the copy under „Program”, the number of entries the chronicle gained while its tab was not shown under „Kronika”, and the places the things of the backpack take and its cap (D-64) under „Plecak”, as its heading gives them. The counter of „Kronika” is a part of the chronicle and lives with its entries in the memory of the page (D-339), neither in the game state, nor in the save, nor in the storage of the browser: a new entry while its tab is not shown raises it, showing the tab clears it, a send of the character and „Restart” clear it with the entries, it starts from zero after a reload of the page, and while it stands at zero nothing stands under the name of the tab.
+Under the name of a tab stands its counter: the number of rule groups of the copy under „Program”, the number of entries the chronicle gained while its tab was not shown under „Kronika”, the places the things of the backpack take and its cap (D-64) under „Plecak”, as its heading gives them, and nothing under „Teren”. The counter of „Kronika” is a part of the chronicle and lives with its entries in the memory of the page (D-339), neither in the game state, nor in the save, nor in the storage of the browser: a new entry while its tab is not shown raises it, showing the tab clears it, a send of the character and „Restart” clear it with the entries, it starts from zero after a reload of the page, and while it stands at zero nothing stands under the name of the tab.
 
 The header holds the link „← {imię postaci}”, the map's name, the clock and the bar of the solving condition as in the computer layout (D-311), „Pauza” or „Wznów” as the main button drawn by its sign alone, with its name for a screen reader, the switch of the pace (D-130), and the button „⋯”, which opens a menu holding „Restart”, the warnings of D-188 and „Zakończ”. After the end of the map run „Koniec przejścia” stands in the header itself.
 
@@ -14439,12 +14524,16 @@ The band of a discovery (D-122) stands above the tabs, under the body row, which
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-311 · derives from D-282 · derives from D-396 · derives from D-122 · derives from D-173 · derives from D-336 · derives from D-339
-- **Verification:** No invariant and no test checks the counter under „Plecak” with a thing that takes more than one place. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks that a pick holds through leaving the screen of
+  the map run and coming back, or the counter under „Plecak” with a thing that takes more than one
+  place. An agent compares a change with that part:
+  - complies: „Teren” picked, the player opening Siedziba and coming back to the map run, and „Teren” standing picked
+  - violates: the return to the screen of the map run picking „Program”, with no change of this decision
   - complies: „5/15” under „Plecak” for a backpack with one carcass alone
   - violates: „1/15” there
 - **Origin:** none
 
-*Rationale:* in one column the world and the program stood one under the other, with the chronicle under the whole program, so the place of the chronicle depended on the length of the program and fell far down with several groups; the tabs give the program, the chronicle and the backpack one place each under the parts the player watches all the time. The scene, „Teraz / Potem” and the body row stand above the tabs whatever is picked, since they say what the character does and how it is, which the player needs while reading the program or the chronicle, and the character may die while the player looks at another tab. The table of revealed tiles stands under the drawing of the map in „Plecak”, so a tap on a tile marks its row in sight (D-19), and „Kronika” holds the chronicle alone, with no tabs inside a tab. The header keeps the controls of time in sight, the pause and the pace, and puts „Restart” and „Zakończ”, which the player uses seldom, behind „⋯”, so the header takes fewer lines on a narrow screen. „Program” is picked first, since the player reads and writes the program for most of a map run, and the pick holds as the pick of „Kronika” and „Teren” does in the computer layout (D-346). The band of a discovery stands above the tabs, since the map run stands paused until the player reads it and a band hidden in another tab would leave the player looking at a screen that stopped for no seen reason; the question of „Zakończ” and the rule a click on „Teraz” or „Potem” leads to stand in the program, so these acts pick „Program”, where the player then looks. The counters say from under each tab what waits in it, so the player sees new entries of the chronicle and a full backpack without opening the tab. The counter of „Kronika” lives with the entries it counts, so it never points at entries a reload has lost (D-339), and at zero it has nothing to count. Accepted with it: on a phone the program and the chronicle are not seen together, while the player reads them together to check why the character did what it did, so the player switches tabs; „Restart” and „Zakończ” take two taps; the tab „Plecak” holds the drawing and the table of the map besides the backpack, so its name does not say all it holds; the counter of „Kronika” needs to know which entries the player has seen; after a reload the chronicle gives the paragraph of the last encounter back (D-339) while „Program” stands picked and the counter of „Kronika” stands at zero, so the counter does not tell the player that the paragraph waits there, and a counter missing at zero looks the same as one that stopped working.
+*Rationale:* in one column the world and the program stood one under the other, with the chronicle under the whole program, so the place of the chronicle depended on the length of the program and fell far down with several groups; the tabs give the program, the chronicle, the backpack and the drawing of the map one place each under the parts the player watches all the time. The scene, „Teraz / Potem” and the body row stand above the tabs whatever is picked, since they say what the character does and how it is, which the player needs while reading the program or the chronicle, and the character may die while the player looks at another tab. „Kronika” holds the chronicle alone, with no tabs inside a tab. The header keeps the controls of time in sight, the pause and the pace, and puts „Restart” and „Zakończ”, which the player uses seldom, behind „⋯”, so the header takes fewer lines on a narrow screen. „Program” is picked first, since the player reads and writes the program for most of a map run, and the pick holds as the pick of „Kronika” and „Teren” does in the computer layout (D-346). The band of a discovery stands above the tabs, since the map run stands paused until the player reads it and a band hidden in another tab would leave the player looking at a screen that stopped for no seen reason; the question of „Zakończ” and the rule a click on „Teraz” or „Potem” leads to stand in the program, so these acts pick „Program”, where the player then looks. The counters say from under their tabs what waits in them, so the player sees new entries of the chronicle and a full backpack without opening the tab. The counter of „Kronika” lives with the entries it counts, so it never points at entries a reload has lost (D-339), and at zero it has nothing to count. Accepted with it: on a phone the program and the chronicle are not seen together, while the player reads them together to check why the character did what it did, so the player switches tabs; „Restart” and „Zakończ” take two taps; the counter of „Kronika” needs to know which entries the player has seen; after a reload the chronicle gives the paragraph of the last encounter back (D-339) while „Program” stands picked and the counter of „Kronika” stands at zero, so the counter does not tell the player that the paragraph waits there, and a counter missing at zero looks the same as one that stopped working.
 *Rejected:* the world, the program and the area with the tabs „Kronika” and „Teren” one above the other in one column — the place of the chronicle depends on the length of the program, so with several groups it falls far down; „Restart”, the warning of a cut trip plan and „Zakończ” in the header of the phone layout too — a long header, which with the bar of the solving condition and three buttons breaks into several lines on a phone; the counter of „Kronika” in the game state and in the save — it outlives a reload, while the entries it counts do not (D-339), so „+5” would point at entries that are gone, and the format of the save changes with refusals at its load; the same counter in the storage of the browser — the same entries gone after a reload, and a new key of the storage read with care for its faults; „+0” under „Kronika” at zero — a fixed text that tells the player nothing, where the mockup draws the counter only with a number of new entries.
 
 ### D-930 — What does the gear on the screen of a map run name?
@@ -14531,6 +14620,19 @@ The cell „Wytrzymałość” stands after health with its whole number and a b
 
 *Rationale:* The player reads what each side can still do beside the values of the body, and bars that follow the scene do not tell the end of a fight before it is shown.
 *Rejected:* for the place of the bars, for the unit and the maximum of each bar and for the turn they follow, what was weighed is unknown.
+
+### D-1420 — Where on a phone do the drawing of the map of a map run and the table of revealed tiles stand?
+
+In the phone layout the drawing of the map with the line of a tile and the table of revealed tiles under it have a tab of their own, „Teren”, and „Plecak” holds only the backpack, the gear and the lines below them (D-186).
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-515 · derives from D-19
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* under „Plecak” the drawing stood below the backpack and the gear, under a name that says nothing of it, so the player had to look for it and scroll to it. The table goes with the drawing, so a tap on a tile marks its row in sight (D-19). The tab takes the name the computer layout gives the tab of the table, and the name suits a world shown there as well as a map. Accepted with it: to compare the backpack with what lies on the tiles the player switches tabs; on a computer the drawing stands outside the tab „Teren”.
+*Rejected:* for the name of the tab, „Mapa” — a journey is no map in the game, and „Mapy” of the menu is the list of expeditions; „Świat” — it sounds too large over a small map, and the chronicle has a filter „Świat” with another meaning; for the table, leaving it in „Plecak” — after a tap on a tile the marked row is out of sight, and the name „Plecak” still does not say all the tab holds.
 
 ## Chronicle
 

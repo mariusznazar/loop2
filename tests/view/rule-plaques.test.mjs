@@ -1,7 +1,6 @@
 // The plaques „teraz” and „potem” at the rows of the program of a map run (D-334, D-335), on jsdom
 // through tests/view/page-document.mjs: which row carries which plaque, that one row carries both in
-// the order of the rows „Teraz” and „Potem”, the place of the plaques at the right of their row, over its
-// time and its count, that a
+// the order of the rows „Teraz” and „Potem”, the place of the plaques with the number of their row, that a
 // folded group draws none, and where no plaque stands at all. The look of a plaque, its colour, frame and size, is the stylesheet's, which jsdom
 // does not judge (D-88). Every comparison is of plain data (D-268).
 import { assert, inAct, withPage } from "./page-document.mjs";
@@ -132,18 +131,16 @@ test("a rule that both rows name carries both plaques, „teraz” before „pot
     assert.equal(
       first.nextElementSibling?.textContent,
       "potem",
-      "the plaques stand side by side in one line, „teraz” first",
+      "the plaques stand together, „teraz” first",
     );
   });
 });
 
-// Catches the plaques left in the sentence of their row, after its condition or in the line of its action,
-// where a row whose data wraps drops them under the action at the left of the row; the plaques put after
-// the time and the count instead of over them; the time and the count left in the line of the action while
-// the plaques stand at the right; and a plaque drawn where the row has none. The right of the row is its
-// column `.rule-side`, which holds what is not the sentence: the plaques, then the time, then the count; the
-// stylesheet sets it (tests/view/rule-plaques-look.test.mjs).
-test("the plaques stand at the right of their row, over its time and its count, in a column that is no part of the sentence", async () => {
+// Catches the plaques left in the column at the right, over the time and the count, or in the sentence of
+// their row, where one that comes or goes makes the row higher; and a plaque drawn where the row has none.
+// How they stand under the number is the stylesheet's (tests/view/rule-plaques-look.test.mjs).
+test("the plaques stand with the number of their row, outside its sentence and its time and count", async () => {
+  // decision: D-1372 "The plaques „teraz” (D-334) and „potem” (D-335) stand at the left of the row, under the number of the rule, one under the other where a row carries both, and one that comes or goes moves nothing."
   await withPage(async (page) => {
     const game = await wired(
       page,
@@ -152,45 +149,16 @@ test("the plaques stand at the right of their row, over its time and its count, 
     const row = rowOf(game.root, 8);
     const plaques = row.querySelector(".rule-plaques");
     assert.ok(plaques, "precondition: the row carries its plaques");
-    const side = row.querySelector(".rule-side");
-    assert.ok(side, "the right of the row stands as its column");
-    const sentence = row.querySelector(".rule-sentence");
-    assert.ok(
-      !sentence.contains(side) && !side.contains(sentence),
-      "the column is beside the sentence",
-    );
-    assert.ok(
-      sentence.compareDocumentPosition(side) & 4,
-      "the column comes after the sentence",
-    );
     assert.deepEqual(
-      [".rule-condition", ".rule-action"].map(
-        (name) => sentence.querySelector(name) !== null,
-      ),
-      [true, true],
-      "the sentence holds the condition and the action",
+      [...plaques.parentElement.children].map((part) => part.className),
+      ["rule-grip", "rule-number", "rule-plaques"],
     );
+    assert.ok(row.querySelector(".rule-side .rule-count"), "precondition");
     assert.equal(
-      sentence.querySelector(".rule-plaque, .rule-time, .rule-count"),
+      row.querySelector(".rule-sentence .rule-plaque, .rule-side .rule-plaque"),
       null,
-      "no plaque, time or count in the sentence",
     );
-    const parts = [".rule-plaques", ".rule-time", ".rule-count"].map((name) =>
-      side.querySelector(name),
-    );
-    assert.ok(
-      parts.every((part) => part !== null),
-      "the column holds all three",
-    );
-    assert.ok(parts[0].compareDocumentPosition(parts[1]) & 4, "plaques first");
-    assert.ok(
-      parts[1].compareDocumentPosition(parts[2]) & 4,
-      "time, then count",
-    );
-
-    const bare = rowOf(game.root, 7).querySelector(".rule-side");
-    assert.equal(bare.querySelector(".rule-plaque"), null, "precondition");
-    assert.ok(bare.querySelector(".rule-time"), "the row without a plaque");
+    assert.equal(rowOf(game.root, 7).querySelector(".rule-plaque"), null);
   });
 });
 

@@ -1532,8 +1532,9 @@
  * and nothing scrolls to the side. The drawing is an image with a `viewBox` and `max-width: 100%`
  * (styles.css), so a drawing wider than the 186 px of the column (220 px less the padding and the frame,
  * 2 × 16 + 2 × 1) shrinks evenly with its tiles and icons, and a narrower one stands in the middle of its
- * card. In the phone layout, the content of the tab „Plecak” after the bar of the tabs, the two cards stand
- * one under the other and the drawing takes the width of its card (below).
+ * card. In the phone layout, after the bar of the tabs, one card shows at a time, the backpack under
+ * „Plecak” and the drawing under „Teren” (D-1420), in one column, and the drawing takes the width of its card
+ * (below).
  */
 .world-goods {
   grid-area: goods;

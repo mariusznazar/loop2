@@ -116,7 +116,7 @@ const MOMENT_STEPS = {
   discovery: [
     "discoveryBand",
     "Odkrycie",
-    "Przy każdym odkryciu gra staje, żeby można było dopisać regułę z tym, co postać poznała. Co leży na odkrytych polach, pokazuje tabela odkrytych kafelków — w zakładce „Teren”, a gdy jej nie ma, w zakładce „Plecak”.",
+    "Przy każdym odkryciu gra staje, żeby można było dopisać regułę z tym, co postać poznała. Co leży na odkrytych polach, pokazuje tabela odkrytych kafelków — w zakładce „Teren”.",
   ],
   chill: [
     "temperatureCell",
