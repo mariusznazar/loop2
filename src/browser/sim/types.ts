@@ -67,7 +67,7 @@ export type Condition = Markable<
   | ({ kind: "staminaBelow"; value: number } & Reversible)
   /** „Zapas”: compares the number of pieces of the item in the backpack (D-376). */
   | ({ kind: "itemBelow"; item: ItemId; value: number } & Reversible)
-  /** „Wolne miejsca w plecaku”: compares how many more pieces the backpack takes (D-376). */
+  /** „Wolne miejsca w plecaku”: compares the free places of the backpack (D-376). */
   | ({ kind: "backpackRoomBelow"; value: number } & Reversible)
   | ({ kind: "campfireLeftBelow"; value: number } & Reversible)
   | ({ kind: "healthBelow"; value: number } & Reversible)

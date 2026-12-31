@@ -349,11 +349,11 @@ function furnaceUse<T extends Landing>(
 /**
  * The end of crafting, lighting, feeding a fire or those fed, or eating, step 5 of D-71: its effect takes hold and the
  * pieces it uses leave the backpack, together. „Wytwórz” puts its piece in as the last of the
- * backpack and needs no room, since the recipe uses at least one piece (D-470, D-473). Where what
- * the action needs is no longer there, nothing changes, health full at the end of „Opatrz”
- * included. Every bought rank and every level read here comes from `skills`, those of the map
- * run's start that its map lets act (D-120). What „Wytwórz” makes of an item of `asked` is marked or
- * counted as made here (D-136).
+ * backpack and needs no room, since a made thing takes one place and the recipe frees at least one
+ * (D-64, D-470, D-473). Where what the action needs is no longer there, nothing changes, health full
+ * at the end of „Opatrz” included. Every bought rank and every level read here comes from `skills`,
+ * those of the map run's start that its map lets act (D-120). What „Wytwórz” makes of an item of
+ * `asked` is marked or counted as made here (D-136).
  */
 function landUse<T extends Landing>(
   state: T,
