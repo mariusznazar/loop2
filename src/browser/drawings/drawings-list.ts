@@ -13,7 +13,7 @@ import {
   CREATURE_POSES,
 } from "../sim/data/creature-movements.js";
 import { CREATURES, MOVE_KINDS } from "../sim/data/creatures.js";
-import { FED_GROUP, FED_PEOPLE } from "../sim/data/fed-people.js";
+import { FED_GROUPS, FED_PEOPLE } from "../sim/data/fed-people.js";
 import type { FedPersonDef } from "../sim/data/fed-people.js";
 import {
   DEFENCE_SIGNS,
@@ -119,7 +119,8 @@ export type DrawingsData = Omit<MovementRowsData, "names"> &
     fire: Pick<SceneSpot, "picture" | "place"> & { low: SceneLowFlame };
     furnace: Pick<SceneSpot, "picture" | "place">;
     fed: {
-      log: Pick<SceneSpot, "picture" | "place">;
+      /** The log, which stands with those of the group it names alone. */
+      log: Pick<SceneSpot, "picture" | "place"> & { group: string };
       people: Readonly<Record<string, Pick<SceneSpot, "picture" | "place">>>;
       frames: { fed: number; hungry: number };
     };
@@ -145,9 +146,12 @@ export type DrawingsData = Omit<MovementRowsData, "names"> &
       doings: Named;
       campfire: { name: string; extinguished: { name: string } };
       furnace: { name: string };
-      fed: { name: string };
+      fedGroups: Named;
       fedPeople: Readonly<
-        Record<string, Pick<FedPersonDef, "name" | "gender" | "hungry">>
+        Record<
+          string,
+          Pick<FedPersonDef, "name" | "gender" | "hungry" | "group">
+        >
       >;
     };
   };
@@ -180,7 +184,7 @@ export const GAME_DRAWINGS: DrawingsData = {
     doings: DOING_KINDS,
     campfire: CAMPFIRE,
     furnace: FURNACE,
-    fed: FED_GROUP,
+    fedGroups: FED_GROUPS,
     fedPeople: FED_PEOPLE,
   },
 };
@@ -278,7 +282,11 @@ const FLAME_LABELS = { full: "pełny płomień", low: "mały płomień" };
 const FURNACE_LABELS = ["zimny", "płonie"];
 const LOG_LABEL = "pień";
 /** The word for one of those fed who is not hungry; the data hold only the word of hunger. */
-const FED_WORDS = { masculine: "najedzony", feminine: "najedzona" };
+const FED_WORDS = {
+  masculine: "najedzony",
+  feminine: "najedzona",
+  neuter: "najedzone",
+};
 
 /** The column of the middle of the waiting mage's frame, where a figure and the dust stand. */
 const MIDDLE = SCENE.clearingX + SCENE.mageMiddle;
@@ -636,13 +644,15 @@ function furnaceGroup({ furnace, names }: DrawingsData): DrawingGroup {
   return thingGroup("furnace", names.furnace.name, middle, rows);
 }
 
-/** Those fed: their log, then each of them fed and hungry. */
-function fedGroup({ fed, names }: DrawingsData): DrawingGroup {
+/** A group of those fed: its log where it has one, then each of its own fed and hungry. */
+function fedGroup(group: string, { fed, names }: DrawingsData): DrawingGroup {
   const { log, people, frames } = fed;
   const rows = [
-    frameRow("log", LOG_LABEL, log, 0),
+    ...(log.group === group ? [frameRow("log", LOG_LABEL, log, 0)] : []),
     ...Object.entries(people).flatMap(([id, spot]) => {
-      const { name, gender, hungry } = names.fedPeople[id];
+      const person = names.fedPeople[id];
+      if (person.group !== group) return [];
+      const { name, gender, hungry } = person;
       const word = FED_WORDS[gender as keyof typeof FED_WORDS];
       return [
         frameRow(`${id}-fed`, `${name}, ${word}`, spot, frames.fed),
@@ -650,8 +660,9 @@ function fedGroup({ fed, names }: DrawingsData): DrawingGroup {
       ];
     }),
   ];
+  // All those fed share the place of the log, so every group is cropped round its middle.
   const middle = log.place.x + log.picture.width / 2;
-  return thingGroup("fed", names.fed.name, middle, rows);
+  return thingGroup(group, names.fedGroups[group].name, middle, rows);
 }
 
 function dustGroup(
@@ -844,7 +855,7 @@ export function drawingsList(
     ),
     fireGroup(data, variants),
     furnaceGroup(data),
-    fedGroup(data),
+    ...Object.keys(data.names.fedGroups).map((group) => fedGroup(group, data)),
     dustGroup(data, variants),
     ...fightGroups(data, variants),
     ...Object.entries(data.kinds).flatMap(([identifier, kind]) =>
