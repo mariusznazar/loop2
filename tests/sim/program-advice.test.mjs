@@ -46,7 +46,7 @@ function rulesFrom(first, count) {
 }
 
 test("a rule group of seven rules gives no long-group advice, and of eight it gives it", () => {
-  // decision: D-1190 "a rule group of the program on the screen holds at least eight program rules"
+  // decision: D-1190 "When an editing of a program rule or of a rule group closes (D-288) and a rule group of the program on the screen holds at least eight program rules"
   assert.equal(longGroupAdvice(programOf(rulesFrom(1, 7))), null);
   assert.deepEqual(longGroupAdvice(programOf(rulesFrom(1, 8))), {
     groupId: 1,
@@ -55,7 +55,7 @@ test("a rule group of seven rules gives no long-group advice, and of eight it gi
 });
 
 test("a use of a function counts as one rule of the long group", () => {
-  // decision: D-1190 "a use of a function (D-1141) counted as one"
+  // decision: D-1190 "When an editing of a program rule or of a rule group closes (D-288) and a rule group of the program on the screen holds at least eight program rules, a use of a function (D-1141) counted as one, a step of the tutorial (D-482) advises splitting that group so that the program acts as before: a new rule group with the same condition right below it, and the last rules moved there in the same order"
   const seven = rulesFrom(1, 7);
   const withUse = [...seven, rule(8, ALWAYS, USE_4)];
   assert.deepEqual(longGroupAdvice(programOf(withUse)), {
@@ -71,7 +71,7 @@ test("the long-group advice names the first long group from the top", () => {
 });
 
 test("the same rules fill a whole group of the program shown and stand in another program of its kind: the advice names that program", () => {
-  // decision: D-1191 "all the program rules of a rule group of the program on the screen, at least three, stand in a second place too, directly one after another, in the same order, with the same conditions and actions"
+  // decision: D-1191 "When an editing of a program rule or of a rule group closes (D-288) and all the program rules of a rule group of the program on the screen, at least three, stand in a second place too, directly one after another, in the same order, with the same conditions and actions"
   const shown = programOf(THREE);
   const other = saved(2, "Eksperymenty", programOf([OTHER], THREE_COPY));
   assert.deepEqual(sameRulesAdvice(shown, "map", [other]), {
@@ -82,14 +82,14 @@ test("the same rules fill a whole group of the program shown and stand in anothe
 });
 
 test("a camp program is no second place of a map program", () => {
-  // decision: D-1191 "Only programs of one kind are compared" (D-1146)
+  // decision: D-1191 "The second place is any part of a rule group in another program of the player of the same kind (D-991)"
   const shown = programOf(THREE);
   const camp = saved(2, "Obóz", programOf([OTHER], THREE_COPY), "camp");
   assert.equal(sameRulesAdvice(shown, "map", [camp]), null);
 });
 
 test("of several programs that fit, the first of the list is named", () => {
-  // decision: D-1191 "Of several such places the step names the first program of the list that fits"
+  // decision: D-1191 "Of several such places the step names the first program of the list that fits, and only where none fits the first group of the same program that does"
   const shown = programOf(THREE);
   const none = saved(2, "Puste", programOf([OTHER]));
   const first = saved(3, "Pierwszy", programOf([OTHER], THREE_COPY));
@@ -102,7 +102,7 @@ test("of several programs that fit, the first of the list is named", () => {
 });
 
 test("the same rules may stand in the middle of a longer group of another program", () => {
-  // decision: D-1191 "the same rules ... in another program ... whatever the conditions of the two groups"
+  // decision: D-1191 "The second place is any part of a rule group in another program of the player of the same kind (D-991) or in another rule group of the same program, whatever the conditions of the two groups"
   const shown = programOf(THREE);
   const longer = [OTHER, ...THREE_COPY, rule(30, ALWAYS, WANDER)];
   const other = saved(2, "Eksperymenty", programOf(longer));
@@ -114,7 +114,7 @@ test("the same rules may stand in the middle of a longer group of another progra
 });
 
 test("with no fitting program, the first other group of the same program is named, by its name", () => {
-  // decision: D-1191 "and only where none fits the first group of the same program that does"
+  // decision: D-1191 "Of several such places the step names the first program of the list that fits, and only where none fits the first group of the same program that does"
   const shown = programOf(THREE, THREE_COPY);
   assert.deepEqual(sameRulesAdvice(shown, "map", []), {
     groupId: 1,
@@ -124,7 +124,7 @@ test("with no fitting program, the first other group of the same program is name
 });
 
 test("a group without a name is named by its number in the program", () => {
-  // decision: D-1191 "Grupę bez nazwy podaje jej numer" (task point 9, group variant)
+  // Task point 9, group variant: a group without a name is named by its number in the program.
   const second = { ...programOf(THREE, THREE_COPY).groups[1], name: "  " };
   const shown = {
     ...programOf(THREE),
@@ -139,7 +139,7 @@ test("a group without a name is named by its number in the program", () => {
 });
 
 test("another order of the same rules, or one rule with another condition, makes no same-rules advice", () => {
-  // decision: D-1191 "in the same order, with the same conditions and actions"
+  // decision: D-1191 "When an editing of a program rule or of a rule group closes (D-288) and all the program rules of a rule group of the program on the screen, at least three, stand in a second place too, directly one after another, in the same order, with the same conditions and actions"
   const shown = programOf(THREE);
   const reversed = saved(2, "Odwrotnie", programOf([...THREE_COPY].reverse()));
   const changed = saved(
@@ -156,7 +156,7 @@ test("another order of the same rules, or one rule with another condition, makes
 });
 
 test("two rules alike, or a group of four of which only three stand in another place, give no advice", () => {
-  // decision: D-1191 "at least three ... all the program rules of a rule group"
+  // decision: D-1191 "When an editing of a program rule or of a rule group closes (D-288) and all the program rules of a rule group of the program on the screen, at least three"
   const two = programOf(THREE.slice(0, 2));
   assert.equal(
     sameRulesAdvice(two, "map", [saved(2, "E", programOf(THREE_COPY))]),
@@ -170,8 +170,7 @@ test("two rules alike, or a group of four of which only three stand in another p
 });
 
 test("a group that „Zrób z tego funkcję” makes no function of, since it holds a use, gets no advice", () => {
-  // decision: D-1191 "A group of which „Zrób z tego funkcję” makes no function, since it holds a use of a function
-  // or an element that does not work in this version (D-547), brings no such advice."
+  // decision: D-1191 "A group of which „Zrób z tego funkcję” makes no function, since it holds a use of a function or an element that does not work in this version (D-547), brings no such advice."
   const withUse = [rule(1, ALWAYS, USE_4), THREE_COPY[1], THREE_COPY[2]];
   const shown = programOf(withUse);
   const other = saved(
@@ -183,7 +182,7 @@ test("a group that „Zrób z tego funkcję” makes no function of, since it ho
 });
 
 test("the program shown is no second place of its own rules", () => {
-  // decision: D-1191 "the saved program from which the copy on the screen comes is no other program"
+  // decision: D-1191 "The second place is any part of a rule group in another program of the player of the same kind (D-991) or in another rule group of the same program, whatever the conditions of the two groups, and the saved program from which the copy on the screen comes is no other program"
   const shown = programOf(THREE);
   const same = saved(2, "Ten sam", shown);
   assert.equal(sameRulesAdvice(shown, "map", [same]), null);
@@ -194,7 +193,7 @@ test("the program shown is no second place of its own rules", () => {
 const MINUTES = 90;
 
 test("a long group split as point 8 says plays the same course as before the split", () => {
-  // decision: D-1190 "a new rule group with the same condition right below it, and the last rules moved there in the same order"
+  // decision: D-1190 "When an editing of a program rule or of a rule group closes (D-288) and a rule group of the program on the screen holds at least eight program rules, a use of a function (D-1141) counted as one, a step of the tutorial (D-482) advises splitting that group so that the program acts as before: a new rule group with the same condition right below it, and the last rules moved there in the same order"
   const eight = rulesFrom(1, 8);
   const whole = programOf(eight);
   const split = programOf(eight.slice(0, 6), eight.slice(6));
@@ -207,7 +206,7 @@ test("a long group split as point 8 says plays the same course as before the spl
 });
 
 test("rules that stand in two places play the same course with a function put in one of them as point 9 says", () => {
-  // decision: D-1191 "makes a function of them by „Zrób z tego funkcję” (D-1142) and putting it in the second place instead of those rules"
+  // decision: D-1191 "When an editing of a program rule or of a rule group closes (D-288) and all the program rules of a rule group of the program on the screen, at least three, stand in a second place too, directly one after another, in the same order, with the same conditions and actions, a step of the tutorial (D-482) advises making a function of them by „Zrób z tego funkcję” (D-1142) and putting it in the second place instead of those rules"
   const group = THREE;
   const twin = programOf(group, [OTHER]);
   const functionUsed = programOf([rule(1, ALWAYS, USE_4)], [OTHER]);
