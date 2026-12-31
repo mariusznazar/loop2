@@ -71,7 +71,7 @@ const WORST_GROUND = {
   forestClearcut2: ["#918e94", "#b08671", "#b5873a", "#788ec8"],
   forestCrossroads: ["#968e87", "#af8671", "#b68736", "#7b8ec3"],
   forestHunt: ["#928baa", "#a98786", "#b58740", "#788cd4"],
-  forestThreeBears: ["#967a9c", "#ab757a", "#ad7934", "#7781ca"],
+  forestThreeBears: ["#b18298", "#c07e7b", "#bb843d", "#8989cb"],
   forestHides: ["#9e899a", "#ae8586", "#b7863e", "#7e8ccb"],
   slopeBlizzard: ["#ab83a2", "#bf7e7e", "#bc843d", "#8789ce"],
   wastelandHush: ["#9d8d73", "#ba835f", "#b88630", "#8f8bb0"],
