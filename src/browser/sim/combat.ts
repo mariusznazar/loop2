@@ -2,6 +2,7 @@ import { paidNatureEnergy, tendedBody } from "./body.js";
 import { thrownAway } from "./branch-actions.js";
 import { copyGearPieces, copyPiece } from "./character.js";
 import { combatItem, combatPiece, healsInCombat } from "./combat-pieces.js";
+import { rulesOfRound } from "./combat-rules.js";
 import {
   castInCombat,
   type Fight,
@@ -538,8 +539,8 @@ function thrownOver(
 /**
  * What the creature that `defence` defends does at once after an action, `missed` where it dodged it, and
  * what that leaves (D-1262). It pays for a dodge that failed too, and a beaten one gives no counterattack.
- * A counterattack answers a blow with a weapon alone; a kick then only takes the stamina of the defence,
- * and so does an action that `drains` it, which the creature does not defend against.
+ * A counterattack answers only the actions its data name; any other then only takes the stamina of the
+ * defence, and so does an action that `drains` it, which the creature does not defend against.
  */
 function reacted(
   { creatureId }: Round,
@@ -562,7 +563,8 @@ function reacted(
       broken: [],
     };
   if (fight.creatureHealth === 0) return { fight, reaction: null, broken: [] };
-  if (action.kind !== "strike")
+  const provoking: readonly string[] = defence.strikesBackAt;
+  if (!provoking.includes(action.kind))
     return { fight: tired, reaction: { kind: "drained" }, broken: [] };
   const { fight: struckBack, damage, broken } = blowHits(tired, defence.damage);
   const { characterHealth } = struckBack;
@@ -758,20 +760,6 @@ function combatRound(
   };
 }
 
-/** The rules a round carried out: that of the character's action and that of its dodge. */
-function rulesStarted({
-  characterAction,
-  creatureAction,
-}: CombatExchange): number[] {
-  const started = characterAction === null ? [] : [characterAction.ruleId];
-  if (
-    creatureAction?.kind === "strike" &&
-    creatureAction.defence?.kind === "dodge"
-  )
-    started.push(creatureAction.defence.ruleId);
-  return started;
-}
-
 /**
  * Resolves one encounter without changing the run, program or creature data. The turns read the
  * character's gear, backpack, blows lost by each kind of weapon, nature energy and Otulina as the turns
@@ -813,7 +801,7 @@ export function resolveTurns(
       fight,
     );
     fight = played.fight;
-    for (const ruleId of rulesStarted(played.exchange))
+    for (const ruleId of rulesOfRound(played.exchange))
       ruleStarts[ruleId] = (ruleStarts[ruleId] ?? 0) + 1;
     exchanges.push(played.exchange);
     gearAfterTurns.push(played.gear);

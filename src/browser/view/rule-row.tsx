@@ -27,7 +27,8 @@ import {
   passedOverPart,
 } from "../sim/gone-parts.js";
 import { innerRuleOf, isFunctionUse } from "../sim/program-functions.js";
-import { turnOfRule, type ConditionBar } from "../sim/program.js";
+import { turnOfRule } from "../sim/combat-rules.js";
+import type { ConditionBar } from "../sim/program.js";
 import type { RuleSigns } from "../sim/run-readouts.js";
 import type { PickRow } from "../sim/pick-reading.js";
 import type { RuleFault } from "../sim/rule-faults.js";

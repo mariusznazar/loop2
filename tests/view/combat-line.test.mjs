@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { BRANCHES } from "../../dist/browser/sim/data/skills.js";
 import { combatText } from "../../dist/browser/view/combat-line.js";
 import { archetypeWords } from "../../dist/browser/view/archetype-words.js";
 
@@ -218,6 +219,25 @@ test("a kick that throws the creature over is told, and the round it then loses 
   assert.doesNotMatch(dodged, /przewraca/u);
   const standing = fought([round(kick(hit)), round(null)]);
   assert.doesNotMatch(standing, /przewraca/u);
+});
+
+// Catches a chronicle that knows by name which action throws a creature over, apart from the data of
+// the branch that does it.
+// decision: D-147 "Each round reads the creature's announcement, then the action of the character and the reaction of the creature, saying whether the blow hit or missed and whether the creature was thrown over, and then the blow of the creature and the defence of the character."
+test("a creature thrown over after any action the data of the branch name is told", () => {
+  const { actions } = BRANCHES.legSweep.effect;
+  const struck = act({
+    creatureHealth: 21,
+    reaction: { kind: "dodge", avoided: false },
+  });
+  const rounds = [round(struck, blow(), { defends: true }), lostRound(null)];
+  assert.doesNotMatch(fought(rounds), /przewraca/u);
+  actions.push("strike");
+  try {
+    assert.match(fought(rounds), /Wilk przewraca się na ziemię/u);
+  } finally {
+    actions.pop();
+  }
 });
 
 // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and its whole sequence of moves (D-1240) with the kind of each, and after them it gives the turns in order, followed by the encounter's result"

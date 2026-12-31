@@ -1,6 +1,6 @@
 import { takesItem, type ItemAction } from "./action-targets.js";
 import type { BranchEffect } from "./data/branch-effects.js";
-import { ACTIONS } from "./data/actions.js";
+import { ACTIONS, type ActionId } from "./data/actions.js";
 import {
   ITEMS,
   type ItemId,
@@ -253,6 +253,15 @@ export function actionMinutes(
       skillBonus(skills, "duration", action) -
       skillBonus(skills, "grownDuration", action, item) -
       toolShortening(gear, action, item),
+  );
+}
+
+/** The actions the branches with the effect `kind` act on, whether a character bought them or not. */
+export function actionsOfEffect(
+  kind: "drainsDefence" | "throwsOver",
+): readonly ActionId[] {
+  return Object.values(BRANCHES).flatMap(({ effect }: BranchDef) =>
+    effect.kind === kind ? effect.actions : [],
   );
 }
 
