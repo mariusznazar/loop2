@@ -93,7 +93,8 @@ export const MAGE_ROWS = {
     suppresses: ["sparkSpell", "emberSpell", "frostSpell", "gustSpell"],
   },
   // The hides of the goal are taken from the wolves of this map, since none goes in from the chest, and
-  // they fill most of the backpack, so they stand against the food and the wood in it.
+  // they fill the whole backpack of a new character, so they stand against the food and the wood in it, and a
+  // higher backpack, by „nosidło ze skóry” or „Mocne plecy”, makes room for both (D-64).
   forestHides: {
     name: "Las — łowisko",
     region: "Las",
@@ -113,11 +114,11 @@ export const MAGE_ROWS = {
       { id: "fiber", density: 0.4, stock: 6, renewMinutes: 60 },
     ],
     attackers: [{ id: "wolf", chancePerMinute: 0.1, cooldownMinutes: 25 }],
-    solving: { streak: 600, backpackItem: { item: "wolfHide", count: 12 } },
+    solving: { streak: 600, backpackItem: { item: "wolfHide", count: 15 } },
     solvingText:
-      "600 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz 12 skór wilka w plecaku w chwili rozwiązania",
+      "600 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz 15 skór wilka w plecaku w chwili rozwiązania",
     goalText:
-      "Dziesięć godzin bez zmiany programu i dwanaście skór wilka w plecaku.",
+      "Dziesięć godzin bez zmiany programu i piętnaście skór wilka w plecaku.",
     completionText: "Las — łowisko rozwiązany",
     opensAfter: "forestPack3",
     keepsOut: ["wolfHide"],
