@@ -7,7 +7,7 @@ import { campCharacterOf } from "./camp-state.js";
 import { backpackCap } from "./character.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { ITEMS, type ItemId } from "./data/items.js";
-import { madeBy } from "./dressing.js";
+import { madeBy } from "./action-products.js";
 import { MAPS } from "./data/maps.js";
 import { workingEntries } from "./gone-parts.js";
 import { isAtCamp, mapOfLoop, runOfLoop } from "./loop-state.js";

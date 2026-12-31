@@ -9,6 +9,7 @@ import {
   programTakesAction,
   type CampCondition,
 } from "./camp-programs.js";
+import { madeBy } from "./action-products.js";
 import { newBackpack } from "./character.js";
 import {
   cookingPieces,
@@ -20,7 +21,7 @@ import { ARCHETYPES } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
 import { CAMPFIRE } from "./data/campfire.js";
 import { ITEMS, type ItemId } from "./data/items.js";
-import { dressingPieces, madeBy } from "./dressing.js";
+import { dressingPieces } from "./dressing.js";
 import { isGonePart } from "./gone-parts.js";
 import {
   campfireSticks,
@@ -247,9 +248,9 @@ export function cookingMaterialsRefusal(
   action: CookingAction,
 ): Refusal {
   if (!cooksAt(character, action)) return "passed";
-  const { portions } = (ACTIONS[action.kind] as ActionDef).cooks!;
-  const made = { [action.item]: portions };
-  return chestRefusal(store, cookingPieces(action.kind, action.item), made);
+  const { item, count } = madeBy(action)!;
+  const uses = cookingPieces(action.kind, action.item);
+  return chestRefusal(store, uses, { [item]: count });
 }
 
 /**
@@ -312,8 +313,10 @@ export function materialsRefusal(
 ): Refusal {
   if (camp.natureEnergy < natureEnergyCost(action, character.skills))
     return { kind: "energy" };
-  const made = { [action.item]: 1 };
-  return chestRefusal(store, ITEMS[action.item].recipe!.uses, made);
+  const { item, count } = madeBy(action)!;
+  return chestRefusal(store, ITEMS[action.item].recipe!.uses, {
+    [item]: count,
+  });
 }
 
 /**

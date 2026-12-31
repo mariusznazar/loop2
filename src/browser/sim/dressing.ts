@@ -3,15 +3,12 @@
  * leaves. It asks for no fire and no tool, and the carcass goes only as the dressing ends, with the
  * coming of the meat, so an attack that breaks it off costs nothing. Pure.
  */
-import { addsBy } from "./action-kinds.js";
 import { shortOfOne, using } from "./character.js";
-import { cooksDish } from "./cooking.js";
-import { ACTIONS } from "./data/actions.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { piecesFitting } from "./places.js";
 import { drawnUnder } from "./random.js";
 import { skillBonus } from "./skills.js";
-import type { Action, CharacterSkills, MapRun, RunCharacter } from "./types.js";
+import type { CharacterSkills, MapRun, RunCharacter } from "./types.js";
 
 /** The pieces a dressing of `carcass` takes; none for the bare verb, which names no carcass. */
 export function dressingPieces(
@@ -26,17 +23,6 @@ export function dressingRefusal(
   carcass: ItemId,
 ): string | null {
   return shortOfOne(character.backpack, carcass);
-}
-
-/**
- * The thing an action makes and its number, null for one that makes none: a making names its product,
- * and a dressing its material, which the row of the carcass gives.
- */
-export function madeBy(action: Action): { item: ItemId; count: number } | null {
-  if (addsBy(action, "dresses")) return ITEMS[action.item].dressing!;
-  if (!addsBy(action, "makes")) return null;
-  const count = cooksDish(action) ? ACTIONS[action.kind].cooks.portions : 1;
-  return { item: action.item, count };
 }
 
 /** The part of a map run a finished dressing changes: the character and the dressing generator. */

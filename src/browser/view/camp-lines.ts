@@ -4,7 +4,7 @@
  */
 import { addsBy } from "../sim/action-kinds.js";
 import { ITEMS, type ItemDef, type ItemId } from "../sim/data/items.js";
-import { madeBy } from "../sim/dressing.js";
+import { madeBy } from "../sim/action-products.js";
 import { campProgramOf } from "../sim/programs.js";
 import type {
   Action,
