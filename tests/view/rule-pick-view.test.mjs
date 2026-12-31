@@ -515,6 +515,7 @@ test("a click on the row of the action unfolds under it step „1 Czynność” 
       "Idź — ognisko",
       "Idź — piec",
       "Idź — wędrowcy",
+      "Idź — obóz",
     ]);
     assert.equal(gridOf(page.root, "Cel czynności"), null, "no step 2");
     const text = squashed(panelOf(page.root));
