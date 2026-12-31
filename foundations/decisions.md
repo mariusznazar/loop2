@@ -16788,11 +16788,8 @@ A step or a window lies over the screen (D-40) and moves nothing, save that in t
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-18
-- **Verification:** No invariant and no test checks what a text of the tutorial says, that the
-  screens take the words of a step from the game's data, or the blank room at the end of the page.
-  An agent compares a change with that part:
-  - complies: the blank room staying while the frame, after a scroll of the player, stands elsewhere than at the bottom of the window
-  - violates: the last rule of the program lying under the frame at the end of the page of a phone
+- **Verification:** No invariant and no test checks what a text of the tutorial says, or that the
+  screens take the words of a step from the game's data. An agent compares a change with that part:
   - complies: a step on Mapy that says to click a map to open its page; a change that adds a source of warmth correcting in the same change the step of the chill that says what warms
   - violates: the words of a step written in the code of a screen; a change that makes a sentence of the tutorial untrue and leaves it
 - **Origin:** none
@@ -16999,14 +16996,7 @@ In the phone layout, where the frame stuck to the bottom of the window would cov
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-501 · derives from D-482 · derives from D-529
-- **Verification:** No invariant and no test checks, for a step of a later moment in the phone layout, that
-  the place stuck to the bottom of the window comes first, the scroll that brings a covered element above
-  the frame, or what the step does at an open sheet. An agent compares a change with that part:
-  - complies: a step standing under its element after a scroll of the player that brings the element to
-    the bottom of the window; a hint that comes up beside a sheet that takes most of the window
-    standing once the player closes the sheet
-  - violates: the frame lying on the buttons of an open sheet; the page scrolling again at each scroll of
-    the player that brings the element under the frame
+- **Verification:** none
 - **Origin:** recovered from the code at `src/browser/view/controls/react-tutorial-step.tsx`, in `stepPlace`, `standingScroll` and `laterScroll`.
 
 *Rationale:* The descriptions of the commits that shaped the code give these reasons, quoted. Commit e61fe235: „On the page of a map at 360 x 740 the step „Cel mapy” lay on the bar pinned to the bottom with „Wejdź →”: under, stuck and above all lay on the bar or the header and the frame fell back under. When a step stands it now scrolls the page as near the middle as lets the frame stand whole in the window off its element and every zone”. Commit 4f273830: „of the scrolls that leave as much of the element out of the window, the step takes the one that leaves the least above it, so the program is read from its top”. Commit a63c18e7: a step of a later moment scrolls „as little as shows the element with its frame, so a chill or a discovery no longer takes the header of the map run with „Pauza” out of the window”. The comment of the code at the scroll of a step of a later moment: „An element of which only a small part stands in the window, such as 21 of the 187 px of the band of a discovery, is not in the window: the player would see a sliver of what the step is about (D-482).” The comment of the code at the two distances gives their source: „The distance between the frame and its element, 12 px, and the least distance between the frame and an edge of the window, 8 px, as the mockup places its step (`samouczek.html`, `showPop`): the steps `--space-m` and `--space-s` of the spacing scale”; and the comment at the scroll of a step: „How far the page scrolls, in px, when a step stands at its element, as the mockup scrolls the element to the middle of the window (`samouczek.html`, `scrollIntoView({ block: 'center' })`)”. Why the phone layout sticks the frame to the bottom of the window before it stands above its element is unknown. The frame keeps off a sentence of a loss since that sentence stands light with its „Zamknij” in reach (D-529), which a frame over it would cover. A frame right under its element covers the rules that stand below it and moves with them, so on a phone no scroll brings them into reach, though a step of a later moment is to leave everything in reach (D-482); stuck to the bottom of the window, it lets the player scroll any rule out from under it. The first place of such a step, its one scroll and its waiting at a sheet are answers of the agent that advises the author of the game, given in his name, which he has not confirmed. Accepted with it: the frame no longer stands right at the rule it speaks of, the lit rule may be out of sight after a scroll, and the page moves under the player's finger as the hint comes up.
@@ -17096,10 +17086,13 @@ The step stands on the screen of a map run and on Programy alike, on Programy al
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-482 · derives from D-288 · narrows D-482
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
-  - complies: the step at a folded group of eight rules, one of them a use of a function of five rules
-  - violates: the step at a group of seven rules; a button of the step that splits the group
+- **Verification:** No invariant and no test checks that the step stands at a folded group too, that
+  it changes nothing in the program, or that it stands on the screen of a map run and stops no map run.
+  An agent compares a change with that part:
+  - complies: the step at the header of a folded group of eight rules; the step standing on the screen
+    of a map run that goes on
+  - violates: a press on „Rozumiem” that moves the last rules into a new group; the step pausing the map
+    run
 - **Origin:** none
 
 *Rationale:* A player whose program grows may never find out what rule groups are for, so the game says it at the moment the program needs it, and one who writes short programs never sees the hint. A new group right below with the same condition keeps the order in which the rules are read, so the program acts as before. The player makes the change, since the program is the player's. The number of eight, the moment and the hint that only speaks are answers of the agent that advises the author of the game, given in his name, which he has not confirmed. Accepted with it: a player who presses „Rozumiem” by reflex does not see the hint a second time, and finds the way to the editing of a group alone.
@@ -17116,10 +17109,14 @@ The step stands on the screen of a map run and on Programy alike, on Programy al
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-482 · derives from D-288 · derives from D-1142 · derives from D-1146 · narrows D-482
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
-  - complies: the step at a group of three rules that stand in the middle of a longer group of another program
-  - violates: the step at a group of four rules of which three stand in another program; the step at a rule group of a map program whose rules stand in a camp program alone
+- **Verification:** No invariant and no test checks that the step stands at a folded group too, that it
+  changes nothing in the program, that rules split by another one make no second place, that the
+  conditions of the two groups may differ, that a group with an element that does not work brings no
+  advice, or that the hint comes again once the hints are brought back. An agent compares a change with
+  that part:
+  - complies: the step at a group of three rules under „Zawsze” that stand in a group with another
+    condition
+  - violates: the step at three rules that stand in another group with a fourth rule between them
 - **Origin:** none
 
 *Rationale:* A player who copies rules from program to program mends each fault several times and may never find out that functions exist, so the game says it when the same rules first stand in two places. The rules fill the whole group on the screen, since „Zrób z tego funkcję” takes a whole group, and a part of one taken out of its middle could change what the program does. Only programs of one kind are compared, since a function serves programs of its own kind alone (D-1146). What counts as the same rules, one program counting too, the moment and the hint that only speaks are answers of the agent that advises the author of the game, given in his name, which he has not confirmed. Accepted with it: a group of three common rules and one of its own gets no hint; „Kopiuj z regułami” makes such a pair at once, so the hint may come before the player has changed the copy; a player who presses „Rozumiem” by reflex does not see the hint a second time, and finds the button in the editing of the group alone.
@@ -17132,10 +17129,7 @@ One closing of an editing of a program rule or of a rule group (D-288) brings at
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-482 · derives from D-526 · derives from D-810 · derives from D-1190 · derives from D-1191
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
-  - complies: the hint of the long group coming at the next closing, once the hint of the same rules has been shown
-  - violates: the hint of the long group standing right after „Rozumiem” of the hint of the same rules, with no editing closed between them
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* One frame after one change can be read, while several in a row are pressed away unread, and a hint that gives way is not lost, since its group stands in the program at the next closing too. The order and the one hint at a closing are answers of the agent that advises the author of the game, given in his name, which he has not confirmed.

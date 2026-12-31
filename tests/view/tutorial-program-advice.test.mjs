@@ -201,6 +201,7 @@ const marked = (document, name) =>
   );
 
 // decision: D-1190 "When an editing of a program rule or of a rule group closes (D-288) and a rule group of the program on the screen holds at least eight program rules, a use of a function (D-1141) counted as one, a step of the tutorial (D-482) advises splitting that group so that the program acts as before: a new rule group with the same condition right below it, and the last rules moved there in the same order."
+// decision: D-1190 "The step stands on the screen of a map run and on Programy alike, on Programy also while no map run goes on, and it stops no map run."
 // Catches the hint raised at an entry to the screen, or by an edit that closes no editing, as a drag is.
 test("the hint of a long group comes at a closed editing, not at the entry nor at a change with no editing", () =>
   onPanel(game(LONG), async ({ document, reopen, change }) => {
@@ -233,6 +234,10 @@ test("the hint moves to the next long group with its text, and goes where none f
   ));
 
 // decision: D-1192 "One closing of an editing of a program rule or of a rule group (D-288) brings at most one hint about the layout of the program, the first that fits in this order: the common condition (D-810), the same rules in a second place (D-1191), the long rule group (D-1190)."
+// decision: D-1192 "The moment of a hint that gives way does not begin at that closing: it waits for the next closing of an editing and not in the order of hints that wait (D-526)."
+// decision: D-1192 "A hint already shown is passed over in that order."
+// decision: D-1190 "It comes once in a game and again only after the player brings the hints back (D-280)."
+// decision: D-1191 "It comes once in a game and again only after the player brings the hints back (D-280)."
 // Catches two hints of one closing, a wrong order, and a hint already shown taking the place of the next.
 test("each closing brings one hint, the common condition first, then the same rules, then the long group", () =>
   onPanel(
@@ -307,6 +312,7 @@ test("a camp program is compared with camp programs alone", () => {
   );
 });
 
+// decision: D-1191 "The step stands on the screen of a map run and on Programy alike, on Programy also while no map run goes on, and it stops no map run."
 // Catches the origin of the copy named as another program, the words of the screen Programy said of the copy, and a
 // map run paused by the hint.
 test("the copy of a map run is not compared with its origin, takes the words of the copy and goes on", async () => {

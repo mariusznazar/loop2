@@ -165,6 +165,7 @@ function frameOf(document) {
   };
 }
 
+// decision: D-1191 "It changes nothing in the program, and its one button is „Rozumiem”."
 // Catches the same-rules hint not drawn at its header, or drawn without its heading, title, text or its one button.
 test("the same-rules hint stands at its header with its heading, title, text and „Rozumiem” alone", async () => {
   await onLayer(
@@ -189,6 +190,7 @@ test("the same-rules hint stands at its header with its heading, title, text and
   );
 });
 
+// decision: D-1190 "It changes nothing in the program, and its one button is „Rozumiem”."
 // Catches the long-group hint drawn with the wrong count, or its header left without the step.
 test("the long-group hint stands at its header with the count in digits and „Rozumiem” alone", async () => {
   await onLayer(

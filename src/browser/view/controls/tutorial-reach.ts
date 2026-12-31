@@ -1,7 +1,7 @@
 /**
  * The reach, the keys and the focus of a hint of the tutorial, which both its shared controls, the step and the
  * window, take (D-529, D-482, D-501), what tells a press on a hint from a click outside what the player opened
- * (D-1130), and the scroll of the page a step makes, which is told apart from a scroll by the player. Nothing runs
+ * (D-1130), and the scroll of the page a hint makes, which is told apart from a scroll by the player. Nothing runs
  * when the module is imported.
  *
  * A step of a first visit or of the first map run and a window are modal: while one stands, the parts of the page it
