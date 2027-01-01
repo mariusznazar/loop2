@@ -102,6 +102,7 @@ test("„Dalej od obozu” draws of the farther tiles those not yet revealed, an
 });
 
 test("on a game map „Dalej od obozu” gives the same run as „Gdziekolwiek”", () => {
+  // decision: D-375 "On a game map, which has no camp, it goes as „Gdziekolwiek” does."
   // decision: D-1575 "On a game map „Idź” to the camp is not feasible, „Wędruj” farther from the camp goes anywhere"
   const passed = (action) => {
     const { run } = advanceMinutes(onMap("forest", always(action)), 60).state;
@@ -112,6 +113,7 @@ test("on a game map „Dalej od obozu” gives the same run as „Gdziekolwiek�
 });
 
 test("„Odległość od obozu” compares the tiles to the camp, and on a map is never met", () => {
+  // decision: D-1575 "On a game map „Idź” to the camp is not feasible, „Wędruj” farther from the camp goes anywhere, „Odległość od obozu” and „Najdalej w tej podróży” are never met"
   // decision: D-1578 "It reads the fewest steps from the character's tile to the camp (D-1166), and where there is no camp neither direction holds."
   const below = { kind: "campDistanceBelow", value: 10 };
   const atLeast = { ...below, opposite: true };
@@ -185,6 +187,7 @@ test("each condition of a journey decides a minute from the condition of a group
 });
 
 test("„Jestem w” is met on the land of the journey's tile and on a map of that land", () => {
+  // decision: D-1575 "On a game map „Idź” to the camp is not feasible, „Wędruj” farther from the camp goes anywhere, „Odległość od obozu” and „Najdalej w tej podróży” are never met, and „Jestem w: [kraina]” is met on a map of that land."
   // decision: D-1576 "„Jestem w” names one land of the journeys (D-1161) and has no opposite direction."
   const found = {};
   for (let q = 1; q < 60; q += 1)
@@ -212,6 +215,7 @@ test("„Jestem w” is met on the land of the journey's tile and on a map of th
 });
 
 test("the program check takes the new words and refuses what is none of them", () => {
+  // decision: D-1576 "„Jestem w” names one land of the journeys (D-1161) and has no opposite direction."
   // invariant: saved-game-reader
   // decision: D-1578 "„Odległość od obozu” takes a number from 0 to 200 in steps of 1, with 10 at first and with no unit"
   const program = programFromRules(
@@ -314,6 +318,7 @@ const AT_LEAST_12 = { kind: "farthestBelow", value: 12, opposite: true };
 const HOME = { kind: "walkToCamp" };
 
 test("„Najdalej w tej podróży” brings a program of two rules home from the twelfth tile", () => {
+  // decision: D-1575 "A character moves on a journey by the actions it has on a game map, with two additions: „Idź” takes the camp as its target"
   // decision: D-1579 "„Najdalej w tej podróży” compares with its number the largest distance from the camp the character has reached in the journey under way, so that once met in the direction „co najmniej” it stays met on the way back."
   const start = setOff(
     atCamp(tripProgram({}, rule(AT_LEAST_12, HOME), always(AWAY))),
@@ -339,6 +344,8 @@ test("„Najdalej w tej podróży” brings a program of two rules home from the
 });
 
 test("„Najdalej w tej podróży” is never met on a game map, and marks no contradiction with itself", () => {
+  // decision: D-1575 "On a game map „Idź” to the camp is not feasible, „Wędruj” farther from the camp goes anywhere, „Odległość od obozu” and „Najdalej w tej podróży” are never met"
+  // decision: D-1579 "In its numbers, its directions, its lack of a unit and its standing on no game map it is as „Odległość od obozu” (D-1578)."
   for (const condition of [
     { kind: "farthestBelow", value: 10 },
     { kind: "farthestBelow", value: 0, opposite: true },

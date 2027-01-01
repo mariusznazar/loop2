@@ -420,6 +420,7 @@ test("a carried game with „Las — głębiej” solved knows „Idź — obóz
 // invariant: saved-game-reader
 // decision: D-548 "Where that map is solved it adds „Wędruj” and the conditions „Odległość od obozu”, „Najdalej w tej podróży” and „Jestem w” as well."
 // decision: D-118 "A load of an older saved game state and a reset of „Odkrycia” give them with no announcement."
+// decision: D-1575 "The player gets these actions and conditions at the solving of „Las — głębiej”, which opens the journeys, and where that map is already solved, at the load of the game."
 test("a carried game with „Las — głębiej” solved knows „Wędruj” and the three conditions of a journey, with no announcement", () => {
   const conditions = ["campDistanceBelow", "farthestBelow", "inLand"];
   const without = (game) => {

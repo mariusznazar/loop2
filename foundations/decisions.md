@@ -10324,7 +10324,8 @@ With „Dalej od obozu” (D-443) a character on a journey steps onto a neighbou
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-22 · derives from D-25
-- **Verification:** none
+- **Verification:** No invariant and no test checks that „Dalej od obozu” draws among equally good
+  tiles.
 - **Origin:** none
 
 *Rationale:* „Wędruj” is the move with no target, and the design of the game has it go in a random direction, onto a tile not yet revealed where it can. The old loop game's tests hold the same preference, the choice of any neighbour when all are revealed, „Wędruj” being possible while the tile has a neighbour, and a check of that which leaves the generator alone; the one draw for a choice of step is of the design of the game as well. Accepted with it: which neighbour a draw picks, by what formula, and the order in which the candidates are taken are left to the code, so a change of the picking that keeps the rules above is no change of this decision.
@@ -10405,7 +10406,7 @@ A rule with „Wędruj” names no thing and says where it goes, „Gdziekolwiek
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-26 · derives from D-375
-- **Verification:** No invariant and no test checks that no former kind of action is translated, the kinds and the targets of the actions of a furnace, or that an item laid with the property of a food becomes a target of „Nakarm”. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks that no former kind of action is translated, the kinds and the targets of the actions of a furnace, that an item laid with the property of a food becomes a target of „Nakarm”, or that the chronicle and „Teraz” write the direction of „Wędruj”. An agent compares a change with that part:
   - complies: a former kind of action of a version before 24 translated nowhere, no saved game state that holds one being read (D-206); an item laid with the property of a fuel becoming a target of „Dołóż do pieca”; an item laid with the property of a food becoming a target of „Nakarm”
   - violates: a table that translates „Uderz — patyk” kept for the reader of saved game states; the sword named in the code as the target of „Przekuj”; the foods named in the code as the targets of „Nakarm”
 - **Origin:** none
@@ -13264,7 +13265,8 @@ Two „Jestem w” (D-1576) that name different lands and must hold at once can 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-305 · derives from D-1576
-- **Verification:** none
+- **Verification:** No invariant and no test checks that the mark stands at such a rule in a journey
+  and in a map run themselves.
 - **Origin:** none
 
 *Rationale:* Without the mark the player has to find out alone why the rule stays silent. A condition that does not work on a map is no fault of a program that is written for a journey.
