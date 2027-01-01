@@ -1446,7 +1446,7 @@ for (const [older, pace] of [
     // invariant: save-version
     // invariant: saved-game-reader
     // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
-    // decision: D-546 "A journey that goes on ends at the carrying as a safe return to the camp, with no practice paid and no use of the resurrection taken"
+    // decision: D-546 "A journey that goes on ends at the carrying as a safe return to the camp, with both records raised, its practice paid, the camp tile's too if saved before the records, and no use of the resurrection taken"
     // decision: D-1230 "The saved game state holds all the things of „Idź”, and an „Idź” from an older one enters with its one thing."
     assert.deepEqual(loadSavedGame(structuredClone(older)), {
       ok: false,
