@@ -6600,7 +6600,7 @@ whatever the player has discovered, so it changes nothing in the Understanding, 
 the condition stands on it as it stood at the headquarters. The pause belongs to the whole map run, so its mark stands
 after the clock and not by the character's action. Accepted with it: a new text in each map's data,
 a longer header, and after a death of cold or hunger a bar that shows a streak of zero. Ore is not made, so its bar has words of its own. Those fed ask for minutes in a row as the streak does, so the two bars stand side by side.
-*Rejected:* the streak with no number of the condition beside it — the player would not read how; for the word of all those fed and the words of one map, the ways weighed stand in D-1093.
+*Rejected:* the streak with no number of the condition beside it — the player would not read how
 many game minutes the condition still asks for; the numbers alone in a line of text — the goal
 stands hidden in small print; the fill always green, as the bar over the mage's head — on a map
 with two requirements it is not seen which one is already met; no bar after the end of a map run —
@@ -6609,7 +6609,7 @@ why it ended; the mark of the pause after the character's action, as in „Minut
 (pauza) · Passa 120/480” — it would read as if the pause concerned the character's action; the
 mark of the pause after the bar of the condition; no mark, the pause shown by „Wznów” alone — the
 textual mark of the pause would be gone; other words of the requirement of pieces in the backpack,
-given by the human — no cost to the product known; for the words of the bar: „Toporek 2/3” — a player with a hatchet from the chest does not know why the count stands still; for the bar of the extracted pieces and for a condition of one kind of pieces alone, what was weighed is unknown; for the bar and the words of the requirement of those fed, what was weighed is unknown.
+given by the human — no cost to the product known; for the words of the bar: „Toporek 2/3” — a player with a hatchet from the chest does not know why the count stands still; for the bar of the extracted pieces and for a condition of one kind of pieces alone, what was weighed is unknown; for the bar and the words of the requirement of those fed, what was weighed is unknown; for the word of all those fed and the words of one map, the ways weighed stand in D-1093.
 
 ### D-134 — Where does the player see that a map is solved?
 
@@ -13733,14 +13733,14 @@ the program while the player writes. That area stands under the world, with the 
 and the line of a tile above it, so the program keeps the wider column and the open panel of a rule
 takes no room from the tabs. Accepted with it: in a low window, such as 1280 × 720 px, the area
 begins below the lower edge of the window and has to be scrolled to. The furnace is seen from the entry, so the drawing gives the player the one fixed place of the map, and its minutes stand in the list as those of a campfire do. Those fed are a second fixed place seen from the entry, so the drawing gives it as it gives the furnace.
-*Rejected:* the grid drawn without the list and its numbers — the player would write that condition; for an icon and a name that follow who is fed, what was weighed is unknown.
+*Rejected:* the grid drawn without the list and its numbers — the player would write that condition
 without seeing the number it compares; numbers written into the tiles — unreadable where a tile
 holds several resources (four in Las); the area of the list and the
 chronicle under the program in a joined column — its place would depend on the length of the
 program, so with several rule groups it would slide far down and jump whenever the player opens the
 panel of a rule or folds a group; the list and the chronicle as tabs at the top of a joined column,
 "Program | Kronika | Teren" — the program and the chronicle are read together when the player checks
-why the character did what it did, and they would not be seen at once; for the furnace on the drawing, what was weighed is unknown; for those fed on the drawing, what was weighed is unknown.
+why the character did what it did, and they would not be seen at once; for the furnace on the drawing, what was weighed is unknown; for those fed on the drawing, what was weighed is unknown; for an icon and a name that follow who is fed, what was weighed is unknown.
 
 ### D-283 — What happens to a manual map run when the player leaves its screen?
 
