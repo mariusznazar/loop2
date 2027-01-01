@@ -52,7 +52,8 @@ export type TileList = { columns: TileListColumn[]; rows: TileListRow[] };
 
 /**
  * A tile of the run as the drawing and the list read it: any tile of a game map, and of a journey a
- * revealed tile or one of the ring of hidden tiles around those.
+ * revealed tile, one of the ring of hidden tiles around those, or the hidden tile the character is on
+ * beyond that ring.
  */
 export type SeenTile = {
   at: Hex;
@@ -74,6 +75,12 @@ const placed = (at: Hex) => ({
 
 const inOrder = (a: Hex, b: Hex): number => (comesBefore(a, b) ? -1 : 1);
 
+const hiddenTile = (at: Hex): SeenTile => ({
+  ...placed(at),
+  revealed: false,
+  stock: {},
+});
+
 /** The revealed places of a world, each with its key, and the ring around them, both by row. */
 type Places = { revealed: [string, Hex][]; ring: SeenTile[] };
 
@@ -92,9 +99,7 @@ function journeyPlaces(revealed: JourneyWorld["revealed"]): Places {
     }
   const places: Places = {
     revealed: [...revealed].sort(([, a], [, b]) => inOrder(a, b)),
-    ring: [...ring.values()]
-      .sort(inOrder)
-      .map((at) => ({ ...placed(at), revealed: false, stock: {} })),
+    ring: [...ring.values()].sort(inOrder).map(hiddenTile),
   };
   placesOf.set(revealed, places);
   return places;
@@ -137,9 +142,21 @@ function journeyTiles(world: JourneyWorld): readonly SeenTile[] {
   return seen;
 }
 
-/** The tiles of the run that are drawn: those of the map, or those a journey knows of. */
+/** Whether `at` is a revealed tile of the world or one of the ring around those. */
+const revealedOrInRing = (world: JourneyWorld, at: Hex): boolean =>
+  [{ q: 0, r: 0 }, ...BESIDE].some((step) =>
+    world.revealed.has(`${at.q + step.q},${at.r + step.r}`),
+  );
+
+/**
+ * The tiles of the run that are drawn: those of the map, or those a journey knows of with the one its
+ * character is on, which the character may have reached over unrevealed tiles (D-1476).
+ */
 export function seenTiles(run: ShownRun): readonly SeenTile[] {
-  return "world" in run ? journeyTiles(run.world) : run.tiles;
+  if (!("world" in run)) return run.tiles;
+  const tiles = journeyTiles(run.world);
+  const { at } = run.character;
+  return revealedOrInRing(run.world, at) ? tiles : [...tiles, hiddenTile(at)];
 }
 
 /** The lands of a journey in the order the player reads them, the camp's first. */

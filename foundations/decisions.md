@@ -17747,6 +17747,19 @@ In a journey the program editor marks a program rule that surely will not start 
 *Rationale:* Both reasons follow from the program alone. In a world without bounds something more can almost always be gathered, so a mark on the count of things would often be wrong. Accepted with it: a mistake in that count the player has to notice on its own.
 *Rejected:* no mark at all in a journey — a program with conditions that exclude each other looks good there; all three reasons — the mark on the count of things would often be wrong.
 
+### D-1476 — What does the drawing of the map of a journey show?
+
+The drawing of the map of a journey holds the revealed tiles, one ring of unrevealed tiles around them and the tile the character is on, however far from those. That tile stays unrevealed, and the drawing is as large as holds every tile it draws, that of the camp among them.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-1166
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* A way leads over unrevealed tiles, so a character may stand far past the ring, and a player who watches the journey is to see where it is. Accepted with it: the farther the character, the smaller the tiles of the drawing.
+*Rejected:* unknown
+
 ## Withdrawn identifiers
 
 | Identifier | Why | Successors |
