@@ -4,12 +4,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
+import { BALANCE } from "../../dist/browser/sim/data/balance.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { stepMinute } from "../../dist/browser/sim/run.js";
 import {
   bodyExplanation,
   bodyRowCells,
 } from "../../dist/browser/view/body-row.js";
 import { itemBaseValues } from "../../dist/browser/view/knowledge-facts.js";
+import { programFromRules } from "../sim/program-fixture.mjs";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 
 const EDGE = MAPS.forestEdge;
@@ -76,6 +79,51 @@ test("the explanation of health keeps the rate of the return and adds that the b
     `${plain} Polewka ziołowa działa jeszcze przez 120 min i dodaje do tego powrotu 0,2 na minutę.`,
   );
   assert.doesNotMatch(explain("health", PEMMICAN), /Polewka|Pemikan/);
+});
+
+/** The health one game minute gives a wounded character of a run with the `dish` and `skills` given. */
+function gained(dish, skills) {
+  const run = {
+    ...runOf(dish, skills),
+    body: { temperature: 37, satiety: 100, health: 50 },
+  };
+  const { health } = stepMinute(run, EDGE, programFromRules()).run.body;
+  return Math.round((health - 50) * 1e6) / 1e6;
+}
+
+/** The number a minute that `text` names between `before` and „na minutę”. */
+const named = (text, before) =>
+  Number(
+    text
+      .match(new RegExp(`${before} ([\\d,]+) na minutę`))[1]
+      .replace(",", "."),
+  );
+
+// Catches a rule of the return, or a number of it, that the screen holds by itself: changed in the rules of
+// the game alone, the game would give one number and the explanation say another.
+test("the explanation of health names the numbers a game minute gives, the dish's own apart", () => {
+  // decision: D-1027 "The explanation of health keeps the rate of the return it gives without the dish and adds the sentence „Polewka ziołowa działa jeszcze przez {n} min i dodaje do tego powrotu 0,2 na minutę.”, its number following the game's data."
+  const kept = BALANCE.body.healthRegain;
+  try {
+    // The number of the data as it is, and another one put in its place.
+    for (const regain of [kept, 0.1]) {
+      BALANCE.body.healthRegain = regain;
+      for (const count of [0, 2]) {
+        const skills = {
+          tending: { practice: 0, ranks: { quickHealing: count } },
+        };
+        const text = explain("health", BROTH, skills);
+        const alone = gained(null, skills);
+        assert.equal(named(text, "wraca o"), alone);
+        assert.equal(
+          named(text, "do tego powrotu"),
+          Math.round((gained(BROTH, skills) - alone) * 1e6) / 1e6,
+        );
+      }
+    }
+  } finally {
+    BALANCE.body.healthRegain = kept;
+  }
 });
 
 // Catches the broth taking its share of the return a rank of „Szybkie gojenie” raised.
