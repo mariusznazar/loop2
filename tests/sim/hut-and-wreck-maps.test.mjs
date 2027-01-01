@@ -92,7 +92,7 @@ const DATA = {
     resources: [
       {
         id: "berry",
-        density: 0.3,
+        density: 0.2,
         stock: 6,
         renewMinutes: 60,
         offFedTile: true,
