@@ -26,7 +26,7 @@ export const START_ANEW_FIELDS: readonly StartAnewField[] = [
     key: "characters",
     label: "Postacie",
     explanation:
-      "Znikają postacie z imieniem, wprawą, drzewami i założonym wyposażeniem, ich pętle z czekającą wprawą i trwająca wyprawa z zawartością plecaka; wskrzeszenia wracają do pełnej liczby.",
+      "Znikają postacie z imieniem, wprawą, drzewami i założonym wyposażeniem, ich pętle z czekającą wprawą oraz trwająca wyprawa i podróż z zawartością plecaka; wskrzeszenia wracają do pełnej liczby.",
   },
   {
     key: "chest",
@@ -38,7 +38,7 @@ export const START_ANEW_FIELDS: readonly StartAnewField[] = [
     key: "maps",
     label: "Mapy",
     explanation:
-      "Zostają otwarte tylko mapy początku gry, a postacie zapominają, które mapy przeszły, więc pierwsze przejście znów daje wprawę. Trwająca wyprawa i pętle kończą się.",
+      "Zostają otwarte tylko mapy początku gry, a postacie zapominają, które mapy przeszły, więc pierwsze przejście znów daje wprawę. Trwająca wyprawa, podróż i pętle kończą się.",
   },
   {
     key: "discoveries",
@@ -49,7 +49,7 @@ export const START_ANEW_FIELDS: readonly StartAnewField[] = [
     key: "programs",
     label: "Programy",
     explanation:
-      "Zostaje jeden pusty program na start, a funkcje znikają razem z programami. Trwająca wyprawa i pętle idą dalej ze swoją kopią programu i funkcji.",
+      "Zostaje jeden pusty program na start, a funkcje znikają razem z programami. Trwająca wyprawa, podróż i pętle idą dalej ze swoją kopią programu i funkcji.",
   },
 ];
 
