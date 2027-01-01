@@ -7038,9 +7038,9 @@ On „Zbocze — chata” and „Pustkowie — rozbity wóz” nothing to eat an
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-24 · derives from D-26 · derives from D-387
-- **Verification:** No invariant and no test checks that the tile of those fed is revealed as any other and may hold resources, that cold does not act on them, that a creature of the map attacks none of them, or what two maps keep off that tile. An agent compares a change with that part:
-  - complies: the tile of those fed explored as any other, bringing its berries into the list of revealed tiles; sticks on the tile of the residents of „Zbocze — chata”
-  - violates: a tile of those fed that the map run lays with no resource because they stand there, on a map that keeps none off it; a mushroom on the tile of the residents of „Zbocze — chata”; a cold map lowering their satiety faster
+- **Verification:** No invariant and no test checks that the tile of those fed is revealed as any other and may hold resources, that cold does not act on them, that a creature of the map attacks none of them, or that no map other than the two named keeps a resource off that tile. An agent compares a change with that part:
+  - complies: the tile of those fed explored as any other, bringing its berries into the list of revealed tiles
+  - violates: a tile of those fed that the map run lays with no resource because they stand there, on a map that keeps none off it; a cold map lowering their satiety faster
 - **Origin:** none
 
 *Rationale:* What is to be interesting is the keeping of others fed and not the search for them, and a random place would let the layout decide whether the character comes in time before their hunger. A satiety for each makes the number of those fed matter, and the numbers of the character are ones the player already knows. Accepted with it: a map with those fed leaves less to discover. The fixed tile is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. Berries, mushrooms and herbs would stand in the picture where the hut, the wagon and their people stand, so they do not grow there; that is such an answer of that agent too. The draw itself stays one for all maps, so no other map changes.
@@ -7081,9 +7081,9 @@ The solving of „Las — wataha” opens „Las — wykrot”, the cook's secon
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-1023 · derives from D-1090
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
+- **Verification:** No invariant and no test checks that one dish does not keep the three of them fed. An agent compares a change with that part:
   - complies: the berries of the map made a little denser because no program solves it, a program that cooks the soup alone still solving far fewer map runs than one that cooks both dishes
-  - violates: the goal raised to 240 minutes as on „Las — rozstaje”; berries so many that the soup alone feeds the residents
+  - violates: berries so many that the soup alone feeds the residents
 - **Origin:** none
 
 *Rationale:* The cook's first map teaches one dish, and here the program watches over the stock of two, with many mushrooms and few berries. Accepted with it: a large step in difficulty after that first map, and two hours that sound easier than its four.
@@ -7098,9 +7098,9 @@ In the order of the game maps' data „Zbocze — chata” stands right after �
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-466 · derives from D-1006
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: „Pustkowie — rozbity wóz” closed until „Zbocze — chata” is solved, though every map of the region „Pustkowie” is solved
-  - violates: „Zbocze — chata” opened by a map of the region „Zbocze”; „Zbocze — chata” giving the recipe of „polewka ziołowa”
+- **Verification:** No invariant and no test checks which recipe each of the two maps gives. An agent compares a change with that part:
+  - complies: the first completion of „Zbocze — chata” by hand bringing „pemikan”
+  - violates: „Zbocze — chata” giving the recipe of „polewka ziołowa”
 - **Origin:** none
 
 *Rationale:* The maps of the cook follow one another, and the dish that fills for long comes from the map before the one that asks for dishes from home. Accepted with it: before „Pustkowie — rozbity wóz” the player has to win meat on another map.
@@ -7552,9 +7552,9 @@ That cooling and that fall of satiety are those of a body with no working dish t
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-58 · derives from D-60 · derives from D-472 · derives from D-1023
-- **Verification:** No invariant and no test checks the chance and the pieces of a gathering with a hatchet, or the effects of „Wprawne oko” and „Pełna garść” on it, or the regain of health while „polewka ziołowa” works. An agent compares a change with that part:
-  - complies: „Zbierz — Patyk” with a hatchet in a pocket succeeding with the chance 0.7 and, with „Pełna garść” bought, bringing the two pieces it brings with no hatchet; a body with one rank of „Szybkie gojenie” regaining 0.30 health a game minute while „polewka ziołowa” works
-  - violates: a hatchet raising the chance of a gathering or its pieces; „polewka ziołowa” multiplying what a rank of „Szybkie gojenie” adds
+- **Verification:** No invariant and no test checks the chance and the pieces of a gathering with a hatchet, or the effects of „Wprawne oko” and „Pełna garść” on it. An agent compares a change with that part:
+  - complies: „Zbierz — Patyk” with a hatchet in a pocket succeeding with the chance 0.7 and, with „Pełna garść” bought, bringing the two pieces it brings with no hatchet
+  - violates: a hatchet raising the chance of a gathering or its pieces
 - **Origin:** none
 
 *Rationale:* the numbers of the body save its cooling, of gathering, of the campfire and of eating are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them and no test presents the data's current values as its own expectation (D-82). The game shows what happens in it, so the cooling is fitted to how long a person lasts in such air; the square of the degrees makes each further degree of cold count for more, and two numbers give the whole table of times. The cold of a map is set by its own data alone (D-58). The regain of health by itself is the number of a body with no bought rank of „Szybkie gojenie”, whose ranks add to it, so the number stays the body's own and a branch of a tree raises it, as the branches of other trees raise the numbers of their actions. A dish multiplies the body's own number alone, so that the dish and the branch each give their own gain. The numbers of nature energy are D-176's, D-177's and D-377's, those of the character skills D-379's, D-495's, D-497's, D-498's and D-562's, and the floor of an action's duration is D-374's. Accepted with it: the balance of those numbers was measured in another game, so loop2 may come out easier or harder than that game, and the numbers are expected to change. This decision forbids other numbers until it is changed, so tuning them later is a change of this decision as well as of data and tests (D-18). The hatchet is a thing that wears out and gives an advantage and nothing more: gathering works without it, and the hatchet shortens it, so that a better hatchet gives more and the gain shows in the time of one map run. The game counts the minutes of an action whole, so the smallest advantage in time is a minute, and the bound makes even the worst hatchet better than none, a requirement of the game, while the other numbers of the hatchet are preliminary and are tuned by a change of data.
@@ -7944,9 +7944,9 @@ The minutes of a working dish pass in the step of the body, as those of a warm m
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-71 · derives from D-144
-- **Verification:** No invariant and no test checks that no dish is the best for everything, each being better than the others in a context of its own, or the numbers of „pemikan” and „polewka ziołowa” and their work at the camp. An agent compares a change with that part:
-  - complies: a new dish that slows hunger for longer than the soup and gives less satiety, so that each of the two is the better one somewhere; „pemikan” eaten at the camp slowing hunger there by 75 %
-  - violates: a new dish with more satiety than the soup, a stronger and longer slowing of hunger and the same ingredients; „polewka ziołowa” giving health back at once, or to a chilled character
+- **Verification:** No invariant and no test checks that no dish is the best for everything, each being better than the others in a context of its own. An agent compares a change with that part:
+  - complies: a new dish that slows hunger for longer than the soup and gives less satiety, so that each of the two is the better one somewhere
+  - violates: a new dish with more satiety than the soup, a stronger and longer slowing of hunger and the same ingredients
 - **Origin:** none
 
 *Rationale:* A dish is worth most on a map that leaves no time to gather berries over and over, since it gives that time back for other work. Cooking is an area of play of its own only while there is something to choose, and dishes of the same effect from other ingredients let the player cook from what the characters brought. With one dish working, the player picks which one the character needs now; accepted with it: eating the second too early wastes the first, so the game shows it. The soup gives by a reckoning about 104 satiety, eaten and saved, against 75 of the dried berry from the same 3 berries, which fire and 15 minutes of cooking pay for, and the part eaten above 50 satiety is lost. Berries and moss lie on the maps before the meeting of the cook, so the first dishes use them. The gain of „gulasz” is one a branch of skills already gives, and what is new is that a dish gives it. Accepted with it: the wolf struck with the club or the sword still falls to 2 strikes, the mage gains little, and no mushroom grows on „Las — wykrot”, so it is cooked at the camp or on another map. „Grzyby z jagodami” gives the spells back sooner, a use neither of the first two has, and since nature energy comes back at the camp, a dish that did nothing for it there would be hard to explain. Accepted with it: it gives the cook and the craftsman nothing but satiety, and the mage's work at the camp gets more productive, which nobody has measured. Its satiety and its work at the camp are an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. „Pemikan” keeps hunger away for long and is stronger than the soup, but it asks for meat and holds the place of the one working dish for 8 hours. Accepted with it: its name is a word few know. „Polewka ziołowa” gives back up to 60 health in 4 hours in place of 12, where a poultice of the same 2 herbs gives 40 at once, so it pays between fights. Accepted with it: it is of little use on a map where nothing attacks. That „pemikan” slows hunger at the camp and „polewka ziołowa” gives satiety alone there is such an answer of that agent too.
@@ -9944,9 +9944,9 @@ The page of the map names the recipe it gives before the map is solved.
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** narrows D-118 · narrows D-121 · derives from D-249 · derives from D-402 · derives from D-1017
-- **Verification:** No invariant and no test checks that work at the camp discovers nothing, or which maps give the recipes of „pemikan” and „polewka ziołowa”. An agent compares a change with that part:
-  - complies: the first bandage of the game made at the camp bringing no „Opatrz” into the Understanding; the first completion of „Zbocze — chata” by hand bringing „pemikan”
-  - violates: a making at the camp that reveals an action and stops game time; „Zbocze — chata” bringing „polewka ziołowa”
+- **Verification:** No invariant and no test checks that work at the camp discovers nothing. An agent compares a change with that part:
+  - complies: the first bandage of the game made at the camp bringing no „Opatrz” into the Understanding
+  - violates: a making at the camp that reveals an action and stops game time
 - **Origin:** none
 
 *Rationale:* Recipes are the reward of the cook's maps, so there is a reason to go to the next one, and the page names the recipe so that the player sees what to go there for. Accepted with it: the page gives the dish away earlier. That the page names it is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. A discovery stays something the player is present at, as in an earning loop (D-249). A reset of the discoveries can take the dish and leave the map solved, so a later completion has to be able to give it back.
@@ -11545,9 +11545,9 @@ Nothing that can be eaten, neither a food nor a dish, and no carcass and no meat
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-187
-- **Verification:** No invariant and no test checks that the row of a map names no food by hand, or what „Pustkowie — rozbity wóz” lets in. An agent compares a change with that part:
-  - complies: a map that asks for feeding whose row names no food; the soup taken from the chest onto „Pustkowie — rozbity wóz”
-  - violates: the name of a food written into the row of such a map; a dried berry or a carcass let onto „Pustkowie — rozbity wóz”
+- **Verification:** No invariant and no test checks that the row of a map names no food by hand. An agent compares a change with that part:
+  - complies: a map that asks for feeding whose row names no food
+  - violates: the name of a food written into the row of such a map
 - **Origin:** none
 
 *Rationale:* Those on the map are to be fed from what grows or is won there, and the list of a map is a rule the player already meets on other maps. A carcass and raw meat are food for those on the map once dressed or dried there, so they stay out as food does. A list worked out from the data takes in each later food by itself. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed, the carcass and the meat included. Almost nothing grows on „Pustkowie — rozbity wóz”, so what the cook prepared at home is what that map is about. Accepted with it: an exception to remember, and without a carrier the backpack has no room for the fuel the map lacks.
@@ -14689,9 +14689,9 @@ While a dish works in a map run (D-1023), a second line stands under the note of
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-337 · derives from D-1023 · derives from D-450
-- **Verification:** No invariant and no test checks what stands on the screen of a working „pemikan” or „polewka ziołowa”. An agent compares a change with that part:
-  - complies: „polewka 120 min” under health, the explanation giving the return of 0.05 and the sentence of the dish after it
-  - violates: the explanation giving 0.25 as the return of health and the sentence of the dish as well
+- **Verification:** No invariant and no test checks that the number in the sentence of „polewka ziołowa” follows the game's data. An agent compares a change with that part:
+  - complies: the data making the broth return health three times as fast and the sentence of the explanation then adding 0,1 a minute
+  - violates: „0,2” written as text in the view, so that it stays when the numbers of the broth in the data change
 - **Origin:** none
 
 *Rationale:* The player sees beside each value the dish that slows it and how long it still does, and keeps the minutes until hunger or cold. That the dish is shown so, with the condition „Działanie potrawy” (D-376), is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. A dish stands at the value it acts on, so the new one stands at nature energy.
@@ -16061,9 +16061,9 @@ Each group of those fed has in the game's data background pictures of its own, o
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-316 · derives from D-1090
-- **Verification:** No invariant and no test checks the background pictures of a group and their states. An agent compares a change with that part:
-  - complies: the window of the hut dark while the daughter alone is hungry
-  - violates: the log of the wanderers drawn behind the lynxes; the window of the hut shining while one of three residents is hungry
+- **Verification:** No invariant and no test checks that the window of the hut shines while none of its residents is hungry and goes dark while any of them is. An agent compares a change with that part:
+  - complies: the window of the hut dark in the picture for any of them hungry
+  - violates: the two pictures of the hut swapped, so that its window shines while a resident is hungry
 - **Origin:** none
 
 *Rationale:* The scene shows the tile the character stands on, as it does with a furnace, a campfire and the props, and the drawing of the map shows where those fed are from elsewhere (D-19). A picture for each lets the player see who is hungry without reading a number. The hut and its window belong to the residents as the log belongs to the wanderers, and a window that goes dark tells of hunger at a glance. Accepted with it: one more large drawing.
