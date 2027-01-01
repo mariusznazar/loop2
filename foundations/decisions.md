@@ -450,7 +450,7 @@ The scene also draws from the turns of a fight a function of the simulation comp
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-04
-- **Verification:** tests: the screen Mapy drawing the mark beside „Program” from the judging the browser keeps in its lasting storage, under the account's identifier and the moment the game state names its game by, again after a reload and none under another account or another game's moment; the setting of the switch „Objaśnienia” read anew from the browser's lasting storage by a setting opened anew on the same storage, off and on again. An agent compares a change with the part no test holds:
+- **Verification:** No invariant and no test checks that the browser view draws from no memory beside these, the memories of the page alone, and what the scene keeps besides the passage between two lands. An agent compares a change with that part:
   - complies: the game view keeping whether the end-of-run window is open as a memory of the page; the scene keeping in the page alone the moment a walk began, the place it began from and that one of its pictures is still missing; the scene keeping in the page alone from what moment the turns still to be shown divide the time that is left
   - violates: the screen Wiedza keeping which things the player saw in the browser's lasting storage, with no member of this decision; the scene keeping the character's temperature or its backpack as a state of its own; the place a walking character has reached written into the game state or the save; the turns the scene has shown written into the save
 - **Origin:** none

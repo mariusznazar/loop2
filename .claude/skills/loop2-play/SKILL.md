@@ -626,7 +626,8 @@ line `code=context-lost`; restored, the canvas is back with neither of the two.
 every other picture of the scene is a file of its own under `/sprites/`. The first entry to a map asks
 for the pictures every map shows and those of its kind of place, and the page keeps what it has loaded
 until a reload, so block before that entry. A journey asks at its start for the pictures of every land,
-so one blocked kind of a land keeps its whole scene away. To block one kind of place alone, stop the requests of its
+so one blocked kind of a land keeps its whole scene away.
+To block one kind of place alone, stop the requests of its
 files, whose names stand at the kind in `src/browser/sim/data/`, for example every
 picture of the slope with `await page.route("**/sprites/slope-*", (route) => route.abort())`, and let
 them through again with `page.unroute` and the same pattern. To block every picture, the script below
