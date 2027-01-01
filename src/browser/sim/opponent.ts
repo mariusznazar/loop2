@@ -19,9 +19,10 @@ export function opponentOf({
 }: FoughtCreature): CreatureDef {
   const data: CreatureDef = CREATURES[creatureId];
   if (tilesToCamp === 0) return data;
-  const percent = 100 + JOURNEY.opponentGrowthPercent * tilesToCamp;
-  // In whole numbers, so that a half of the data's number is a half exactly.
-  const grown = (value: number) => Math.floor((value * percent + 50) / 100);
+  // In whole tenths of a percent, so that a half of the data's number is a half exactly.
+  const growth = Math.round(JOURNEY.opponentGrowthPercent * 10);
+  const share = 1000 + growth * tilesToCamp;
+  const grown = (value: number) => Math.floor((value * share + 500) / 1000);
   const { defence } = data;
   return {
     ...data,
