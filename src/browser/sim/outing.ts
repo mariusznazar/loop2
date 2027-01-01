@@ -1,7 +1,7 @@
 // The one way a journey is read and changed by what is written for the map run of the game state: the
 // journey stands for a moment in the place of that map run, and whatever an act made of it goes back to
 // `GameState.journey`, so that the map run of another character never notices.
-import { noFaults, rejudgedFaults } from "./fault-marks.js";
+import { rejudgedFaults } from "./fault-marks.js";
 import type { GameResult } from "./game.js";
 import { programById } from "./program-lookup.js";
 import { reconcileWritten } from "./programs.js";
@@ -25,35 +25,44 @@ export function mapRun(state: GameState): GameMapRun | null {
 export function journeyIn(shown: GameState): GameJourney | null {
   const run = shownRun(shown);
   if (run === null || !("world" in run)) return null;
-  const { ruleCounts, paused, discovery, realMsCarry } = shown;
-  return { ...run, ruleCounts: ruleCounts!, paused, discovery, realMsCarry };
+  const { ruleCounts, ruleFaults, paused, discovery, realMsCarry } = shown;
+  return {
+    ...run,
+    ruleCounts: ruleCounts!,
+    ruleFaults,
+    paused,
+    discovery,
+    realMsCarry,
+  };
 }
 
 /** The shown state of each state asked for, so that what is remembered by a state holds for it too. */
 const shownStates = new WeakMap<GameState, GameState>();
 
 /**
- * The game state with its journey in the place of the map run, and with the counts, the pause, the
- * discovery and the carried time of the journey; no program of counts and no marks at the rules, which a
- * journey does not have. Null without a journey, and the same object for the same state. The map run of
- * another character is not in it, so it answers what concerns the journey and its character alone.
+ * The game state with its journey in the place of the map run, and with the counts, the marks at the
+ * rules, the pause, the discovery, the carried time and the pace of the journey; no program of counts,
+ * which a journey does not have. Null without a journey, and the same object for the same state. The
+ * map run of another character is not in it, so it answers what concerns the journey and its character
+ * alone.
  */
 export function journeyShown(state: GameState): GameState | null {
   const known = shownStates.get(state);
   if (known) return known;
   const { journey, ...rest } = state;
   if (!journey) return null;
-  const { ruleCounts, paused, discovery, realMsCarry } = journey;
+  const { ruleCounts, ruleFaults, paused, discovery, realMsCarry } = journey;
   const shown: GameState = {
     ...rest,
     // Typed as the map run it stands in the place of; `shownRun` gives its own type back.
     run: journey as unknown as GameMapRun,
     ruleCounts,
     countsProgram: null,
-    ruleFaults: noFaults(),
+    ruleFaults,
     paused,
     discovery,
     realMsCarry,
+    pace: state.journeyPace,
   };
   shownStates.set(state, shown);
   return shown;
@@ -67,7 +76,7 @@ export function journeyShown(state: GameState): GameState | null {
  */
 export function besideJourney(before: GameState, passed: GameState): GameState {
   const { run, ruleCounts, countsProgram, ruleFaults } = before;
-  const { paused, discovery, realMsCarry } = before;
+  const { paused, discovery, realMsCarry, pace } = before;
   const own: GameState = {
     ...passed,
     run,
@@ -77,6 +86,7 @@ export function besideJourney(before: GameState, passed: GameState): GameState {
     paused,
     discovery,
     realMsCarry,
+    pace,
   };
   const counted = programById(before.programs, countsProgram);
   const written = programById(passed.programs, countsProgram);

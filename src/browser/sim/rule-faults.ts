@@ -1,5 +1,5 @@
 // The one fault of each program rule that surely will not start (D-305), and whether it is in sight in a
-// map run. A fault of the conditions comes from `rule-conditions.ts` and that of a dressing whose
+// map run or a journey, which has the faults of conditions alone (D-1475). A fault of the conditions comes from `rule-conditions.ts` and that of a dressing whose
 // carcass cannot come from `dressing.ts`; a stock threshold too low, only where the lacking item can
 // come by gathering alone, is found here. It holds no words.
 import { addsBy, type ActionsWith } from "./action-kinds.js";
@@ -37,7 +37,7 @@ import type {
   CharacterSkills,
   Gear,
   JoinedCondition,
-  MapRun,
+  OutingRun,
   Program,
   ProgramRule,
   RuleGroup,
@@ -50,10 +50,13 @@ export type FaultInputs = {
   reach: Reach;
   /** The skills as the place of the character lets them act (`skillsHere`). */
   skills: CharacterSkills;
-  mapId: MapId;
+  /** Null for a journey. */
+  mapId: MapId | null;
   backpack: Backpack;
   gear: Gear;
 };
+
+type MapInputs = FaultInputs & { mapId: MapId };
 
 /** A rule that asks for more pieces of an item than the character has and can gather. */
 export type ThresholdFault = {
@@ -231,7 +234,7 @@ function putsIn(action: Action, item: ItemId): boolean {
 
 /** Whether `count` pieces of `item` can reach the backpack by another way than gathering. */
 function comesAnotherWay(
-  inputs: FaultInputs,
+  inputs: MapInputs,
   inPlay: Candidate[],
   own: Candidate,
   { item, needed }: Lack,
@@ -248,7 +251,7 @@ function comesAnotherWay(
 }
 
 /** What the rule of `own` asks for and cannot get, and the supply of each such item. */
-function lacksOf(inputs: FaultInputs, inPlay: Candidate[], own: Candidate) {
+function lacksOf(inputs: MapInputs, inPlay: Candidate[], own: Candidate) {
   const live = inPlay.filter((each) => each.fault === null);
   const supplies = new Map<ItemId, Supply>();
   const lack = (
@@ -294,13 +297,17 @@ function judgeRuleFault(
   // A rule that is not in play has no condition fault either.
   if (!own) return { fault: null, lacks: null };
   if (own.fault !== null) return { fault: own.fault, lacks: null };
+  const { mapId } = inputs;
+  // In a world without bounds more can almost always be gathered, so a journey judges no count (D-1475).
+  if (mapId === null) return { fault: null, lacks: null };
+  const onMap = { ...inputs, mapId };
   const { action } = own.rule;
-  if (addsBy(action, "dresses") && carcassNotBrought(action.item, inputs)) {
+  if (addsBy(action, "dresses") && carcassNotBrought(action.item, onMap)) {
     const fault: NotBroughtFault = { kind: "notBrought" };
     return { fault, lacks: null };
   }
   if (own.alternatives === null) return { fault: null, lacks: null };
-  const lacks = lacksOf(inputs, inPlay, own);
+  const lacks = lacksOf(onMap, inPlay, own);
   const [first] = lacks.all;
   if (first === undefined) return { fault: null, lacks: null };
   const { gatherer, below } = lacks.supplies.get(first.item)!;
@@ -349,12 +356,12 @@ function readPastStock(
 }
 
 /**
- * The map run and the context the rule `ruleId` is judged by as the run stands: in the minutes of an
+ * The run and the context the rule `ruleId` is judged by as the run stands: in the minutes of an
  * attack a rule that defends is read on the state the character's first turn leaves (D-1263), and
  * null where the creature does not get to strike after it.
  */
 function judgedIn(
-  run: MapRun,
+  run: OutingRun,
   program: Program,
   reach: Reach,
   ruleId: RuleId,
@@ -375,7 +382,7 @@ function judgedIn(
 
 /** Whether the rule would start now, were the pieces it lacks in the backpack. */
 function wouldStart(
-  run: MapRun,
+  run: OutingRun,
   program: Program,
   reach: Reach,
   ruleId: RuleId,
@@ -425,17 +432,17 @@ export function inSightAtOnce(kind: RuleFault["kind"]): boolean {
  * more and the rule would start with those pieces.
  */
 export function faultInSight(
-  run: MapRun,
+  run: OutingRun,
   program: Program,
   reach: Reach,
   ruleId: RuleId,
 ): RuleFault["kind"] | null {
-  const { mapId, character } = run;
+  const { character } = run;
   const inputs: FaultInputs = {
     program,
     reach,
     skills: skillsHere(run),
-    mapId,
+    mapId: "world" in run ? null : run.mapId,
     backpack: character.backpack,
     gear: character.gear,
   };

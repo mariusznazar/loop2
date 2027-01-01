@@ -560,11 +560,11 @@ test("a discovery enters the Understanding and stops the journey in a pause unti
   );
 });
 
-test("real time passes to a journey in parts as in one, by the pace of the game", () => {
+test("real time passes to a journey in parts as in one, by the pace of journeys", () => {
   const gone = setOff(atCamp(tripProgram({}, always(WANDER))));
-  const whole = passJourneyTime({ ...gone, pace: 2 }, 6500).state;
+  const whole = passJourneyTime({ ...gone, journeyPace: 2 }, 6500).state;
   assert.ok(whole.journey.minute > 0);
-  let parts = { ...gone, pace: 2 };
+  let parts = { ...gone, journeyPace: 2 };
   for (let i = 0; i < 13; i += 1) parts = passJourneyTime(parts, 500).state;
   assert.deepEqual(parts, whole);
   assert.equal(passJourneyTime(gone, Number.NaN).state, gone);

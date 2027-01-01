@@ -457,7 +457,7 @@ test("the turns of a fight on a journey are those its minutes bring, one by one"
   });
 });
 
-test("a journey shows no mark at a rule that surely will not start, and leaves those of the map run", () => {
+test("a journey shows its own marks, and leaves those of the map run", () => {
   const contradictory = {
     connective: "all",
     parts: [COLD, { ...COLD, opposite: true }],
@@ -472,8 +472,8 @@ test("a journey shows no mark at a rule that surely will not start, and leaves t
   assert.ok(state.ruleFaults.rules[1], "precondition: one in the map run");
   const passed = advanceJourney(state, 200).state;
   const shown = journeyShown(passed);
-  assert.deepEqual(shown.ruleFaults.rules, {});
-  assert.deepEqual(standingMarks(shown, { kind: "copy" }), {});
+  assert.deepEqual(shown.ruleFaults, passed.journey.ruleFaults);
+  assert.equal(standingMarks(shown, { kind: "copy" })[1].kind, "contradictory");
   assert.deepEqual(passed.ruleFaults, state.ruleFaults);
 });
 
