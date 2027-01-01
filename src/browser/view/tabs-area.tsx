@@ -2,7 +2,8 @@
  * The area under the drawing of the screen of a map run, in React (D-311, D-338, D-343, D-344, D-346,
  * D-147, D-276, D-130, D-46, D-382, D-383): the tabs „Kronika” and „Teren” — the shared bar of tabs,
  * which stays at the top of the window — and under the one picked either the chronicle or the table
- * of revealed tiles. The chronicle is a row of the seven filter buttons, shared buttons selected in
+ * of revealed tiles. The chronicle is a row of the seven filter buttons, six for a journey, which has
+ * no „Passa”, shared buttons selected in
  * their group, drawn as small rounded pills, and under it the list of the entries of the filter, newest
  * first, each row the game minute alone in a column and the entry's text in the role of its kind.
  * The paragraph of the last encounter stands among the entries at the place the chronicle memory
@@ -27,6 +28,7 @@
  */
 import { memo, useMemo, useState, useSyncExternalStore } from "react";
 import { TERRAIN_TAB_NAME } from "../sim/data/hints.js";
+import { shownRun } from "../sim/outing.js";
 import type { GameState, LastCombat } from "../sim/types.js";
 import { type ArchetypeWords, runnerWords } from "./archetype-words.js";
 import type {
@@ -76,6 +78,9 @@ const FILTERS: readonly (readonly [ChronicleFilter, string])[] = [
   ["streak", "Passa"],
   ["world", "Świat"],
 ];
+
+/** The filters of a journey, which has no streak. */
+const JOURNEY_FILTERS = FILTERS.filter(([filter]) => filter !== "streak");
 
 /** The empty list's sentence (D-343). */
 const EMPTY = "Nic tu jeszcze nie ma.";
@@ -206,15 +211,17 @@ const ChronicleView = memo(function ChronicleView({
   return (
     <div className={card ? "chronicle card" : "chronicle"} hidden={hidden}>
       <div className="chronicle-filters">
-        {FILTERS.map(([filter, text]) => (
-          <ReactButton
-            key={filter}
-            text={text}
-            variant="filter-pill"
-            selected={snapshot.filter === filter}
-            onClick={() => chronicle.pickFilter(filter)}
-          />
-        ))}
+        {(chronicle.outing === "journey" ? JOURNEY_FILTERS : FILTERS).map(
+          ([filter, text]) => (
+            <ReactButton
+              key={filter}
+              text={text}
+              variant="filter-pill"
+              selected={snapshot.filter === filter}
+              onClick={() => chronicle.pickFilter(filter)}
+            />
+          ),
+        )}
       </div>
       <ChronicleList
         key={`${snapshot.filter}:${snapshot.runNumber}`}
@@ -246,7 +253,7 @@ export function TabsArea({
     chronicle.snapshot,
   );
   const phone = phoneTab !== undefined;
-  const combat = state.run?.lastCombat ?? null;
+  const combat = shownRun(state)?.lastCombat ?? null;
   const words = combat === null ? null : runnerWords(state);
   const chronicleShown = phone
     ? phoneTab === "chronicle"
