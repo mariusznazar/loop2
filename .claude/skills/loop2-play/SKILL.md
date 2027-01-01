@@ -129,7 +129,16 @@ compose a state with that map in `solvedMaps` (section "Compose a game state").
    leaving it pauses, a discovery pauses, and a loaded game comes back paused, each time with „Wznów”.
    The way back from another screen is „Wróć do podróży · …” in the menu bar, or „Wróć do podróży →”
    on the strip.
-3. **Bring it to an end.** The character returns when a rule with „Idź — obóz” leads it onto the camp
+3. **Watch the border of two lands.** When the header names another land, the picture passes into the
+   landscape of that land over 1.5 s (D-1490), at 1× and at 2× alike. To get there at once, compose a
+   state whose journey stands one minute before such a step, on a seed and at a tile where two lands
+   meet: `journeyTile` of `src/browser/sim/journey-tiles.ts` gives the land of a tile. To look at it
+   frame by frame, freeze the time of the page with `page.clock` (`install`, then `pauseAt`), click
+   „Wznów”, and take a screenshot of `.scene` after each `page.clock.runFor(50)`; end with
+   `page.clock.resume()`, since the browser answers no further command while its clock stands.
+   „Pauza” half way holds the passage. The landscape stands at once, with no passage, after a load, a
+   return to the screen or to the tab, and under reduced motion.
+4. **Bring it to an end.** The character returns when a rule with „Idź — obóz” leads it onto the camp
    tile, or it dies. A program of „Wędruj” alone is a short way to a death, by cold. For a return, send
    it with a program that wanders, and once the header names another land, pick in the panel a program
    with „Idź — obóz” and click „Przełącz postać na ten program”. Either way the window
@@ -662,7 +671,9 @@ line `code=context-lost`; restored, the canvas is back with neither of the two.
 **Block the pictures.** The still pictures come inside the script of the page and cannot be blocked;
 every other picture of the scene is a file of its own under `/sprites/`. The first entry to a map asks
 for the pictures every map shows and those of its kind of place, and the page keeps what it has loaded
-until a reload, so block before that entry. To block one kind of place alone, stop the requests of its
+until a reload, so block before that entry. A journey asks at its start for the pictures of every land,
+so one blocked kind of a land keeps its whole scene away.
+To block one kind of place alone, stop the requests of its
 files, whose names stand at the kind in `src/browser/sim/data/`, for example every
 picture of the slope with `await page.route("**/sprites/slope-*", (route) => route.abort())`, and let
 them through again with `page.unroute` and the same pattern. To block every picture, the script below

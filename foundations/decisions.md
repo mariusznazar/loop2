@@ -445,12 +445,12 @@ not import what is bundled; tests importing the bundle — they import single mo
 
 Besides the sources D-04 names, the browser view draws the game only from these memories, none of them in the game state or the save: for the mark beside the list „Program” and the number of a creature's record, the judgings and the record the browser remembers in its lasting storage for the signed-in account and the game (D-441); for the switch „Objaśnienia” in the header of the program, the legend of the colours of the rules and the descriptions under the cells of the pick, the setting of that switch, which the browser remembers in its lasting storage across reloads of the page (D-486); and the memories of the page: the folding of rule groups (D-294), the chronicle with the tab and the filter the player picks over it (D-339, D-346, D-383), the question „Zapisać, odrzucić, wrócić?” (D-324), whether the end-of-run window is open (D-371), the controls „Zacznij od nowa” and „Przywróć poprzedni zapis” of Programy, which stand by the previous-save privilege the page keeps from the account's answer (D-400, D-402, D-544) and, for what one screen alone shows, the state of that screen's own component (D-407).
 
-The scene also draws from the turns of a fight a function of the simulation computed from the game state, from which of them have had their time and from what moment the rest divide the time that is left, from where a thing it draws stands and how far its movement has gone, from whether its pictures have loaded, and from whether the browser can draw it.
+The scene also draws from the turns of a fight a function of the simulation computed from the game state, from which of them have had their time and from what moment the rest divide the time that is left, from where a thing it draws stands and how far its movement has gone, from which land of a journey its picture passes and how far that passage has gone, from whether its pictures have loaded, and from whether the browser can draw it.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-04
-- **Verification:** tests: the screen Mapy drawing the mark beside „Program” from the judging the browser keeps in its lasting storage, under the account's identifier and the moment the game state names its game by, again after a reload and none under another account or another game's moment; the setting of the switch „Objaśnienia” read anew from the browser's lasting storage by a setting opened anew on the same storage, off and on again. An agent compares a change with the part no test holds:
+- **Verification:** No invariant and no test checks that the browser view draws from no memory beside these, the memories of the page alone, and what the scene keeps besides the passage between two lands. An agent compares a change with that part:
   - complies: the game view keeping whether the end-of-run window is open as a memory of the page; the scene keeping in the page alone the moment a walk began, the place it began from and that one of its pictures is still missing; the scene keeping in the page alone from what moment the turns still to be shown divide the time that is left
   - violates: the screen Wiedza keeping which things the player saw in the browser's lasting storage, with no member of this decision; the scene keeping the character's temperature or its backpack as a state of its own; the place a walking character has reached written into the game state or the save; the turns the scene has shown written into the save
 - **Origin:** none
@@ -15658,12 +15658,12 @@ The still picture shows the layout of the first map of its kind in the order of 
 
 An error in the scene's own code ends the same way and leaves the rest of the screen working, and the scene is tried again only at the next entry to the screen of a map run.
 
-A journey shows in the place of its scene what a map run shows there, the still picture being that of the kind of place of the land of the character's tile, and an error in the scene's own code ends there the same way.
+A journey shows in the place of its scene what a map run shows there, the still picture being that of the kind of place of the land of the character's tile, and an error in the scene's own code ends there the same way. At a border of two lands that still picture changes at once.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-550 · derives from D-314
-- **Verification:** No invariant and no test checks that a journey whose scene cannot be drawn shows the still picture and the sentence, how an error in the scene's own code ends there, or that the game keeps no second scene.
+- **Verification:** No invariant and no test checks that a journey whose scene cannot be drawn shows the still picture and the sentence, that the still picture changes at once at a border, how an error in the scene's own code ends there, or that the game keeps no second scene.
   For the look of what stands in the place of the scene, an agent compares a change with the part no invariant
   and no test holds:
   - complies: the sentence on the background of the card; on the first map of a kind, the still picture showing the same things in the same places as the scene; on a later map of the kind, the picture of the first
@@ -15671,7 +15671,7 @@ A journey shows in the place of its scene what a map run shows there, the still 
 - **Origin:** none
 
 *Rationale:* the game is computed apart from its picture, so a missing picture is no reason to stop it, and a second scene would have each action drawn twice. The sentence is true both where the browser never draws the scene and where it loses it for a while, and at a pause and after a death too. The state of the map run is read from the rest of the screen, so nothing of it is laid over the still picture. The picture is in the full light of the day, since the light stands in no file (D-315). Accepted with it: such a player loses the animations the earlier scene gave and sees a map at night in the light of the day and without its weather, and on a device that never draws the scene „now” promises an animation that does not come.
-*Rejected:* the earlier scene kept as a spare — every new action would be drawn twice; a sentence that this device shows no animation — untrue where the browser loses the scene for a while, and the player may think the map run stands; that sentence with another that the map run goes on — the first untrue in the same case, the second untrue at a pause and after a death; the still picture kept until the game is opened again — simpler, but the player loses the animation and does not know that a reload brings it back; a still picture for each map — nothing changes place when the scene comes, but 28 more pictures stand in the code of the game, by estimate 400 kB, 300 kB compressed; for an error in the scene's own code and for nothing laid over the still picture: unknown.
+*Rejected:* the earlier scene kept as a spare — every new action would be drawn twice; a sentence that this device shows no animation — untrue where the browser loses the scene for a while, and the player may think the map run stands; that sentence with another that the map run goes on — the first untrue in the same case, the second untrue at a pause and after a death; the still picture kept until the game is opened again — simpler, but the player loses the animation and does not know that a reload brings it back; a still picture for each map — nothing changes place when the scene comes, but 28 more pictures stand in the code of the game, by estimate 400 kB, 300 kB compressed; for the still picture at a border: none considered; for an error in the scene's own code and for nothing laid over the still picture: unknown.
 
 ### D-552 — What stands in the place of the scene until its pictures have loaded?
 
@@ -15680,7 +15680,8 @@ Until the pictures the scene needs for the map have loaded, the still picture of
 Where some of the scene's pictures do not load, the game asks once more for the missing ones, and no sentence stands meanwhile. Where that fails too, the player sees the still picture with the sentence, as D-551 gives, and the game tries to load the pictures again at the next entry to the screen of a map run.
 
 All of this holds on the screen of a journey too, the kind of place being that of the land of the
-character's tile (D-551).
+character's tile (D-551). The scene of a journey asks at the start for the pictures of every land and
+comes once all of them have loaded, so that none is fetched at a border.
 
 - **Scope:** browser-view · build-tools
 - **Based on:** none
@@ -15693,7 +15694,7 @@ character's tile (D-551).
 - **Origin:** none
 
 *Rationale:* the pictures of the scene take a moment to load, and a sentence about a missing animation would then flash at the opening of the game with no reason. A still picture that came by a request of its own could be late or lost exactly when the connection is poor. One more try keeps a short loss of the connection from taking the animation away for the whole map run, and the sentence after it tells a broken connection from a slow one. Accepted with it: one small picture that is missing takes the whole animation away until the next entry; the code of the game grows by the twelve still pictures, which the player downloads at every opening of the game, since the server forbids the browser to keep the game's files; on the maps that are not the first of their kind the things of the landscape change place when the scene comes, and a map at night darkens then.
-*Rejected:* for pictures that do not load: the still forest with no sentence, as while they load — the least code, but the player does not know whether the game works and does not tell a slow connection from a broken one; the scene started with what has loaded, the missing thing not seen — the character may bend over nothing or be missing itself, so it would have to be settled which pictures the scene does not start without. For how the still picture reaches the player: a picture asked for at the entry to a map, one for each kind — on a poor connection the place of the scene is empty exactly when the picture is needed, and the change of place stays all the same; the browser composing the picture from the layout of the map and small drawings in the game's code — nothing changes place, but the drawings of every place stand in the code and there is a second way of drawing a landscape, against the sense of D-551, which keeps no second scene; a picture for each map — the cost D-551 gives. For what stands while the pictures load: unknown. For the sentence on a journey, what was weighed is `unknown`.
+*Rejected:* for pictures that do not load: the still forest with no sentence, as while they load — the least code, but the player does not know whether the game works and does not tell a slow connection from a broken one; the scene started with what has loaded, the missing thing not seen — the character may bend over nothing or be missing itself, so it would have to be settled which pictures the scene does not start without. For how the still picture reaches the player: a picture asked for at the entry to a map, one for each kind — on a poor connection the place of the scene is empty exactly when the picture is needed, and the change of place stays all the same; the browser composing the picture from the layout of the map and small drawings in the game's code — nothing changes place, but the drawings of every place stand in the code and there is a second way of drawing a landscape, against the sense of D-551, which keeps no second scene; a picture for each map — the cost D-551 gives. For what stands while the pictures load: unknown. For the sentence on a journey, what was weighed is `unknown`; for the pictures of every land at the start: none considered.
 
 ### D-553 — Where do the colours and strengths of the scene's light stand?
 
@@ -15765,6 +15766,8 @@ The layout of a map whose data place a furnace also keeps clear the place where 
 
 The layout of a map with those fed (D-1090) also keeps clear the place where the scene draws them and the place of the character beside them, in the way of the place of a furnace, and no other layout has to.
 
+A land of a journey takes the layout, the hour and the weather of the first map of its own kind of place, Las those of „Las”, Pustkowie those of „Pustkowie” and Martwa strefa those of „Martwa strefa”.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-314 · derives from D-322 · derives from D-349 · derives from D-1097
@@ -15773,8 +15776,8 @@ The layout of a map with those fed (D-1090) also keeps clear the place where the
   - violates: a layout drawn at random at each entry; a rock that a player would take for a stone to gather
 - **Origin:** none
 
-*Rationale:* a list placed by hand lets one tree be moved where it hides something or gives no point for a plaque, and a further map of a kind comes by data alone. A size written at an element would have to be set anew at every change of the perspective, while a size that follows from the place changes in one place for all landscapes and for the still pictures alike (D-551). The room is left for eight because each of the eight resources has a prop with a place of its own (D-720), and a prop hidden by a rock is a thing the player cannot see the character gather. Accepted with it: a layout set by hand for each map; standing things have their place behind the props alone; a map whose landscape is an exception holds fewer props. Few maps have a furnace, so the layouts of the others keep the things they have there. Few maps have somebody to feed, so the layouts of the others keep the things they have there.
-*Rejected:* unknown; for the place of the furnace, what was weighed is unknown; for the far strips at that place, what was weighed is unknown; for the place of those fed, what was weighed is unknown.
+*Rationale:* a list placed by hand lets one tree be moved where it hides something or gives no point for a plaque, and a further map of a kind comes by data alone. A size written at an element would have to be set anew at every change of the perspective, while a size that follows from the place changes in one place for all landscapes and for the still pictures alike (D-551). The room is left for eight because each of the eight resources has a prop with a place of its own (D-720), and a prop hidden by a rock is a thing the player cannot see the character gather. Accepted with it: a layout set by hand for each map; standing things have their place behind the props alone; a map whose landscape is an exception holds fewer props. Few maps have a furnace, so the layouts of the others keep the things they have there. Few maps have somebody to feed, so the layouts of the others keep the things they have there. The player meets in a land of a journey the view it knows from the map. Accepted with it: the lands bring no new view, and the time of day is the same in all of them.
+*Rejected:* unknown; for the place of the furnace, what was weighed is unknown; for the far strips at that place, what was weighed is unknown; for the place of those fed, what was weighed is unknown; for the lands of a journey: the same views each at another hour, Las on a morning with snow in the air, Pustkowie at dusk and Martwa strefa at sunset — after one step the morning turns into dusk, and Pustkowie is dark for many minutes; a deeper forest in the morning, Pustkowie in an afternoon of dust and Martwa strefa at dusk — the hour jumps too, and the green of Las on the drawing of the map of a journey fits its brown trunks less well.
 
 ### D-640 — How are the game's own characters and animals drawn?
 
@@ -17824,6 +17827,36 @@ The drawing of the whole discovered world holds the revealed tiles, one ring of 
 
 *Rationale:* Tens of tiles from the camp a drawing of the whole world shows neither what lies beside the character nor the way back, so the player has both at every moment in the small drawing and the whole journey on demand. Nearer than that the campfire of the camp is in sight, and the arrow would say nothing more. A way leads over unrevealed tiles, so a character may stand far past the ring, and a player who watches the journey is to see where it is. Accepted with it: the icons of the small drawing are small; the farther the character, the smaller the tiles of the whole world in the window.
 *Rejected:* the small drawing up to 2 steps from the character, 19 tiles — larger icons, but little is seen, and the player reaches for „Powiększ” more often; for what the whole world holds, what was weighed is unknown.
+
+### D-1490 — What landscape does the scene show on a journey?
+
+On a journey the scene shows the landscape of the land the character stands in, each land with one landscape, one time of day and one weather, and at a border the picture passes gently into the next.
+
+At a border one picture passes into the other over a second and a half, the same at every pace of the journey, from the moment the character stands on the tile of the new land. Only the background, the light and the weather change, and the character and the things by it stay sharp the whole time. After a load, after a return to the screen and under reduced motion the landscape of the land stands at once.
+
+- **Scope:** browser-view · simulation
+- **Based on:** none
+- **Relations:** derives from D-314 · derives from D-317 · derives from D-620 · derives from D-1161
+- **Verification:** No invariant and no test checks how the passage looks, that the character and the things by it stay sharp in it, and that nothing in it jumps, empties or flashes. An agent compares a change with that part:
+  - complies: half way over a border the trees of both lands seen through each other, and the character before them as sharp as before the step
+  - violates: a character that fades with the forest; the empty sky of the page seen between two lands; a passage at 2× twice as fast as at 1×
+- **Origin:** none
+
+*Rationale:* A player sees at a glance which land the character is in, and a border crossed in a gentle passage is a part of the way and not a cut. The passage is shorter than the shortest step, so it ends before the next tile. Accepted with it: for a moment the trees of both lands are seen at once.
+*Rejected:* for the passage at a border: a fog that covers the view and uncovers the next — for about half a second the background is hardly seen, and it looks like a weather the game does not have; the next land coming from the right — the most work, and a seam to be seen between two skies. For what stands at once: none considered.
+
+### D-1491 — What becomes of the passage at a border when a journey stops?
+
+At a discovery and at a death the passage at a border ends during the stop, together with the effect of that moment. „Wznów” pressed earlier cuts the effect and leaves the passage to run on to its end, and „Pauza” holds it midway, from where „Wznów” goes on.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-1490 · narrows D-322
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* A journey stops most often on the first tile of a land the player has not seen, where the passage has just begun, and the last picture of the stop is to show the land the discovery speaks of. Accepted with it: for a moment something beside the effect moves while time stands still, which otherwise only a camera on its way back from a fight does.
+*Rejected:* the new landscape at once — the jump returns exactly at the first entry to a land; a passage that waits for „Wznów” — the game speaks of a discovery in Pustkowie while the picture shows Las; for „Pauza”: none considered.
 
 ### D-1595 — How does the player of the phone layout see a world of a journey larger than the screen?
 

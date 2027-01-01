@@ -22,6 +22,8 @@ export type LandDef = {
   name: string;
   /** The maps of the land: those of this kind of place, or those of this region (`landOfMap`). */
   maps: { kind: LandscapeKind } | { region: RegionName };
+  /** The map whose layout, time of day and weather the scene of a journey shows the land in (D-622). */
+  shownAs: MapId;
   /** Degrees Celsius. */
   temperature: Bound;
   /** What the land gives, in the words of the page of a journey. */
@@ -40,6 +42,7 @@ export const LANDS = {
   forest: {
     name: "Las",
     maps: { region: "Las" },
+    shownAs: "forest",
     temperature: [0, -9],
     gives: "patyki i jedzenie",
     resources: [
@@ -65,6 +68,7 @@ export const LANDS = {
   wasteland: {
     name: "Pustkowie",
     maps: { region: "Pustkowie" },
+    shownAs: "wasteland",
     temperature: [-13, -22],
     gives: "prawie nic",
     resources: [
@@ -80,6 +84,7 @@ export const LANDS = {
   deadZone: {
     name: "Martwa strefa",
     maps: { kind: "deadZone" },
+    shownAs: "deadZone",
     temperature: [37, 37],
     gives: "magia nie działa",
     resources: [
@@ -119,7 +124,10 @@ export const LANDS = {
 
 export type LandId = keyof typeof LANDS;
 
-/** The land a game map belongs to, if any; a land of the map's kind of place goes before one of its region. */
+/**
+ * The land a game map belongs to, if any; a land of the map's kind of place goes before one of its region.
+ * Only the tests read it, to hold each map within the bounds of its land (D-1161).
+ */
 export function landOfMap(
   map: Pick<MapDef, "kind" | "region">,
 ): LandId | undefined {
