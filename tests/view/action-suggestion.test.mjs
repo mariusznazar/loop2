@@ -106,7 +106,14 @@ test("„Zapas” writes the gathering of a thing of the ground and otherwise op
         "bearCarcass",
         "meat",
       ],
-      food: ["berrySoup", "mossBrew", "mushroomsWithBerries", "stew"],
+      food: [
+        "berrySoup",
+        "mossBrew",
+        "mushroomsWithBerries",
+        "stew",
+        "pemmican",
+        "herbBroth",
+      ],
     },
   );
   assert.deepEqual(
@@ -125,6 +132,8 @@ test("„Zapas” writes the gathering of a thing of the ground and otherwise op
         "mossBrew",
         "mushroomsWithBerries",
         "stew",
+        "pemmican",
+        "herbBroth",
         "driedMeat",
       ],
       fire: ["stick", "firewood", "torch"],
@@ -171,7 +180,13 @@ test("„Działanie potrawy” below N opens „Żywność” and at least N sug
     suggestedBy(knowing(), { kind: "dishBelow", opposite: true, value: 1 }),
     null,
   );
-  for (const item of ["berrySoup", "mossBrew", "mushroomsWithBerries"])
+  for (const item of [
+    "berrySoup",
+    "mossBrew",
+    "mushroomsWithBerries",
+    "pemmican",
+    "herbBroth",
+  ])
     assert.deepEqual(
       suggestedBy(knowing(), { kind: "itemBelow", item, value: 8 }),
       { open: "food" },
