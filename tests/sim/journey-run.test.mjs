@@ -60,6 +60,15 @@ const THERE_AND_BACK = tripProgram(
 /** The real moment whose seed leads that program over the border of two lands and back. */
 const OVER_THE_BORDER = T + 120_000;
 
+/** The farthest tile from the camp, in tiles of the hex grid, that the character of `states` stood on. */
+const farthestOf = (states) =>
+  Math.max(
+    ...states.map(({ journey }) => {
+      const { q, r } = journey.character.at;
+      return (Math.abs(q) + Math.abs(r) + Math.abs(q + r)) / 2;
+    }),
+  );
+
 const landOf = ({ journey }) =>
   journeyTile(journey.seed, journey.character.at).land;
 
@@ -88,9 +97,21 @@ test("a program leads the character from the camp over the border of two lands a
   assert.equal(last.team.chest.pieces.moss, 4);
   assert.equal(last.team.chest.pieces.berry ?? 0, 0, "the rest is lost");
 
-  // The return solves no map, pays no practice and gives back no use of the resurrection.
+  // The return solves no map and gives back no use of the resurrection; it pays the practice of the
+  // journey and raises both records of its character alone.
   assert.ok(Object.keys(journey.practice).length > 0, "precondition: practice");
-  assert.deepEqual(last.team.characters, start.team.characters);
+  const farthest = farthestOf(states);
+  const [ala, ola] = start.team.characters;
+  const skills = Object.fromEntries(
+    Object.entries(ala.skills).map(([id, held]) => [
+      id,
+      { ...held, practice: held.practice + (journey.practice[id] ?? 0) },
+    ]),
+  );
+  assert.deepEqual(last.team.characters, [
+    { ...ala, skills, farthest, farthestReturn: farthest },
+    ola,
+  ]);
   assert.deepEqual(last.solvedMaps, start.solvedMaps);
   assert.equal(
     last.team.resurrectionUsesSpent,
@@ -154,7 +175,7 @@ test("a program that never turns back leads to a death, which costs what a death
       },
     },
   };
-  const { last, events } = toItsEnd(setOff(before));
+  const { states, last, events } = toItsEnd(setOff(before));
   assert.equal(last.journey.death.cause, "cold");
   assert.equal(events.at(-1).kind, "characterDied");
   assert.equal(last.journey.completion, null);
@@ -166,7 +187,11 @@ test("a program that never turns back leads to a death, which costs what a death
   });
   assert.equal(settled.team.resurrectionUsesSpent, 1);
   assert.equal(settled.team.chest.pieces.stick, 1, "the backpack is lost");
-  assert.deepEqual(settled.team.characters, start.team.characters);
+  const [ala0, ola0] = start.team.characters;
+  assert.deepEqual(settled.team.characters, [
+    { ...ala0, farthest: farthestOf(states) },
+    ola0,
+  ]);
   assert.equal(settleJourneyDeath(settled, T + 9).state, settled, "once");
 
   const { satiety, natureEnergy } =

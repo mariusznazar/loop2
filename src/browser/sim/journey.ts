@@ -21,6 +21,7 @@ import {
 import { teamAtRunEnd } from "./gear.js";
 import { workingEntries } from "./gone-parts.js";
 import { journeysOpen } from "./journey-opening.js";
+import { teamAfterReturn, teamHavingBeen } from "./journey-records.js";
 import { CAMP } from "./journey-tiles.js";
 import { isAtCamp } from "./loop-state.js";
 import { besideJourney, journeyShown } from "./outing.js";
@@ -365,8 +366,9 @@ export function passJourneyTime(state: GameState, realMs: number): GameResult {
 /**
  * A span of game minutes of the journey, also while paused, as `advanceMinutes` gives it for a map run: a
  * discovery stops it in the pause, and the return to the camp or a death ends the journey. The return
- * brings „Wynieś” to the chest and the gear to the character in its own minute; it solves no map and pays
- * no practice. A death stays unsettled here, since this function knows no real time.
+ * brings „Wynieś” to the chest, the gear to the character and the practice of the journey with its
+ * „Najdalej z powrotem” in its own minute; it solves no map. A death stays unsettled here, since this
+ * function knows no real time.
  */
 export function advanceJourney(
   state: GameState,
@@ -404,20 +406,10 @@ export function advanceJourney(
   };
 }
 
-/** `team` with „Najdalej” of the journey's character no nearer than the journey has been (D-1531). */
-function teamHavingBeen(team: Team, journey: GameJourney): Team {
-  const { character, farthest } = journey;
-  const held = team.characters.find(({ id }) => id === character.id)!;
-  if (held.farthest >= farthest) return team;
-  return {
-    ...team,
-    characters: team.characters.map((other) =>
-      other === held ? { ...held, farthest } : other,
-    ),
-  };
-}
-
-/** The return settled: „Wynieś” of the start in the chest, as room allows, and the gear at the character. */
+/**
+ * The return settled: „Wynieś” of the start in the chest, as room allows, the gear at the character, and
+ * the practice and „Najdalej z powrotem” of the journey its own.
+ */
 function withReturnSettled(state: GameState, journey: GameJourney): GameState {
   const { team } = state;
   const { character } = journey;
@@ -428,14 +420,15 @@ function withReturnSettled(state: GameState, journey: GameJourney): GameState {
     character.backpackPieces,
     deposited,
   );
+  const geared = teamAtRunEnd(
+    { ...team, chest: brought.chest, chestPieces: brought.chestPieces },
+    character.id,
+    character,
+    false,
+  );
   return {
     ...state,
-    team: teamAtRunEnd(
-      { ...team, chest: brought.chest, chestPieces: brought.chestPieces },
-      character.id,
-      character,
-      false,
-    ),
+    team: teamAfterReturn(geared, journey),
     journey: { ...journey, deposited },
   };
 }
