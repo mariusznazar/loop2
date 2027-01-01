@@ -4,6 +4,7 @@
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
+import { createCharacterScreen } from "../../dist/browser/view/character-screen.js";
 import { createHeadquarters } from "../../dist/browser/view/headquarters.js";
 import { journeyRecordsLine } from "../../dist/browser/view/team-lines.js";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
@@ -251,5 +252,32 @@ test("a change of the records is drawn at the next update", async () => {
       text(rowOf(page.root, "Ala"), ".team-member-records"),
       "Podróże: najdalej 5 kafelków, z powrotem 2",
     );
+  });
+});
+
+// Catches a screen Postać that gives the records of journeys, which stand on the card of Siedziba alone.
+test("the screen Postać of a character with records gives neither of them", async () => {
+  // decision: D-447 "Once „Najdalej” exceeds 0, the card on Siedziba gives both journey records in one line, and Postać neither."
+  await withPage(async ({ root }) => {
+    const state = withCharacter(teamOf(1), 1, {
+      farthest: 31,
+      farthestReturn: 18,
+    });
+    let screen = null;
+    await inAct(() => {
+      screen = createCharacterScreen({
+        onBuy: () => {},
+        onStop: () => {},
+        onTakeBack: () => {},
+        props: { ...propsOf(state), characterId: 1 },
+      });
+      root.append(screen.element);
+    });
+    assert.match(root.textContent, /Ala/u, "precondition: the screen stands");
+    assert.doesNotMatch(
+      root.textContent,
+      /najdalej|z powrotem|Podróże|31|18/iu,
+    );
+    await inAct(() => screen.dispose());
   });
 });

@@ -5296,7 +5296,7 @@ A character whose earning loop waits for the things of its list „Zabierz” (D
 - **Based on:** none
 - **Relations:** derives from D-244 · derives from D-245 · derives from D-1004 · narrows D-39 · narrows D-274 · derives from D-179 · narrows D-280 · narrows D-330 · narrows D-520
 - **Verification:** No invariant and no test checks where the button of the header card stands in either
-  layout, that the screen Postać gives no records of journeys, or that after a stop of its earning loop the line says what the character does at the camp.
+  layout, or that after a stop of its earning loop the line says what the character does at the camp.
 - **Origin:** none
 
 *Rationale:* the screen did not say what a character at the camp or in a manual map run does, only what one in an earning loop does, and the predecessor game, loop, shows that under the facts of the character. The line always stands in the header card, beside the name and the archetype, so the player finds it in one place whatever the character does, and it says the state in one line, in the words the game already uses for a map run and an earning loop. The way back to a map run is „Wróć do przejścia” on the menu bar (D-280), and a character is sent from the screen Mapy (D-53), so the header card takes no button for either, while the card on Siedziba of the character of a manual map run leads back to it with „Podejrzyj wyprawę”, so that each card on Siedziba holds the action of its state; at a character at the camp, the one that can be sent, the card holds the main button to the catalogue of maps, on the screen Postać and on Siedziba, since „Wybierz mapę” as a link on the screen Postać merged with everything around it and a new player did not find the way, so the player who looks at such a character finds the way to a map where the character is; the words of the earning loop stay those of D-244. The card on Siedziba shows the same line, so the player sees what each character does at a glance, a character in a manual map run included, as loop's tile says it under the name. At the camp the line says besides what the character does or why its work stops, since the player looks there to see what to bring: food, fuel or room in the chest. Accepted with it: in a map run and in an earning loop the line does not say which action the character carries out now; with several characters at the camp each card repeats „W obozie” and holds its own main button, so Siedziba then holds several main buttons; „Podejrzyj wyprawę” is a second way back to a map run beside „Wróć do przejścia”. The card of a character on a map run, in an earning loop or a manual map run, takes the green frame and the green dot of loop's tile, since the character is active now, so that a character away from the camp shows on the screen by its colour at a glance; that frame speaks of the map run, not of the text in the card, so it is no frame at a text either, and it identifies a state of the card, as the frame of a discovery's plaque identifies what the plaque shows, so it takes the threshold of 3:1 of a part of a graphic against what it touches; the card has no background of its own, so it touches `panel` and, under the pointer, `highlight`, on both of which `positive` already keeps the 4.5:1 of its text, so the frame adds no pair to check. The dot belongs to the line of what the character does and goes with it, so it stands before that line in the header card of the screen Postać as on the card on Siedziba, as the mockups of both screens draw it. Accepted with it: the colour repeats what the line of what the character does says beside it, and in an earning loop the green frame stands beside the red „Zatrzymaj”. A character whose earning loop waits works at the camp, so it takes the look of one there and says what it does, while it still has its loop, which „Zatrzymaj” stops and which keeps it from being sent; a button to the maps would lead it nowhere. The records of journeys show on the card once the character has been farther than the camp; accepted with it: the player sees no numbers before sending someone.
@@ -8861,14 +8861,13 @@ A character on a journey gets a branch rank bought at any moment of the journey,
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-191 · derives from D-179 · derives from D-1160
-- **Verification:** No invariant and no test checks no purchase in the map-run view, that a rank
-  bought for a travelling character after its journey has ended acts from its next start, or that a
+- **Verification:** No invariant and no test checks no purchase in the map-run view, or that a
   manual map run going on closes the purchases of a travelling character. An agent compares a change
   with those parts:
   - complies: the screen of a map run holding no „Kup”; „Kup” refused to a travelling character while
     a manual map run goes on
-  - violates: a „Kup” beside the program of a map run; a rank bought after a journey has ended
-    changing the skills that the ended journey holds
+  - violates: a „Kup” beside the program of a map run; a rank bought for a travelling character
+    while a manual map run goes on
 - **Origin:** none
 
 *Rationale:* Purchases belong beside the character's skills, and a map run keeps the skills with which it starts; in the predecessor game's test a purchase touched neither the map run nor the program. Accepted with it: a small change of the rule of buying, so that points can be spent while a character earns. A player who goes from a map run that waits, or has ended, to its character in one click (D-280) spends there the points of practice, those the map run paid at its completion among them, and the map run keeps the skills of its start, so the purchase changes nothing in it; „Restart” repeats the attempt it replaces with the same skills. While a manual map run goes on the player stands on its screen, since leaving it pauses it (D-283) and a loaded one comes back paused (D-212), so the refusal while it goes on shows on no screen Postać. Accepted with it: a player who buys a rank in the wait and presses „Restart” does not see the rank act, which the sentence at „Umiejętności” says (D-287). A character whose earning loop waits is in no map run, so no skills of a start hold there. A journey goes on out of sight and meets what the player did not foresee, so a rank bought on the way acts at once and the player can answer what the character met; accepted with it: it pays to keep points for a hard place instead of spending them before setting off.
@@ -18144,10 +18143,7 @@ The player may change the program during a journey, and the change alters neithe
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-164 · derives from D-1530 · derives from D-1531
-- **Verification:** No invariant and no test checks that a change of the program during a journey
-  leaves its loot as it was. An agent compares a change with that part:
-  - complies: a program saved in the middle of a journey leaving what the backpack holds
-  - violates: a switch of the program during a journey that empties the backpack
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* A player who watches a journey mends a known mistake and uses a discovery at once, at no cost to what the journey has brought so far.

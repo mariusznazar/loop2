@@ -7,6 +7,7 @@ import { test } from "node:test";
 import {
   advanceMinutes,
   send,
+  setProgram,
   settleDeath,
 } from "../../dist/browser/sim/game.js";
 import {
@@ -21,6 +22,8 @@ import {
   endLoopRun,
   startLoop,
 } from "../../dist/browser/sim/loop.js";
+import { inJourney } from "../../dist/browser/sim/outing.js";
+import { switchProgram } from "../../dist/browser/sim/programs.js";
 import {
   always,
   atCamp,
@@ -263,18 +266,55 @@ test("the next journey takes its threshold from the record the return raised, â€
   assert.equal(next.journey.practiceFrom, first.farthest);
 });
 
-test("a change of the program on the way changes neither the records nor the practice", () => {
+test("a change of the program on the way changes neither the records, the practice nor the loot", (t) => {
   // decision: D-1532 "The player may change the program during a journey, and the change alters neither the records nor the practice nor the loot of the journey."
-  const midway = walked(setOff(game(AWAY)), 0, (j) => j.minute < 60);
-  const { journey } = midway.state;
-  const other = { ...journey.copy, program: tripProgram({}, always(WANDER)) };
-  const edited = withJourney(midway.state, { copy: other });
-  const { state } = advanceJourney(edited, 1);
-  assert.equal(ala(state).farthestReturn, 0);
-  assert.equal(ala(state).farthest, ala(midway.state).farthest);
-  assert.equal(state.journey.practiceFrom, journey.practiceFrom);
-  for (const [skill, count] of Object.entries(journey.practice))
-    assert.ok(state.journey.practice[skill] >= count, skill);
+  nobodyAttacks(t);
+  const start = setOff(game(THERE_AND_BACK), OVER_THE_BORDER);
+  const carried = ({ character }) =>
+    Object.values(character.backpack).some((count) => count > 0);
+  const midway = walked(
+    start,
+    0,
+    (journey) => !carried(journey) || !Object.keys(journey.practice).length,
+  ).state;
+  assert.ok(carried(midway.journey), "precondition: loot");
+  assert.ok(Object.keys(midway.journey.practice).length, "precondition");
+
+  const kept = ({ team, journey }) => ({
+    characters: team.characters,
+    practice: journey.practice,
+    practiceFrom: journey.practiceFrom,
+    farthest: journey.farthest,
+    farthestBefore: journey.farthestBefore,
+    backpack: journey.character.backpack,
+    backpackPieces: journey.character.backpackPieces,
+  });
+  const { program } = midway.journey.copy;
+  const edited = inJourney(midway, (shown) =>
+    setProgram(shown, {
+      ...program,
+      groups: [
+        { ...program.groups[0], rules: program.groups[0].rules.slice(1) },
+        ...program.groups.slice(1),
+      ],
+    }),
+  ).state;
+  assert.notDeepEqual(edited.journey.copy.program, program, "precondition");
+  assert.deepEqual(kept(edited), kept(midway), "after an edit");
+
+  // A second map program on the player's list, to switch the journey to.
+  const id = edited.nextProgramId;
+  const second = {
+    ...edited,
+    programs: [
+      ...edited.programs,
+      { ...edited.programs[0], id, name: "Dalej", program: AWAY },
+    ],
+    nextProgramId: id + 1,
+  };
+  const switched = inJourney(second, (shown) => switchProgram(shown, id)).state;
+  assert.equal(switched.journey.copy.programId, id, "precondition");
+  assert.deepEqual(kept(switched), kept(midway), "after a switch");
 });
 
 test("one span pays as the same span minute by minute", (t) => {
