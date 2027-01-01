@@ -3,6 +3,7 @@
 import { returnedToCamp } from "./camp-state.js";
 import { closedOutings, type Goods } from "./closed-outings.js";
 import { noFaults } from "./fault-marks.js";
+import { withWayToCamp } from "./journey-opening.js";
 import type { FunctionList } from "./function-copy.js";
 import { newGame } from "./game.js";
 import type { ItemId } from "./data/items.js";
@@ -184,8 +185,10 @@ export function resetByScope(
     report: outingsEnd ? [] : back.camp.report,
   };
 
+  const solvedMaps = scope.maps ? [] : state.solvedMaps;
+  // The way home of a journey is known while the journeys stay open (D-118).
   const understanding = scope.discoveries
-    ? newUnderstanding()
+    ? withWayToCamp(newUnderstanding(), solvedMaps)
     : state.understanding;
   return {
     state: {
@@ -207,7 +210,7 @@ export function resetByScope(
         : state.knowledgeSeen,
       discovery,
       realMsCarry,
-      solvedMaps: scope.maps ? [] : state.solvedMaps,
+      solvedMaps,
       ruleCounts: countsEnd ? null : state.ruleCounts,
       countsProgram: countsEnd ? null : state.countsProgram,
       // The faults go with the counts, and with the character whose ended run they name.

@@ -1,5 +1,6 @@
 import type { LandscapeKind } from "./landscape-words.js";
 import type { MapDef, RegionName } from "./map-defs.js";
+import type { MapId } from "./maps.js";
 import type { ResourceId } from "./resources.js";
 import type { SkillId } from "./skills.js";
 
@@ -17,10 +18,14 @@ export type LandResourceDef = {
 };
 
 export type LandDef = {
+  /** The name the player reads. */
+  name: string;
   /** The maps of the land: those of this kind of place, or those of this region (`landOfMap`). */
   maps: { kind: LandscapeKind } | { region: RegionName };
   /** Degrees Celsius. */
   temperature: Bound;
+  /** What the land gives, in the words of the page of a journey. */
+  gives: string;
   /** Order is part of the draw: reordering changes every world of every seed. */
   resources: readonly LandResourceDef[];
   /** The character skills the land suppresses, as a map's data list them (D-120). */
@@ -33,8 +38,10 @@ export type LandDef = {
  */
 export const LANDS = {
   forest: {
+    name: "Las",
     maps: { region: "Las" },
     temperature: [0, -9],
+    gives: "patyki i jedzenie",
     resources: [
       { id: "stick", chance: [1, 0.5], stock: [12, 8], renewMinutes: [30, 40] },
       { id: "berry", chance: [1, 0.4], stock: [8, 6], renewMinutes: [40, 50] },
@@ -56,8 +63,10 @@ export const LANDS = {
     suppresses: [],
   },
   wasteland: {
+    name: "Pustkowie",
     maps: { region: "Pustkowie" },
     temperature: [-13, -22],
+    gives: "prawie nic",
     resources: [
       {
         id: "berry",
@@ -69,8 +78,10 @@ export const LANDS = {
     suppresses: [],
   },
   deadZone: {
+    name: "Martwa strefa",
     maps: { kind: "deadZone" },
     temperature: [37, 37],
+    gives: "magia nie działa",
     resources: [
       {
         id: "stick",
@@ -121,8 +132,18 @@ export function landOfMap(
   return found?.[0];
 }
 
-/** The numbers of the world of a journey. */
+/** The temperatures of a land as the player reads them: „−13 do −22 °C”, and one where the bounds are one. */
+export function landTemperatures(id: LandId): string {
+  const [easy, hard] = LANDS[id].temperature;
+  const written = (degrees: number) => String(degrees).replace("-", "−");
+  const easier = written(easy);
+  return easy === hard ? `${easier} °C` : `${easier} do ${written(hard)} °C`;
+}
+
+/** The numbers of the world of a journey, and the map that opens the journeys. */
 export const JOURNEY = {
+  /** The map whose solving opens the journeys (D-1471). */
+  openedBy: "forestDeep",
   /** Game minutes to enter a tile, in every land. */
   stepMinutes: 5,
   /** Tiles across a patch of a land, between the centres of two patches that touch. */
@@ -146,6 +167,7 @@ export const JOURNEY = {
   /** The two lands of the patches beside the starting one; the seed's turn of the patches says which lies where. */
   otherLands: ["wasteland", "deadZone"],
 } as const satisfies {
+  openedBy: MapId;
   stepMinutes: number;
   patchWidth: number;
   patchStray: number;

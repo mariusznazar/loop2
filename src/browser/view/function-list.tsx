@@ -134,8 +134,12 @@ function focusBesideDeleted(screen: HTMLElement, at: number): void {
 
 /** Why „Usuń” of a function stands off, in the player's words (D-1144). */
 function refusalSentence(refusal: DeleteRefusal): string {
-  if (refusal.kind === "endedRun")
-    return "Nie usuniesz: używa jej zakończone przejście. Zrób „Zakończ”.";
+  if (refusal.kind === "endedRun") {
+    const ended = refusal.journey
+      ? "zakończona podróż"
+      : "zakończone przejście";
+    return `Nie usuniesz: używa jej ${ended}. Zrób „Zakończ”.`;
+  }
   const { count } = refusal;
   const verb = countedName(count, {
     one: "używa",

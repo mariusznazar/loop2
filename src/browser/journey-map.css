@@ -1,0 +1,51 @@
+/*
+ * The drawing of the map of a journey: the known tiles in the colour of their land (D-41), the camp,
+ * and the legend of the lands under the drawing and in the enlarged window.
+ */
+
+.terrain-drawing .tile.revealed.land-forest polygon {
+  fill: var(--tile-forest);
+}
+
+.terrain-drawing .tile.revealed.land-wasteland polygon {
+  fill: var(--tile-wasteland);
+}
+
+.terrain-drawing .tile.revealed.land-deadZone polygon {
+  fill: var(--tile-dead-zone);
+}
+
+/* Each land of the legend is a square of its colour with its name; they wrap where the card is narrow. */
+.land-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-xs) var(--space-m);
+  margin: var(--space-xs) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text);
+}
+
+.land-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.land-swatch {
+  width: var(--space-m);
+  height: var(--space-m);
+}
+
+.land-swatch.land-forest {
+  background: var(--tile-forest);
+}
+
+.land-swatch.land-wasteland {
+  background: var(--tile-wasteland);
+}
+
+.land-swatch.land-deadZone {
+  background: var(--tile-dead-zone);
+}

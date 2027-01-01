@@ -54,8 +54,12 @@ function outings() {
 /** `outings` with Ela (3) on a journey, its character holding what `held` gives. */
 function withJourney(held = {}, journey = {}) {
   let state = createCharacter(outings(), "Ela").state;
-  state = startJourney(state, { characterId: 3 }, T0).state;
-  assert.ok(state.journey, "precondition: Ela set off");
+  // „Las — głębiej” opens the journeys. It goes once Ela has set off, since a game with it solved keeps
+  // „Idź — obóz” through a reset of „Odkrycia” (D-118), and this file compares that reset with a new game.
+  const open = { ...state, solvedMaps: [...state.solvedMaps, "forestDeep"] };
+  const gone = startJourney(open, { characterId: 3 }, T0).state;
+  assert.ok(gone.journey, "precondition: Ela set off");
+  state = { ...gone, solvedMaps: state.solvedMaps };
   const { character } = state.journey;
   return {
     ...state,

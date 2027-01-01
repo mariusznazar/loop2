@@ -283,17 +283,17 @@ function copyOfRun(game, name) {
   game.journey.ruleCounts = source.ruleCounts;
 }
 
-/** The journey ended in its game minute: it is paused no more, and nothing is left to show. */
+/** The journey ended in its game minute: it is paused no more, nothing is left to show and its mark stands. */
 function journeyEnded(game) {
   const { journey } = game;
   Object.assign(journey, { paused: false, discovery: null, realMsCarry: 0 });
   journey.current = null;
+  journey.ruleFaults.rules = { 1: { reason: "covered", waitedMs: 15000 } };
 }
 
 /**
  * The full documents with a journey, beside `DOCUMENTS`: only their places of the journey are taken out,
- * since every other one stands in those. A version up to 49 holds no journey and the reader treats one of
- * version 50 as one of the current version, so they are read under the current one alone.
+ * since every other one stands in those. They are read under the current version alone.
  */
 export const JOURNEY_DOCUMENTS = {
   "a journey going on with unsaved changes of its copy": journeyAlone(

@@ -19,6 +19,7 @@ const PROGRAMS = { kind: "programs" };
 const MAPS_SCREEN = { kind: "maps" };
 const KNOWLEDGE = { kind: "knowledge" };
 const ACCOUNTS = { kind: "accounts" };
+const JOURNEY_PAGE = { kind: "journeyPage" };
 
 /** A game whose team holds the characters 1 and 2, whose programs are 1 and 3, and no map run. */
 function explicitGame() {
@@ -95,6 +96,14 @@ const NO_SCREEN_FRAGMENTS = [
   ["an address of Wiedza with a trailing slash", "#/wiedza/"],
   ["an address of Wiedza with a fragment after it", "#/wiedza/x"],
   ["an address of Wiedza with a hash after it", "#/wiedza#x"],
+  ["an address of the page of a journey with a slash", "#/mapy/podroz/"],
+  ["an address of the page of a journey in upper case", "#/mapy/Podroz"],
+  ["a journey address with a number of zero", "#/postac/0/podroz"],
+  [
+    "a journey address with a number too large",
+    "#/postac/9007199254740993/podroz",
+  ],
+  ["a journey address with a fragment after it", "#/postac/1/podroz/x"],
   ["a map address with a trailing slash", "#/mapy/forest/"],
   ["a hash alone", "#"],
   ["the empty fragment", ""],
@@ -181,6 +190,9 @@ test("every screen writes the address that reads back to it", () => {
     [{ kind: "map", mapId: "forestDeep" }, "#/mapy/forestDeep"],
     [KNOWLEDGE, "#/wiedza"],
     [ACCOUNTS, "#/konta"],
+    // decision: D-281 "`#/mapy/podroz` names the page of a journey, and `#/postac/{n}/podroz` the screen of the journey of the character of the number {n}."
+    [JOURNEY_PAGE, "#/mapy/podroz"],
+    [{ kind: "journey", characterId: 2 }, "#/postac/2/podroz"],
   ]) {
     assert.equal(screenAddress(screen), address);
     assert.deepEqual(readScreenAddress(address), screen);
@@ -232,6 +244,35 @@ test("a map run screen of a number no character carries gives Siedziba", () => {
     ),
     HEADQUARTERS,
   );
+});
+
+// Catches the page of a journey shown before the journeys open, which „Głębszy las” solved does.
+test("the page of a journey gives Siedziba until the journeys are open", () => {
+  // invariant: page-address-fragment
+  // decision: D-281 "`#/mapy/podroz` names the page of a journey, and `#/postac/{n}/podroz` the screen of the journey of the character of the number {n}."
+  const forest = { ...explicitGame(), solvedMaps: ["forestEdge", "forest"] };
+  assert.deepEqual(resolveScreen(JOURNEY_PAGE, forest, false), HEADQUARTERS);
+  const deep = { ...explicitGame(), solvedMaps: ["forestDeep"] };
+  assert.deepEqual(resolveScreen(JOURNEY_PAGE, deep, false), JOURNEY_PAGE);
+});
+
+// Catches the screen of a journey shown for a character with none, or for a number of no character.
+test("the screen of a journey stays for the character on it and gives the nearest screen otherwise", () => {
+  // invariant: page-address-fragment
+  // decision: D-281 "`#/mapy/podroz` names the page of a journey, and `#/postac/{n}/podroz` the screen of the journey of the character of the number {n}."
+  // decision: D-281 "With no journey of that character, `#/postac/{n}/podroz` opens the screen Postać of that character."
+  const game = { ...explicitGame(), journey: { character: { id: 2 } } };
+  const journeyOf = (characterId) => ({ kind: "journey", characterId });
+  assert.deepEqual(resolveScreen(journeyOf(2), game, false), journeyOf(2));
+  assert.deepEqual(resolveScreen(journeyOf(1), game, false), {
+    kind: "character",
+    characterId: 1,
+  });
+  assert.deepEqual(resolveScreen(journeyOf(1), explicitGame(), false), {
+    kind: "character",
+    characterId: 1,
+  });
+  assert.deepEqual(resolveScreen(journeyOf(9), game, false), HEADQUARTERS);
 });
 
 test("a character screen of a number no character carries gives Siedziba", () => {
@@ -392,6 +433,11 @@ test("the maps screen and a map's screen mark the maps item of the menu bar", ()
   // decision: D-280 "The card of a character on Siedziba is, whole, a link named by the character's name to the screen Postać of that character, on which the menu bar marks Siedziba, on the screen Mapy under each of its addresses the menu bar marks Mapy, and on the screen of a map run the menu bar marks no item"
   assert.equal(markedMenuItem(MAPS_SCREEN), "maps");
   assert.equal(markedMenuItem({ kind: "map", mapId: "forest" }), "maps");
+});
+
+test("the page of a journey marks the maps item and the screen of a journey marks none", () => {
+  assert.equal(markedMenuItem(JOURNEY_PAGE), "maps");
+  assert.equal(markedMenuItem({ kind: "journey", characterId: 2 }), null);
 });
 
 test("Wiedza marks the knowledge item of the menu bar", () => {

@@ -5,7 +5,11 @@ import type { MapDef } from "./data/map-defs.js";
 import { clothingWarmthLeft } from "./enchanting.js";
 import { natureEnergyMax } from "./fight-resources.js";
 import { wrapLeft } from "./spells.js";
-import { surroundingsHere, type Surroundings } from "./surroundings.js";
+import {
+  surroundingsHere,
+  type Standing,
+  type Surroundings,
+} from "./surroundings.js";
 import type {
   Body,
   DeathCause,
@@ -328,7 +332,8 @@ export function minutesUntilStarving(
 }
 
 /**
- * The notes under the temperature and the satiety of the body row for a map run on `map`.
+ * The notes under the temperature and the satiety of the body row for a run, `map` the data of its
+ * map and null on a journey, whose tile gives the surroundings.
  * Temperature reads, in this order: chilled where the body is below the threshold of chill; by fire
  * where something burns on the character's tile (`warmthAt` above 0, as the body's step reads it);
  * not cooling where its surroundings do not cool the body below the threshold; Otulina where it
@@ -338,20 +343,20 @@ export function minutesUntilStarving(
  * of hunger, otherwise the minutes it lasts. The minutes are whole, rounded down by the counting.
  */
 export function needNotes(
-  run: Pick<
-    MapRun,
-    | "mapId"
-    | "minute"
-    | "body"
-    | "character"
-    | "campfires"
-    | "burningItems"
-    | "furnace"
-    | "wrap"
-    | "warmMeal"
-    | "dish"
-  >,
-  map: MapDef,
+  run: Standing &
+    Pick<
+      MapRun,
+      | "minute"
+      | "body"
+      | "character"
+      | "campfires"
+      | "burningItems"
+      | "furnace"
+      | "wrap"
+      | "warmMeal"
+      | "dish"
+    >,
+  map: MapDef | null,
 ): NeedNotes {
   const rules = BALANCE.body;
   const around = surroundingsHere(run, map);

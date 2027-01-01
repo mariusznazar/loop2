@@ -13,7 +13,8 @@
  * page.
  * At the character of a manual map run that waits or has ended, a sentence at the top of the tab says
  * that a rank bought acts, and a rank taken back stops acting, from the character's next map run and
- * not from „Restart” (D-287, D-200). The counter under the name of the tab is `skillsCounter` (D-199).
+ * not from „Restart” (D-287, D-200); at the character of the journey, ended or not, the sentence
+ * names the next journey or map run instead. The counter under the name of the tab is `skillsCounter` (D-199).
  * Nothing runs when the module is imported.
  */
 import { useRef, useState, type CSSProperties, type RefObject } from "react";
@@ -36,6 +37,8 @@ export type CharacterTreesProps = {
    * character alone the section says when a rank bought acts (D-287).
    */
   run: MapRun | null;
+  /** Whether the character is the one of the journey, whose own sentence then stands (D-287). */
+  onJourney: boolean;
   /** Whether the game takes a purchase now; a manual map run that goes on stops it (D-200). */
   purchaseOpen: boolean;
   onBuy: (branch: BranchId) => void;
@@ -195,6 +198,7 @@ export function CharacterTrees({
   trees,
   waiting,
   run,
+  onJourney,
   purchaseOpen,
   onBuy,
   onTakeBack,
@@ -211,6 +215,11 @@ export function CharacterTrees({
           {`Przejście na mapie ${MAPS[run.mapId].name} jest niezakończone. Kupiony stopień działa, a cofnięty przestaje działać od następnego przejścia tej postaci, także w pętli; „Restart” zaczyna bez tych zmian.`}
         </p>
       )}
+      {onJourney ? (
+        <p className="character-screen-skills-note">
+          {`Podróż jest niezakończona. Kupiony stopień działa, a cofnięty przestaje działać od następnej podróży albo przejścia tej postaci, także w pętli; „Restart” zaczyna bez tych zmian.`}
+        </p>
+      ) : null}
       <ul className="character-trees">
         {trees.map((id) => {
           const row = treeRow(character, id, waiting);

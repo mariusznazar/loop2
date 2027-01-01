@@ -28,12 +28,17 @@ import { sameHex } from "../sim/hex.js";
 import { clothingWarmthLeft } from "../sim/enchanting.js";
 import { skillBonus } from "../sim/skills.js";
 import { wrapLeft } from "../sim/spells.js";
-import { surroundingsHere, type Surroundings } from "../sim/surroundings.js";
+import {
+  surroundingsHere,
+  type Standing,
+  type Surroundings,
+} from "../sim/surroundings.js";
 import type {
   Action,
   Body,
   MapRun,
   RunCharacter,
+  ShownRun,
   WarmMeal,
   WorkingDish,
 } from "../sim/types.js";
@@ -244,10 +249,10 @@ function zoneOf(temperature: number): TemperatureZone {
  * something burns on the character's tile, Otulina lasts or worn enchanted clothing warms, whatever
  * the temperature, otherwise
  * cooling where the surroundings cool a body, and plain where they do not. The frame speaks of
- * them, so it reads the cooling of a body with nothing worn, though the step of a map run cools by
+ * them, so it reads the cooling of a body with nothing worn, though the step of a run cools by
  * what the clothing worn leaves of it (D-58). Pure.
  */
-function temperatureFrame(run: MapRun, map: MapDef): TemperatureFrame {
+function temperatureFrame(run: ShownRun, map: MapDef | null): TemperatureFrame {
   if (
     warmthAt(run, run.character.at) > 0 ||
     wrapLeft(run) !== null ||
@@ -258,8 +263,8 @@ function temperatureFrame(run: MapRun, map: MapDef): TemperatureFrame {
 }
 
 /**
- * The cells of the body row as they are drawn for a map run on `map` (D-337, D-178): for each of the
- * values its name and its number apart, the number as `bodyNumbers` writes it, the meter under
+ * The cells of the body row as they are drawn for a run, `map` the data of its map and null on a
+ * journey (D-337, D-178): for each of the values its name and its number apart, the number as `bodyNumbers` writes it, the meter under
  * them, whether the value is below its threshold, the note and, for temperature, the frame. Nature
  * energy has a cell only where the run's character has it, as the archetype says (`hasNatureEnergy`).
  * The
@@ -274,8 +279,8 @@ function temperatureFrame(run: MapRun, map: MapDef): TemperatureFrame {
  * Understanding holds (D-125). Pure.
  */
 export function bodyRowCells(
-  run: MapRun,
-  map: MapDef,
+  run: ShownRun,
+  map: MapDef | null,
   fight: CharacterStrength | null = null,
 ): BodyRowCell[] {
   const rules = BALANCE.body;
@@ -380,11 +385,15 @@ function wearsInsulation(worn: Worn): boolean {
   });
 }
 
-/** What of a map run the explanation of temperature reads for what warms the character. */
-export type WarmedRun = Pick<
-  MapRun,
-  "mapId" | "minute" | "character" | "wrap" | "warmMeal" | "furnace" | "dish"
->;
+/**
+ * What of a run the explanations read: for temperature what warms the character, and for satiety
+ * whether the run is a journey.
+ */
+export type WarmedRun = Standing &
+  Pick<
+    MapRun,
+    "minute" | "character" | "wrap" | "warmMeal" | "furnace" | "dish"
+  >;
 
 /**
  * The sentence of the worn enchanted clothing that warms in `run`, led by its space; empty where
@@ -573,8 +582,13 @@ export function bodyExplanation(
         ? `${below} ${ambient}: temperatura spada tu o ${perMinute(cooling)} °C na minutę${clothed}, a ognisko podnosi ją o ${perMinute(CAMPFIRE.warmth)} °C na minutę${furnaceWords(run)}, najwyżej do ${plain(rules.startTemperature)} °C.${clothingSentence(run)}${working}${mealSentence(character, meal)}`
         : `${below} ${ambient}: ciało tu nie stygnie.`;
     }
-    case "satiety":
-      return `Poniżej ${plain(rules.starvingBelow)} % postać głoduje — traci ${plain(rules.healthLossStarving)} zdrowia na minutę, a passa się zeruje. Sytość spada o ${plain(rules.satietyLossPerMinute)} % na minutę, tak samo na każdej mapie.${working}`;
+    case "satiety": {
+      const alike =
+        run !== undefined && "world" in run
+          ? "w każdej krainie"
+          : "na każdej mapie";
+      return `Poniżej ${plain(rules.starvingBelow)} % postać głoduje — traci ${plain(rules.healthLossStarving)} zdrowia na minutę, a passa się zeruje. Sytość spada o ${plain(rules.satietyLossPerMinute)} % na minutę, tak samo ${alike}.${working}`;
+    }
     case "stamina":
       return staminaExplanation();
     case "natureEnergy":

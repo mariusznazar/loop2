@@ -11,6 +11,8 @@ import {
   startLoop,
   type LoopPass,
 } from "../sim/loop.js";
+import { passJourneyTime, settleJourneyDeath } from "../sim/journey.js";
+import { journeyShown, shownRun } from "../sim/outing.js";
 import { sendPlayer } from "../sim/tutorial.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import type { GameEvent } from "../sim/run.js";
@@ -27,11 +29,22 @@ import { turnAdvanced } from "./fight-time.js";
 /**
  * Access to the one game state the app holds; `apply` replaces it with a simulation result. `fight` is
  * the store's one value of the fight under way; the clock keeps its own for a holder without one.
+ * `journey` says whether the screen of the journey shows, with the journey's own fight; a holder without
+ * it passes the map run alone.
  */
 export type GameStore = {
   get(): GameState;
   apply(result: GameResult): void;
   readonly fight?: FightBox;
+  readonly journey?: { shows(): boolean; readonly fight: FightBox };
+};
+
+/** An outing as real time passes it: the map run, or the journey beside it. */
+type PassingOuting = {
+  readonly fight: FightBox;
+  /** The game state with the outing in the place of the map run. */
+  readonly see: (state: GameState) => GameState;
+  readonly pass: (state: GameState, realMs: number) => GameResult;
 };
 
 /** Past the rounding of a time, so that a span up to a minute reaches it. */
@@ -44,46 +57,48 @@ const PAST_MS = 1e-6;
 const PASS_MINUTES = 60;
 
 /**
- * Passes `elapsedMs` of real time to the map run and moves the turn shown by it. An attack on the way
+ * Passes `elapsedMs` of real time to the outing and moves the turn shown by it. An attack on the way
  * splits the time, so that what follows it passes at the rate of the fight it starts.
  */
-function passRun(
-  fight: FightBox,
+function passOuting(
+  { fight, see, pass }: PassingOuting,
   state: GameState,
   elapsedMs: number,
 ): GameResult {
   let current = state;
   let left = elapsedMs;
   const events: GameEvent[] = [];
-  fight.kept = followFight(fight.kept, current, events);
+  fight.kept = followFight(fight.kept, see(current), events);
   for (;;) {
-    const kept = current.paused ? null : fight.kept;
-    const span = Math.min(left, usualMs(PASS_MINUTES, current) + PAST_MS);
-    const held = kept === null ? 0 : heldBackMs(kept, current, span);
-    let passed = passRealTime(current, span - held);
+    const seen = see(current);
+    const run = shownRun(seen);
+    const kept = seen.paused ? null : fight.kept;
+    const span = Math.min(left, usualMs(PASS_MINUTES, seen) + PAST_MS);
+    const held = kept === null ? 0 : heldBackMs(kept, seen, span);
+    let passed = pass(current, span - held);
     const attack = passed.events.find((event) => event.kind === "attacked");
     let used = span;
-    if (attack && current.run) {
-      const toAttack =
-        usualMs(attack.minute - current.run.minute, current) + PAST_MS;
+    if (attack && run) {
+      const toAttack = usualMs(attack.minute - run.minute, seen) + PAST_MS;
       if (toAttack + held < span) {
         used = toAttack + held;
-        passed = passRealTime(current, toAttack);
+        passed = pass(current, toAttack);
       }
     }
     // A run that stands still takes the rest of the time at once: none of it passes.
-    const { run, paused } = passed.state;
-    if (!run || paused || mapRunEnded(run)) used = left;
+    const after = see(passed.state);
+    const runAfter = shownRun(after);
+    if (!runAfter || after.paused || mapRunEnded(runAfter)) used = left;
     if (kept !== null) {
       const turn = turnAdvanced(kept.turn, {
         elapsedMs: used,
-        pace: current.pace,
+        pace: seen.pace,
         turns: kept.looks.length,
         changed: null,
       });
       fight.kept = { ...kept, turn };
     }
-    fight.kept = followFight(fight.kept, passed.state, passed.events);
+    fight.kept = followFight(fight.kept, after, passed.events);
     events.push(...passed.events);
     current = passed.state;
     left -= used;
@@ -96,7 +111,8 @@ export type Clock = {
    * Makes a reading now: passes the real time elapsed since the clock's previous reading to the
    * simulation, then the whole minutes of the camp and the earning loops since the loop clock
    * (D-242), and settles a death and a first completion of the manual run at the real date read, and
-   * hands the store one result of all of it.
+   * hands the store one result of all of it. While the screen of the journey shows, the journey stands
+   * in the place of the manual run here, so no result holds minutes of both.
    */
   flush(): void;
   /**
@@ -241,7 +257,8 @@ function passCatchUp(options: CatchUpOptions): () => void {
  * for the moment `settleDeath` settles a death at, `settleCompletion` settles the return of a use of
  * the team's resurrection by a first completion of a map at, and for the camp and the earning loops.
  * While the turns of a fight need more time than it has left, the map run passes slower (D-830), and
- * the camp and the earning loops go by the real clock as before.
+ * the camp and the earning loops go by the real clock as before. While the screen of the journey shows,
+ * the journey passes in the place of the map run, at its own pace, and at no other time (D-283).
  * The clock holds the loop clock, a date up to which the whole minutes of both have been passed
  * (D-242); a reading passes the manual run, then the camp and the earning loops, which take the
  * team's uses of the resurrection at the minutes' own moments, none after the reading, and then
@@ -271,7 +288,23 @@ export function startClock(
   let stopCatchUp: () => void = () => undefined;
   // The save time of a loaded state until its catch-up is done; null where none is owed.
   let owedFrom = store.get().saveTimeMs;
-  const fight = store.fight ?? { kept: null };
+  const mapRun: PassingOuting = {
+    fight: store.fight ?? { kept: null },
+    see: (state) => state,
+    pass: passRealTime,
+  };
+  const journey: PassingOuting = {
+    fight: store.journey?.fight ?? { kept: null },
+    see: (state) => journeyShown(state)!,
+    pass: passJourneyTime,
+  };
+  const passShown = (onJourney: boolean, elapsed: number): GameResult => {
+    const state = store.get();
+    if (!onJourney) return passOuting(mapRun, state, elapsed);
+    return state.journey
+      ? passOuting(journey, state, elapsed)
+      : { state, events: [] };
+  };
   const reads = (): boolean => running && !catchingUp && !stands();
   const flush = (): void => {
     if (!reads()) return;
@@ -279,15 +312,16 @@ export function startClock(
     const elapsed = now - previous;
     previous = now;
     moment = Date.now();
-    const passed = passRun(fight, store.get(), elapsed);
+    const onJourney = store.journey?.shows() === true;
+    const passed = passShown(onJourney, elapsed);
     const loops = passLoops(passed.state, loopClock, moment);
     loopClock = loops.clockMs;
     // The earning loops' ends lie at the minutes' own moments, none after the reading, so they take the
     // team's uses of the resurrection before the manual run's death and completion, settled at the reading.
-    const settled = settleCompletion(
-      settleDeath(loops.state, moment).state,
-      moment,
-    ).state;
+    // The return of a journey is settled in its own minute and brings back no use.
+    const settled = onJourney
+      ? settleJourneyDeath(loops.state, moment).state
+      : settleCompletion(settleDeath(loops.state, moment).state, moment).state;
     store.apply({
       state: settled,
       events: [...passed.events, ...loops.events],

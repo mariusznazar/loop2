@@ -79,8 +79,9 @@ function addressOf(log) {
 }
 
 /**
- * The seven entries of a game's table in the order of its document: Siedziba, Programy, Przejście,
- * Postać, Mapy, Wiedza and the list of accounts, the last four `while-shown`.
+ * The nine entries of a game's table in the order of its document: Siedziba, Programy, Przejście,
+ * Postać, Mapy, Wiedza, the list of accounts and the page and the screen of a journey, the last six
+ * `while-shown`.
  */
 function table(log) {
   return [
@@ -93,6 +94,8 @@ function table(log) {
     entryOf("maps", ["maps", "map"], log, "while-shown", () => "maps"),
     entryOf("knowledge", ["knowledge"], log, "while-shown", () => "knowledge"),
     entryOf("accounts", ["accounts"], log, "while-shown", () => "accounts"),
+    entryOf("page", ["journeyPage"], log, "while-shown", () => "journeyPage"),
+    entryOf("journey", ["journey"], log, "while-shown", () => "journey"),
   ];
 }
 
@@ -449,7 +452,9 @@ test("a table that leaves out the entry of the list of accounts is refused when 
       () =>
         createScreenRegistry({
           element: root,
-          entries: table(log).slice(0, 6),
+          entries: table(log).filter(
+            ({ kinds }) => !kinds.includes("accounts"),
+          ),
           first: HEADQUARTERS,
           address: addressOf(log),
           state: () => newGame(),

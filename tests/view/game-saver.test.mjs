@@ -390,7 +390,7 @@ test("a save refused as too large shows its sentence and is not retried; a momen
 test("the sentence of a save too large names the journey too while the save holds one, going on or ended", async () => {
   // decision: D-208 "While the saved game state holds a journey, one that ended and waits for „Zakończ” included, the sentence of a save refused as too large reads „Nie udało się zapisać postępu: stan gry jest za duży. Zakończ podróż, zatrzymaj pętle albo usuń niepotrzebne programy.”."
   const going = startJourney(
-    withCharacter(),
+    { ...withCharacter(), solvedMaps: ["forestDeep"] },
     { characterId: 1 },
     CLOCK_MS,
   ).state;

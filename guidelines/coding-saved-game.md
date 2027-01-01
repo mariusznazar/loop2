@@ -112,7 +112,8 @@ samego dokumentu między sobą, która nie czyta danych gry — minuta przebiegu
 zapisana dwa razy, suma minut na czynności równa minucie przebiegu, najdłuższa
 passa nie mniejsza od bieżącej i nie większa od minuty, licznik minut, przez które
 karmieni na mapie są najedzeni (D-136), nie większy od minuty, a jego najdłuższy
-ciąg nie mniejszy od bieżącego i nie większy od minuty, liczba ukończonych
+ciąg nie mniejszy od bieżącego i nie większy od minuty, najdalsze pole podróży
+nie bliżej obozu niż to, na którym stoi postać, liczba ukończonych
 przebiegów pętli mniejsza od numeru przebiegu, krok ruchu na pole sąsiednie
 postaci, wpłata do skrzyni w granicach planu wynoszenia, ranga tylko w drzewie,
 które trzyma Zrozumienie tego dokumentu, archetyp postaci tylko taki, jaki
@@ -412,6 +413,9 @@ ziarno. Dokument nie jest więc stanem gry: stan bierz z wczytania, nie z dokume
 Wczytanie odmawia, gdy kafelek stoi dwa razy, gdy obóz nie jest odkryty i gdy sztuk
 brakuje na nieodkrytym kafelku albo liczb nie jest tyle, ile rzeczy kładzie tam ziarno.
 Postać na nieodkrytym kafelku i więcej brakujących sztuk, niż kafelek miał, wczytują się.
+Przy regule znak podróży ma tylko dwa powody, `contradictory` i `covered` (D-1475), a jego
+`outing` jest zawsze `null`, bo podróż nie ma mapy; wczytanie odmawia innego powodu i
+każdego innego `outing`.
 Zmiana tego, co ziarno kładzie na kafelkach, podnosi więc wersję zapisu.
 
 Czytnik świata nie przenosi: podróż, która trwała, kończy się jak bezpieczny powrót

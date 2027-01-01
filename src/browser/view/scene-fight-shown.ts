@@ -1,9 +1,10 @@
 /**
- * What the scene of a map run shows of the fight whose plan the memory keeps, at an instant of it: the
- * answer of the fight at an instant put into the scene's pixels, the creature, its signs and the spells
- * as things and the character as its figure with the halves of a broken weapon (D-316, D-831, D-833). It
- * says where the two sides and the pictures stand; what they show is the frame's to say. It names no
- * creature and no action (D-18). Pure: no page and no clock; nothing runs when the module is imported.
+ * What the scene of a map run or a journey shows of the fight whose plan the memory keeps, at an
+ * instant of it: the answer of the fight at an instant put into the scene's pixels, the creature, its
+ * signs and the spells as things and the character as its figure with the halves of a broken weapon
+ * (D-316, D-831, D-833). It says where the two sides and the pictures stand; what they show is the
+ * frame's to say. It names no creature and no action (D-18). Pure: no page and no clock; nothing runs
+ * when the module is imported.
  */
 import {
   CREATURE_BOXES,

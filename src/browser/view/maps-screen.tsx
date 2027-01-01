@@ -1,15 +1,17 @@
 /**
  * The screen Mapy (D-325, D-331, D-282; `#/mapy` and `#/mapy/{map}`): under `#/mapy` the catalog of
- * the maps (`map-catalog.tsx`), under `#/mapy/{map}` the page of the map the address names
+ * the maps (`map-catalog.tsx`), with the strip „Podróż” (`journey-strip.tsx`, D-1470) over the regions
+ * once the journeys are open, under `#/mapy/{map}` the page of the map the address names
  * (`map-page.tsx`) with the card „Wyślij na wyprawę” (`send-card.tsx`, D-329), in place of the
  * catalog. A map the list does not hold draws no page, and the catalog stands in its place. With a
  * page, the bar of the phone (`maps-phone-bar.tsx`, D-329) stands after the screen, so the
  * stylesheet can pin it to the bottom of the window.
  *
  * What the player picked lives here, in the screen, so that it stands under both addresses and ends
- * with the screen: the tab, the typed text, the character picked over the maps, the character picked
- * in the card (`card-pick.ts`), the place of each region's strip (`region-strips.tsx`), the vertical place of the catalog and the result of a
- * judging (D-325, D-331, D-329, D-243).
+ * with the screen: the tab, the typed text, the character picked in the card (`card-pick.ts`), the place of
+ * each region's strip (`region-strips.tsx`), the vertical place of the catalog and the result of a judging
+ * (D-325, D-331, D-329, D-243). The character picked over the maps is a memory of the page, which the page
+ * of a journey reads too (`card-pick.ts`).
  *
  * The page holds the screen behind one boundary, `createMapsScreen` (D-36), as it holds the screen
  * Postać: an element of its own for the page to place, a first render that is synchronous,
@@ -34,8 +36,14 @@ import { MAPS, type MapId } from "../sim/data/maps.js";
 import { sameLines, solvedSeeds } from "./judging-lines.js";
 import { MapPage } from "./map-page.js";
 import { MapsPhoneBar } from "./maps-phone-bar.js";
-import { useCardPick } from "./card-pick.js";
+import {
+  createViewerMemory,
+  useCardPick,
+  useViewer,
+  type ViewerMemory,
+} from "./card-pick.js";
 import { sendMaps } from "./map-lines.js";
+import { JourneyStrip } from "./journey-strip.js";
 import { MapCatalog, type CatalogTab } from "./map-catalog.js";
 import { StripPlacesContext, useStripPlaces } from "./region-strips.js";
 import { screenAddress } from "./screen-address.js";
@@ -84,6 +92,8 @@ export type MapsScreenControls = {
 export type MapsScreenOptions = {
   controls: MapsScreenControls;
   props: MapsScreenProps;
+  /** The pick of the switch, where another screen shares it; left out, one that ends with the screen. */
+  viewer?: ViewerMemory;
 };
 
 export type MapsScreen = {
@@ -299,9 +309,11 @@ function useVerticalPlace(page: MapId | null): void {
 /** The screen: the catalog of maps, or, where the address names an open map, its page with the card „Wyślij na wyprawę” under „← Mapy”. */
 function MapsView({
   controls,
+  viewer,
   props,
 }: {
   controls: MapsScreenControls;
+  viewer: ViewerMemory;
   props: MapsScreenProps;
 }) {
   const { state, mapId } = props;
@@ -321,16 +333,11 @@ function MapsView({
   const stripPlaces = useStripPlaces();
   // And the character picked over the maps, or null for the whole team, which the screen opens with
   // (D-325). Each change of it opens every strip anew (D-1014).
-  const [viewerId, setViewerId] = useState<CharacterId | null>(null);
-  const shownViewer =
-    state.team.characters.length < 2 ||
-    !state.team.characters.some((character) => character.id === viewerId)
-      ? null
-      : viewerId;
+  const shownViewer = useViewer(viewer, state);
   const pickViewer = (next: CharacterId | null) => {
     if (next === shownViewer) return;
     stripPlaces.clear();
-    setViewerId(next);
+    viewer.set(next);
   };
 
   // A map the list does not hold draws no page: sending to it is refused (D-149).
@@ -372,6 +379,12 @@ function MapsView({
             onTab={setTab}
             onQuery={setQuery}
             recordOf={(forMap) => props.readMapRecord(forMap)}
+            overRegions={
+              <JourneyStrip
+                solvedMaps={state.solvedMaps}
+                journey={state.journey}
+              />
+            }
             who={{
               characters: state.team.characters,
               viewerId: shownViewer,
@@ -457,10 +470,13 @@ export function createMapsScreen(options: MapsScreenOptions): MapsScreen {
   element.className = "maps-screen-host";
   element.tabIndex = -1;
   const root = createRoot(element);
+  const viewer = options.viewer ?? createViewerMemory();
   let disposed = false;
   function draw(props: MapsScreenProps): void {
     flushSync(() => {
-      root.render(<MapsView controls={options.controls} props={props} />);
+      root.render(
+        <MapsView controls={options.controls} viewer={viewer} props={props} />,
+      );
     });
   }
   draw(options.props);

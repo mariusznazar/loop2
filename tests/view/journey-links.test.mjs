@@ -1,0 +1,296 @@
+// The way back to a journey on the menu bar (D-1472, D-505): what the entry says, which screens hold
+// it beside the way back to a map run, how the page hands both to the bar and what the stylesheet of
+// the phone layout declares for them. The registry, the places of the page and the bar run on jsdom
+// through tests/view/page-document.mjs (D-264); jsdom lays nothing out, so how the rows stand at a
+// phone's width is the walk's (D-87, D-88).
+import { assert, inAct, withPage } from "./page-document.mjs";
+import {
+  fakeAddress,
+  heldClient,
+  onPage,
+  pageDocument,
+} from "./page-setup.mjs";
+import { declared } from "./stylesheet-rules.mjs";
+import { gameStylesheetText } from "./game-stylesheets.mjs";
+import { test } from "node:test";
+import { CAMP, journeyTile } from "../../dist/browser/sim/journey-tiles.js";
+import { send } from "../../dist/browser/sim/game.js";
+import {
+  returnToJourneyEntry,
+  SCREEN_KINDS,
+} from "../../dist/browser/view/screen-address.js";
+import { createScreenRegistry } from "../../dist/browser/view/screen-registry.js";
+import { createGameView } from "../../dist/browser/view/game-view.js";
+import { createPagePlaces } from "../../dist/browser/view/page-places.js";
+import {
+  atCamp,
+  setOff,
+  tripProgram,
+  withJourney,
+} from "../sim/journey-fixture.mjs";
+
+const PHONE = "(width < 1280px)";
+
+/** The game at the camp with the journeys open: „Głębszy las” is solved (D-1471). */
+const open = () => ({
+  ...atCamp(tripProgram({})),
+  solvedMaps: ["forestEdge", "forest", "forestDeep"],
+});
+
+/** The game with the journey of character 1, set off and standing at the camp in minute 0. */
+const journeying = () => setOff(open());
+
+/** The game with a journey of character 1 and a manual map run of character 2. */
+const both = () =>
+  send(journeying(), { mapId: "forest", characterId: 2 }, 0).state;
+
+/** The first tile of the land in the world of the journey, by rings round the camp. */
+function tileOf(state, land) {
+  const { seed } = state.journey.world;
+  for (let ring = 1; ring < 200; ring += 1) {
+    for (const at of [
+      { q: ring, r: 0 },
+      { q: -ring, r: 0 },
+      { q: 0, r: ring },
+      { q: 0, r: -ring },
+    ]) {
+      if (journeyTile(seed, at).land === land) return at;
+    }
+  }
+  throw new Error(`no tile of ${land} found`);
+}
+
+/** The journey with its character on the tile `at` and `change` besides. */
+const standingAt = (state, at, change) =>
+  withJourney(state, {
+    character: { ...state.journey.character, at },
+    ...change,
+  });
+
+// Catches an entry that is there with no journey, and one that names the land of the camp, or no
+// land, once the character walked into another.
+test("the way back to a journey names the land the character is in and the minute, and is absent with no journey", () => {
+  // decision: D-1472 "Outside the screen of a journey the menu bar holds a link of the journey's own to that screen, beside the link to a map run (D-280)."
+  assert.equal(returnToJourneyEntry(open()), null);
+  const state = journeying();
+  assert.equal(journeyTile(state.journey.world.seed, CAMP).land, "forest");
+  assert.deepEqual(returnToJourneyEntry(state), {
+    text: "Wróć do podróży · Las · minuta 0",
+    address: "#/postac/1/podroz",
+  });
+  const far = standingAt(state, tileOf(state, "wasteland"), { minute: 412 });
+  assert.deepEqual(returnToJourneyEntry(far), {
+    text: "Wróć do podróży · Pustkowie · minuta 412",
+    address: "#/postac/1/podroz",
+  });
+});
+
+// Catches an ended journey whose link goes away, or whose minute goes on past the end.
+test("an ended journey keeps its way back, with the minute it ended at", () => {
+  const state = journeying();
+  for (const end of [
+    { death: { minute: 77, cause: "hunger" }, minute: 90 },
+    { completion: { minute: 77 }, minute: 90 },
+  ]) {
+    assert.equal(
+      returnToJourneyEntry(withJourney(state, end)).text,
+      "Wróć do podróży · Las · minuta 77",
+    );
+  }
+});
+
+/** The registry over one entry that holds every screen, starting at `first`. */
+async function onRegistry(state, first, body) {
+  await withPage(async ({ root, document }) => {
+    const holder = { state };
+    const places = [];
+    const registry = createScreenRegistry({
+      element: root,
+      entries: [
+        {
+          kinds: SCREEN_KINDS,
+          lives: "always",
+          build: () => ({
+            element: document.createElement("section"),
+            drawResult: () => {},
+            drawReading: () => {},
+            dispose: () => {},
+          }),
+        },
+      ],
+      first,
+      address: { go: () => {}, replace: () => {} },
+      state: () => holder.state,
+      onPlace: (place) => places.push(place),
+    });
+    registry.start();
+    await body({ registry, places, holder, last: () => places.at(-1) });
+    registry.dispose();
+  });
+}
+
+const textsOf = (place) => [
+  place.returnEntry?.text ?? null,
+  place.journeyEntry?.text ?? null,
+];
+const MAP_RUN = "Wróć do przejścia · Las · minuta 0";
+const JOURNEY = "Wróć do podróży · Las · minuta 0";
+
+// Catches a screen that drops one of the two links, a journey screen that links to itself, and a
+// map run's screen that hides the journey of another character.
+test("each screen holds the ways back that lead elsewhere", async () => {
+  // decision: D-1472 "Outside the screen of a journey the menu bar holds a link of the journey's own to that screen, beside the link to a map run (D-280)."
+  await onRegistry(both(), { kind: "headquarters" }, ({ registry, last }) => {
+    assert.deepEqual(textsOf(last()), [MAP_RUN, JOURNEY]);
+    registry.show({ kind: "run", characterId: 2 }, "go");
+    assert.deepEqual(textsOf(last()), [null, JOURNEY]);
+    registry.show({ kind: "journey", characterId: 1 }, "go");
+    assert.deepEqual(textsOf(last()), [MAP_RUN, null]);
+    assert.equal("journeyEntry" in last(), false, "left out, not null");
+  });
+});
+
+// Catches a place that carries a field for a journey where none stands.
+test("with no journey the place holds no field for its way back", async () => {
+  await onRegistry(open(), { kind: "headquarters" }, ({ last }) => {
+    assert.deepEqual(Object.keys(last()).sort(), ["returnEntry", "screen"]);
+  });
+});
+
+// Catches a page that is not told when only the journey's link changes, so the bar keeps the old one.
+test("the page is told anew when only the journey moves on or goes", async () => {
+  await onRegistry(
+    journeying(),
+    { kind: "headquarters" },
+    ({ registry, places, holder, last }) => {
+      holder.state = withJourney(holder.state, { minute: 3 });
+      registry.drawResult([]);
+      assert.equal(places.length, 2);
+      assert.equal(
+        last().journeyEntry.text,
+        "Wróć do podróży · Las · minuta 3",
+      );
+      holder.state = open();
+      registry.drawResult([]);
+      assert.equal(places.length, 3);
+      assert.equal(last().journeyEntry, undefined);
+    },
+  );
+});
+
+const MAP_ENTRY = {
+  text: "Wróć do przejścia · Las · minuta 5",
+  address: "#/postac/2/przejscie",
+};
+const journeyEntryAt = (minute) => ({
+  text: `Wróć do podróży · Las · minuta ${minute}`,
+  address: "#/postac/1/podroz",
+});
+
+// Catches a journey's link that the page does not hand to the bar or does not redraw, one that takes
+// the place of the map run's or stands before it, and a phone layout that puts both on one row or a
+// computer layout that the rule of the phone reaches.
+test("the bar holds the journey's link after the map run's, each on a row of its own in the phone layout", async () => {
+  // decision: D-1472 "Outside the screen of a journey the menu bar holds a link of the journey's own to that screen, beside the link to a map run (D-280)."
+  await withPage(async ({ root, document }) => {
+    const style = document.createElement("style");
+    style.textContent = gameStylesheetText();
+    document.head.append(style);
+    let places;
+    await inAct(() => {
+      places = createPagePlaces({
+        root,
+        client: { sendConfirmationMessage: () => new Promise(() => {}) },
+        waiting: { kind: "asking" },
+        onLogout: () => {},
+        onRestoreHints: () => {},
+        onRetry: () => {},
+      });
+    });
+    root.append(places.header, places.main);
+    const view = {
+      element: document.createElement("div"),
+      saveLine: document.createElement("p"),
+      accountMenu: () => {},
+      dispose: () => {},
+    };
+    // One screen and one account for every call, as the page keeps them while the screen stands, so that
+    // only the ways back tell the bar to draw itself again.
+    const screen = { kind: "headquarters" };
+    const account = {
+      id: "a1",
+      email: "ala@example.test",
+      emailConfirmed: true,
+    };
+    const show = (ways) =>
+      inAct(() =>
+        places.change({
+          kind: "game",
+          view,
+          account,
+          place: { screen, ...ways },
+          notices: [],
+          message: null,
+          logout: { kind: "idle", sentence: null },
+          reset: { kind: "idle" },
+        }),
+      );
+    const bar = () => root.querySelector(".menu-bar");
+    const links = () =>
+      [...bar().querySelectorAll("a")]
+        .slice(4)
+        .map((link) => [link.textContent, link.getAttribute("href")]);
+
+    await show({ returnEntry: MAP_ENTRY, journeyEntry: journeyEntryAt(5) });
+    assert.deepEqual(links(), [
+      [MAP_ENTRY.text, MAP_ENTRY.address],
+      ["Wróć do podróży · Las · minuta 5", "#/postac/1/podroz"],
+    ]);
+    const rows = (media) =>
+      [...bar().querySelectorAll("a")]
+        .slice(4)
+        .map((link) => declared(link, "flex-basis", media));
+    assert.deepEqual(rows(PHONE), ["100%", "100%"]);
+    assert.deepEqual(rows(null), [null, null]);
+    assert.equal(bar().classList.contains("menu-bar-stacked"), true);
+
+    await show({ returnEntry: MAP_ENTRY, journeyEntry: journeyEntryAt(6) });
+    assert.equal(links()[1][0], "Wróć do podróży · Las · minuta 6");
+
+    await show({ returnEntry: null, journeyEntry: journeyEntryAt(6) });
+    assert.deepEqual(
+      links().map(([text]) => text),
+      ["Wróć do podróży · Las · minuta 6"],
+    );
+    assert.equal(bar().classList.contains("menu-bar-stacked"), true);
+
+    await show({ returnEntry: null });
+    assert.deepEqual(links(), []);
+    assert.equal(bar().classList.contains("menu-bar-stacked"), false);
+  });
+});
+
+// Catches a game view that hands its registry a state without the journey, so that the page never
+// hears of the way back to it.
+test("the game built from a save with a journey tells the page its way back", async () => {
+  await onPage(async () => {
+    const places = [];
+    const view = await inAct(() =>
+      createGameView({
+        client: heldClient().client,
+        accountId: "1",
+        state: journeying(),
+        revision: 1,
+        address: fakeAddress("#/"),
+        entry: "address",
+        onScreen: (place) => places.push(place),
+        onConflict: () => {},
+        onOutdated: () => {},
+        onSignedOut: () => {},
+      }),
+    );
+    pageDocument().body.append(view.element);
+    assert.deepEqual(textsOf(places.at(-1)), [null, JOURNEY]);
+    await inAct(() => view.dispose());
+  });
+});

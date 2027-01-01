@@ -113,6 +113,32 @@ The way into a map run:
 4. After a reload the same map run comes back paused, with „(pauza)” in that line. Click „Wznów”.
    A map run also stops by itself at a discovery, again with „Wznów”.
 
+## Send a character on a journey
+
+The journeys open once the map „Las — głębiej” is solved. Until then the screen Mapy holds no strip
+„Podróż”, and the address of the page of a journey leads to Siedziba. To get there without playing,
+compose a state with that map in `solvedMaps` (section "Compose a game state").
+
+1. **Set off.** On Mapy, tab „Krainy”, click „Wyrusz w podróż →” on the strip „Podróż” over the
+   regions. It leads to `#/mapy/podroz`. In the card „Wyślij w podróż” pick the character and its
+   program and click „Wyrusz jako <name> →”; in the phone layout the bar at the bottom holds
+   „Wyrusz →” too. One journey goes on at a time.
+2. **Watch.** The screen is `#/postac/<number>/podroz`. A journey starts running, with no tutorial
+   pause. The header gives the minute and the land with the distance from the camp, such as
+   „Las · 4 kafelki od obozu”. The switch holds „1×” and „2×”. The journey passes on its screen only:
+   leaving it pauses, a discovery pauses, and a loaded game comes back paused, each time with „Wznów”.
+   The way back from another screen is „Wróć do podróży · …” in the menu bar, or „Wróć do podróży →”
+   on the strip.
+3. **Bring it to an end.** The character returns when a rule with „Idź — obóz” leads it onto the camp
+   tile, or it dies. A program of „Wędruj” alone is a short way to a death, by cold. For a return, send
+   it with a program that wanders, and once the header names another land, pick in the panel a program
+   with „Idź — obóz” and click „Przełącz postać na ten program”. Either way the window
+   „Koniec podróży” opens, with „Restart” and „Zakończ”. „Zakończ” in the header ends a journey that
+   is still going on, and its backpack is lost.
+
+„Wędruj” reveals no tile; „Eksploruj” reveals the tile the character stands on. The drawing shows
+the revealed tiles, one ring around them and the tile the character is on, however far from those.
+
 ## Check the phone layout
 
 A window whose page area is narrower than 1280 px shows the phone layout, made for a phone held
@@ -271,8 +297,9 @@ The line gives the kind of the error, its code and the place that handled it, ne
 reproduce the error from the steps that led to it. The same line stands once until the page is
 reloaded.
 
-The scene of a map run has a line of its own too, written each time it can no longer be drawn; the
-screen then shows the still picture of the map's kind of place and, under it, „Nie da się teraz pokazać animacji,
+The scene of a map run or a journey has a line of its own too, written each time it can no longer be
+drawn; the screen then shows the still picture of the kind of place (the map's, on a journey that of
+the land of the character's tile) and, under it, „Nie da się teraz pokazać animacji,
 ale gra działa dalej.”:
 
 ```text
@@ -475,8 +502,8 @@ playwright-cli --raw run-code --filename .claude/skills/loop2-play/frames.js | n
 
 It prints the path of each frame, a JPEG image, in `.playwright-cli/frames/`, with its milliseconds
 since the first frame. Open the frames you need; each costs tokens. The stream gives a frame when
-the screen changes. The scene is a canvas that the game draws frame by frame while the map run goes,
-so a going run gives some tens of frames a second, and a paused one a single frame. To watch
+the screen changes. The scene is a canvas that the game draws frame by frame while the map run or the
+journey goes, so a going one gives some tens of frames a second, and a paused one a single frame. To watch
 something else, copy `frames.js` to `.playwright-cli/` and change what it waits for.
 
 ## Check the look of the scene

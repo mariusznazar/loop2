@@ -5,6 +5,7 @@ import {
   takesItem,
 } from "../sim/action-targets.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
+import { JOURNEY } from "../sim/data/lands.js";
 import { MAPS } from "../sim/data/maps.js";
 import { type MapDef } from "../sim/data/map-defs.js";
 import {
@@ -16,6 +17,8 @@ import { programMayHold } from "../sim/camp-programs.js";
 import { isFunctionUse } from "../sim/program-functions.js";
 import { numberedGroup } from "../sim/numbered-group.js";
 import { actionPrice } from "../sim/action-price.js";
+import { journeyTile } from "../sim/journey-tiles.js";
+import { mapRun, shownRun } from "../sim/outing.js";
 import { onStep, type ConditionNumber } from "../sim/program.js";
 import { freeName } from "../sim/programs.js";
 import { sameData } from "../sim/program-lookup.js";
@@ -32,6 +35,7 @@ import type {
   RuleAction,
   RuleGroup,
   ProgramKind,
+  ShownRun,
 } from "../sim/types.js";
 import type { ResourceId } from "../sim/data/resources.js";
 import { isWalkTo, walkThings, walkTo } from "../sim/walk-things.js";
@@ -226,20 +230,54 @@ export function offeredItems(state: GameState): ItemId[] {
 }
 
 /**
+ * What lies on the revealed tiles of a journey, kept for that map of tiles, which a reveal replaces
+ * and never changes. The picks ask once for every thing they name, and a long journey has thousands
+ * of tiles to draw again.
+ */
+const lyingOnRevealed = new WeakMap<object, ReadonlySet<string>>();
+
+/**
+ * The resources that lie where `run` goes: on the map of a map run, or on the revealed tiles of a
+ * journey, which goes over no map. A resource with none left still lies there.
+ */
+export function resourcesOfRun(run: ShownRun): ReadonlySet<string> {
+  if (!("world" in run))
+    return new Set(MAPS[run.mapId].resources.map(({ id }) => id));
+  const { seed, revealed } = run.world;
+  let lying = lyingOnRevealed.get(revealed);
+  if (lying === undefined) {
+    lying = new Set(
+      [...revealed.values()].flatMap((at) =>
+        journeyTile(seed, at).resources.map(({ id }) => id),
+      ),
+    );
+    lyingOnRevealed.set(revealed, lying);
+  }
+  return lying;
+}
+
+/**
  * The resources the resource selects offer, in the order of the maps' lists, each once: those of
- * the run's map during a map run, otherwise those of every map of the data, that the repertoire
+ * the run's map during a map run, those on the revealed tiles during a journey, otherwise those of
+ * every map of the data, that the repertoire
  * holds as items, since while the game holds no map run every discovered target may be picked
  * (D-289). Pure.
  */
 export function offeredResources(state: GameState): ResourceId[] {
-  const maps: MapDef[] = state.run
-    ? [MAPS[state.run.mapId]]
-    : Object.values(MAPS);
+  const onMap = mapRun(state);
+  const maps: MapDef[] = onMap ? [MAPS[onMap.mapId]] : Object.values(MAPS);
+  const run = shownRun(state);
+  const lying = run && resourcesOfRun(run);
   const { items } = editorRepertoire(state);
   const offered: ResourceId[] = [];
   for (const map of maps)
     for (const { id } of map.resources)
-      if (items.includes(id) && !offered.includes(id)) offered.push(id);
+      if (
+        items.includes(id) &&
+        !offered.includes(id) &&
+        (lying === null || lying.has(id))
+      )
+        offered.push(id);
   return offered;
 }
 
@@ -480,7 +518,7 @@ export type RuleField =
  * The time one carrying out of an action takes, as the editor shows it: its minutes from the data,
  * during a map run as the simulation gives them for the character of the map run, without the
  * branches suppressed where it stands (D-120); „tura” for an action of combat; for a movement the
- * step of the map of the map run, and nothing outside one. An action whose time its target gives
+ * step of the map of the map run, that of a journey during one, and nothing outside a run. An action whose time its target gives
  * has it from `target`, and none of the bare verb; the toporek of the map run's character shortens
  * a gathering (D-387), and the flint of its backpack both „Skrzesaj” (D-560).
  */
@@ -493,8 +531,10 @@ export function actionTime(
   if (def.combat) return "tura";
   if (def.minutes !== null && typeof def.minutes === "object")
     return target === undefined ? null : itemTargetTime(state, kind, target);
-  const run = state.run;
-  const base = def.minutes ?? (run ? MAPS[run.mapId].stepMinutes : null);
+  const run = shownRun(state);
+  const step =
+    run && ("world" in run ? JOURNEY.stepMinutes : MAPS[run.mapId].stepMinutes);
+  const base = def.minutes ?? step;
   if (base === null) return null;
   const minutes = run
     ? actionMinutes(base, kind, skillsHere(run), target, run.character)
@@ -535,7 +575,8 @@ export function actionPriceText(
   kind: ActionKind,
   item?: ItemId,
 ): string | null {
-  const skills = state.run ? skillsHere(state.run) : {};
+  const run = shownRun(state);
+  const skills = run ? skillsHere(run) : {};
   return priceText(actionPrice(kind, skills, item, mainHandOf(state)));
 }
 

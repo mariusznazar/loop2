@@ -22,6 +22,7 @@ import { useRef, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { standingMarks } from "../sim/fault-marks.js";
+import { mapRun, shownRun } from "../sim/outing.js";
 import type { FunctionContent } from "../sim/program-check.js";
 import { innerRuleOf } from "../sim/program-functions.js";
 import { ruleSigns } from "../sim/run-readouts.js";
@@ -135,7 +136,7 @@ export type ProgramPanelControls = {
  * Which screen the panel serves (D-166). `run` is the screen of a map run: the select list „Program:”
  * with the program the character plays first, shown as the copy with its buttons, the list's actions
  * and „Przełącz postać na ten program”, no trip plan. `programs` is the screen Programy: the saved program the page names,
- * never the copy, under the sentence about a map run the game state holds, with its name above its
+ * never the copy, under the sentences about a map run and a journey the game state holds, with its name above its
  * trip plan and its rules; the list of programs and its actions stand beside the panel, on the screen.
  */
 export type ProgramPanelMode = "run" | "programs";
@@ -144,8 +145,8 @@ export type ProgramPanelMode = "run" | "programs";
  * The memory of the folding of rule groups (D-295): which groups of each program stand folded to
  * their header. It lives in the page, outside the game state and the save, so a reload
  * forgets it; the panels of the two screens read and change the one memory, so a group folded on one
- * screen stays folded on the other for the same program. A program's key is its number, the copy's
- * is „copy”. The same memory holds, under `usesKey` of a program, the uses whose function stands
+ * screen stays folded on the other for the same program. A program's key is its number, that of the copy of a
+ * map run „copy” and that of the copy of a journey „journeyCopy” (`foldingKey`). The same memory holds, under `usesKey` of a program, the uses whose function stands
  * unfolded in its list, by the numbers of their rules (D-1147), so a function stays unfolded until the
  * player folds it.
  */
@@ -216,9 +217,29 @@ export type ProgramPanel = {
 
 const NO_GROUPS: readonly GroupId[] = [];
 
+/**
+ * The key the folding of `shown` stands under in the memory of folding. The copy of a journey has one of
+ * its own: a map run and a journey stand at once, each with its own copy (D-164).
+ */
+function foldingKey(state: GameState, shown: ShownProgram): string {
+  return shown.kind === "copy" && shownRun(state) && !mapRun(state)
+    ? "journeyCopy"
+    : shownValue(shown);
+}
+
 /** The key the unfolded uses of the program under `key` stand under in the memory of folding. */
 function usesKey(key: string): string {
   return `uses:${key}`;
+}
+
+/**
+ * Unfolds every rule group and folds every function of the copy of the run `state` shows, as a new copy
+ * stands: the folds of the copy before it do not pass to it (D-294).
+ */
+export function forgetCopyFolds(folding: Folding, state: GameState): void {
+  const copy = foldingKey(state, { kind: "copy" });
+  folding.set(copy, []);
+  folding.set(usesKey(copy), []);
 }
 
 /** The reading of a panel given no question of „Zakończ”: it holds none, and never changes. */
@@ -235,15 +256,16 @@ const NO_QUESTION: RunScreenReading = {
  * a map run shows that program as the copy alone (D-166), and its list has no other position for it.
  */
 function asPlayed(state: GameState, shown: ShownProgram): ShownProgram {
-  return shown.kind === "saved" && state.run?.copy.programId === shown.programId
+  return shown.kind === "saved" &&
+    shownRun(state)?.copy.programId === shown.programId
     ? { kind: "copy" }
     : shown;
 }
 
 /**
  * Which program the panel shows after the simulation call that took `previous` to `state` and
- * produced `events` (D-166, D-173, D-384): at a map run started, by a send or „Restart”, the copy,
- * and the same for the first state shown when it holds a map run, as a loaded game state may
+ * produced `events` (D-166, D-173, D-384): at a map run or a journey started, by a send or „Restart”,
+ * the copy, and the same for the first state shown when it holds a map run, as a loaded game state may
  * (D-212); at a map run's end, the copy's program, or the first map program where it is gone; a copy
  * shown without a map run or a saved program gone from the list gives way to the first map program;
  * otherwise what was shown. During a map run the copy's program is never given as a saved one: it is
@@ -259,17 +281,21 @@ export function nextShown(
     kind: "saved",
     programId: programsOfKind(state.programs, "map")[0].id,
   };
+  const run = shownRun(state);
+  const before = previous && shownRun(previous);
   if (
-    state.run &&
+    run &&
     (previous === null ||
-      events.some((event) => event.kind === "mapRunStarted"))
+      events.some(
+        ({ kind }) => kind === "mapRunStarted" || kind === "journeyStarted",
+      ))
   )
     return { kind: "copy" };
-  if (previous?.run && !state.run) {
-    const owner = programById(state.programs, previous.run.copy.programId);
+  if (before && !run) {
+    const owner = programById(state.programs, before.copy.programId);
     return owner ? { kind: "saved", programId: owner.id } : first;
   }
-  if (shown.kind === "copy") return state.run ? shown : first;
+  if (shown.kind === "copy") return run ? shown : first;
   return asPlayed(
     state,
     mapProgramById(state.programs, shown.programId) ? shown : first,
@@ -289,9 +315,10 @@ export function shownContent(
   programKind: ProgramKind;
   counts: GameState["ruleCounts"];
 } {
-  if (shown.kind === "copy" && state.run)
+  const run = shownRun(state);
+  if (shown.kind === "copy" && run)
     return {
-      program: state.run.copy.program,
+      program: run.copy.program,
       programKind: "map",
       counts: state.ruleCounts,
     };
@@ -301,20 +328,23 @@ export function shownContent(
   return {
     program: saved.program,
     programKind: saved.kind,
-    counts:
-      !state.run && state.countsProgram === saved.id ? state.ruleCounts : null,
+    counts: !run && state.countsProgram === saved.id ? state.ruleCounts : null,
   };
 }
 
 /**
- * Whether the events of a result start a new copy: a send starts a map run, and a restart carries on
- * the copy of the map run it replaces, its events naming that run's end (D-164, D-294). A switch of the
+ * Whether the events of a result start a new copy: a send starts a map run or a journey, and a restart
+ * carries on the copy of the one it replaces, its events naming that one's end (D-164, D-294). A switch of the
  * character starts a new copy too, but it has no event of its own; the panel knows it from its act.
  */
-function startsNewCopy(events: readonly GameEvent[]): boolean {
+export function startsNewCopy(events: readonly GameEvent[]): boolean {
   return (
-    events.some((event) => event.kind === "mapRunStarted") &&
-    !events.some((event) => event.kind === "mapRunEnded")
+    events.some(
+      ({ kind }) => kind === "mapRunStarted" || kind === "journeyStarted",
+    ) &&
+    !events.some(
+      ({ kind }) => kind === "mapRunEnded" || kind === "journeyEnded",
+    )
   );
 }
 
@@ -327,7 +357,7 @@ function canSwitchTo(
   state: GameState,
   shown: { kind: "saved"; programId: ProgramId },
 ): boolean {
-  const run = state.run;
+  const run = shownRun(state);
   return (
     run !== null &&
     !mapRunEnded(run) &&
@@ -390,7 +420,7 @@ export function ProgramPanelView({
   const renameButton = useRef<HTMLButtonElement>(null);
   const deleteButton = useRef<HTMLButtonElement>(null);
   const editing = useRef<HTMLDivElement>(null);
-  const run = state.run;
+  const run = shownRun(state);
   const content = shownContent(state, shown);
   const { programKind } = content;
   // The camp is another place than the map of a map run, so the picks, times and prices of a camp
@@ -427,8 +457,9 @@ export function ProgramPanelView({
     renameButton,
   });
 
-  const folded = memory.get(key) ?? NO_GROUPS;
-  const unfolded = memory.get(usesKey(key)) ?? NO_GROUPS;
+  const folds = foldingKey(state, shown);
+  const folded = memory.get(folds) ?? NO_GROUPS;
+  const unfolded = memory.get(usesKey(folds)) ?? NO_GROUPS;
 
   function remove(): void {
     if (shown.kind !== "saved") return;
@@ -449,7 +480,7 @@ export function ProgramPanelView({
     }
     // A program put back to an earlier content gives its next number again, which may stand folded here.
     folding.set(
-      key,
+      folds,
       folded.filter((id) => id !== made.groupId),
     );
     closeRule(made);
@@ -563,8 +594,8 @@ export function ProgramPanelView({
             name={markedName(state)}
             onCommit={actions.edit}
             onOpen={openRule}
-            onFoldedChange={(groups) => folding.set(key, groups)}
-            onUnfoldedChange={(uses) => folding.set(usesKey(key), uses)}
+            onFoldedChange={(groups) => folding.set(folds, groups)}
+            onUnfoldedChange={(uses) => folding.set(usesKey(folds), uses)}
             onEditFunction={actions.editFunction}
           />
         )}
@@ -707,12 +738,9 @@ export function createProgramPanel(
     update(next: GameState, events: readonly GameEvent[]): void {
       const previous = state;
       state = next;
-      // A new copy has every rule group unfolded and every function folded: the folds of the copy before
-      // it do not pass to it (D-294). The panel of Programy keeps its folds, which are of saved programs.
-      if (mode === "run" && (switching || startsNewCopy(events))) {
-        folding.set(COPY_VALUE, []);
-        folding.set(usesKey(COPY_VALUE), []);
-      }
+      // The panel of Programy keeps its folds, which are of saved programs.
+      if (mode === "run" && (switching || startsNewCopy(events)))
+        forgetCopyFolds(folding, next);
       shown =
         mode === "run"
           ? nextShown(shown, previous, next, events)
@@ -736,7 +764,7 @@ export function createProgramPanel(
     },
     scrollToRule(ruleId: RuleId): void {
       if (mode !== "run" || state === null || shown.kind !== "copy") return;
-      const groups = state.run?.copy.program.groups ?? [];
+      const groups = shownRun(state)?.copy.program.groups ?? [];
       // The rule of the program whose row holds `ruleId`: itself, or the use a rule of a function is in.
       const user = innerRuleOf(ruleId)?.user ?? ruleId;
       const group = groups.find((each) =>

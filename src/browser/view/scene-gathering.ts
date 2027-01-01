@@ -1,6 +1,6 @@
 /**
- * Gathering in the scene of a map run: the side the prop of a resource lies on and the effect of a
- * gathering's end. Pure; nothing runs when the module is imported.
+ * Gathering in the scene of a map run or a journey: the side the prop of a resource lies on and the
+ * effect of a gathering's end. Pure; nothing runs when the module is imported.
  */
 import { actionPrice } from "../sim/action-price.js";
 import { itemTargets } from "../sim/action-targets.js";

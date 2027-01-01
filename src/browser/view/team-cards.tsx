@@ -15,6 +15,7 @@ import {
   type ArchetypeId,
 } from "../sim/data/archetypes.js";
 import { characterName } from "../sim/game.js";
+import { isOnJourney } from "../sim/loop-state.js";
 import type { Character, CharacterId, GameState } from "../sim/types.js";
 import { reportLinesOf } from "./away-report.js";
 import { CharacterPortrait } from "./character-portrait.js";
@@ -52,7 +53,7 @@ type PartProps = {
 /**
  * What the character does, under its name (D-447, D-244, D-245): the dot „●” and the line — the camp line
  * of `campLine` for a character in the camp („W obozie”, followed by the action under way, the thing being
- * made, the reason the work stands, or hunger alone), „Przejście: …” or the line of its earning loop — with
+ * made, the reason the work stands, or hunger alone), „Podróż: …”, „Przejście: …” or the line of its earning loop — with
  * „Zatrzymaj” under the line of an earning loop. A character whose loop waits is in the camp and has both:
  * the line of the loop with the time waited and, under it and „Zatrzymaj”, the lines of what it waits for
  * (D-244) and the camp line. The dot stands in `positive` while
@@ -157,7 +158,8 @@ function CardReport({
 /**
  * The foot of the card, the button that fits the state of the character (D-447, D-330, D-280): the main
  * link „Wybierz mapę →” to the screen Mapy at a character in the camp, also after a stop, and the plain
- * link „Podejrzyj wyprawę” to the screen of the map run at the character of a manual map run; at a
+ * link „Podejrzyj wyprawę” to the screen of the map run at the character of a manual map run, or
+ * „Podejrzyj podróż” to the screen of the journey at the character of the journey; at a
  * character in an earning loop, a waiting one in the camp too, the card has no foot. Both are links in the look of a button, with a
  * button's height.
  */
@@ -179,6 +181,13 @@ function CardFoot({
         >
           Wybierz mapę →
         </a>
+      ) : isOnJourney(state, character.id) ? (
+        <a
+          className="button"
+          href={screenAddress({ kind: "journey", characterId: character.id })}
+        >
+          Podejrzyj podróż
+        </a>
       ) : (
         <a
           className="button"
@@ -194,7 +203,7 @@ function CardFoot({
 /**
  * The card of one character. Its name is the one link of the card, to the screen Postać, and the
  * stylesheet stretches the link's area over the whole card, so the card leads there wherever it is
- * touched, while „Wybierz mapę →”, „Podejrzyj wyprawę”, „Zatrzymaj” and „Odbierz” stand above that area
+ * touched, while „Wybierz mapę →”, „Podejrzyj wyprawę”, „Podejrzyj podróż”, „Zatrzymaj” and „Odbierz” stand above that area
  * as controls of their own (D-280). Once a stop or a take takes its button away, the focus goes to the
  * link, the element of the card that stays (styleguide, "Focus does not fall to the page").
  */

@@ -1,6 +1,6 @@
 /**
- * What the scene of a map run keeps from one reading to the next, and its advance from one reading to
- * the next (D-04, D-316, D-317, D-322): how it shows the mage, when its doing
+ * What the scene of a map run or a journey keeps from one reading to the next, and its advance from one
+ * reading to the next (D-04, D-316, D-317, D-322): how it shows the mage, when its doing
  * began, the events of the last simulation call it has seen, the game state of its previous reading, the effect of a gathering's end, the creature's
  * effect and the run off of a met archetype it shows, the props that come and go, the warmth of the streak and the moment in which time stands still; and, where the
  * reading brings the turns of the fight under way, the plan of that fight, the place it is fought at and
@@ -15,6 +15,7 @@
  */
 import type { CreatureId } from "../sim/data/creatures.js";
 import { SCENE } from "../sim/data/scene.js";
+import { mapRun, shownRun } from "../sim/outing.js";
 import type { GameEvent } from "../sim/run.js";
 import type { EncounterTurns } from "../sim/run-readouts.js";
 import type { ActiveCombat, GameMapRun, GameState } from "../sim/types.js";
@@ -57,7 +58,7 @@ export type SceneTimes = { scene: number; moment: number };
  * stands or walks to, in the scene's pixels; where a walk started, or null while it stands; the scene
  * time at which its walk, or its placing, started; the scene time at which it is at its place, the end
  * of its last walk, its placing or its stop on the way; the way it faces; and the number of the walk,
- * or of the placing at a first draw or a map run started, which tells one walk from the next.
+ * or of the placing at a first draw or a run started, which tells one walk from the next.
  */
 export type Shown = {
   x: number;
@@ -98,15 +99,16 @@ export type FightKept = {
 };
 
 /**
- * What the scene keeps from reading to reading: how it shows the mage, null until it draws a map run;
+ * What the scene keeps from reading to reading: how it shows the mage, null until it draws a run;
  * what the mage does and since when, null while it does nothing; its round between the two sides of a
  * prop, from which `shown` follows, null while it goes on none;
  * the events of the last simulation call it has seen, so that it tells new ones; the game state of its
  * previous reading; the effect of a gathering's end, the creature's effect and the run off of a met
  * archetype it shows; the props that stand, come and go; the warmth of the
- * streak, null until it draws a map run; the moment in which time stands still that it shows; the fight
+ * streak, null until it draws a run; the moment in which time stands still that it shows; the fight
  * it keeps, null without one; the last plan of a fight it has dropped, whose flashes count in the limit
- * of the next one (D-317); and the move of its view, null until a reading with a map run.
+ * of the next one (D-317); the move of its view, null until a reading with a run; and the seed of the
+ * journey of the last run read, null where that was a map run or none was read.
  */
 export type SceneMemory = {
   shown: Shown | null;
@@ -123,6 +125,7 @@ export type SceneMemory = {
   fight: FightKept | null;
   pastPlan: FightPlan | null;
   view: CloserView | null;
+  journeySeed: number | null;
 };
 
 /**
@@ -133,7 +136,7 @@ export type ReadingTimes = SceneTimes & { late?: number; turn?: TurnShown };
 
 /**
  * A reading as the memory takes it: the game state, the scene's drawing of it, the events of the
- * simulation call, whether they are new to the scene, whether a map run started among them, the times
+ * simulation call, whether they are new to the scene, whether a run started among them, the times
  * of the reading, the data of the movements and the turns of the fight under way.
  */
 type Reading = {
@@ -167,11 +170,12 @@ export function firstMemory(
     fight: null,
     pastPlan: null,
     view: null,
+    journeySeed: journeySeedOf(state, null),
   };
 }
 
 /**
- * The memory of a scene at a map run started: as at a first draw, but the flashes of the last fight
+ * The memory of a scene at a run started: as at a first draw, but the flashes of the last fight
  * still count in the limit (D-317). It has seen no events, so that a moment among those of the reading
  * plays.
  */
@@ -181,6 +185,38 @@ export function restartedMemory(
 ): SceneMemory {
   const pastPlan = memory.fight?.plan ?? memory.pastPlan;
   return { ...firstMemory(state, []), pastPlan };
+}
+
+/** The seed of the journey that `state` shows, null of a map run; `before` where it holds no run. */
+function journeySeedOf(state: GameState, before: number | null): number | null {
+  const run = shownRun(state);
+  if (run === null) return before;
+  return "world" in run ? run.world.seed : null;
+}
+
+/** Whether the events say that a map run or a journey has started, as „Restart” does too. */
+export function startsRun(events: readonly GameEvent[]): boolean {
+  return events.some(
+    ({ kind }) => kind === "mapRunStarted" || kind === "journeyStarted",
+  );
+}
+
+/**
+ * The memory the reading of `state` with `events` begins the scene anew with; null where it goes on
+ * from `memory`. A run started begins it anew. So does, as a first draw, a run of another outing than
+ * the last one read, where either of them is a journey: a journey stands beside the map run, whose
+ * scene must hold nothing of it.
+ */
+export function memoryAnew(
+  memory: SceneMemory,
+  state: GameState,
+  events: readonly GameEvent[],
+): SceneMemory | null {
+  if (events !== memory.seenEvents && startsRun(events))
+    return restartedMemory(memory, state);
+  if (journeySeedOf(state, memory.journeySeed) === memory.journeySeed)
+    return null;
+  return { ...restartedMemory(memory, state), seenEvents: events };
 }
 
 /**
@@ -255,7 +291,7 @@ function facingAfter(
 }
 
 /**
- * The mage as a reading finds it: a first draw, and a map run started among new events, place it at
+ * The mage as a reading finds it: a first draw, and a run started among new events, place it at
  * its place at once.
  */
 function mageAfter(shown: Shown | null, reading: Reading): Shown | null {
@@ -316,7 +352,7 @@ function mageMoved(
     if (next !== current.x)
       current = walkTo(current, next, from(), reading.times.scene);
   }
-  const lying = lyingOf(reading.state.run, drawing.standing);
+  const lying = lyingOf(shownRun(reading.state), drawing.standing);
   const facing = facingAfter(drawing, current, lying);
   return facing === current.facing ? current : { ...current, facing };
 }
@@ -399,7 +435,7 @@ function dropped<Kind>(effects: Effects<Kind>): Effects<Kind> {
 /**
  * The run off of a met archetype after a reading: it starts where the scene goes on from the stop of
  * the meeting, from the place the archetype stood at there, beside the mage of the previous reading,
- * `shown`; a map run started, or no map run, leaves none.
+ * `shown`; a run started, or no run, leaves none.
  */
 function figureEffectsAfter(
   memory: SceneMemory,
@@ -413,7 +449,7 @@ function figureEffectsAfter(
     return figureEffects;
   const before = sceneDrawing(lastState);
   if (before === null) return figureEffects;
-  const lying = lyingOf(lastState.run, before.standing);
+  const lying = lyingOf(shownRun(lastState), before.standing);
   const mage = heldWhereItFought(shown, memory.fight, lying);
   const made = metFigureLeaves(before, mage, lying);
   return made === null
@@ -424,7 +460,7 @@ function figureEffectsAfter(
 /**
  * The effect of a gathering's end and the creature's effect after a reading, from the previous reading
  * and the events of this one, made only where the scene goes on: an effect whose turn comes at a stop
- * is overdue and dropped (D-317). A map run started, or no map run, leaves none. Each effect stands at
+ * is overdue and dropped (D-317). A run started, or no run, leaves none. Each effect stands at
  * the place of the mage of the previous reading, `shown`, and not at where the
  * action that starts in this reading leads it.
  */
@@ -524,7 +560,7 @@ function combatUnderWay({
   turns,
 }: Reading): ActiveCombat | null {
   if (drawing === null || turns.kind === "noEncounter") return null;
-  return state.run?.activeCombat ?? null;
+  return mapRun(state)?.activeCombat ?? null;
 }
 
 /** The fight under way as its plan takes it. */
@@ -661,7 +697,7 @@ function fightAfter(
 ): FightKept | null {
   const { fight } = memory;
   const { state, drawing } = reading;
-  const { run } = state;
+  const run = mapRun(state);
   if (run === null || drawing === null || shown === null) return null;
   const combat = combatUnderWay(reading);
   if (combat === null) {
@@ -725,7 +761,7 @@ function fightPartsAfter(
  * that returned it, at the times `times`; the memory given where the reading changes nothing in it.
  * `reached` gives the place the mage has reached at this instant, on a walk under way the place the
  * walk has brought it to, and is read only where the reading moves or stops it. The warmth
- * stands at once at a first draw and at a map run started, and otherwise follows the reading as
+ * stands at once at a first draw and at a run started, and otherwise follows the reading as
  * `warmthShown` gives. The movements of the mage are those of `data`. `turns` is what the simulation
  * tells of the turns of the fight under way.
  */
@@ -740,7 +776,7 @@ export function advanceMemory(
   turns: EncounterTurns,
 ): SceneMemory {
   const fresh = events !== memory.seenEvents;
-  const started = fresh && events.some((e) => e.kind === "mapRunStarted");
+  const started = fresh && startsRun(events);
   const reading: Reading = {
     state,
     drawing,
@@ -769,6 +805,7 @@ export function advanceMemory(
   const warmth = warmthAfter(memory.warmth, reading);
   const moment = momentAfter(memory.moment, reading);
   const { fight, pastPlan, view } = fightPartsAfter(memory, reading, shown);
+  const journeySeed = journeySeedOf(state, memory.journeySeed);
   const unchanged =
     shown === memory.shown &&
     doing === memory.doing &&
@@ -783,7 +820,8 @@ export function advanceMemory(
     moment === memory.moment &&
     fight === memory.fight &&
     pastPlan === memory.pastPlan &&
-    view === memory.view;
+    view === memory.view &&
+    journeySeed === memory.journeySeed;
   return unchanged
     ? memory
     : {
@@ -801,6 +839,7 @@ export function advanceMemory(
         fight,
         pastPlan,
         view,
+        journeySeed,
       };
 }
 

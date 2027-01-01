@@ -1,11 +1,11 @@
 /**
- * The place of the scene on the screen of a map run (D-320 to D-322, D-349, D-551, D-552): while the
- * canvas of the scene's host shows the scene, the elements of the page over it, which are the flying
- * icon on its plaque, the plaques of a discovery and the badge over the character's head; otherwise
- * the still picture of the landscape of the map's kind, and under it, where the scene cannot be drawn,
- * the sentence that says so. The component draws no part of the scene itself: it hands the host the
- * empty place and each reading of the game, and puts the page elements where the host's last frame has
- * them, as percentages of the frame, with no animation of their own.
+ * The place of the scene on the screen of a map run or a journey (D-320 to D-322, D-349, D-551,
+ * D-552): while the canvas of the scene's host shows the scene, the elements of the page over it,
+ * which are the flying icon on its plaque, the plaques of a discovery and the badge over the
+ * character's head; otherwise the still picture of the landscape of the kind of place, which on a
+ * journey is that of the land of the character's tile, and under it, where the scene cannot be drawn, the sentence that says so. The component draws no part of the scene
+ * itself: it hands the host the empty place and each reading of the game, and puts the page elements
+ * where the host's last frame has them, as percentages of the frame, with no animation of their own.
  *
  * The scene is a picture: no element of it takes the keyboard or a click and it is hidden from
  * assistive technology (D-321), and no text stands on it but the words of the badge. The sentence
@@ -21,9 +21,11 @@ import {
 } from "react";
 import type { CSSProperties, RefObject } from "react";
 import { SCENE } from "../sim/data/scene.js";
+import { shownRun } from "../sim/outing.js";
 import type { GameEvent } from "../sim/run.js";
 import type { GameState } from "../sim/types.js";
 import type { SceneElements, SceneHost } from "./scene-host.js";
+import { startsRun } from "./scene-memory.js";
 import { sceneDrawing, standingOf } from "./scene-picture.js";
 import type { SceneBadge, SceneDrawing } from "./scene-picture.js";
 import { percent } from "./scene-sheet.js";
@@ -32,11 +34,11 @@ import { GameIcon } from "./controls/react-game-icon.js";
 export type SceneViewProps = {
   /** The host that owns the canvas of the scene and says where the page elements stand. */
   host: SceneHost;
-  /** The game state the scene shows; nothing is drawn while it holds no map run. */
+  /** The game state the scene shows; nothing is drawn while it holds no run. */
   state: GameState;
   /** The events of the simulation call that returned `state`; none where drawn again from that call. */
   events?: readonly GameEvent[];
-  /** The address of the still picture of the map's kind, which comes with the game's code (D-552). */
+  /** The address of the still picture of the scene's kind of place, which comes with the game's code (D-552). */
   stillPicture: string;
 };
 
@@ -170,12 +172,11 @@ function PageElements({
   );
 }
 
-/** How many map runs the events have started since the component came, one per „Restart”. */
-function useMapRunStarts(events: readonly GameEvent[]): number {
+/** How many runs the events have started since the component came, one per „Restart”. */
+function useRunStarts(events: readonly GameEvent[]): number {
   const [kept, setKept] = useState({ events, count: 0 });
   if (kept.events === events) return kept.count;
-  const started = events.some((event) => event.kind === "mapRunStarted");
-  const count = kept.count + (started ? 1 : 0);
+  const count = kept.count + (startsRun(events) ? 1 : 0);
   setKept({ events, count });
   return count;
 }
@@ -205,7 +206,7 @@ export function SceneView({
 }: SceneViewProps) {
   const { condition } = useSyncExternalStore(host.subscribe, host.snapshot);
   const elements = useSyncExternalStore(host.subscribeElements, host.elements);
-  const starts = useMapRunStarts(events);
+  const starts = useRunStarts(events);
   // A ref callback, so the place is given to the host before the layout effect that reads.
   const attach = useCallback(
     (place: HTMLDivElement | null) =>
@@ -216,7 +217,7 @@ export function SceneView({
     host.read(state, events);
   }, [host, state, events]);
 
-  const { run } = state;
+  const run = shownRun(state);
   if (run === null) return null;
   const standing = standingOf(state, run);
   // The drawing only where the canvas shows the scene of this state.
@@ -247,7 +248,7 @@ export function SceneView({
             <PageElements
               elements={elements}
               badge={drawing.badge}
-              badgeKey={`${starts}-${state.run?.current?.startMinute}`}
+              badgeKey={`${starts}-${run.current?.startMinute}`}
             />
           ) : null}
         </div>

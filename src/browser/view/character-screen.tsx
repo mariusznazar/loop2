@@ -6,7 +6,8 @@
  * (D-447), under it at a character whose earning loop waits for its whole set the line of each thing it waits
  * for and of its work at the camp (D-244), the line of a stop under it, the plaque of the resurrection (`resurrection-plaque.tsx`,
  * D-217) and, at the right, the one button of the character's state: the main button „Wybierz mapę →” at the
- * camp, „Zatrzymaj” in an earning loop, one that waits at the camp included, none in a manual map run, and at
+ * camp, „Zatrzymaj” in an earning loop, one that waits at the camp included, none in a manual map run or on
+ * a journey, and at
  * its bottom, across the card, the two
  * lists of the programs assigned to the character (`character-programs.tsx`, D-170). Under the card stand the bar of tabs
  * „Wyposażenie”, with „{n} z {m} miejsc” under its name, and, once a tree is known, „Umiejętności”, with its
@@ -39,7 +40,8 @@ import { HINTS, type HintElement, type HintId } from "../sim/data/hints.js";
 import type { ItemId } from "../sim/data/items.js";
 import { SKILLS, type BranchId, type SkillId } from "../sim/data/skills.js";
 import { waitingPractice } from "../sim/loop.js";
-import { runOfLoop } from "../sim/loop-state.js";
+import { isOnJourney, runOfLoop } from "../sim/loop-state.js";
+import { mapRun } from "../sim/outing.js";
 import type { PieceChoice } from "../sim/gear.js";
 import { purchaseOpen } from "../sim/skills.js";
 import type { Character, CharacterId, GameState } from "../sim/types.js";
@@ -143,7 +145,8 @@ type HeaderProps = CharacterProgramsActs & {
  * (D-447) — then, where its loop waits, what it waits for and its work at the camp (D-244), the line of a
  * stop, where the character stopped an earning loop (D-245), and the
  * plaque of the resurrection (D-217). At the right stands the one button of the state: „Wybierz mapę →”
- * at the camp, „Zatrzymaj” in an earning loop, a waiting one included, none in a manual map run; under the facts, across the
+ * at the camp, „Zatrzymaj” in an earning loop, a waiting one included, none in a manual map run or on a
+ * journey; under the facts, across the
  * card, in the phone layout. At the bottom, across the card, stand the lists of the two programs assigned to
  * the character. The dot stands in `positive` while the character is away from the camp
  * (D-447), and hides from a reader of the screen, since the line names the state.
@@ -325,6 +328,7 @@ function CharacterView({
   if (character === undefined) return null;
 
   const loop = state.loops[characterId];
+  const run = mapRun(state);
 
   // The tab „Umiejętności” stands from the first known tree; before it the gear is the one tab.
   const tabs: Tab<TabKey>[] = [
@@ -386,7 +390,8 @@ function CharacterView({
               character={character}
               trees={trees}
               waiting={loop === undefined ? {} : waitingPractice(loop)}
-              run={state.run?.character.id === characterId ? state.run : null}
+              run={run?.character.id === characterId ? run : null}
+              onJourney={isOnJourney(state, characterId)}
               purchaseOpen={purchaseOpen(state, characterId)}
               onBuy={onBuy}
               onTakeBack={onTakeBack}

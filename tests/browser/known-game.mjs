@@ -1,4 +1,4 @@
-// The game state the browser tests stand on: one character that knows everything the data of the
+// The game state the browser tests stand on: a character that knows everything the data of the
 // game hold, so that a new skill, item, branch, spell or creature joins what the tests measure with
 // no change of a test. Everything is read from the data; only the first map is named.
 import { ACTIONS, ACTION_GROUPS } from "../../dist/browser/sim/data/actions.js";
@@ -12,6 +12,11 @@ import {
   send,
   setPaused,
 } from "../../dist/browser/sim/game.js";
+import {
+  advanceJourney,
+  setJourneyPaused,
+  startJourney,
+} from "../../dist/browser/sim/journey.js";
 import { understandingCounts } from "../../dist/browser/sim/knowledge-seen.js";
 import { makeFunction } from "../../dist/browser/sim/function-acts.js";
 import { drawPiece } from "../../dist/browser/sim/pieces.js";
@@ -36,6 +41,9 @@ export const CHARACTER_ID = 1;
 export const PROGRAM_ID = 1;
 export const FUNCTION_ID = 1;
 export const FIRST_MAP = "forestEdge";
+export const JOURNEY_CHARACTER_ID = 2;
+/** The game minutes the journey of `knownGame` stands at. */
+const JOURNEY_MINUTES = 20;
 
 /** One piece of every item of the data, and the piece itself of each kind kept piece by piece. */
 function oneOfEach() {
@@ -152,9 +160,25 @@ export function knownTeam() {
 }
 
 /**
- * `knownTeam` with a function that a second map program uses and a map run of the first map going on,
- * stopped, with every item in its backpack. The function stays out of `knownTeam`, since the list
- * „Funkcje” draws its items as the list of programs does, which the tests of that team count.
+ * `state` with a second character on a journey, a few minutes under way and stopped. It sets off with
+ * the map program the game gives it.
+ */
+function withJourney(state) {
+  const joined = createCharacter(state, "Lena").state;
+  const started = startJourney(
+    joined,
+    { characterId: JOURNEY_CHARACTER_ID },
+    0,
+  ).state;
+  const under = advanceJourney(started, JOURNEY_MINUTES).state;
+  return setJourneyPaused(under, true).state;
+}
+
+/**
+ * `knownTeam` with a function that a second map program uses, a map run of the first map going on,
+ * stopped, with every item in its backpack, and a journey of a second character. The function stays out
+ * of `knownTeam`, since the list „Funkcje” draws its items as the list of programs does, which the
+ * tests of that team count.
  */
 export function knownGame() {
   const sent = send(
@@ -169,5 +193,7 @@ export function knownGame() {
     backpack: counts,
     backpackPieces: pieces,
   };
-  return setPaused({ ...sent, run: { ...run, character } }, true).state;
+  return withJourney(
+    setPaused({ ...sent, run: { ...run, character } }, true).state,
+  );
 }

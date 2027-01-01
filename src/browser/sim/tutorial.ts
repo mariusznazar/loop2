@@ -1,6 +1,7 @@
 import { send, setPaused, type GameResult } from "./game.js";
 import { withFirstRuleWritten } from "./first-rule.js";
 import { holdsRuleWith } from "./understanding.js";
+import { mapRun } from "./outing.js";
 import type { CharacterId, GameState, ProgramId } from "./types.js";
 import type { MapId } from "./data/maps.js";
 
@@ -23,7 +24,7 @@ export function sendPlayer(
   if (sent.state.hints.shown.includes("firstRunWindow")) return sent;
   const paused = setPaused(sent.state, true).state;
   // `send` has just started the map run, so the state holds one.
-  const run = { ...paused.run!, pausedForTutorial: true };
+  const run = { ...mapRun(paused)!, pausedForTutorial: true };
   return { ...sent, state: { ...paused, run } };
 }
 
@@ -37,7 +38,7 @@ export function sendPlayer(
  * the rule is carried out from the next pick on. Throws without a map run. Inputs are not changed.
  */
 export function writeFirstRule(state: GameState): GameResult {
-  const run = state.run;
+  const run = mapRun(state);
   if (!run) throw new Error("writeFirstRule: there is no map run");
   const { copy } = run;
   if (holdsRuleWith(copy, "explore")) return { state, events: [] };

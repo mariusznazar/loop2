@@ -1,9 +1,9 @@
 /**
- * The drawing side of the scene of a map run: what the scene's host asks of it and what it reports
- * back. It receives a whole description each time and knows nothing of the game, so what the scene
- * shows can be checked without drawing it (D-550). It takes no time and no random number of its own, so
- * one instant always gives one picture (D-554). three.js is imported here and in the files `stage-*.ts`
- * alone.
+ * The drawing side of the scene of a map run or a journey: what the scene's host asks of it and what
+ * it reports back. It receives a whole description each time and knows nothing of the game, so what
+ * the scene shows can be checked without drawing it (D-550). It takes no time and no random number of
+ * its own, so one instant always gives one picture (D-554). three.js is imported here and in the files
+ * `stage-*.ts` alone.
  */
 import { Scene, WebGLRenderer, setConsoleFunction } from "three";
 import { SCENE } from "../sim/data/scene.js";

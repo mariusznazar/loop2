@@ -1,15 +1,21 @@
 /**
- * What a save of the copy of a map run does to the functions, said where the player saves (D-164, D-172):
+ * What a save of the copy of a map run or of a journey does to the functions, said where the player saves (D-164, D-172):
  * the other programs that change too and where a rule will not work in them (D-1148), a fix that will be
- * lost and a function changed outside the map run.
+ * lost and a function changed outside it.
  * The head of the program panel draws the lines beside its save buttons and the question of „Zakończ”
  * under its sentence, each with the classes of its place. The facts are those of `function-copy.ts`.
  * Nothing runs when the module is imported.
  */
 import { saveOutcome } from "../sim/function-copy.js";
 import type { UnfitUse } from "../sim/function-uses.js";
+import { shownRun } from "../sim/outing.js";
 import { programById } from "../sim/program-lookup.js";
-import type { GameState, ProgramFunction, SavedProgram } from "../sim/types.js";
+import type {
+  GameState,
+  ProgramFunction,
+  SavedProgram,
+  ShownRun,
+} from "../sim/types.js";
 import { ruleNumber } from "./program-editor.js";
 
 /** One line: its words and whether it warns of work that will be lost or was changed (D-39). */
@@ -44,18 +50,27 @@ function lostText({ name }: ProgramFunction, onList: boolean): string {
     : `Funkcja ${name} przepadnie przy zapisie: program jej nie używa.`;
 }
 
-/** The line of D-172 for a function; it promises a replacement only where the map run changed it too. */
-function outsideText({ name }: ProgramFunction, replaced: boolean): string {
-  const lacks = `Zapisana funkcja ${name} ma zmiany, których nie ma w tym przejściu`;
+/** „w tej podróży” for a journey, „w tym przejściu” for a map run: where a line of D-172 finds a change missing. */
+export function inThisOuting(run: ShownRun | null): string {
+  return run !== null && "world" in run ? "w tej podróży" : "w tym przejściu";
+}
+
+/** The line of D-172 for a function; it promises a replacement only where the run changed it too. */
+function outsideText(
+  run: ShownRun,
+  { name }: ProgramFunction,
+  replaced: boolean,
+): string {
+  const lacks = `Zapisana funkcja ${name} ma zmiany, których nie ma ${inThisOuting(run)}`;
   return replaced ? `${lacks} — zapis w programie je zastąpi.` : `${lacks}.`;
 }
 
 /**
- * The lines of the functions beside the save buttons; none without a map run. Where the copy's program
+ * The lines of the functions beside the save buttons; none without a map run or a journey. Where the copy's program
  * is gone, no „Zapisz w programie” stands, so only what a save as a new program loses is said. Pure.
  */
 export function functionSaveLines(state: GameState): SaveLine[] {
-  const run = state.run;
+  const run = shownRun(state);
   if (run === null) return [];
   const { changes, unfit, lost, outside } = saveOutcome(
     run.copy,
@@ -81,7 +96,7 @@ export function functionSaveLines(state: GameState): SaveLine[] {
       warning: true,
     })),
     ...(owned ? outside : []).map(({ saved, replaced }) => ({
-      text: outsideText(saved, replaced),
+      text: outsideText(run, saved, replaced),
       warning: true,
     })),
   ];

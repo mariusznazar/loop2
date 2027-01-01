@@ -334,8 +334,12 @@ test("the server's save of the current version loads into the game it holds, its
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 51 is the current version since the raise, so 50, 49, 48, 47, 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27,
+  // D-206: 52 is the current version since the raise, so 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27,
   // 26, 25, 24, 23, 22, 21, 20, 19 and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 51 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 50 }), {
     ok: false,
     reason: "version",
@@ -868,11 +872,11 @@ test("a game with no map run and no faults loads, a fault with no map run and no
 
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 51 is the current version, so 50 and the earlier ones stand in for another one.
+  // D-206: 52 is the current version, so 51 and the earlier ones stand in for another one.
   for (const version of [
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
     21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
-    40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, -1,
+    40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, -1,
   ]) {
     assertRefused(
       `version ${version}`,
@@ -1054,6 +1058,10 @@ const DOCUMENT_OF_VERSION = {
   },
   50: {
     version: 50,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  51: {
+    version: 51,
     game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
   },
 };

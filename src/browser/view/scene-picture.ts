@@ -27,10 +27,12 @@ import type {
 } from "../sim/data/scene.js";
 import { isHungry, standsOnFedTile } from "../sim/fed.js";
 import { furnaceHere } from "../sim/furnace.js";
+import { shownRun } from "../sim/outing.js";
 import { stockHere } from "../sim/program.js";
-import type { Action, GameMapRun, GameState } from "../sim/types.js";
+import type { Action, GameState, ShownRun } from "../sim/types.js";
 import { namesInRow } from "../sim/element-words.js";
 import { namedResources } from "../sim/walk-things.js";
+import { revealedTile } from "../sim/journey-world.js";
 import { namesItem } from "./item-target-pick.js";
 import { namesResource } from "./rule-sentence.js";
 import { goalOf } from "./scene-actions.js";
@@ -55,7 +57,7 @@ export type SceneMet = { key: string } & Pick<
   "figure" | "dress" | "columns"
 >;
 
-/** The scene of the map run as plain data for drawing; pure, no DOM, no URL built from a name. */
+/** The scene of a map run or a journey as plain data for drawing; pure, no DOM, no URL built from a name. */
 export type SceneDrawing = {
   standing: SceneStanding;
   mage: {
@@ -63,7 +65,7 @@ export type SceneDrawing = {
     archetype: ArchetypeId;
     /** How the mage draws the parts a described movement names. */
     figure: Figure;
-    /** The layers the mage wears: what it has on its gear in this map run (D-540). */
+    /** The layers the mage wears: what it has on its gear in this run (D-540). */
     dress: Dress;
     /** Where the frames of standing, running and dying stand in the frames pictures of the layers. */
     columns: SceneMageMotions;
@@ -127,7 +129,7 @@ const MAGES: Record<ArchetypeId, SceneMageMotions> = SCENE_MAGES;
  * How the scene stands; the reasons ordered as the game states them, the death first. The body row reads
  * the same standing for the motion that stands while game time stands (D-450).
  */
-export function standingOf(state: GameState, run: GameMapRun): SceneStanding {
+export function standingOf(state: GameState, run: ShownRun): SceneStanding {
   if (run.death !== null) return "dead";
   if (run.completion !== null) return "completed";
   if (state.discovery !== null) return "discovery";
@@ -141,7 +143,7 @@ export type SceneBadge = { look: IconLook; words: string; progress: number };
 /** The met archetype of a stop at a discovery that revealed one; a map run that ended shows none. */
 function metOf(
   state: GameState,
-  run: GameMapRun,
+  run: ShownRun,
   standing: SceneStanding,
 ): SceneMet | null {
   const archetype = state.discovery?.archetypes[0];
@@ -177,7 +179,7 @@ function badgeWords(action: Action): string {
  * in combat and after an end of the map run.
  */
 function actionUnderWay(
-  run: GameMapRun,
+  run: ShownRun,
 ): { action: Action; startMinute: number; endMinute: number } | null {
   const { current } = run;
   if (
@@ -192,7 +194,7 @@ function actionUnderWay(
 }
 
 /** The doing of the action under way, its target the resource or the item the action names. */
-function doingOf(run: GameMapRun): SceneDoing | null {
+function doingOf(run: ShownRun): SceneDoing | null {
   const underWay = actionUnderWay(run);
   if (underWay === null) return null;
   const { action, endMinute } = underWay;
@@ -205,7 +207,7 @@ function doingOf(run: GameMapRun): SceneDoing | null {
 /** The real time left to the end of a doing, were the pace to stay as it is in the state. */
 function leftMsOf(
   state: GameState,
-  run: GameMapRun,
+  run: ShownRun,
   doing: SceneDoing | null,
 ): number {
   if (doing === null) return 0;
@@ -217,7 +219,7 @@ function leftMsOf(
  * The badge of the current action: its icon as the rule's row shows it, its words, and its progress, the
  * game minutes since its start with the fraction of a minute the carry holds, over its length.
  */
-function badgeOf(state: GameState, run: GameMapRun): SceneBadge | null {
+function badgeOf(state: GameState, run: ShownRun): SceneBadge | null {
   const underWay = actionUnderWay(run);
   if (underWay === null) return null;
   const { action, startMinute, endMinute } = underWay;
@@ -236,7 +238,7 @@ function badgeOf(state: GameState, run: GameMapRun): SceneBadge | null {
  * fire is always the full sheet (D-316).
  */
 function fireOf(
-  run: GameMapRun,
+  run: ShownRun,
 ): (ScenePlacedSprite & { burning: boolean }) | null {
   const campfire = campfireHere(run);
   if (campfire === undefined) return null;
@@ -255,7 +257,7 @@ function fireOf(
 
 /** The furnace on the character's tile, burning while it has minutes left; embers look cold (D-316). */
 function furnaceOf(
-  run: GameMapRun,
+  run: ShownRun,
 ): (ScenePlacedSprite & { burning: boolean }) | null {
   const furnace = furnaceHere(run);
   if (furnace === undefined) return null;
@@ -266,8 +268,9 @@ function furnaceOf(
  * Those fed on the character's tile, fed or hungry by the satiety each holds, and before them, so behind
  * them in the scene, the background pictures of their group, hungry while any one of them is (D-1097).
  */
-function fedOf(run: GameMapRun): (ScenePlacedSprite & { frame: number })[] {
-  if (run.fed === null || !standsOnFedTile(run)) return [];
+function fedOf(run: ShownRun): (ScenePlacedSprite & { frame: number })[] {
+  // Those fed are data of a map.
+  if ("world" in run || run.fed === null || !standsOnFedTile(run)) return [];
   const { people } = MAPS[run.mapId].fed!;
   const backgrounds: readonly SceneFedBackground[] =
     SCENE_FED.backgrounds[FED_PEOPLE[people[0]].group];
@@ -288,7 +291,9 @@ function fedOf(run: GameMapRun): (ScenePlacedSprite & { frame: number })[] {
  * The warmth of the streak (D-620). A map whose condition asks for no streak has none. It is given with
  * four decimals, which is finer than a step of tone the eye tells apart.
  */
-function warmthOf(run: GameMapRun): number {
+function warmthOf(run: ShownRun): number {
+  // A journey has no solving condition, so no streak it asks for.
+  if ("world" in run) return 0;
   const solving: SolvingDef = MAPS[run.mapId].solving;
   const required = solving.streak;
   if (required === undefined) return 0;
@@ -301,7 +306,7 @@ function warmthOf(run: GameMapRun): number {
  * it, a whole number of pixels so that it grows by squares of the scene's grid. Where there is any, it
  * has at least its first thickness, which holds its outline and its fill together.
  */
-function frostOf(run: GameMapRun): number {
+function frostOf(run: ShownRun): number {
   const { none, full, first, thickness } = SCENE_FROST;
   const cold = (none - run.body.temperature) / (none - full);
   const pixels = Math.round(Math.min(1, Math.max(0, cold)) * thickness);
@@ -347,16 +352,25 @@ export function warmthShown(
   return { shown: target, from: null, serial: before.serial + 1 };
 }
 
-/** The scene of the state's map run; null where no map run stands. */
+/**
+ * The resources that may lie on the character's tile: those of the map, or on a journey those the tile
+ * holds once revealed.
+ */
+function resourcesOf(run: ShownRun): readonly { id: ResourceId }[] {
+  if (!("world" in run)) return MAPS[run.mapId].resources;
+  return revealedTile(run.world, run.character.at)?.resources ?? [];
+}
+
+/** The scene of the run the state holds, a journey included; null where none stands. */
 export function sceneDrawing(state: GameState): SceneDrawing | null {
-  const run = state.run;
+  const run = shownRun(state);
   if (run === null) return null;
   const character = state.team.characters.find(
     (c) => c.id === run.character.id,
   );
   if (character === undefined)
-    throw new Error("the character of the map run is not in the team");
-  const props = MAPS[run.mapId].resources
+    throw new Error("the character of the run is not in the team");
+  const props = resourcesOf(run)
     .filter(({ id }) => stockHere(run, id) > 0)
     .map(({ id }) => ({ resource: id, ...placedOf(SCENE_PROPS[id]) }));
   const standing = standingOf(state, run);

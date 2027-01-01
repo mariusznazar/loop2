@@ -28,7 +28,10 @@ export function atCamp(program, chest = {}) {
   let state = setProgram(newKnowingGame(), program).state;
   state = createCharacter(state, "Ala", "elementalMage").state;
   state = createCharacter(state, "Ola", "elementalMage").state;
-  state = completedByAll({ ...state, solvedMaps: ["forestEdge", "forest"] });
+  state = completedByAll({
+    ...state,
+    solvedMaps: ["forestEdge", "forest", "forestDeep"],
+  });
   return {
     ...state,
     team: { ...state.team, chest: { pieces: { ...chest } } },

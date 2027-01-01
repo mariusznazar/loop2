@@ -1,27 +1,37 @@
 /**
  * The texts of the end-of-run window (D-368): what each part of
- * the window says, from the game state and the map run it holds. Pure: each function reads its
- * arguments and draws nothing, and nothing runs when the module is imported.
+ * the window says, from the game state and the run it holds, a map run or the journey shown in its
+ * place. Pure: each function reads its arguments and draws nothing, and nothing runs when the module
+ * is imported.
  */
 import { ACTIONS } from "../sim/data/actions.js";
 import { BALANCE } from "../sim/data/balance.js";
+import { JOURNEY, LANDS } from "../sim/data/lands.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { filledRule } from "../sim/function-variables.js";
 import { type MapDef } from "../sim/data/map-defs.js";
+import { hexDistance } from "../sim/hex.js";
+import { journeyRestartShortage } from "../sim/journey.js";
+import { CAMP, journeyTile } from "../sim/journey-tiles.js";
+import { RETURNED_TO_CAMP } from "../sim/now-next.js";
+import { mapRun, shownRun } from "../sim/outing.js";
 import { innerRuleId, isFunctionUse } from "../sim/program-functions.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import { solvingRequirements } from "../sim/solving.js";
 import { MINUTE_KINDS } from "../sim/run-record.js";
 import type {
+  GameJourney,
   GameMapRun,
   GameState,
   MinuteKind,
   ProgramRule,
   RuleId,
+  ShownRun,
 } from "../sim/types.js";
 import { runnerWords } from "./archetype-words.js";
 import { countedName } from "./counted-name.js";
 import { discoveryBandText } from "./discovery-band-text.js";
+import { fromCampText, tilesText } from "./journey-words.js";
 import { archetypeDeathText } from "./now-lines.js";
 import { ruleNumber } from "./program-editor.js";
 import { ruleSentence } from "./rule-sentence.js";
@@ -69,16 +79,54 @@ const PIECE_FLOOR_PERCENT = 8;
 /** The most pieces of its own the bar of time shows; the rest stand in „reszta”. */
 const MAX_PIECES = 5;
 
-/** The title: the words of the death's cause after a death, the map's completion text after a completion; null while the map run goes on. */
+/** „Koniec przejścia” or „Koniec podróży”: the words over the title of the window. */
+export function endName(run: ShownRun): string {
+  return "world" in run ? "Koniec podróży" : "Koniec przejścia";
+}
+
+/**
+ * The title: the words of the death's cause after a death; after a completion the map's completion
+ * text, or that a journey's character returned to the camp; null while the run goes on.
+ */
 export function endTitle(state: GameState): EndTitle | null {
-  const run = state.run;
+  const run = shownRun(state);
   if (!run || !mapRunEnded(run)) return null;
   if (run.death)
     return {
       text: archetypeDeathText(run.death.cause, runnerWords(state)),
       role: "text-strong",
     };
-  return { text: MAPS[run.mapId].completionText, role: "positive" };
+  const text =
+    "world" in run ? RETURNED_TO_CAMP : MAPS[run.mapId].completionText;
+  return { text, role: "positive" };
+}
+
+/**
+ * What the end of a journey says of its way: after a death the land and the place where the character
+ * died with the game minute, and after either end the farthest it went from the camp. Empty for a map run.
+ */
+export function journeyLines(run: ShownRun): string[] {
+  if (!("world" in run)) return [];
+  const farthest = `Najdalej w tej podróży: ${fromCampText(run.farthest)}`;
+  if (!run.death) return [farthest];
+  const { at } = run.character;
+  const land = LANDS[journeyTile(run.world.seed, at).land].name;
+  const place = `${land}, ${fromCampText(hexDistance(at, CAMP))}, minuta ${run.death.minute}`;
+  return [place, farthest];
+}
+
+/**
+ * „Brakuje do kompletu: …” for the „Restart” of the journey shown in `state`, or null where it works
+ * (D-179).
+ */
+export function journeyRestartMissing(
+  state: GameState,
+  journey: GameJourney,
+): string | null {
+  const missing = journeyRestartShortage(state, journey);
+  return missing.length === 0
+    ? null
+    : `Brakuje do kompletu: ${itemList(missing)}.`;
 }
 
 /**
@@ -156,7 +204,7 @@ export function renewalSpanText(minutes: number): string {
  * with no practice yet; null while the map run goes on or a death is unsettled.
  */
 export function endCostLine(state: GameState): EndLine | null {
-  const run = state.run;
+  const run = shownRun(state);
   if (!run) return null;
   if (run.death) {
     const settlement = run.deathSettlement;
@@ -165,8 +213,9 @@ export function endCostLine(state: GameState): EndLine | null {
       // Uses spent above the count of the data leave none to spend (D-386), never a negative count.
       const left = Math.max(BALANCE.resurrectionUses - settlement.usesSpent, 0);
       const span = renewalSpanText(BALANCE.resurrectionRenewalRealMinutes);
+      const outing = "world" in run ? "z tej podróży" : "z tego przejścia";
       return {
-        text: `Zużyte jedno użycie wskrzeszenia drużyny: wprawa z tego przejścia przepada, wcześniejsza i wykupione stopnie zostają. Po tej śmierci zostały użycia ${left} z ${BALANCE.resurrectionUses}; zużyte wracają po kolei, jedno ${span} czasu realnego, a jedno od razu przy pierwszym rozwiązaniu mapy, której żadna postać drużyny jeszcze nie rozwiązała.`,
+        text: `Zużyte jedno użycie wskrzeszenia drużyny: wprawa ${outing} przepada, wcześniejsza i wykupione stopnie zostają. Po tej śmierci zostały użycia ${left} z ${BALANCE.resurrectionUses}; zużyte wracają po kolei, jedno ${span} czasu realnego, a jedno od razu przy pierwszym rozwiązaniu mapy, której żadna postać drużyny jeszcze nie rozwiązała.`,
         role: "text-secondary",
       };
     }
@@ -192,7 +241,7 @@ export function endCostLine(state: GameState): EndLine | null {
  * that found the stock of uses full included.
  */
 export function endRenewalLine(state: GameState): EndLine | null {
-  if (state.run?.completionSettlement?.kind !== "resurrectionRenewed")
+  if (mapRun(state)?.completionSettlement?.kind !== "resurrectionRenewed")
     return null;
   return {
     text: "Wróciło jedno użycie wskrzeszenia drużyny: pierwsze rozwiązanie tej mapy.",
@@ -214,7 +263,7 @@ export function discoveryLine(state: GameState): DiscoveryLine | null {
  * as „3.1.2” (D-292); a use of an empty function stands itself, under the function's name and values.
  */
 export function unfiredRules(state: GameState): UnfiredRule[] {
-  const run = state.run;
+  const run = shownRun(state);
   if (!run) return [];
   const counts = state.ruleCounts;
   const rules: UnfiredRule[] = [];
@@ -262,7 +311,7 @@ function percentOf(part: number, whole: number): number {
  * least 8 % of the counted minutes is a piece of its own, at most five pieces; the rest, if any, stands
  * in „reszta”. Empty where no minute was counted.
  */
-export function timeShares(run: GameMapRun): TimeShare[] {
+export function timeShares(run: ShownRun): TimeShare[] {
   const totals = new Map<string, number>();
   for (const kind of MINUTE_KINDS) {
     const minutes = run.minutesByAction[kind];
@@ -290,32 +339,41 @@ export function timeShares(run: GameMapRun): TimeShare[] {
 }
 
 /**
- * The rows of the trip and the terrain: what the character entered with, the revealed tiles of the
- * map and the minutes on the way.
+ * The rows of the trip and the terrain: what the character entered with, the revealed tiles, of all of
+ * the map or, on a journey, whose world has no bounds, their count alone, and the minutes on the way.
  */
-export function tripRows(run: GameMapRun): string[] {
+export function tripRows(run: ShownRun): string[] {
   const entered =
     run.enteredWith.length === 0
       ? "weszła z pustym plecakiem"
       : `weszła z ${itemList(run.enteredWith)}`;
-  const revealed = run.tiles.filter((tile) => tile.revealed).length;
+  const revealed =
+    "world" in run
+      ? tilesText(run.world.revealed.size)
+      : `${run.tiles.filter((tile) => tile.revealed).length} z ${run.tiles.length} kafelków`;
   const onTheWay = ON_THE_WAY.reduce(
     (sum, kind) => sum + run.minutesByAction[kind],
     0,
   );
-  return [
-    entered,
-    `odsłonięto ${revealed} z ${run.tiles.length} kafelków`,
-    `w drodze ${onTheWay} min`,
-  ];
+  return [entered, `odsłonięto ${revealed}`, `w drodze ${onTheWay} min`];
 }
 
 /**
- * The buttons of the way on: after a completion, one for each map whose opening map is the completed
- * one; none after a death.
+ * „Otwarte: podróż →” after the solving that opened the journeys, a completion of their opening map
+ * that was not solved at the start of the map run; null otherwise (D-368, D-53).
  */
-export function wayOnButtons(run: GameMapRun): WayOnButton[] {
-  if (!run.completion) return [];
+export function journeyWayText(run: ShownRun): string | null {
+  if ("world" in run || !run.completion) return null;
+  if (run.mapId !== JOURNEY.openedBy || run.solvedMapRun) return null;
+  return "Otwarte: podróż →";
+}
+
+/**
+ * The buttons of the way to other maps: after a completion of a map run, one for each map whose opening
+ * map is the completed one; none after a death and none at the end of a journey.
+ */
+export function wayOnButtons(run: ShownRun): WayOnButton[] {
+  if ("world" in run || !run.completion) return [];
   const maps: Record<string, MapDef> = MAPS;
   return Object.entries(maps)
     .filter(([, map]) => map.opensAfter === run.mapId)

@@ -2,7 +2,8 @@
  * The menu bar (D-280): at the top of every screen of a signed-in player, and alone with the game's
  * name on a waiting screen (D-262). Over the game it holds the items Siedziba, Mapy, Programy and
  * Wiedza, as links to their screens and with no icons, the item of the place the player is at marked
- * (D-277), where the page gives it „Wróć do przejścia · {mapa} · minuta {m}”, and the menu „Konto” with the
+ * (D-277), where the page gives them „Wróć do przejścia · {mapa} · minuta {m}” and after it „Wróć do
+ * podróży · {kraina} · minuta {m}” (D-1472), and the menu „Konto” with the
  * account's address, „Pokaż podpowiedzi od nowa”, „Wyloguj” and, for an unconfirmed address, the sentence
  * about it with „Wyślij ponownie” (D-157, D-97, D-280).
  *
@@ -41,6 +42,8 @@ export type MenuBarProps = {
   screen: Screen | null;
   /** „Wróć do przejścia”, where the game state holds a map run and the screen is not its own. */
   returnEntry: ReturnEntry | null;
+  /** „Wróć do podróży”, where the game state holds a journey and the screen is not its own. */
+  journeyEntry?: ReturnEntry;
   /**
    * The outcome of the confirmation message sent with a registration, which the menu starts with in
    * place of the unconfirmed sentence; read when the player's menu first stands.
@@ -366,7 +369,8 @@ type MenuBarViewProps = {
 /**
  * Whether the bar's name, its items and „Konto” fit in one line of the bar as it stands. The items are
  * measured by their links, whose widths do not change when the bar wraps, so the answer holds in both
- * states of the bar.
+ * states of the bar. A way back is the exception: on a phone its link is as wide as its row, which
+ * changes when the bar wraps, and a bar with one is stacked whatever is measured.
  */
 function fitsOnOneLine(bar: HTMLElement): boolean {
   const name = bar.querySelector<HTMLElement>(".menu-bar-name");
@@ -398,7 +402,7 @@ function MenuBarView({
   onAccountMenu,
   props,
 }: MenuBarViewProps) {
-  const { account, screen, returnEntry } = props;
+  const { account, screen, returnEntry, journeyEntry } = props;
   const bar = useRef<HTMLDivElement>(null);
   const [stacked, setStacked] = useState(false);
   // Measures the bar after each draw, since the items and the name change with the props, and again
@@ -425,9 +429,15 @@ function MenuBarView({
     );
   }
   const marked = screen === null ? null : markedMenuItem(screen);
+  // The map run's first. Each has a row of its own in the phone layout, so the bar stacks there.
+  const waysBack = [returnEntry, journeyEntry].filter((entry) => !!entry);
   return (
     <nav
-      className={stacked ? "menu-bar menu-bar-stacked" : "menu-bar"}
+      className={
+        stacked || waysBack.length > 0
+          ? "menu-bar menu-bar-stacked"
+          : "menu-bar"
+      }
       ref={bar}
       aria-label="Nawigacja"
     >
@@ -443,11 +453,15 @@ function MenuBarView({
             {text}
           </a>
         ))}
-        {returnEntry === null ? null : (
-          <a className="menu-bar-item" href={returnEntry.address}>
-            {returnEntry.text}
+        {waysBack.map((entry) => (
+          <a
+            key={entry.address}
+            className="menu-bar-item menu-bar-way-back"
+            href={entry.address}
+          >
+            {entry.text}
           </a>
-        )}
+        ))}
       </div>
       <AccountMenu
         client={client}

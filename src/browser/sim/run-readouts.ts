@@ -1,12 +1,14 @@
-// What the screen of a map run reads of the game state: the signs of the copy's rules, the rows
-// „Teraz” and „Potem”, and the turns of the attack under way. They read the state and change
-// nothing, so they change with the screen and not with the commands of `game.ts`, from which they
-// take only the span of the game, to read ahead.
+// What the screen of a map run, or of a journey in its place (`outing.ts`), reads of the game state:
+// the signs of the copy's rules, the rows „Teraz” and „Potem”, and the turns of the attack under way.
+// They read the state and change nothing, so they change with the screen and not with the commands of
+// `game.ts` and `journey.ts`, from which they take only the span of the game, to read ahead.
 import { attackContext, firstDefenceTurn, type TurnGear } from "./combat.js";
 import { turnOfRule } from "./combat-rules.js";
-import { advanceMinutes } from "./game.js";
+import { advanceMinutes, type GameResult } from "./game.js";
+import { advanceJourney } from "./journey.js";
 import { nowLine, type NextLine, type NowAndNext } from "./now-next.js";
 import { goneRuleReason } from "./gone-parts.js";
+import { journeyIn, journeyShown, shownRun } from "./outing.js";
 import {
   judgeProgram,
   type ProgramJudgement,
@@ -18,12 +20,12 @@ import { reachOf, type Reach } from "./understanding.js";
 import { BALANCE } from "./data/balance.js";
 import type {
   CombatResult,
-  GameMapRun,
   GameState,
   GroupId,
   Program,
   ProgramRule,
   RuleId,
+  ShownRun,
 } from "./types.js";
 
 /**
@@ -76,7 +78,7 @@ export type RuleSigns = {
  * minute. Null without a map run.
  */
 export function ruleSigns(state: GameState): RuleSigns | null {
-  const run = state.run;
+  const run = shownRun(state);
   if (!run) return null;
   const { program, functions } = run.copy;
   const expanded = expandedProgram(program, functions);
@@ -104,7 +106,7 @@ export function ruleSigns(state: GameState): RuleSigns | null {
  * it holds there alone or holds nothing but rules that defend.
  */
 function bothTurns(
-  run: GameMapRun,
+  run: ShownRun,
   expanded: Program,
   reach: Reach,
   pick: ProgramJudgement,
@@ -168,7 +170,7 @@ function bothTurns(
 export function nowAndNext(state: GameState): NowAndNext | null {
   const known = forecasts.get(state);
   if (known !== undefined) return known;
-  const [run, signs] = [state.run, ruleSigns(state)];
+  const [run, signs] = [shownRun(state), ruleSigns(state)];
   const next = run && signs ? nextLine(state, run, signs) : null;
   const lines = run && next ? { now: nowLine(run), next } : null;
   forecasts.set(state, lines);
@@ -178,12 +180,22 @@ export function nowAndNext(state: GameState): NowAndNext | null {
 /** The lines of each state read, run once: a state is never changed in place (the rows and the plaques read one state). */
 const forecasts = new WeakMap<GameState, NowAndNext | null>();
 
-/** What „Potem” names, as `nowAndNext` gives it: the forecast of the pick, or the winner now. */
-function nextLine(
+/**
+ * The shown state after a span of game minutes of the run it holds. A journey passes them by its own
+ * rules, so its state is the whole game for the length of the span.
+ */
+function advanceShown(
   state: GameState,
-  run: GameMapRun,
-  signs: RuleSigns,
-): NextLine {
+  minutes: number,
+): GameResult & { gearAfterTurns?: TurnGear[] } {
+  const journey = journeyIn(state);
+  if (!journey) return advanceMinutes(state, minutes);
+  const passed = advanceJourney({ ...state, run: null, journey }, minutes);
+  return { ...passed, state: journeyShown(passed.state)! };
+}
+
+/** What „Potem” names, as `nowAndNext` gives it: the forecast of the pick, or the winner now. */
+function nextLine(state: GameState, run: ShownRun, signs: RuleSigns): NextLine {
   const current = run.current;
   const winner = signs.judgement.winner;
   const winnerNow: NextLine = winner
@@ -192,8 +204,8 @@ function nextLine(
   if (mapRunEnded(run) || run.activeCombat) return winnerNow;
   const minutes = current ? current.endMinute - run.minute : 0;
   if (!current || minutes < 1) return winnerNow;
-  const forecast = advanceMinutes(state, minutes);
-  const after = forecast.state.run;
+  const forecast = advanceShown(state, minutes);
+  const after = shownRun(forecast.state);
   if (
     !after ||
     mapRunEnded(after) ||
@@ -207,7 +219,7 @@ function nextLine(
 }
 
 /** The rule an activity picked by the game carries out, or none where it is a wait. */
-function pickedLine(current: GameMapRun["current"]): NextLine {
+function pickedLine(current: ShownRun["current"]): NextLine {
   return current?.activity.kind === "rule"
     ? {
         kind: "rule",
@@ -245,7 +257,7 @@ const countedTurns = new WeakMap<GameState, EncounterTurns>();
 
 /** The turns `encounterTurns` gives, counted by passing the minutes of the attack. */
 function countTurns(state: GameState): EncounterTurns {
-  const run = state.run;
+  const run = shownRun(state);
   if (!run?.activeCombat || mapRunEnded(run)) return { kind: "noEncounter" };
   // A saved game changed by hand may end its fight at any minute (D-386), and passing all the
   // minutes up to it would hang the page.
@@ -256,7 +268,7 @@ function countTurns(state: GameState): EncounterTurns {
   let passed = state;
   let gearAfterTurns: TurnGear[] | undefined;
   while (passed.run!.activeCombat)
-    ({ state: passed, gearAfterTurns } = advanceMinutes(passed, 1));
+    ({ state: passed, gearAfterTurns } = advanceShown(passed, 1));
   const result = passed.run!.lastCombat!.result;
   // The minute that gives the result gives the gear of its turns.
   return result

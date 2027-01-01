@@ -85,7 +85,8 @@ test("the character of a manual map run is away while the run goes, is paused or
 // Catches a character on a journey that still stands at the fire.
 test("the character of a journey is away until „Zakończ”", () => {
   // decision: D-389 "The characters that stand in it are those"
-  const gone = startJourney(teamOf(2), { characterId: 1 }, NOW).state;
+  const open = { ...teamOf(2), solvedMaps: ["forestDeep"] };
+  const gone = startJourney(open, { characterId: 1 }, NOW).state;
   const paused = setJourneyPaused(gone, true).state;
   const death = { minute: 4, cause: "cold" };
   const died = { ...gone, journey: { ...gone.journey, death } };

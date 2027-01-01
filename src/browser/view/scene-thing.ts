@@ -1,7 +1,7 @@
 /**
- * A thing the scene of a map run shows, of one picture or a figure of layers, and the frame of a sheet it
- * shows at an instant: what the files of the timeline that put things into the scene share.
- * Pure: no page, no clock and no random number; nothing runs when the module is imported.
+ * A thing the scene of a map run or a journey shows, of one picture or a figure of layers, and the
+ * frame of a sheet it shows at an instant: what the files of the timeline that put things into the
+ * scene share. Pure: no page, no clock and no random number; nothing runs when the module is imported.
  */
 import type { Figure, Things } from "../sim/data/figures.js";
 import type { SceneLayerColumns } from "../sim/data/scene.js";

@@ -13,7 +13,10 @@ import { createMenuBar } from "../../dist/browser/view/menu-bar.js";
 
 const PHONE = "(width < 1280px)";
 
-/** The bar of a signed-in player on Siedziba, with „Wróć do przejścia”, under the game's stylesheets. */
+/**
+ * The bar of a signed-in player on Siedziba with no way back, which would stack it in the phone layout
+ * (D-1472), under the game's stylesheets.
+ */
 async function drawnBar({ root, document }) {
   const style = document.createElement("style");
   style.textContent = gameStylesheetText();
@@ -26,10 +29,7 @@ async function drawnBar({ root, document }) {
       props: {
         account: { id: "a1", email: "ala@example.test", emailConfirmed: true },
         screen: { kind: "headquarters" },
-        returnEntry: {
-          text: "Wróć do przejścia · Las · minuta 212",
-          address: "#/postac/1/przejscie",
-        },
+        returnEntry: null,
         registrationMessage: null,
         logout: { waiting: false, sentence: null, unavailable: false },
       },
