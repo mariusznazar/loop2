@@ -25,10 +25,10 @@ const open = (program = tripProgram({}), chest = {}) => ({
   solvedMaps: ["forestEdge", "forest", "forestDeep"],
 });
 
-/** Runs `body` on the page of a journey of the game `state`, and takes the game down. */
-async function onJourneyPage(state, body) {
+/** Runs `body` on the game `state` opened at the address `hash`, and takes the game down. */
+async function onGame(hash, state, body) {
   await onPage(async () => {
-    const address = fakeAddress("#/mapy/podroz");
+    const address = fakeAddress(hash);
     const view = await inAct(() =>
       createGameView({
         client: heldClient().client,
@@ -44,10 +44,17 @@ async function onJourneyPage(state, body) {
       }),
     );
     pageDocument().body.append(view.element);
-    const [screen] = byClass(view.element, "journey-page-screen");
-    assert.ok(screen, "the page of a journey stands");
-    await body({ screen, root: view.element, address });
+    await body({ root: view.element, address });
     await inAct(() => view.dispose());
+  });
+}
+
+/** Runs `body` on the page of a journey of the game `state`. */
+async function onJourneyPage(state, body) {
+  await onGame("#/mapy/podroz", state, async (game) => {
+    const [screen] = byClass(game.root, "journey-page-screen");
+    assert.ok(screen, "the page of a journey stands");
+    await body({ screen, ...game });
   });
 }
 
@@ -226,5 +233,45 @@ test("a map run blocks no journey, and with no one to pick the buttons read „W
       ["Wyrusz →", true],
       ["Wyrusz →", true],
     ]);
+  });
+});
+
+const switchButtons = (root) => all(root, ".maps-who button");
+const pickInSwitch = (root, name) =>
+  press(switchButtons(root).find((button) => button.textContent === name));
+const pickedInSwitch = (root) =>
+  switchButtons(root)
+    .filter((button) => button.getAttribute("aria-pressed") === "true")
+    .map((button) => button.textContent);
+const pickedInCard = (root) =>
+  texts(root, '.journey-card .pick-tile[aria-pressed="true"] .pick-cell-name');
+const follow = (address, hash) => inAct(() => address.follow(hash));
+
+// Catches a page that ignores the switch of Mapy, a pick on the page that is not taken while the switch holds a
+// character, and one that changes the switch or outlives the page.
+test("the card ticks the character picked in the switch of Mapy, and a pick made on the page lasts until the player leaves it", async () => {
+  await onGame("#/mapy", open(), async ({ root, address }) => {
+    await pickInSwitch(root, "Ola");
+    await follow(address, "#/mapy/podroz");
+    assert.deepEqual(pickedInCard(root), ["Ola"]);
+    await press(tileOf(root.querySelector(".journey-card"), "Ala"));
+    assert.deepEqual(pickedInCard(root), ["Ala"]);
+    await follow(address, "#/mapy");
+    assert.deepEqual(pickedInSwitch(root), ["Ola"]);
+    await follow(address, "#/mapy/podroz");
+    assert.deepEqual(pickedInCard(root), ["Ola"]);
+  });
+});
+
+// Catches a pick of the switch that outlives the screen Mapy.
+test("after the player leaves Mapy and its pages, the switch and the card of a journey hold no character", async () => {
+  // decision: D-325 "The screen opens with „Cała drużyna” picked, and the pick lives while the screen Mapy stands, under either address."
+  await onGame("#/mapy", open(), async ({ root, address }) => {
+    await pickInSwitch(root, "Ola");
+    await follow(address, "#/");
+    await follow(address, "#/mapy/podroz");
+    assert.deepEqual(pickedInCard(root), ["Ala"]);
+    await follow(address, "#/mapy");
+    assert.deepEqual(pickedInSwitch(root), ["Cała drużyna"]);
   });
 });

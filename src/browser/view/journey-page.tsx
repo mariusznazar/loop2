@@ -10,7 +10,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { LANDS, landTemperatures } from "../sim/data/lands.js";
 import type { CharacterId, GameState, ProgramId } from "../sim/types.js";
-import { useCardPick } from "./card-pick.js";
+import { useCardPick, useViewer, type ViewerMemory } from "./card-pick.js";
 import { JourneyCard, JourneyPhoneBar } from "./journey-card.js";
 import { LandsPicture } from "./journey-strip.js";
 import { screenAddress } from "./screen-address.js";
@@ -51,8 +51,16 @@ function JourneyPageView({
   state,
   nowMs,
   controls,
-}: JourneyPageProps & { controls: JourneyPageControls }) {
-  const [picked, setPick] = useCardPick(state, null, null);
+  viewer,
+}: JourneyPageProps & {
+  controls: JourneyPageControls;
+  viewer: ViewerMemory;
+}) {
+  const [picked, setPick] = useCardPick(
+    state,
+    useViewer(viewer, state),
+    "journey",
+  );
   // The page opens at the top of the window, wherever the screen before it stood.
   useLayoutEffect(() => {
     document.documentElement.scrollTop = 0;
@@ -106,6 +114,7 @@ function JourneyPageView({
  */
 export function createJourneyPage(options: {
   controls: JourneyPageControls;
+  viewer: ViewerMemory;
   props: JourneyPageProps;
 }) {
   const element = document.createElement("div");
@@ -116,7 +125,13 @@ export function createJourneyPage(options: {
   function update(props: JourneyPageProps): void {
     if (disposed) return;
     flushSync(() => {
-      root.render(<JourneyPageView {...props} controls={options.controls} />);
+      root.render(
+        <JourneyPageView
+          {...props}
+          controls={options.controls}
+          viewer={options.viewer}
+        />,
+      );
     });
   }
   update(options.props);
