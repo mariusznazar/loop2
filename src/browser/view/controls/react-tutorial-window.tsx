@@ -30,6 +30,7 @@ import {
   lossSentences,
   scrollPageForHint,
   useTutorialReach,
+  watchJourneySign,
   watchSentences,
 } from "./tutorial-reach.js";
 
@@ -198,7 +199,8 @@ export function ReactTutorialWindow({
   });
 
   // A scroll of the page or of a frame inside it, which does not bubble and so is heard in the capture phase, a
-  // resize, and a change of the height of the window or of the row of the page's sentences above the screen.
+  // resize, a change of the height of the window or of the row of the page's sentences above the screen, and the
+  // row of a journey that waits, with which the menu bar changes its height on a phone.
   useEffect(() => {
     const again = (): void => measureNow.current();
     document.addEventListener("scroll", again, true);
@@ -208,7 +210,9 @@ export function ReactTutorialWindow({
       typeof Observer === "function" ? new Observer(again) : null;
     if (frame.current !== null) observer?.observe(frame.current);
     watchSentences(observer, document);
+    const endSign = watchJourneySign(document, again);
     return () => {
+      endSign();
       document.removeEventListener("scroll", again, true);
       window.removeEventListener("resize", again);
       observer?.disconnect();

@@ -17489,13 +17489,13 @@ One closing of an editing of a program rule or of a rule group (D-288) brings at
 *Rationale:* One frame after one change can be read, while several in a row are pressed away unread, and a hint that gives way is not lost, since its group stands in the program at the next closing too. The order and the one hint at a closing are answers of the agent that advises the author of the game, given in his name, which he has not confirmed.
 *Rejected:* all the hints that fit, one after another — up to three frames in a row; a hint coming back at every new long group — it bores, and goes against D-482, by which a hint shown does not come back.
 
-### D-1193 — What of an element does a step of the tutorial count as out of the window under a bar of tabs?
+### D-1193 — What of an element does a step of the tutorial count as out of the window under a bar of tabs or the sign of a journey?
 
-In the phone layout, a bar of tabs that sticks to the top of the window and stands before the element in a box that holds both lies over the element once the page scrolls it there, and what the bar lies over does not stand in the window: it counts as above the window, and a scroll of the element's top to the top of the window takes it to the foot of the bar.
+In the phone layout, a bar of tabs that sticks to the top of the window, or there to the foot of the row of a journey that waits (D-1472), and stands before the element in a box that holds both lies over the element once the page scrolls it there, and what the bar lies over does not stand in the window: it counts as above the window, and a scroll of the element's top to the top of the window takes it to the foot of the bar. In both layouts that row lies so over an element that stands after it in the page.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-536 · derives from D-276
+- **Relations:** derives from D-536 · derives from D-276 · derives from D-1472
 - **Verification:** No invariant and no test checks that no bar of tabs counts in the computer layout, or
   that a step of a first visit, choosing among its scrolls, counts what the bar lies over as above the
   window. An agent compares a change with that part:
@@ -17504,7 +17504,7 @@ In the phone layout, a bar of tabs that sticks to the top of the window and stan
   - violates: a step in the computer layout scrolling its element out from under a bar of tabs
 - **Origin:** none
 
-*Rationale:* A bar of tabs stuck to the top of the window on a phone hides what it lies over, so that part counts as out of the window, and an element that fits below the bar is brought out from under it.
+*Rationale:* A bar of tabs stuck to the top of the window on a phone hides what it lies over, so that part counts as out of the window, and an element that fits below the bar is brought out from under it. The row of a journey that waits hides what it lies over in the same way, on a computer too.
 *Rejected:* unknown
 
 ## Journeys
@@ -17755,17 +17755,17 @@ A character can go on a journey once the map „Las — głębiej” is solved, 
 
 ### D-1472 — How does the player get back to a journey, and what does the line of its character say?
 
-Outside the screen of a journey the menu bar holds a link of the journey's own to that screen, beside the link to a map run (D-280). That link is the sign of the journey: it tells of its pause, of a new discovery, of its return and of the character's death, and the last three stand until the player presses „Wznów”, „Restart” or „Zakończ”. While the journey waits for the player after a discovery, a return or a death, its sign stands at the top edge of the window when the page is scrolled.
+Outside the screen of a journey the menu bar holds a link of the journey's own to that screen, beside the link to a map run (D-280). That link is the sign of the journey: it tells of its pause, of a new discovery, of its return and of the character's death, and the last three stand until the player presses „Wznów”, „Restart” or „Zakończ”. While the journey waits for the player after a discovery, a return or a death, its sign stands not among the items of the bar but in a row of its own under it, which stays at the top edge of the window when the page is scrolled.
 
 The line that says what a character does (D-447) names, for a character on a journey, the land it is in and the minute of the journey.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** narrows D-447 · derives from D-280 · derives from D-1550
-- **Verification:** No invariant and no test checks what the sign of a journey tells, or where it stands when the page is scrolled.
+- **Verification:** No invariant and no test checks in a page that is laid out that the row stays at the top edge of the window.
 - **Origin:** none
 
-*Rationale:* Each of the two things that stand has its own way back, and the link to a map run stays as the player knows it. The journey goes on out of sight (D-1550), so its way back also says what happened to it, and a player who has scrolled the page sees that the journey waits. Accepted with it: on a phone two more rows while both stand, and a narrow strip of the screen covered while the journey waits, about 44 pixels on a phone.
+*Rationale:* Each of the two things that stand has its own way back, and the link to a map run stays as the player knows it. The journey goes on out of sight (D-1550), so its way back also says what happened to it, and a player who has scrolled the page sees that the journey waits. Accepted with it: on a phone two more rows while both stand, and a strip of the screen covered while the journey waits, 48 pixels high, the touch target of D-396, and the page moved by it when the row comes or leaves. A link inside the bar would scroll away with it, so the row stands under the bar.
 *Rejected:* one link, to the journey — the link to the map run that the player is used to goes; for the sign of a journey that waits: the sign in the menu bar alone — who has scrolled the screen does not see it, and the journey may stand many minutes after a discovery; a small window of its own in the middle or in a corner — a new element, which interrupts the play on a map, in a fight for one.
 
 ### D-1473 — How is the screen of a journey laid out?
@@ -17861,7 +17861,7 @@ Its time counts also when the browser tab is not visible. In a fight its clock m
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-830 · derives from D-1160
-- **Verification:** No invariant and no test checks that a sign seen on every screen tells of a discovery, a return and a death.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* A journey takes its time as a map run at the pace 1× does, and doubling it is for the calm part the player has already seen; its pace is set apart, since the two may go at once. It goes on out of sight, so that the player plays at the camp or on a map while the character walks, and the sign says when it needs the player. In a tab that is not visible it passes as a map run does. Accepted with it: a player who comes back to the tab may find the character dead, against which „Pauza” helps.

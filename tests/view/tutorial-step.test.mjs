@@ -1096,7 +1096,8 @@ test("while a step stands, the row of warnings under the menu bar lies over the 
 // Catches a step that does not see the bar of tabs that sticks over the element it lights up, so its scroll
 // leaves the element under the bar once the page is scrolled to it.
 test("on a phone a step scrolls its element from under the bar of tabs that sticks over it", async () => {
-  // decision: D-1193 "In the phone layout, a bar of tabs that sticks to the top of the window and stands before the element in a box that holds both lies over the element once the page scrolls it there"
+  // decision: D-1193 "In both layouts that row lies so over an element that stands after it in the page."
+  // decision: D-1193 "In the phone layout, a bar of tabs that sticks to the top of the window, or there to the foot of the row of a journey that waits (D-1472), and stands before the element in a box that holds both lies over the element once the page scrolls it there"
   await withPage(async ({ document, window }) => {
     setPage(window, { width: 360, height: 640, scrollY: 1000 });
     pageHeight(window, 3000);
@@ -1262,6 +1263,7 @@ test("a later step whose page still loads its fonts scrolls once they stand", as
 // Catches a step that does not see the row of a waiting journey that sticks to the top of the window
 // (D-1472): its scroll would leave the element it lights up under the row.
 test("a step scrolls its element from under the row of a waiting journey that sticks over it", async () => {
+  // decision: D-1193 "In both layouts that row lies so over an element that stands after it in the page."
   await withPage(async ({ document, window }) => {
     setPage(window, { width: 360, height: 640, scrollY: 1000 });
     pageHeight(window, 3000);
@@ -1289,5 +1291,36 @@ test("a step scrolls its element from under the row of a waiting journey that st
     );
     assert.deepEqual(scrolls, [{ top: 1000 - 38 }]);
     await inAct(() => root.unmount());
+  });
+});
+
+// Catches a frame that stays where its element was when a journey in the background comes to wait, whose row under
+// the menu bar moves the page down with no scroll and no change of a size the step would hear of.
+test("a step takes its place anew when the row of a waiting journey comes and when it leaves", async () => {
+  await withPage(async ({ window, document }) => {
+    setPage(window, { width: 1400, height: 800 });
+    frameSize(window, { width: 380, height: 160 });
+    recordScrolls(window);
+    const host = document.createElement("div");
+    host.className = "journey-sign-host";
+    document.body.prepend(host);
+    const rect = { left: 16, top: 300, right: 600, bottom: 360 };
+    await drawStep(document, { rect });
+    const top = () => frameOf(document).style.top;
+    assert.equal(top(), "372px");
+    const sign = document.createElement("div");
+    sign.className = "journey-sign";
+    await inAct(() => {
+      rect.top += 48;
+      rect.bottom += 48;
+      host.append(sign);
+    });
+    assert.equal(top(), "420px");
+    await inAct(() => {
+      rect.top -= 48;
+      rect.bottom -= 48;
+      sign.remove();
+    });
+    assert.equal(top(), "372px");
   });
 });

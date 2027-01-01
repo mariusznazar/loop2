@@ -3,9 +3,11 @@
 // the phone layout declares for them. The registry, the places of the page and the bar run on jsdom
 // through tests/view/page-document.mjs (D-264); jsdom lays nothing out, so how the rows stand at a
 // phone's width is the walk's (D-87, D-88).
-import { assert, inAct, withPage } from "./page-document.mjs";
+import { assert, inAct, press, withPage } from "./page-document.mjs";
 import {
+  buttonNamed,
   fakeAddress,
+  follow,
   heldClient,
   onPage,
   pageDocument,
@@ -288,6 +290,7 @@ const DISCOVERY = { archetypes: [] };
 // of a discovery, a return or a death, and one that tells of the discovery where the minute that made
 // it also ended the journey.
 test("the link says what the journey does, and a return or a death goes before the discovery", () => {
+  // decision: D-1472 "That link is the sign of the journey: it tells of its pause, of a new discovery, of its return and of the character's death, and the last three stand until the player presses „Wznów”, „Restart” or „Zakończ”."
   const state = journeying();
   const address = "#/postac/1/podroz";
   const linkOf = (change) => returnToJourneyEntry(withJourney(state, change));
@@ -384,6 +387,7 @@ async function onPlaces(body) {
 // wrong colour or leading elsewhere, and one outside the part of the page a step of the tutorial takes
 // out of reach (D-529).
 test("a waiting journey has its link under the bar, in the colour of what waits", async () => {
+  // decision: D-1472 "While the journey waits for the player after a discovery, a return or a death, its sign stands not among the items of the bar but in a row of its own under it, which stays at the top edge of the window when the page is scrolled."
   await onPlaces(async ({ root, document, places, show }) => {
     for (const [waits, role, text] of WAITING) {
       await show({
@@ -469,4 +473,78 @@ test("what sticks to the top of the window stands under the sign while one stand
       null,
     );
   });
+});
+
+// Catches a screen that leaves the sign out.
+test("every screen but the journey's own holds the sign of a waiting journey", async () => {
+  // decision: D-1550 "It stands still under „Pauza”, while the game is closed and from a new discovery until the player goes on, and a sign seen on every screen tells of a discovery, a return and a death."
+  const state = withJourney(journeying(), {
+    paused: true,
+    discovery: DISCOVERY,
+  });
+  await onRegistry(state, { kind: "headquarters" }, ({ registry, last }) => {
+    for (const kind of SCREEN_KINDS) {
+      registry.show({ kind, characterId: 1 }, "go");
+      assert.equal(
+        last().journeyEntry?.waits,
+        kind === "journey" ? undefined : "discovery",
+        kind,
+      );
+    }
+  });
+});
+
+/** A discovery as the game keeps it, whose band the screen of the journey draws. */
+const FOUND = {
+  archetypes: [],
+  trees: [],
+  actions: [],
+  conditions: [],
+  items: ["stick"],
+  creatures: [],
+};
+
+// Catches a sign that a look at the journey's screen takes away, and one that outlives the player's answer.
+test("the sign of a waiting journey stands through a visit to its screen until „Wznów”, „Restart” or „Zakończ”", async () => {
+  // decision: D-1472 "That link is the sign of the journey: it tells of its pause, of a new discovery, of its return and of the character's death, and the last three stand until the player presses „Wznów”, „Restart” or „Zakończ”."
+  const discovered = { paused: true, discovery: FOUND };
+  const dead = {
+    death: { minute: 5, cause: "hunger" },
+    deathSettlement: { kind: "noPractice" },
+  };
+  for (const [change, button, waits] of [
+    [discovered, "Wznów", "discovery"],
+    [discovered, "Restart", "discovery"],
+    [dead, "Restart", "death"],
+    [dead, "Zakończ", "death"],
+  ])
+    await onPage(async () => {
+      const places = [];
+      const address = fakeAddress("#/");
+      const view = await inAct(() =>
+        createGameView({
+          client: heldClient().client,
+          accountId: "1",
+          state: withJourney(journeying(), change),
+          revision: 1,
+          address,
+          entry: "address",
+          onScreen: (place) => places.push(place),
+          onConflict: () => {},
+          onOutdated: () => {},
+          onSignedOut: () => {},
+        }),
+      );
+      pageDocument().body.append(view.element);
+      const sign = () => places.at(-1).journeyEntry?.waits;
+      assert.equal(sign(), waits);
+      await follow(address, "#/postac/1/podroz");
+      await follow(address, "#/");
+      assert.equal(sign(), waits, "after a look at the screen");
+      await follow(address, "#/postac/1/podroz");
+      await press(buttonNamed(view.element, button));
+      await follow(address, "#/");
+      assert.equal(sign(), undefined, button);
+      await inAct(() => view.dispose());
+    });
 });

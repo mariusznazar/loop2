@@ -58,6 +58,7 @@ import {
   lossSentences,
   scrollPageForHint,
   useTutorialReach,
+  watchJourneySign,
   watchSentences,
 } from "./tutorial-reach.js";
 
@@ -798,7 +799,7 @@ export function ReactTutorialStep({
 
   // A scroll of the page or of any frame inside it, which does not bubble and so is heard in the capture
   // phase, a resize, a bottom sheet that comes or goes, and a change of the size of the element, of the frame or of the row of the page's sentences
-  // above the screens, which moves the element when a sentence is closed. The frame stands in the window, so
+  // above the screens, which moves the element when a sentence is closed, and the row of a journey that waits. The frame stands in the window, so
   // the scroll draws it at once, before the browser paints the moved element without it.
   useEffect(() => {
     const again = (): void => measureNow.current();
@@ -814,8 +815,10 @@ export function ReactTutorialStep({
     if (frame.current !== null) observer?.observe(frame.current);
     watchSentences(observer, document);
     const endSheets = watchSheets(document, again);
+    const endSign = watchJourneySign(document, again);
     return () => {
       endSheets();
+      endSign();
       document.removeEventListener("scroll", scrolled, true);
       window.removeEventListener("resize", again);
       observer?.disconnect();
