@@ -5491,7 +5491,7 @@ The background `plate-function` means that what stands on it is a use of a funct
 
 In the browser view `character` means that here is the character and here it is going, the target of its current move told from its place by shape, a thin dashed line in place of a thick solid one, never by colour; `tile-hidden` means a place not yet known, `tile-revealed` a place known, whose icons say what lies there, and `tile-edge` the border between tiles of either kind. `link-highlight` means that this tile and this row of the list of revealed tiles are the same place, `depleted` that what was here is gone, and `focus` that here is where the player is, using the game by keyboard.
 
-On the drawing of the map of a journey a place known takes the colour of its land in place of that of `tile-revealed`, the colour the scene gives that land, with a role for each land.
+On the drawing of the map of a journey a place known takes the colour of its land in place of that of `tile-revealed`, the colour the scene gives that land, with a role for each land. The role of Las alone holds `#3f6f54` in place of the scene's `#3f6e54`, which falls short of 3:1 against `tile-hidden` (D-42), the ratio read with no rounding, while the scene keeps its colour.
 
 - **Scope:** browser-view
 - **Based on:** none
@@ -5501,8 +5501,8 @@ On the drawing of the map of a journey a place known takes the colour of its lan
   - violates: the target of the current move drawn in a colour of its own; a hovered tile filled with another colour
 - **Origin:** none
 
-*Rationale:* The character's place and the target of its current move are one figure, the character and where it goes, so one role carries both, with one meaning, and the drawing tells them apart by shape. The tiles keep the grid of loop: unknown tiles dark and empty, known ones lighter with the icons of their resources, an icon dimmed at a stock of zero. Known tiles are grey with light icons, which keeps the outline of the character readable on them. A dimmed icon has no contrast threshold, because the number zero stands in the list beside the tile, and the ring of the focus differs from the frame of a chosen button.
-*Rejected:* a colour of its own for the target of the current move — a second colour for one figure; light known tiles with dark icons — the outline of the character would have a contrast of 1.1:1 against them; for the colours of the lands, what was weighed is unknown.
+*Rationale:* The character's place and the target of its current move are one figure, the character and where it goes, so one role carries both, with one meaning, and the drawing tells them apart by shape. The tiles keep the grid of loop: unknown tiles dark and empty, known ones lighter with the icons of their resources, an icon dimmed at a stock of zero. Known tiles are grey with light icons, which keeps the outline of the character readable on them. A dimmed icon has no contrast threshold, because the number zero stands in the list beside the tile, and the ring of the focus differs from the frame of a chosen button. The scene's colour of Las stands at 2.9995:1 against `tile-hidden` and `#3f6f54` at 3.036:1, so the drawing departs from the scene by a step that keeps the threshold as it is written. The value is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
+*Rejected:* a colour of its own for the target of the current move — a second colour for one figure; light known tiles with dark icons — the outline of the character would have a contrast of 1.1:1 against them; for the colours of the lands and for the value of the role of Las, what was weighed is unknown.
 
 ### D-42 — Which accessibility requirements does the browser view keep?
 
