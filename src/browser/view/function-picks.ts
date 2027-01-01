@@ -5,26 +5,27 @@
  * Built from the game state, with nothing drawn; nothing runs when the module is imported.
  */
 import { ITEMS, type ItemId } from "../sim/data/items.js";
-import { MAPS } from "../sim/data/maps.js";
 import { targetName } from "../sim/element-words.js";
 import { usableInCopy } from "../sim/function-copy.js";
 import { newUse, type Discovered } from "../sim/function-uses.js";
 import { standsAtResource, thingsFitting } from "../sim/function-variables.js";
+import { shownRun } from "../sim/outing.js";
 import { isFunctionUse } from "../sim/program-functions.js";
 import type {
   GameState,
   GroupId,
-  MapRun,
   Program,
   ProgramFunction,
   ProgramKind,
   RuleAction,
+  ShownRun,
   VariableId,
   VariableValue,
 } from "../sim/types.js";
 import { replaceRule } from "./condition-edits.js";
+import { resourcesOfRun } from "./program-editor.js";
 import {
-  PICK_REASONS,
+  absentReason,
   type RulePickCell,
   type RulePickGroup,
 } from "./rule-picks.js";
@@ -53,7 +54,7 @@ export function editedFunctions(
   action: RuleAction | null,
   within: { number: string } | undefined,
 ): EditedFunctions {
-  const run = copy ? state.run : null;
+  const run = copy ? shownRun(state) : null;
   const held = run === null ? state.functions : run.copy.functions;
   const usable =
     run === null
@@ -151,8 +152,8 @@ export function withUseValue(
 
 /**
  * The pick of the thing in the variable `id` of a use of `used` that holds `value` (D-1206): the things of
- * `discovered` that fit every place of the variable, and the held value also where it does not. In a map
- * run, `run`, a thing that has to lie on the map and does not stands greyed, and nothing else greys one
+ * `discovered` that fit every place of the variable, and the held value also where it does not. In a
+ * run, `run`, a thing that has to lie where the run goes and does not stands greyed, and nothing else greys one
  * (D-289): what this character cannot do is picked, and its rule passed over.
  */
 export function variableThingCells(
@@ -160,23 +161,26 @@ export function variableThingCells(
   id: VariableId,
   value: VariableValue,
   discovered: readonly string[],
-  run: MapRun | null,
+  run: ShownRun | null,
 ): RulePickCell<string>[] {
   const fitting = thingsFitting(used, id).filter((thing) =>
     discovered.includes(thing),
   );
-  const onMap = (thing: ItemId): boolean =>
+  const lying = run && resourcesOfRun(run);
+  const absent = (thing: ItemId): string | null =>
     run === null ||
     !standsAtResource(used.rules, id, thing) ||
-    MAPS[run.mapId].resources.some((resource) => resource.id === thing);
+    lying!.has(thing)
+      ? null
+      : absentReason(run);
   return (Object.keys(ITEMS) as ItemId[])
     .filter((thing) => thing === value || fitting.includes(thing))
     .map((thing) => ({
       value: thing,
       label: targetName(ITEMS[thing].name),
       chosen: thing === value,
-      greyed: !onMap(thing),
-      reason: onMap(thing) ? null : PICK_REASONS.notOnMap,
+      greyed: absent(thing) !== null,
+      reason: absent(thing),
       time: null,
       note: null,
     }));
