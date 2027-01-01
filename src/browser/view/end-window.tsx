@@ -1,9 +1,11 @@
 /**
  * The end-of-run window in React (D-368, D-132, D-133, D-135, D-185, D-216, D-122, D-147, D-188,
  * D-44, D-39, D-40, D-499): the window that opens over the
- * screen of a map run when the map run ends in a death or a completion. It is a column in a
- * `section` with `role="dialog"` named by its title, a dense place: at the top „Koniec przejścia”
- * as a group heading over the title, and „✕”; in the middle the scrolling part, which answers in
+ * screen of a map run or of a journey when it ends in a death or a completion, the return to the camp
+ * being the completion of a journey, which has no longest count and says how far it went instead. It
+ * is a column in a `section` with `role="dialog"` named by its title, a dense place: at the top
+ * „Koniec przejścia” or „Koniec podróży” as a group heading over the title, and „✕”; in the middle
+ * the scrolling part, which answers in
  * order what happened (the longest streak as the bar of the header's requirement, under it on a map that
  * asks for feeding the longest stretch of those fed, then the discovery), what it cost or gave, and why
  * (the last minutes after a death only, the paragraph of the last encounter, the rules that never fired, the time, the
@@ -26,10 +28,10 @@ import {
 } from "react";
 import { backpackCap } from "../sim/character.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
-import { type MapDef } from "../sim/data/map-defs.js";
 import { mapRunEnded } from "../sim/run-end.js";
+import { mapRun, shownRun } from "../sim/outing.js";
 import { suppressedOn } from "../sim/surroundings.js";
-import type { GameMapRun, GameState } from "../sim/types.js";
+import type { GameState, ShownRun } from "../sim/types.js";
 import type { ChronicleEntry } from "./chronicle-entries.js";
 import { runnerWords } from "./archetype-words.js";
 import { combatText } from "./combat-line.js";
@@ -39,8 +41,12 @@ import {
   type DiscoveryLine,
   discoveryLine,
   endCostLine,
+  endName,
   endRenewalLine,
   endTitle,
+  journeyLines,
+  journeyRestartMissing,
+  journeyWayText,
   longestFedLine,
   longestStreakLine,
   type StreakLine,
@@ -63,11 +69,16 @@ export type EndWindowControls = {
   end(): void;
   /** „Otwarte: {mapa} →”: ends the map run as „Zakończ” does and opens the page of the map named. */
   openMap(mapId: MapId): void;
+  /** „Otwarte: podróż →”: opens the page of a journey; without it the button does not stand. */
+  openJourney?(): void;
 };
 
 /** What the screen gives the window; every render gives it whole. */
 export type EndWindowProps = {
-  /** The game state the window draws; it draws nothing while the state holds no ended map run. */
+  /**
+   * The game state the window draws, a journey shown in the place of its map run included; it draws
+   * nothing while the state holds no ended run.
+   */
   state: GameState;
   /** The entries of „Ostatnie minuty”, oldest first; the section stands only after a death and only where there are some (D-368). */
   lastMinutes: readonly ChronicleEntry[];
@@ -106,27 +117,30 @@ function EndWindowLongest({ line }: { line: StreakLine }) {
 
 /**
  * The buttons at the bottom of the window, fixed under the part that scrolls, with the warnings of what
- * the next entry loses beside „Restart” (D-188). The „Otwarte: …” buttons stand in a box of their own,
+ * the next entry to the map loses beside „Restart” (D-188), none for a journey. The „Otwarte: …”
+ * buttons stand in a box of their own,
  * which the stylesheet lets scroll where they would take the room of the report on a phone.
  */
 function EndWindowButtons({
   run,
-  map,
   missing,
   controls,
 }: {
-  run: GameMapRun;
-  map: MapDef;
+  run: ShownRun;
   /** What is missing of the whole set „Restart” waits for, or null where it works. */
   missing: string | null;
   controls: EndWindowControls;
 }) {
-  const warnings = tripWarnings(
-    run.copy.program.tripPlan,
-    backpackCap(run.character, suppressedOn(run.mapId)),
-    map,
-  );
+  const warnings =
+    "world" in run
+      ? []
+      : tripWarnings(
+          run.copy.program.tripPlan,
+          backpackCap(run.character, suppressedOn(run.mapId)),
+          MAPS[run.mapId],
+        );
   const ways = wayOnButtons(run);
+  const journey = controls.openJourney ? journeyWayText(run) : null;
   return (
     <div className="end-window-buttons">
       <RestartEntry missing={missing} onRestart={() => controls.restart()} />
@@ -137,8 +151,15 @@ function EndWindowButtons({
         variant="dense"
         onClick={() => controls.end()}
       />
-      {ways.length === 0 ? null : (
+      {ways.length === 0 && journey === null ? null : (
         <div className="end-window-ways">
+          {journey === null ? null : (
+            <ReactButton
+              text={journey}
+              variant="dense"
+              onClick={() => controls.openJourney?.()}
+            />
+          )}
           {ways.map((way) => (
             <ReactButton
               key={way.mapId}
@@ -193,7 +214,7 @@ function useWindowRoom(window: RefObject<HTMLElement | null>): void {
   }, [window]);
 }
 
-/** The window once the map run has ended; it mounts when the window appears and takes the focus then. */
+/** The window once the run has ended; it mounts when the window appears and takes the focus then. */
 function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
   const root = useRef<HTMLElement>(null);
   const titleId = useId();
@@ -203,12 +224,12 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
   useEffect(() => {
     root.current?.focus();
   }, []);
-  const run = state.run;
+  const run = shownRun(state);
   const title = endTitle(state);
   if (run === null || title === null) return null;
-  const map = MAPS[run.mapId];
-  const streak = longestStreakLine(run, map);
-  const fed = longestFedLine(run, map);
+  const onMap = mapRun(state);
+  const streak = onMap && longestStreakLine(onMap, MAPS[onMap.mapId]);
+  const fed = onMap && longestFedLine(onMap, MAPS[onMap.mapId]);
   const discovery = discoveryLine(state);
   const cost = endCostLine(state);
   const renewal = endRenewalLine(state);
@@ -232,7 +253,7 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
       }}
     >
       <div className="end-window-top">
-        <p className="group-heading">Koniec przejścia</p>
+        <p className="group-heading">{endName(run)}</p>
         <h2
           id={titleId}
           className={
@@ -254,6 +275,11 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
       <div className="end-window-body" tabIndex={0}>
         {streak === null ? null : <EndWindowLongest line={streak} />}
         {fed === null ? null : <EndWindowLongest line={fed} />}
+        {journeyLines(run).map((line) => (
+          <p key={line} className="end-window-cost">
+            {line}
+          </p>
+        ))}
         {discovery === null ? null : (
           <EndWindowDiscovery discovery={discovery} />
         )}
@@ -342,7 +368,7 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
         )}
         <section className="end-window-section">
           <h3 className="section-heading end-window-section-name">
-            Wyprawa i teren
+            {"world" in run ? "Podróż i teren" : "Wyprawa i teren"}
           </h3>
           <ul className="end-window-trip">
             {tripRows(run).map((row) => (
@@ -355,8 +381,11 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
       </div>
       <EndWindowButtons
         run={run}
-        map={map}
-        missing={restartMissing(state)}
+        missing={
+          "world" in run
+            ? journeyRestartMissing(state, run)
+            : restartMissing(state)
+        }
         controls={controls}
       />
     </section>
@@ -364,8 +393,8 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
 }
 
 /**
- * The window: drawn only while the state holds a map run that has ended, in death or a completion;
- * until then it draws nothing, and its view, which takes the focus, mounts when the map run ends.
+ * The window: drawn only while the state holds a map run or a journey that has ended, in death or a
+ * completion; until then it draws nothing, and its view, which takes the focus, mounts at the end.
  */
 export function EndWindow(props: EndWindowProps) {
   const run = props.state.run;
