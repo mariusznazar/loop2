@@ -27,7 +27,7 @@ import {
 import { FAULT_WAIT_MS } from "./fault-marks.js";
 import { characterName } from "./game.js";
 import { hexDistance, offsetToAxial, sameHex } from "./hex.js";
-import { CAMP, journeyTile } from "./journey-tiles.js";
+import { CAMP, journeyStanding, journeyTile } from "./journey-tiles.js";
 import {
   isRevealed,
   readJourneyWorld,
@@ -2320,7 +2320,10 @@ function journeyOf(value: unknown, records: Records): GameJourney {
   );
   const paused = flag(read.paused);
   const farthest = count(read.farthest);
-  if (farthest < hexDistance(CAMP, run.character.at)) refuse();
+  if (
+    farthest < journeyStanding({ world, character: run.character }).tilesToCamp
+  )
+    refuse();
   return {
     world,
     ...run,

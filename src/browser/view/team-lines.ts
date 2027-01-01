@@ -2,7 +2,7 @@ import { BALANCE } from "../sim/data/balance.js";
 import { LANDS } from "../sim/data/lands.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { SKILLS, type SkillId } from "../sim/data/skills.js";
-import { journeyTile } from "../sim/journey-tiles.js";
+import { journeyStanding } from "../sim/journey-tiles.js";
 import { programsOfKind } from "../sim/programs.js";
 import { mapOfLoop, runOfLoop } from "../sim/loop-state.js";
 import { resurrectionAt } from "../sim/resurrection.js";
@@ -34,7 +34,7 @@ export function runWaitingParts(mapId: MapId): { lead: string; link: string } {
 
 /** „Podróż: {kraina}”, the land being that of the tile the character of the journey stands on (D-1472). Pure. */
 export function journeyPlace(journey: GameJourney): string {
-  const { land } = journeyTile(journey.world.seed, journey.character.at);
+  const { land } = journeyStanding(journey);
   return `Podróż: ${LANDS[land].name}`;
 }
 

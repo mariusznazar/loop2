@@ -26,7 +26,7 @@ export type SceneCreature = {
 const CREATURES: Record<CreatureId, SceneCreatureSheets> = SCENE_CREATURES;
 
 /**
- * The creature that stands in the scene, from the map run: it stands through the minutes of the combat;
+ * The creature that stands in the scene, from the run shown: it stands through the minutes of the combat;
  * after the combat has ended with the character's death it stands beside the dead mage, and where the
  * map run was solved in the minutes of a combat, a combat that has no result, it stands where it stood.
  * Any other end of a combat leaves none.
@@ -50,7 +50,7 @@ export function creatureOf(
 }
 
 /**
- * The creature that lies beaten in the scene, read from the last fight of the map run: at a stop at a
+ * The creature that lies beaten in the scene, read from the last fight of the run shown: at a stop at a
  * discovery or a completion in the very minute the fight ended with its defeat; null otherwise (D-316).
  */
 export function lyingOf(
@@ -78,6 +78,13 @@ export function drawnCreature(
     death: spriteOf(sheets.death),
     sink: SCENE_FIGHT.sink[creature.id],
   };
+}
+
+/** Whether the events say that a map run or a journey has started, as „Restart” does too. */
+export function startsRun(events: readonly GameEvent[]): boolean {
+  return events.some(
+    ({ kind }) => kind === "mapRunStarted" || kind === "journeyStarted",
+  );
 }
 
 /** The side of the mage a creature stands on, the left edge of its frame there and the middle of the gap between them. */
@@ -141,7 +148,7 @@ export type SceneCreatureEffect =
  * creature runs in at the reading whose events carry its attack and goes off at the one whose events
  * carry a combat ended with its departure; its defeat and the mage's death show no effect. A reading
  * that carries more than one of these, as after a tab left in the background, carries effects that are
- * overdue, so it shows none (D-317), and nor does the reading of a map run started or the reading that
+ * overdue, so it shows none (D-317), and nor does the reading of a run started or the reading that
  * has no previous one of it. The effect stands where the mage stood in the previous reading, the mage
  * that fought.
  */
@@ -156,7 +163,7 @@ export function creatureEffect(
   const run = shownRun(after);
   const was = shownRun(before);
   if (run === null || was === null) return null;
-  if (events.some((e) => e.kind === "mapRunStarted")) return null;
+  if (startsRun(events)) return null;
   if (run.character.id !== was.character.id) return null;
   const marks = events.filter(
     (e) => e.kind === "attacked" || e.kind === "combatEnded",

@@ -13,7 +13,12 @@ import {
   setJourneyPace,
   setJourneyPaused,
 } from "../sim/journey.js";
-import { besideJourney, inJourney, journeyShown } from "../sim/outing.js";
+import {
+  besideJourney,
+  inJourney,
+  journeyShown,
+  type OutingFields,
+} from "../sim/outing.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import type { GameState, JourneyPace } from "../sim/types.js";
 import type { StateStore } from "./state-store.js";
@@ -47,15 +52,18 @@ const emptyViews = new WeakMap<GameState, GameState>();
 function withoutRun(state: GameState): GameState {
   const known = emptyViews.get(state);
   if (known) return known;
-  const view: GameState = {
-    ...state,
-    run: null,
+  const none: OutingFields = {
     ruleCounts: null,
-    countsProgram: null,
     ruleFaults: noFaults(),
     paused: false,
     discovery: null,
     realMsCarry: 0,
+  };
+  const view: GameState = {
+    ...state,
+    ...none,
+    run: null,
+    countsProgram: null,
     pace: state.journeyPace,
   };
   emptyViews.set(state, view);

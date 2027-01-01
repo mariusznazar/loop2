@@ -6,13 +6,13 @@
  */
 import { ACTIONS } from "../sim/data/actions.js";
 import { BALANCE } from "../sim/data/balance.js";
-import { JOURNEY, LANDS } from "../sim/data/lands.js";
+import { LANDS } from "../sim/data/lands.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { filledRule } from "../sim/function-variables.js";
 import { type MapDef } from "../sim/data/map-defs.js";
-import { hexDistance } from "../sim/hex.js";
 import { journeyRestartShortage } from "../sim/journey.js";
-import { CAMP, journeyTile } from "../sim/journey-tiles.js";
+import { opensJourneys } from "../sim/journey-opening.js";
+import { journeyStanding } from "../sim/journey-tiles.js";
 import { RETURNED_TO_CAMP } from "../sim/now-next.js";
 import { mapRun, shownRun } from "../sim/outing.js";
 import { innerRuleId, isFunctionUse } from "../sim/program-functions.js";
@@ -109,9 +109,8 @@ export function journeyLines(run: ShownRun): string[] {
   if (!("world" in run)) return [];
   const farthest = `Najdalej w tej podróży: ${fromCampText(run.farthest)}`;
   if (!run.death) return [farthest];
-  const { at } = run.character;
-  const land = LANDS[journeyTile(run.world.seed, at).land].name;
-  const place = `${land}, ${fromCampText(hexDistance(at, CAMP))}, minuta ${run.death.minute}`;
+  const { land, tilesToCamp } = journeyStanding(run);
+  const place = `${LANDS[land].name}, ${fromCampText(tilesToCamp)}, minuta ${run.death.minute}`;
   return [place, farthest];
 }
 
@@ -364,7 +363,7 @@ export function tripRows(run: ShownRun): string[] {
  */
 export function journeyWayText(run: ShownRun): string | null {
   if ("world" in run || !run.completion) return null;
-  if (run.mapId !== JOURNEY.openedBy || run.solvedMapRun) return null;
+  if (!opensJourneys(run.mapId) || run.solvedMapRun) return null;
   return "Otwarte: podróż →";
 }
 

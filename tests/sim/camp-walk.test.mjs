@@ -105,7 +105,7 @@ test("on a map „Idź — obóz” is passed over with „nie ma tu obozu” an
 });
 
 test("no player knows „Idź — obóz” yet, so a rule with it is passed over on a journey too", () => {
-  // decision: D-128 "An action that no event reveals yet has none there either and is marked so, and the Understanding of a new game does not hold it."
+  // decision: D-128 "An action or a condition that no event reveals and the journeys teach has none there either: it stands on the list of what the journeys teach, and the Understanding of a new game does not hold it."
   // decision: D-126 "The simulation passes over a program rule whose condition, action or the target of either lies outside the character's repertoire to the next program rule"
   assert.ok(!newUnderstanding().actions.includes("walkToCamp"));
   const knowing = atCamp(PROGRAM);
