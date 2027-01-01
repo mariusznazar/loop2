@@ -590,6 +590,19 @@ function zeroedProgress<Run extends GameMapRun>(run: Run): Run {
 }
 
 /**
+ * The event of the streak lost at a change or a switch of the program, where it stood above zero; a
+ * journey, which no streak ends, tells of none.
+ */
+function streakLost(
+  run: GameMapRun,
+  cause: "programChanged" | "programSwitched",
+): GameEvent[] {
+  if (run.streak === 0 || "world" in run) return [];
+  const { minute, streak } = run;
+  return [{ kind: "streakLost", minute, streak, cause }];
+}
+
+/**
  * The state with the map run's copy replaced by `copy`, already checked: the counts are
  * reconciled with it and, where it differs from the copy before it — the rule groups, each whole
  * and in order with its identity, name, condition and rules, the rules of the functions they use with
@@ -611,17 +624,6 @@ export function withCopyReplaced(
   const ruleContentChanged =
     !sameData(counters(run.copy), counters(copy)) || !sameRules(run.copy, copy);
   const zeroed = !mapRunEnded(run) && ruleContentChanged;
-  const events: GameEvent[] =
-    zeroed && run.streak > 0
-      ? [
-          {
-            kind: "streakLost",
-            minute: run.minute,
-            streak: run.streak,
-            cause: "programChanged",
-          },
-        ]
-      : [];
   return {
     state: rejudgedFaults({
       ...state,
@@ -631,7 +633,7 @@ export function withCopyReplaced(
         copy,
       },
     }),
-    events,
+    events: zeroed ? streakLost(run, "programChanged") : [],
   };
 }
 
@@ -824,16 +826,6 @@ export function switchProgram(
         copy: unchangedCopy(chosen.id, program, functions),
       },
     }),
-    events:
-      run.streak > 0
-        ? [
-            {
-              kind: "streakLost",
-              minute: run.minute,
-              streak: run.streak,
-              cause: "programSwitched",
-            },
-          ]
-        : [],
+    events: streakLost(run, "programSwitched"),
   };
 }
