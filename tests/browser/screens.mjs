@@ -4,6 +4,7 @@ import {
   CHARACTER_ID,
   FIRST_MAP,
   FUNCTION_ID,
+  JOURNEY_CHARACTER_ID,
   PROGRAM_ID,
 } from "./known-game.mjs";
 
@@ -17,6 +18,8 @@ export const SCREENS = {
   run: { kind: "run", characterId: CHARACTER_ID },
   maps: { kind: "maps" },
   map: { kind: "map", mapId: FIRST_MAP },
+  journeyPage: { kind: "journeyPage" },
+  journey: { kind: "journey", characterId: JOURNEY_CHARACTER_ID },
   knowledge: { kind: "knowledge" },
   accounts: { kind: "accounts" },
 };
