@@ -245,8 +245,8 @@ The cook measures two maps alone, Las — rozstaje and Las — wykrot, and besid
 which opens Las — rozstaje, and Las — wataha, which opens Las — wykrot and for which a program of his is
 written. What only the cook measures gives nothing to a measurement with
 another archetype, while the cook takes the stocks of every map before his (D-982). On Las — rozstaje
-his best program solved 86 % of the seeds 1-100. With the opener's character it solved 29 %, against
-91 % of the cook's best program on Las — głębiej, so the map is harder than its opener.
+his best program solved 84 % of the seeds 1-100. With the opener's character it solved 29 %, against
+68 % of the cook's best program on Las — głębiej, so the map is harder than its opener.
 
 Each map is measured from the state the maps before it give. The maps before a map are those that
 stand before it in the order of the rows of
