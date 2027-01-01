@@ -159,7 +159,7 @@ test("„Najdalej” stays after „Restart”, and the new journey binds it", (
 });
 
 test("„Najdalej” stays after a death, and the saved game keeps it", () => {
-  // decision: D-1531 "Each character keeps two distances from the camp"
+  // decision: D-1531 "„Najdalej” rises as the character goes and stays after every end of a journey"
   const { last } = toItsEnd(setOff(practised(atCamp(WANDERING))));
   assert.ok(last.journey.death, "precondition: the journey ends in a death");
   const dead = settleJourneyDeath(last, T).state;
