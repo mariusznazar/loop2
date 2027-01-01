@@ -131,6 +131,7 @@ test("the time of a browser tab that is not visible counts for a journey as for 
 
 // Catches a discovery, a pause or an end that holds the other outing too.
 test("a discovery, a pause and an end stop the outing they fell in and not the other", async () => {
+  // decision: D-118 "When something is discovered, the time of the map run or the journey it was discovered in stops by itself, and no other."
   // decision: D-250 "A pause, a discovery and the end of a manual map run do not stop a journey, and those of a journey do not stop a manual map run."
   const known = newUnderstanding();
   const cold = { temperature: 20, satiety: 100, health: 100 };

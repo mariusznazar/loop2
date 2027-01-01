@@ -436,6 +436,7 @@ test("the focus stays on the journey's link when it leaves the bar for its own r
 // Catches a thing that sticks to the top of the window under the sign: the bar of tabs of a screen,
 // the card of Wiedza, the card „Wyślij na wyprawę” and the bar of the editing of a rule.
 test("what sticks to the top of the window stands under the sign while one stands", async () => {
+  // decision: D-1472 "Where else a screen holds something at the top of the window while the page scrolls, as it does a bar of tabs (D-276) and the card „Wyślij na wyprawę” (D-504), that stands under this row for as long as the row is there."
   await onPlaces(async ({ root, document, show }) => {
     const probe = (classes) => {
       const element = document.createElement("div");

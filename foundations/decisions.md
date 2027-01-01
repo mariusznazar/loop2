@@ -9378,7 +9378,7 @@ The action „Idź — obóz” enters it too by the completion of „Las — g�
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-250 · derives from D-1006 · derives from D-1471 · narrows D-402
-- **Verification:** invariants: player-map-run-pace · minute-span-split. No invariant and no test checks that a load of a saved game state of the current version adds no discovery. An agent compares a change with that part:
+- **Verification:** invariants: player-map-run-pace · minute-span-split. No invariant and no test checks that a load of a saved game state of the current version adds no discovery, or that the earning loops and the work at the camp go on at a discovery, a part D-250 gives examples of. An agent compares a change with the first of these parts:
   - complies: a save of the current version loaded with the Understanding it holds
   - violates: a load of a saved game state of the current version adding a discovery to its Understanding
 - **Origin:** none
@@ -17771,12 +17771,14 @@ A character can go on a journey once the map „Las — głębiej” is solved, 
 
 Outside the screen of a journey the menu bar holds a link of the journey's own to that screen, beside the link to a map run (D-280). That link is the sign of the journey: it tells of its pause, of a new discovery, of its return and of the character's death, and the last three stand until the player presses „Wznów”, „Restart” or „Zakończ”. While the journey waits for the player after a discovery, a return or a death, its sign stands not among the items of the bar but in a row of its own under it, which stays at the top edge of the window when the page is scrolled.
 
+Where else a screen holds something at the top of the window while the page scrolls, as it does a bar of tabs (D-276) and the card „Wyślij na wyprawę” (D-504), that stands under this row for as long as the row is there.
+
 The line that says what a character does (D-447) names, for a character on a journey, the land it is in and the minute of the journey.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** narrows D-447 · derives from D-280 · derives from D-1550
-- **Verification:** No invariant and no test checks in a page that is laid out that the row stays at the top edge of the window.
+- **Relations:** narrows D-447 · narrows D-276 · narrows D-504 · derives from D-280 · derives from D-1550
+- **Verification:** No invariant and no test checks in a page that is laid out that the row stays at the top edge of the window, and that what else is held there stands under it.
 - **Origin:** none
 
 *Rationale:* Each of the two things that stand has its own way back, and the link to a map run stays as the player knows it. The journey goes on out of sight (D-1550), so its way back also says what happened to it, and a player who has scrolled the page sees that the journey waits. Accepted with it: on a phone two more rows while both stand, and a strip of the screen covered while the journey waits, 48 pixels high, the touch target of D-396, and the page moved by it when the row comes or leaves. A link inside the bar would scroll away with it, so the row stands under the bar.
