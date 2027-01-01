@@ -289,6 +289,10 @@ export const JOURNEY = {
   },
   // Above the distance of the tile the character stands on, which is 2.
   farthest: 5,
+  // Bound at the start, when the character's „Najdalej z powrotem” was 3 and its „Najdalej” 6 (D-1531);
+  // the character now holds 4 and 9, and the journey's 5 stays below its „Najdalej”.
+  practiceFrom: 3,
+  farthestBefore: 6,
   paused: true,
   discovery: {
     trees: ["dressing"],
@@ -888,6 +892,8 @@ export const DOCUMENT = {
             back: null,
           },
           completedMaps: ["forestEdge", "forest"],
+          farthest: 7,
+          farthestReturn: 3,
           judgingResets: 3,
         },
         {
@@ -935,6 +941,8 @@ export const DOCUMENT = {
             back: null,
           },
           completedMaps: ["forest"],
+          farthest: 2,
+          farthestReturn: 0,
           judgingResets: 1,
         },
         {
@@ -982,6 +990,8 @@ export const DOCUMENT = {
             back: null,
           },
           completedMaps: [],
+          farthest: 0,
+          farthestReturn: 0,
           judgingResets: 0,
         },
         {
@@ -1030,6 +1040,8 @@ export const DOCUMENT = {
             back: null,
           },
           completedMaps: [],
+          farthest: 9,
+          farthestReturn: 4,
           judgingResets: 0,
         },
       ],
@@ -2952,6 +2964,8 @@ export const HEADQUARTERS = {
           changedSlots: ["pocket1", "mainHand"],
           wear: { stick: 5 },
           completedMaps: ["forest"],
+          farthest: 7,
+          farthestReturn: 3,
           judgingResets: 2,
         },
       ],

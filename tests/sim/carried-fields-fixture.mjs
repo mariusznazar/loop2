@@ -375,6 +375,9 @@ export const SKIPPED = [
 
 /** Why a field of a journey is skipped where no map run holds one. */
 const JOURNEY_LOST = "the journey ends, and nothing of its course goes on";
+/** Why the two numbers a journey binds at its start are skipped: the reader does not carry them yet. */
+const JOURNEY_BOUND =
+  "the two numbers bound at the start of a journey are skipped for now, and the journey is not carried with them";
 
 /**
  * The fields of a journey that are skipped: those its state shares with the manual map run for the same
@@ -396,6 +399,11 @@ const SKIPPED_OF_JOURNEY = [
     "game.journey.world",
     "game.journey.ruleCounts",
     "game.journey.ruleFaults",
+  ),
+  ...skip(
+    JOURNEY_BOUND,
+    "game.journey.practiceFrom",
+    "game.journey.farthestBefore",
   ),
   ...skip(
     JOURNEY_LOST,

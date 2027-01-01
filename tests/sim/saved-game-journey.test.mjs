@@ -346,9 +346,10 @@ for (const [name, change] of Object.entries(REFUSED_JOURNEYS))
 // decision: D-213 "A second is that of the pieces missing from a tile of a journey's world with the resources the seed puts there (D-1168): the document is refused where it counts pieces of a resource that does not lie on the tile, and loads where it counts more than the tile was made with."
 test("a character on a tile not revealed and more pieces missing than the tile has load, and nothing lies there then", () => {
   // invariant: save-version
-  const away = edited((journey) => {
+  const away = edited((journey, game) => {
     journey.character.at = { q: 40, r: -7 };
     journey.farthest = 40;
+    game.team.characters.find(({ id }) => id === 4).farthest = 40;
   });
   const { state } = loadSavedGame(away);
   assert.equal(isRevealed(state.journey.world, { q: 40, r: -7 }), false);
@@ -440,7 +441,14 @@ test("a farthest tile from the distance of the character up loads, and one below
   // The character stands on (2, -1), two tiles from the camp.
   for (const farthest of [2, 3, 500])
     loads(
-      edited((journey) => (journey.farthest = farthest)),
+      edited((journey, game) => {
+        journey.farthest = farthest;
+        // The team's character holds 9 in the fixture, and its „Najdalej” is no lower than the journey's.
+        game.team.characters.find(({ id }) => id === 4).farthest = Math.max(
+          farthest,
+          9,
+        );
+      }),
       `farthest ${farthest}`,
     );
   for (const farthest of [1, 0, -1, 2.5, 2 ** 53, "5", null])
