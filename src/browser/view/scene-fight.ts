@@ -80,6 +80,13 @@ export function drawnCreature(
   };
 }
 
+/** Whether the events say that a map run or a journey has started, as „Restart” does too. */
+export function startsRun(events: readonly GameEvent[]): boolean {
+  return events.some(
+    ({ kind }) => kind === "mapRunStarted" || kind === "journeyStarted",
+  );
+}
+
 /** The side of the mage a creature stands on, the left edge of its frame there and the middle of the gap between them. */
 export type CreaturePlace = {
   side: "right" | "left";
@@ -141,7 +148,7 @@ export type SceneCreatureEffect =
  * creature runs in at the reading whose events carry its attack and goes off at the one whose events
  * carry a combat ended with its departure; its defeat and the mage's death show no effect. A reading
  * that carries more than one of these, as after a tab left in the background, carries effects that are
- * overdue, so it shows none (D-317), and nor does the reading of a map run started or the reading that
+ * overdue, so it shows none (D-317), and nor does the reading of a run started or the reading that
  * has no previous one of it. The effect stands where the mage stood in the previous reading, the mage
  * that fought.
  */
@@ -156,7 +163,7 @@ export function creatureEffect(
   const run = shownRun(after);
   const was = shownRun(before);
   if (run === null || was === null) return null;
-  if (events.some((e) => e.kind === "mapRunStarted")) return null;
+  if (startsRun(events)) return null;
   if (run.character.id !== was.character.id) return null;
   const marks = events.filter(
     (e) => e.kind === "attacked" || e.kind === "combatEnded",
