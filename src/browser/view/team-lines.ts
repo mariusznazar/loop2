@@ -1,11 +1,14 @@
 import { BALANCE } from "../sim/data/balance.js";
+import { LANDS } from "../sim/data/lands.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { SKILLS, type SkillId } from "../sim/data/skills.js";
+import { journeyTile } from "../sim/journey-tiles.js";
 import { programsOfKind } from "../sim/programs.js";
 import { mapOfLoop, runOfLoop } from "../sim/loop-state.js";
 import { resurrectionAt } from "../sim/resurrection.js";
 import type {
   EarningLoop,
+  GameJourney,
   Practice,
   SavedProgram,
   Team,
@@ -27,6 +30,18 @@ export function runWaitingParts(mapId: MapId): { lead: string; link: string } {
     lead: `Przejście na mapie ${MAPS[mapId].name} jest niezakończone. `,
     link: RUN_LINK_TEXT,
   };
+}
+
+/** „Podróż: {kraina}”, the land being that of the tile the character of the journey stands on (D-1472). Pure. */
+export function journeyPlace(journey: GameJourney): string {
+  const { land } = journeyTile(journey.world.seed, journey.character.at);
+  return `Podróż: ${LANDS[land].name}`;
+}
+
+/** „ · postać zginęła” or „ · postać wróciła” once the journey has ended, nothing before that. Pure. */
+export function journeyEnding(journey: GameJourney): string {
+  if (journey.death !== null) return " · postać zginęła";
+  return journey.completion !== null ? " · postać wróciła" : "";
 }
 
 /** A list that shows the assignment of a program (D-170): the positions and the value shown. */

@@ -3,13 +3,14 @@ import { BALANCE } from "../sim/data/balance.js";
 import { ITEMS } from "../sim/data/items.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
-import { mapOfLoop, runOfLoop } from "../sim/loop-state.js";
+import { isOnJourney, mapOfLoop, runOfLoop } from "../sim/loop-state.js";
+import { mapRun } from "../sim/outing.js";
 import { resurrectionAt } from "../sim/resurrection.js";
 import type { CharacterId, GameState } from "../sim/types.js";
 import { couldEverExtract, couldEverMake } from "../sim/understanding.js";
 import { archetypeWords } from "./archetype-words.js";
 import { inCamp } from "./character-status.js";
-import { runWaitingParts } from "./team-lines.js";
+import { journeyEnding, journeyPlace, runWaitingParts } from "./team-lines.js";
 
 /** The roles a part of a line on a tile of the card „Wyślij na wyprawę” stands in (D-217, D-505). */
 export type SendRole = "text-secondary" | "danger" | "text-disabled";
@@ -29,8 +30,8 @@ export const EMPTY_TEAM_SENTENCE =
 
 /**
  * Whether the character can be sent, so takes a pick in the card: neither in an earning loop, one that
- * waits included though its character is at the camp, nor the character of the manual map run, whether
- * that run goes on, waits in a pause or has ended (D-329, D-55). Pure.
+ * waits included though its character is at the camp, nor the character of the manual map run or of the
+ * journey, whether it goes on, waits in a pause or has ended (D-329, D-55, D-505). Pure.
  */
 export function takesPick(state: GameState, characterId: CharacterId): boolean {
   return state.loops[characterId] === undefined && inCamp(state, characterId);
@@ -68,8 +69,9 @@ export function pickAfter(
  * moment `nowMs` (D-217, D-505). A character that takes a pick reads „W obozie · wskrzeszenia {u} z {c}”,
  * its resurrection part in `text-secondary` and in `danger` at zero uses. A character that takes none reads
  * its state cut down to the map, „Pętla: {mapa}” or „Przejście: {mapa}” with „ · postać zginęła” or
- * „ · mapa rozwiązana” after the map run has ended, and the whole line stands in `text-disabled`, at zero
- * uses too. The line has no dot before it, since it is no line of what the character does (D-447). Pure.
+ * „ · mapa rozwiązana” after the map run has ended, or „Podróż: {kraina}” with „ · postać zginęła” or
+ * „ · postać wróciła” after the journey has ended (D-505), and the whole line stands in `text-disabled`, at
+ * zero uses too. The line has no dot before it, since it is no line of what the character does (D-447). Pure.
  */
 export function tileLine(
   state: GameState,
@@ -95,9 +97,9 @@ export function tileLine(
 
 /**
  * The state of a character that takes no pick, cut down to the map: „Pętla: {mapa}” in an earning loop,
- * with „ · czeka na komplet” where the loop holds no run, otherwise the map run of the character with
- * „ · postać zginęła” or „ · mapa rozwiązana” once it has ended. Null where the character is the character
- * of no map run. Pure.
+ * with „ · czeka na komplet” where the loop holds no run, „Podróż: {kraina}” with its ending for the
+ * character of the journey, otherwise the map run of the character with „ · postać zginęła” or
+ * „ · mapa rozwiązana” once it has ended. Null where the character is in none of these. Pure.
  */
 function stateOutsideCamp(
   state: GameState,
@@ -108,7 +110,10 @@ function stateOutsideCamp(
     const line = `Pętla: ${MAPS[mapOfLoop(loop)].name}`;
     return runOfLoop(loop) === null ? `${line} · czeka na komplet` : line;
   }
-  const run = state.run;
+  const { journey } = state;
+  if (journey !== undefined && isOnJourney(state, characterId))
+    return `${journeyPlace(journey)}${journeyEnding(journey)}`;
+  const run = mapRun(state);
   if (run === null) return null;
   const line = `Przejście: ${MAPS[run.mapId].name}`;
   if (run.death !== null) return `${line} · postać zginęła`;

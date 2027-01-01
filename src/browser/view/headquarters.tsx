@@ -428,6 +428,8 @@ type Drawn = {
   runCharacter: CharacterId | null;
   /** The line its card shows of that map run, with its minute and its end (D-447), or null. */
   runLine: string | null;
+  /** The line its card shows of the journey, with its land, minute and end (D-1472), or null. */
+  journeyLine: string | null;
   /**
    * The lines of the characters at the camp. The camp's state changes every game minute, these only
    * where a card says something else (D-447).
@@ -458,6 +460,10 @@ function drawnOf({ state, nowMs }: HeadquartersProps): Drawn {
     runCharacter: state.run?.character.id ?? null,
     runLine:
       state.run === null ? null : statusLine(state, state.run.character.id),
+    journeyLine:
+      state.journey === undefined
+        ? null
+        : statusLine(state, state.journey.character.id),
     campLines: JSON.stringify(
       state.team.characters
         .filter(({ id }) => inCamp(state, id))
@@ -499,6 +505,7 @@ function sameDrawn(one: Drawn, other: Drawn): boolean {
     one.archetypes === other.archetypes &&
     one.runCharacter === other.runCharacter &&
     one.runLine === other.runLine &&
+    one.journeyLine === other.journeyLine &&
     one.campLines === other.campLines &&
     one.waitingLines === other.waitingLines &&
     one.loops === other.loops &&
@@ -516,8 +523,8 @@ function sameDrawn(one: Drawn, other: Drawn): boolean {
  * page keeps it, so the field of the name and the buttons keep their elements, their text and their
  * focus at every `update`; the page calls `update` at every change of the game state and every
  * reading of the clock, and a call that changes none of the parts of the state the screen reads,
- * nor the plaque of the resurrection, nor a line a card shows of the manual map run, of the camp or of a
- * waiting loop, draws nothing, so a reading of the clock or a game minute at the camp that changes no line costs
+ * nor the plaque of the resurrection, nor a line a card shows of the manual map run, of the journey, of
+ * the camp or of a waiting loop, draws nothing, so a reading of the clock or a game minute at the camp that changes no line costs
  * the screen nothing. The element takes focus when the page gives it, and stands outside the
  * keyboard's order otherwise.
  */
