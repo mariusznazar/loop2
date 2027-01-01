@@ -8220,17 +8220,19 @@ The encounter ends immediately when either side reaches zero health: a creature 
 
 „Podmuch” ends the encounter at the action of the character with no beaten creature: the attack remains unbeaten, and the record of the encounter gives that end a result of its own, other than the leaving of the creature at the limit of turns.
 
+The limit of 40 rounds holds on a journey as on a game map, however strong the distance from the camp makes the opponent.
+
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-140 · derives from D-61 · derives from D-136
+- **Relations:** derives from D-140 · derives from D-61 · derives from D-136 · derives from D-1162
 - **Verification:** No invariant and no test checks that the character has a defence in each round. An agent
   compares a change with that part:
   - complies: a round in which the character strikes in its own turn and dodges in the creature's turn
   - violates: a dodge that takes the action of the next round
 - **Origin:** none
 
-*Rationale:* Immediate death makes the recorded result reflect the actions actually survived, and a limit ends a duel in which neither side can finish the other; the limit does not save a helpless character from lethal strikes. A creature that the mage flees from is not beaten, so the attack stays unbeaten as at the limit of turns, and the record gives the flight a result of its own, since after it the cooldown is half the map's (D-142) and the player reads in the record that the creature neither fell nor left of itself (D-147).
-*Rejected:* an unlimited exchange — two dodging sides can hold the encounter forever; counting the sides’ actions together as the limit — halves the accepted number of rounds; for a limit that counts rounds, what was weighed is unknown; a flight that counts as a beaten attack, and so as a step toward the solving of a map — no cost to the product known.
+*Rationale:* Immediate death makes the recorded result reflect the actions actually survived, and a limit ends a duel in which neither side can finish the other; the limit does not save a helpless character from lethal strikes. A creature that the mage flees from is not beaten, so the attack stays unbeaten as at the limit of turns, and the record gives the flight a result of its own, since after it the cooldown is half the map's (D-142) and the player reads in the record that the creature neither fell nor left of itself (D-147). One limit for the maps and the journeys keeps a fight that neither side can finish from going on, with no rule of a fight that a journey alone has. Accepted with it: far from the camp a character that defends itself well and strikes weakly can wait out a fight without winning it.
+*Rejected:* an unlimited exchange — two dodging sides can hold the encounter forever; counting the sides’ actions together as the limit — halves the accepted number of rounds; for a limit that counts rounds, what was weighed is unknown; a flight that counts as a beaten attack, and so as a step toward the solving of a map — no cost to the product known; the limit raised or lifted on a journey — a journey gets a rule of its own, and a fight with no limit may never end.
 
 ### D-147 — What record of an encounter does the player read?
 
@@ -8310,9 +8312,11 @@ The condition „Zdrowie” compares the acting side’s current health points, 
 
 The condition „Wytrzymałość” compares the character's stamina (D-1260) with a number from 0 to 100 in steps of 1, 50 at first, in both directions, and holds in neither outside a fight nor for a character without stamina. A condition read in the creature's turn reads the state after the character's turn (D-1263).
 
+„Zdrowie przeciwnika” takes numbers from 0 to 100 also where an opponent on a journey has more health than that (D-1162).
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-23 · derives from D-119 · derives from D-140 · derives from D-1240 · derives from D-1260 · derives from D-1263
+- **Relations:** derives from D-23 · derives from D-119 · derives from D-140 · derives from D-1162 · derives from D-1240 · derives from D-1260 · derives from D-1263
 - **Verification:** No invariant and no test checks the world conditions in combat. An agent compares a change
   with that part:
   - complies: a rule of „Zapas poniżej” 1 stick and „Kopnij” chosen in a turn while the backpack holds
@@ -8320,8 +8324,8 @@ The condition „Wytrzymałość” compares the character's stamina (D-1260) wi
   - violates: a world condition read as false in combat, or read of the opponent
 - **Origin:** none
 
-*Rationale:* A condition reads the situation of the character and of its opponent at the moment the character chooses, and the creature's moves are announced, so nothing is left for the creature to choose.
-*Rejected:* percentages — changes the accepted numbers of the thresholds. For conditions that are the character's alone, for the numbers and the reach of „Wytrzymałość” and for the state read in the creature's turn, what was weighed is unknown.
+*Rationale:* A condition reads the situation of the character and of its opponent at the moment the character chooses, and the creature's moves are announced, so nothing is left for the creature to choose. Accepted with the one range for maps and journeys: a program cannot say „flee while the opponent has more than 150 health”; „Odległość od obozu” (D-1575) stands in for it.
+*Rejected:* percentages — changes the accepted numbers of the thresholds; for „Zdrowie przeciwnika” a range up to 300 — the field gets in every program numbers that no map uses, and taking them away later breaks the rules of players. For conditions that are the character's alone, for the numbers and the reach of „Wytrzymałość” and for the state read in the creature's turn, what was weighed is unknown.
 
 ### D-480 — What does a beaten attack leave to the character, and where does it go?
 
@@ -16472,6 +16476,22 @@ The runs of the supplier of a fed attempt (D-477) bring such carcasses out by th
 
 *Rationale:* The stock is what a player gathers on the maps before a map and never a chest given from above (D-477), so the meat of a dish has to come from a beaten animal. A carcass comes only where the list „Wynieś” asks for it (D-480), and no program of a map before „Pustkowie — rozbity wóz” asks for one, so without this rule „pemikan” never reaches the stock of that map. The supplier of a fed attempt fills what its candidate's own program takes (D-477), so where that program takes meat or a dish of it, its carcasses come back also for a list without meat; otherwise the rule acts for lists with meat alone, and the results of the other maps do not move by it. One kind of carcass keeps one count for a list, and the one with the fewest pieces always gives enough. Accepted with it: a map whose creatures leave only a carcass with more pieces gives no meat. Accepted as well: the instrument dresses without the branches of a grown cook, so the meat may cost more there than it costs the player.
 *Rejected:* unknown
+
+### D-1625 — Is the difficulty of a journey measured?
+
+The balance instrument does not measure journeys, and their first numbers come from an agent's trials and are corrected after the author of the game has played them.
+
+- **Scope:** balance-tools · simulation
+- **Based on:** none
+- **Relations:** derives from D-1160 · derives from D-1162
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
+  change with it:
+  - complies: the growth of the opponents of a journey changed after the author of the game has played journeys, with no journey in the balance instrument
+  - violates: a mode of the balance instrument that plays journeys and says how far a program gets
+- **Origin:** none
+
+*Rationale:* A journey cannot be solved and its world is new each time, so there is no share of solved runs to count, and the author judges the difficulty by playing.
+*Rejected:* a measure of how far a good program gets — the author corrects the numbers by playing instead
 
 ## Judging a program
 
