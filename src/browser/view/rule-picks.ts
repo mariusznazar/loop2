@@ -133,6 +133,16 @@ export function absentReason(run: ShownRun): string {
 }
 
 /**
+ * The reason of a cell that finds no resource to point at: a journey tells a player who knows one it
+ * may take that it lies on no revealed tile, as the resource's own cell does; a map does not (D-310).
+ */
+function noResourceReason(run: ShownRun | null, knowsOne: boolean): string {
+  return run !== null && "world" in run && knowsOne
+    ? PICK_REASONS.notInWorld
+    : PICK_REASONS.noTarget;
+}
+
+/**
  * Whether the action of `kind` is picked also with a thing not yet seen (D-310): „Wyczuj” in a journey,
  * which reveals the nearest unrevealed tile the thing lies on. On a map the pick shows the map's things
  * alone.
@@ -214,19 +224,18 @@ function conditionCells(
   // A gone part holds no kind, so no cell is chosen (D-547).
   const heldKind = isGonePart(held) ? null : held.kind;
   // Only a resource or an item can be lacking: a target of any other sort always stands to be named.
-  const lacking: Partial<Record<ConditionTarget, boolean>> = {
-    resource: !knownResources(state).some((resource) => resource.onMap),
-    item: offeredItems(state).length === 0,
-  };
+  const resources = knownResources(state);
+  const lacking: Partial<Record<ConditionTarget, string>> = {};
+  if (!resources.some((resource) => resource.onMap))
+    lacking.resource = noResourceReason(shownRun(state), resources.length > 0);
+  if (offeredItems(state).length === 0) lacking.item = PICK_REASONS.noTarget;
   return (Object.keys(CONDITIONS) as ConditionKind[])
     .filter((kind) => programTakesCondition(programKind, kind))
     .filter((kind) => known.includes(kind) || kind === heldKind)
     .sort((a, b) => CONDITIONS[a].place - CONDITIONS[b].place)
     .map((kind) => {
       const closed = known.includes(kind) && !offered.includes(kind);
-      const missing = lacking[conditionTarget(kind)]
-        ? PICK_REASONS.noTarget
-        : null;
+      const missing = lacking[conditionTarget(kind)] ?? null;
       const reason = closed ? closedConditionReason(state, kind) : missing;
       return {
         value: kind,
@@ -364,23 +373,24 @@ function ownCellReason(
     return programKind === "camp"
       ? PICK_REASONS.branchNotBought
       : branchReason(state);
-  if (
-    takesResource(kind) &&
-    !namesResourceToPick(kind, resources, shownRun(state))
-  )
-    return PICK_REASONS.noTarget;
+  const run = shownRun(state);
+  if (takesResource(kind) && !namesResourceToPick(kind, resources, run)) {
+    const ids = resources.map((resource) => resource.id);
+    return noResourceReason(run, targetableResources(kind, ids).length > 0);
+  }
   if (takesItem(kind) && heldTargets(state, programKind, kind).length === 0)
     return PICK_REASONS.noTarget;
-  if (closed && suppressedAction(kind, suppressedHere(shownRun(state))))
+  if (closed && suppressedAction(kind, suppressedHere(run)))
     return suppressedReason(state);
   return null;
 }
 
 /**
- * The reason „robi to {archetyp}” of an action's cell in a map run (D-289): the archetype of the run's
- * character teaches the action with any target of the data, or with the action itself where it takes
- * none, and then the cell stays open; otherwise, when another archetype of the data teaches it, met or
- * not, the reason stands on the cell. Null outside a map run and for an action no archetype teaches.
+ * The reason „robi to {archetyp}” of an action's cell in a map run or a journey (D-289): the
+ * archetype of its character teaches the action with any target of the data, or with the action itself
+ * where it takes none, and then the cell stays open; otherwise, when another archetype of the data
+ * teaches it, met or not, the reason stands on the cell. Null outside a map run and a journey, and for
+ * an action no archetype teaches.
  */
 function archetypeCellReason(
   state: GameState,
