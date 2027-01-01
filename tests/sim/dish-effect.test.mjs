@@ -1,17 +1,28 @@
 // The working dish of a map run (D-1023, D-58, D-71): the dish a character ate last works from the
 // end of its eating. „Zupa jagodowa” (berrySoup) halves the fall of satiety for 180 game minutes;
 // „Gorący wywar z mchu” (mossBrew) slows the cooling by 25 points for 240, under the one cap of 70 %
-// that it shares with worn clothing and a warm meal. Every number below is written out by hand: a
+// that it shares with worn clothing and a warm meal; „gulasz” (stew) adds 4 damage to „Uderz” alone for
+// 180. A stick strikes for 6, a club for 12, a club thrown for twice that, a kick for 3 and „Iskra” for
+// 12; one rank of „Kontra” takes 2 health at a successful dodge, and seed 1 draws one in the first round.
+// The fox has 30 health and defends against nothing. Every number below is written out by hand: a
 // body cools by 0.0004 × d + 0.00004 × d² °C a minute, d being the degrees the map's air lies below
 // 20 °C (D-387); forestDeep has its air at −6 °C, so 0.0104 + 0.02704 = 0.03744 °C a minute; satiety
 // falls 0.6 a minute; the leather tunic takes 26 % and a warm meal 50 %.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { needNotes } from "../../dist/browser/sim/body.js";
+import { campLanded } from "../../dist/browser/sim/camp-landing.js";
+import {
+  campCharacterMinute,
+  campFrame,
+  campFrameState,
+} from "../../dist/browser/sim/camp-minutes.js";
+import { resolveCombat } from "../../dist/browser/sim/combat.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { createCharacter, restart, send } from "../../dist/browser/sim/game.js";
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
+import { campCharacter, campEntry, campStore, under } from "./camp-fixture.mjs";
 import { programFromRules, ruleActivity } from "./program-fixture.mjs";
 import { newKnowingGame, withEdgeSolved } from "./understanding-fixture.mjs";
 
@@ -20,6 +31,7 @@ const ids = { mapId: "forestDeep", characterId: 1 };
 const IDLE = programFromRules();
 const SOUP = { item: "berrySoup", minutesLeft: 180 };
 const BREW = { item: "mossBrew", minutesLeft: 240 };
+const STEW = { item: "stew", minutesLeft: 180 };
 /** 80 practice give „Jedzenie” level 4 and 3 points, the price of „Ciepły posiłek”. */
 const BOUGHT = { eating: { practice: 80, ranks: { warmMeal: 1 } } };
 
@@ -269,4 +281,127 @@ test("the working dish ends with the map run", () => {
     run: { ...sent.state.run, dish: { item: "berrySoup", minutesLeft: 12 } },
   };
   assert.equal(restart(warmed).state.run.dish, null);
+});
+
+/**
+ * The first turn against the fox of a character of forest whose program is one rule of `action`,
+ * `held` in its main hand, with a working `dish` and the `skills` and `options` of its run.
+ */
+function firstTurn(
+  action,
+  { held = null, dish = STEW, skills = {}, hasNatureEnergy = true } = {},
+) {
+  const program = programFromRules({ condition: { kind: "always" }, action });
+  const { run } = newMapRun(
+    MAPS.forest,
+    1,
+    program,
+    { mapId: "forest", characterId: 1 },
+    { skills, hasNatureEnergy },
+  );
+  const gear = { ...run.character.gear };
+  const gearPieces = { ...run.character.gearPieces };
+  if (held !== null) gear.mainHand = held;
+  if (held === "club") gearPieces.mainHand = pieceOfKind("club");
+  const armed = {
+    ...run,
+    dish,
+    character: { ...run.character, gear, gearPieces },
+  };
+  return resolveCombat(armed, "fox", program).exchanges[0];
+}
+
+const strikeDamage = (held, options) =>
+  firstTurn({ kind: "strike", item: held }, { held, ...options })
+    .characterAction.damage;
+
+test("„Uderz” deals 4 more with every weapon and for every character while the stew works", () => {
+  // decision: D-1023 "For 180 game minutes „Uderz” (D-144) deals 4 more damage with every weapon and for every character"
+  // decision: D-144 "While „gulasz” works (D-1023), „Uderz” deals 4 more damage with every weapon"
+  for (const hasNatureEnergy of [true, false]) {
+    assert.equal(strikeDamage("stick", { hasNatureEnergy }), 10);
+    assert.equal(strikeDamage("club", { hasNatureEnergy }), 16);
+    assert.equal(strikeDamage("stick", { hasNatureEnergy, dish: null }), 6);
+    assert.equal(strikeDamage("club", { hasNatureEnergy, dish: null }), 12);
+  }
+  const turn = firstTurn({ kind: "strike", item: "club" }, { held: "club" });
+  assert.equal(turn.characterAction.creatureHealth, 30 - 16);
+});
+
+test("„Rzuć”, „Kopnij”, „Kontra” and a spell deal the same with the stew as without it", () => {
+  // decision: D-1023 "For 180 game minutes „Uderz” (D-144) deals 4 more damage with every weapon and for every character, while „Rzuć”, „Kopnij”, „Kontra” and the spells deal what they deal without it"
+  // decision: D-144 "While „gulasz” works (D-1023), „Uderz” deals 4 more damage with every weapon, and „Rzuć”, „Kopnij”, „Kontra” and the spells deal what they deal without it."
+  const thrown = { kind: "throwWeapon", item: "club" };
+  const counter = { dodging: { practice: 1000, ranks: { counter: 1 } } };
+  for (const dish of [STEW, null]) {
+    const damageOf = (action, options) =>
+      firstTurn(action, { dish, ...options }).characterAction.damage;
+    assert.equal(damageOf(thrown, { held: "club" }), 24);
+    assert.equal(damageOf({ kind: "kick" }), 3);
+    assert.equal(damageOf({ kind: "spark" }), 12);
+    const turn = firstTurn({ kind: "dodge" }, { dish, skills: counter });
+    assert.equal(turn.creatureAction.defence.damage, 2);
+  }
+});
+
+test("the stew strengthens „Uderz” to the last of its 180 minutes and not after it", () => {
+  // decision: D-1023 "For 180 game minutes „Uderz” (D-144) deals 4 more damage"
+  const eaten = after(eating(runWith(), "stew"), 1);
+  assert.deepEqual(eaten.dish, STEW);
+  const dishAfter = (minutes) => {
+    let dish = eaten.dish;
+    for (let minute = 0; minute < minutes; minute += 1)
+      dish = oneMinute(runWith({ dish })).run.dish;
+    return dish;
+  };
+  assert.deepEqual(dishAfter(179), { item: "stew", minutesLeft: 1 });
+  assert.equal(strikeDamage("stick", { dish: dishAfter(179) }), 10);
+  assert.equal(dishAfter(180), null);
+  assert.equal(strikeDamage("stick", { dish: dishAfter(180) }), 6);
+});
+
+test("the next dish eaten takes the stew's damage away", () => {
+  // decision: D-1023 "Only the dish a character ate last works on it, from the moment it finishes eating it"
+  const run = runWith({ dish: STEW });
+  const { dish } = oneMinute(eating(run, "mossBrew")).run;
+  assert.equal(strikeDamage("stick", { dish }), 6);
+});
+
+test("a stew eaten at the camp gives its satiety alone, and its minutes pass", () => {
+  // decision: D-1028 "„Gulasz” gives a character at the camp its satiety alone"
+  // decision: D-1023 "At the camp they pass with every game minute of the camp"
+  // A mage, whose nature energy would show a return the dish hastened.
+  const who = campCharacter("elementalMage");
+  const eat = { kind: "eat", item: "stew" };
+  const { camp } = campLanded(
+    campStore({ stew: 1 }),
+    who,
+    campEntry({ satiety: 30, natureEnergy: 10, current: under(eat, 15, 1) }),
+  );
+  assert.equal(camp.satiety, 90);
+  assert.equal(camp.natureEnergy, 10);
+  assert.deepEqual(camp.dish, STEW);
+  const game = newKnowingGame();
+  const state = {
+    ...game,
+    team: { ...game.team, characters: [who], chest: { pieces: {} } },
+    camp: {
+      campfireMinutes: 0,
+      emberMinutesLeft: 0,
+      embersUsed: false,
+      leaveAtLeast: {},
+      characters: {
+        [who.id]: campEntry({ satiety: 90, natureEnergy: 10, dish: camp.dish }),
+      },
+      report: [],
+    },
+  };
+  let frame = campFrame(state);
+  for (let minute = 0; minute < 10; minute += 1)
+    frame = campCharacterMinute(frame, 0, false);
+  const lived = campFrameState(frame).camp.characters[who.id];
+  // The whole fall of 0.6 a minute and the plain return of 0.5.
+  assert.equal(lived.satiety, 84);
+  assert.equal(lived.natureEnergy, 15);
+  assert.deepEqual(lived.dish, { item: "stew", minutesLeft: 170 });
 });

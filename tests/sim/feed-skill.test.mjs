@@ -1,4 +1,4 @@
-// „Nakarm — {jedzenie}” grows „Jedzenie” for every character (D-479), „Długi krok” shortens „Idź — wędrowcy”
+// „Nakarm — {jedzenie}” grows „Jedzenie” for every character (D-479), „Długi krok” shortens „Idź — podopieczni”
 // as it shortens „Idź — piec”, and each portion given yields an event with the person and the food. Each case
 // lays those fed on Las for its own time, as in feed.test.mjs.
 import assert from "node:assert/strict";
@@ -62,7 +62,7 @@ test("a portion given grows „Jedzenie” by one for every archetype and no oth
   }
 });
 
-test("„Długi krok” shortens „Idź — wędrowcy” as it shortens „Idź — piec”", () => {
+test("„Długi krok” shortens „Idź — podopieczni” as it shortens „Idź — piec”", () => {
   const withLongStep = Object.fromEntries(
     Object.keys(SKILLS).map((id) => [
       id,

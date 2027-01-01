@@ -1,11 +1,10 @@
 import { ARCHETYPES } from "../sim/data/archetypes.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
-import { FED_GROUP } from "../sim/data/fed-people.js";
 import { FURNACE } from "../sim/data/furnace.js";
 import { MAPS } from "../sim/data/maps.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import type { ResourceId } from "../sim/data/resources.js";
-import { fedTile } from "../sim/fed.js";
+import { fedGroupOf, fedTile } from "../sim/fed.js";
 import { hexCenter, hexCorners, sameHex } from "../sim/hex.js";
 import type { GameState } from "../sim/types.js";
 
@@ -51,7 +50,7 @@ export type PictureTile = {
    */
   furnace: PictureIconPlace | null;
   /**
-   * The icon of those fed on the map, the wanderers, on their tile, or null. It stands there also where
+   * The icon of the group of those fed on the map, on their tile, or null. It stands there also where
    * the tile is not revealed, since the player sees them from the entry (D-19, D-1090), and it is the
    * same whatever their satiety.
    */
@@ -182,7 +181,9 @@ export function terrainPicture(
     const furnace = furnaceHere
       ? { icon: FURNACE.icon, ...places[furnaceSlot] }
       : null;
-    const fed = fedHere ? { icon: FED_GROUP.icon, ...places[fedSlot] } : null;
+    const fed = fedHere
+      ? { icon: fedGroupOf(MAPS[run.mapId])!.icon, ...places[fedSlot] }
+      : null;
     const outline = sameHex(tile.at, run.character.at)
       ? "character"
       : run.current?.stepTo && sameHex(tile.at, run.current.stepTo)

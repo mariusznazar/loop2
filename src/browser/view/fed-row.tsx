@@ -6,13 +6,13 @@
  * Nothing runs when the module is imported.
  */
 import type { MapRun } from "../sim/types.js";
-import { FED_LABEL, fedLines } from "./fed-lines.js";
+import { fedLabel, fedLines } from "./fed-lines.js";
 
 export function FedRow({ run }: { run: MapRun }) {
   const lines = fedLines(run);
   if (lines.length === 0) return null;
   return (
-    <ul className="fed-row" aria-label={FED_LABEL}>
+    <ul className="fed-row" aria-label={fedLabel(run)}>
       {lines.map(({ name, satiety, hunger, dish }) => (
         <li
           key={name}

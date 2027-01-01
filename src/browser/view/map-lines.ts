@@ -1,5 +1,4 @@
 import { CREATURES, type CreatureDef } from "../sim/data/creatures.js";
-import { FED_GROUP } from "../sim/data/fed-people.js";
 import { FURNACE } from "../sim/data/furnace.js";
 import { ITEMS } from "../sim/data/items.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
@@ -7,6 +6,7 @@ import { type MapDef } from "../sim/data/map-defs.js";
 import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
 import { SKILLS } from "../sim/data/skills.js";
 import { silencesPowers } from "../sim/enchanting.js";
+import { fedGroupOf } from "../sim/fed.js";
 import { canSendMap } from "../sim/game.js";
 import {
   expectedTiles,
@@ -141,7 +141,13 @@ export function goalBars(map: MapDef): GoalBar[] {
     );
   if (fedStreak !== undefined)
     add(
-      { kind: "fedStreak", count: 0, required: fedStreak, met: false },
+      {
+        kind: "fedStreak",
+        group: fedGroupOf(map)!,
+        count: 0,
+        required: fedStreak,
+        met: false,
+      },
       streakText(fedStreak),
     );
   if (defeatedAttacks !== undefined)
@@ -252,6 +258,7 @@ export function terrainRows(map: MapDef): TableRow[] {
   if (map.stepMinutes > usual) note = " — drożej niż zwykle";
   else if (map.stepMinutes < usual) note = " — taniej niż zwykle";
   const minutes = minutesWithoutFire(map);
+  const fed = fedGroupOf(map);
   const row = (label: string, value: string, rowNote: string | null = null) =>
     ({ label, value, note: rowNote }) satisfies TableRow;
   return [
@@ -270,7 +277,7 @@ export function terrainRows(map: MapDef): TableRow[] {
     ...(map.furnace === undefined
       ? []
       : [row(FURNACE.name, "widać od wejścia")]),
-    ...(map.fed === undefined ? [] : [row(FED_GROUP.name, "widać od wejścia")]),
+    ...(fed === null ? [] : [row(fed.name, "widać od wejścia")]),
   ];
 }
 
@@ -380,7 +387,7 @@ export function capLines(map: MapDef): PageLine[] {
 export function fedCountLine(map: MapDef): string | null {
   if (map.fed === undefined) return null;
   const count = map.fed.people.length;
-  return `Do nakarmienia: ${count} ${countedName(count, FED_GROUP.counted)}`;
+  return `Do nakarmienia: ${count} ${countedName(count, fedGroupOf(map)!.counted)}`;
 }
 
 /**

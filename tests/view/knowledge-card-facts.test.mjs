@@ -182,7 +182,7 @@ test("a creature shows the open maps it attacks on as Skąd and its loot as Łup
     facts: [
       {
         name: "Skąd",
-        value: "Las — wataha, Zbocze, Las — jar, Las — wataha II",
+        value: "Las — wataha, Zbocze, Las — jar, Las — wataha II, Las — wykrot",
       },
       {
         name: "Łup",

@@ -33,16 +33,18 @@ export function conditionTarget(kind: Condition["kind"]): ConditionTarget {
 
 /**
  * The items a kind of action takes as its target: the items of the data, in the data's order, whose
- * row holds the property the action's row names, and, where the row asks it, that are kept piece by
+ * row holds a property the action's row names, and, where the row asks it, that are kept piece by
  * piece; none for a kind that takes no item. Read from the tables at each call, never kept from the
  * load, so a table the balance instrument lays over the data is read too.
  */
 export function itemTargets(kind: Action["kind"]): ItemId[] {
   const targets = (ACTIONS[kind] as ActionDef).itemTargets;
   if (targets === undefined) return [];
+  const { property, secondProperty = property } = targets;
   return (Object.keys(ITEMS) as ItemId[]).filter(
     (id) =>
-      ITEMS[id][targets.property] !== undefined &&
+      (ITEMS[id][property] !== undefined ||
+        ITEMS[id][secondProperty] !== undefined) &&
       (targets.keptPieceByPiece !== true || keptPieceByPiece(id)),
   );
 }

@@ -67,7 +67,7 @@ const FURNACE_PLACE = {
  */
 const STANDING = { from: 16, to: 48, height: 34 };
 
-/** Where the scene draws those fed with their log, and the character beside them. */
+/** Where the scene draws those fed, the wanderers' log and the character beside them. */
 const FED_PLACE = (() => {
   const spots = [SCENE_FED.log, ...Object.values(SCENE_FED.people)];
   const tall = spots.map(({ picture }) => picture.height);

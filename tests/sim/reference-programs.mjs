@@ -82,6 +82,7 @@ export const equip = (item) => ({ kind: "equip", item });
 export const craft = (item) => ({ kind: "craft", item });
 export const sharpen = (item) => ({ kind: "sharpen", item });
 export const drop = (item) => ({ kind: "drop", item });
+export const dress = (item) => ({ kind: "dress", item });
 export const kick = { kind: "kick" };
 export const dodge = { kind: "dodge" };
 export const wrap = { kind: "wrap" };
@@ -2410,30 +2411,44 @@ export const deadZoneTenBandages = bandageGoalCamp(10, { presses: true });
  * lantern and keeps one soup cooked by its fire. The soup is eaten earlier than a berry, since it fills
  * for twice as long, and every raw berry eaten sooner is one fewer for the pot.
  */
-export const forestDeepSoup = program({
-  take: [
-    ["lantern", 1],
-    ["stick", 10],
-    ["berry", 4],
-  ],
-  bring: ALL_OUT,
-  groups: settlingGroups({
-    fight: STAMINA_FIGHT,
-    berries: 6,
-    eating: [
-      [satietyBelow(65), eatItem("berrySoup")],
-      [satietyBelow(50), eat],
-    ],
-    light: lanternFire,
-    byFire: [
-      {
-        name: "Zupa",
-        when: itemBelow("berrySoup", 1),
-        rules: [[always, cook("berrySoup")]],
-      },
-    ],
-  }),
+export const forestDeepSoup = soupCamp({ bring: ALL_OUT });
+
+/**
+ * For „Las — wataha” with a cook: the camp of `forestDeepSoup`, whose fight holds the wolves of this map
+ * too. It carries out the hides and the fangs they leave, because the knife, the shield and the clothes of
+ * `forestUprootedMeat` are made of them.
+ */
+export const forestPackCook = soupCamp({
+  bring: [...ALL_OUT, ["wolfHide", 15], ["wolfFang", 15]],
 });
+
+/** The camp of a cook who keeps one soup by his fire, with what its trip brings out. */
+function soupCamp({ bring }) {
+  return program({
+    take: [
+      ["lantern", 1],
+      ["stick", 10],
+      ["berry", 4],
+    ],
+    bring,
+    groups: settlingGroups({
+      fight: STAMINA_FIGHT,
+      berries: 6,
+      eating: [
+        [satietyBelow(65), eatItem("berrySoup")],
+        [satietyBelow(50), eat],
+      ],
+      light: lanternFire,
+      byFire: [
+        {
+          name: "Zupa",
+          when: itemBelow("berrySoup", 1),
+          rules: [[always, cook("berrySoup")]],
+        },
+      ],
+    }),
+  });
+}
 
 /** What the cook of „Las — rozstaje” brings the wanderers at once, and what one of them being hungry says. */
 const SOUPS = 7;
@@ -2520,6 +2535,118 @@ export const forestCrossroadsSoups = program({
         [itemBelow("stick", 2), walkTo("stick")],
         [itemBelow("berry", 3), walkTo("berry")],
         [any(itemBelow("stick", 2), itemBelow("berry", 3)), wander],
+        [always, walkToFire],
+      ],
+    },
+  ],
+});
+
+const warmerThan = (value) => ({ ...temperatureBelow(value), opposite: true });
+const fedNotHungry = { ...fedHungry, opposite: true };
+
+/**
+ * For „Las — wykrot”, which keeps every food out and where nothing but the wolves gives meat for the two
+ * lynxes. The carcass of a wolf stands on the list „Wynieś”, without which the wolf leaves none, and the
+ * program dresses it while it holds fewer than five pieces of meat; the hide and the fang go out after
+ * each dressing and the stock of sticks and berries stays small, so that the five places of the next
+ * carcass are free. The frost kills as often as the wolves, so a cook below 35.5 °C warms himself before he goes to
+ * the lynxes, and he takes eighteen sticks, which give the first campfire before he has gathered any. He
+ * feeds the lynxes early, below 70 satiety, because the way to them and back is the time he has no fire
+ * for, and once they are hungry he goes only with four pieces, two rounds for both. He dries a piece for
+ * himself alone: the berries of the map do not feed him, and the lynxes eat the meat raw.
+ */
+export const forestUprootedMeat = program({
+  take: [
+    ["lantern", 1],
+    ["stick", 18],
+  ],
+  bring: [["wolfCarcass", 1]],
+  groups: [
+    {
+      name: "Walka",
+      rules: [
+        [always, dodge],
+        [staminaAtLeast(50), strikeWith("fangKnife")],
+        ...STAMINA_STRIKES,
+      ],
+    },
+    {
+      name: "Jedzenie",
+      rules: [
+        [satietyBelow(55), eatItem("berrySoup")],
+        [satietyBelow(45), eat],
+        [satietyBelow(45), eatItem("driedMeat")],
+        [
+          all(
+            satietyBelow(55),
+            itemBelow("driedMeat", 1),
+            itemBelow("berrySoup", 1),
+          ),
+          craft("driedMeat"),
+        ],
+      ],
+    },
+    {
+      name: "Zimno",
+      when: temperatureBelow(36.5),
+      rules: [
+        [always, lanternFire],
+        [all(temperatureBelow(35.9), itemAtLeast("stick", 2)), walkToFire],
+        [temperatureBelow(36.1), craftFire],
+        [itemBelow("stick", 2), gather("stick")],
+        [all(temperatureBelow(35.9), itemBelow("stick", 2)), walkTo("stick")],
+      ],
+    },
+    {
+      name: "Tusza",
+      when: warmerThan(35.1),
+      rules: [
+        [itemBelow("meat", 5), dress("wolfCarcass")],
+        [always, drop("wolfHide")],
+        [always, drop("wolfFang")],
+      ],
+    },
+    {
+      name: "Rysie",
+      when: warmerThan(35.5),
+      rules: [
+        [fedSatietyBelow(70), feed("meat")],
+        [all(fedHungry, itemAtLeast("meat", 4)), walkToWanderers],
+        [
+          all(fedNotHungry, fedSatietyBelow(70), itemAtLeast("meat", 1)),
+          walkToWanderers,
+        ],
+      ],
+    },
+    {
+      name: "Ognisko",
+      when: itemAtLeast("stick", 8),
+      rules: [
+        [always, walkToFire],
+        [always, explore],
+        [hereBelow("berry", 1), wander],
+        [awayFromFire, craftFire],
+      ],
+    },
+    {
+      name: "Zupa",
+      when: itemBelow("berrySoup", 1),
+      rules: [[always, cook("berrySoup")]],
+    },
+    {
+      name: "Zapasy",
+      rules: [
+        [itemBelow("stick", 8), gather("stick")],
+        [itemBelow("berry", 3), gather("berry")],
+      ],
+    },
+    {
+      name: "Droga",
+      rules: [
+        [always, explore],
+        [itemBelow("stick", 6), walkTo("stick")],
+        [itemBelow("berry", 3), walkTo("berry")],
+        [any(itemBelow("stick", 6), itemBelow("berry", 3)), wander],
         [always, walkToFire],
       ],
     },
@@ -2812,7 +2939,9 @@ export const REFERENCE_PROGRAMS = {
   deadZoneSevenBandages,
   deadZoneTenBandages,
   forestDeepSoup,
+  forestPackCook,
   forestCrossroadsSoups,
+  forestUprootedMeat,
   forestSaplingsRopes,
   forestSaplingsSoups,
   slopeAlpLanterns,
@@ -2896,7 +3025,9 @@ export const REFERENCE_PROGRAM_MAPS = {
   deadZoneSevenBandages: "deadZone",
   deadZoneTenBandages: "deadZone",
   forestDeepSoup: "forestDeep",
+  forestPackCook: "forestPack",
   forestCrossroadsSoups: "forestCrossroads",
+  forestUprootedMeat: "forestUprooted",
   forestSaplingsRopes: "forestSaplings",
   forestSaplingsSoups: "forestSaplings",
   slopeAlpLanterns: "slopeAlp",
@@ -2977,7 +3108,9 @@ export const REFERENCE_PROGRAM_ARCHETYPES = {
   deadZoneSevenBandages: "elementalMage",
   deadZoneTenBandages: "elementalMage",
   forestDeepSoup: "cook",
+  forestPackCook: "cook",
   forestCrossroadsSoups: "cook",
+  forestUprootedMeat: "cook",
   forestSaplingsRopes: "craftsman",
   forestSaplingsSoups: "craftsman",
   slopeAlpLanterns: "elementalMage",
@@ -3123,9 +3256,21 @@ export const REFERENCE_PROGRAM_NEEDS = {
     branches: ["strongerStrike", "quickMeal"],
     gear: ["club", "hideShield", "bandage", "bandage", "bandage"],
   },
+  forestPackCook: { branches: ["strongerStrike", "counter"] },
   forestCrossroadsSoups: {
     branches: ["keenEye", "quickCooking"],
     gear: ["fiberCap", "fiberLeggings"],
+  },
+  forestUprootedMeat: {
+    branches: ["quickMeal", "keenEye", "strongerStrike"],
+    gear: [
+      "fangKnife",
+      "hideShield",
+      "hideCarrier",
+      "leatherTunic",
+      "fiberCap",
+      "fiberLeggings",
+    ],
   },
   forestSaplingsRopes: { branches: ["keenEye", "quickMeal", "quickFlint"] },
   forestSaplingsSoups: { branches: ["keenEye", "quickMeal", "quickFlint"] },

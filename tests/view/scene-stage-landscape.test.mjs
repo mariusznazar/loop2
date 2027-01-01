@@ -429,7 +429,7 @@ test("in any weather the ground and its marks take no more of the sky than the f
 });
 
 // Catches the far wall of a ravine whose foot the mist takes whole, so that its top hangs in the sky.
-test("a layout bounds how much of the sky the foot of its strips, the ground and what stands before them take, and only two ravines do", () => {
+test("a layout bounds how much of the sky the foot of its strips, the ground and what stands before them take, and only two ravines and one lair do", () => {
   const shares = [0, 0.1, 0.5].map((haze) => {
     const { meshes } = landscapeOf(
       { ...EVERY_PART, mostFootHaze: 0.5 },
@@ -453,6 +453,7 @@ test("a layout bounds how much of the sky the foot of its strips, the ground and
     ([, { mostFootHaze }]) => mostFootHaze !== undefined,
   );
   assert.deepEqual(bounded.map(([id]) => id).toSorted(), [
+    "lair3",
     "ravine1",
     "ravine3",
   ]);

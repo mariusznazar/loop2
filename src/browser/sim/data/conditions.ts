@@ -197,12 +197,12 @@ export const CONDITIONS = {
   },
   // It shares the place of „Sytość”, and the tie keeps the order of the data: right after it (D-290).
   fedSatietyBelow: {
-    label: "Sytość wędrowców",
+    label: "Sytość podopiecznych",
     directions: BELOW,
     suggests: { plain: opens("food") },
     group: "body",
     target: "none",
-    description: "Porównuje najniższą sytość wędrowców z liczbą.",
+    description: "Porównuje najniższą sytość podopiecznych z liczbą.",
     place: 2,
     revealedBy: { kind: "fedEntered" },
     unit: "%",

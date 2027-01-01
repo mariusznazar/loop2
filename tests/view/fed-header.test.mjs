@@ -22,12 +22,12 @@ const EXPLORING = programFromRules({
   action: { kind: "explore" },
 });
 
-/** Las asking for 240 minutes of the streak and of the wanderers fed, for the length of the test `t`. */
-function askingFed(t) {
+/** Las asking for 240 minutes of the streak and of those fed, for the length of the test `t`. */
+function askingFed(t, people = ["oldMan", "girl"]) {
   const original = MAPS.forest;
   MAPS.forest = {
     ...original,
-    fed: { at: { col: 2, row: 1 }, people: ["oldMan", "girl"] },
+    fed: { at: { col: 2, row: 1 }, people },
     solving: { streak: 240, fedStreak: 240 },
   };
   t.after(() => {
@@ -73,7 +73,7 @@ async function bars(document, state) {
 }
 
 test("the bar „Najedzeni wędrowcy” stands right after the streak with the numbers in its form", async (t) => {
-  // decision: D-133 "Where the condition asks that those fed on the map stay fed (D-136), a bar „Najedzeni wędrowcy” stands right after the streak, its numbers in the form of those of the streak."
+  // decision: D-133 "Where the condition asks that those fed on the map stay fed (D-136), a bar named after those on the map, „Najedzeni wędrowcy” or „Najedzone rysie”, stands right after the streak, its numbers in the form of those of the streak."
   askingFed(t);
   const state = sent();
   await withPage(async ({ document }) => {
@@ -94,5 +94,18 @@ test("the bar of those fed that is met is marked and the streak beside it is not
     assert.equal(streak.met, false);
     assert.equal(fed.met, true);
     assert.equal(fed.share, "1");
+  });
+});
+
+test("the bar of a map with lynxes reads „Najedzone rysie”", async (t) => {
+  // decision: D-133 "Where the condition asks that those fed on the map stay fed (D-136), a bar named after those on the map, „Najedzeni wędrowcy” or „Najedzone rysie”, stands right after the streak, its numbers in the form of those of the streak."
+  askingFed(t, ["lynx", "lynxKitten"]);
+  const state = sent();
+  await withPage(async ({ document }) => {
+    const run = { ...state.run, streak: 12, fedStreak: 120 };
+    assert.deepEqual(
+      (await bars(document, { ...state, run })).map((bar) => bar.words),
+      ["Passa 12/240", "Najedzone rysie 120/240"],
+    );
   });
 });

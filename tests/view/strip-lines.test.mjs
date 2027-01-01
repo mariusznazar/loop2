@@ -69,6 +69,7 @@ test("the regions stand in the order of the game's regions, each with its maps i
       "forestRavine3",
       "forestPack2",
       "forestPack3",
+      "forestUprooted",
       "forestHunt",
       "forestThreeBears",
       "forestHides",
@@ -289,17 +290,17 @@ const LAS_CIRCLES_KNOWS_COOK = [
     y: 72,
   },
   {
-    id: "forestHunt",
+    id: "forestUprooted",
     state: "padlock",
     name: null,
     icon: null,
-    condition: "?",
+    condition: "? · po: Las — wataha",
     somebody: false,
     x: 3020,
     y: 124,
   },
   {
-    id: "forestThreeBears",
+    id: "forestHunt",
     state: "padlock",
     name: null,
     icon: null,
@@ -309,7 +310,7 @@ const LAS_CIRCLES_KNOWS_COOK = [
     y: 72,
   },
   {
-    id: "forestHides",
+    id: "forestThreeBears",
     state: "padlock",
     name: null,
     icon: null,
@@ -317,6 +318,16 @@ const LAS_CIRCLES_KNOWS_COOK = [
     somebody: false,
     x: 3300,
     y: 124,
+  },
+  {
+    id: "forestHides",
+    state: "padlock",
+    name: null,
+    icon: null,
+    condition: "?",
+    somebody: false,
+    x: 3440,
+    y: 72,
   },
 ];
 
@@ -331,10 +342,10 @@ test("each circle is solved, waiting or a padlock, with the name, the icon, the 
 test("a region's counter counts every map of the data, the share is its solved part in percent, and the strip is as wide as its circles stand", () => {
   const las = regionOf(stripLines(LAS_START, "computer", KNOWN), "Las");
   assert.equal(las.solved, 3);
-  assert.equal(las.total, 24);
-  assert.equal(las.share, 300 / 24);
+  assert.equal(las.total, 25);
+  assert.equal(las.share, 300 / 25);
   assert.equal(las.dimmed, false);
-  assert.equal(las.width, 3380);
+  assert.equal(las.width, 3520);
 });
 
 // decision: D-331 "It opens so when the player enters the screen Mapy from another screen"

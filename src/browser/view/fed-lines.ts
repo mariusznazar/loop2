@@ -4,16 +4,18 @@
  * below the threshold of hunger is marked by the word the body row gives a starving character. Pure:
  * nothing here keeps state or draws. Nothing runs when the module is imported.
  */
-import { FED_GROUP, FED_PEOPLE } from "../sim/data/fed-people.js";
+import { FED_PEOPLE } from "../sim/data/fed-people.js";
 import { MAPS } from "../sim/data/maps.js";
-import { isHungry } from "../sim/fed.js";
+import { fedGroupOf, isHungry } from "../sim/fed.js";
 import type { MapRun } from "../sim/types.js";
 import { satietyNoteText } from "./body-row.js";
 import { dishWords } from "./camp-lines.js";
 import { capitalized } from "./capitalized.js";
 
-/** The name of the list of those fed, which a screen reader reads. */
-export const FED_LABEL = capitalized(FED_GROUP.name);
+/** The name of the list of those fed on the map of a run that has them, which a screen reader reads. Pure. */
+export function fedLabel({ mapId }: Pick<MapRun, "mapId">): string {
+  return capitalized(fedGroupOf(MAPS[mapId])!.name);
+}
 
 /** One of those fed as the screen writes them. */
 export type FedLine = {

@@ -243,7 +243,14 @@ const DATA_LISTS = [
       "meat",
       "driedMeat",
     ],
-    letIn: ["berrySoup", "mossBrew", "mushroomsWithBerries", "stick", "flint"],
+    letIn: [
+      "berrySoup",
+      "mossBrew",
+      "mushroomsWithBerries",
+      "stew",
+      "stick",
+      "flint",
+    ],
     worn: null,
   },
   {
@@ -259,13 +266,13 @@ const DATA_LISTS = [
       "meat",
       "driedMeat",
     ],
-    letIn: ["berrySoup", "mossBrew", "mushroomsWithBerries", "lantern"],
+    letIn: ["berrySoup", "mossBrew", "mushroomsWithBerries", "stew", "lantern"],
     worn: null,
   },
-  // Las — rozstaje lists only what can be eaten and what is dressed or dried into it (D-1092), so no
-  // piece in the hand is listed: no worn one.
-  {
-    id: "forestCrossroads",
+  // The maps that ask for those on them to be fed list only what can be eaten and what is dressed or
+  // dried into it (D-1092), so no piece in the hand is listed: no worn one.
+  ...["forestCrossroads", "forestUprooted"].map((id) => ({
+    id,
     listed: [
       "berry",
       "driedBerry",
@@ -273,6 +280,7 @@ const DATA_LISTS = [
       "berrySoup",
       "mossBrew",
       "mushroomsWithBerries",
+      "stew",
       "wolfCarcass",
       "bearCarcass",
       "meat",
@@ -280,7 +288,7 @@ const DATA_LISTS = [
     ],
     letIn: ["stick", "moss", "lantern"],
     worn: null,
-  },
+  })),
 ];
 
 for (const { id, listed, letIn, worn: held } of DATA_LISTS) {
@@ -381,6 +389,7 @@ test("a food added to the data, and what it is made of, stay out of the maps tha
       "berrySoup",
       "mossBrew",
       "mushroomsWithBerries",
+      "stew",
       "wolfCarcass",
       "bearCarcass",
       "meat",

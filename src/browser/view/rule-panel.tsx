@@ -577,7 +577,7 @@ function RuleEditing({
   if (open.ruleId !== null && rule === undefined) return null;
   if (making.choice !== null) return making.choice;
   const groupId = group.id;
-  const { marks, solving, functions } = editingReadings(
+  const { marks, map, functions } = editingReadings(
     state,
     copy,
     programKind,
@@ -700,7 +700,7 @@ function RuleEditing({
         groupId={groupId}
         ruleId={open.ruleId}
         copy={copy}
-        solving={solving}
+        map={map}
         onCommit={onCommit}
         onCopied={onCopied}
         onDone={close}

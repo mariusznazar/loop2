@@ -1,5 +1,6 @@
 import type { MapDef } from "./map-defs.js";
 import { revelationsOf } from "./conditions.js";
+import { FED_PEOPLE } from "./fed-people.js";
 import { ITEMS } from "./items.js";
 
 /** Whether the tile at `col` and `row` lies on a map of `width` and `height`. */
@@ -42,9 +43,9 @@ function checkFurnace(id: string, map: MapDef): void {
 }
 
 /**
- * Refuses those fed of an empty list or on a tile outside the map, and a count of the minutes they
- * stay fed that is asked without them or is no whole number above zero (D-136), or on a map that
- * lets food come from the chest (D-1092).
+ * Refuses those fed of an empty list, of two groups or on a tile outside the map, and a count of the
+ * minutes they stay fed that is asked without them or is no whole number above zero (D-136), or on a
+ * map that lets food come from the chest (D-1092).
  */
 function checkFed(id: string, map: MapDef): void {
   const { fed, solving } = map;
@@ -52,6 +53,8 @@ function checkFed(id: string, map: MapDef): void {
   if (fed !== undefined) {
     if (fed.people.length === 0)
       throw new Error(`the map ${id} holds an empty list of those fed`);
+    if (new Set(fed.people.map((each) => FED_PEOPLE[each].group)).size > 1)
+      throw new Error(`the map ${id} names those fed of two groups`);
     if (!liesOn(fed.at, map))
       throw new Error(
         `the tile of those fed of the map ${id} does not lie on it`,

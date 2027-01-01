@@ -453,7 +453,7 @@ An enchantment is the power that a mage has put into one piece of an item and th
 
 ## those fed
 
-Those fed are the people whom the data of a game map name for the character to feed on it, whether
+Those fed are the people or animals whom the data of a game map name for the character to feed on it, whether
 or not any food has reached them yet and whether they are hungry or not.
 
 - **Not:** none

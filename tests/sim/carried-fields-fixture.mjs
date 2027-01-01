@@ -445,7 +445,7 @@ export function faults(fields, skipped) {
 /** The full documents of the current version without a journey, which the older versions read too. */
 export const made = Object.values(DOCUMENTS);
 
-/** Those with a journey, which the current version alone holds. */
+/** Those with a journey, read under the current version alone: a journey of version 50 is read the same. */
 export const withJourneys = [WITH_JOURNEY, ...Object.values(JOURNEY_DOCUMENTS)];
 
 /** The oldest version whose fields are checked; the reader carries versions 24 and 25 too (D-206). */

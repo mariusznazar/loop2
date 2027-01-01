@@ -58,7 +58,7 @@ names a map of another archetype, with a sentence that names the map.
   opens), `wastelandDen2` (Pustkowie — legowisko II), `wasteland2` and `wasteland3` (Pustkowie II and
   III), `slope` (Zbocze, which Las — głębiej opens),
   `slopeRidge` (Zbocze — grań, which Zbocze opens), `slopeRidge2` and `slopeRidge3` (Zbocze — grań II
-  and III), `slope2` and `slope3` (Zbocze II and III), `forestCrossroads` (Las — rozstaje, the map of
+  and III), `slope2` and `slope3` (Zbocze II and III), `forestCrossroads` (Las — rozstaje, the first map of
   the cook, which Las — głębiej opens), the four order maps of the craftsman, each
   opened by Zbocze and each followed by its rung: `forestGlade` and `forestGlade2` (Las — polana and
   II), `slopeScree` and `slopeScree2` (Zbocze — rumowisko and II), `slopePass` and `slopePass2`
@@ -75,7 +75,7 @@ names a map of another archetype, with a sentence that names the map.
   then `forestLair` (Las — matecznik), `forestRavine`
   (Las — jar, which Las — wataha opens, as it opens Las — matecznik), `deadZone` (Martwa strefa, which
   Las — jar opens), `deadZone2` and `deadZone3` (Martwa strefa II and III), `forestRavine2` and
-  `forestRavine3` (Las — jar II and III), `forestPack2` and `forestPack3` (Las — wataha II and III);
+  `forestRavine3` (Las — jar II and III), `forestPack2` and `forestPack3` (Las — wataha II and III), `forestUprooted` (Las — wykrot, which Las — wataha opens, the cook's map);
   last the five maps for a mage with the things of the craftsman: `forestHunt` (Las — naganka, which
   Las — wataha III opens), `forestThreeBears` (Las — trzy niedźwiedzie) and `wastelandHush`
   (Pustkowie — głusza), both of which Las — naganka opens, `forestHides` (Las — łowisko, which
@@ -164,7 +164,7 @@ Every map goes through this check before a package is defined.
    npm run --silent balance -- check-map --overlay .runs/<name>.json
    ```
 
-   It prints one row for each map the overlay adds and each reference program (74 programs; about 1
+   It prints one row for each map the overlay adds and each reference program (76 programs; about 1
    minute 20 seconds for one map on 19 threads was taken with the older set of 42). Narrow it with
    `--maps <id>` and `--programs <id,id>`, or write the table with `--out <path>` outside the tracked
    files.
@@ -241,11 +241,12 @@ tables show the mage's:
 Measured with the craftsman: Zbocze (beside the character of the tables, best share 22 %), Las — polana.
 ```
 
-The cook measures one map alone, Las — rozstaje, and beside the mage Las — głębiej, which opens it and
-for which a program of his is written. What only the cook measures gives nothing to a measurement with
+The cook measures two maps alone, Las — rozstaje and Las — wykrot, and beside the mage Las — głębiej,
+which opens Las — rozstaje, and Las — wataha, which opens Las — wykrot and for which a program of his is
+written. What only the cook measures gives nothing to a measurement with
 another archetype, while the cook takes the stocks of every map before his (D-982). On Las — rozstaje
-his best program solved 86 % of the seeds 1-100. With the opener's character it solved 29 %, against
-91 % of the cook's best program on Las — głębiej, so the map is harder than its opener.
+his best program solved 84 % of the seeds 1-100. With the opener's character it solved 29 %, against
+68 % of the cook's best program on Las — głębiej, so the map is harder than its opener.
 
 Each map is measured from the state the maps before it give. The maps before a map are those that
 stand before it in the order of the rows of
@@ -303,10 +304,16 @@ the mage in the same way, both with no clothes and the same branches: `slopeAlpL
 and lives on the berries of the map, and `slopeAlpSoups` brings four berry soups and seeks no berries
 while one is left. A comparison of that map names `slopeAlpSoups` as `--thing-program`.
 
-The cook has two programs. `forestDeepSoup`, written for „Las — głębiej”, lights with the lantern, keeps
+The cook has four programs. `forestDeepSoup`, written for „Las — głębiej”, lights with the lantern, keeps
 one berry soup cooked and fights the foxes that attack there. `forestCrossroadsSoups`, written for „Las —
-rozstaje”, takes two lanterns, stores seven soups by its campfire and only then goes to the wanderers,
-whom it feeds again whenever one of them falls below 45 satiety (the condition „Sytość wędrowców”).
+rozstaje”, takes two lanterns, stores seven soups by its campfire and only then goes to those it feeds
+(podopieczni), the wanderers of that map, whom it feeds again whenever one of them falls below 45 satiety
+(the condition „Sytość podopiecznych”). `forestPackCook`, written for „Las — wataha”, is the camp of
+`forestDeepSoup` that also carries out the hides and the fangs the wolves leave, since the knife, the
+shield and the clothes of `forestUprootedMeat` are made of them. `forestUprootedMeat`, written for „Las —
+wykrot”, where nothing but the wolves gives meat for the two lynxes, dresses each wolf's carcass, takes the
+hide and the fang out after each dressing, keeps the stock of sticks small, warms itself below 35.5 °C,
+feeds the lynxes early and dries a piece of meat for itself alone, since the lynxes eat the meat raw.
 
 A reference program names the passive branches, the gear and the enchantments it needs in
 `REFERENCE_PROGRAM_NEEDS`, another export of the same file, by the program's identifier; the program itself
@@ -478,7 +485,7 @@ second table the command always prints one line with its result, the maps checke
 failed, named, and no branch or skill:
 
 ```
-Every rule of the best program usable by the character built for its map: 50 maps checked, none failed.
+Every rule of the best program usable by the character built for its map: 51 maps checked, none failed.
 ```
 
 A failure names the maps, as `1 failed: Las — matecznik`. Every map named there is a failure, as a
@@ -889,8 +896,8 @@ The flags of a program give it what it uses:
   writes each program with that list as `tripPlan.take`.
 
 A flag with nothing to give is left out. A program of another archetype on a map that the mage measures
-(today two, `slopeFlintCamp` of the craftsman on Zbocze and `forestDeepSoup` of the cook on Las —
-głębiej) takes an overlay that writes its archetype into `measuredBy` of that map; without it `sweep`
+(today three, `slopeFlintCamp` of the craftsman on Zbocze, `forestDeepSoup` of the cook on Las —
+głębiej and `forestPackCook` of the cook on Las — wataha) takes an overlay that writes its archetype into `measuredBy` of that map; without it `sweep`
 plays the program with the mage, who can neither strike a fire nor light a lantern:
 
 ```json
@@ -980,7 +987,7 @@ included, and the run of the workflow from its start to its end 60 min 19 s: mea
 of the workflow. The quick measurement was not measured there.
 
 The times below were taken on an older set of the game, 29 maps and at most 47 reference programs; the
-game now has 50 maps and 74 programs, so expect more. `progression` over every map of that set, on
+game now has 51 maps and 76 programs, so expect more. `progression` over every map of that set, on
 seeds 1-500 and `--jobs 8`, measured once each on the commit `0af24ea2` on 2026-12-24, one after another, on this
 computer: 20 logical processors (6 performance cores of two threads each and 8 efficiency cores) and
 32 GB of memory, 10 to 19 GB of it free at the lowest, beside other agent sessions whose load was not

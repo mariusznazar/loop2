@@ -20,7 +20,7 @@ import { functionLook } from "../../dist/browser/view/icon-look.js";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { CAMPFIRE } from "../../dist/browser/sim/data/campfire.js";
 import { FURNACE } from "../../dist/browser/sim/data/furnace.js";
-import { FED_GROUP } from "../../dist/browser/sim/data/fed-people.js";
+import { FED_GROUPS } from "../../dist/browser/sim/data/fed-people.js";
 import {
   CREATURES,
   MOVE_KINDS,
@@ -238,7 +238,10 @@ const MEANINGS = [
   ["extinguished campfire", CAMPFIRE.extinguished.icon],
   ["furnace", FURNACE.icon],
   ["function", PROGRAM_FUNCTIONS.icon],
-  ["those fed on a map", FED_GROUP.icon],
+  ...Object.entries(FED_GROUPS).map(([id, group]) => [
+    `those fed ${id}`,
+    group.icon,
+  ]),
   ...Object.entries(ACTIONS).map(([id, action]) => [
     `action ${id}`,
     action.icon,
@@ -830,6 +833,8 @@ const PACK_OF_SPRITE = {
   "forest-tree-snow.png": "Pixel Crawler",
   "fed-girl.png": OWN_DRAWING,
   "fed-log.png": OWN_DRAWING,
+  "fed-lynx-kitten.png": OWN_DRAWING,
+  "fed-lynx.png": OWN_DRAWING,
   "fed-old-man.png": OWN_DRAWING,
   "fox-bite.png": OWN_DRAWING,
   "fox-death.png": OWN_DRAWING,
