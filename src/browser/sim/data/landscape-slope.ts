@@ -537,4 +537,32 @@ export const SLOPE_LAYOUTS = {
     groundEnd: 102,
     plaques: { left: { x: 40, y: 50 }, right: { x: 272, y: 50 } },
   },
+  /** The hut: the slope climbs to the right and stays bare there, so that the hut stands alone before it (D-622); a bent pine and creeping pine crowd the left, with a flat slab before them. */
+  slope13: {
+    kind: "slope",
+    strips: [{ picture: PICTURES.riseRight, x: 168, y: 104, mirrored: false }],
+    marks: [
+      {
+        picture: PICTURES.rockSmall,
+        x: 126,
+        near: 119,
+        far: 110,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.rockSmall,
+        x: 62,
+        near: 148,
+        far: 136,
+        mirrored: false,
+      },
+    ],
+    things: [
+      { picture: PICTURES.creeping, x: 108, y: 108, mirrored: false },
+      { picture: PICTURES.pine, x: 48, y: 115, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: 102,
+    plaques: { left: { x: 44, y: 60 }, right: { x: 300, y: 50 } },
+  },
 } as const satisfies Record<string, SceneLayout>;
