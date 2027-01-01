@@ -1,5 +1,7 @@
 import {
   coolingIn,
+  healthRegainOf,
+  healthRegainOfDish,
   needNotes,
   type SatietyNote,
   type TemperatureNote,
@@ -423,22 +425,22 @@ function worksWords(item: ItemId): string {
 
 /**
  * What the sentence of a dish that hastens a return says of it. Nature energy is hastened by the percent.
- * The return of health is explained with the rate of the character, ranks included, of which the dish
- * multiplies the data's base alone (D-387), so its sentence names what the dish adds a minute (D-1027).
+ * The return of health is explained with the rate of the character, ranks included, so the sentence of
+ * the dish names what the rules of the game say it adds to that rate a minute (D-1027).
  */
 const HASTENS_WORDS: Record<
   DishReturn,
-  (item: ItemId, still: string, percent: number) => string
+  (dish: WorkingDish, still: string, percent: number, ranks: number) => string
 > = {
-  natureEnergy: (item, still, percent) => {
+  natureEnergy: ({ item }, still, percent) => {
     const hasten =
       ITEMS[item].gender === "plural" ? "przyspieszają" : "przyspiesza";
     return ` ${worksWords(item)} ${still} i ${hasten} ten powrót o ${percent} %.`;
   },
-  health: (item, still, percent) => {
-    const adds = ITEMS[item].gender === "plural" ? "dodają" : "dodaje";
-    const added = (BALANCE.body.healthRegain * percent) / 100;
-    return ` ${worksWords(item)} ${still} i ${adds} do tego powrotu ${plain(added)} na minutę.`;
+  health: (dish, still, _percent, ranks) => {
+    const adds = ITEMS[dish.item].gender === "plural" ? "dodają" : "dodaje";
+    const added = healthRegainOfDish(dish, ranks);
+    return ` ${worksWords(dish.item)} ${still} i ${adds} do tego powrotu ${plain(added)} na minutę.`;
   },
 };
 
@@ -447,13 +449,15 @@ const HASTENS_WORDS: Record<
  * dish works on that value (D-450, D-1027). The one of a dish that strengthens an action names that
  * action alone, since the dish strengthens no other blow. The brew adds no sentence where the clothing
  * `worn` and the warm `meal` take away the cap of D-58 with it or without it, so that it slows nothing;
- * it stands before the sentence of the warm meal.
+ * it stands before the sentence of the warm meal. `ranks` is what bought ranks add to the return of
+ * health.
  */
 function dishSentence(
   id: BodyCellId,
   dish: WorkingDish | null,
   worn: Worn,
   meal: WarmMeal | null,
+  ranks: number,
 ): string {
   const effect = effectUnder(dish, id);
   if (dish === null || effect === null) return "";
@@ -471,7 +475,7 @@ function dishSentence(
       return ` ${upperFirst(name)} działa ${still}: ciało stygnie o ${percent} % wolniej.`;
     },
     hastens: ({ what, percent }) =>
-      HASTENS_WORDS[what](dish.item, still, percent),
+      HASTENS_WORDS[what](dish, still, percent, ranks),
     strengthens: ({ action, damage }) =>
       ` ${worksWords(dish.item)} ${still}: „${ACTIONS[action].label}” zadaje ${damageCount(damage)} więcej.`,
   });
@@ -566,7 +570,8 @@ export function bodyExplanation(
   const rules = BALANCE.body;
   const meal = run?.warmMeal ?? null;
   const dish = run?.dish ?? null;
-  const working = dishSentence(id, dish, character, meal);
+  const ranks = skillBonus(character.skills ?? {}, "healthRegain");
+  const working = dishSentence(id, dish, character, meal, ranks);
   switch (id) {
     case "temperature": {
       const cooling = insulatedCooling(
@@ -594,8 +599,7 @@ export function bodyExplanation(
     case "natureEnergy":
       return `${natureEnergyExplanation()}${working}`;
     case "health": {
-      const regain =
-        rules.healthRegain + skillBonus(character.skills ?? {}, "healthRegain");
+      const regain = healthRegainOf(null, ranks);
       return `Poza walką zdrowie spada o ${plain(rules.healthLossChilled)} na minutę, gdy postać marznie, i o kolejne ${plain(rules.healthLossStarving)}, gdy głoduje, a gdy ani nie marznie, ani nie głoduje, wraca o ${plain(regain)} na minutę. W walce spada od ciosów stworzeń. Przy zerze postać ginie.${working}`;
     }
   }

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { campView } from "../../dist/browser/sim/camp-pick.js";
 import { CONDITIONS } from "../../dist/browser/sim/data/conditions.js";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { conditionHolds } from "../../dist/browser/sim/program.js";
 import { checkProgram } from "../../dist/browser/sim/program-check.js";
@@ -27,8 +28,8 @@ function runWithDish(minutesLeft) {
   return { ...run, dish };
 }
 
-test("the condition is in the group Ciało, after „Miejsce wyposażenia”, with the numbers 0 to 240 and 1 at first", () => {
-  // decision: D-376 "Every character has „Działanie potrawy”: 0 to 240 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1023), 0 where none works."
+test("the condition is in the group Ciało, after „Miejsce wyposażenia”, with the numbers 0 to 480 and 1 at first", () => {
+  // decision: D-376 "Every character has „Działanie potrawy”: 0 to 480 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1023), 0 where none works."
   // decision: D-290 "„Ugotuj” and „Ugotuj w garnku” stand in this order right after „Zjedz” in Żywność, and the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało."
   const def = CONDITIONS.dishBelow;
   assert.ok(def, "the data lists the condition");
@@ -43,12 +44,22 @@ test("the condition is in the group Ciało, after „Miejsce wyposażenia”, wi
   });
   assert.equal(def.defaultValue, 1);
   assert.equal(def.min, 0);
-  assert.equal(def.max, 240);
+  assert.equal(def.max, 480);
   assert.equal(def.step, 1);
   assert.equal(def.unit, "min");
 });
 
-test("the program takes 0 to 240 minutes in steps of 1 in both directions, and refuses what lies outside", () => {
+// Catches a dish that lasts longer than a rule can ask about: a new one, or a longer one, in the data.
+test("no dish works longer than the condition reaches", () => {
+  // decision: D-376 "Every character has „Działanie potrawy”: 0 to 480 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1023), 0 where none works."
+  const dishes = Object.values(ITEMS).filter((item) => item.dish);
+  assert.ok(dishes.length > 0, "the data holds dishes");
+  for (const { name, dish } of dishes) {
+    assert.ok(dish.effect.minutes <= CONDITIONS.dishBelow.max, name);
+  }
+});
+
+test("the program takes 0 to 480 minutes in steps of 1 in both directions, and refuses what lies outside", () => {
   // decision: D-376 "The program check refuses a number that is no finite number, lies outside the range or off the step"
   const checked = (value, opposite) =>
     checkProgram(
@@ -58,17 +69,17 @@ test("the program takes 0 to 240 minutes in steps of 1 in both directions, and r
       }),
       null,
     ).groups[0].rules[0].condition;
-  for (const value of [0, 1, 240]) {
+  for (const value of [0, 1, 241, 480]) {
     assert.deepEqual(checked(value, false), dishBelow(value, false));
     assert.deepEqual(checked(value, true), dishBelow(value, true));
   }
-  for (const value of [-1, 241, 0.5, "1"]) {
+  for (const value of [-1, 481, 0.5, "1"]) {
     assert.throws(() => checked(value, false), undefined, `value ${value}`);
   }
 });
 
 test("„poniżej” holds while the working dish has fewer minutes left than the number", () => {
-  // decision: D-376 "Every character has „Działanie potrawy”: 0 to 240 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1023), 0 where none works."
+  // decision: D-376 "Every character has „Działanie potrawy”: 0 to 480 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1023), 0 where none works."
   const holds = (minutesLeft, value) =>
     conditionHolds(runWithDish(minutesLeft), dishBelow(value));
   assert.equal(holds(140, 140), false, "140 minutes left, not below 140");
@@ -85,7 +96,7 @@ test("„co najmniej” holds from the number up, and is the reverse of „poni�
 });
 
 test("with no working dish the condition reads 0 minutes: „poniżej 1” holds, „co najmniej 1” does not", () => {
-  // decision: D-376 "Every character has „Działanie potrawy”: 0 to 240 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1023), 0 where none works."
+  // decision: D-376 "Every character has „Działanie potrawy”: 0 to 480 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1023), 0 where none works."
   const run = runWithDish(null);
   assert.equal(conditionHolds(run, dishBelow(1)), true);
   assert.equal(conditionHolds(run, dishBelow(1, true)), false);
