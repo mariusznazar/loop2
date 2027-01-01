@@ -393,6 +393,11 @@ header .failure-line {
   .menu-bar-way-back {
     flex-basis: 100%;
   }
+
+  /* The link stands in the middle, as each way back in its row of the bar does. */
+  .journey-sign {
+    justify-content: center;
+  }
 }
 
 /*
