@@ -253,14 +253,19 @@ function archetypeOfSource({ archetype = CREATED_ARCHETYPE }) {
 
 /**
  * The candidate or the supplier `source` with the carcasses that `list` counts its meat as, those its
- * runs can win, on the list „Wynieś” of its program, each up to the count of `list` (D-1352); `source`
- * itself where there are none, so that the runs of a list with no meat stay the same.
+ * runs can win, on the list „Wynieś” of its program, each up to the count of `list`, the entries of one
+ * carcass added together, since a trip list names an item once (D-1352, D-952); `source` itself where
+ * there are none, so that the runs of a list with no meat stay the same.
  */
 function bringingCarcasses(source, list) {
-  const won = list.filter(
-    ({ item, forMeat }) =>
-      forMeat && winsCarcass(item, source.mapId, archetypeOfSource(source)),
-  );
+  const won = Object.entries(
+    needOf(
+      list.filter(
+        ({ item, forMeat }) =>
+          forMeat && winsCarcass(item, source.mapId, archetypeOfSource(source)),
+      ),
+    ),
+  ).map(([item, count]) => ({ item, count }));
   if (won.length === 0) return source;
   const { program } = source;
   const bring = program.tripPlan.bring.map((entry) => ({
@@ -270,9 +275,9 @@ function bringingCarcasses(source, list) {
       won.find(({ item }) => item === entry.item)?.count ?? 0,
     ),
   }));
-  const added = won
-    .filter(({ item }) => !bring.some((entry) => entry.item === item))
-    .map(({ item, count }) => ({ item, count }));
+  const added = won.filter(
+    ({ item }) => !bring.some((entry) => entry.item === item),
+  );
   const tripPlan = { ...program.tripPlan, bring: [...bring, ...added] };
   return { ...source, program: { ...program, tripPlan } };
 }

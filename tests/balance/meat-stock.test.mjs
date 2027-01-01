@@ -9,7 +9,12 @@ import {
 import { givenTo, makeFromStock, rawListOf } from "../../balance/craftwork.mjs";
 import { makeState } from "../../balance/engine.mjs";
 import { needsOf } from "../../balance/program-needs.mjs";
-import { stockFor, stockSteps, stocksFor } from "../../balance/stock.mjs";
+import {
+  fedAttempts,
+  stockFor,
+  stockSteps,
+  stocksFor,
+} from "../../balance/stock.mjs";
 import { REFERENCE_PROGRAMS, program } from "../sim/reference-programs.mjs";
 
 // The meat of the stock of a list „Zabierz” (D-1352). By the data of the items a wolf's carcass is
@@ -38,7 +43,7 @@ const DEEP = byCook("forestDeep", "forestDeepSoup");
 const firstChunks = (takes, candidates) =>
   stockSteps({ takes, candidates, practice: {} }).next().value;
 
-// decision: D-1352 "Where the list that a stock is to bring out (D-477) asks for meat, itself or as an ingredient of a dish (D-1292), the meat counts as the carcasses it is dressed from, by the numbers that the game's data give „Opraw”, rounded up, with no branch and no chance."
+// decision: D-1352 "Where the list that a stock is to bring out (D-477) asks for meat, itself or as an ingredient of a dish (D-1292), the meat counts as the carcasses of the one kind that gives the fewest pieces of it, by the numbers that the game's data give „Opraw”, rounded up, with no branch and no chance."
 test("a list with meat asks for carcasses, the meat of all its entries counted together and rounded up", () => {
   const carcassesFor = (list) =>
     rawListOf(list).find(({ item }) => item === "wolfCarcass")?.count;
@@ -141,7 +146,7 @@ test("a candidate with no creature that leaves a carcass, and one measured with 
 
 // Catches the runs of a list with no meat changed by the rule, also where another list beside it asks for
 // meat and where a program takes a carcass itself. The start of a chunk is what its runs depend on.
-// decision: D-1352 "A list that asks for no meat in either way is brought out as if this rule did not stand."
+// decision: D-1352 "Save for the supplier of a fed attempt, a list that asks for no meat in either way is brought out as if this rule did not stand."
 test("a list with no meat keeps its runs and its stock, alone and beside a list with meat", () => {
   const soups = rawListOf([{ item: "berrySoup", count: 3 }]);
   const carcass = rawListOf([{ item: "wolfCarcass", count: 1 }]);
@@ -188,6 +193,7 @@ test("the runs bring out as many carcasses as the list asks beside what the prog
 
 // Catches a supplier that never brings the carcasses its candidate's dish is made of, so the fill ends
 // short, and one that brings them where the target asks for none.
+// decision: D-1352 "The runs of the supplier of a fed attempt (D-477) bring such carcasses out by the same rule for the meat of the list, and beside them for the meat that the program of its candidate takes on its own list „Zabierz”, itself or as an ingredient of a dish, up to the fill target, whatever the list that the stock is to bring out asks for."
 test("the supplier of a fed attempt brings out the carcasses of the dish its candidate takes", () => {
   const take = [{ item: "moss", count: 1 }];
   const fedWith = (named, target) => {
@@ -214,6 +220,38 @@ test("the supplier of a fed attempt brings out the carcasses of the dish its can
   assert.deepEqual(fedWith([["pemmican", 2]], target), target);
   assert.deepEqual(fedWith([["wolfCarcass", 2]], target), []);
   assert.deepEqual(fedWith([["pemmican", 2]], []), []);
+});
+
+// Catches the carcass named twice on the supplier's list „Wynieś”, which the game refuses, where both the
+// measured list and the dish its candidate takes ask for meat.
+// decision: D-1352 "The runs of the supplier of a fed attempt (D-477) bring such carcasses out by the same rule for the meat of the list, and beside them for the meat that the program of its candidate takes on its own list „Zabierz”, itself or as an ingredient of a dish, up to the fill target, whatever the list that the stock is to bring out asks for."
+test("the supplier of a fed attempt goes out where the list and its candidate's dish both ask for meat", () => {
+  const take = rawListOf([{ item: "pemmican", count: 1 }]);
+  const steps = stockSteps({
+    takes: [take],
+    practice: {},
+    maxRuns: 1,
+    candidates: [
+      {
+        ...byCook("wastelandWreck", "wastelandWreckPemmican"),
+        feed: { ...PACK, target: [{ item: "wolfCarcass", count: 2 }] },
+      },
+    ],
+  });
+  steps.next();
+  const nothing = { runs: 1, complete: false, chest: {}, chestPieces: [] };
+  const [{ name, args }] = steps.next([[nothing]]).value;
+  assert.equal(name, "fedAttempts", "precondition: no stock is whole");
+  const [attempt] = fedAttempts(args);
+  assert.equal(attempt.feederMapId, "forestPack");
+  assert.ok(attempt.runs >= 1);
+  // One carcass for the list and two for the fill target, added together (D-952).
+  assert.deepEqual(
+    args.candidate.feed.program.tripPlan.bring.filter(
+      ({ item }) => item === "wolfCarcass",
+    ),
+    [{ item: "wolfCarcass", count: 3 }],
+  );
 });
 
 // Catches meat made without a carcass used up, more carcasses dressed than the dish needs, and the bear's

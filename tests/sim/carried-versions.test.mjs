@@ -1500,6 +1500,20 @@ for (const older of [DOCUMENT_OF_51, DOCUMENT_OF_52]) {
   });
 }
 
+// Catches a carrying that gives a dish, its recipe or a solving of a map which its version did not have.
+test("the document of version 52 brings neither of the two dishes nor of the two maps that came after it", () => {
+  const { state } = carried(DOCUMENT_OF_52);
+  assert.deepEqual(state.solvedMaps, [
+    "forestEdge",
+    "forest",
+    "forestUprooted",
+  ]);
+  for (const dish of ["pemmican", "herbBroth"]) {
+    assert.equal(state.understanding.items.includes(dish), false, dish);
+    assert.equal(state.team.chest.pieces[dish] ?? 0, 0, dish);
+  }
+});
+
 for (const older of [DOCUMENT_OF_44, DOCUMENT_OF_45, DOCUMENT_OF_46]) {
   test(`„Kopnij w łapę” of version ${older.version} is carried as „Kopnij” in a function and in the copy of the map run, and a loop whose program holds it ends as any other`, () => {
     // invariant: saved-game-reader

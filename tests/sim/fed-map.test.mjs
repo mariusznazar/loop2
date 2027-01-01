@@ -158,7 +158,11 @@ test("a map that keeps a resource off the tile of those fed and has none to feed
           ...ROWS.forestCrossroads,
           fed: undefined,
           solving: { streak: 240 },
-          resources: [{ id: "berry", density: 1, stock: 1, offFedTile: true }],
+          // One resource with the mark is enough.
+          resources: [
+            { id: "stick", density: 1, stock: 1 },
+            { id: "berry", density: 1, stock: 1, offFedTile: true },
+          ],
         },
       }),
     /trial .*feed/,
