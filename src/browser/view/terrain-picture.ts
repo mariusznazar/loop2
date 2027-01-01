@@ -10,7 +10,13 @@ import { hexCenter, hexCorners, sameHex } from "../sim/hex.js";
 import { CAMP } from "../sim/journey-tiles.js";
 import { shownRun } from "../sim/outing.js";
 import type { GameState, Hex, ShownRun } from "../sim/types.js";
-import { resourceOrder, seenTiles, type SeenTile } from "./tile-list.js";
+import { campArrow } from "./camp-arrow.js";
+import {
+  resourceOrder,
+  seenTiles,
+  surroundingTiles,
+  type SeenTile,
+} from "./tile-list.js";
 
 /** Where an icon is drawn. */
 export type PictureIconPlace = {
@@ -77,8 +83,13 @@ export type TerrainPicture = {
    */
   left?: number;
   top?: number;
+  /** The points of the arrow to the camp of a journey, or null where the camp is near (D-1476); absent on a map. */
+  campArrow?: string | null;
   tiles: PictureTile[];
 };
+
+/** What of a journey is drawn: all that is known of its world, or the surroundings of its character. */
+export type JourneyScope = "world" | "surroundings";
 
 /** The tile radius the game draws with by default; the kitchen-sink page uses it too. */
 export const TILE_SIZE = 24;
@@ -245,12 +256,17 @@ const drawnOfJourney = new WeakMap<
   { from: string; drawn: PictureTile }
 >();
 
-/** The tiles of a journey that are drawn, placed around the camp; the drawing is as large as holds them all. */
+/**
+ * The tiles of a journey that are drawn, placed around the camp; the drawing is as large as holds them
+ * all. That of the world starts and ends on whole pixels, so that its icons, which stand on whole
+ * pixels from the middle of the camp, stay sharp at the size they are drawn in (D-512).
+ */
 function journeyPicture(
   run: ShownRun,
-  tiles: readonly SeenTile[],
+  scope: JourneyScope,
   size: number,
 ): TerrainPicture {
+  const tiles = scope === "world" ? seenTiles(run) : surroundingTiles(run);
   const resources = resourceOrder(run);
   const corners = hexCorners(size);
   let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
@@ -273,6 +289,10 @@ function journeyPicture(
     drawnOfJourney.set(tile, { from, drawn });
     return drawn;
   });
+  if (scope === "world") {
+    [left, top] = [Math.floor(left), Math.floor(top)];
+    [right, bottom] = [Math.ceil(right), Math.ceil(bottom)];
+  }
   return {
     width: right - left,
     height: bottom - top,
@@ -280,6 +300,7 @@ function journeyPicture(
     offsetY: 0,
     left,
     top,
+    campArrow: campArrow(run.character.at, size),
     tiles: drawnTiles,
   };
 }
@@ -287,16 +308,18 @@ function journeyPicture(
 /**
  * The terrain of the run as plain data for drawing; pure, no DOM, no number of stock or of the
  * minutes of a campfire or the furnace. A burning stick is not drawn: it stands only in the list of revealed tiles.
+ * `scope` is read on a journey alone.
  */
 export function terrainPicture(
   state: GameState,
   size = TILE_SIZE,
+  scope: JourneyScope = "world",
 ): TerrainPicture {
   const run = shownRun(state);
   if (!run) return { width: 0, height: 0, offsetX: 0, offsetY: 0, tiles: [] };
-  const seen = seenTiles(run);
-  if ("world" in run) return journeyPicture(run, seen, size);
+  if ("world" in run) return journeyPicture(run, scope, size);
 
+  const seen = seenTiles(run);
   const corners = hexCorners(size);
   const centres = seen.map((tile) => hexCenter(tile.at, size));
   const xs = centres.flatMap((c) => corners.map((k) => c.x + k.x));

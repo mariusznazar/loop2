@@ -6,7 +6,7 @@ import { MAPS } from "../sim/data/maps.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import type { ResourceId } from "../sim/data/resources.js";
 import { fedGroupOf, fedTile } from "../sim/fed.js";
-import { sameHex, tileLabel } from "../sim/hex.js";
+import { hexDistance, sameHex, tileLabel } from "../sim/hex.js";
 import { BESIDE, comesBefore } from "../sim/journey-paths.js";
 import { revealedTile, type JourneyWorld } from "../sim/journey-world.js";
 import { shownRun } from "../sim/outing.js";
@@ -159,6 +159,28 @@ export function seenTiles(run: ShownRun): readonly SeenTile[] {
   return revealedOrInRing(run.world, at) ? tiles : [...tiles, hiddenTile(at)];
 }
 
+/** How far from the character the small drawing of a journey reaches, in steps (D-1476). */
+export const SURROUNDINGS_STEPS = 3;
+
+/**
+ * The surroundings of the character of a journey: every tile up to `SURROUNDINGS_STEPS` from it, hidden
+ * ones far from each revealed tile too, so there are always as many of them (D-1476).
+ */
+export function surroundingTiles(run: ShownRun): readonly SeenTile[] {
+  const { at } = run.character;
+  const tiles = seenTiles(run).filter(
+    (tile) => hexDistance(tile.at, at) <= SURROUNDINGS_STEPS,
+  );
+  const seen = new Set(tiles.map(tileKey));
+  for (let q = -SURROUNDINGS_STEPS; q <= SURROUNDINGS_STEPS; q += 1)
+    for (let r = -SURROUNDINGS_STEPS; r <= SURROUNDINGS_STEPS; r += 1) {
+      const tile = hiddenTile({ q: at.q + q, r: at.r + r });
+      if (hexDistance(tile.at, at) > SURROUNDINGS_STEPS) continue;
+      if (!seen.has(tileKey(tile))) tiles.push(tile);
+    }
+  return tiles;
+}
+
 /**
  * The resources a tile of the run may hold, in the order the drawing and the list give them: those of
  * the map, and on a journey those of every land.
@@ -251,8 +273,8 @@ export function tileList(state: GameState): TileList {
  * The line under the drawing of the game map (D-19, D-70): for the hovered tile, else the character's
  * tile, „(col, row): patyk 12 · jagoda — · …” with the stock of each resource of the run as the tile's
  * row of the table gives it. A tile not revealed gives its label alone, with nothing of its stock,
- * and the state of a campfire stands in the table alone. A key that names no tile of the drawing
- * counts as none hovered. Null without a run. Pure.
+ * and the state of a campfire stands in the table alone. A key that names no tile of the drawing, and
+ * none of the surroundings on a journey, counts as none hovered. Null without a run. Pure.
  */
 export function tileLine(
   state: GameState,
@@ -261,8 +283,12 @@ export function tileLine(
   const run = shownRun(state);
   if (!run) return null;
   const tiles = seenTiles(run);
+  const isHovered = (candidate: SeenTile) => tileKey(candidate) === hovered;
   const tile =
-    tiles.find((candidate) => tileKey(candidate) === hovered) ??
+    tiles.find(isHovered) ??
+    (hovered !== null && "world" in run
+      ? surroundingTiles(run).find(isHovered)
+      : undefined) ??
     tiles.find((candidate) => sameHex(candidate.at, run.character.at));
   if (!tile) return null;
   if (!tile.revealed) return tileLabel(tile);
