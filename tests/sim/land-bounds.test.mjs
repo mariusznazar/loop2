@@ -61,9 +61,13 @@ test("a map belongs to a land by its kind of place, or else by its region", () =
   assert.equal(landOf("slopeRidge3"), undefined);
 });
 
-test("the map a land is shown as on a journey is one of the land's own maps", () => {
-  for (const [land, { shownAs }] of Object.entries(LANDS))
+test("the map a land is shown as on a journey is the first of its own kind of place, and one of the land's maps", () => {
+  // decision: D-622 "A land of a journey takes the layout, the hour and the weather of the first map of its own kind of place"
+  for (const [land, { shownAs }] of Object.entries(LANDS)) {
+    const first = Object.keys(MAPS).find((id) => MAPS[id].kind === land);
+    assert.equal(shownAs, first, land);
     assert.equal(landOfMap(MAPS[shownAs]), land);
+  }
 });
 
 /** The words by which the player reads the lands of the journeys, those of D-1161. */

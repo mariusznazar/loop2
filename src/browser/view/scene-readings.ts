@@ -1,6 +1,7 @@
 /**
- * The readings of the scene (D-532): its memory with the times it goes by, advanced at each reading of
- * the game state and asked for what an instant shows. It reads no page: the clock and the setting for
+ * The readings of the scene (D-532): its memory and the passage from one landscape into another (D-1490),
+ * with the times they go by, advanced at each reading of the game state and asked for what an instant
+ * shows. It reads no page: the clock and the setting for
  * reduced motion come in from the host, which says when a reading is taken and when what runs ends.
  */
 import type { GameEvent } from "../sim/run.js";
