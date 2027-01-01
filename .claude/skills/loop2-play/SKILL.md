@@ -157,9 +157,12 @@ compose a state with that map in `solvedMaps` (section "Compose a game state").
    landscape of that land over 1.5 s (D-1490), at 1× and at 2× alike. To get there at once, compose a
    state whose journey stands one minute before such a step, on a seed and at a tile where two lands
    meet: `journeyTile` of `src/browser/sim/journey-tiles.ts` gives the land of a tile. To look at it
-   frame by frame, freeze the time of the page with `page.clock` (`install`, then `pauseAt`), click
-   „Wznów”, and take a screenshot of `.scene` after each `page.clock.runFor(50)`; end with
-   `page.clock.resume()`, since the browser answers no further command while its clock stands.
+   frame by frame, set the clock of the browser on an empty page before the game is open: go to
+   `about:blank`, call `page.clock.install()` there and only then go to the address of the journey
+   (section "Hold the clock" says why). On the screen of the journey call `page.clock.pauseAt` with a
+   time a minute ahead, click „Wznów”, and take a screenshot of `.scene` after each
+   `page.clock.runFor(50)`; end with `page.clock.resume()`, since the browser answers no further
+   command while its clock stands.
    „Pauza” half way holds the passage. The landscape stands at once, with no passage, after a load, a
    return to the screen or to the tab, and under reduced motion.
 5. **Bring it to an end.** The character returns when a rule with „Idź — obóz” leads it onto the camp
@@ -168,6 +171,19 @@ compose a state with that map in `solvedMaps` (section "Compose a game state").
    with „Idź — obóz” and click „Przełącz postać na ten program”. Either way the window
    „Koniec podróży” opens, with „Restart” and „Zakończ”. „Zakończ” in the header ends a journey that
    is still going on, and its backpack is lost.
+
+**Attacks and fights.** A journey is attacked by the opponents of the land of the tile the character
+stands on, from the distance from the camp that `attackers` of `LANDS` in
+`src/browser/sim/data/lands.ts` give them; the page of a journey names them under each land. The quiet
+before an attack is 120 game minutes at the camp, 2 fewer for each tile and never under 40, counted
+from setting off and from the end of each fight, and each minute after it draws the chance. At 1× a
+game minute is a real second, so a fight near the camp takes two real minutes to come and then some.
+It is watched on the screen of the journey as a fight of a map is: the scene, the row of the creature
+under the body row, the chronicle and, at a death, the window „Koniec podróży”. The first attack of a
+creature the account does not know stops the journey at a discovery, with „Wznów”. To reach a fight at
+once, send a composed state (section "Compose a game state") whose journey the script has already
+passed to it: `startJourney` and `advanceJourney` of `src/browser/sim/journey.ts`, minute by minute
+until `state.journey.activeCombat` stands, going on after each pause with `setJourneyPaused`.
 
 „Wędruj” reveals no tile; „Eksploruj” reveals the tile the character stands on. A journey has two
 drawings (D-1476, D-1100, D-1595):
@@ -624,17 +640,22 @@ unchecked and do not merge a change of it.
 
 **Hold the clock.** For the same picture of the same moment, hold the clock of the browser from
 outside, before the game enters the screen of the map run. The scene takes its time from the page
-alone, so the game holds no switch for this and gets none (D-554). With a map run going and its
-tutorial closed, write the script and run it; `2300` is the number of milliseconds the game goes on
-after „Wznów”, to the moment you want:
+alone, so the game holds no switch for this and gets none (D-554). Set the clock on an empty page,
+before the game is open, never on a page with the game: `page.clock.install` first sets the clock of
+the running page to 1970 and the right time only in a step after it, and the game reads the clock
+every 200 ms, so a reading between the two steps makes it catch up 57 years of the camp, which burns
+the sticks of its campfire (D-242). With a map run going and its tutorial closed, write the script and
+run it; `2300` is the number of milliseconds the game goes on after „Wznów”, to the moment you want:
 
 ```sh
 cat > .playwright-cli/held-clock.js <<'EOF'
 async (page) => {
   await page.getByRole("link", { name: "Siedziba" }).click();
-  await page.clock.install();
+  const address = page.url();
   await page.evaluate(() => console.log("--- reload ---"));
-  await page.reload();
+  await page.goto("about:blank");
+  await page.clock.install();
+  await page.goto(address);
   const back = page.getByRole("link", { name: "Wróć do przejścia" });
   await back.waitFor();
   await page.clock.pauseAt(new Date(Date.now() + 60000));

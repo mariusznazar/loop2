@@ -37,7 +37,7 @@ import {
   placesIn,
   WITH_JOURNEY,
 } from "./saved-game-fixture.mjs";
-import { JOURNEY_DOCUMENTS } from "./saved-game-documents.mjs";
+import { DOCUMENTS, JOURNEY_DOCUMENTS } from "./saved-game-documents.mjs";
 
 const HOUR_MS = 3_600_000;
 
@@ -191,7 +191,7 @@ test("the time between the save and the load does not move a journey, and it mov
 // decision: D-212 "A journey of a loaded saved game state comes back in the same way"
 test("a journey ended in a death loads as it ended: the chest, the uses of the resurrection and the character stay as the death left them, and „Zakończ” and „Restart” do what they do without a load", () => {
   const { last } = toItsEnd(setOff(practised(atCamp(PROGRAM, { stick: 30 }))));
-  assert.equal(last.journey.death.cause, "hunger", "precondition");
+  assert.equal(last.journey.death.cause, "combat", "precondition");
   const settled = settleJourneyDeath(last, T).state;
   assert.equal(settled.team.resurrectionUsesSpent, 1, "precondition");
   const loaded = afterALoad(settled);
@@ -542,4 +542,87 @@ test("every minute of a journey loads as it stands, with its farthest tile and i
   ).state;
   assert.equal(without.journey.copy.program.groups[0].rules.length, 4);
   assert.deepEqual(afterALoad(without).journey.ruleFaults.rules, {});
+});
+
+/** A journey in the fight of a wolf that attacked it 20 tiles from the camp. */
+function inFightFarOut() {
+  const state = setOff(atCamp(tripProgram({}, always({ kind: "kick" }))));
+  // 20 tiles west of the camp, where the quiet is 80 minutes.
+  const at = { q: -20, r: 0 };
+  let far = {
+    ...state,
+    journey: {
+      ...state.journey,
+      character: { ...state.journey.character, at },
+      farthest: 20,
+    },
+  };
+  for (let minute = 1; minute <= 80; minute += 1) far = minuteOn(far);
+  // The generator state 35 draws 0.0075, below the chance of the first opponent of every land.
+  return minuteOn({ ...far, journey: { ...far.journey, attackRandom: 35 } });
+}
+
+// invariant: save-version
+// decision: D-1162 "An opponent keeps its numbers for the whole fight"
+test("a fight on a journey keeps the distance it began at and plays after a load as it would have", () => {
+  const fought = inFightFarOut();
+  assert.equal(
+    fought.journey.activeCombat?.tilesToCamp,
+    20,
+    "precondition: attacked 20 tiles from the camp",
+  );
+  const loaded = afterALoad(fought);
+  assert.deepEqual(loaded.journey.activeCombat, fought.journey.activeCombat);
+  assert.deepEqual(loaded.journey.lastCombat, fought.journey.lastCombat);
+  let [state, after] = [fought, loaded];
+  while (state.journey.activeCombat && !state.journey.death) {
+    state = minuteOn(state);
+    after = minuteOn(after);
+  }
+  assert.deepEqual(after.journey.lastCombat, state.journey.lastCombat);
+  // The game settles a death in the minute it happens, and a save holds only a settled one.
+  const ended = state.journey.death
+    ? settleJourneyDeath(state, T).state
+    : state;
+  assert.equal(
+    afterALoad(ended).journey.lastCombat.tilesToCamp,
+    20,
+    "the fight that ended keeps it too",
+  );
+});
+
+// invariant: saved-game-reader
+test("a load refuses a fight whose distance from the camp is missing, no whole number, off its journey, or on a map", () => {
+  const inFight = JOURNEY_DOCUMENTS["a journey in a fight"];
+  const withDistance = (key, change) => {
+    const document = structuredClone(inFight);
+    change(document.game.journey[key]);
+    return document;
+  };
+  for (const key of ["activeCombat", "lastCombat"]) {
+    for (const value of [...HOSTILE_VALUES.filter((v) => v !== 0), 21])
+      refused(
+        withDistance(key, (fight) => (fight.tilesToCamp = value)),
+        `${key} ${JSON.stringify(value)}`,
+      );
+    refused(
+      withDistance(key, (fight) => delete fight.tilesToCamp),
+      `${key} without it`,
+    );
+  }
+  // The character of the document stands 2 tiles from the camp.
+  refused(
+    withDistance("activeCombat", (fight) => (fight.tilesToCamp = 1)),
+    "not the tile the character fights on",
+  );
+  refused(
+    withDistance("lastCombat", (fight) => (fight.tilesToCamp = 0)),
+    "another distance than that of the fight going on",
+  );
+  const [name, map] = Object.entries(DOCUMENTS).find(
+    ([, document]) => document.game.run?.lastCombat,
+  );
+  const onMap = structuredClone(map);
+  onMap.game.run.lastCombat.tilesToCamp = 0;
+  refused(onMap, `a map run of „${name}”`);
 });

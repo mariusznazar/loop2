@@ -113,7 +113,8 @@ zapisana dwa razy, suma minut na czynności równa minucie przebiegu, najdłużs
 passa nie mniejsza od bieżącej i nie większa od minuty, licznik minut, przez które
 karmieni na mapie są najedzeni (D-136), nie większy od minuty, a jego najdłuższy
 ciąg nie mniejszy od bieżącego i nie większy od minuty, najdalsze pole podróży
-nie bliżej obozu niż to, na którym stoi postać, rekordy postaci (D-1531):
+nie bliżej obozu niż to, na którym stoi postać, odległość od obozu walki podróży, która
+trwa, równa odległości pola postaci i tej samej walki bez wyniku w `lastCombat`, a ostatniej walki nie większa od najdalszego pola, rekordy postaci (D-1531):
 „Najdalej z powrotem” nie dalsze niż „Najdalej”, próg wprawy podróży
 (`practiceFrom`) nie dalszy niż „Najdalej” z jej startu (`farthestBefore`),
 a „Najdalej” postaci podróży nie bliższe ani niż to z jej startu, ani niż
@@ -415,6 +416,10 @@ czyli „Najdalej z powrotem” postaci, próg wprawy, i `farthestBefore`, czyli
 „Najdalej”. Wczytanie nie porównuje `practiceFrom` z obecnym „Najdalej
 z powrotem” postaci, bo śmierć może je wyzerować, ani wprawy podróży
 z odległością.
+
+Walka podróży — `activeCombat` i `lastCombat` — ma ponad walkę na mapie `tilesToCamp`,
+odległość od obozu pola, na którym się zaczęła, z której biorą się liczby przeciwnika
+(D-1162); walka na mapie tego klucza nie ma i wczytanie mu go odmawia.
 
 Świat podróży w zapisie ma inną postać niż w stanie gry (D-1168): `saveJourneyWorld`
 zapisuje każdy odkryty kafelek jako krok od poprzedniego, a z kafelka, z którego coś

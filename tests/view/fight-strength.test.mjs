@@ -164,3 +164,13 @@ test("there is no strength outside a fight, after a death and after a completion
   assert.equal(fightStrength({ ...RUN, death: { minute: 10 } }, turns), null);
   assert.equal(fightStrength({ ...RUN, completion: {} }, turns), null);
 });
+
+test("a fight on a journey starts with the creature's health at the distance it began at", () => {
+  // decision: D-1264 "In a journey the health of the creature and the maximum of its bar are those of the distance from the camp where the fight began (D-1162)."
+  const strength = fightStrength(
+    { ...RUN, activeCombat: { ...RUN.activeCombat, tilesToCamp: 20 } },
+    { kind: "uncounted" },
+  );
+  assert.equal(strength.creature.health, 34);
+  assert.equal(strength.tilesToCamp, 20);
+});

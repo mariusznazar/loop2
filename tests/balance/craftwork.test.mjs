@@ -850,7 +850,7 @@ test("the program of Zbocze — chata brings no food, solves its map and feeds t
 
 // Catches the „pemikan” of the list not made of the meat of the stock, the tunic left cold, and a
 // program that solves no run with them.
-// decision: D-1352 "A stock run of a candidate that is measured with the cook, and whose map has a creature that leaves such a carcass, brings that carcass out beside what the list „Wynieś” of its program names, and the instrument dresses the carcasses of the stock into meat before it cooks a dish."
+// decision: D-1352 "A stock run of a candidate that is measured with the cook, and whose map has a creature that leaves such a carcass and does not suppress the dressing (D-120), brings that carcass out beside what the list „Wynieś” of its program names, and the instrument dresses the carcasses of the stock into meat before it cooks a dish."
 test("the program of Pustkowie — rozbity wóz starts with two pemmicans and a warm tunic made of its stock and solves its map", () => {
   const start = cookStart("wastelandWreck", "wastelandWreckPemmican");
   assert.equal(start.chest.pemmican, 2);

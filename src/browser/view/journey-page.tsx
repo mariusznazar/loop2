@@ -18,7 +18,7 @@ import type {
 import { useCardPick, useViewer, type ViewerMemory } from "./card-pick.js";
 import { JourneyCard, JourneyPhoneBar } from "./journey-card.js";
 import { LandsPicture } from "./journey-strip.js";
-import { fromCampText } from "./journey-words.js";
+import { fromCampText, opponentsText } from "./journey-words.js";
 import { screenAddress } from "./screen-address.js";
 
 export type JourneyPageProps = {
@@ -72,13 +72,24 @@ function Lands() {
     <section className="card journey-page-lands">
       <h3 className="section-heading">Krainy</h3>
       <ul>
-        {JOURNEY_LANDS.map((land) => (
-          <li key={land}>
-            <strong>{LANDS[land].name}</strong>
-            {` — ${landTemperatures(land)}, ${LANDS[land].gives}`}
-          </li>
-        ))}
+        {JOURNEY_LANDS.map((land) => {
+          const opponents = opponentsText(land);
+          return (
+            <li key={land}>
+              <p>
+                <strong>{LANDS[land].name}</strong>
+                {` — ${landTemperatures(land)}, ${LANDS[land].gives}`}
+              </p>
+              {opponents === null ? null : (
+                <p className="journey-page-opponents">{opponents}</p>
+              )}
+            </li>
+          );
+        })}
       </ul>
+      <p className="journey-page-distance">
+        Im dalej od obozu, tym przeciwnicy są silniejsi i napadają częściej.
+      </p>
     </section>
   );
 }

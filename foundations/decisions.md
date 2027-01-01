@@ -6333,7 +6333,7 @@ map run does.
 *Rationale:* the same program on the same seed gives the same map run to the game minute, so a map
 run can be repeated when something has to be understood, and tests of the simulation can expect
 exact values. A restart takes the same seed for a fair comparison of two programs, and a change
-of the map takes a new one. With a generator for each kind of draw, two programs on one seed meet attacks in the
+of the map takes a new one. With a generator for each kind of draw, two programs on one seed of a map meet attacks in the
 same game minutes, so a difference between them is a difference of programs rather than of luck. The
 catch-up stands on it: without the seed it would invent a new course instead of computing the one that
 would have happened, and the cheapness of the catch-up rests on that repeatability. Chance decides
@@ -8113,17 +8113,19 @@ An edit of the program during the encounter leaves the draws of its dodges (D-12
 *Rationale:* The player has time to write combat rules after the first attack reveals them, while the game minute remains the unit of time; the cost is that health and the record change only at the end of the encounter, after the scene has shown its turns (D-830). The return of nature energy and Otulina stand still with the needs, so the encounter's minutes leave the body and the energy as they were, and a minute of combat stays a minute in which the body stands still, with no exception; an action of combat that costs nature energy takes place in its turn and pays then (D-175, D-177), and the turns take effect together in M+5, so they take its energy there, each turn reading what the turns before it left, since the mage could otherwise carry out more actions than its energy pays for. A draw that a change of the program could renew would let the player try again until a dodge succeeds.
 *Rejected:* turns paced by real time — introduces finer simulation time; resolving in the attack minute — the first encounter resolves before the player can write combat rules; nature energy coming back in the encounter's minutes while the mage is well fed; for the minutes of a warm meal, what was weighed is unknown; a missed blow counted against Otulina with „Druga skóra”, as a blow that a dodge brought to 0 was — an exception to the rule that the blow misses whole.
 
-### D-142 — When can a creature attack a map run?
+### D-142 — When can a creature attack a map run or a journey?
 
-An attack uses the per-game-minute chance and cooldown in its map's data, with the cooldown counted from the start of the map run and from the end of each encounter; for Las — głębiej the chance is 0.028 and the cooldown protects the full 54 minutes after either point, so the first eligible minute is 55 or E+55 after an encounter ending in E. Each eligible ordinary game minute tries its attack after the ending action's effect and the completion check, including a minute inside a longer action; an action still running is lost on an attack, while a finished action keeps its effect. The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing runs on one seed meet their first attack in the same minute.
+An attack of a map run uses the per-game-minute chance and cooldown in its map's data, with the cooldown counted from the start of the map run and from the end of each encounter; for Las — głębiej the chance is 0.028 and the cooldown protects the full 54 minutes after either point, so the first eligible minute is 55 or E+55 after an encounter ending in E. Each eligible ordinary game minute tries its attack after the ending action's effect and the completion check, including a minute inside a longer action; an action still running is lost on an attack, while a finished action keeps its effect. The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing map runs on one seed meet their first attack in the same minute.
 
 „Wytwórz” and „Opatrz” take what they use out of the backpack when they end, together with their effect, so an attack that interrupts either takes nothing.
 
 After an encounter that „Podmuch” ended in flight the next attack may come once more than half the map's cooldown has passed since the end of that encounter, in place of the full cooldown.
 
+In a journey an attack takes its chance and its quiet from the opponents of the land of the tile the character stands on and from the distance of that tile from the camp (D-1161, D-1162). The quiet is counted as on a map, and an attack interrupts, reveals and gives way to the return to the camp as one on a map does to completion. On a journey the halving goes below the shortest quiet too.
+
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-22 · derives from D-24 · derives from D-140
+- **Relations:** derives from D-22 · derives from D-24 · derives from D-140 · derives from D-1162
 - **Verification:** none
 - **Origin:** none
 
@@ -10349,7 +10351,7 @@ Where there is nothing to ask about, both directions of a condition are false: t
 
 „Wolne miejsca w plecaku” reads the free places of the backpack under its cap, which what the character wears on the back raises (D-64), and never reads below 0. „Zapas” counts pieces. A full backpack is written as „Wolne miejsca w plecaku poniżej 1”, and no condition asks for a full backpack alone.
 
-Every character has „Działanie potrawy”: 0 to 240 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1023), 0 where none works.
+Every character has „Działanie potrawy”: 0 to 480 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1023), 0 where none works.
 
 For „Sytość podopiecznych” D-1095 gives what it reads.
 
@@ -10361,8 +10363,8 @@ For „Sytość podopiecznych” D-1095 gives what it reads.
   - violates: a number field that takes 51 places
 - **Origin:** none
 
-*Rationale:* Making is to start only when the backpack holds all a recipe uses, so the condition the craftsman's programs ask for holds from the number up, while the conditions that guard a need are asked below it; each condition with a number has both directions, so that the player can write either side of it. the ranges, the steps and the numbers a condition starts with are those of the old loop game's data, the energy's included, whose range reaches the cap of nature energy (D-176). Each condition's numbers stand in its row of the game's data (D-18), so a new condition names its own, and the check of a program and the number field of the rule panel read the same range and step. The check keeps the number as the player reads it, so the program holds the number the player wrote. A number a stored program holds was taken by the game when the program was written, or came in a saved game state that the load admits whatever today's range (D-213); read against a range the data narrowed later, it would refuse the whole save at the load and make every edit of the program throw an error no code handles, so the load and an edit that leaves the number as it was read it by one reading, kept in one place, while the range still guards every number the player writes. „Czas do możliwej napaści” says what the game knows, the quiet the map gives after a start and after a fight, and draws nothing, so a seed gives the same attacks with it and without it; 240 minutes is the longest quiet in the data of the maps and 40 the time of „Obchód”. Where there is nothing to ask about, a plain reversal would make „Zdrowie przeciwnika co najmniej 40” run its rule all the time outside combat, so both directions are false there; accepted with it: ✗ may stand at both directions of one condition. A full backpack is a number of free places, so that a thing that takes several places needs a larger number and no second condition; accepted with it: „poniżej 1” is less plain than a word for full, which the description of the condition makes up for. The furnace burns by the fuel and the minutes of the campfire, so its condition takes the same numbers. A rule such as eating a brew once the last one stopped working asks for the minutes of the dish, and every character can eat one. That every character has it is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. The player asks of a thing how many of it there are, so „Zapas” counts pieces, while the room of the backpack is counted in places as its cap is (D-64); that is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
-*Rejected:* the editor keeping a number beyond the range out of the program it hands back, or the edit refusing such a program without an error — two readings of one stored number, the editor's and the load's, against one rule in one place; the temperature held in the program as whole tenths, 365 for 36.5 — the check would stay a check of whole numbers, but the program would hold a number other than the one the player reads, and every reader would convert it; any finite number within the range — the simplest check, but it takes 36.55, which a number with tenths does not ask for, and lets the stored number drift from what the field shows; „Mam co najmniej”, the former separate condition of the stock from a number up, starting with 5 and not 1 (the first number of „Zapas” is weighed in D-423) — the player lowers the number for almost every recipe, since a recipe takes from 1 to 8 pieces of one item and most take 1 to 3, cheap to undo; for „Napaść możliwa za mniej niż”, the ways weighed stand in D-772; a plain reversal where there is nothing to ask about — a rule such as „Zdrowie przeciwnika co najmniej 40” with eating a berry would work all the time outside combat; a condition „Plecak pełny” with no number — not enough for a thing that takes several places, and a second condition would be needed; for the numbers of „Czas palenia pieca”, what was weighed is unknown; the note in the body row alone, with no condition — a rule to eat the brew when the previous one stopped working cannot be written; for what „Zapas” and „Wolne miejsca w plecaku” count, what was weighed is unknown.
+*Rationale:* Making is to start only when the backpack holds all a recipe uses, so the condition the craftsman's programs ask for holds from the number up, while the conditions that guard a need are asked below it; each condition with a number has both directions, so that the player can write either side of it. the ranges, the steps and the numbers a condition starts with are those of the old loop game's data, the energy's included, whose range reaches the cap of nature energy (D-176). Each condition's numbers stand in its row of the game's data (D-18), so a new condition names its own, and the check of a program and the number field of the rule panel read the same range and step. The check keeps the number as the player reads it, so the program holds the number the player wrote. A number a stored program holds was taken by the game when the program was written, or came in a saved game state that the load admits whatever today's range (D-213); read against a range the data narrowed later, it would refuse the whole save at the load and make every edit of the program throw an error no code handles, so the load and an edit that leaves the number as it was read it by one reading, kept in one place, while the range still guards every number the player writes. „Czas do możliwej napaści” says what the game knows, the quiet the map gives after a start and after a fight, and draws nothing, so a seed gives the same attacks with it and without it; 240 minutes is the longest quiet in the data of the maps and 40 the time of „Obchód”. Where there is nothing to ask about, a plain reversal would make „Zdrowie przeciwnika co najmniej 40” run its rule all the time outside combat, so both directions are false there; accepted with it: ✗ may stand at both directions of one condition. A full backpack is a number of free places, so that a thing that takes several places needs a larger number and no second condition; accepted with it: „poniżej 1” is less plain than a word for full, which the description of the condition makes up for. The furnace burns by the fuel and the minutes of the campfire, so its condition takes the same numbers. A rule such as eating a brew once the last one stopped working asks for the minutes of the dish, and every character can eat one. The range reaches the whole time of the longest working dish, „Pemikan” (D-1023), so a rule can also act in the first half of it. That every character has it is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. The player asks of a thing how many of it there are, so „Zapas” counts pieces, while the room of the backpack is counted in places as its cap is (D-64); that is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
+*Rejected:* the editor keeping a number beyond the range out of the program it hands back, or the edit refusing such a program without an error — two readings of one stored number, the editor's and the load's, against one rule in one place; the temperature held in the program as whole tenths, 365 for 36.5 — the check would stay a check of whole numbers, but the program would hold a number other than the one the player reads, and every reader would convert it; any finite number within the range — the simplest check, but it takes 36.55, which a number with tenths does not ask for, and lets the stored number drift from what the field shows; „Mam co najmniej”, the former separate condition of the stock from a number up, starting with 5 and not 1 (the first number of „Zapas” is weighed in D-423) — the player lowers the number for almost every recipe, since a recipe takes from 1 to 8 pieces of one item and most take 1 to 3, cheap to undo; for „Napaść możliwa za mniej niż”, the ways weighed stand in D-772; a plain reversal where there is nothing to ask about — a rule such as „Zdrowie przeciwnika co najmniej 40” with eating a berry would work all the time outside combat; a condition „Plecak pełny” with no number — not enough for a thing that takes several places, and a second condition would be needed; for the numbers of „Czas palenia pieca”, what was weighed is unknown; the note in the body row alone, with no condition — a rule to eat the brew when the previous one stopped working cannot be written; for what „Zapas” and „Wolne miejsca w plecaku” count, what was weighed is unknown; „Działanie potrawy” left at 240 — the player cannot ask about the first half of the time of „pemikan”.
 
 ### D-380 — Which reason does a refused action name before another?
 
@@ -14709,9 +14711,7 @@ While a dish works in a map run (D-1023), a second line stands under the note of
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-337 · derives from D-1023 · derives from D-450
-- **Verification:** No invariant and no test checks that the number in the sentence of „polewka ziołowa” follows the game's data. An agent compares a change with that part:
-  - complies: the data making the broth return health three times as fast and the sentence of the explanation then adding 0,1 a minute
-  - violates: „0,2” written as text in the view, so that it stays when the numbers of the broth in the data change
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The player sees beside each value the dish that slows it and how long it still does, and keeps the minutes until hunger or cold. That the dish is shown so, with the condition „Działanie potrawy” (D-376), is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. A dish stands at the value it acts on, so the new one stands at nature energy.
@@ -14763,11 +14763,13 @@ On a journey the window shows the whole discovered world (D-1476) and always fit
 
 In the minutes of a fight the stamina of a character that fights with it stands in the body row beside health and leaves it with the fight, and right under the body row stand the health of the creature and, where it has a defence, its stamina. The stamina of the creature is in the same unit as the character's, its bar full at its own maximum, and the values of both sides follow the turn the scene shows.
 
+In a journey the health of the creature and the maximum of its bar are those of the distance from the camp where the fight began (D-1162). The fight shows no words of that distance.
+
 The cell „Wytrzymałość” stands after health with its whole number and a bar full at the maximum, with no note and no alarm. A click on it opens its explanation, which says what an action costs and what comes back in a round, with the numbers of the game's data, and it opens and closes as the explanations of D-450 do.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-178 · derives from D-337 · derives from D-450 · derives from D-1260 · narrows D-311
+- **Relations:** derives from D-178 · derives from D-337 · derives from D-450 · derives from D-1260 · derives from D-1162 · narrows D-311
 - **Verification:** none
 - **Origin:** none
 
@@ -16409,13 +16411,13 @@ The list of items a map keeps out (D-187) holds for the entry alone, so the ingr
 
 ### D-1352 — How does the balance instrument bring out the meat that a program's list „Zabierz” asks for?
 
-Where the list that a stock is to bring out (D-477) asks for meat, itself or as an ingredient of a dish (D-1292), the meat counts as the carcasses of the one kind that gives the fewest pieces of it, by the numbers that the game's data give „Opraw”, rounded up, with no branch and no chance. A stock run of a candidate that is measured with the cook, and whose map has a creature that leaves such a carcass, brings that carcass out beside what the list „Wynieś” of its program names, and the instrument dresses the carcasses of the stock into meat before it cooks a dish. Save for the supplier of a fed attempt, a list that asks for no meat in either way is brought out as if this rule did not stand.
+Where the list that a stock is to bring out (D-477) asks for meat, itself or as an ingredient of a dish (D-1292), the meat counts as the carcasses of the one kind that gives the fewest pieces of it, by the numbers that the game's data give „Opraw”, rounded up, with no branch and no chance. A stock run of a candidate that is measured with the cook, and whose map has a creature that leaves such a carcass and does not suppress the dressing (D-120), brings that carcass out beside what the list „Wynieś” of its program names, and the instrument dresses the carcasses of the stock into meat before it cooks a dish. Save for the supplier of a fed attempt, a list that asks for no meat in either way is brought out as if this rule did not stand.
 
 The runs of the supplier of a fed attempt (D-477) bring such carcasses out by the same rule for the meat of the list, and beside them for the meat that the program of its candidate takes on its own list „Zabierz”, itself or as an ingredient of a dish, up to the fill target, whatever the list that the stock is to bring out asks for.
 
 - **Scope:** balance-tools
 - **Based on:** none
-- **Relations:** derives from D-438 · derives from D-477 · derives from D-480 · derives from D-1292 · derives from D-1311 · narrows D-952
+- **Relations:** derives from D-438 · derives from D-477 · derives from D-480 · derives from D-1292 · derives from D-1311 · derives from D-120 · narrows D-952
 - **Verification:** none
 - **Origin:** none
 
@@ -17629,6 +17631,8 @@ The world of a journey is made of hexagonal tiles as a game map is, has no bound
 
 A land is a pattern in the game's data: the bounds of the ambient temperature, of the chance, the stock and the time of renewal of each resource, together with the skills it suppresses. A tile of a journey draws its numbers within the bounds of its land, and the numbers of each game map of a land keep within them, so a change of the land holds for the maps and the journeys alike.
 
+A land holds as well its opponents on a journey: who attacks in it, how often each attacks before the distance adds to it and the distance from the camp from which it attacks, and no game map is bound by these. An opponent is added to a land by a change of the game's data alone.
+
 The lands of a journey are Las, in which it starts, Pustkowie and Martwa strefa, and they alternate on the way.
 
 - **Scope:** simulation
@@ -17640,24 +17644,26 @@ The lands of a journey are Las, in which it starts, Pustkowie and Martwa strefa,
   - violates: a journey with numbers of Martwa strefa of its own beside the land's
 - **Origin:** none
 
-*Rationale:* The lands are to be consistent wherever the player meets them, and bounds let the tiles of one land differ. The maps keep the numbers they are balanced with.
-*Rejected:* one game map as the model of each land — no bounds, and a change of another map of the land would not reach the journey; a Martwa strefa of a journey with a chill or a frost of its own — it keeps the care for warmth there, but the map of that name would teach another land.
+*Rationale:* The lands are to be consistent wherever the player meets them, and bounds let the tiles of one land differ. The maps keep the numbers they are balanced with. A map makes its task of how often its opponent comes, so its attacks say nothing of the land around it. The human means to add many more opponents later, and not animals alone, though today the opponents are the fox, the wolf and the bear.
+*Rejected:* the attacks of a land bounded by those of its maps — a map that asks for a fight about every twenty game minutes would set the hard end of the whole land; one game map as the model of each land — no bounds, and a change of another map of the land would not reach the journey; a Martwa strefa of a journey with a chill or a frost of its own — it keeps the care for warmth there, but the map of that name would teach another land.
 
 ### D-1162 — What grows harder with the distance from the camp?
 
 The farther from the camp, the nearer to the hard end of the bounds of its land the numbers of a tile are drawn, while the rules of the land stay the same.
 
-- **Scope:** simulation
+The opponents of a journey grow with the distance from the camp of the tile on which they attack, without end: their health and the damage of their blows and of their counterattack pass every number, and their attacks come ever more often, toward a shortest time between two attacks that the data give. An opponent keeps its numbers for the whole fight, and its sequence of moves, its stamina, its chance of a dodge and its loot are those it has on a game map.
+
+- **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-1161
+- **Relations:** derives from D-1161 · narrows D-1240
 - **Verification:** No invariant and no test checks that the skills a land suppresses stay the same
   at every distance. An agent compares a change with that part:
   - complies: a tile of a land far from the camp and one near it suppressing the same skills
   - violates: a land that suppresses one more skill far from the camp than near it
 - **Origin:** none
 
-*Rationale:* Numbers that grow gently set a bound to how far a character gets. The human takes this for the beginning and means many more changes to come later.
-*Rejected:* none considered
+*Rationale:* Numbers that grow gently set a bound to how far a character gets. The hardness is to grow without end, and mainly by the opponents: the temperature and the resources of a land made ever harder now would come out badly too. The time between two attacks cannot fall below zero, and a character attacked without a pause could do nothing. The human takes this for the beginning and means many more changes to come later.
+*Rejected:* attacks ever more often with no shortest time between them — far from the camp the character fights with no moment to eat or get warm; the opponents too growing only up to the 40th tile — a character that manages there manages at any distance; the temperature and the resources growing without end in the first version — the human expects it to come out badly now, and it stays a possible later step.
 
 ### D-1163 — Which lands lie beside each other in the world of a journey?
 
@@ -17829,20 +17835,22 @@ Once the journeys are open (D-1471), the strip „Podróż” with the pictures 
 
 The card holds no judging of a program, no earning loop, no line of the practice and no list of the rules the character will not carry out.
 
+Under each land the page says who attacks there and from what distance, and under the list that the farther from the camp, the stronger the opponents are and the more often they attack.
+
 The strip gives both records of the character picked in the switch of D-1013, with „Cała drużyna” picked or no switch those of the character that has been farthest, and the names of the three lands while the character it would give has never left the camp.
 
 The page of a journey says, in a section of its own above the lands, both records of the character picked in the card and beyond which distance from the camp what it does earns practice (D-1530).
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-53 · derives from D-325 · derives from D-329 · derives from D-1471 · derives from D-1530 · derives from D-1531
+- **Relations:** derives from D-53 · derives from D-325 · derives from D-329 · derives from D-1471 · derives from D-1161 · derives from D-1530 · derives from D-1531
 - **Verification:** No invariant and no test checks the records on the strip or the section of the character on the page. An agent compares a change with that part:
   - complies: the strip with „Cała drużyna” picked giving the records of the character that has been farthest; the page saying of a new character two distances of 0
   - violates: a strip with records of 0 in place of the names of the lands; the sentence on practice standing in the card „Wyślij w podróż”
 - **Origin:** none
 
-*Rationale:* A character goes on a journey from the screen it goes to a map from. The strip and the page say the records where the player chooses whom to send. Accepted with it: with the whole team picked, the records of the other characters do not show. Before the journeys open no strip stands, and the cost accepted is that nothing tells the player that journeys exist.
-*Rejected:* a dimmed strip with a padlock before the journeys open — it takes the top of the screen of a new player and pushes the first map lower, on a phone by about 230 pixels; a character sent on a journey from its card on Siedziba — no cost to the product known; for what the card leaves out, what was weighed is unknown; with „Cała drużyna” a line for each character — the strip grows and on a phone pushes the maps down; with „Cała drużyna” no records — the player does not see them in the view that opens by default; for the section of the page, what was weighed is unknown.
+*Rationale:* A character goes on a journey from the screen it goes to a map from. The strip and the page say the records where the player chooses whom to send, and the page names the opponents before the player sets off, so that a program can be prepared for them. Accepted with it: with the whole team picked, the records of the other characters do not show; three lines and a sentence more, and the player knows of the bear before it meets one. Before the journeys open no strip stands, and the cost accepted is that nothing tells the player that journeys exist.
+*Rejected:* a dimmed strip with a padlock before the journeys open — it takes the top of the screen of a new player and pushes the first map lower, on a phone by about 230 pixels; a character sent on a journey from its card on Siedziba — no cost to the product known; for what the card leaves out, what was weighed is unknown; with „Cała drużyna” a line for each character — the strip grows and on a phone pushes the maps down; with „Cała drużyna” no records — the player does not see them in the view that opens by default; for the section of the page, what was weighed is unknown; a page that says nothing of the opponents, which the player then discovers on the journey — the first death from the bear looks like chance, and a program is hard to prepare.
 
 ### D-1471 — When can a character go on a journey, and which lands stand in it?
 
@@ -17989,6 +17997,58 @@ In the phone layout (D-396) the player pans the world of a journey with a finger
 
 *Rationale:* The tiles keep one size, at which their icons are sharp, so beside the character the player always sees what lies there, and a finger leads to the rest. Accepted with it: in a long journey the whole world is not seen at once on a phone, and the phone layout has a third thing that scrolls to the side.
 *Rejected:* the whole world always drawn to the width of the phone, with no panning — tens of tiles from the camp a thin line is left, and what lies beside the character is not seen.
+
+### D-1510 — When several opponents can attack on the tile of a journey, whose attack comes?
+
+Where several opponents can attack on the tile of a journey, their chances for the game minute add, and at most one of them attacks, each the more often the greater its chance.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-1161 · derives from D-142
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* Each opponent keeps its own chance, so one can be made rarer than another by its number alone. Accepted with it: where there are more opponents the attacks come more often, and far from the camp the easy fox still comes at times.
+*Rejected:* always the strongest of those that can — far in Las only the bear is left, so a program need not tell the opponents apart; a draw in equal parts — the bear cannot be made rarer than the fox.
+
+### D-1511 — What does „Czas do możliwej napaści” read in a journey?
+
+In a journey it reads the opponents that can attack on the tile the character stands on, and of them the one that can attack soonest. It reads no other tile, so a step onto a tile with a longer quiet may end its holding before an encounter, and where nobody attacks on the tile it holds as on a map with no attacks.
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** narrows D-376 · derives from D-1162
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* The player asks whether an attack can come where the character is, and the answer needs nothing that is counted for other tiles.
+*Rejected:* the condition counted for the whole land or for the way ahead of the character — no cost to the product known.
+
+### D-1512 — Which health of the creature does the record of a fight on a journey give?
+
+In a journey the health of the creature that the record of an encounter reads (D-147) is that of the distance from the camp where the fight began.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** narrows D-147 · derives from D-1162
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* The player reads the true numbers of the opponent it meets, in the places where it reads them on a map, so nothing new is to be learned.
+*Rejected:* the numbers of the maps, or words of the distance beside the true numbers — no cost to the product known.
+
+### D-1513 — Which lands of a journey does the card of a creature name?
+
+On the screen Wiedza „Skąd” of a creature names after the maps (D-416) the lands of a journey in which it attacks, once the journeys are open.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-416 · derives from D-1161
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* The card says where a creature attacks, and a journey is a place where it does.
+*Rejected:* the maps alone — no cost to the product known.
 
 ### D-1530 — What does a journey pay, and what does its end cost?
 

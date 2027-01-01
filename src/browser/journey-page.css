@@ -31,6 +31,20 @@
   color: var(--text-secondary);
 }
 
+.journey-page-lands p {
+  margin: 0;
+}
+
+/* Who attacks in a land and what the distance does explain the list, so they take the quieter role. */
+.journey-page-lands .journey-page-opponents,
+.journey-page-lands .journey-page-distance {
+  color: var(--text-secondary);
+}
+
+.journey-page-lands .journey-page-distance {
+  margin-block-start: var(--space-s);
+}
+
 /* The phone layout sets the card first and draws the picture as low as that of the page of a map. */
 @media (width < 1280px) {
   .journey-page .map-page-side {

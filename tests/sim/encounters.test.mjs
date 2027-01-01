@@ -100,8 +100,8 @@ function fighting(program = KICK, attackMinute = 181) {
 }
 
 test("start cooldown protects minute 180 and the first draw can attack at 181", () => {
-  // decision: D-142 "An attack uses the per-game-minute chance and cooldown in its map's data, with the cooldown counted from the start of the map run and from the end of each encounter"
-  // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing runs on one seed meet their first attack in the same minute"
+  // decision: D-142 "An attack of a map run uses the per-game-minute chance and cooldown in its map's data, with the cooldown counted from the start of the map run and from the end of each encounter"
+  // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing map runs on one seed meet their first attack in the same minute"
   const state = prepared();
   state.run.minute = 179;
   const protectedMinute = advanceMinutes(state, 1);
@@ -114,8 +114,8 @@ test("start cooldown protects minute 180 and the first draw can attack at 181", 
 
 test("cooldown starts at combat end E and protects E+180, but not E+181", () => {
   // decision: D-71 "In each game minute of combat the body, the return of nature energy and Otulina stand still"
-  // decision: D-142 "An attack uses the per-game-minute chance and cooldown in its map's data, with the cooldown counted from the start of the map run and from the end of each encounter"
-  // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing runs on one seed meet their first attack in the same minute"
+  // decision: D-142 "An attack of a map run uses the per-game-minute chance and cooldown in its map's data, with the cooldown counted from the start of the map run and from the end of each encounter"
+  // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing map runs on one seed meet their first attack in the same minute"
   // decision: D-146 "A character that finds no feasible rule whose action it can carry out in combat gives up its action of that turn; every resolved encounter starts the cooldown again, and combat wounds leave the streak as it stands"
   const done = advanceMinutes(fighting(), 5).state;
   assert.equal(done.run.attackCooldownStart, 186);
@@ -138,7 +138,7 @@ test("cooldown starts at combat end E and protects E+180, but not E+181", () => 
 
 test("eligible misses consume one draw even inside an unfinished activity", () => {
   // decision: D-142 "Each eligible ordinary game minute tries its attack after the ending action's effect and the completion check, including a minute inside a longer action; an action still running is lost on an attack, while a finished action keeps its effect"
-  // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing runs on one seed meet their first attack in the same minute"
+  // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing map runs on one seed meet their first attack in the same minute"
   const state = prepared();
   state.run.attackRandom = 0;
   assert.ok(nextRandom(0).value > 0.01, "precondition: this draw misses");
@@ -150,7 +150,7 @@ test("eligible misses consume one draw even inside an unfinished activity", () =
 
 test("death, completion and a map without attackers consume no attack draw", () => {
   // decision: D-142 "Each eligible ordinary game minute tries its attack after the ending action's effect and the completion check, including a minute inside a longer action; an action still running is lost on an attack, while a finished action keeps its effect"
-  // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing runs on one seed meet their first attack in the same minute"
+  // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing map runs on one seed meet their first attack in the same minute"
   const dying = prepared();
   dying.run.body = { temperature: 30, satiety: 0, health: 0.1 };
   const completed = prepared();
@@ -218,7 +218,7 @@ test("five combat minutes freeze needs and recovery while fire, renewal and stre
   // decision: D-140 "Combat goes in rounds, the sides exchanging one action each in a round; the needs stand still during combat, and the whole combat costs a fixed number of game minutes."
   // decision: D-141 "An encounter is scheduled for five game minutes after its attack minute M, with its turns resolved together in M+5 using the program as it stands then, unless the map run completes earlier as D-71 gives, and the player reads their record afterwards"
   // decision: D-141 "During M+1 through M+5 the needs, automatic health recovery, the return of nature energy and Otulina stand still, burning and resource renewal continue and the streak grows; the turns change health in M+5"
-  // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing runs on one seed meet their first attack in the same minute"
+  // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing map runs on one seed meet their first attack in the same minute"
   // decision: D-146 "A character that finds no feasible rule whose action it can carry out in combat gives up its action of that turn; every resolved encounter starts the cooldown again, and combat wounds leave the streak as it stands"
   let state = fighting(KICK, 235);
   state.run.body = { temperature: 30, satiety: 0, health: 100 };
@@ -757,7 +757,7 @@ test("a departed creature starts cooldown but adds no defeated attack", () => {
 test("known attacks do not pause and restart clears combat while reproducing its attack stream", () => {
   // decision: D-119 "The Understanding belongs to the player"
   // decision: D-131 "A map run starts with zero beaten attacks"
-  // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing runs on one seed meet their first attack in the same minute"
+  // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing map runs on one seed meet their first attack in the same minute"
   // decision: D-143 "The discovery leaves writing combat rules to the player; the game adds no rule at this attack, and later attacks of an already known creature leave time running unless the minute discovers something else"
   // decision: D-147 "The paragraph stands through „Wznów”, editing, a load of the saved game state and the frozen death or completion screen until another attack replaces it as the last one or „Restart” or „Zakończ” removes its map run; a completion before the turns keeps the attack description and leaves the outcome absent"
   const attacked = advanceMinutes(prepared(), 1).state;
@@ -803,7 +803,7 @@ test("stepMinute and game advancement have the same attack and combat ordering",
 
 test("two different ordinary programs on a shared seed meet their first attack in the same minute", () => {
   // decision: D-22 "Every random draw of a map run comes from generators seeded by the seed saved in the map run's state, one generator for each kind of draw"
-  // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing runs on one seed meet their first attack in the same minute"
+  // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing map runs on one seed meet their first attack in the same minute"
   const map = {
     ...MAPS.forestDeep,
     ambientTemperature: 37,
@@ -1006,7 +1006,7 @@ for (const scenario of COMBAT_SPLITS) {
 // Sources: the invariants map-run-repeatability and restart-seed; D-22.
 test("restart replays the actual attack stream and combat minute by minute", () => {
   // decision: D-141 "An encounter is scheduled for five game minutes after its attack minute M, with its turns resolved together in M+5 using the program as it stands then, unless the map run completes earlier as D-71 gives, and the player reads their record afterwards"
-  // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing runs on one seed meet their first attack in the same minute"
+  // decision: D-142 "The attack generator is a separate stream seeded by the map run, advanced by the eligible trials, with cooldown, active combat, death and completion leaving it as it stands, so two continuing map runs on one seed meet their first attack in the same minute"
   // decision: D-146 "The encounter ends immediately when either side reaches zero health: a creature at zero makes a beaten attack, and a character at zero dies of combat in the minute of the turns, before it can answer a lethal strike"
   const initial = sent(programFromRules());
   const reference = traceChunks(initial, Array(250).fill(1000), passRealTime);

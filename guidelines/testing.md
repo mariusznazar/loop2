@@ -181,7 +181,8 @@ w całości trzyma `tests/sim/carried-versions.test.mjs`. Pola zapisu, każde z 
 sprawdza dla bieżącej wersji `tests/sim/carried-fields.test.mjs`, a dla każdej
 starszej od 26 jej własny plik, `tests/sim/carried-fields-<wersja>.test.mjs`; wersja,
 która przestaje być bieżąca, dostaje więc nowy plik, a jego braku pilnuje
-`tests/sim/carried-fields-versions.test.mjs`. Pełne przejście, czyli czytanie każdego
+`tests/sim/carried-fields-versions.test.mjs`, który wymienia też wersje bez zamrożonego
+dokumentu: oddane innej zmianie, jeszcze nieobecnej w kodzie. Pełne przejście, czyli czytanie każdego
 pełnego dokumentu bez każdego z jego miejsc, robi się raz, dla bieżącej wersji. Plik
 starszej wersji sprawdza jej własny dokument. Pełne dokumenty bieżącej wersji,
 podstawione pod starszą, czyta raz na grupę wersji, które czytnik traktuje tak samo,

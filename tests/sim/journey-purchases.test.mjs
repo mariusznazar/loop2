@@ -95,7 +95,7 @@ test("a purchase for a character at the camp beside a journey goes through", () 
   );
 });
 
-// decision: D-200 "while a manual map run goes on, neither paused nor ended, the game refuses a purchase."
+// decision: D-200 "The player buys so also while a manual map run waits in a pause, or has ended and waits for „Restart” or „Zakończ”, and „Restart” then starts with the skills of the map run it replaces, or, after a death that took the character's practice and ranks, with what the character was left with, so not with a rank bought in that wait; while a manual map run goes on, neither paused nor ended, the game refuses a purchase."
 test("a manual map run going on refuses a purchase for every character", () => {
   const running = send(
     practised(atCamp(WANDERER)),

@@ -1,5 +1,6 @@
 // What the tests of a journey share: a game that knows everything, with a mage „Ala” of number 1 and a
 // mage „Ola” of number 2, the program Ala goes with, and a journey put where a test needs it.
+import { LANDS } from "../../dist/browser/sim/data/lands.js";
 import { createCharacter, setProgram } from "../../dist/browser/sim/game.js";
 import {
   advanceJourney,
@@ -96,4 +97,15 @@ export function toItsEnd(state, limit = 3000) {
     events.push(...passed.events);
   }
   return { states, events, last: states.at(-1) };
+}
+
+/**
+ * Nobody attacks on a journey until the test `t` ends, for a test of what a journey does between fights.
+ */
+export function nobodyAttacks(t) {
+  const kept = Object.values(LANDS).map((land) => [land, land.attackers]);
+  for (const [land] of kept) land.attackers = [];
+  t.after(() => {
+    for (const [land, attackers] of kept) land.attackers = attackers;
+  });
 }

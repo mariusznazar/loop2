@@ -15,12 +15,13 @@ import { startLoop } from "../../dist/browser/sim/loop.js";
 import { newUnderstanding } from "../../dist/browser/sim/understanding.js";
 import { shownTurnOf } from "../../dist/browser/view/state-store.js";
 import {
+  T,
   aboutToEnter,
   always,
   atCamp,
+  nobodyAttacks,
   practised,
   setOff,
-  T,
   toItsEnd,
   tripProgram,
   withJourney,
@@ -165,7 +166,9 @@ test("a discovery, a pause and an end stop the outing they fell in and not the o
 });
 
 // Catches a journey settled before the map run, and two deaths that take one use.
-test("of two deaths of one reading the map run's takes the last use, and the journey's finds none", async () => {
+test("of two deaths of one reading the map run's takes the last use, and the journey's finds none", async (t) => {
+  // The journey dies of cold: a fight would slow its clock (D-830).
+  nobodyAttacks(t);
   // decision: D-242 "One reading settles in turn the earning loops, the manual map run and the journey, so in this order characters take the last use of the resurrection."
   await onStore(bothAboutToDie(2), async ({ store, pass }) => {
     await pass(1000);
@@ -176,7 +179,9 @@ test("of two deaths of one reading the map run's takes the last use, and the jou
   });
 });
 
-test("the use of the resurrection that a map solved in a reading returns protects the journey in that reading", async () => {
+test("the use of the resurrection that a map solved in a reading returns protects the journey in that reading", async (t) => {
+  // The journey dies of cold: a fight would slow its clock (D-830).
+  nobodyAttacks(t);
   // decision: D-242 "One reading settles in turn the earning loops, the manual map run and the journey, so in this order characters take the last use of the resurrection."
   const state = bothAboutToDie(3);
   const solving = {
