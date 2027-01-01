@@ -49,7 +49,8 @@ const contrast = (a, b) => ratio(luminance(a), luminance(b));
 // and without a campfire, at both sizes, the body set to 38 °C, at which the game draws no frost, and the
 // badge over the character hidden.
 // The five maps after Las — wataha III, from forestHunt to wastelandHush below, were measured on 2026-12-31
-// in that way too, over 4 screenshots of each state with and without a campfire, at both sizes.
+// in that way too, over 4 screenshots of each state with and without a campfire, at both sizes, and so was
+// Las — wykrot on 2027-01-01.
 // What this test guards: the frost's tokens against those colours, measured once. It does not follow the
 // light: a change of the light, of the weather, of the warmth, of the gold, of the cold layer or of the ground
 // of a map passes unseen, and its author measures the colours again.
@@ -107,6 +108,7 @@ const WORST_GROUND = {
   forestRavine3: ["#af829c", "#bf7e7e", "#bc843d", "#8889cd"],
   forestPack2: ["#a5888c", "#b78371", "#ba8538", "#7f8dc3"],
   forestPack3: ["#76968a", "#ac886e", "#b18937", "#7c8ec2"],
+  forestUprooted: ["#86909f", "#9e8b88", "#ba8538", "#7a8dcb"],
 };
 
 // The frost is never its outline alone or its fill alone (D-372), so one of the two is enough on any

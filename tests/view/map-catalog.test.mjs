@@ -200,8 +200,8 @@ test("under the tabs stand „{n} czeka” in accent while a map waits and nothi
     const { draw } = await mount(page, { solvedMaps: FOUR });
     assert.deepEqual(
       tabButtons(page.root).map((button) => button.textContent),
-      ["Krainy 7 czeka", "Co daje lista po zasobach", "Postęp 4 z 50"],
-      "seven open maps wait, and the four solved of the fifty of the data",
+      ["Krainy 8 czeka", "Co daje lista po zasobach", "Postęp 4 z 51"],
+      "eight open maps wait, and the four solved of the fifty-one of the data",
     );
     const counters = all(page.root, ".tab-counter");
     assert.deepEqual(
@@ -214,7 +214,7 @@ test("under the tabs stand „{n} czeka” in accent while a map waits and nothi
     await draw({ solvedMaps: Object.keys(MAPS) });
     assert.deepEqual(
       tabButtons(page.root).map((button) => button.textContent),
-      ["Krainy", "Co daje lista po zasobach", "Postęp 50 z 50"],
+      ["Krainy", "Co daje lista po zasobach", "Postęp 51 z 51"],
       "no map waits: nothing under „Krainy”",
     );
     assert.equal(all(page.root, ".tab-counter.invites").length, 0);
@@ -238,7 +238,7 @@ test("„Krainy” holds the strips of every region in the order of the data, in
     assert.deepEqual(
       texts(page.root, ".region-count"),
       [
-        "4 z 24 rozwiązanych",
+        "4 z 25 rozwiązanych",
         "0 z 17 rozwiązanych",
         "0 z 6 rozwiązanych",
         "0 z 3 rozwiązanych",
@@ -255,7 +255,7 @@ test("„Krainy” holds the strips of every region in the order of the data, in
     );
     assert.deepEqual(
       texts(page.root, ".region-count"),
-      ["4 z 24", "0 z 17", "0 z 6", "0 z 3"],
+      ["4 z 25", "0 z 17", "0 z 6", "0 z 3"],
       "the window got narrower: the phone layout",
     );
     assert.equal(
@@ -289,8 +289,8 @@ test("a typed text dims in „Krainy” each circle of an open map it does not f
     );
     assert.equal(
       all(page.root, ".region-circle.dimmed").length,
-      9,
-      "the eleven circles of open maps, the solved ones and the ones that wait, but the two of „wataha” and „wataha II”",
+      10,
+      "the twelve circles of open maps, the solved ones and the ones that wait, but the two of „wataha” and „wataha II”",
     );
     assert.equal(
       dimmed().includes("Las — wataha") || dimmed().includes("Las — wataha II"),
@@ -368,13 +368,13 @@ test("in „Postęp” each map not yet opened is an empty place with no name, a
     assert.deepEqual(texts(page.root, ".maps-catalog-counter"), [
       "1 rozwiązana z 2 poznanych",
     ]);
-    // Las holds twenty-four maps in the data (maps.ts and the rungs of Las, D-466), Zbocze seventeen (with its two
+    // Las holds twenty-five maps in the data (maps.ts and the rungs of Las, D-466), Zbocze seventeen (with its two
     // maps of ore and Zbocze — hala, which slope opens, and the three maps with a furnace), Pustkowie six and Martwa strefa three; no map of the last three is
     // open before Las — głębiej is solved.
     assert.deepEqual(
       texts(page.root, ".maps-catalog-region-header"),
       [
-        "Las · 1 z 24",
+        "Las · 1 z 25",
         "Zbocze · 0 z 17",
         "Pustkowie · 0 z 6",
         "Martwa strefa · 0 z 3",
@@ -390,25 +390,25 @@ test("in „Postęp” each map not yet opened is an empty place with no name, a
     );
     assert.deepEqual(
       regions.map((region) => all(region, ".maps-catalog-empty-place").length),
-      [22, 17, 6, 3],
-      "an empty place for each map of the region not yet opened, Las two of its twenty-four known",
+      [23, 17, 6, 3],
+      "an empty place for each map of the region not yet opened, Las two of its twenty-five known",
     );
     const places = all(page.root, ".maps-catalog-empty-place");
     assert.deepEqual(
       places.map((place) => place.textContent),
-      Array(48).fill(""),
+      Array(49).fill(""),
       "an empty place has no name and no text",
     );
     assert.deepEqual(
       places.map((place) => place.getAttribute("aria-hidden")),
-      Array(48).fill("true"),
+      Array(49).fill("true"),
     );
     assert.equal(places[0].querySelector("a"), null, "and no link");
     await typeInto(field(page.root), "las");
     assert.equal(all(page.root, ".maps-catalog-empty-place").length, 0);
     assert.deepEqual(
       texts(page.root, ".maps-catalog-region-header"),
-      ["Las · 1 z 24"],
+      ["Las · 1 z 25"],
       "a region the text finds no map in does not stand",
     );
   });
@@ -568,6 +568,7 @@ test("in the lists a typed text keeps the rows of the open maps it finds by the 
       "Las — matecznik",
       "Las — jar",
       "Las — wataha II",
+      "Las — wykrot",
       "Zbocze",
       "Pustkowie",
     ]);
@@ -590,7 +591,7 @@ test("in the lists a typed text keeps the rows of the open maps it finds by the 
       "and a map that holds none of it is not",
     );
     await typeInto(field(page.root), "");
-    assert.equal(names(page.root).length, 11);
+    assert.equal(names(page.root).length, 12);
   });
 });
 
@@ -694,6 +695,7 @@ test("every row of the lists and every circle of an open map is a link to the ad
         "#/mapy/forestLair",
         "#/mapy/forestRavine",
         "#/mapy/forestPack2",
+        "#/mapy/forestUprooted",
         "#/mapy/slope",
         "#/mapy/wasteland",
       ],
@@ -715,6 +717,7 @@ test("every row of the lists and every circle of an open map is a link to the ad
         ["A", "#/mapy/forestLair"],
         ["A", "#/mapy/forestRavine"],
         ["A", "#/mapy/forestPack2"],
+        ["A", "#/mapy/forestUprooted"],
         ["A", "#/mapy/slope"],
         ["A", "#/mapy/wasteland"],
       ],
@@ -781,8 +784,8 @@ test("the record is drawn among the facts of the lair's row in „Postęp”, in
 // a region out of the order of the regions, and a map out of the data's order inside its region.
 test("the three walls stand in their regions, and each region lists its maps in the data's order: Las — wyręb among Las, Zbocze — grań among Zbocze, Pustkowie — legowisko among Pustkowie", async () => {
   // decision: D-466 "The catalog of the screen Mapy, within the groups each of its views makes and after the place each view gives the solved maps among them"
-  // The fifteen maps this case solves, of the fifty of the data; the other thirty-five stand unsolved, so
-  // the counters of the regions read 10 of 24, 2 of 17, 2 of 6 and 1 of 3.
+  // The fifteen maps this case solves, of the fifty-one of the data; the other thirty-six stand unsolved, so
+  // the counters of the regions read 10 of 25, 2 of 17, 2 of 6 and 1 of 3.
   const solvedMaps = [
     "forestEdge",
     "forest",
@@ -804,7 +807,7 @@ test("the three walls stand in their regions, and each region lists its maps in 
     await mount(page, { solvedMaps });
     await press(tab(page.root, "Postęp"));
     assert.deepEqual(texts(page.root, ".maps-catalog-region-header"), [
-      "Las · 10 z 24",
+      "Las · 10 z 25",
       "Zbocze · 2 z 17",
       "Pustkowie · 2 z 6",
       "Martwa strefa · 1 z 3",
@@ -831,6 +834,7 @@ test("the three walls stand in their regions, and each region lists its maps in 
           "Las — jar",
           "Las — jar II",
           "Las — wataha II",
+          "Las — wykrot",
         ],
         [
           "Zbocze",

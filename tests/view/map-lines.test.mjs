@@ -84,7 +84,7 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
   // decision: D-149 "The same availability determined from the game’s solved maps governs sending in the simulation, and a map that requires an unsolved opening map refuses a send."
   // decision: D-466 "A new map stands in the order of the game maps' data right after the last map that the map opening it already opens"
   // decision: D-466 "The maps that one map opens stand in the order in which they were added, and the line of rungs that grows from a map stands after the maps that map opened before the line began and after their lines of rungs, so a line of rungs may stand apart from the map it grows from: the maps of Las stand as Skraj lasu, Las, Las — głębiej, Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Las — wyręb, Las — wyręb II, Las — rozstaje, Las — polana, Las — polana II, Las — młodnik, Las — wilczy trop, Las — wilczy trop II, Las — matecznik, Las — jar, Las — jar II, Las — jar III, Las — wataha II, Las — wataha III, Las — wykrot, Las — naganka, Las — trzy niedźwiedzie and Las — łowisko, the rungs of Las — głębiej standing after Las — wataha, which it opened before them, and those of Las — wataha after Las — jar, the last map that Las — wataha opened before them, and the maps behind it; and Zbocze, of the region „Zbocze”, which Las — głębiej opens, stands in the data after Pustkowie III and before Las — matecznik."
-  // The data's order of D-466 for all 50 maps of the data, the rungs of D-464 and D-465 included; the two maps
+  // The data's order of D-466 for all 51 maps of the data, the rungs of D-464 and D-465 included; the two maps
   // of ore, Zbocze — hala, which Zbocze opens too, and the three maps with a furnace stand after forestWolfTrail2 and before
   // forestLair; Las — rozstaje, which Las — głębiej opens, stands right after Zbocze III, the last of Zbocze's rungs.
   assert.deepEqual(sendMaps(), [
@@ -133,6 +133,7 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
     "forestRavine3",
     "forestPack2",
     "forestPack3",
+    "forestUprooted",
     "forestHunt",
     "forestThreeBears",
     "wastelandHush",
@@ -159,8 +160,8 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
     "slope",
     "forestCrossroads",
   ]);
-  // Las — wataha opens Las — matecznik, Las — jar and the rung Las — wataha II, and they stand after Zbocze
-  // and Las — rozstaje in the data's order.
+  // Las — wataha opens Las — matecznik, Las — jar, the rung Las — wataha II and Las — wykrot, and they stand
+  // after Zbocze and Las — rozstaje in the data's order.
   assert.deepEqual(
     sendMaps(["forestEdge", "forest", "forestDeep", "forestPack"]),
     [
@@ -175,6 +176,7 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
       "forestLair",
       "forestRavine",
       "forestPack2",
+      "forestUprooted",
     ],
   );
   // Each rung opens the next one only once the one before it is solved.
@@ -255,6 +257,7 @@ test("the list of maps hides maps until their prerequisites are solved; the edit
       "forestLair",
       "forestRavine",
       "forestPack2",
+      "forestUprooted",
     ],
   );
 });
@@ -864,11 +867,11 @@ test("the page of Las — rozstaje names those to feed, what may not be brought 
   assert.equal(fedCountLine(forest), null, "no one to feed on Las");
   assert.equal(
     keptOutSentence(forestCrossroads),
-    "Na tę mapę nie wniesiesz: jagoda, suszona jagoda, grzyb, zupa jagodowa, gorący wywar z mchu, grzyby z jagodami, tusza wilka, tusza niedźwiedzia, mięso, suszone mięso.",
+    "Na tę mapę nie wniesiesz: jagoda, suszona jagoda, grzyb, zupa jagodowa, gorący wywar z mchu, grzyby z jagodami, gulasz, tusza wilka, tusza niedźwiedzia, mięso, suszone mięso.",
   );
   assert.deepEqual(capLines(forestCrossroads), [
     {
-      text: "Na tę mapę nie wniesiesz: jagoda, suszona jagoda, grzyb, zupa jagodowa, gorący wywar z mchu, grzyby z jagodami, tusza wilka, tusza niedźwiedzia, mięso, suszone mięso.",
+      text: "Na tę mapę nie wniesiesz: jagoda, suszona jagoda, grzyb, zupa jagodowa, gorący wywar z mchu, grzyby z jagodami, gulasz, tusza wilka, tusza niedźwiedzia, mięso, suszone mięso.",
       warning: true,
     },
   ]);
