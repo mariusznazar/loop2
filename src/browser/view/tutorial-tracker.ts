@@ -109,10 +109,10 @@ export type TutorialTracker = {
   sent(): void;
   /**
    * A result of the simulation stopped the map run or the journey, by „Restart”, „Zakończ” or its own
-   * end: every moment of that run is over, also where the same result started the next one. The store
-   * calls it before the screens draw that result.
+   * end: every moment of that run is over, also where the same result started the next one, and no
+   * moment of the other, which goes on. The store calls it before the screens draw that result.
    */
-  runStopped(): void;
+  runStopped(outing: "mapRun" | "journey"): void;
   /** A result of the simulation has been taken. */
   observe(): void;
   /**
@@ -466,6 +466,16 @@ function readsOther(place: Place | null, journeyShows: boolean): boolean {
   return place !== null && (place.screen.kind === "journey") !== journeyShows;
 }
 
+/** Ends the moment of `occasion` in `held`: a hint that stood there is due to count as shown. */
+function endIn(
+  held: OccasionMemory,
+  { key, id, def }: Occasion,
+  due: Set<HintId>,
+): void {
+  held.begun.delete(key);
+  if (held.stood.delete(key) && def.kind !== "steps") due.add(id);
+}
+
 /** What the tracker reads of the game and acts on. */
 export type TrackedGame = Pick<StateStore, "get" | "act" | "halted"> & {
   /** The whole game, whichever outing shows: bringing the hints back is an act on all of it. */
@@ -705,9 +715,7 @@ export function createTutorialTracker(game: TrackedGame): TutorialTracker {
 
   /** The moment of `occasion` is over: a hint that stood there counts, and a path left halfway goes. */
   function ended(occasion: Occasion): void {
-    begun.delete(occasion.key);
-    if (stood.delete(occasion.key) && occasion.def.kind !== "steps")
-      due.add(occasion.id);
+    endIn(memory, occasion, due);
     if (occasion.def.kind === "steps") progress.delete(occasion.id);
     if (holder?.key === occasion.key) holder = null;
   }
@@ -878,12 +886,14 @@ export function createTutorialTracker(game: TrackedGame): TutorialTracker {
       firstRun = true;
       settle();
     },
-    runStopped() {
-      // A journey stops on its own screen alone.
-      const journeyStop = place?.screen.kind === "journey";
+    runStopped(outing) {
+      const journeyStop = outing === "journey";
       if (!journeyStop) firstRun = false;
+      // Each of the two may stop while the moments of the other are the ones followed.
+      const followed = journeyStop === journeyFollowed;
       for (const occasion of OCCASIONS)
-        if (endsAtStop(occasion, journeyStop) && begun.has(occasion.key))
+        if (!followed && isOfOuting(occasion)) endIn(parked, occasion, due);
+        else if (endsAtStop(occasion, journeyStop) && begun.has(occasion.key))
           ended(occasion);
     },
     observe: settle,

@@ -181,7 +181,8 @@ test("every ancestor of the bar of the tabs below the column draws no box in the
     const bar = screen.querySelector(".run-phone-tabs");
     const areas = screen.querySelector(".run-screen-areas");
     assert.equal(declared(bar, "position", PHONE), "sticky");
-    assert.equal(declared(bar, "top", PHONE), "0px");
+    // At the top edge of the window while no journey waits; under the row of one that does (D-1472).
+    assert.equal(declared(bar, "top", PHONE), "var(--journey-sign-cover, 0px)");
     let between = 0;
     for (
       let node = bar.parentElement;

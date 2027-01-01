@@ -889,7 +889,7 @@ fokusu klawiatury na ten ekran nie przewija strony. Powód: pasek menu jest drog
 
 ### Menu bar, the menu „Konto” and the list of programs
 
-- **Decision:** D-280 · D-330 · D-329 · D-281 · D-277 · D-276 · D-275 · D-285 · D-157 · D-97 · D-208 · D-262 · D-44 · D-40 · D-39 · D-43 · D-47 · D-410 · D-411 · D-396 · D-482 · D-42 · D-279 · D-499
+- **Decision:** D-280 · D-330 · D-329 · D-281 · D-277 · D-276 · D-275 · D-285 · D-157 · D-97 · D-208 · D-262 · D-44 · D-40 · D-39 · D-43 · D-47 · D-410 · D-411 · D-396 · D-482 · D-42 · D-279 · D-499 · D-1472
 - **Invariant:** none
 - **Good:** none
 - **Bad:** Pozycja paska zaznaczona zielenią albo tłem; rozwinięte menu „Konto” z cieniem.
@@ -907,6 +907,13 @@ Pasek:
 - w układzie telefonu każdy powrót, „Wróć do przejścia” i „Wróć do podróży”,
   zajmuje wśród pozycji osobny wiersz, więc pasek z powrotem układa się jak ten,
   który nie mieści się w jednej linii (D-1472);
+- odnośnik podróży, która czeka na gracza („Podróż: … →”), nie stoi wśród pozycji,
+  tylko w obu układach w osobnym wierszu pod paskiem, na tle `page`, wysokim na
+  `--touch-target-min`: na komputerze od lewej, na telefonie pośrodku. Tekst ma
+  w `discovery` po odkryciu, w `positive` po powrocie i w `danger` po śmierci. Wiersz
+  trzyma się góry okna przy przewijaniu, a wszystko inne, co się jej trzyma, staje pod
+  nim o `--journey-sign-cover` (D-1472). Powód: pasek odjeżdża ze stroną, a gracz ma
+  widzieć, że podróż czeka;
 - pozycja jest narysowana jak zakładka (D-276, D-277), bez ramki: pozycja
   miejsca, w którym jest gracz, ma tekst w `text-strong` i linię u dołu
   w `accent` o grubości `--bar-width`, każda inna — tekst w `text-secondary`;
@@ -1056,7 +1063,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### Hints of the tutorial
 
-- **Decision:** D-482 · D-1019 · D-501 · D-518 · D-525 · D-526 · D-528 · D-529 · D-536 · D-1193 · D-40 · D-42 · D-43 · D-44 · D-265 · D-272 · D-288 · D-302 · D-311 · D-396 · D-499 · D-329
+- **Decision:** D-482 · D-1019 · D-501 · D-518 · D-525 · D-526 · D-528 · D-529 · D-536 · D-1193 · D-1551 · D-40 · D-42 · D-43 · D-44 · D-265 · D-272 · D-288 · D-302 · D-311 · D-396 · D-499 · D-329
 - **Invariant:** none
 - **Good:** Krok na `panel` w ramce `accent`, który stoi pod swoim elementem, a na telefonie późniejszej chwili najpierw przy dolnej krawędzi okna, i okno pośrodku pod paskiem menu, oba ze wspólnych kontrolek.
 - **Bad:** Ekran z własnym krokiem albo oknem; krok na pasku menu, na wierszu ostrzeżeń pod nim albo na zdaniu o stracie z „Zamknij”; krok, przez który strona przewija się w bok.
@@ -1065,7 +1072,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 - Ramka kroku i okno nigdy nie sprawiają, że strona przewija się w bok.
 - Na telefonie krok późniejszej chwili staje najpierw przy dolnej krawędzi okna, nad tym, co tam stoi przypięte albo co leży w otwartym arkuszu, a dopiero potem pod swoim elementem i nad nim; gdy otwarty arkusz nie zostawia mu miejsca, czeka, aż gracz go zamknie (D-536). Powód: ramka pod elementem przykrywa reguły pod nim, a gracz ma do nich dosięgnąć przewinięciem.
-- Na telefonie pasek zakładek przyklejony do góry okna liczy się jako to, co leży nad oknem: element, który pasek zasłania, przewija się spod niego tak, że jego góra stoi pod dolną krawędzią paska (D-1193). Powód: pasek zasłania to, co za nim, więc tam nie widać ani kroku, ani elementu.
+- Na telefonie pasek zakładek przyklejony do góry okna liczy się jako to, co leży nad oknem: element, który pasek zasłania, przewija się spod niego tak, że jego góra stoi pod dolną krawędzią paska (D-1193). Powód: pasek zasłania to, co za nim, więc tam nie widać ani kroku, ani elementu. Tak samo, w obu układach, liczy się wiersz podróży, która czeka (D-1472).
 - Ramka kroku i okno nie leżą na pasku menu, na wierszu ostrzeżeń pod nim ani na zdaniu o stracie z „Zamknij” nad ekranem, a ramka kroku późniejszej chwili także na nagłówku ekranu przejścia (D-286, D-529, D-536). Powód: to miejsca, których gracz nie może stracić z oczu.
 - Gdy długie zdanie o stracie zostawia oknu mniej miejsca, niż potrzebuje przycisk, przycisk okna, na który fokus przyszedł z klawiatury, przewija stronę, aż okno stoi całe; kliknięcie i otwarcie okna strony nie przewijają. Powód: okno jest przypięte do ekranu, więc przeglądarka sama do niego nie przewinie, a fokus stałby poza widokiem (D-42).
 - Obrazek postaci u góry okna stoi pośrodku, na tle okna, bez bursztynowej warstwy obrazka obozu. Powód: warstwa barwi scenę, a tu jest sama postać (D-272).
@@ -1332,7 +1339,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - „Restart”, przy którym brakuje kompletu (D-179), jest nieaktywny w nagłówku, w oknie końca i w „⋯”; „Brakuje do kompletu: …” stoi w `text-secondary` pod przyciskiem, a w „⋯” w linii zaraz za akcją, i opisuje go czytnikowi ekranu. Powód: gracz czyta przy przycisku, czego brakuje w skrzynce.
 - Kartą jest w komputerze obszar programu i zakładek, a w telefonie każda ich część; klasę `card` daje ekran według układu. Powód: obszar telefonu nie rysuje pudełka.
 - W telefonie tekst wiersza „Teraz” dłuższy niż dwie linie kończy się w drugiej wielokropkiem, a czytnik ekranu dostaje go w całości. Powód: wiersz trzyma jedną wysokość (D-334), więc początek tekstu zostaje widoczny i żadna linia nie wychodzi poza ramkę (D-396).
-- W telefonie przy przewijaniu trzyma się u góry okna sam pasek zakładek; nagłówek, scena z „Teraz / Potem” i wiersz ciała odjeżdżają ze stroną, a „in sight” D-515 znaczy „w nagłówku, nie za „⋯””. Powód: treść zakładki dostaje wysokość okna.
+- W telefonie przy przewijaniu trzyma się u góry okna sam pasek zakładek, a nad nim wiersz podróży, która czeka (D-1472); nagłówek, scena z „Teraz / Potem” i wiersz ciała odjeżdżają ze stroną, a „in sight” D-515 znaczy „w nagłówku, nie za „⋯””. Powód: treść zakładki dostaje wysokość okna.
 - W telefonie miejsce sceny zabiera boczny odstęp karty sceny, więc scena sięga jej ramki; próg między jej rozmiarami to szerokość okna, przy której miejsce mieści 672 px, liczona z odstępu strony, ramki karty i najszerszego klasycznego paska przewijania, z arytmetyką w komentarzu. Powód: przy 360 px scena 336 × 152 px stoi w karcie cała (D-349).
 - Warstwy sceny od dołu: na płótnie niebo; w bezchmurną noc gwiazdy, których rozmycie góry nie obejmuje; dalekie pasy; podłoże; ślady na podłożu; stojące rzeczy i boczne ściany od najdalszych, z cieniami; pasma mgły albo pyłu z pogody; potem, w stałej kolejności i bez sprawdzania głębi, rekwizyty, piec, rysunki tła grupy karmionych tej mapy, a przed nimi sami karmieni, ognisko, stworzenie, w walce obrazy zaklęcia, znaki skutków i znaki zapowiedzi, spotkana postać archetypu, poświata Otuliny i mag (figura z kilku obrazków w jednej płaszczyźnie: w staniu, biegu i śmierci z warstw ciała, tego, co nosi, i broni w ręce, a w ruchu z opisu z części figury, D-711, z rzeczą albo bronią w ręce jako jednym z nich; połówki broni, która pękła, i broń w locie rzutu leżą za figurą, a poświata pod wszystkimi, także pod nimi i pod dalszą ręką), a nad magiem kurz po nieudanym zbieraniu; nad nimi ziarna śniegu albo pyłu; na tak narysowanym obrazie poświata jasnych miejsc i rozmycie góry, dalej ciepło albo złoto, chłodna warstwa po śmierci z zimna, szron i drobinki światła; nad płótnem, jako elementy strony, lot ikony, plakietki odkrycia i plakietka nad głową. Mgła, która gęstnieje z odległością, i zamglenie dalekich pasów należą do rysowania krajobrazu, a drżenie gorącego powietrza rusza tylko krajobrazem. Powód: ciepło i złoto barwią to, co pod nimi, a szron, drobinki i plakietki zostają na własnych kolorach (D-315, D-320, D-322); żadne drzewo ani skała nie zasłania figury, ognia ani rekwizytu (D-622); gwiazda to jeden jasny piksel sceny i rozmyta byłaby szarym krążkiem (D-1300); ręce maga sięgają w rekwizyt i zasłoniłyby kurz, który stoi przy nim (D-366).
 - Walkę scena pokazuje turami, które zachodzą, ruchami obu stron: postaci z opisu (`src/browser/sim/data/movements-fight.ts`), stworzenia z klatek jego arkuszy (`src/browser/sim/data/creature-movements.ts`), z obrazami zaklęć i znakami skutków, które trwają przez tury albo do końca walki (`src/browser/sim/data/fight-effects.ts`), tymi samymi po mocy zaklętej broni, od chwili trafienia i bez błysku. Runda to dwie tury, a w każdej widać czynność jednej strony razem z reakcją drugiej, pod zapowiedzią, która stoi przez obie (D-831): wilk uskakuje w pozie swojego krążenia, niedźwiedź oddaje w turze postaci ruchem ciosu łapą, przy nieudanym uniku postaci ona skacze i obrywa, a przy nieudanym uniku wilka wilk po prostu przyjmuje cios. Postać trzyma rzecz, którą uderza, rzuca albo opatruje ranę, a rzucona broń leci z ręki do stworzenia. Co zajmuje turę, ile trwa i co widać przy krótkim czasie, mówią D-830–D-833. Powód: walka pokazuje, co robi program (D-830).

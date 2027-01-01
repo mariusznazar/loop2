@@ -9,7 +9,8 @@
  * (D-207). For a swap of games it saves the present game and holds it still (D-207). Beside the game
  * state it keeps the turn shown of the fight under way, which the clock and the scene go by (D-830), one
  * of the map run and one of the journey. The screen of the journey reads and acts through a store of its
- * own over this one (`journey-store.ts`), which says when that screen shows.
+ * own over this one (`journey-store.ts`), which says when that screen shows, for the hints alone: the
+ * journey passes on every screen.
  * Nothing here runs when the module is imported.
  */
 import type { AccountClient } from "../account-api.js";
@@ -142,8 +143,7 @@ export type StateStore = {
     programId?: ProgramId;
   }): void;
   /**
-   * Sets a character off on a journey; the clock's reading comes first. The journey passes only once its
-   * screen has told `journey` that it shows.
+   * Sets a character off on a journey, which passes from then on; the clock's reading comes first.
    */
   startJourney(ids: { characterId: CharacterId; programId?: ProgramId }): void;
   /** The store of the screen of the journey. */
@@ -222,7 +222,8 @@ const endedBetween = (
 ): boolean => !!before && !mapRunEnded(before) && !!after && mapRunEnded(after);
 
 /** Whether the outing in the place of the map run of `state` passes: present, not ended, not paused. */
-function passes(state: GameState): boolean {
+function passes(state: GameState | null): boolean {
+  if (state === null) return false;
   const run = shownRun(state);
   return run !== null && !mapRunEnded(run) && !state.paused;
 }
@@ -281,18 +282,17 @@ export function createStateStore(options: StateStoreOptions): StateStore {
     halted || saver.standing() || clock.catchingUp();
 
   /**
-   * Takes a result into the game: the one place every result passes, the clock's readings, a send, a
+   * Puts a result into the game: the one place every result passes, the clock's readings, a send, a
    * catch-up and every act of the player alike. A result after `halt()` and one that holds the very
    * state the store holds are ignored (D-323), and so is every result while the game stands still
-   * (D-207) or a long catch-up goes on, whose own result comes once it is over (D-240). `campDue` makes a moment of saving of a result that is taken. Returns whether the state
-   * was replaced.
+   * (D-207) or a long catch-up goes on, whose own result comes once it is over (D-240). Returns null
+   * where the state was not replaced, and otherwise whether the result is a moment of saving by itself.
    */
-  function take(
+  function place(
     result: GameResult,
     copyAct?: CopyAct,
-    campDue = false,
-  ): boolean {
-    if (refuses() || result.state === state) return false;
+  ): { readonly saves: boolean } | null {
+    if (refuses() || result.state === state) return null;
     const before = state;
     const endedRun = endedBetween(before.run, result.state.run);
     const endedJourney = endedBetween(before.journey, result.state.journey);
@@ -302,17 +302,37 @@ export function createStateStore(options: StateStoreOptions): StateStore {
     state = result.state;
     followFights(result.events);
     // Before the screens draw, so that a „Restart” ends the hints' moments of the run it stopped.
-    if (
-      result.events.some(
-        ({ kind }) => kind === "mapRunEnded" || kind === "journeyEnded",
-      )
-    )
-      hints.runStopped();
+    for (const { kind } of result.events)
+      if (kind === "mapRunEnded" || kind === "journeyEnded")
+        hints.runStopped(kind === "journeyEnded" ? "journey" : "mapRun");
     options.onTaken({ result, before, copyAct, endedRun, endedJourney });
     // A game minute that ends the map run or the journey, and a result in which an earning loop's map
-    // run ended or a waiting one set off, however many, is one moment of saving (D-207), the camp's too.
-    if (endedRun || endedJourney || loopMoved || campDue) saver.moment();
-    return true;
+    // run ended or a waiting one set off, however many, is one moment of saving (D-207).
+    return { saves: endedRun || endedJourney || loopMoved };
+  }
+
+  /** Takes a result with the moment of saving it makes; returns whether the state was replaced. */
+  function take(result: GameResult, copyAct?: CopyAct): boolean {
+    const placed = place(result, copyAct);
+    if (placed?.saves) saver.moment();
+    return placed !== null;
+  }
+
+  /**
+   * Takes what one reading of the clock passed, the journey's result made from the state the first one
+   * left, with one moment of saving for both (D-207) and for the work of the camp that is due one.
+   */
+  function takeReading(
+    first: GameResult,
+    then?: (state: GameState) => GameResult,
+  ): void {
+    const placed = [place(first)];
+    if (then) placed.push(place(then(state)));
+    // A reading the saver makes for a request is saved by that request, and one that changed nothing
+    // still saves what earlier minutes of the camp changed.
+    const campDue = campRhythm.due(state, clock.moment()) && !readForSave;
+    if (campDue || placed.some((one) => one?.saves)) saver.moment();
+    if (placed.some((one) => one !== null)) hints.observe();
   }
 
   const wholeGame: OutingStore = {
@@ -332,16 +352,9 @@ export function createStateStore(options: StateStoreOptions): StateStore {
   const clock = startClock(
     {
       fight,
-      journey: { shows: () => journey.shows(), fight: journeyFight },
+      journeyFight,
       get: () => state,
-      apply: (result) => {
-        // A reading the saver makes for a request is saved by that request.
-        const campDue =
-          campRhythm.due(result.state, clock.moment()) && !readForSave;
-        if (take(result, undefined, campDue)) hints.observe();
-        // A reading that changed nothing still saves what earlier minutes of the camp changed.
-        else if (campDue) saver.moment();
-      },
+      apply: takeReading,
     },
     () => options.onReading(),
     () => saver.standing(),
@@ -361,9 +374,9 @@ export function createStateStore(options: StateStoreOptions): StateStore {
       return state;
     },
     moment: () => clock.saveTime(),
-    // The rhythm of 30 seconds is that of the map run or the journey that passes; earning loops are
+    // The rhythm of 30 seconds is that of a map run and a journey, while either passes; earning loops are
     // saved at acts, at the end of a map run, when a waiting one sets off and at a hidden page.
-    runPasses: () => passes(outing().get()),
+    runPasses: () => passes(state) || passes(journeyShown(state)),
     state,
     revision: options.revision,
     afterConflict: options.afterConflict ?? false,

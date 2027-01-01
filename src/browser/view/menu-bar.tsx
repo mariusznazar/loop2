@@ -7,6 +7,10 @@
  * account's address, „Pokaż podpowiedzi od nowa”, „Wyloguj” and, for an unconfirmed address, the sentence
  * about it with „Wyślij ponownie” (D-157, D-97, D-280).
  *
+ * A journey that waits for the player (`ReturnEntry.waits`) has its link not among the items but in a
+ * row of its own in `sign`, an element the page places under the bar: the row stays at the top of the
+ * window as the page scrolls, which a link inside the bar cannot (styles.css, `.journey-sign`).
+ *
  * Like the login card, the bar is a screen in React behind one boundary, `createMenuBar` (D-36): an
  * element of its own for the page to place, a first render that is synchronous, `update(props)` and
  * `dispose()`. The page calls them from an event handler or the continuation of an answer, never
@@ -18,7 +22,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
-import { flushSync } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import type {
   Account,
@@ -76,9 +80,24 @@ export type MenuBarOptions = {
   props: MenuBarProps;
 };
 
+/** The class of the journey's link, in the bar or in its own row, by which the focus finds it again. */
+const JOURNEY_LINK = "journey-link";
+
+/** The role of the text of the link of a journey that waits: a class of the stylesheet. */
+const WAIT_ROLES = {
+  discovery: "discovery",
+  return: "positive",
+  death: "danger",
+} as const;
+
 export type MenuBar = {
   /** The bar with its screen, for the page to place. */
   element: HTMLElement;
+  /**
+   * The row of a journey that waits, for the page to place under the bar in a box as long as the page;
+   * empty while none waits.
+   */
+  sign: HTMLElement;
   /** Draws the bar anew from what the page gives; the menu keeps its state, but not for a new player. */
   update(props: MenuBarProps): void;
   /** Unmounts the bar and takes it out of the page; an answer still awaited is then ignored. */
@@ -364,6 +383,8 @@ type MenuBarViewProps = {
   onRestoreHints: () => void;
   onAccountMenu?: (open: boolean) => void;
   props: MenuBarProps;
+  /** Where the row of a journey that waits is drawn. */
+  sign: HTMLElement;
 };
 
 /**
@@ -401,6 +422,7 @@ function MenuBarView({
   onRestoreHints,
   onAccountMenu,
   props,
+  sign,
 }: MenuBarViewProps) {
   const { account, screen, returnEntry, journeyEntry } = props;
   const bar = useRef<HTMLDivElement>(null);
@@ -430,8 +452,12 @@ function MenuBarView({
   }
   const marked = screen === null ? null : markedMenuItem(screen);
   // The map run's first. Each has a row of its own in the phone layout, so the bar stacks there.
-  const waysBack = [returnEntry, journeyEntry].filter((entry) => !!entry);
-  return (
+  // A journey that waits stands in its row under the bar instead.
+  const waiting = journeyEntry?.waits ? journeyEntry : null;
+  const waysBack = [returnEntry, waiting ? null : journeyEntry].filter(
+    (entry) => !!entry,
+  );
+  const bare = (
     <nav
       className={
         stacked || waysBack.length > 0
@@ -456,7 +482,11 @@ function MenuBarView({
         {waysBack.map((entry) => (
           <a
             key={entry.address}
-            className="menu-bar-item menu-bar-way-back"
+            className={
+              entry === journeyEntry
+                ? `menu-bar-item menu-bar-way-back ${JOURNEY_LINK}`
+                : "menu-bar-item menu-bar-way-back"
+            }
             href={entry.address}
           >
             {entry.text}
@@ -474,6 +504,26 @@ function MenuBarView({
       />
     </nav>
   );
+  return (
+    <>
+      {bare}
+      {waiting && createPortal(<JourneySign entry={waiting} />, sign)}
+    </>
+  );
+}
+
+/** The row of a journey that waits: its link in the colour of what waits. */
+function JourneySign({ entry }: { entry: ReturnEntry }) {
+  return (
+    <div className="journey-sign">
+      <a
+        className={`menu-bar-item ${JOURNEY_LINK} ${WAIT_ROLES[entry.waits!]}`}
+        href={entry.address}
+      >
+        {entry.text}
+      </a>
+    </div>
+  );
 }
 
 /**
@@ -484,9 +534,17 @@ function MenuBarView({
 export function createMenuBar(options: MenuBarOptions): MenuBar {
   const element = document.createElement("div");
   element.className = "menu-bar-host";
+  const sign = document.createElement("div");
+  sign.className = "journey-sign-host";
   const root = createRoot(element);
   let disposed = false;
+  /** The journey's link where it holds the keyboard's focus. */
+  function focusedJourneyLink(): Element | null {
+    const focused = document.activeElement;
+    return focused?.classList.contains(JOURNEY_LINK) ? focused : null;
+  }
   function draw(props: MenuBarProps): void {
+    const focused = focusedJourneyLink();
     flushSync(() => {
       root.render(
         <MenuBarView
@@ -495,13 +553,22 @@ export function createMenuBar(options: MenuBarOptions): MenuBar {
           onRestoreHints={options.onRestoreHints}
           onAccountMenu={options.onAccountMenu}
           props={props}
+          sign={sign}
         />,
       );
     });
+    // The link leaves the bar for its row, or comes back, as another element: the focus goes with it.
+    if (focused && !focused.isConnected) {
+      const link = [element, sign]
+        .map((box) => box.querySelector<HTMLElement>(`.${JOURNEY_LINK}`))
+        .find((found) => found !== null);
+      link?.focus({ preventScroll: true });
+    }
   }
   draw(options.props);
   return {
     element,
+    sign,
     update(props: MenuBarProps): void {
       if (!disposed) draw(props);
     },
@@ -509,6 +576,7 @@ export function createMenuBar(options: MenuBarOptions): MenuBar {
       disposed = true;
       root.unmount();
       element.remove();
+      sign.remove();
     },
   };
 }

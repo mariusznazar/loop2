@@ -3,23 +3,17 @@
  * place of the map run, and the acts of that screen carried back onto the journey, so that what is
  * written for the screen of a map run serves a journey too and the map run of another character never
  * notices. It holds no state of the game, only whether the screen of the journey shows, which the
- * clock, the saver and the tracker of the hints go by. Nothing here runs when the module is imported.
+ * tracker of the hints goes by; the journey passes either way. Nothing here runs when the module is imported.
  */
 import { noFaults } from "../sim/fault-marks.js";
 import type { GameResult } from "../sim/game.js";
-import {
-  endJourney,
-  restartJourney,
-  setJourneyPace,
-  setJourneyPaused,
-} from "../sim/journey.js";
+import { endJourney, restartJourney, setJourneyPace } from "../sim/journey.js";
 import {
   besideJourney,
   inJourney,
   journeyShown,
   type OutingFields,
 } from "../sim/outing.js";
-import { mapRunEnded } from "../sim/run-end.js";
 import type { GameState, JourneyPace } from "../sim/types.js";
 import type { StateStore } from "./state-store.js";
 
@@ -32,11 +26,11 @@ export type OutingStore = Pick<StateStore, "get" | "act" | "halted">;
  */
 export type JourneyStore = OutingStore &
   Pick<StateStore, "hints"> & {
-    /** Whether the screen of the journey shows, the only time at which the journey passes. */
+    /** Whether the screen of the journey shows. */
     shows(): boolean;
     /** The player comes onto the screen of the journey. */
     entered(): void;
-    /** The player leaves it: a journey that goes on is paused as „Pauza” does, a moment of saving. */
+    /** The player leaves it; the journey goes on, or stands, as it did. */
     left(): void;
     /** Sets the pace of journeys, which is none of the maps'. */
     setPace(pace: JourneyPace): void;
@@ -105,12 +99,6 @@ export function createJourneyStore(
     },
     left() {
       if (!shows) return;
-      // While the screen still counts as shown, so that the time up to this moment passes.
-      game.act((take) => {
-        const { journey } = game.get();
-        if (journey && !mapRunEnded(journey) && !journey.paused)
-          take(setJourneyPaused(game.get(), true));
-      });
       shows = false;
       game.hints.observe();
     },

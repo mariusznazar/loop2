@@ -140,6 +140,26 @@ export function watchSentences(
   if (row !== null) observer?.observe(row);
 }
 
+/** The box of the row of a journey that waits (`menu-bar.tsx`), which holds the row while there is one. */
+const JOURNEY_SIGN_HOST = ".journey-sign-host";
+
+/**
+ * Calls `again` when the row of a journey that waits comes or leaves, which a journey does on its own while a hint
+ * stands: what stands below it moves, and the menu bar above it gives up or takes back a row on a phone. The box of
+ * the row has no size that could be watched. Returns the call that ends it.
+ */
+export function watchJourneySign(
+  document: Document,
+  again: () => void,
+): () => void {
+  const host = document.querySelector(JOURNEY_SIGN_HOST);
+  const view = document.defaultView;
+  if (host === null || view === null) return () => {};
+  const observer = new view.MutationObserver(again);
+  observer.observe(host, { childList: true });
+  return () => observer.disconnect();
+}
+
 /** Whether the target of `event` is a node inside one of `parts`, „Zamknij” of a sentence of a loss left out. */
 function outOfReachOf(parts: readonly HTMLElement[], event: Event): boolean {
   const target = event.target;

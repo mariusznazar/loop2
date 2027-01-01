@@ -584,8 +584,8 @@
  */
 .card.send-card {
   position: sticky;
-  top: var(--space-m);
-  max-height: calc(100vh - 2 * var(--space-m));
+  top: calc(var(--journey-sign-cover, 0px) + var(--space-m));
+  max-height: calc(100vh - 2 * var(--space-m) - var(--journey-sign-cover, 0px));
   overflow-y: auto;
 }
 

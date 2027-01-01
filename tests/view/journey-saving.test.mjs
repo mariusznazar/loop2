@@ -2,14 +2,20 @@
 // save at once, so the cases count the requests and read what they hold, never what a server does (D-88).
 import { assert } from "./page-document.mjs";
 import { test } from "node:test";
-import { send, setPaused, setProgram } from "../../dist/browser/sim/game.js";
+import {
+  advanceMinutes,
+  send,
+  setPaused,
+  setProgram,
+} from "../../dist/browser/sim/game.js";
 import { setJourneyPaused } from "../../dist/browser/sim/journey.js";
 import {
+  T,
   aboutToEnter,
   always,
   atCamp,
+  nobodyAttacks,
   setOff,
-  T,
   toItsEnd,
   tripProgram,
 } from "../sim/journey-fixture.mjs";
@@ -67,13 +73,11 @@ test("a change of the pace of journeys is saved with the pace picked", async () 
   });
 });
 
-test("leaving the screen saves the pause of a journey that goes on, and nothing of a paused one", async () => {
+test("neither coming to the screen of a journey nor leaving it is a moment of saving", async () => {
   await onStore(setOff(waiting()), async ({ store, sent }) => {
-    store.journey.entered();
-    assert.equal(await savesOf(sent, () => store.journey.left()), 1);
-    assert.equal(sent[0].game.journey.paused, true);
-    store.journey.entered();
+    assert.equal(await savesOf(sent, () => store.journey.entered()), 0);
     assert.equal(await savesOf(sent, () => store.journey.left()), 0);
+    assert.equal(store.get().journey.paused, false);
   });
 });
 
@@ -90,8 +94,7 @@ test("the reading that brings the return or the death saves it at once, and only
     death: setJourneyPaused(dying.states.at(-2), false).state,
   };
   for (const [end, state] of Object.entries(ends))
-    await onStore(state, async ({ store, sent, pass }) => {
-      store.journey.entered();
+    await onStore(state, async ({ sent, pass }) => {
       await pass(800);
       assert.equal(sent.length, 0, `${end}: no game minute has passed`);
       await pass(1200);
@@ -102,39 +105,51 @@ test("the reading that brings the return or the death saves it at once, and only
     });
 });
 
-test("a journey that passes is saved every 30 real seconds, and a paused one or one whose screen does not show is not", async () => {
+/** The state with the map run of Ola, who waits in Las, sent off. */
+const withOla = (state) =>
+  send(state, { mapId: "forest", characterId: 2 }, T).state;
+
+// Catches a rhythm that asks the outing of the screen alone, and one save for each of the two.
+test("every 30 real seconds bring one save while a journey, a map run or both pass, and none while both stand", async () => {
   // decision: D-207 "The game saves in a journey at the same moments as in a manual map run, its return, the character's death and every 30 real seconds while it passes among them."
-  const state = setOff(waiting());
-  await onStore(state, async ({ store, sent, pass }) => {
-    store.journey.entered();
-    await pass(29_800);
-    assert.equal(sent.length, 0);
-    await pass(200);
-    assert.equal(sent.length, 1);
-    assert.equal(sent[0].game.journey.minute, 30);
-    await pass(30_000);
-    assert.equal(sent.length, 2);
-  });
-  await onStore(state, async ({ sent, pass }) => {
-    await pass(60_000);
-    assert.equal(sent.length, 0, "its screen does not show");
-  });
-  await onStore(
-    setJourneyPaused(state, true).state,
-    async ({ store, sent, pass }) => {
-      store.journey.entered();
-      await pass(60_000);
-      assert.equal(sent.length, 0, "it is paused");
-    },
-  );
+  const going = setOff(withOla(waiting()));
+  const pausedJourney = setJourneyPaused(going, true).state;
+  for (const [name, state, saves] of [
+    ["a journey alone", setOff(waiting()), 2],
+    ["both", going, 2],
+    ["the journey", setPaused(going, true).state, 2],
+    ["the map run", pausedJourney, 2],
+    ["none", setPaused(pausedJourney, true).state, 0],
+  ])
+    for (const onJourney of [false, true])
+      await onStore(state, async ({ store, sent, pass }) => {
+        if (onJourney) store.journey.entered();
+        await pass(29_800);
+        assert.equal(sent.length, 0, name);
+        await pass(30_200);
+        assert.equal(sent.length, saves, name);
+        const { journey } = store.get();
+        if (saves > 0)
+          assert.equal(sent[1].game.journey.minute, journey.minute, name);
+      });
 });
 
-test("under the screen of a paused journey the map run that stands brings no save", async () => {
-  const sentOla = send(waiting(), { mapId: "forest", characterId: 2 }, T).state;
-  const state = setJourneyPaused(setOff(sentOla), true).state;
-  await onStore(state, async ({ store, sent, pass }) => {
-    store.journey.entered();
-    await pass(60_000);
-    assert.equal(sent.length, 0);
+// Catches a save between the two ends, which would hold the map run ended and the journey going on.
+test("a map run and a journey that end in one reading are one save with both ends", async (t) => {
+  // The journey dies of cold: a fight would slow its clock (D-830).
+  nobodyAttacks(t);
+  const dying = toItsEnd(setOff(waiting())).states.at(-2);
+  const { journey } = setJourneyPaused(dying, false).state;
+  let before = withOla(waiting());
+  for (;;) {
+    const next = advanceMinutes(before, 1).state;
+    if (next.run.death) break;
+    before = next;
+  }
+  await onStore({ ...before, journey }, async ({ sent, pass }) => {
+    await pass(1000);
+    assert.equal(sent.length, 1);
+    assert.ok(sent[0].game.run.death);
+    assert.ok(sent[0].game.journey.death);
   });
 });

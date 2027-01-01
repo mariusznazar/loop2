@@ -544,7 +544,7 @@ test("„Restart” keeps the copy of the program with its unsaved changes and t
 });
 
 test("a discovery enters the Understanding and stops the journey in a pause until „Wznów”", () => {
-  // decision: D-21 "It stands still under „Pauza”, and from a new discovery until the player goes on with „Wznów”."
+  // decision: D-1550 "It stands still under „Pauza”, while the game is closed and from a new discovery until the player goes on, and a sign seen on every screen tells of a discovery, a return and a death."
   // decision: D-122 "When something is discovered in a map run the player starts, the map run stops in the same pause as after „Pauza”"
   const knowing = atCamp(tripProgram({}, always(EXPLORE)));
   const state = { ...knowing, understanding: newUnderstanding() };
