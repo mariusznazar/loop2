@@ -1,0 +1,61 @@
+✖ Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań, its own line of rungs, the four order maps of the craftsman, Zbocze — hala, which opens nothing, and Zbocze — żleb, which opens its rung and Zbocze — stary piec, which opens Zbocze — długi stok and Zbocze — kuźnia pod granią, each of those four order maps opens its rung, and Las — polana also Las — młodnik, which opens nothing, each line of rungs growing by one rung after another, the wolf pack opens the lair, Las — jar and its own line of rungs, whose last opens Las — naganka and Las — łowisko, which open the last three maps, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its
+✖ Las — rozstaje is a forest map that Las — głębiej opens, asks for those fed and teaches a dish, and opens nothing
+✖ a count of the fed that is no whole number from 0 to the minute is refused in the manual map run, and one at the minute loads
+✖ a count of the fed that is no whole number from 0 to the minute is refused in the map run of an earning loop, and one at the minute loads
+✖ a known resource the map of the map run lacks stands greyed: „nie ma go na tej mapie”; with no map run every known resource may be picked
+✖ a saved walk to those fed holds the target tile of its step, a feeding holds none, and only a food is given
+✖ each map's data name its region, and the region stands in the list of regions
+✖ every item carries the gender, the accusative and the instrumental of its name
+✖ every item of a resource takes its words from the resource, and every item of the campfire names an item of the data
+✖ failing tests:
+✖ the campfire is revealed by the first gathered stick and has an identifier outside the items
+✖ the document with those fed in both map runs loads into the game it holds and saves back
+✖ the items are the eight resources, the rope, the club, the bandage, the catalog's items, the toporek, the flint, the hide carrier, the pickaxe, the whetstone, the breastplate and the iron pickaxe, with their words and their uses
+✖ the longest stretch of the fed is refused under the present one, above the minute and as no whole number
+✖ the maps stand in the order D-466 gives, each map's opener standing before it
+✖ the pick of the target of „Zjedz”, „Zasil” and „Zapal” names each target with its price, and the verb names none
+✖ the register, the data and the former names agree
+✖ those fed at the edges of what they admit load as they stand in the manual map run
+✖ those fed at the edges of what they admit load as they stand in the map run of an earning loop
+✖ failing tests:
+✖ a dish of any of the three and any whole minutes from 1, or none, loads and saves in the manual map run
+✖ a dish of any of the three and any whole minutes from 1, or none, loads and saves in the map run of an earning loop
+✖ a dish of any of the three and any whole minutes from 1, or none, loads and saves in a character's entry of the camp
+✖ a burning campfire and one with embers load and save in a campfire of the manual map run
+✖ a burning campfire and one with embers load and save in a campfire of an earning loop's map run
+✖ a burning campfire and one with embers load and save in the camp
+✖ a document of the current version loads into the state it describes
+✖ a document of the current version with the furnaces of its map runs loads with them
+✖ the server's save of the current version loads into the game it holds, its revision left out
+✖ a count of the Wiedza from 0 up to the length of its list loads, and the document saved by the game gives it back
+✖ a map run that goes on comes back paused, at its game minute, pace and carried real time
+✖ a map run that ended comes back as it ended
+✖ a map run of a map its character has completed comes back marked, and its completion with the empty deposit
+✖ a map run moving the character to a neighbouring tile loads with the move
+✖ the load changes nothing passed to it, and the state it gives shares nothing with it
+✖ the team's moment of the next return below zero loads, as it is a safe integer of any sign
+✖ the faults of rules load as they stand: each reason, a waited time still counting, and a map run that ended with its outing
+✖ a game with no map run and no faults loads, a fault with no map run and no outing is refused as shape, and a mark with its outing loads
+✖ the document of the current version holds „nosidło ze skóry” on „Plecy” of a character and of its map run, a backpack above 15 pieces and minutes of „Wyrzuć”, and the load gives them back
+✖ a bracket that stands more than 100 deep is refused whole as shape, one that stands 100 deep loads
+✖ the document of the current version holds an Otulina of minutes and one of blows, the energy a fight left, a flight and a lost turn, and the load gives them back
+✖ the team's uses spent load at their edges: none with no moment, and all of the data's three with one
+✖ a death that spent a use keeps the uses spent after it, from one up to the data's count, and each loads
+✖ each place of an action holds „Zjedz” with the berry and „Zasil” and „Zapal” with the stick, and loads
+✖ each place of an action holds „Wytwórz”, „Opatrz” and „Załóż” with the bandage, and loads
+✖ „Ucisk” with the bandage stands in a rule of a program, a copy, a base and an earning loop's program, and loads
+✖ „Uderz” with the stick or the club stands in a rule of each place, „Napraw” with the club in each place and as an activity, and they load
+✖ a document at the edges of what the gear admits loads
+✖ the counts of blows load at their edges: the stick one below its limit, at it and beyond it, and none lost
+✖ the document of the current version holds the tree of „Opatrywanie małych ran”, its bought ranks and two turns of „Ucisk”, and the load gives them back
+✖ the document of the current version holds counts of blows, a strike that broke its stick, the three new items and the tree of „Wytwarzanie broni”, and the load gives them back
+✖ the branches of „Opatrywanie małych ran” load at their edges: „Ucisk” with exactly its one point, the last rank of „Mocniejszy zwój” and a turn in which the wolf dodges
+✖ the record loads back whole from a map run that goes on, one that died and one that completed
+✖ a record at the edges of what it admits loads
+✖ a chest holding exactly its capacity loads, and one piece beyond it loads as it stands
+✖ a completion depositing exactly the planned counts loads
+✖ a completion of a marked run depositing its planned counts loads, and a deposit beyond them is refused as shape
+✖ two characters of one number are refused as shape, the rest of the document sound
+✖ a character whose number is the next character number is refused as shape, the rest of the document sound
+✖ a document at the edges of what the earning loops, the report and the save time admit loads
+✖ the load shares none of the earning loops, the stopped earning loops or the report with the document

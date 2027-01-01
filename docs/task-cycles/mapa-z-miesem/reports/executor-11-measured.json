@@ -1,0 +1,44 @@
+{
+  "worst": {
+    "streak 0": {
+      "contrast": 3.0864673070714455,
+      "colour": "#86909f",
+      "x": 654,
+      "y": 144,
+      "layout": "computer",
+      "fire": false
+    },
+    "the full streak": {
+      "contrast": 3.0858843800480384,
+      "colour": "#9e8b88",
+      "x": 658,
+      "y": 62,
+      "layout": "computer",
+      "fire": false
+    },
+    "completion": {
+      "contrast": 3.0852313724867306,
+      "colour": "#ba8538",
+      "x": 348,
+      "y": 272,
+      "layout": "computer",
+      "fire": true
+    },
+    "after a death of cold": {
+      "contrast": 3.0852845234307518,
+      "colour": "#7a8dcb",
+      "x": 17,
+      "y": 254,
+      "layout": "computer",
+      "fire": false
+    }
+  },
+  "facts": [
+    "loaded streak 0: ok,state  run",
+    "computer {\"renderer\":\"ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)\",\"still\":false,\"css\":[672,304],\"drawn\":[672,304],\"scene\":\"scene scene-view\"}",
+    "phone {\"renderer\":\"ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Ti Laptop GPU (0x000024A0) Direct3D11 vs_5_0 ps_5_0, D3D11)\",\"still\":false,\"css\":[336,152],\"drawn\":[336,152],\"scene\":\"scene scene-view\"}",
+    "loaded the full streak: ok,state  run",
+    "loaded completion: ok,state  run",
+    "loaded after a death of cold: ok,state  run"
+  ]
+}

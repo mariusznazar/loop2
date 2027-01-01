@@ -1,0 +1,77 @@
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/view/program-editor.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ groups append with monotonic numbers through rename and deletion, including the last group (23.5336ms)
+✔ group conditions offer the same kinds and editable fields while preserving rules and counts (11.849ms)
+✔ native drop targets place a rule before the target after removal, or append to a group (8.893ms)
+✔ importing the editor touches no DOM: Node has no document and the import succeeded (0.2564ms)
+✔ the number field: empty or not a number keeps the previous value and commits nothing (0.6641ms)
+✔ the number field: a number is rounded to a whole number and committed when it differs (1.3157ms)
+✔ the number field: a number is clamped to the data's range 0–50 (0.4944ms)
+✔ the number field: the same value after rounding or clamping is written back but not committed (0.2762ms)
+✔ the number field: a temperature is rounded to the step of 0.1 and kept as the decimal the check keeps (0.3901ms)
+✔ the number field: a temperature is clamped to 30.0–37.0 (0.5ms)
+✔ „Dodaj regułę” appends a fresh „Zawsze → Eksploruj” to the named group (0.522ms)
+✔ „Usuń” removes the rule at its position without reassigning identities (0.3315ms)
+✔ switching the condition to „Tu leży mniej niż” takes the map's first resource and the data's default N (0.3446ms)
+✔ switching the condition to a new kind puts in the kind's default number, and Patyk for „Zapas poniżej” (0.3737ms)
+✔ „Zapas poniżej” offers every item of the data, and its item and number can be chosen (0.3192ms)
+✔ the number of the body's and the campfire's conditions can be chosen; „Ognisko tutaj” takes none (0.3069ms)
+✔ switching the condition to „Zawsze” drops its resource and number; the same kind commits nothing (0.2452ms)
+✔ switching the action to „Idź” takes the map's first resource; other kinds carry none (0.68ms)
+✔ switching the action to „Zbierz” takes the map's first resource, and its resource can be chosen (0.7848ms)
+✔ „Idź — ognisko” and the actions of the campfire that name nothing are offered without a target (0.3335ms)
+✔ „Zjedz”, „Zasil” and „Zapal” are offered with one of their targets, and with none while the items offer none (0.579ms)
+✔ choosing a resource or a number changes only that rule; the same choice commits nothing (0.4ms)
+✔ the resource lists offer the resources of every map before sending and the run's map's during a run, in order (26.1428ms)
+✔ the offer is the repertoire: a new game offers „Eksploruj” and no resource and no item, the first chill adds „Wędruj” (3.6441ms)
+✔ target lists follow the Understanding's items: resources of the shown map in the map's order, backpack items in the data's order, the campfire in neither (0.598ms)
+✔ a condition switching to „Zapas poniżej” takes the first of the offered items where Patyk is not among them; with none offered nothing is committed (0.2541ms)
+✔ „Zapas poniżej” starts with Patyk wherever Patyk stands among the offered items, and with the first offered item where Patyk is not offered (0.2697ms)
+✔ every program the editor builds passes setProgram, before sending and during a run (99828.7549ms)
+✔ rule edits preserve other groups, group boundaries and identities (0.7294ms)
+✔ the actions of the pick stand in seven named groups, in the order of D-290, the combat ones picked outside combat (12.6253ms)
+✔ the conditions of the pick stand in four named groups, in the order of D-290 (2.889ms)
+✔ a group holds only what the Understanding holds: a new game's condition pick is „Zawsze” alone (1.405ms)
+✔ every action names one of the seven groups and every condition one of the four named groups of the data (0.719ms)
+✔ a branch action known and not bought stands greyed: „gałąź niewykupiona” in a map run, „wybierzesz w przejściu…” with none (56.8293ms)
+✔ „Idź”, „Zbierz”, „Obchód”, „Tu leży” and „Zapas” with no target to name stand greyed: „nie znasz jeszcze celu” (41.7248ms)
+✔ „Wytwórz” and „Opatrz” stand greyed „nie znasz jeszcze celu” until the Understanding holds an item each takes as its target (134.801ms)
+✔ a known resource the map of the map run lacks stands greyed: „nie ma go na tej mapie”; with no map run every known resource may be picked (16.73ms)
+✔ a target is picked from the resources of the Understanding alone, and an action with no target has no target field (0.8928ms)
+✔ the pick of the target of „Wytwórz” and „Opatrz” holds the bandage by its name with its price in brackets, and no resource (5.0875ms)
+✔ the time of one making comes from the recipe of its target, the minutes of „Opatrz” are its own, and neither verb has a price or a time of the bare verb (2.4445ms)
+✔ during a map run the time of a making follows „Sprawne ręce” of the tree the item belongs to: the club by the weapons' tree, the rope by the tools' tree, the bandage by none (4.2372ms)
+✔ the sentence of a rule's row names the verb and its target, with no price and no time (0.7184ms)
+✔ the action field shows the verb, its target and its price; an action with no target shows its cell (0.6258ms)
+✔ picking the verb takes the first known target, picking a target changes the rule (0.5486ms)
+✔ a second item with a recipe and a healing property becomes a target of both verbs in the editor, and moss of neither, by a change of the data alone (12.6859ms)
+✔ a value the rule holds outside the pick stands chosen and greyed: with its reason where one fits, with none where none does (23.4839ms)
+✔ the offer follows the character of the map run: a bought branch opens its action in the pick (45.5832ms)
+✔ a „Obchód” with no target to name and its branch bought stands greyed „nie znasz jeszcze celu” (22.6296ms)
+✔ the time of one execution: minutes from the data, „tura” in combat, a movement's step in a map run and nothing outside one (3.0838ms)
+✔ the price of an action: the pieces it uses up, then nature energy, each name in the form its count takes (0.5993ms)
+✔ an action that uses up nothing has no price: a strike leaves its stick in the backpack, and walking, gathering and combat take nothing (0.3618ms)
+✔ the price follows the character of the map run: „Czysty płomień” lights a campfire for nature energy alone, and outside a map run the price is the data's (2.9255ms)
+✔ the pick of the target of „Zjedz”, „Zasil” and „Zapal” names each target with its price, and the verb names none (3.0581ms)
+✔ every resource of the data has the forms of its name that its count takes in a price (0.3645ms)
+✔ a cell of the action pick carries its price in brackets after its name, a greyed cell too, and the sentence of a rule's row never does (31.6238ms)
+✔ a rule is numbered by its group and its place in it, a group by its place in the program (0.2656ms)
+✔ a row reads as a sentence: the condition with its number and target, then the action with its target (0.5402ms)
+✔ a number with a fraction stands in the sentence of a rule and of a group with a decimal comma, a whole one without it (0.4946ms)
+✔ a group's summary: its name, condition, number of rules and the sum of their counts where counts stand (0.3891ms)
+✔ a rule group is dropped before another group or at the end, and a drop that changes nothing commits nothing (1.601ms)
+✔ a rule dropped on a folded group, which shows no rule to go before, lands at the group's end (0.3637ms)
+ℹ tests 61
+ℹ suites 0
+ℹ pass 61
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 101102.4944
