@@ -123,7 +123,7 @@ test("importing the catalog touches no DOM", () => {
 
 // D-325, D-149: „Postęp” gives each region of the data with its heading and its counter over all its maps
 // in the data, a region with no open map included, which holds empty places alone, one for each of its maps
-// not yet opened (twenty-four maps of Las, seventeen of Zbocze, six of Pustkowie and three of Martwa strefa in the data; none of the last three
+// not yet opened (twenty-five maps of Las, seventeen of Zbocze, six of Pustkowie and three of Martwa strefa in the data; none of the last three
 // is open before Las — głębiej is solved). Catches a region with no open map left out, a counter that
 // counts only the open maps, and an empty place counted from the open maps.
 test("„Postęp” gives every region of the data with its heading, a region with no open map with empty places alone", () => {
@@ -135,10 +135,10 @@ test("„Postęp” gives every region of the data with its heading, a region wi
   assert.deepEqual(result.regions, [
     {
       region: "Las",
-      header: "Las · 0 z 24",
-      count: "· 0 z 24",
+      header: "Las · 0 z 25",
+      count: "· 0 z 25",
       rows: [edgeRow],
-      empty: 23,
+      empty: 24,
     },
     {
       region: "Zbocze",
@@ -173,8 +173,8 @@ test("the facts of a row keep the old order: the demand, what the map takes with
   const result = catalogLines(
     input({ solvedMaps: ["forestEdge", "forest", "forestDeep", "forestPack"] }),
   );
-  // The rung Las — głębiej II stands before the lair, the jar after it, and Las — wataha II, which Las —
-  // wataha opens, last of them (D-466); Zbocze, which the same solved maps open, stands in its own region, and so
+  // The rung Las — głębiej II stands before the lair, the jar after it, then Las — wataha II and last Las —
+  // wykrot, the last two opened by Las — wataha (D-466); Zbocze, which the same solved maps open, stands in its own region, and so
   // does Pustkowie, which Las opens. The rungs' numbers are not pinned here: they are not settled yet, so the
   // case checks the identifiers and the order only. „Postęp” lists the solved maps among the open ones, in the
   // data's order.
@@ -191,6 +191,7 @@ test("the facts of a row keep the old order: the demand, what the map takes with
         "forestLair",
         "forestRavine",
         "forestPack2",
+        "forestUprooted",
       ],
       ["slope"],
       ["wasteland"],
@@ -420,8 +421,8 @@ test("„Postęp” gives an empty place for each map not yet opened, and none w
   assert.deepEqual(searched.regions, [
     {
       region: "Las",
-      header: "Las · 0 z 24",
-      count: "· 0 z 24",
+      header: "Las · 0 z 25",
+      count: "· 0 z 25",
       rows: [edgeRow],
       empty: 0,
     },
@@ -429,12 +430,13 @@ test("„Postęp” gives an empty place for each map not yet opened, and none w
 });
 
 // D-466: the three rungs of Las — głębiej stand in the data's order, after Las — wataha, with the fourth of
-// them open once the third is solved; then Las — matecznik and the jar, and last Las — wataha II, which Las —
-// wataha opens and stands at the end of the Las rungs. „Postęp” shows every open map of the data in that
+// them open once the third is solved; then Las — matecznik and the jar, then Las — wataha II, and last Las —
+// wykrot, which Las — wataha opens too and which stands after the line of rungs of Las — wataha II. „Postęp” shows every open map of the data in that
 // order, so the case takes it there. Zbocze, which Las — głębiej opens, stands in its region of its own.
 // Catches a rung put right after its opener, or at the end of the region, a rung whose opener is not the one
-// before it, the jar before the lair, Las — wataha II put before the jar, and Zbocze counted in Las.
-test("„Postęp” shows the rungs of Las in the data's order: Las — głębiej II to IV after Las — wataha, then the lair, the jar and Las — wataha II, and Zbocze in its region", () => {
+// before it, the jar before the lair, Las — wataha II put before the jar, Las — wykrot put before Las —
+// wataha II, and Zbocze counted in Las.
+test("„Postęp” shows the rungs of Las in the data's order: Las — głębiej II to IV after Las — wataha, then the lair, the jar, Las — wataha II and Las — wykrot, and Zbocze in its region", () => {
   // decision: D-466 "A new map stands in the order of the game maps' data right after the last map that the map opening it already opens"
   const postep = catalogLines(
     input({
@@ -449,8 +451,8 @@ test("„Postęp” shows the rungs of Las in the data's order: Las — głębie
       ],
     }),
   );
-  assert.equal(postep.counter, "6 rozwiązanych z 13 poznanych");
-  assert.equal(postep.regions[0].header, "Las · 6 z 24");
+  assert.equal(postep.counter, "6 rozwiązanych z 14 poznanych");
+  assert.equal(postep.regions[0].header, "Las · 6 z 25");
   assert.equal(
     postep.regions[0].empty,
     13,
@@ -470,6 +472,7 @@ test("„Postęp” shows the rungs of Las in the data's order: Las — głębie
       ["forestLair", false],
       ["forestRavine", false],
       ["forestPack2", false],
+      ["forestUprooted", false],
     ],
   );
   assert.equal(postep.regions[1].header, "Zbocze · 0 z 17");
@@ -526,11 +529,11 @@ test("„Postęp” shows the three walls in their regions, each right after its
       ],
     }),
   );
-  assert.equal(postep.counter, "11 rozwiązanych z 26 poznanych");
+  assert.equal(postep.counter, "11 rozwiązanych z 27 poznanych");
   assert.deepEqual(
     postep.regions.map((region) => region.header),
     [
-      "Las · 9 z 24",
+      "Las · 9 z 25",
       "Zbocze · 1 z 17",
       "Pustkowie · 1 z 6",
       "Martwa strefa · 0 z 3",
@@ -539,7 +542,7 @@ test("„Postęp” shows the three walls in their regions, each right after its
   assert.deepEqual(
     postep.regions.map((region) => [region.region, region.count]),
     [
-      ["Las", "· 9 z 24"],
+      ["Las", "· 9 z 25"],
       ["Zbocze", "· 1 z 17"],
       ["Pustkowie", "· 1 z 6"],
       ["Martwa strefa", "· 0 z 3"],
@@ -564,6 +567,7 @@ test("„Postęp” shows the three walls in their regions, each right after its
         "forestRavine",
         "forestRavine2",
         "forestPack2",
+        "forestUprooted",
       ],
       [
         "slope",
@@ -722,7 +726,7 @@ test("the record is asked for only the map whose data name a creature for it, an
 
 // D-325: the counter of „Postęp” declines by its number, as the counters of the screen Wiedza do (D-416): the
 // open maps are „z 1 poznanej”, „z 2 poznanych”, and the solved ones „1 rozwiązana”, „2 rozwiązane”,
-// „5 rozwiązanych”. The cases give one to eleven open maps; the rule for 12 and 22 is the shared one, tested in
+// „5 rozwiązanych”. The cases give one to twelve open maps; the rule for 12 and 22 is the shared one, tested in
 // counted-name.test.mjs. Catches a „z 1 poznanych” and a „1 rozwiązanych”.
 test("the counter of „Postęp” declines the open maps and the solved ones by their number", () => {
   // decision: D-416 "The counters of the screen decline by the number, as in loop: „1 drzewo”, „3 drzewa”, „8 drzew”, „1 gałąź”, „3 gałęzie”, „1 stopień”, „3 stopnie”"
@@ -734,7 +738,7 @@ test("the counter of „Postęp” declines the open maps and the solved ones by
     [["forestEdge", "forest", "forestDeep"], "3 rozwiązane z 8 poznanych"],
     [
       ["forestEdge", "forest", "forestDeep", "forestPack"],
-      "4 rozwiązane z 11 poznanych",
+      "4 rozwiązane z 12 poznanych",
     ],
   ];
   for (const [solvedMaps, postep] of cases)
