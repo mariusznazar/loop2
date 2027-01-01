@@ -385,17 +385,18 @@ the item: it puts `flame` into a weapon and `warmth` into a piece of clothing, a
   craftsman, and stays, uncooked, on that of the cook. The list of what does not go into a map (D-187)
   binds the entry alone, so the berries of a soup are brought out and used also for a map that lets no
   berry in.
-- **Meat.** Where the list a stock is to bring out asks for meat, itself or as an ingredient of a dish,
-  as „pemikan” does, the meat counts as the carcasses of the one kind that gives the fewest pieces of it,
-  today the wolf's, by the numbers the game's data give „Opraw”, rounded up, with no branch and no chance
-  (D-1352), so a map whose creatures leave only the bear's carcass gives no meat. A stock run of a candidate that is
-  measured with the cook, and whose map has a creature that leaves such a carcass, brings that carcass
-  out beside what the list „Wynieś” of its program names, and the instrument dresses the carcasses of the
-  stock into meat before it cooks a dish. The runs of the supplier of a fed attempt bring such carcasses
-  out by the same rule for the meat of the list, and beside them for the meat that the program of its
-  candidate takes on its own list „Zabierz”, itself or as an ingredient of a dish, up to the fill target,
-  whatever the measured list asks for. Save for that supplier, a list that asks for no meat in either way
-  is brought out as if this rule did not stand.
+- **Meat.** Where the list a stock is to bring out asks for meat, itself or as an ingredient of a
+  dish, as „pemikan” does, the meat counts as the carcasses of the one kind that gives the fewest
+  pieces of it, today the wolf's, by the numbers the game's data give „Opraw”, rounded up, with no
+  branch and no chance (D-1352), so a map whose creatures leave only the bear's carcass gives no meat.
+  A stock run of a candidate that is measured with the cook, and whose map has a creature that leaves
+  such a carcass and does not suppress the dressing (D-120), brings that carcass out beside what the
+  list „Wynieś” of its program names, and the instrument dresses the carcasses of the stock into meat
+  before it cooks a dish. The runs of the supplier of a fed attempt bring such carcasses out by the
+  same rule for the meat of the list, and beside them for the meat that the program of its candidate
+  takes on its own list „Zabierz”, itself or as an ingredient of a dish, up to the fill target,
+  whatever the measured list asks for. Save for that supplier, a list that asks for no meat in either
+  way is brought out as if this rule did not stand.
 - **Things of ore.** A map whose data carry `withoutOreThings` (`forestPack`, `forestLair`,
   `forestRavine`, `deadZone` and their rungs) does not count them (D-438, D-982), whatever archetype
   measures it: every material taken by extraction alone and every thing made from one, directly or

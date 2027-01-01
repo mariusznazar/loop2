@@ -12,12 +12,13 @@
 // its own stock. A run of a fed attempt, and of the second attempt from an empty chest that a candidate
 // whose chest came to be full gets, brings out only what the chest lacks, so that what no list asks
 // does not fill the chest (D-952). For a list that asks for meat, the runs of the cook on a map whose
-// creatures leave its carcass bring that carcass out beside what their program names (D-1352). The runs
-// of the first attempt of a candidate do not depend on the take list, save for the carcasses of its meat,
-// so one line of them serves every list whose stock is brought out and that asks for the same carcasses;
-// the runs that bring out only what the chest lacks are each list's own. Each stock is the one its list would get alone. The steps
-// are given as batches of chunks that do not depend on one another, so that `balance/threads.mjs` counts
-// them on worker threads by the same functions. Nothing here writes a file or reads the clock.
+// creatures leave its carcass, and that lets the cook dress it, bring that carcass out beside what their
+// program names (D-1352). The runs of the first attempt of a candidate do not depend on the take list, save
+// for the carcasses of its meat, so one line of them serves every list whose stock is brought out and that
+// asks for the same carcasses; the runs that bring out only what the chest lacks are each list's own. Each
+// stock is the one its list would get alone. The steps are given as batches of chunks that do not depend on
+// one another, so that `balance/threads.mjs` counts them on worker threads by the same functions. Nothing
+// here writes a file or reads the clock.
 
 import { CREATED_ARCHETYPE } from "../dist/browser/sim/data/archetypes.js";
 import { BALANCE } from "../dist/browser/sim/data/balance.js";
