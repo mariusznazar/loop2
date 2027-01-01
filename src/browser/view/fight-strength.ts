@@ -10,7 +10,7 @@ import {
 } from "../sim/fight-resources.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import type { EncounterTurns } from "../sim/run-readouts.js";
-import type { CombatExchange, CombatResult, MapRun } from "../sim/types.js";
+import type { CombatExchange, CombatResult, ShownRun } from "../sim/types.js";
 import { ATTACK_SHOWN, type TurnShown } from "./fight-time.js";
 import { turnLooks } from "./scene-turn-looks.js";
 
@@ -123,7 +123,7 @@ function turnSides(
 }
 
 /** What both sides start the fight with: the character what it brought, the creature full. */
-function startingSides(run: MapRun, creatureId: CreatureId): Sides {
+function startingSides(run: ShownRun, creatureId: CreatureId): Sides {
   const pool = characterFightPool(run.hasNatureEnergy, run.natureEnergy);
   return {
     character: {
@@ -144,7 +144,7 @@ function startingSides(run: MapRun, creatureId: CreatureId): Sides {
  * turns not counted, both sides stand as they start.
  */
 export function fightStrength(
-  run: MapRun,
+  run: ShownRun,
   turns: EncounterTurns,
   shown: TurnShown = ATTACK_SHOWN,
 ): FightStrength | null {
