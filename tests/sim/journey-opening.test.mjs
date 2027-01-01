@@ -30,7 +30,10 @@ import { journeyShown } from "../../dist/browser/sim/outing.js";
 import { resetByScope } from "../../dist/browser/sim/reset-scope.js";
 import { ruleSigns } from "../../dist/browser/sim/run-readouts.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
-import { actionOutsideReason } from "../../dist/browser/sim/understanding.js";
+import {
+  actionOutsideReason,
+  newUnderstanding,
+} from "../../dist/browser/sim/understanding.js";
 import {
   aboutToEnter,
   always,
@@ -149,6 +152,26 @@ test("the solving that opens the journeys announces what a list of them names", 
   assert.equal(
     withRecipe(solving, {}, learned.understanding, null, LESSONS),
     null,
+  );
+});
+
+test("what a list of the journeys names and no event reveals waits for the journeys", () => {
+  // „Eksploruj” and „Zawsze” have no revealing event, so the list alone can hold them back.
+  const lessons = {
+    actions: ["walkToCamp", "explore"],
+    conditions: ["always"],
+  };
+  const start = newUnderstanding(lessons);
+  assert.deepEqual(start.actions, []);
+  assert.deepEqual(start.conditions, []);
+
+  const solving = { completion: { minute: 1 }, mapId: "forestDeep" };
+  assert.deepEqual(
+    withRecipe(solving, {}, start, null, lessons).revealed,
+    completeRevelation({
+      actions: ["explore", "walkToCamp"],
+      conditions: ["always"],
+    }),
   );
 });
 

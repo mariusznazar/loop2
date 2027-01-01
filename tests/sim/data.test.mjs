@@ -3282,13 +3282,9 @@ test("every action and condition stands in exactly one row, „Zdrowie” in two
   }
   assert.ok(!("revealedBy" in CONDITIONS.always));
   assert.ok(!("revealedBy" in ACTIONS.explore));
-  // No revealing event of the data brings „Idź — obóz”, which comes with the journeys, and its mark
+  // No revealing event of the data brings „Idź — obóz”, which comes with the journeys, and their list
   // keeps it out of a new game (D-118).
   assert.ok(!("revealedBy" in ACTIONS.walkToCamp));
-  assert.deepEqual(
-    Object.keys(ACTIONS).filter((id) => ACTIONS[id].notRevealedYet),
-    ["walkToCamp"],
-  );
   assert.deepEqual(newUnderstanding().actions, ["explore"]);
   const tableActions = ROWS.flatMap((row) => row.actions);
   const tableConditions = ROWS.flatMap((row) => row.conditions);

@@ -10,7 +10,7 @@ export type JourneyLessons = Pick<Understanding, "actions" | "conditions">;
 
 /**
  * What the journeys teach: „Idź — obóz”, which leads the character of a journey home (D-118). An entry
- * added here is learned and announced as this one is.
+ * added here is held by no new game, and is learned and announced as this one is.
  */
 export const JOURNEY_LESSONS: Readonly<JourneyLessons> = {
   actions: ["walkToCamp"],
