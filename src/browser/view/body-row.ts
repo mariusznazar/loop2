@@ -4,13 +4,13 @@ import {
   type SatietyNote,
   type TemperatureNote,
 } from "../sim/body.js";
-import { dishHaste, dishSlowing } from "../sim/cooking.js";
+import { dishHaste, dishSlowing, dishStrengthening } from "../sim/cooking.js";
 import { ACTIONS, type ActionDef } from "../sim/data/actions.js";
 import { BALANCE } from "../sim/data/balance.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { ENCHANTMENTS } from "../sim/data/enchanting.js";
 import { FURNACE } from "../sim/data/furnace.js";
-import { type DishNeed, ITEMS } from "../sim/data/items.js";
+import { type DishNeed, ITEMS, type ItemId } from "../sim/data/items.js";
 import type { MapDef } from "../sim/data/map-defs.js";
 import { BRANCHES } from "../sim/data/skills.js";
 import { tenths } from "../sim/element-words.js";
@@ -34,6 +34,7 @@ import type {
 } from "../sim/types.js";
 import { warmthAt } from "../sim/world.js";
 import { dishWords } from "./camp-lines.js";
+import { damageCount } from "./gear-lines.js";
 import type { CharacterStrength } from "./fight-strength.js";
 import {
   coolingTakenAway,
@@ -163,14 +164,16 @@ export type BodyRowCell = {
 
 /**
  * The line under the note of a value while a working dish acts on it: „zupa {n} min” under satiety
- * while the soup works, „wywar {n} min” under temperature while the brew works, and „grzyby {n} min”
- * under nature energy while the dish that hastens its return works, with {n} the minutes the dish has
- * left (D-1027). Null where no dish works on this value. Pure.
+ * while the soup works, „wywar {n} min” under temperature while the brew works, „grzyby {n} min”
+ * under nature energy while the dish that hastens its return works, and „gulasz {n} min” under health
+ * while a dish that strengthens an action works, with {n} the minutes the dish has left (D-1027). Null where no dish works on this value. Pure.
  */
 function dishLine(dish: WorkingDish | null, id: BodyCellId): string | null {
   if (dish === null) return null;
   if (id === "natureEnergy")
     return dishHaste(dish.item) > 0 ? dishWords(dish) : null;
+  if (id === "health")
+    return dishStrengthening(dish.item) === null ? null : dishWords(dish);
   const need: DishNeed | null =
     id === "satiety" ? "satiety" : id === "temperature" ? "cooling" : null;
   const slowing = dishSlowing(dish.item);
@@ -410,17 +413,35 @@ function soupSentence(dish: WorkingDish | null): string {
 }
 
 /**
+ * The name of a working dish as a sentence starts with it, with the verb „działać” of its gender,
+ * plural for the mushrooms (D-1027).
+ */
+function worksWords(item: ItemId): string {
+  const { name, gender } = ITEMS[item];
+  return `${upperFirst(name)} ${gender === "plural" ? "działają" : "działa"}`;
+}
+
+/**
+ * The sentence of the working dish that strengthens an action, led by its space; empty where none
+ * works. It names that action alone, since the dish strengthens no other blow (D-1027).
+ */
+function strengthSentence(dish: WorkingDish | null): string {
+  const strengthening = dish === null ? null : dishStrengthening(dish.item);
+  if (dish === null || strengthening === null) return "";
+  const { action, damage } = strengthening;
+  return ` ${worksWords(dish.item)} jeszcze przez ${dish.minutesLeft} min: „${ACTIONS[action].label}” zadaje ${damageCount(damage)} więcej.`;
+}
+
+/**
  * The sentence of the working dish that hastens the return of nature energy, led by its space; empty
- * where none works. Its name takes the verb of its gender, plural for the mushrooms (D-1027).
+ * where none works. Its verbs take the number of its name (D-1027).
  */
 function hasteSentence(dish: WorkingDish | null): string {
   const hastens = dish === null ? 0 : dishHaste(dish.item);
   if (dish === null || hastens === 0) return "";
-  const row = ITEMS[dish.item];
-  const plural = row.gender === "plural";
-  const works = plural ? "działają" : "działa";
+  const plural = ITEMS[dish.item].gender === "plural";
   const hastenVerb = plural ? "przyspieszają" : "przyspiesza";
-  return ` ${upperFirst(row.name)} ${works} jeszcze przez ${dish.minutesLeft} min i ${hastenVerb} ten powrót o ${hastens} %.`;
+  return ` ${worksWords(dish.item)} jeszcze przez ${dish.minutesLeft} min i ${hastenVerb} ten powrót o ${hastens} %.`;
 }
 
 /**
@@ -555,7 +576,7 @@ export function bodyExplanation(
     case "health": {
       const regain =
         rules.healthRegain + skillBonus(character.skills ?? {}, "healthRegain");
-      return `Poza walką zdrowie spada o ${plain(rules.healthLossChilled)} na minutę, gdy postać marznie, i o kolejne ${plain(rules.healthLossStarving)}, gdy głoduje, a gdy ani nie marznie, ani nie głoduje, wraca o ${plain(regain)} na minutę. W walce spada od ciosów stworzeń. Przy zerze postać ginie.`;
+      return `Poza walką zdrowie spada o ${plain(rules.healthLossChilled)} na minutę, gdy postać marznie, i o kolejne ${plain(rules.healthLossStarving)}, gdy głoduje, a gdy ani nie marznie, ani nie głoduje, wraca o ${plain(regain)} na minutę. W walce spada od ciosów stworzeń. Przy zerze postać ginie.${strengthSentence(run?.dish ?? null)}`;
     }
   }
 }

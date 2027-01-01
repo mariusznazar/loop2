@@ -80,7 +80,7 @@ export const DISH_ROWS = {
     instrumental: "gulaszem",
     plural: { few: "gulasze", many: "gulaszy" },
     icon: "stew",
-    description: "Treściwy gulasz, po którym postać mocniej uderza.",
+    description: "Treściwy gulasz, po którym „Uderz” zadaje więcej obrażeń.",
     revealedBy: { kind: "recipeGiven", item: "stew" },
     keeping: "counted",
     // Starting values, which a change of data tunes (D-1023, D-18).

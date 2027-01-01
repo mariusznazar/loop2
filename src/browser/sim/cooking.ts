@@ -88,12 +88,25 @@ export function dishHaste(item: ItemId): number {
 }
 
 /**
+ * The action a dish strengthens and the damage it adds to it, from its row; null where the item is no
+ * dish or strengthens none (D-1023).
+ */
+export function dishStrengthening(
+  item: ItemId,
+): { action: Action["kind"]; damage: number } | null {
+  const strengthens = ITEMS[item].dish?.strengthens;
+  return strengthens === undefined
+    ? null
+    : { action: strengthens.action, damage: strengthens.damage };
+}
+
+/**
  * The damage a dish adds to a blow of the action `kind`, 0 where the item is no dish or strengthens
  * another action or none (D-1023, D-144).
  */
 export function dishDamage(item: ItemId, kind: Action["kind"]): number {
-  const strengthens = ITEMS[item].dish?.strengthens;
-  return strengthens?.action === kind ? strengthens.damage : 0;
+  const strengthening = dishStrengthening(item);
+  return strengthening?.action === kind ? strengthening.damage : 0;
 }
 
 /** The bought ranks of the cook that the place where it stands lets act, as a cooking reads them. */

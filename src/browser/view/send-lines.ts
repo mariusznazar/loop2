@@ -1,12 +1,17 @@
 import { ARCHETYPES, type ArchetypeId } from "../sim/data/archetypes.js";
 import { BALANCE } from "../sim/data/balance.js";
-import { ITEMS } from "../sim/data/items.js";
+import { ITEMS, type ItemDef, type ItemId } from "../sim/data/items.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
+import { fedGroupOf } from "../sim/fed.js";
 import { mapOfLoop, runOfLoop } from "../sim/loop-state.js";
 import { resurrectionAt } from "../sim/resurrection.js";
 import type { CharacterId, GameState } from "../sim/types.js";
-import { couldEverExtract, couldEverMake } from "../sim/understanding.js";
+import {
+  couldEverDo,
+  couldEverExtract,
+  couldEverMake,
+} from "../sim/understanding.js";
 import { archetypeWords } from "./archetype-words.js";
 import { inCamp } from "./character-status.js";
 import { runWaitingParts } from "./team-lines.js";
@@ -157,12 +162,41 @@ export function runNote(state: GameState): RunNote | null {
   };
 }
 
+/** Whether the thing is had from a carcass alone: dressed from one, or made of a thing that is. */
+function fromCarcass(id: ItemId): boolean {
+  const dressed = Object.values<ItemDef>(ITEMS).some(
+    ({ dressing }) => dressing?.item === id,
+  );
+  const { recipe, dish }: ItemDef = ITEMS[id];
+  const pieces = recipe?.uses ?? dish?.of ?? [];
+  return dressed || pieces.some(({ item }) => fromCarcass(item));
+}
+
+/**
+ * Whether those fed on the map `mapId` eat only things that come from a carcass and a character of
+ * `archetype` could never dress one there (D-1331). A branch not yet bought counts as one it could
+ * buy, as `couldEverDo` looks at none.
+ */
+function cannotFeed(archetype: ArchetypeId, mapId: MapId): boolean {
+  const eats = fedGroupOf(MAPS[mapId])?.eats;
+  if (eats === undefined || eats === "asTheCharacter") return false;
+  if (!(Object.keys(eats) as ItemId[]).every(fromCarcass)) return false;
+  return !(Object.keys(ITEMS) as ItemId[]).some((item) => {
+    const { dressing }: ItemDef = ITEMS[item];
+    return (
+      dressing !== undefined &&
+      couldEverDo({ kind: "dress", item }, archetype, mapId)
+    );
+  });
+}
+
 /**
  * The warning of a character of the archetype `archetype` that could never make a thing the order of
  * the map `mapId` asks for, „Mag nie robi toporków, więc tej mapy nie rozwiąże.”, or never extract
- * the material the map asks for, „Mag nie wydobywa rudy, więc tej mapy nie rozwiąże.”; null where it
- * could, and on a map that asks for neither (D-327). A kit is named by its own words, also where one
- * part alone is out of reach. Pure.
+ * the material the map asks for, „Mag nie wydobywa rudy, więc tej mapy nie rozwiąże.”, or never feed
+ * those fed on it, „Mag nie oprawia zwierząt, więc tej mapy nie rozwiąże.” (`cannotFeed`); null where
+ * it could, and on a map that asks for none of these (D-327, D-1331). A kit is named by its own words,
+ * also where one part alone is out of reach. Pure.
  */
 export function cannotMakeSentence(
   archetype: ArchetypeId,
@@ -181,7 +215,8 @@ export function cannotMakeSentence(
   const lacked = madeHere?.items.find(
     ({ item }) => !couldEverMake(item, predispositions, mapId),
   );
-  if (lacked === undefined) return null;
+  if (lacked === undefined)
+    return cannotFeed(archetype, mapId) ? sentence("oprawia zwierząt") : null;
   const thing = madeHere?.kit?.many ?? ITEMS[lacked.item].plural.many;
   return sentence(`robi ${thing}`);
 }

@@ -20,7 +20,12 @@ import { FURNACE } from "../sim/data/furnace.js";
 import { ITEMS, type ItemDef, type ItemId } from "../sim/data/items.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import { actionPrice } from "../sim/action-price.js";
-import { dishHaste, dishMinutes, dishSlowing } from "../sim/cooking.js";
+import {
+  dishHaste,
+  dishMinutes,
+  dishSlowing,
+  dishStrengthening,
+} from "../sim/cooking.js";
 import { countedName, itemForms } from "./counted-name.js";
 import { targetName } from "../sim/element-words.js";
 import { priceText } from "./item-target-pick.js";
@@ -144,8 +149,8 @@ function useParts(row: ItemDef): string[] {
 
 /**
  * The parts of the base values of a dish: how long it works and what it does, each a number its row holds:
- * the one need it slows, by how much, or the return of nature energy it hastens (D-1023). An item that is
- * no dish has none.
+ * the one need it slows, by how much, the return of nature energy it hastens, or the damage it adds to
+ * the one action it strengthens (D-1023). An item that is no dish has none.
  */
 function dishParts(id: ItemId): string[] {
   const minutes = dishMinutes(id);
@@ -157,6 +162,14 @@ function dishParts(id: ItemId): string[] {
     return [
       `działa ${withUnit(minutes, "min")}`,
       `zwalnia ${slowed} o ${withUnit(slowing.percent, "%")}`,
+    ];
+  }
+  const strengthening = dishStrengthening(id);
+  if (strengthening !== null) {
+    const { action, damage } = strengthening;
+    return [
+      `działa ${withUnit(minutes, "min")}`,
+      `„${ACTIONS[action].label}” zadaje ${counted(damage, DAMAGE)} więcej`,
     ];
   }
   const hastens = dishHaste(id);

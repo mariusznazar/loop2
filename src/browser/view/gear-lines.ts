@@ -30,7 +30,7 @@ export function wearWords(item: CountedWeaponId, wear: Wear): string {
 }
 
 /** A number of damage with its noun declined by it: „1 obrażenie”, „2 obrażenia”, „14 obrażeń”. */
-function damageCount(damage: number): string {
+export function damageCount(damage: number): string {
   const noun = countedName(damage, {
     one: "obrażenie",
     few: "obrażenia",

@@ -8,7 +8,9 @@ import {
   send,
   setPaused,
 } from "../../dist/browser/sim/game.js";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
+  cannotMakeSentence,
   emptyTeamSentence,
   enterActive,
   enterText,
@@ -18,6 +20,7 @@ import {
   takesPick,
   tileLine,
 } from "../../dist/browser/view/send-lines.js";
+import { neverSolves } from "../../dist/browser/view/viewer-lines.js";
 
 // A real moment of the browser's clock, in ms, and one minute.
 const NOW = 1_760_000_000_000;
@@ -230,4 +233,47 @@ test("a team with no character has the sentence of the card, and a team with one
     "Drużyna nie ma jeszcze postaci. Załóż ją w Siedzibie.",
   );
   assert.equal(emptyTeamSentence(teamOf("Ala")), null);
+});
+
+// Catches a missing warning for a character who cannot dress, or one named after another archetype.
+test("a mage and a craftsman are warned that they dress no animal and cannot solve the map of the lynxes", () => {
+  // decision: D-1331 "The card „Wyślij na wyprawę” (D-327) warns in `warning` where those fed on the map eat only things that come from a carcass and the character picked could never dress one (D-1313), as „Mag nie oprawia zwierząt, więc tej mapy nie rozwiąże.”."
+  assert.equal(
+    cannotMakeSentence("elementalMage", "forestUprooted"),
+    "Mag nie oprawia zwierząt, więc tej mapy nie rozwiąże.",
+  );
+  assert.equal(
+    cannotMakeSentence("craftsman", "forestUprooted"),
+    "Rzemieślnik nie oprawia zwierząt, więc tej mapy nie rozwiąże.",
+  );
+});
+
+// Catches a warning for a cook who has not yet bought the branch that opens „Opraw”.
+test("a cook is not warned of the map of the lynxes, with no branch bought", () => {
+  assert.equal(cannotMakeSentence("cook", "forestUprooted"), null);
+});
+
+// Catches a warning of the dressing on a map whose fed eat other food, or that has no one to feed.
+test("no other map warns of dressing", () => {
+  for (const mapId of Object.keys(MAPS)) {
+    if (mapId === "forestUprooted") continue;
+    assert.doesNotMatch(
+      cannotMakeSentence("elementalMage", mapId) ?? "",
+      /oprawia/,
+      mapId,
+    );
+  }
+  assert.equal(cannotMakeSentence("elementalMage", "forestCrossroads"), null);
+});
+
+// Catches the screen Mapy counting the map as one the mage can solve while the card says it cannot.
+test("the screen Mapy reads the map of the lynxes as one a mage never solves", () => {
+  const viewer = (archetypeId) => ({
+    id: 1,
+    name: "Ala",
+    archetypeId,
+    completedMaps: [],
+  });
+  assert.equal(neverSolves(viewer("elementalMage"), "forestUprooted"), true);
+  assert.equal(neverSolves(viewer("cook"), "forestUprooted"), false);
 });
