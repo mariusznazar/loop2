@@ -6,6 +6,7 @@ import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
+import { sameOutings } from "../../dist/browser/view/start-anew-lines.js";
 import { StartAnewWindow } from "../../dist/browser/view/start-anew-window.js";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
 
@@ -389,4 +390,16 @@ test("the window is brought whole into the screen when it opens and after each c
     assert.deepEqual(scrolled.slice(1), [["dialog", { block: "nearest" }]]);
     await view.unmount();
   });
+});
+
+// Catches an open window that keeps the sentences of an outing which has changed since (D-1451).
+test("the outings of the window are the same only when each of its facts is", () => {
+  const facts = {
+    copyUnsaved: false,
+    journeyGoesOn: false,
+    journeyUnsaved: false,
+  };
+  assert.equal(sameOutings(facts, { ...facts }), true);
+  for (const fact of Object.keys(facts))
+    assert.equal(sameOutings(facts, { ...facts, [fact]: true }), false, fact);
 });

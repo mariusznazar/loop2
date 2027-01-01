@@ -105,6 +105,10 @@ test("a journey that goes on loads paused in the state it was saved in, its worl
     },
   });
   assert.deepEqual(savedGame(loaded.state), WITH_JOURNEY);
+
+  const moving = structuredClone(WITH_JOURNEY);
+  moving.game.journey.paused = false;
+  assert.deepEqual(loadSavedGame(moving), loaded, "saved without a pause");
 });
 
 // invariant: save-version

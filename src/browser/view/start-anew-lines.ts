@@ -87,6 +87,15 @@ export function outingsAtReset(state: GameState): OutingsAtReset {
   };
 }
 
+/** Whether the window would say the same of both, so that nothing is drawn anew. */
+export function sameOutings(a: OutingsAtReset, b: OutingsAtReset): boolean {
+  return (
+    a.copyUnsaved === b.copyUnsaved &&
+    a.journeyGoesOn === b.journeyGoesOn &&
+    a.journeyUnsaved === b.journeyUnsaved
+  );
+}
+
 /**
  * The sentences the window says before the confirmation, in the order the player reads them:
  * what goes, and what is kept or lost with the copies of the map run and of the journey (D-402). With no

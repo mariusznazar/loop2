@@ -28,7 +28,11 @@ import { createProgramReset, type ResetState } from "./programs-reset.js";
 import { createProgramRestore, type RestoreState } from "./programs-restore.js";
 import { resolveScreen, screenAddress } from "./screen-address.js";
 import type { Screen, ScreenEntry } from "./screen-registry.js";
-import { outingsAtReset, type OutingsAtReset } from "./start-anew-lines.js";
+import {
+  outingsAtReset,
+  sameOutings,
+  type OutingsAtReset,
+} from "./start-anew-lines.js";
 import type { StateStore } from "./state-store.js";
 
 export type ProgramsEntryOptions = {
@@ -150,9 +154,7 @@ export function createProgramsEntry(
           drawn.chosenFunction === chosenFunction &&
           drawn.reset === resetState &&
           drawn.restore === restoreState &&
-          drawn.outings.copyUnsaved === outings.copyUnsaved &&
-          drawn.outings.journeyGoesOn === outings.journeyGoesOn &&
-          drawn.outings.journeyUnsaved === outings.journeyUnsaved &&
+          sameOutings(drawn.outings, outings) &&
           drawn.offersCamp === offersCamp
         )
           return;
