@@ -104,6 +104,7 @@ import type {
   Gear,
   GearPieces,
   Hex,
+  JourneyPace,
   KnowledgeSeen,
   LastCombat,
   LoopStage,
@@ -120,7 +121,6 @@ import type {
   ProgramFunction,
   ProgramId,
   ProgramKind,
-  KeptRuleFault,
   RuleFaultReason,
   RuleFaults,
   RuleId,
@@ -150,7 +150,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 50;
+export const SAVED_GAME_VERSION = 51;
 
 /** The game state as JSON holds it: the world of a journey in its saved form (D-1168), the rest as it is. */
 export type SavedGameState = Omit<GameState, "journey"> & {
@@ -417,6 +417,7 @@ function tripList(value: unknown): TripEntry[] {
 }
 
 const PACES: readonly number[] = BALANCE.paces;
+const JOURNEY_PACES: readonly number[] = BALANCE.journeyPaces;
 
 const DEATH_CAUSES: Record<DeathCause, true> = {
   cold: true,
@@ -590,12 +591,41 @@ function outingOf(
   return { map: oneOf(read.map, MAPS), character };
 }
 
+/** The reasons of a journey: those of the conditions alone, which follow from the program (D-1475). */
+const JOURNEY_FAULT_REASONS: Record<
+  Extract<RuleFaultReason, "contradictory" | "covered">,
+  true
+> = { contradictory: true, covered: true };
+
 /**
- * The faults of rules (D-206): each entry a rule of the counts the game holds, with its reason and a
- * waited time that is a finite number from 0 to 15 000 ms, and below 15 000 only while a map run goes
- * on. The outing is set only once a map run has ended with a fault, and while none stands it is null,
- * so the faults and the outing agree as fields of one document (D-213). Entries never name a rule the
- * counts lack, since the counts belong to the program the faults were read from.
+ * The entries of the faults of rules: each a rule of `counts`, with a reason of `reasons` and a waited
+ * time that is a finite number from 0 to 15 000 ms, and below 15 000 only while the run they count in
+ * goes on. Entries never name a rule the counts lack, since the counts belong to the program the faults
+ * were read from.
+ */
+function faultEntries<Reason extends RuleFaultReason>(
+  value: unknown,
+  counts: Record<RuleId, number> | null,
+  reasons: Readonly<Record<Reason, true>>,
+  running: boolean,
+): RuleFaults["rules"] {
+  const rules: RuleFaults["rules"] = {};
+  for (const [key, entry] of entries(value)) {
+    const rule = ruleKey(key);
+    if (counts === null || !Object.hasOwn(counts, rule)) refuse();
+    const fault = fields(entry, ["reason", "waitedMs"]);
+    const waitedMs = finite(fault.waitedMs, 0);
+    if (waitedMs > FAULT_WAIT_MS || (waitedMs < FAULT_WAIT_MS && !running))
+      refuse();
+    rules[rule] = { reason: oneOf(fault.reason, reasons), waitedMs };
+  }
+  return rules;
+}
+
+/**
+ * The faults of rules beside the manual map run (D-206). The outing is set only once a map run has
+ * ended with a fault, and while none stands it is null, so the faults and the outing agree as fields of
+ * one document (D-213).
  */
 function ruleFaults(
   value: unknown,
@@ -605,16 +635,7 @@ function ruleFaults(
 ): RuleFaults {
   const read = fields(value, ["rules", "outing"]);
   const running = run !== null && !mapRunEnded(run);
-  const rules: Record<RuleId, KeptRuleFault> = {};
-  for (const [key, entry] of entries(read.rules)) {
-    const rule = ruleKey(key);
-    if (counts === null || !Object.hasOwn(counts, rule)) refuse();
-    const fault = fields(entry, ["reason", "waitedMs"]);
-    const waitedMs = finite(fault.waitedMs, 0);
-    if (waitedMs > FAULT_WAIT_MS || (waitedMs < FAULT_WAIT_MS && !running))
-      refuse();
-    rules[rule] = { reason: oneOf(fault.reason, FAULT_REASONS), waitedMs };
-  }
+  const rules = faultEntries(read.rules, counts, FAULT_REASONS, running);
   const held = Object.keys(rules).length > 0;
   const outing = outingOf(read.outing, characters);
   if (outing !== null) {
@@ -629,6 +650,19 @@ function ruleFaults(
     refuse();
   }
   return { rules, outing };
+}
+
+/** The faults of rules of a journey, which name no map, so its outing is always null. */
+function journeyFaults(
+  value: unknown,
+  counts: Record<RuleId, number>,
+  running: boolean,
+): RuleFaults {
+  const read = fields(value, ["rules", "outing"]);
+  if (read.outing !== null) refuse();
+  const reasons = JOURNEY_FAULT_REASONS;
+  const rules = faultEntries(read.rules, counts, reasons, running);
+  return { rules, outing: null };
 }
 
 function hex(value: unknown): Hex {
@@ -1874,7 +1908,9 @@ const JOURNEY_KEYS = [
   ...RUN_BODY_KEYS,
   ...MANAGED_KEYS,
   "world",
+  "farthest",
   "ruleCounts",
+  "ruleFaults",
   "paused",
   "discovery",
   "realMsCarry",
@@ -2266,7 +2302,8 @@ function journeyWorld(value: unknown): JourneyWorld {
 
 /**
  * The journey, whose seed is that of its world and whose character may stand on any tile, an unrevealed
- * one too, as on a map. It has no furnace and nobody to feed, which the data of a map give. One that goes
+ * one too, as on a map; its farthest tile is no nearer the camp than the one the character stands on,
+ * two fields of one document that agree (D-213). It has no furnace and nobody to feed, which the data of a map give. One that goes
  * on comes back paused, and one that ended as it ended (D-212).
  */
 function journeyOf(value: unknown, records: Records): GameJourney {
@@ -2282,13 +2319,17 @@ function journeyOf(value: unknown, records: Records): GameJourney {
     expandedProgram(managed.copy.program, managed.copy.functions),
   );
   const paused = flag(read.paused);
+  const farthest = count(read.farthest);
+  if (farthest < hexDistance(CAMP, run.character.at)) refuse();
   return {
     world,
     ...run,
     furnace: null,
     fed: null,
     ...managed,
+    farthest,
     ruleCounts: counts,
+    ruleFaults: journeyFaults(read.ruleFaults, counts, !mapRunEnded(run)),
     paused: mapRunEnded(run) ? paused : true,
     discovery: read.discovery === null ? null : understanding(read.discovery),
     realMsCarry: carriedMs(read.realMsCarry),
@@ -2677,6 +2718,7 @@ const GAME_KEYS = [
   "paused",
   "solvedMaps",
   "pace",
+  "journeyPace",
   "discovery",
   "realMsCarry",
   "loops",
@@ -2799,6 +2841,7 @@ function game(value: unknown): GameState {
   if (run?.pausedForTutorial && (!paused || run.minute > 0 || mapRunEnded(run)))
     refuse();
   if (!PACES.includes(read.pace as number)) refuse();
+  if (!JOURNEY_PACES.includes(read.journeyPace as number)) refuse();
 
   // A journey that ended keeps its character from the camp too, until „Zakończ” or „Restart”.
   if (journey && run?.character.id === journey.character.id) refuse();
@@ -2841,6 +2884,7 @@ function game(value: unknown): GameState {
     paused: run !== null && !mapRunEnded(run) ? true : paused,
     solvedMaps,
     pace: read.pace as Pace,
+    journeyPace: read.journeyPace as JourneyPace,
     discovery,
     realMsCarry,
     loops,

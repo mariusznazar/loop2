@@ -11,6 +11,8 @@ export const BALANCE = {
   loopMinuteRealSeconds: 60,
   /** The paces the player picks from; the game starts at the first. */
   paces: [1, 2, 4, 8, 16],
+  /** The paces of a journey, which has its own (D-130); the game starts at the first. */
+  journeyPaces: [1, 2],
   /** Minutes the character waits when no rule applies. */
   waitMinutes: 1,
   /** Maximum exchanges resolved in one encounter. */

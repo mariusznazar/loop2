@@ -2,12 +2,13 @@
 // on after a load as if there had been none, and the journeys the load refuses (D-206, D-212, D-213).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { withSaveTime } from "../../dist/browser/sim/game.js";
+import { setProgram, withSaveTime } from "../../dist/browser/sim/game.js";
 import {
   advanceJourney,
   endJourney,
   passJourneyTime,
   restartJourney,
+  setJourneyPace,
   setJourneyPaused,
   settleJourneyDeath,
 } from "../../dist/browser/sim/journey.js";
@@ -17,6 +18,7 @@ import {
   revealedTile,
   takeJourneyPieces,
 } from "../../dist/browser/sim/journey-world.js";
+import { inJourney } from "../../dist/browser/sim/outing.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import {
   always,
@@ -28,6 +30,7 @@ import {
   toItsEnd,
   tripProgram,
 } from "./journey-fixture.mjs";
+import { CONTRADICTORY } from "./fault-marks-fixture.mjs";
 import {
   HOSTILE_VALUES,
   JOURNEY,
@@ -249,6 +252,7 @@ test("a journey whose character is not in the team, in the manual map run, in a 
       current: null,
       completion: { minute: JOURNEY.minute },
       deposited: [],
+      ruleFaults: { rules: {}, outing: null },
     });
   };
   loads(edited(ended), "precondition: the ended journey loads");
@@ -342,7 +346,10 @@ for (const [name, change] of Object.entries(REFUSED_JOURNEYS))
 // decision: D-213 "A second is that of the pieces missing from a tile of a journey's world with the resources the seed puts there (D-1168): the document is refused where it counts pieces of a resource that does not lie on the tile, and loads where it counts more than the tile was made with."
 test("a character on a tile not revealed and more pieces missing than the tile has load, and nothing lies there then", () => {
   // invariant: save-version
-  const away = edited((journey) => (journey.character.at = { q: 40, r: -7 }));
+  const away = edited((journey) => {
+    journey.character.at = { q: 40, r: -7 };
+    journey.farthest = 40;
+  });
   const { state } = loadSavedGame(away);
   assert.equal(isRevealed(state.journey.world, { q: 40, r: -7 }), false);
   const bare = edited(({ world }) => (world.missing[0][2] = 500));
@@ -399,4 +406,132 @@ test("each field of a journey is needed: without any one of them the load refuse
     assert.notEqual(taken, undefined);
     refused({ ...document, game: { ...document.game, journey: rest } }, key);
   }
+});
+
+// invariant: save-version
+// decision: D-130 "A journey has in that place a switch of its own with the two buttons „1×” and „2×”, and the game keeps the pace picked there in the saved game state."
+test("the pace of journeys is saved with or without a journey, and a pace that is none of a journey is refused", () => {
+  for (const state of [
+    atCamp(PROGRAM),
+    setOff(atCamp(PROGRAM, { stick: 30 })),
+  ]) {
+    const loaded = afterALoad(setJourneyPace(state, 2).state);
+    assert.equal(loaded.journeyPace, 2);
+    assert.equal(loaded.pace, state.pace, "the pace of the maps stays");
+  }
+  loads(
+    edited((_, game) => (game.journeyPace = 1)),
+    "the pace 1",
+  );
+  // 4, 8 and 16 are paces of the maps alone.
+  for (const pace of [0, 1.5, 3, 4, 8, 16, "2", null])
+    refused(
+      edited((_, game) => (game.journeyPace = pace)),
+      `pace ${pace}`,
+    );
+  refused(
+    edited((_, game) => delete game.journeyPace),
+    "no pace",
+  );
+});
+
+// invariant: save-version
+test("a farthest tile from the distance of the character up loads, and one below it or no whole number from 0 is refused", () => {
+  // The character stands on (2, -1), two tiles from the camp.
+  for (const farthest of [2, 3, 500])
+    loads(
+      edited((journey) => (journey.farthest = farthest)),
+      `farthest ${farthest}`,
+    );
+  for (const farthest of [1, 0, -1, 2.5, 2 ** 53, "5", null])
+    refused(
+      edited((journey) => (journey.farthest = farthest)),
+      `farthest ${farthest}`,
+    );
+  const atTheCamp = (farthest) =>
+    edited((journey) => {
+      journey.character.at = { q: 0, r: 0 };
+      journey.farthest = farthest;
+    });
+  loads(atTheCamp(0), "at the camp, farthest 0");
+  refused(atTheCamp(-1), "at the camp, farthest -1");
+});
+
+/** `WITH_JOURNEY` with the mark `mark` at the rule `id` of its journey. */
+const marked = (mark, id = 1) =>
+  edited((journey) => (journey.ruleFaults.rules = { [id]: mark }));
+
+// invariant: save-version
+test("a mark of a journey loads for each of its two reasons, counting or standing", () => {
+  for (const reason of ["contradictory", "covered"])
+    for (const waitedMs of [0, 14_999.5, 15_000])
+      loads(marked({ reason, waitedMs }), `${reason} ${waitedMs}`);
+});
+
+// invariant: save-version
+test("a mark no journey gives, of a rule its copy does not hold or out of its waited time is refused", () => {
+  const standing = { reason: "covered", waitedMs: 15_000 };
+  for (const reason of ["notBrought", "threshold", "other", null])
+    refused(marked({ reason, waitedMs: 15_000 }), `reason ${reason}`);
+  refused(marked(standing, 2), "a rule the copy has not");
+  for (const waitedMs of [-1, 15_001, "0", null])
+    refused(marked({ reason: "covered", waitedMs }), `waited ${waitedMs}`);
+  refused(marked({ ...standing, rule: 1 }), "a key more in a mark");
+  refused(
+    edited(
+      (journey) =>
+        (journey.ruleFaults.outing = { map: "forest", character: 4 }),
+    ),
+    "an outing, which no journey has",
+  );
+  const ended = (waitedMs) =>
+    edited((journey) => {
+      Object.assign(journey, {
+        paused: false,
+        discovery: null,
+        realMsCarry: 0,
+        current: null,
+        completion: { minute: journey.minute },
+        deposited: [],
+      });
+      journey.ruleFaults.rules = { 1: { reason: "covered", waitedMs } };
+    });
+  loads(ended(15_000), "an ended journey with a standing mark");
+  refused(ended(14_999), "an ended journey with a mark still counting");
+});
+
+// invariant: save-version
+// decision: D-386 "The load of a saved game state admits every game state the game's own functions make, so the game never writes a saved game state that its own load discards."
+test("every minute of a journey loads as it stands, with its farthest tile and its marks, and after its marked rule goes", () => {
+  const contradicting = tripProgram(
+    { bring: [{ item: "berry", count: 5 }] },
+    rule(CONTRADICTORY, { kind: "explore" }),
+    rule(FEW_BERRIES, { kind: "gather", resource: "berry" }),
+    rule(FEW_BERRIES, { kind: "explore" }),
+    rule(FEW_BERRIES, { kind: "wander" }),
+    always({ kind: "walkToCamp" }),
+  );
+  const start = setOff(atCamp(contradicting));
+  const { states, last } = toItsEnd(start);
+  assert.ok(last.journey.completion, "precondition: the journey returned");
+  assert.ok(last.journey.farthest > 0, "precondition: it left the camp");
+  for (const state of states) {
+    const { paused } = state.journey;
+    assert.deepEqual(
+      { ...afterALoad(state).journey, paused },
+      state.journey,
+      `minute ${state.journey.minute}`,
+    );
+  }
+  assert.deepEqual(Object.keys(start.journey.ruleFaults.rules), ["1"]);
+  const { program } = start.journey.copy;
+  const [group] = program.groups;
+  const without = inJourney(start, (shown) =>
+    setProgram(shown, {
+      ...program,
+      groups: [{ ...group, rules: group.rules.slice(1) }],
+    }),
+  ).state;
+  assert.equal(without.journey.copy.program.groups[0].rules.length, 4);
+  assert.deepEqual(afterALoad(without).journey.ruleFaults.rules, {});
 });

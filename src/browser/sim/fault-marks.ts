@@ -1,8 +1,10 @@
-// The marks of the rules that surely will not start, as the game keeps them (D-305): when the count of a
-// fault begins, how it goes on with the game minutes of a manual map run, when the mark stands and when
-// the entry goes. `rule-faults.ts` says which rules have a fault and whether it is in sight.
+// The marks of the rules that surely will not start, as the game keeps them (D-305, D-1475): when the
+// count of a fault begins, how it goes on with the game minutes of a manual map run or a journey, when
+// the mark stands and when the entry goes. `rule-faults.ts` says which rules have a fault and whether it
+// is in sight.
 import { newBackpack, newGear } from "./character.js";
 import { BALANCE } from "./data/balance.js";
+import type { MapId } from "./data/maps.js";
 import type { SkillId } from "./data/skills.js";
 import { expandedProgram } from "./program-functions.js";
 import { programById, sameData } from "./program-lookup.js";
@@ -15,7 +17,7 @@ import {
 } from "./rule-faults.js";
 import { mapRunEnded } from "./run-end.js";
 import { skillsWithout } from "./skills.js";
-import { skillsHere, suppressedHere, suppressedOn } from "./surroundings.js";
+import { skillsHere, suppressedHere } from "./surroundings.js";
 import {
   archetypeInTeam,
   characterReach,
@@ -25,7 +27,7 @@ import type {
   CharacterId,
   CharacterSkills,
   GameState,
-  MapRun,
+  OutingRun,
   Program,
   ProgramId,
   RuleFaults,
@@ -60,6 +62,10 @@ export function noFaults(): RuleFaults {
   return { rules: {}, outing: null };
 }
 
+/** The game map a run goes over; null for a journey, which goes over none. */
+const mapOfRun = (at: OutingRun | { mapId: MapId }): MapId | null =>
+  "world" in at ? null : at.mapId;
+
 function reachFor(
   state: GameState,
   characterId: CharacterId,
@@ -76,7 +82,7 @@ function reachFor(
 
 /**
  * What the faults of the game state are judged with: the program the counts stand beside, with the
- * skills of the map run while it goes on and then those of the character in the team; the backpack is
+ * skills of the map run or journey while it goes on and then those of the character in the team; the backpack is
  * empty where no map run is left. Null where the counts stand beside no program. The program has the
  * rules of its functions in their places, as the game minutes judge it (D-1141).
  */
@@ -85,15 +91,16 @@ function judgedNow(state: GameState): FaultInputs | null {
   const written = run
     ? run.copy.program
     : programById(state.programs, state.countsProgram)?.program;
-  const mapId = run?.mapId ?? held.outing?.map;
+  // The run, or else the map of the ended one the marks stand beside.
+  const on = run ?? (held.outing && { mapId: held.outing.map });
   const characterId = run?.character.id ?? held.outing?.character;
   const character = state.team.characters.find(
     (listed) => listed.id === characterId,
   );
-  if (!written || !mapId || !character) return null;
+  if (!written || !on || !character) return null;
   const skills =
     run && !mapRunEnded(run) ? run.character.skills : character.skills;
-  const suppressed = run ? suppressedHere(run) : suppressedOn(mapId);
+  const suppressed = suppressedHere(on);
   return {
     program: expandedProgram(
       written,
@@ -101,7 +108,7 @@ function judgedNow(state: GameState): FaultInputs | null {
     ),
     reach: reachFor(state, character.id, skills, suppressed),
     skills: skillsWithout(skills, suppressed),
-    mapId,
+    mapId: mapOfRun(on),
     backpack: run ? run.character.backpack : newBackpack(),
     gear: run ? run.character.gear : character.gear,
   };
@@ -120,10 +127,11 @@ const searches = new WeakMap<
 /** The faults are found with an empty backpack and gear, which silence none of them. */
 export function faultSearch(
   state: GameState,
-  run: MapRun,
+  run: OutingRun,
   program: Program,
 ): FaultSearch {
-  const { mapId, character } = run;
+  const { character } = run;
+  const mapId = mapOfRun(run);
   const suppressed = suppressedHere(run);
   const of = `${mapId} ${character.id}`;
   const last = searches.get(program);
@@ -181,7 +189,7 @@ function stillFaulty(
  */
 function withBegun(
   state: GameState,
-  run: MapRun,
+  run: OutingRun,
   search: FaultSearch,
   entries: Entries,
 ): Entries {
@@ -195,17 +203,23 @@ function withBegun(
   return next;
 }
 
-/** Every begun entry standing as a mark, with the map and the character of the ended map run. */
-export function faultsAtRunEnd(entries: Entries, run: MapRun): RuleFaults {
+/**
+ * Every begun entry standing as a mark, with the map and the character of the ended map run; those of an
+ * ended journey name no map.
+ */
+export function faultsAtRunEnd(entries: Entries, run: OutingRun): RuleFaults {
   const rules: Entries = {};
   for (const [key, { reason }] of Object.entries(entries))
     rules[Number(key)] = { reason, waitedMs: FAULT_WAIT_MS };
-  return Object.keys(rules).length === 0
-    ? noFaults()
-    : { rules, outing: { map: run.mapId, character: run.character.id } };
+  if (Object.keys(rules).length === 0) return noFaults();
+  const map = mapOfRun(run);
+  return {
+    rules,
+    outing: map === null ? null : { map, character: run.character.id },
+  };
 }
 
-/** The entries of a manual map run at its minute 0, which begins with none. */
+/** The entries of a manual map run or a journey at its minute 0, which begins with none. */
 export function startedFaults(state: GameState): GameState {
   const run = state.run!;
   const { program, functions } = run.copy;
@@ -215,7 +229,7 @@ export function startedFaults(state: GameState): GameState {
 }
 
 /**
- * The game state after one game minute of a manual map run, `state` already holding the counts of the
+ * The game state after one game minute of a manual map run or a journey, `state` already holding the counts of the
  * minute: each entry counts the minute, that of a rule that has started goes, a program, an
  * Understanding or a place with other skills suppressed judges them anew, and then a fault first in
  * sight begins or, where the minute ended the map run, every entry stands. `search` is that of the
@@ -223,7 +237,7 @@ export function startedFaults(state: GameState): GameState {
  */
 export function faultsAfterMinute(
   state: GameState,
-  run: MapRun,
+  run: OutingRun,
   program: Program,
   search: FaultSearch,
 ): { state: GameState; search: FaultSearch } {
@@ -245,7 +259,7 @@ export function faultsAfterMinute(
     found = faultSearch(state, run, program);
     const { backpack, gear } = run.character;
     const skills = skillsHere(run);
-    const { mapId } = run;
+    const mapId = mapOfRun(run);
     const { reach } = found;
     entries = stillFaulty(
       entries,
