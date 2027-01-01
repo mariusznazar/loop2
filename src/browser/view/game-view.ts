@@ -2,6 +2,7 @@ import type { AccountClient, AccountRole } from "../account-api.js";
 import type { ResetScope } from "../sim/reset-scope.js";
 import type { GameState } from "../sim/types.js";
 import { createAccountsEntry } from "./accounts-entry.js";
+import { createViewerMemory } from "./card-pick.js";
 import { createCatchingUp, type CatchingUp } from "./catching-up.js";
 import { createChronicle } from "./chronicle.js";
 import { createCharacterEntry } from "./character-entry.js";
@@ -278,6 +279,8 @@ export function createGameView(options: GameViewOptions): GameView {
   // result the store takes; it is not part of the game state or the save (D-339).
   const folding = createFolding();
   const chronicle = createChronicle(options.state);
+  // The pick of the switch of Mapy, which the page of a journey ticks in its card (D-1470).
+  const viewer = createViewerMemory();
   // The one reach of the browser's storage, which two memories read: the cache of the judgings the
   // browser remembers for this account and this game, which the game's moment names (D-441), and the
   // setting of the switch „Objaśnienia” in the header of the program, one for the browser, which both
@@ -342,13 +345,13 @@ export function createGameView(options: GameViewOptions): GameView {
         scene,
       }),
       createCharacterEntry({ store }),
-      createMapsEntry({ store, judgingCache }),
+      createMapsEntry({ store, judgingCache, viewer }),
       createKnowledgeEntry({ store }),
       createAccountsEntry({
         client: options.client,
         onSignedOut: () => options.onSignedOut(),
       }),
-      createJourneyPageEntry({ store }),
+      createJourneyPageEntry({ store, viewer }),
       createJourneyEntry(),
     ],
     first: firstScreen(),
@@ -359,6 +362,9 @@ export function createGameView(options: GameViewOptions): GameView {
     // of the tutorial the screen whose character a hint speaks of.
     onMove: (screen, entering) => {
       shown = screen;
+      // The pick of the switch lives while the player is on Mapy, its pages included (D-325).
+      if (!["maps", "map", "journeyPage"].includes(screen.kind))
+        viewer.set(null);
       store.hints.moved(screen, entering);
       tutorial.screenMoved();
     },

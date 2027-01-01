@@ -3,17 +3,21 @@
  * entering it and taken down on leaving. Nothing here runs when the module is imported.
  */
 import { pickProgram } from "../sim/programs.js";
+import type { ViewerMemory } from "./card-pick.js";
 import { createJourneyPage } from "./journey-page.js";
 import type { ScreenEntry } from "./screen-registry.js";
 import type { StateStore } from "./state-store.js";
 
 export type JourneyPageEntryOptions = {
   readonly store: Pick<StateStore, "get" | "moment" | "act" | "startJourney">;
+  /** The pick of the switch of Mapy, which the card ticks (D-1470). */
+  readonly viewer: ViewerMemory;
 };
 
 /** Makes the entry of the page of a journey. */
 export function createJourneyPageEntry({
   store,
+  viewer,
 }: JourneyPageEntryOptions): ScreenEntry {
   return {
     kinds: ["journeyPage"],
@@ -60,6 +64,7 @@ export function createJourneyPageEntry({
             });
           },
         },
+        viewer,
         props: props(),
       });
       return {
