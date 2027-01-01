@@ -25,6 +25,7 @@ import {
   WHOLE_EXPLANATION,
   WHOLE_LABEL,
   startAnewConsequences,
+  type OutingsAtReset,
 } from "./start-anew-lines.js";
 
 /** Nothing ticked: the window cannot confirm it (reset-scope.ts). */
@@ -45,9 +46,7 @@ const EVERYTHING_TICKED: ResetScope = {
   programs: true,
 };
 
-export type StartAnewWindowProps = {
-  /** Whether the copy of the run has unsaved changes, which „Mapy” or „Postacie” keeps as a program. */
-  copyUnsaved: boolean;
+export type StartAnewWindowProps = OutingsAtReset & {
   /** The confirm: the scope to reset, with „Odkrycia” already adding „Postacie”. */
   onConfirm: (scope: ResetScope) => void;
   /** „Wróć” and Escape: the window closes and nothing is reset. */
@@ -57,6 +56,8 @@ export type StartAnewWindowProps = {
 /** The window; it holds the ticks as its own state, so a click changes only what the window shows. */
 export function StartAnewWindow({
   copyUnsaved,
+  journeyGoesOn,
+  journeyUnsaved,
   onConfirm,
   onBack,
 }: StartAnewWindowProps) {
@@ -126,7 +127,11 @@ export function StartAnewWindow({
         ) : null}
       </div>
       <div className="start-anew-consequences">
-        {startAnewConsequences(shown, copyUnsaved).map((line) => (
+        {startAnewConsequences(shown, {
+          copyUnsaved,
+          journeyGoesOn,
+          journeyUnsaved,
+        }).map((line) => (
           <p key={line} className="start-anew-consequence">
             {line}
           </p>

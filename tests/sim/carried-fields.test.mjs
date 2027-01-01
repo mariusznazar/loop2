@@ -9,8 +9,9 @@ import {
   made,
   observed,
   SKIPPED,
+  withJourneys,
 } from "./carried-fields-fixture.mjs";
-import { DOCUMENTS } from "./saved-game-documents.mjs";
+import { DOCUMENTS, JOURNEY_DOCUMENTS } from "./saved-game-documents.mjs";
 
 test("a made-up field added to a document fails with its name, and so does a row that names none", () => {
   const document = structuredClone(DOCUMENTS["headquarters with no outing"]);
@@ -28,7 +29,10 @@ test("a made-up field added to a document fails with its name, and so does a row
 
 test("every field of a full document of the current version is carried or listed as skipped", () => {
   // invariant: saved-game-reader
-  for (const [kind, document] of Object.entries(DOCUMENTS))
+  for (const [kind, document] of Object.entries({
+    ...DOCUMENTS,
+    ...JOURNEY_DOCUMENTS,
+  }))
     assert.equal(
       loadSavedGame(structuredClone(document)).ok,
       true,
@@ -38,5 +42,5 @@ test("every field of a full document of the current version is carried or listed
     SKIPPED.filter((row) => row.branch && !BRANCH_ALLOWED.test(row.name)),
     [],
   );
-  assert.deepEqual(faults(observed(made), SKIPPED), []);
+  assert.deepEqual(faults(observed([...made, ...withJourneys]), SKIPPED), []);
 });

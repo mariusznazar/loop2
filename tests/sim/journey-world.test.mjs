@@ -133,7 +133,7 @@ test("the saved form holds the seed, the revealed tiles and what is missing alon
   world = revealJourneyTile(world, other);
   assert.deepEqual(saveJourneyWorld(world), {
     seed: 11,
-    revealed: [0, 0, at.q, at.r, -4, 2],
+    revealed: [0, 0, at.q, at.r, -4 - at.q, 2 - at.r],
     missing: [],
   });
   // Nothing taken, of a resource that lies there or of one that does not, gives a tile no state.

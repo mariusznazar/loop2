@@ -7,11 +7,11 @@ import type { FunctionList } from "./function-copy.js";
 import { newGame } from "./game.js";
 import type { ItemId } from "./data/items.js";
 import { understandingCounts } from "./knowledge-seen.js";
-import { keepCopy } from "./kept-copy.js";
+import { keepCopy, type KeptFrom } from "./kept-copy.js";
 import { FIRST_PROGRAM_NAME, emptyProgram } from "./programs.js";
 import { programById } from "./program-lookup.js";
 import { newUnderstanding } from "./understanding.js";
-import type { GameState, Team } from "./types.js";
+import type { GameMapRun, GameState, Team } from "./types.js";
 
 /** The five fields of the window; all five ticked by hand is the whole game. */
 export type ResetScope = {
@@ -24,12 +24,14 @@ export type ResetScope = {
 
 /**
  * The next state of a reset; `lost` is what the closing of the outings could not put into the chest
- * (D-546), and `keptName` the name of the program the copy of a closed map run was kept as, or null.
+ * (D-546), and `keptName` the name of the program the copy of a closed map run was kept as, or null, as
+ * `keptJourneyName` is for the copy of a closed journey.
  */
 export type ResetResult = {
   state: GameState;
   lost: Partial<Record<ItemId, number>>;
   keptName: string | null;
+  keptJourneyName: string | null;
 };
 
 const NOTHING: Goods = { counts: {}, pieces: [] };
@@ -58,9 +60,14 @@ export function resetByScope(
     throw new Error("resetByScope: no field of the scope is ticked");
   const scope = effectiveScope(requested);
   if (isWholeScope(scope))
-    return { state: newGame(nowMs), lost: {}, keptName: null };
+    return {
+      state: newGame(nowMs),
+      lost: {},
+      keptName: null,
+      keptJourneyName: null,
+    };
 
-  // A manual map run and the loops end when the maps or the characters go; the rest of the reset
+  // A manual map run, a journey and the loops end when the maps or the characters go; the rest of the reset
   // then works on what they leave.
   const outingsEnd = scope.characters || scope.maps;
   let team: Team = state.team;
@@ -72,18 +79,33 @@ export function resetByScope(
     if (!scope.chest) lost = closed.lost;
   }
 
-  // The unsaved changes of a closed run's copy stay as a program, unless the programs go too.
+  // The unsaved changes of the copies of a closed run and of a closed journey stay as programs, unless the
+  // programs go too.
   let { programs, nextProgramId } = state;
   let functions: FunctionList = {};
-  let keptName: string | null = null;
-  if (outingsEnd && !scope.programs && state.run) {
-    ({
-      name: keptName,
+  const keepOf = (
+    outing: Pick<GameMapRun, "copy"> | undefined | null,
+    from: KeptFrom,
+  ) => {
+    if (!outing || !outingsEnd || scope.programs) return null;
+    const { name, ...kept } = keepCopy(
       programs,
       nextProgramId,
-      ...functions
-    } = keepCopy(programs, nextProgramId, state.run.copy, state));
-  }
+      outing.copy,
+      from,
+      {
+        ...state,
+        ...functions,
+      },
+    );
+    const { programs: listed, nextProgramId: next, ...added } = kept;
+    programs = listed;
+    nextProgramId = next;
+    functions = { ...functions, ...added };
+    return name;
+  };
+  const keptName = keepOf(state.run, "run");
+  const keptJourneyName = keepOf(state.journey, "journey");
 
   if (scope.characters)
     team = {
@@ -117,6 +139,20 @@ export function resetByScope(
     if (state.functions) functions = { functions: [] };
   }
 
+  // The copy belongs to no program once its program is deleted; its name stays with it.
+  const withoutProgram = <Outing extends Pick<GameMapRun, "copy">>(
+    outing: Outing,
+  ): Outing => {
+    const { copy } = outing;
+    const deletedName =
+      programById(state.programs, copy.programId)?.name ?? copy.deletedName;
+    return { ...outing, copy: { ...copy, programId: null, deletedName } };
+  };
+  const { journey, ...rest } = state;
+  const journeyStays =
+    journey && !outingsEnd
+      ? { journey: scope.programs ? withoutProgram(journey) : journey }
+      : {};
   let run = state.run;
   let { paused, discovery, realMsCarry } = state;
   if (outingsEnd) {
@@ -125,27 +161,21 @@ export function resetByScope(
     paused = false;
     discovery = null;
     realMsCarry = 0;
-  } else if (scope.programs && run) {
-    // The copy belongs to no program once its program is deleted; its name stays with it.
-    const deletedName =
-      programById(state.programs, run.copy.programId)?.name ??
-      run.copy.deletedName;
-    run = {
-      ...run,
-      copy: { ...run.copy, programId: null, deletedName },
-    };
-  }
+  } else if (scope.programs && run) run = withoutProgram(run);
   // The counts of a run going on belong to its copy, which stays; the counts beside a program after
   // „Zakończ” go with the programs, or with the run that they counted.
   const runStays = !outingsEnd && state.run !== null;
   const countsEnd =
     !runStays && ((outingsEnd && state.run !== null) || scope.programs);
 
-  // A completed run the maps' reset closes comes back to the camp as at „Zakończ”.
-  const back =
-    scope.maps && state.run?.completion
-      ? returnedToCamp(state, state.run.character.id, state.run)
-      : state;
+  // A completed run or journey the maps' reset closes comes back to the camp as at „Zakończ”.
+  const back = [state.run, journey].reduce(
+    (held, outing) =>
+      scope.maps && outing?.completion
+        ? returnedToCamp(held, outing.character.id, outing)
+        : held,
+    state,
+  );
   // The campfire burns on; the report of the camp goes with the report on loops.
   const camp = {
     ...back.camp,
@@ -159,7 +189,8 @@ export function resetByScope(
     : state.understanding;
   return {
     state: {
-      ...state,
+      ...rest,
+      ...journeyStays,
       team,
       ...functions,
       programs,
@@ -190,5 +221,6 @@ export function resetByScope(
     },
     lost,
     keptName,
+    keptJourneyName,
   };
 }

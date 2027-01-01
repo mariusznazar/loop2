@@ -48,7 +48,7 @@ import {
 import { formerIdentifier, type FormerSource } from "./former-names-lookup.js";
 import type { FunctionList } from "./function-copy.js";
 import { newGame, withSaveTime } from "./game.js";
-import { keepCopy, type KeptCopy } from "./kept-copy.js";
+import { keepCopy, type KeptCopy, type KeptFrom } from "./kept-copy.js";
 import { freeName, mapProgramById } from "./programs.js";
 import { programById } from "./program-lookup.js";
 import {
@@ -91,6 +91,7 @@ const PART_NAMES: Record<
   | "understanding"
   | "maps"
   | "run"
+  | "journey"
   | "loops",
   string
 > = {
@@ -102,6 +103,7 @@ const PART_NAMES: Record<
   programs: "Programy",
   functions: "Funkcje",
   run: "Wyprawa",
+  journey: "Podróż",
   loops: "Pętle",
 };
 
@@ -134,6 +136,8 @@ export type CarryingReport = {
   rescued: boolean;
   /** Whether a manual map run or an earning loop that went on, or whose end cannot be read, ended. */
   outingEnded: boolean;
+  /** Whether a journey that went on ended as a return to the camp; one whose end cannot be read did not. */
+  journeyReturned: boolean;
   emptiedTrees: EmptiedTree[];
   lost: CarryingLoss[];
   /** The names of the programs that hold a gone part (D-547). */
@@ -144,6 +148,8 @@ export type CarryingReport = {
   passedOverWords: { mageWord: string; makerWord: string };
   /** The name of the program made from the copy of the manual map run, or null where none was (D-546). */
   keptProgram: string | null;
+  /** The same of the journey. */
+  keptJourneyProgram: string | null;
   /** Whether the game is older than the fight with announced moves and its player knows a creature (D-1244). */
   fightChanged: boolean;
 };
@@ -182,13 +188,17 @@ function lostGoneSkills(
 
 /**
  * The programs and the functions of `list` with the unsaved changes of the copy kept; an unreadable base
- * counts as a difference. The kept program shares the functions the run left unchanged, whose variables
+ * counts as a difference. The kept program shares the functions the copy left unchanged, whose variables
  * on the list may be others by now, so its uses are read against those.
  */
 function withCopyKept(
-  { programs, nextProgramId }: CarriedPrograms,
+  {
+    programs,
+    nextProgramId,
+  }: Pick<CarriedPrograms, "programs" | "nextProgramId">,
   list: FunctionList,
   copy: CarriedCopy | null,
+  from: KeptFrom,
 ): KeptCopy {
   if (!copy?.program) return { ...list, programs, nextProgramId, name: null };
   const { program, base, name, ...held } = copy;
@@ -206,6 +216,7 @@ function withCopyKept(
             programId: null,
             deletedName: name,
           },
+      from,
       list,
     ),
   };
@@ -399,10 +410,33 @@ function carriedHints(value: unknown): GameState["hints"] {
 }
 
 /**
- * `camp` with the character of the completed manual map run of `game` back at it with the run's satiety
- * and nature energy, as after „Zakończ” and after a reset that closes such a run. A value nobody can
- * read leaves the carried one. Any other run leaves the camp as it is, and so does a document with no
- * camp, of a version before it, whose characters all start full.
+ * `camp` with the character of the manual map run or the journey `outing` back at it with the satiety and
+ * nature energy it had there. A value nobody can read leaves the carried one.
+ */
+function broughtBack(
+  camp: Camp,
+  outing: unknown,
+  team: CarriedTeam,
+  madeAtMs: number,
+): Camp {
+  const id = ownField(ownField(outing, "character"), "id") as CharacterId;
+  if (!team.documentNumbers.has(id)) return camp;
+  const entry = campCharacterOf({ camp, madeAtMs }, id);
+  const read = (value: unknown, held: number) =>
+    orNothing(() => finite(value, 0)) ?? held;
+  const back = {
+    ...entry,
+    satiety: read(ownField(ownField(outing, "body"), "satiety"), entry.satiety),
+    natureEnergy: read(ownField(outing, "natureEnergy"), entry.natureEnergy),
+  };
+  return { ...camp, characters: { ...camp.characters, [id]: back } };
+}
+
+/**
+ * `camp` after the ends of the outings of `game` (D-1010): with the character of a completed manual map run
+ * back at it, as after „Zakończ” and after a reset that closes such a run, and with that of a journey that
+ * returned or went on, which the carrying ends as a return. Any other outing leaves the camp as it is, and
+ * so does a map run of a document with no camp, of a version before it, whose characters all start full.
  */
 function carriedReturn(
   camp: Camp,
@@ -411,22 +445,17 @@ function carriedReturn(
   madeAtMs: number,
 ): Camp {
   const run = ownField(game, "run");
-  if (
-    !isPlainObject(ownField(game, "camp")) ||
-    outingEnd(run)?.kind !== "completion"
-  )
-    return camp;
-  const id = ownField(ownField(run, "character"), "id") as CharacterId;
-  if (!team.documentNumbers.has(id)) return camp;
-  const entry = campCharacterOf({ camp, madeAtMs }, id);
-  const read = (value: unknown, held: number) =>
-    orNothing(() => finite(value, 0)) ?? held;
-  const back = {
-    ...entry,
-    satiety: read(ownField(ownField(run, "body"), "satiety"), entry.satiety),
-    natureEnergy: read(ownField(run, "natureEnergy"), entry.natureEnergy),
-  };
-  return { ...camp, characters: { ...camp.characters, [id]: back } };
+  const ended =
+    isPlainObject(ownField(game, "camp")) &&
+    outingEnd(run)?.kind === "completion"
+      ? broughtBack(camp, run, team, madeAtMs)
+      : camp;
+  const journey = ownField(game, "journey");
+  if (journey === undefined || journey === null) return ended;
+  const end = outingEnd(journey);
+  return end === null || end.kind === "completion"
+    ? broughtBack(ended, journey, team, madeAtMs)
+    : ended;
 }
 
 /**
@@ -545,14 +574,19 @@ function carriedGame(
     functions,
   );
   const team = carriedTeam(
-    teamBesideOutings(field("team"), field("run"), field("loops"), source),
+    teamBesideOutings(
+      field("team"),
+      { run: field("run"), journey: field("journey"), loops: field("loops") },
+      source,
+    ),
     field("nextCharacterId"),
     nowMs,
     source,
   );
   const outings = readOutings(game, team, programs, nowMs, source);
   const closing = closed(base, team, outings, game, nowMs);
-  const kept = withCopyKept(programs, functions.list, outings.copy);
+  const ofRun = withCopyKept(programs, functions.list, outings.run.copy, "run");
+  const kept = withCopyKept(ofRun, ofRun, outings.journey.copy, "journey");
   const trees = closing.team.characters.map((character): KeptTrees =>
     keptTrees(character, { ...TODAY_TREES, former: source }),
   );
@@ -626,9 +660,10 @@ function carriedGame(
     report: {
       rescued: version === SAVED_GAME_VERSION,
       outingEnded:
-        outings.fate === "goesOn" ||
-        outings.fate === "unreadable" ||
+        outings.run.fate === "goesOn" ||
+        outings.run.fate === "unreadable" ||
         outings.loops.length > 0,
+      journeyReturned: outings.journey.fate === "goesOn",
       emptiedTrees: trees.flatMap((tree) => tree.emptied),
       lost: lossesOf([
         ...team.lost,
@@ -654,7 +689,8 @@ function carriedGame(
       programsPassedOver:
         version < MAGE_PASSES_OVER_FROM ? namesPassedOver(kept.programs) : [],
       passedOverWords: passedOverWords(),
-      keptProgram: kept.name,
+      keptProgram: ofRun.name,
+      keptJourneyProgram: kept.name,
       fightChanged:
         version < ANNOUNCED_MOVES_FROM &&
         state.understanding.creatures.length > 0,

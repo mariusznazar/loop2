@@ -6,11 +6,15 @@ import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
+import { sameOutings } from "../../dist/browser/view/start-anew-lines.js";
 import { StartAnewWindow } from "../../dist/browser/view/start-anew-window.js";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
 
 /** Draws the window on the page of a case; `calls` collects what it hands its caller. */
-async function drawn(doc, { copyUnsaved = false } = {}) {
+async function drawn(
+  doc,
+  { copyUnsaved = false, journeyGoesOn = false, journeyUnsaved = false } = {},
+) {
   const calls = [];
   const host = doc.createElement("div");
   doc.body.appendChild(host);
@@ -19,6 +23,8 @@ async function drawn(doc, { copyUnsaved = false } = {}) {
     root.render(
       createElement(StartAnewWindow, {
         copyUnsaved,
+        journeyGoesOn,
+        journeyUnsaved,
         onConfirm: (scope) => calls.push(["confirm", scope]),
         onBack: () => calls.push(["back"]),
       }),
@@ -178,6 +184,47 @@ test("before the confirmation the window says what vanishes, and the lines for t
     );
     assert.ok(!text().includes("zostaną zachowane jako osobny program."));
     await view.unmount();
+  });
+});
+
+// Catches a journey that ends unannounced, and an end announced where the journey stays or has ended already.
+test("the window says that a journey going on will end where a field closes it, and what becomes of its unsaved changes", async () => {
+  // decision: D-1451 "Where „Mapy” or „Postacie” is ticked and a journey goes on, the window says „Trwająca podróż się zakończy.”, and of the unsaved changes of its copy, one that ended included, it says what it says of those of a map run, with „podróży” in place of „wyprawy”."
+  const ends = "Trwająca podróż się zakończy.";
+  const stays =
+    "Niezapisane zmiany z podróży zostaną zachowane jako osobny program.";
+  const goes = "Niezapisane zmiany z podróży przepadną razem z programami.";
+  await withPage(async ({ document: doc }) => {
+    const going = await drawn(doc, {
+      journeyGoesOn: true,
+      journeyUnsaved: true,
+    });
+    const text = () => going.host.textContent;
+    for (const label of ["Skrzynka", "Programy"])
+      await tick(boxNamed(going.host, label));
+    assert.ok(!text().includes("podróży"), "these two leave the journey");
+    assert.ok(!text().includes(ends), "these two leave the journey going on");
+    for (const label of ["Skrzynka", "Programy"])
+      await tick(boxNamed(going.host, label));
+    for (const label of ["Mapy", "Postacie", "Odkrycia"]) {
+      await tick(boxNamed(going.host, label));
+      assert.ok(text().includes(ends), label);
+      assert.ok(text().includes(stays), label);
+      assert.ok(!text().includes("z wyprawy"), label);
+      await tick(boxNamed(going.host, "Programy"));
+      assert.ok(text().includes(goes), label);
+      await tick(boxNamed(going.host, "Programy"));
+      await tick(boxNamed(going.host, label));
+      if (label === "Odkrycia") continue;
+      assert.ok(!text().includes(ends), `${label} unticked`);
+    }
+    await going.unmount();
+
+    const ended = await drawn(doc, { journeyUnsaved: true });
+    await tick(boxNamed(ended.host, "Mapy"));
+    assert.ok(!ended.host.textContent.includes(ends), "it has ended already");
+    assert.ok(ended.host.textContent.includes(stays));
+    await ended.unmount();
   });
 });
 
@@ -343,4 +390,16 @@ test("the window is brought whole into the screen when it opens and after each c
     assert.deepEqual(scrolled.slice(1), [["dialog", { block: "nearest" }]]);
     await view.unmount();
   });
+});
+
+// Catches an open window that keeps the sentences of an outing which has changed since (D-1451).
+test("the outings of the window are the same only when each of its facts is", () => {
+  const facts = {
+    copyUnsaved: false,
+    journeyGoesOn: false,
+    journeyUnsaved: false,
+  };
+  assert.equal(sameOutings(facts, { ...facts }), true);
+  for (const fact of Object.keys(facts))
+    assert.equal(sameOutings(facts, { ...facts, [fact]: true }), false, fact);
 });

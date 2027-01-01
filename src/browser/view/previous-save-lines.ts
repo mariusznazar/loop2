@@ -51,14 +51,22 @@ export const GAME_STARTS_ANEW =
   "Gra zaczyna się od nowa, a poprzednia czeka jako poprzedni zapis.";
 
 /**
- * The one-time sentence above the game that a reset of a part built (D-402), which names the program
- * the unsaved changes of a closed map run's copy were kept as (D-546), where there is one.
+ * The one-time sentence above the game that a reset of a part built (D-402), which names the programs the
+ * unsaved changes of the copies of a closed map run and of a closed journey were kept as (D-546), where
+ * there are any.
  */
-export function partResetSentence(keptName: string | null): string {
+export function partResetSentence({
+  keptName,
+  keptJourneyName,
+}: Pick<ResetResult, "keptName" | "keptJourneyName">): string {
   const waits = "Poprzednia gra czeka jako poprzedni zapis";
-  return keptName === null
-    ? `${waits}.`
-    : `${waits}, a niezapisane zmiany z wyprawy zapisano jako program „${keptName}”.`;
+  if (keptName !== null && keptJourneyName !== null)
+    return `${waits}, a niezapisane zmiany zapisano jako programy „${keptName}” i „${keptJourneyName}”.`;
+  if (keptName !== null)
+    return `${waits}, a niezapisane zmiany z wyprawy zapisano jako program „${keptName}”.`;
+  if (keptJourneyName !== null)
+    return `${waits}, a niezapisane zmiany z podróży zapisano jako program „${keptJourneyName}”.`;
+  return `${waits}.`;
 }
 
 /**

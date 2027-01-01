@@ -14,6 +14,7 @@ import {
   setPaused,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
+import { startJourney } from "../../dist/browser/sim/journey.js";
 import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { createGameSaver } from "../../dist/browser/view/game-saver.js";
@@ -384,6 +385,32 @@ test("a save refused as too large shows its sentence and is not retried; a momen
     assert.equal(sentenceOf(saver), null);
     saver.dispose();
   });
+});
+
+test("the sentence of a save too large names the journey too while the save holds one, going on or ended", async () => {
+  // decision: D-208 "While the saved game state holds a journey, one that ended and waits for „Zakończ” included, the sentence of a save refused as too large reads „Nie udało się zapisać postępu: stan gry jest za duży. Zakończ podróż, zatrzymaj pętle albo usuń niepotrzebne programy.”."
+  const going = startJourney(
+    withCharacter(),
+    { characterId: 1 },
+    CLOCK_MS,
+  ).state;
+  assert.ok(going.journey, "precondition: the character set off");
+  const ended = {
+    ...going,
+    journey: { ...going.journey, completion: { minute: 0 }, deposited: [] },
+  };
+  for (const state of [going, ended])
+    await onPage(async () => {
+      const held = heldClient();
+      const { saver } = saverOf(held, gameOf(state));
+      saver.moment();
+      await held.answer({ kind: "too-large" });
+      assert.equal(
+        sentenceOf(saver),
+        "Nie udało się zapisać postępu: stan gry jest za duży. Zakończ podróż, zatrzymaj pętle albo usuń niepotrzebne programy.",
+      );
+      saver.dispose();
+    });
 });
 
 test("a conflict and a missing session go to the page's callback, and the saver sends nothing more", async () => {

@@ -1,5 +1,6 @@
-// The closing of the outings of a carried saved game (D-546): the manual map run and the earning loops of
-// a document give back their gear and their backpacks, or end, before the carried team is made.
+// The closing of the outings of a carried saved game (D-546): the manual map run, the journey and the
+// earning loops of a document give back their gear and their backpacks, or end, before the carried team
+// is made.
 import { gearSlots, newBackpack, newGear, newGearPieces } from "./character.js";
 import { addedUpTo } from "./carried-numbers.js";
 import {
@@ -21,12 +22,18 @@ import {
   textKeys,
 } from "./document-checks.js";
 import { formerIdentifier, type FormerSource } from "./former-names-lookup.js";
+import type { KeptFrom } from "./kept-copy.js";
 import { keptPieceByPiece } from "./piece-keeping.js";
-import { resurrectionHasUse } from "./resurrection.js";
+import {
+  resurrectionHasUse,
+  teamAfterDeath,
+  teamAfterFirstCompletion,
+} from "./resurrection.js";
 import { finite, givenName, orNothing, uint32 } from "./saved-game.js";
 import type {
   CharacterId,
   EarningLoop,
+  GameJourney,
   GameMapRun,
   GameState,
   RunCharacter,
@@ -35,9 +42,9 @@ import type {
 import { newWear } from "./wear.js";
 
 /**
- * What the closing does with the manual map run: `goesOn` gives everything back, `death` settles a
- * death and `completion` a first completion that wait for it, `over` is an end already settled or a
- * completion of a map solved before, which has nothing to settle, and `unreadable` an end nobody can
+ * What the closing does with the manual map run or the journey: `goesOn` gives everything back, `death`
+ * settles a death and `completion` a first completion that wait for it, `over` is an end already settled
+ * or a completion of a map solved before, which has nothing to settle, and `unreadable` an end nobody can
  * tell; the last two give nothing back.
  */
 type RunFate =
@@ -52,6 +59,16 @@ function runFate(run: unknown): RunFate {
   if (end.kind === "death") return "death";
   return ownField(run, "solvedMapRun") === false ? "completion" : "over";
 }
+
+/** The same of the journey, which solves no map, so a return leaves nothing to settle. */
+function journeyFate(journey: unknown): RunFate {
+  const fate = runFate(journey);
+  return fate === "completion" ? "over" : fate;
+}
+
+/** Whether the closing may give the gear of an outing back, to its character or to the chest. */
+const givesGear = (fate: RunFate): boolean =>
+  fate === "goesOn" || fate === "death";
 
 /** Whether the character of an outing in the document says what the slot holds, a piece alone included. */
 function holdsSlot(character: unknown, slot: string): boolean {
@@ -141,8 +158,7 @@ function withoutHeldGear(character: unknown, holders: readonly unknown[]) {
  */
 export function teamBesideOutings(
   team: unknown,
-  run: unknown,
-  loops: unknown,
+  { run, journey, loops }: Record<"run" | "journey" | "loops", unknown>,
   source?: FormerSource,
 ): unknown {
   if (!isPlainObject(team)) return team;
@@ -160,8 +176,12 @@ export function teamBesideOutings(
     const id = ownField(character, "id");
     return typeof id === "number" ? String(id) : "";
   };
-  if (["goesOn", "death"].includes(runFate(run))) {
-    const character = ownField(run, "character");
+  for (const [outing, fate] of [
+    [run, runFate(run)],
+    [journey, journeyFate(journey)],
+  ] as const) {
+    if (!givesGear(fate)) continue;
+    const character = ownField(outing, "character");
     hold([idOf(character)], character);
   }
   for (const key of textKeys(loops)) {
@@ -177,8 +197,9 @@ export function teamBesideOutings(
 }
 
 /**
- * The manual run with the name its copy's program has in the document in place of the deleted name it
- * lacks, so that the copy of a program the reader loses is still named after it (D-169, D-546).
+ * The manual run or the journey with the name its copy's program has in the document in place of the
+ * deleted name it lacks, so that the copy of a program the reader loses is still named after it (D-169,
+ * D-546).
  */
 function withProgramName(run: unknown, programs: unknown): unknown {
   const copy = ownField(run, "copy");
@@ -196,21 +217,46 @@ function withProgramName(run: unknown, programs: unknown): unknown {
     : { ...run, copy: { ...copy, deletedName } };
 }
 
-/** The outings of the document, and what of them is lost beside what the closing finds no room for. */
-type ReadOutings = {
+/** The manual run or the journey as read against the team and the programs. */
+type SingleOuting = {
   fate: RunFate;
   run: CarriedRun | null;
   copy: CarriedCopy | null;
-  loops: CarriedLoop[];
-  /** Whether the gear of the manual run comes back: from one going on, and from a death that takes none. */
-  runGearBack: boolean;
+  /** Whether its gear comes back: from one going on, and from a death that takes none. */
+  gearBack: boolean;
   lost: LostThing[];
-  unread: ("run" | "loops")[];
+  /** Whether what it carries or, for a journey, its end stands in a shape nobody can read. */
+  unread: boolean;
+};
+
+/** The outings of the document, and what of them is lost beside what the closing finds no room for. */
+export type ReadOutings = {
+  run: SingleOuting;
+  journey: SingleOuting;
+  loops: CarriedLoop[];
+  lost: LostThing[];
+  unread: ("run" | "journey" | "loops")[];
 };
 
 /**
- * The manual run and the loops read against the team and the programs. What a run that gives nothing
- * back held is no loss of the carrying, since its end settled it, but for an end nobody can read.
+ * The team once the closing has settled the end of the manual run, which comes before the journey and may
+ * spend a use of the resurrection or return one.
+ */
+function teamAfterRun(
+  team: Team,
+  { fate, run }: SingleOuting,
+  nowMs: number,
+): Team {
+  if (fate === "completion") return teamAfterFirstCompletion(team, nowMs).team;
+  const died = team.characters.find(({ id }) => id === run?.characterId);
+  if (fate !== "death" || !died) return team;
+  return teamAfterDeath(team, died, {}, nowMs, died).team;
+}
+
+/**
+ * The manual run, the journey and the loops read against the team and the programs. What an outing that
+ * gives nothing back held is no loss of the carrying, since its end settled it, but for an end nobody can
+ * read.
  */
 export function readOutings(
   game: object,
@@ -219,53 +265,69 @@ export function readOutings(
   nowMs: number,
   source?: FormerSource,
 ): ReadOutings {
-  const run = withProgramName(
-    ownField(game, "run"),
-    ownField(game, "programs"),
+  const read = (one: unknown, many: unknown, from?: KeptFrom): CarriedOutings =>
+    carriedOutings(one, many, team, programs, source, from);
+  const single = (
+    key: KeptFrom,
+    fateOf: (outing: unknown) => RunFate,
+    settledTeam: Team,
+  ): SingleOuting => {
+    const outing = withProgramName(
+      ownField(game, key),
+      ownField(game, "programs"),
+    );
+    const fate = fateOf(outing);
+    const gearBack =
+      fate === "goesOn" ||
+      (fate === "death" && resurrectionHasUse(settledTeam, nowMs));
+    const character = ownField(outing, "character");
+    // A death takes the backpack, so nothing of it is read there to be named.
+    const { run, copy, lost } = read(
+      fate === "death" && isPlainObject(outing) && isPlainObject(character)
+        ? {
+            ...outing,
+            character: { ...character, backpack: {}, backpackPieces: [] },
+          }
+        : outing,
+      {},
+      key,
+    );
+    return {
+      fate,
+      run,
+      copy,
+      gearBack,
+      lost: lost.filter(
+        ({ kind }) => kind === "program" || gearBack || fate === "unreadable",
+      ),
+      unread:
+        (fate === "goesOn" || fate === "unreadable") &&
+        carriedUnread(character),
+    };
+  };
+  const run = single("run", runFate, team.team);
+  const journey = single(
+    "journey",
+    journeyFate,
+    teamAfterRun(team.team, run, nowMs),
   );
   const loops = ownField(game, "loops");
-  const fate = runFate(run);
-  const runGearBack =
-    fate === "goesOn" ||
-    (fate === "death" && resurrectionHasUse(team.team, nowMs));
-  const read = (one: unknown, many: unknown): CarriedOutings =>
-    carriedOutings(one, many, team, programs, source);
-  const character = ownField(run, "character");
-  // A death takes the backpack, so nothing of it is read there to be named.
-  const manual = read(
-    fate === "death" && isPlainObject(run) && isPlainObject(character)
-      ? {
-          ...run,
-          character: { ...character, backpack: {}, backpackPieces: [] },
-        }
-      : run,
-    {},
-  );
   const looping = read(null, loops);
-  const unread: ("run" | "loops")[] = [];
-  if (
-    (run !== null && !isPlainObject(run)) ||
-    ((fate === "goesOn" || fate === "unreadable") && carriedUnread(character))
-  )
-    unread.push("run");
+  const unread: ReadOutings["unread"] = [];
+  const held = ownField(game, "run");
+  if ((held !== null && !isPlainObject(held)) || run.unread) unread.push("run");
+  // A run whose end is unreadable is told of as ended; nothing but this name tells of such a journey.
+  if (journey.fate === "unreadable" || journey.unread) unread.push("journey");
   if (
     !isPlainObject(loops) ||
     textKeys(loops).some((key) => loopUnread(ownField(loops, key)))
   )
     unread.push("loops");
   return {
-    fate,
-    run: manual.run,
-    copy: manual.copy,
+    run,
+    journey,
     loops: looping.loops,
-    runGearBack,
-    lost: [
-      ...manual.lost.filter(
-        ({ kind }) =>
-          kind === "program" || runGearBack || fate === "unreadable",
-      ),
-      ...looping.lost,
-    ],
+    lost: [...run.lost, ...journey.lost, ...looping.lost],
     unread,
   };
 }
@@ -320,10 +382,10 @@ function heldByOuting(
 }
 
 /**
- * The team after its outings closed (D-546), by the closing a reset uses. The closing reads of a run
- * and of a loop only the fields given here, so the rest of their types is left out. A character that
- * a damaged document puts both on the manual run and in a loop with a map run stands by its loop, and
- * the gear of the run goes to the chest, since one slot cannot take both.
+ * The team after its outings closed (D-546), by the closing a reset uses. The closing reads of a run, of
+ * a journey and of a loop only the fields given here, so the rest of their types is left out. One slot
+ * cannot take the gear of two outings, so a character that a damaged document puts on several stands by
+ * its loop with a map run, then by the manual run, and the gear of the others goes to the chest.
  */
 export function closed(
   base: GameState,
@@ -332,12 +394,13 @@ export function closed(
   game: object,
   nowMs: number,
 ) {
-  const { fate, run } = outings;
+  const { run, journey } = outings;
   const rawLoops = ownField(game, "loops");
   const rawKeys = textKeys(rawLoops);
   const loops: GameState["loops"] = {};
   const loopPiles = outings.loops.map((loop, at) => {
-    // The numbers below zero name no character: the team's start from 1 and the manual run takes 0.
+    // The numbers below zero name no character: the team's start from 1, the manual run takes 0 and the
+    // journey the number below the last loop.
     const unlisted = -1 - at;
     if (loop.noRun) {
       loops[loop.characterId ?? unlisted] = {
@@ -354,20 +417,26 @@ export function closed(
     } as unknown as EarningLoop;
     return loop.holding.pile;
   });
-  const inLoop = outings.loops.some(
-    (loop) =>
-      !loop.noRun &&
-      loop.characterId !== null &&
-      loop.characterId === run?.characterId,
+  const standing = new Set(
+    outings.loops.flatMap(({ noRun, characterId }) =>
+      noRun || characterId === null ? [] : [characterId],
+    ),
   );
-  let manual: GameMapRun | null = null;
-  if (run && ["goesOn", "death", "completion"].includes(fate))
-    manual = {
+  const closing = (
+    { fate, run }: SingleOuting,
+    key: KeptFrom,
+    unlisted: CharacterId,
+  ): GameMapRun | null => {
+    if (!run || !(givesGear(fate) || fate === "completion")) return null;
+    const { characterId } = run;
+    const taken = characterId !== null && standing.has(characterId);
+    if (characterId !== null && givesGear(fate)) standing.add(characterId);
+    return {
       character: heldByOuting(
-        inLoop ? { ...run, characterId: null } : run,
-        ownField(ownField(game, "run"), "character"),
+        taken ? { ...run, characterId: null } : run,
+        ownField(ownField(game, key), "character"),
         team,
-        0,
+        unlisted,
       ),
       death: fate === "death" ? {} : null,
       deathSettlement: null,
@@ -375,10 +444,21 @@ export function closed(
       completionSettlement: null,
       solvedMapRun: false,
     } as unknown as GameMapRun;
-  const runPile = run && outings.runGearBack ? [run.holding.pile] : [];
+  };
+  const manual = closing(run, "run", 0);
+  const gone = closing(journey, "journey", -1 - outings.loops.length);
+  const piles = [run, journey].flatMap(({ run: held, gearBack }) =>
+    held && gearBack ? [held.holding.pile] : [],
+  );
   return closedOutings(
-    { ...base, team, run: manual, loops },
-    goodsOf(pile, ...runPile, ...loopPiles),
+    {
+      ...base,
+      team,
+      run: manual,
+      ...(gone && { journey: gone as unknown as GameJourney }),
+      loops,
+    },
+    goodsOf(pile, ...piles, ...loopPiles),
     nowMs,
   );
 }

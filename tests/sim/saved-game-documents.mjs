@@ -6,7 +6,7 @@
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { innerRuleId } from "../../dist/browser/sim/program-functions.js";
 import { newMapRun } from "../../dist/browser/sim/run.js";
-import { DOCUMENT, HEADQUARTERS } from "./saved-game-fixture.mjs";
+import { DOCUMENT, HEADQUARTERS, WITH_JOURNEY } from "./saved-game-fixture.mjs";
 
 /** A copy of `source` with `change` applied to its game. */
 function changed(source, change) {
@@ -259,5 +259,75 @@ export const DOCUMENTS = {
     game.loops = {};
     game.team.characters[0].changedSlots = [];
     game.team.characters[0].traits.carryingCapacity = 18;
+  }),
+};
+
+/** `WITH_JOURNEY` with no other outing beside the journey, and `change` applied to its game. */
+const journeyAlone = (change) =>
+  changed(WITH_JOURNEY, (game) => {
+    Object.assign(game, { run: null, loops: {}, ruleCounts: null });
+    Object.assign(game, { paused: false, discovery: null, realMsCarry: 0 });
+    game.ruleFaults = { rules: {}, outing: null };
+    for (const character of game.team.characters) character.changedSlots = [];
+    change(game);
+  });
+
+/**
+ * The journey with the copy and the counts of the rules of the manual map run of the document `name` of
+ * `DOCUMENTS`, so that the two copies show the same fields.
+ */
+function copyOfRun(game, name) {
+  const source = structuredClone(DOCUMENTS[name].game);
+  game.journey.copy = source.run.copy;
+  game.journey.ruleCounts = source.ruleCounts;
+}
+
+/** The journey ended in its game minute: it is paused no more, and nothing is left to show. */
+function journeyEnded(game) {
+  const { journey } = game;
+  Object.assign(journey, { paused: false, discovery: null, realMsCarry: 0 });
+  journey.current = null;
+}
+
+/**
+ * The full documents with a journey, beside `DOCUMENTS`: only their places of the journey are taken out,
+ * since every other one stands in those. An earlier version holds no journey, so they are read under the
+ * current one alone.
+ */
+export const JOURNEY_DOCUMENTS = {
+  "a journey going on with unsaved changes of its copy": journeyAlone(
+    (game) => {
+      copyOfRun(
+        game,
+        "a run going on with unsaved changes of its copy and a loop",
+      );
+      game.journey.copy.deletedName = null;
+      game.nextProgramId = 9;
+      game.journey.character.gear.torso = "leatherTunic";
+      game.journey.character.gearPieces.torso = {
+        kind: "leatherTunic",
+        numbers: { insulation: 27, minutes: 910 },
+        wear: 3,
+        madeHere: true,
+      };
+    },
+  ),
+  "a journey that ended in a death, its copy's program deleted": journeyAlone(
+    (game) => {
+      copyOfRun(
+        game,
+        "a run that ended in a death, its copy's program deleted",
+      );
+      journeyEnded(game);
+      game.journey.death = { minute: 96, cause: "cold" };
+      game.journey.deathSettlement = { kind: "resurrectionUsed", usesSpent: 3 };
+    },
+  ),
+  "a journey that ended in its return": journeyAlone((game) => {
+    copyOfRun(game, "a run that completed its map and is settled");
+    journeyEnded(game);
+    game.journey.character.at = { q: 0, r: 0 };
+    game.journey.completion = { minute: 96 };
+    game.journey.deposited = [{ item: "fiber", count: 5 }];
   }),
 };

@@ -9,6 +9,7 @@ import {
   newGearPieces,
 } from "../../dist/browser/sim/character.js";
 import { createCharacter, send } from "../../dist/browser/sim/game.js";
+import { startJourney } from "../../dist/browser/sim/journey.js";
 import { startLoop } from "../../dist/browser/sim/loop.js";
 import { newWear } from "../../dist/browser/sim/wear.js";
 import { completedByAll, newKnowingGame } from "./understanding-fixture.mjs";
@@ -46,6 +47,20 @@ function onRun(state, held = {}, run = {}) {
       ...sent.run,
       ...run,
       character: { ...sent.run.character, ...held },
+    },
+  };
+}
+
+/** `state` with the character `id` on a journey whose character holds what `held` gives. */
+function onJourney(state, id, held = {}, journey = {}) {
+  const gone = startJourney(state, { characterId: id }, T0).state;
+  assert.ok(gone.journey, "precondition: the character set off");
+  return {
+    ...gone,
+    journey: {
+      ...gone.journey,
+      ...journey,
+      character: { ...gone.journey.character, ...held },
     },
   };
 }
@@ -244,7 +259,7 @@ test("what two backpacks lose of one item is named with a count that stops at th
   assert.deepEqual(closed.lost, { stick: Number.MAX_SAFE_INTEGER });
 });
 
-// decision: D-546 "The chest takes first the gear that finds no place on a character, then the backpack of the manual map run, then those of the loops in the order of the characters"
+// decision: D-546 "The chest takes first the gear that finds no place on a character, then the backpack of the manual map run, then that of a journey, then those of the loops in the order of the characters"
 test("room goes to the given gear and changed slots, then the manual backpack, then the loops in order", () => {
   let state = onRun(team({ berry: 55 }), {
     backpack: backpack({ moss: 2 }),
@@ -270,6 +285,73 @@ test("room goes to the given gear and changed slots, then the manual backpack, t
   assert.deepEqual(closed.lost, { fiber: 1, stone: 2 });
   assert.equal(characterOf(closed, 2).gear.mainHand, null);
   assert.deepEqual(characterOf(closed, 2).changedSlots, []);
+});
+
+// decision: D-546 "The chest takes first the gear that finds no place on a character, then the backpack of the manual map run, then that of a journey, then those of the loops in the order of the characters"
+test("the backpack of a journey enters the chest after that of the manual map run and before those of the loops", () => {
+  let state = onRun(team({ berry: 55 }), {
+    backpack: backpack({ moss: 2 }),
+  });
+  state = completedByAll(createCharacter(state, "Ela").state);
+  state = inLoop(state, 2, { backpack: backpack({ fiber: 2 }) });
+  state = onJourney(state, 3, { backpack: backpack({ stone: 4 }) });
+  const closed = closedOutings(state, NOTHING, T0);
+  assert.deepEqual(closed.team.chest.pieces, { berry: 55, moss: 2, stone: 3 });
+  assert.deepEqual(closed.lost, { stone: 1, fiber: 2 });
+});
+
+// decision: D-546 "A journey that goes on ends at the carrying as a safe return to the camp, with no practice paid and no use of the resurrection taken"
+test("a journey that goes on gives its gear back, its whole backpack whatever „Wynieś” says, and no practice", () => {
+  const state = onJourney(
+    team(),
+    1,
+    {
+      backpack: backpack({ berry: 3, club: 1 }),
+      backpackPieces: [club(7)],
+      gear: gear({ mainHand: "club" }),
+      gearPieces: gearPieces({ mainHand: club(9) }),
+    },
+    { bringPlan: [], practice: { exploration: 5 } },
+  );
+  const closed = closedOutings(state, NOTHING, T0);
+  const ala = characterOf(closed, 1);
+  assert.deepEqual(closed.team.chest.pieces, { berry: 3, club: 1 });
+  assert.deepEqual(closed.team.chestPieces, [club(7)]);
+  assert.deepEqual(ala.gearPieces.mainHand, club(9));
+  assert.deepEqual(ala.skills, state.team.characters[0].skills);
+  assert.equal(closed.team.resurrectionUsesSpent, 0);
+});
+
+// invariant: death-settled-once
+test("a journey that returned or whose death is settled gives nothing at its closing, and a death not settled is settled on the team the run left", () => {
+  const held = { backpack: backpack({ stone: 4 }) };
+  const death = { minute: 0, cause: "cold" };
+  const ends = {
+    returned: { completion: { minute: 0 }, deposited: [] },
+    "settled before": {
+      death,
+      deathSettlement: { kind: "resurrectionUsed", usesSpent: 1 },
+    },
+  };
+  for (const [name, end] of Object.entries(ends)) {
+    const state = onJourney(team(), 1, held, end);
+    const closed = closedOutings(state, NOTHING, T0);
+    assert.deepEqual(closed.team, state.team, name);
+    assert.deepEqual(closed.lost, {}, name);
+  }
+  // Both die: each death takes a use of its own.
+  const practised = (state, id) => {
+    const { skills } = state.team.characters.find((each) => each.id === id);
+    const exploration = { ...skills.exploration, practice: 50 };
+    return changing(state, id, { skills: { ...skills, exploration } });
+  };
+  let state = practised(practised(team(), 1), 2);
+  state = onRun(state, held, { death });
+  state = onJourney(state, 2, held, { death });
+  const closed = closedOutings(state, NOTHING, T0);
+  assert.equal(closed.team.resurrectionUsesSpent, 2);
+  assert.deepEqual(closed.team.chest.pieces, {});
+  assert.deepEqual(closed.lost, {});
 });
 
 test("a chest over its capacity takes nothing and loses nothing", () => {

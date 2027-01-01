@@ -9,6 +9,7 @@ import {
   HEADQUARTERS,
   HOSTILE_VALUES,
   placesIn,
+  WITH_JOURNEY,
 } from "./saved-game-fixture.mjs";
 
 /** How many files share the sweep: `carried-sweep-1.test.mjs` up to this number. */
@@ -27,12 +28,24 @@ const readAtTheEnd = ([, part, field]) =>
   part === "team" ||
   (part === "run" && /^(character|death|completion|solved)/.test(field));
 
+/** The places a journey is read with beside the other outings: its own, and those of its character. */
+const readWithJourney = ([, part]) => part === "journey" || part === "team";
+
 /** `DOCUMENT` with its run ended by `end`, which is not settled. */
 function withEnd(end) {
   const document = structuredClone(DOCUMENT);
   document.game.run[end] = { minute: 212, cause: "cold" };
   return document;
 }
+
+/** `WITH_JOURNEY` with its journey ended by `end`, a death not settled. */
+function withJourneyEnd(end) {
+  const document = structuredClone(WITH_JOURNEY);
+  document.game.journey[end] = { minute: 96, cause: "cold" };
+  return document;
+}
+
+const JOURNEY_ENDS = ["death", "completion"].map(withJourneyEnd);
 
 /** Every document of the sweep with its places, the same whichever file asks. */
 function swept() {
@@ -44,7 +57,11 @@ function swept() {
     document,
     places: placesIn(document).filter(readAtTheEnd),
   }));
-  return [...all, ...atTheEnd];
+  const journeys = [WITH_JOURNEY, ...JOURNEY_ENDS].map((document) => ({
+    document,
+    places: placesIn(document).filter(readWithJourney),
+  }));
+  return [...all, ...atTheEnd, ...journeys];
 }
 
 /** Carries `document` and fails where that throws, or where the load refuses the game it gives. */

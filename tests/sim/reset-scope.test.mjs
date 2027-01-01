@@ -10,6 +10,7 @@ import {
   send,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
+import { startJourney } from "../../dist/browser/sim/journey.js";
 import { startLoop } from "../../dist/browser/sim/loop.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { resetByScope } from "../../dist/browser/sim/reset-scope.js";
@@ -50,6 +51,35 @@ function outings() {
   return startLoop(state, { mapId: "forest", characterId: 2 }, T0).state;
 }
 
+/** `outings` with Ela (3) on a journey, its character holding what `held` gives. */
+function withJourney(held = {}, journey = {}) {
+  let state = createCharacter(outings(), "Ela").state;
+  state = startJourney(state, { characterId: 3 }, T0).state;
+  assert.ok(state.journey, "precondition: Ela set off");
+  const { character } = state.journey;
+  return {
+    ...state,
+    journey: {
+      ...state.journey,
+      ...journey,
+      character: {
+        ...character,
+        ...held,
+        backpack: { ...character.backpack, ...held.backpack },
+      },
+    },
+  };
+}
+
+/** The journey ended in its first minute by its return, its satiety and energy apart from the camp's. */
+const RETURNED = {
+  completion: { minute: 0 },
+  deposited: [],
+  current: null,
+  body: { temperature: 36, satiety: 52.5, health: 100 },
+  natureEnergy: 12.5,
+};
+
 /**
  * The same game at the moments a run holds more than its minute: part of a second since the last
  * game minute, and stopped at a discovery.
@@ -58,6 +88,8 @@ function outingsAtMoments() {
   const going = outings();
   return {
     "a whole minute": going,
+    "a journey going on": withJourney(),
+    "a journey that returned": withJourney({}, RETURNED),
     "a part of a second carried": passRealTime(going, 437).state,
     "stopped at a discovery": {
       ...going,
@@ -81,6 +113,7 @@ function loads(state) {
   return loaded.state;
 }
 
+// decision: D-1451 "„Wszystko” gives a new game with no journey."
 test("the whole game is a new game made at the moment of the reset", () => {
   const next = resetByScope(outings(), ALL, T1).state;
   assert.deepEqual(next, newGame(T1));
@@ -112,6 +145,7 @@ test("Odkrycia ticks Postacie with it, and the Understanding goes back to that o
   loads(next);
 });
 
+// decision: D-1451 "„Mapy” of a reset (D-402) closes a journey as D-546 gives, „Postacie” takes it with its character and backpack, and „Skrzynka” and „Programy” alone leave it going on, after „Programy” with its own copy of the program."
 // decision: D-402 "„Mapy” acts before „Skrzynka”, so with both the backpacks are lost, and with „Mapy” alone what does not fit in the chest is, and the window says so."
 test("every combination of the five fields gives a game that loads, where a character can be made and sent to a map", () => {
   const moments = outingsAtMoments();
@@ -135,9 +169,18 @@ test("every combination of the five fields gives a game that loads, where a char
     }
     if (scope.maps || scope.characters) {
       assert.equal(next.run, null, label);
+      assert.equal("journey" in next, false, label);
       assert.deepEqual(next.loops, {}, label);
       assert.deepEqual(next.stoppedLoops, {}, label);
       assert.deepEqual(next.awayReport, [], label);
+    }
+    // „Skrzynka” and „Programy” leave the journey, whose copy then belongs to no program.
+    else if (state.journey && !scope.discoveries) {
+      const { copy, ...journey } = loads(state).journey;
+      const { copy: left, ...rest } = next.journey;
+      assert.deepEqual(rest, journey, label);
+      assert.deepEqual(left.program, copy.program, label);
+      assert.equal(left.programId, scope.programs ? null : 1, label);
     }
     if (scope.maps) {
       assert.deepEqual(next.solvedMaps, [], label);
@@ -248,6 +291,99 @@ test("Mapy opens the maps of a new game, makes the characters forget the maps th
   loads(next);
 });
 
+// decision: D-1010 "A carried game ends a journey that goes on as such a return, while a reset leaves the character with those it left the camp with unless the journey had returned."
+// decision: D-1451 "„Mapy” of a reset (D-402) closes a journey as D-546 gives"
+test("Mapy closes a journey that goes on: the gear stays on the character, the backpack goes to the chest, and the camp keeps what it held before", () => {
+  const gone = withJourney(
+    {
+      backpack: { moss: 1, fiber: 5 },
+      gear: { ...withJourney().journey.character.gear, mainHand: "stick" },
+    },
+    { bringPlan: [], body: RETURNED.body, natureEnergy: 12.5 },
+  );
+  const entry = {
+    ...camped().camp.characters[1],
+    satiety: 88,
+    natureEnergy: 33,
+  };
+  const state = {
+    ...gone,
+    camp: { ...gone.camp, characters: { ...gone.camp.characters, 3: entry } },
+  };
+  const { state: next, lost } = resetByScope(state, only("maps"), T1);
+  // 58 berries lay there, so 2 of the 6 things enter.
+  assert.equal(
+    Object.values(next.team.chest.pieces).reduce((sum, n) => sum + n, 0),
+    60,
+  );
+  assert.equal(
+    Object.values(lost).reduce((sum, n) => sum + n, 0),
+    4,
+  );
+  const ela = next.team.characters.find(({ id }) => id === 3);
+  assert.equal(ela.gear.mainHand, "stick");
+  assert.deepEqual(
+    [next.camp.characters[3].satiety, next.camp.characters[3].natureEnergy],
+    [88, 33],
+  );
+  loads(next);
+});
+
+// decision: D-1010 "A carried game ends a journey that goes on as such a return, while a reset leaves the character with those it left the camp with unless the journey had returned."
+test("Mapy closes a journey that returned with the satiety and the energy it came with, and gives nothing twice", () => {
+  const state = withJourney({ backpack: { moss: 1 } }, RETURNED);
+  const { state: next, lost } = resetByScope(state, only("maps"), T1);
+  assert.equal(next.camp.characters[3].satiety, 52.5);
+  assert.equal(next.camp.characters[3].natureEnergy, 12.5);
+  assert.deepEqual(next.team.chest.pieces, state.team.chest.pieces);
+  assert.deepEqual(lost, {});
+  loads(next);
+});
+
+test("the unsaved changes of a closed run and of a closed journey are kept as two programs, each named after its outing, unless the programs go too", () => {
+  // decision: D-546 "A reset with „Mapy” or „Postacie” keeps such a copy too, unless „Programy” goes with it"
+  const state = withJourney();
+  const changedCopy = ({ copy }, more) => ({
+    ...copy,
+    program: { ...copy.program, nextRuleId: copy.program.nextRuleId + more },
+  });
+  const edited = {
+    ...state,
+    run: { ...state.run, copy: changedCopy(state.run, 1) },
+    journey: { ...state.journey, copy: changedCopy(state.journey, 2) },
+  };
+  for (const field of ["maps", "characters"]) {
+    const kept = resetByScope(edited, only(field), T1);
+    assert.equal(kept.keptName, "Program (z wyprawy)", field);
+    assert.equal(kept.keptJourneyName, "Program (z podróży)", field);
+    assert.deepEqual(
+      kept.state.programs.map(({ id, name }) => [id, name]),
+      [
+        [1, "Program"],
+        [2, "Program (z wyprawy)"],
+        [3, "Program (z podróży)"],
+      ],
+      field,
+    );
+    assert.deepEqual(
+      kept.state.programs[2].program,
+      edited.journey.copy.program,
+      field,
+    );
+    loads(kept.state);
+  }
+  const dropped = resetByScope(edited, only("maps", "programs"), T1);
+  assert.equal(dropped.keptJourneyName, null);
+  assert.equal(dropped.state.programs.length, 1);
+  const left = resetByScope(edited, only("programs"), T1);
+  assert.equal(left.keptJourneyName, null);
+  assert.deepEqual(left.state.journey.copy, {
+    ...edited.journey.copy,
+    programId: null,
+    deletedName: "Program",
+  });
+});
+
 /** The outings game with a camp: a campfire burning, numbers to leave, an entry and a report line. */
 function camped() {
   const state = outings();
@@ -316,7 +452,7 @@ test("a reset of a part takes from the camp only what belongs to its part, and t
 
 // Catches a loss named where the chest is emptied anyway, which would name a part of what went.
 test("what does not fit in the chest is named with „Mapy” alone, and nothing with „Skrzynka” beside it", () => {
-  // decision: D-546 "The chest takes first the gear that finds no place on a character, then the backpack of the manual map run, then those of the loops in the order of the characters; what does not fit is lost and named"
+  // decision: D-546 "The chest takes first the gear that finds no place on a character, then the backpack of the manual map run, then that of a journey, then those of the loops in the order of the characters; what does not fit is lost and named"
   const state = outings();
   const full = {
     ...state,

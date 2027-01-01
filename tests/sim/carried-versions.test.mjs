@@ -1,14 +1,14 @@
-// The carried versions: one full document each of versions 24 to 48 carried into a new game,
+// The carried versions: one full document each of versions 24 to 49 carried into a new game,
 // what stayed of each and what was named as lost, the identifiers of the version 24 document found in
 // today's data, and the numbers at their edge and the former names made up beside it (D-206, D-213,
 // D-549). The documents of versions 24 to 29 stand in `carried-documents.mjs`, and those of
-// versions 30 to 48 in `carried-document-30.mjs`, `carried-document-31.mjs`,
+// versions 30 to 49 in `carried-document-30.mjs`, `carried-document-31.mjs`,
 // `carried-document-32.mjs`, `carried-document-33.mjs`, `carried-document-34.mjs`,
 // `carried-document-35.mjs`, `carried-document-36.mjs`, `carried-document-37.mjs`,
 // `carried-document-38.mjs`, `carried-document-39.mjs`, `carried-document-40.mjs`,
 // `carried-document-41.mjs`, `carried-document-42.mjs`, `carried-document-43.mjs`,
 // `carried-document-44.mjs`, `carried-document-45.mjs`, `carried-document-46.mjs`,
-// `carried-document-47.mjs` and `carried-document-48.mjs`.
+// `carried-document-47.mjs`, `carried-document-48.mjs` and `carried-document-49.mjs`.
 // invariant: save-version
 // invariant: saved-game-reader
 import assert from "node:assert/strict";
@@ -46,6 +46,7 @@ import { DOCUMENT_OF_45 } from "./carried-document-45.mjs";
 import { DOCUMENT_OF_46 } from "./carried-document-46.mjs";
 import { DOCUMENT_OF_47 } from "./carried-document-47.mjs";
 import { DOCUMENT_OF_48 } from "./carried-document-48.mjs";
+import { DOCUMENT_OF_49 } from "./carried-document-49.mjs";
 import { DOCUMENT_OF_30 } from "./carried-document-30.mjs";
 import { DOCUMENT_OF_31 } from "./carried-document-31.mjs";
 import { DOCUMENT_OF_32 } from "./carried-document-32.mjs";
@@ -1380,6 +1381,50 @@ test("the document of version 48 is carried with its programs, its functions and
   });
   assert.equal(report.outingEnded, true);
   assert.equal(state.run, null);
+  assert.deepEqual(state.loops, {});
+});
+
+test("the document of version 49 is carried with its programs, its functions and the things of each „Idź” as they stood, its map run ended and no journey in the new game nor in the sentences, and the strict load refuses it as of another version", () => {
+  // invariant: save-version
+  // invariant: saved-game-reader
+  // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
+  // decision: D-1230 "The saved game state holds all the things of „Idź”, and an „Idź” from an older one enters with its one thing."
+  assert.deepEqual(loadSavedGame(structuredClone(DOCUMENT_OF_49)), {
+    ok: false,
+    reason: "version",
+  });
+  const { game } = DOCUMENT_OF_49;
+  const { state, report } = carried(DOCUMENT_OF_49);
+  assert.equal(report.rescued, false);
+  assert.deepEqual(report.lost, []);
+  // Version 49 is written without the branch since taken out of the data, so no tree is emptied.
+  assert.deepEqual(report.emptiedTrees, []);
+  assert.equal(report.fightChanged, false);
+  assert.deepEqual(characterNames(state), ["Ala", "Ola", "Ewa", "Ula"]);
+  assert.deepEqual(
+    state.programs.slice(0, -1).map(({ program }) => program),
+    game.programs.map(({ program }) => program),
+  );
+  const [changed] = game.run.copy.functions;
+  assert.deepEqual(state.functions, [
+    ...game.functions,
+    { ...changed, id: 8, name: "Jedzenie (2)" },
+  ]);
+  const walks = state.programs
+    .flatMap(({ program }) => program.groups.flatMap(({ rules }) => rules))
+    .map(({ action }) => action)
+    .filter(({ besides }) => besides !== undefined);
+  assert.deepEqual(walks[0], {
+    kind: "walkTo",
+    resource: "berry",
+    besides: [{ resource: "stick" }, { resource: "moss" }],
+  });
+  assert.equal(report.outingEnded, true);
+  assert.equal(state.run, null);
+  // Version 49 holds no journey, and that is no fault of the save.
+  assert.equal("journey" in state, false);
+  assert.equal(report.journeyReturned, false);
+  assert.equal(report.keptJourneyProgram, null);
   assert.deepEqual(state.loops, {});
 });
 

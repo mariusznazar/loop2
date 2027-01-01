@@ -27,6 +27,14 @@ import {
 import { FAULT_WAIT_MS } from "./fault-marks.js";
 import { characterName } from "./game.js";
 import { hexDistance, offsetToAxial, sameHex } from "./hex.js";
+import { CAMP, journeyTile } from "./journey-tiles.js";
+import {
+  isRevealed,
+  readJourneyWorld,
+  saveJourneyWorld,
+  type JourneyWorld,
+  type SavedJourneyWorld,
+} from "./journey-world.js";
 import {
   allowedResources,
   checkAction,
@@ -90,6 +98,7 @@ import type {
   EarningLoop,
   FunctionId,
   Furnace,
+  GameJourney,
   GameMapRun,
   GameState,
   Gear,
@@ -103,6 +112,7 @@ import type {
   LoopWaited,
   MapRun,
   MinutesByAction,
+  OutingRun,
   Pace,
   Practice,
   Program,
@@ -114,6 +124,7 @@ import type {
   RuleFaultReason,
   RuleFaults,
   RuleId,
+  RunBody,
   RunCharacter,
   RunRecord,
   SavedProgram,
@@ -139,10 +150,15 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 49;
+export const SAVED_GAME_VERSION = 50;
+
+/** The game state as JSON holds it: the world of a journey in its saved form (D-1168), the rest as it is. */
+export type SavedGameState = Omit<GameState, "journey"> & {
+  journey?: Omit<GameJourney, "world"> & { world: SavedJourneyWorld };
+};
 
 /** The document the game saves: the version of its shape beside the game state. */
-export type SavedGame = { version: number; game: GameState };
+export type SavedGame = { version: number; game: SavedGameState };
 
 /**
  * Why a saved game state does not load: another version of the shape, a character of an archetype
@@ -154,17 +170,19 @@ export type SavedGameRefusal = "version" | "archetype" | "shape";
 export type LoadedGame =
   { ok: true; state: GameState } | { ok: false; reason: SavedGameRefusal };
 
-/**
- * The saved document of a game state: the current version and a copy of the state, shared nowhere. A
- * journey stays out of it, since the document has no place for one yet.
- */
+/** The saved document of a game state: the current version and a copy of the state, shared nowhere. */
 export function savedGame(state: GameState): SavedGame {
-  // Without the journey the game state is plain JSON data, so its JSON text copies all of it.
+  const { journey, ...rest } = state;
+  const game: SavedGameState = {
+    ...rest,
+    ...(journey && {
+      journey: { ...journey, world: saveJourneyWorld(journey.world) },
+    }),
+  };
+  // With the world in its saved form the game state is plain JSON data, so its JSON text copies all of it.
   return {
     version: SAVED_GAME_VERSION,
-    game: JSON.parse(
-      JSON.stringify({ ...state, journey: undefined }),
-    ) as GameState,
+    game: JSON.parse(JSON.stringify(game)) as SavedGameState,
   };
 }
 
@@ -257,6 +275,13 @@ export function integer(value: unknown, min = -Infinity): number {
 /** A count or a game minute: a safe integer from 0 up. */
 export function count(value: unknown): number {
   return integer(value, 0);
+}
+
+/** The scaled real time not yet a game minute, in milliseconds: from 0 and below 1000. */
+function carriedMs(value: unknown): number {
+  const ms = finite(value, 0);
+  if (ms >= 1000) refuse();
+  return ms;
 }
 
 /** An identity: a safe integer from 1 up. */
@@ -525,6 +550,25 @@ function ruleCounts(value: unknown): Record<RuleId, number> {
   for (const [key, ruleCount] of entries(value))
     counts[ruleKey(key)] = count(ruleCount);
   return counts;
+}
+
+/**
+ * Refuses counts that do not hold each rule of `counted`, a program without its functions, once and no
+ * other.
+ */
+function agreeCountsWithRules(
+  counts: Record<RuleId, number>,
+  counted: Program,
+): void {
+  const ruleIds = counted.groups.flatMap((group) =>
+    group.rules.map((rule) => String(rule.id)),
+  );
+  const keys = Object.keys(counts);
+  if (
+    keys.length !== ruleIds.length ||
+    !ruleIds.every((id) => keys.includes(id))
+  )
+    refuse();
 }
 
 const FAULT_REASONS: Record<RuleFaultReason, true> = {
@@ -1146,12 +1190,12 @@ function activity(value: unknown): Activity {
 }
 
 /**
- * Where the map run stands: its game minute, its tiles, its character's tile and the minute of its
- * completion.
+ * Where the run stands: its game minute, the reader of a place of its ground, its character's tile and
+ * the minute of its completion.
  */
 type Place = {
   minute: number;
-  onMap: (value: unknown) => Hex;
+  place: (value: unknown) => Hex;
   at: Hex;
   completedAt: number | null;
 };
@@ -1169,7 +1213,7 @@ type Place = {
  */
 function currentActivity(
   value: unknown,
-  { minute, onMap, at, completedAt }: Place,
+  { minute, place, at, completedAt }: Place,
 ): CurrentActivity {
   const read = fields(value, [
     "activity",
@@ -1181,7 +1225,7 @@ function currentActivity(
   const startMinute = count(read.startMinute);
   const endMinute = count(read.endMinute);
   if (startMinute > minute || endMinute <= startMinute) refuse();
-  const stepTo = read.stepTo === null ? null : onMap(read.stepTo);
+  const stepTo = read.stepTo === null ? null : place(read.stepTo);
   if (doing.kind === "rule" && isCombatVerb(doing.action)) refuse();
   const moves = doing.kind === "rule" && movesCharacter(doing.action);
   if (moves !== (stepTo !== null)) refuse();
@@ -1765,13 +1809,11 @@ function completionSettlement(
   };
 }
 
-/** The keys of a `MapRun`, as of the map run of an earning loop. */
-const MAP_RUN_KEYS = [
+/** The keys of a `RunBody`, which every run has whatever ground it goes over. */
+const RUN_BODY_KEYS = [
   "practice",
-  "mapId",
   "seed",
   "minute",
-  "tiles",
   "character",
   "madeHereCounts",
   "body",
@@ -1804,9 +1846,11 @@ const MAP_RUN_KEYS = [
   "completion",
 ] as const;
 
-/** The keys of a `GameMapRun`: those of a `MapRun`, its record and the record of its copy. */
-const GAME_MAP_RUN_KEYS = [
-  ...MAP_RUN_KEYS,
+/** The keys of a `MapRun`, as of the map run of an earning loop. */
+const MAP_RUN_KEYS = ["mapId", "tiles", ...RUN_BODY_KEYS] as const;
+
+/** The keys of the record of a run the player manages, of its copy and of what its end gave and took. */
+const MANAGED_KEYS = [
   "longestStreak",
   "longestFedStreak",
   "minutesByAction",
@@ -1814,11 +1858,26 @@ const GAME_MAP_RUN_KEYS = [
   "copy",
   "bringPlan",
   "deposited",
+  "deathSettlement",
+] as const;
+
+const GAME_MAP_RUN_KEYS = [
+  ...MAP_RUN_KEYS,
+  ...MANAGED_KEYS,
   "solvedMapRun",
   "characterCompletedMap",
   "pausedForTutorial",
-  "deathSettlement",
   "completionSettlement",
+] as const;
+
+const JOURNEY_KEYS = [
+  ...RUN_BODY_KEYS,
+  ...MANAGED_KEYS,
+  "world",
+  "ruleCounts",
+  "paused",
+  "discovery",
+  "realMsCarry",
 ] as const;
 
 /** The figure of an archetype of the data on a tile of the map, or none. */
@@ -1891,24 +1950,18 @@ function fedPeople(value: unknown, map: MapDef): MapRun["fed"] {
 }
 
 /**
- * A `MapRun` with what the simulation follows in it: its character in the team, its places on the
- * map's tiles, one campfire a tile, an attack going on only with no activity and before an end, and
- * an end in its own game minute. What only a skill its map suppresses gives (D-120) and a backpack
- * above its height (D-64) load as they stand (D-213).
+ * What a run holds whatever ground it goes over, with what the simulation follows in it: its character in
+ * the team, its places read by `place`, which refuses one off the ground, one campfire a tile, an attack
+ * going on only with no activity and before an end, and an end in its own game minute. What only a skill
+ * its map suppresses gives (D-120) and a backpack above its height (D-64) load as they stand (D-213).
+ * The furnace and those fed follow from the data of a map, so the reader of each kind of run reads them.
  */
-function plainMapRun(
-  read: Record<(typeof MAP_RUN_KEYS)[number], unknown>,
+function runBody(
+  read: Record<(typeof RUN_BODY_KEYS)[number], unknown>,
   records: Records,
-): MapRun {
-  const mapId = oneOf(read.mapId, MAPS);
+  place: (value: unknown) => Hex,
+): Omit<RunBody, "furnace" | "fed"> {
   const minute = count(read.minute);
-  const layout = tiles(read.tiles, MAPS[mapId]);
-  const onMap = (at: unknown): Hex => {
-    const place = hex(at);
-    if (!layout.some((tile) => sameHex(tile.at, place))) refuse();
-    return place;
-  };
-
   const carried = fields(read.character, [
     "skills",
     "id",
@@ -1931,7 +1984,7 @@ function plainMapRun(
   const character: RunCharacter = {
     skills: characterSkills(carried.skills, records.trees),
     id,
-    at: onMap(carried.at),
+    at: place(carried.at),
     traits: traits(carried.traits),
     backpack: carriedCounts,
     backpackPieces: carriedPieces,
@@ -1947,7 +2000,7 @@ function plainMapRun(
       "emberMinutesLeft",
       "embersUsed",
     ]);
-    const at = onMap(fire.at);
+    const at = place(fire.at);
     const minutesLeft = count(fire.minutesLeft);
     return { at, minutesLeft, ...embers(fire, minutesLeft) };
   });
@@ -1961,12 +2014,12 @@ function plainMapRun(
     const burning = fields(item, ["item", "at", "minutesLeft"]);
     return {
       item: oneOf(burning.item, ITEMS),
-      at: onMap(burning.at),
+      at: place(burning.at),
       minutesLeft: identity(burning.minutesLeft),
     };
   });
 
-  const ended: Pick<MapRun, "death" | "completion"> = {
+  const ended: Pick<RunBody, "death" | "completion"> = {
     death: read.death === null ? null : death(read.death, minute),
     completion:
       read.completion === null ? null : completion(read.completion, minute),
@@ -1976,7 +2029,7 @@ function plainMapRun(
       ? null
       : currentActivity(read.current, {
           minute,
-          onMap,
+          place,
           at: character.at,
           completedAt: ended.completion?.minute ?? null,
         });
@@ -1997,23 +2050,19 @@ function plainMapRun(
 
   return {
     practice: practice(read.practice),
-    mapId,
     seed: uint32(read.seed),
     minute,
-    tiles: layout,
     character,
     madeHereCounts: madeHereCounts(read.madeHereCounts, carriedCounts),
     body: body(read.body),
     natureEnergy: natureEnergy(read.natureEnergy),
     hasNatureEnergy: flag(read.hasNatureEnergy),
-    figure: archetypeFigure(read.figure, onMap),
+    figure: archetypeFigure(read.figure, place),
     wrap: wrap(read.wrap),
     warmMeal: warmMeal(read.warmMeal),
     dish: workingDish(read.dish),
     campfires,
     burningItems,
-    furnace: furnace(read.furnace, MAPS[mapId]),
-    fed: fedPeople(read.fed, MAPS[mapId]),
     fedStreak,
     current,
     activeCombat,
@@ -2034,12 +2083,36 @@ function plainMapRun(
   };
 }
 
+/** A `MapRun`: a run over the tiles of a map, with each of its places on one of them. */
+function plainMapRun(
+  read: Record<(typeof MAP_RUN_KEYS)[number], unknown>,
+  records: Records,
+): MapRun {
+  const mapId = oneOf(read.mapId, MAPS);
+  const layout = tiles(read.tiles, MAPS[mapId]);
+  const onMap = (at: unknown): Hex => {
+    const place = hex(at);
+    if (!layout.some((tile) => sameHex(tile.at, place))) refuse();
+    return place;
+  };
+  return {
+    mapId,
+    tiles: layout,
+    ...runBody(read, records, onMap),
+    furnace: furnace(read.furnace, MAPS[mapId]),
+    fed: fedPeople(read.fed, MAPS[mapId]),
+  };
+}
+
 /**
- * Whether the map run names a rule of a function in its action under way or its last fight. That the
+ * Whether the run names a rule of a function in its action under way or its last fight. That the
  * copy still holds the rule is not compared, since both stay as they are when the player deletes the
  * rule, its use or the function there, discards the changes or switches the program (D-386).
  */
-function namesInnerRule({ current, lastCombat }: MapRun): boolean {
+function namesInnerRule({
+  current,
+  lastCombat,
+}: Pick<OutingRun, "current" | "lastCombat">): boolean {
   const numbers: RuleId[] = [];
   if (current?.activity.kind === "rule") numbers.push(current.activity.ruleId);
   const fight = lastCombat?.result;
@@ -2086,19 +2159,43 @@ function record(
 }
 
 /**
- * The manual map run: a `MapRun`, and a deposit only at a completion. A run that has not completed
+ * What a run the player manages holds beside the run itself: its record, its copy, its bring plan, a
+ * deposit only at a completion, and a death settled, so that no load settles one (D-386). In a game that
+ * has had no function the run names no rule of one.
+ */
+function managedRun(
+  read: Record<(typeof MANAGED_KEYS)[number], unknown>,
+  run: Omit<RunBody, "furnace" | "fed">,
+  records: Records,
+): RunRecord &
+  Pick<GameMapRun, "copy" | "bringPlan" | "deposited" | "deathSettlement"> {
+  if (records.nextFunctionId === null && namesInnerRule(run)) refuse();
+  const bringPlan = tripList(read.bringPlan);
+  return {
+    ...record(read, run),
+    copy: copy(read.copy, records),
+    bringPlan,
+    deposited: deposited(read.deposited, bringPlan, run.completion !== null),
+    deathSettlement: deathSettlement(
+      read.deathSettlement,
+      run.death !== null,
+      records.characters.get(run.character.id)!.generation,
+    ),
+  };
+}
+
+/**
+ * The manual map run. A run that has not completed
  * holds each mark, whether the map was solved and whether its character had completed it, exactly
  * when the solved maps, or the maps its character completed, hold its map, which one manual map run
  * at a time keeps true (D-55); a run that completed has its map among both, whatever its marks. A
  * character completes only a map the game solves, so the character's mark stands only beside the
- * other. A death is settled, so no load settles one; the first completion of a map is settled or
- * not yet, and the next reading of the clock settles one that is not (D-386).
+ * other. The first completion of a map is settled or not yet, and the next reading of the clock settles
+ * one that is not (D-386).
  */
 function mapRun(value: unknown, records: Records): GameMapRun {
   const read = fields(value, GAME_MAP_RUN_KEYS);
   const run = plainMapRun(read, records);
-  if (records.nextFunctionId === null && namesInnerRule(run)) refuse();
-  const bringPlan = tripList(read.bringPlan);
   const solvedMapRun = flag(read.solvedMapRun);
   const characterCompletedMap = flag(read.characterCompletedMap);
   if (characterCompletedMap && !solvedMapRun) refuse();
@@ -2113,22 +2210,88 @@ function mapRun(value: unknown, records: Records): GameMapRun {
     refuse();
   return {
     ...run,
-    ...record(read, run),
-    copy: copy(read.copy, records),
-    bringPlan,
-    deposited: deposited(read.deposited, bringPlan, run.completion !== null),
+    ...managedRun(read, run, records),
     solvedMapRun,
     characterCompletedMap,
     pausedForTutorial: flag(read.pausedForTutorial),
-    deathSettlement: deathSettlement(
-      read.deathSettlement,
-      run.death !== null,
-      owner.generation,
-    ),
     completionSettlement: completionSettlement(
       read.completionSettlement,
       run.completion !== null && !solvedMapRun,
     ),
+  };
+}
+
+/**
+ * The world of a journey in its saved form (D-1168): every revealed tile once, the camp's among them, and
+ * for a revealed tile that misses pieces one count for each resource the seed puts on it. More pieces
+ * missing than the tile was made with is no fault of the build: none lies there then.
+ */
+function journeyWorld(value: unknown): JourneyWorld {
+  const read = fields(value, ["seed", "revealed", "missing"]);
+  const seed = uint32(read.seed);
+  const revealed = list(read.revealed).map((part) => integer(part));
+  if (revealed.length % 2 !== 0) refuse();
+  const saved: SavedJourneyWorld = {
+    seed,
+    revealed,
+    missing: list(read.missing).map((tile) => {
+      const row = list(tile);
+      if (row.length < 2) refuse();
+      const at = { q: integer(row[0]), r: integer(row[1]) };
+      const counts = row.slice(2).map(count);
+      if (
+        counts.length !== journeyTile(seed, at).resources.length ||
+        counts.every((pieces) => pieces === 0)
+      )
+        refuse();
+      return [at.q, at.r, ...counts];
+    }),
+  };
+  const world = readJourneyWorld(saved);
+  // Steps that are safe integers each may still lead to a place that is none.
+  for (const { q, r } of world.revealed.values()) {
+    integer(q);
+    integer(r);
+  }
+  // The world holds a tile by its place, so a tile given twice stands in it once.
+  if (
+    world.revealed.size !== revealed.length / 2 ||
+    world.missing.size !== saved.missing.length ||
+    !isRevealed(world, CAMP) ||
+    [...world.missing.values()].some(({ at }) => !isRevealed(world, at))
+  )
+    refuse();
+  return world;
+}
+
+/**
+ * The journey, whose seed is that of its world and whose character may stand on any tile, an unrevealed
+ * one too, as on a map. It has no furnace and nobody to feed, which the data of a map give. One that goes
+ * on comes back paused, and one that ended as it ended (D-212).
+ */
+function journeyOf(value: unknown, records: Records): GameJourney {
+  const read = fields(value, JOURNEY_KEYS);
+  const world = journeyWorld(read.world);
+  const run = runBody(read, records, hex);
+  if (run.seed !== world.seed || read.furnace !== null || read.fed !== null)
+    refuse();
+  const managed = managedRun(read, run, records);
+  const counts = ruleCounts(read.ruleCounts);
+  agreeCountsWithRules(
+    counts,
+    expandedProgram(managed.copy.program, managed.copy.functions),
+  );
+  const paused = flag(read.paused);
+  return {
+    world,
+    ...run,
+    furnace: null,
+    fed: null,
+    ...managed,
+    ruleCounts: counts,
+    paused: mapRunEnded(run) ? paused : true,
+    discovery: read.discovery === null ? null : understanding(read.discovery),
+    realMsCarry: carriedMs(read.realMsCarry),
   };
 }
 
@@ -2234,21 +2397,27 @@ function earningLoop(
   };
 }
 
-/** The earning loops by character, none of them the character of the manual map run. */
+/**
+ * The earning loops by character, none of them one of `away`, those in the manual map run or on the
+ * journey.
+ */
 function earningLoops(
   value: unknown,
   records: Records,
-  manual: readonly CharacterId[],
+  away: readonly CharacterId[],
 ): GameState["loops"] {
   const loops: GameState["loops"] = {};
   for (const [key, loop] of entries(value)) {
-    const character = characterKey(key, records, manual);
+    const character = characterKey(key, records, away);
     loops[character] = earningLoop(loop, character, records);
   }
   return loops;
 }
 
-/** What each stopped earning loop paid, by character; such a character has no earning loop and no manual map run. */
+/**
+ * What each stopped earning loop paid, by character; such a character has no earning loop, no manual map
+ * run and no journey.
+ */
 function stoppedLoops(
   value: unknown,
   records: Records,
@@ -2564,10 +2733,12 @@ function knowledgeSeen(value: unknown, known: Understanding): KnowledgeSeen {
 function game(value: unknown): GameState {
   const object = plainObject(value);
   const hadFunction = Object.hasOwn(object, "functions");
-  const read = fields(
-    object,
-    hadFunction ? [...GAME_KEYS, ...FUNCTION_KEYS] : GAME_KEYS,
-  );
+  const hasJourney = Object.hasOwn(object, "journey");
+  const read = fields(object, [
+    ...GAME_KEYS,
+    ...(hadFunction ? FUNCTION_KEYS : []),
+    ...(hasJourney ? (["journey"] as const) : []),
+  ]);
   const known = understanding(read.understanding);
   const atStart = newUnderstanding();
   if (
@@ -2602,6 +2773,7 @@ function game(value: unknown): GameState {
     trees: known.trees,
   };
   const run = read.run === null ? null : mapRun(read.run, records);
+  const journey = hasJourney ? journeyOf(read.journey, records) : undefined;
 
   const counts = read.ruleCounts === null ? null : ruleCounts(read.ruleCounts);
   const countsProgram =
@@ -2616,31 +2788,24 @@ function game(value: unknown): GameState {
     written &&
     expandedProgram(written, run ? run.copy.functions : held.functions);
   if ((counts === null) !== (counted === undefined)) refuse();
-  if (counts && counted) {
-    const ruleIds = counted.groups.flatMap((group) =>
-      group.rules.map((rule) => String(rule.id)),
-    );
-    const keys = Object.keys(counts);
-    if (
-      keys.length !== ruleIds.length ||
-      !ruleIds.every((id) => keys.includes(id))
-    )
-      refuse();
-  }
+  if (counts && counted) agreeCountsWithRules(counts, counted);
 
   const discovery =
     read.discovery === null ? null : understanding(read.discovery);
   const paused = flag(read.paused);
-  const realMsCarry = finite(read.realMsCarry, 0);
-  if (realMsCarry >= 1000) refuse();
+  const realMsCarry = carriedMs(read.realMsCarry);
   if (!run && (paused || discovery !== null || realMsCarry !== 0)) refuse();
   // The mark of a pause for the tutorial stands only on a map run in the pause of its first game minute (D-519).
   if (run?.pausedForTutorial && (!paused || run.minute > 0 || mapRunEnded(run)))
     refuse();
   if (!PACES.includes(read.pace as number)) refuse();
 
-  const manual = run ? [run.character.id] : [];
-  const loops = earningLoops(read.loops, records, manual);
+  // A journey that ended keeps its character from the camp too, until „Zakończ” or „Restart”.
+  if (journey && run?.character.id === journey.character.id) refuse();
+  const away = [run, journey].flatMap((outing) =>
+    outing ? [outing.character.id] : [],
+  );
+  const loops = earningLoops(read.loops, records, away);
   const looping = Object.keys(loops).map(Number);
   // The slots the player changed are marked against an earning loop's map run going on (D-460), so a
   // loop that waits has none.
@@ -2670,6 +2835,7 @@ function game(value: unknown): GameState {
     team: theTeam,
     nextCharacterId,
     run,
+    ...(journey && { journey }),
     lastSeed: uint32(read.lastSeed),
     // A map run that goes on comes back paused, and one that ended as it ended (D-212).
     paused: run !== null && !mapRunEnded(run) ? true : paused,
@@ -2679,7 +2845,7 @@ function game(value: unknown): GameState {
     realMsCarry,
     loops,
     stoppedLoops: stoppedLoops(read.stoppedLoops, records, [
-      ...manual,
+      ...away,
       ...looping,
     ]),
     awayReport: awayReport(read.awayReport, records),
@@ -2748,8 +2914,8 @@ function savedDocument(value: unknown): Record<"version" | "game", unknown> {
  * a character's archetype among those its Understanding holds — or whose Understanding lacks
  * „Zawsze” or „Eksploruj”, or holds no archetype, is `shape` (D-213). A well-formed game state
  * that today's rules and data would not make loads as it stands, trimmed and repaired in nothing. A
- * map run that goes on comes back paused, and one that ended as it ended; no real time enters the
- * load. No value a document can hold makes it throw, while an error of this code is no refusal and
+ * map run or a journey that goes on comes back paused, and one that ended as it ended; no real time
+ * enters the load. No value a document can hold makes it throw, while an error of this code is no refusal and
  * leaves as the error it is. It changes nothing passed to it and shares nothing with it.
  */
 export function loadSavedGame(value: unknown): LoadedGame {

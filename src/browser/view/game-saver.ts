@@ -324,7 +324,7 @@ export function createGameSaver(options: GameSaverOptions): GameSaver {
       confirmed(outcome.revision);
       failures.saved();
     } else if (outcome.kind === "too-large") {
-      failures.tooLarge();
+      failures.tooLarge(baseline.journey !== undefined);
     } else {
       failures.failed(purpose);
     }

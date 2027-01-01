@@ -101,7 +101,7 @@ brakowało (D-246),
 tej pętli jest `null` (D-241),
 `enchantment` na egzemplarzu, `madeHere` na egzemplarzu przebiegu mapy,
 `creatureEffects` w rundzie walki, `power` w działaniu postaci w walce, `functions`
-razem z `nextFunctionId` w grze, `functions` razem z `baseFunctions` w kopii przebiegu,
+razem z `nextFunctionId` w grze, `journey` w grze, czyli podróż, `functions` razem z `baseFunctions` w kopii przebiegu,
 `variables` razem z `nextVariableId` w funkcji, `values` w użyciu funkcji i znaki
 `thingVariable` i `numberVariable` w regułach funkcji, niżej, `besides` w „Idź”, czyli
 dalsze rzeczy tej czynności, D-1230), tylko własne klucze, liczby
@@ -272,8 +272,12 @@ trafił i zostawił stworzenie przy zdrowiu.
 Czynności i warunki programu obozowego `checkStoredProgram` porównuje z listami
 obozu z `src/browser/sim/data/camp-programs.ts` i odmawia programu, który trzyma
 coś spoza nich, choć dane gry to znają (D-992). Zdjęcie czegoś z tych list każe
-więc odrzucić zapisy, które to trzymają, a czytnik kończy wtedy przebieg mapy
-i pętle (D-546).
+więc odrzucić zapisy, które to trzymają, a czytnik kończy wtedy przebieg mapy,
+podróż i pętle (D-546).
+
+W podróży wczytanie porównuje brakujące sztuki kafelka z rzeczami, które kładzie na nim
+ziarno według `src/browser/sim/data/lands.ts` (D-213, D-1168). Zmiana, po której ziarno
+kładzie na kafelkach co innego, podnosi więc wersję zapisu.
 
 Niczego innego z danymi gry nie porównuje (D-213); warunek programu czyta
 `checkStoredProgram` po rodzaju, typie liczby i identyfikatorze miejsca, tym
@@ -281,9 +285,10 @@ samym odczytem, którym edytor czyta warunek, którego edycja nie ruszyła (D-37
 D-459). Stan ponad limitem z danych znaczy
 pełne albo wyczerpane, a limitu pilnuje symulacja w chwili ruchu (D-386).
 Zmiana balansu i innych danych nie podnosi więc wersji sama (poza dodaniem albo
-usunięciem zwykłej czynności i poza zmianą, po której stary dokument opisuje
+usunięciem zwykłej czynności, poza zmianą tego, co ziarno kładzie na kafelkach
+podróży, i poza zmianą, po której stary dokument opisuje
 grę, jakiej reguły już nie robią; te ją podnoszą) i nie każe odrzucić dokumentu
-bieżącej wersji, chyba że zmienia to, co według akapitu wyżej wczytanie czyta
+bieżącej wersji, chyba że zmienia to, co według akapitów wyżej wczytanie czyta
 z danych: dokument bieżącej wersji, który po takiej zmianie przestaje się z tym
 zgadzać — na przykład nazywa identyfikator, jakiego dane już nie mają — dostaje
 odmowę z powodem `shape` i trafia do czytnika z D-206, który przenosi z niego to,
@@ -391,6 +396,26 @@ chwili; dokument z `run` równym `null` bez `waiting` albo z oboma to `shape`.
 Wczytanie niczego nie posuwa
 naprzód: chwilę zapisu bierze z dokumentu, a minuty nieobecności dolicza osobny
 krok po wczytaniu (D-247).
+
+### Podróż po wczytaniu
+
+Podróż stoi w nieobowiązkowym kluczu gry `journey`; gra bez podróży tego klucza nie ma.
+Jej część wspólną z przebiegiem mapy czyta `runBody`, a pola przebiegu
+ręcznego `managedRun`, więc nowe pole wspólne dopisz tam, raz dla obu. Podróż, która
+trwała, wraca zatrzymana, a zakończona zakończona (D-212). Jej postać nie stoi naraz
+w przebiegu mapy, w pętli ani w zatrzymanej pętli, także gdy podróż już się skończyła.
+
+Świat podróży w zapisie ma inną postać niż w stanie gry (D-1168): `saveJourneyWorld`
+zapisuje każdy odkryty kafelek jako krok od poprzedniego, a z kafelka, z którego coś
+zniknęło, liczbę brakujących sztuk każdej rzeczy, w kolejności, w jakiej kładzie je
+ziarno. Dokument nie jest więc stanem gry: stan bierz z wczytania, nie z dokumentu.
+Wczytanie odmawia, gdy kafelek stoi dwa razy, gdy obóz nie jest odkryty i gdy sztuk
+brakuje na nieodkrytym kafelku albo liczb nie jest tyle, ile rzeczy kładzie tam ziarno.
+Postać na nieodkrytym kafelku i więcej brakujących sztuk, niż kafelek miał, wczytują się.
+Zmiana tego, co ziarno kładzie na kafelkach, podnosi więc wersję zapisu.
+
+Czytnik świata nie przenosi: podróż, która trwała, kończy się jak bezpieczny powrót
+(D-546, D-1010).
 
 ## Where in code
 
