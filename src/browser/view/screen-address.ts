@@ -1,10 +1,14 @@
+import { LANDS } from "../sim/data/lands.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { canSendMap } from "../sim/game.js";
 import { journeysOpen } from "../sim/journey-opening.js";
+import { journeyTile } from "../sim/journey-tiles.js";
+import { mapRun } from "../sim/outing.js";
 import type {
   CharacterId,
   FunctionId,
   GameState,
+  OutingRun,
   ProgramId,
 } from "../sim/types.js";
 
@@ -47,7 +51,7 @@ export const SCREEN_KINDS = Object.keys(KIND_NAMED) as Screen["kind"][];
 /** The items of the menu bar that a screen can mark (D-280, D-277). */
 export type MenuItem = "headquarters" | "programs" | "maps" | "knowledge";
 
-/** The menu bar's entry back to the map run, with the address it leads to (D-280). */
+/** An entry of the menu bar back to a map run or a journey, with the address it leads to (D-280). */
 export type ReturnEntry = { readonly text: string; readonly address: string };
 
 const CHARACTER = /^#\/postac\/([1-9][0-9]*)$/;
@@ -237,18 +241,40 @@ export function markedMenuItem(screen: Screen): MenuItem | null {
   }
 }
 
+/** The minute the clock of a run shows: that of its end once it has ended. */
+function clockMinute(run: OutingRun): number {
+  return run.death?.minute ?? run.completion?.minute ?? run.minute;
+}
+
 /**
  * The menu bar's „Wróć do przejścia · {mapa} · minuta {m}” for a game state holding a manual map
  * run, going on or ended and waiting for „Restart” or „Zakończ” (D-280), with the address of its
- * screen; null where the game state holds no map run. The minute is the one the clock in the header of that screen writes,
- * and the map's name comes from the data. Pure.
+ * screen; null where the game state holds no map run. The minute is the one the clock in the header
+ * of that screen writes, and the map's name comes from the data. Pure.
  */
 export function returnToRunEntry(state: GameState): ReturnEntry | null {
-  const run = state.run;
+  const run = mapRun(state);
   if (run === null) return null;
-  const minute = run.death?.minute ?? run.completion?.minute ?? run.minute;
   return {
-    text: `Wróć do przejścia · ${MAPS[run.mapId].name} · minuta ${minute}`,
+    text: `Wróć do przejścia · ${MAPS[run.mapId].name} · minuta ${clockMinute(run)}`,
     address: screenAddress({ kind: "run", characterId: run.character.id }),
+  };
+}
+
+/**
+ * The menu bar's „Wróć do podróży · {kraina} · minuta {m}” for a game state holding a journey, going
+ * on or ended and waiting for „Restart” or „Zakończ” (D-1472), with the address of its screen; null
+ * where the game state holds no journey. The land is that of the tile the character stands on. Pure.
+ */
+export function returnToJourneyEntry(state: GameState): ReturnEntry | null {
+  const journey = state.journey;
+  if (journey === undefined) return null;
+  const { land } = journeyTile(journey.world.seed, journey.character.at);
+  return {
+    text: `Wróć do podróży · ${LANDS[land].name} · minuta ${clockMinute(journey)}`,
+    address: screenAddress({
+      kind: "journey",
+      characterId: journey.character.id,
+    }),
   };
 }
