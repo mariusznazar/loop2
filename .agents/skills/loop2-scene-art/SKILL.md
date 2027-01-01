@@ -299,7 +299,7 @@ a pixel.
 
 Each action outside a fight, other than „Zbierz” and „Obchód”, shows a movement (D-720). Actions may share
 a movement and a held thing, as the four „Zaklnij” show those of „Otul”, and „Idź”, „Idź — ognisko”,
-„Idź — piec”, „Idź — wędrowcy” and „Idź — obóz” go in the ordinary step, the sheet `run`, with the weapon
+„Idź — piec”, „Idź — podopieczni” and „Idź — obóz” go in the ordinary step, the sheet `run`, with the weapon
 in the hand and no other thing. A new action adds its row in `DOING_PLAYS`,
 under the kind of the action, and, where no movement of the data suits it:
 
@@ -611,7 +611,7 @@ on the opaque pixels:
   `assets/sprites/furnace.png`; a far strip may lie behind it;
 - in the layout of a map with those fed, no standing thing and no wall takes a column of the place
   where the scene draws them, `SCENE_FED` in `src/browser/sim/data/scene.ts`, with that of the
-  character beside them; a far strip may lie behind it.
+  character beside them; the log lies there only on a map of the wanderers, since it belongs to the wanderers alone; a far strip may lie behind it.
 
 A layout that cannot keep the room without losing what its kind shows is named in `ROOM_EXCEPTIONS`
 of that file. That nothing looks like a prop to gather no test holds: look for it on the screenshot.
