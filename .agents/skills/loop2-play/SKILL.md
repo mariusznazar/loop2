@@ -18,11 +18,12 @@ focus after a change of the address, a save whose answer was lost, the card with
 map of a journey keeping its height, and the table under it its place, as other tiles are marked in
 the computer layout, and the window „Autorzy grafiki” scrolled, its „✕” on no text of its list. You
 still look at what no test of them sees: whether the changed screen looks right and reads well, its
-other states, the motion, and every act of the player outside that list. Passed tests are no look at the screen. A defect you mend that only a browser shows gets a scenario there
-(`guidelines/testing.md`, the recipe of the level browser test). A screenshot you
-show the human goes to the public repository `github.com/mariusznazar/screenshots` and reaches the
-description of the request as an image (section "Show a screenshot to the human"); the rest of its
-evidence goes into the report.
+other states, the motion, and every act of the player outside that list. Passed tests are no look
+at the screen. A defect you mend that only a browser shows gets a scenario there
+(`guidelines/testing.md`, the recipe of the level browser test). A screenshot you show the human
+goes to the public repository `github.com/mariusznazar/screenshots` and reaches the description of
+the request as an image (section "Show a screenshot to the human"); the rest of its evidence goes
+into the report.
 
 Run every command below in the repository's root: Playwright CLI finds its setting for the local
 certificate, `.playwright/cli.config.json`, from the directory it is called in. The setting of the
