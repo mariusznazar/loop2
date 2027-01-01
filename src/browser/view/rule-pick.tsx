@@ -9,6 +9,10 @@
  * holds which pick stands open and draws the editing with these.
  * Nothing runs when the module is imported.
  */
+import {
+  WANDER_DIRECTIONS,
+  type WanderDirectionId,
+} from "../sim/data/wander-directions.js";
 import { MOVE_KINDS, type MoveKind } from "../sim/data/creatures.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { conditionTarget } from "../sim/action-targets.js";
@@ -127,7 +131,8 @@ function cellDescriptions(
         condition === null || isGonePart(condition)
           ? null
           : conditionTarget(condition.kind);
-      if (target === "gear" || target === "move") return () => null;
+      if (target === "gear" || target === "move" || target === "land")
+        return () => null;
       return (value) => ITEMS[value as ItemId].description;
     }
     case "actionTarget":
@@ -136,6 +141,11 @@ function cellDescriptions(
     case "number":
       return () => null;
   }
+}
+
+/** The description of a direction of „Wędruj”, the cells of its second step (D-486). */
+function describeDirection(value: string): string {
+  return WANDER_DIRECTIONS[value as WanderDirectionId].description;
 }
 
 /** The sign of a move, the one the scene shows over the creature (D-1243), with no plate. */
@@ -320,12 +330,11 @@ export function ConditionPickView({
   const shown = group ?? groups.find((each) => each.shown)?.id ?? "";
   const targets = conditionTargetPick(state, condition);
   const things = variables?.cells("conditionTarget") ?? [];
-  // A place of the gear and a move are no things, so their picks have no kinds and no search.
+  // A place of the gear, a move and a land are no things, so their picks have no kinds and no search.
   const asksMove = !isGonePart(condition) && "move" in condition;
-  const ConditionTarget =
-    asksMove || (!isGonePart(condition) && "place" in condition)
-      ? PickGrid
-      : ThingPick;
+  const noThing =
+    !isGonePart(condition) && ("place" in condition || "land" in condition);
+  const ConditionTarget = asksMove || noThing ? PickGrid : ThingPick;
   return (
     <>
       <GroupPills
@@ -586,7 +595,14 @@ export function ActionPickView({
           <p className="rule-panel-step">
             <span className="rule-panel-step-number">2</span> {step.question}
           </p>
-          {"kind" in action && isWalkTo(action) ? (
+          {kind === "wander" ? (
+            <PickGrid
+              label={FIELD_LABELS.actionTarget}
+              cells={step.cells}
+              describe={described ? describeDirection : null}
+              onChoose={(value) => onChoose("actionTarget", value)}
+            />
+          ) : "kind" in action && isWalkTo(action) ? (
             <WalkFields
               things={walkThingPieces(action, show)}
               mayAdd={mayStand(walkThings(action).length)}

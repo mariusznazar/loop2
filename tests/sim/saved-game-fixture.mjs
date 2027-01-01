@@ -315,12 +315,12 @@ export const JOURNEY = {
  * the copy of a map run and its base, with the counts and a fault of their rules, their variables of both
  * kinds, the marks of those and the values of the uses, a gone thing among them. The furnace of a map run
  * and those fed with their counts stand empty here and are filled in `saved-game-documents.mjs`. It holds
- * no journey: `WITH_JOURNEY` does. No saved game state of version 55 exists on any server yet, so this
+ * no journey: `WITH_JOURNEY` does. No saved game state of version 56 exists on any server yet, so this
  * document and `HEADQUARTERS` are rewritten without another raise while the version takes its new fields
  * (`guidelines/coding-saved-game.md`).
  */
 export const DOCUMENT = {
-  version: 55,
+  version: 56,
   game: {
     programs: [
       {
@@ -410,6 +410,29 @@ export const DOCUMENT = {
                   condition: { kind: "healthBelow", value: 40 },
                   action: { kind: "tend", item: "bandage" },
                 },
+                {
+                  id: 8,
+                  condition: { kind: "inLand", land: "wasteland" },
+                  action: { kind: "wander", away: true },
+                },
+                {
+                  id: 9,
+                  condition: {
+                    kind: "campDistanceBelow",
+                    value: 12,
+                    opposite: true,
+                  },
+                  action: { kind: "wander" },
+                },
+                {
+                  id: 10,
+                  condition: {
+                    kind: "farthestBelow",
+                    value: 12,
+                    opposite: true,
+                  },
+                  action: { kind: "walkToCamp" },
+                },
               ],
             },
             {
@@ -453,7 +476,7 @@ export const DOCUMENT = {
             },
           ],
           nextGroupId: 3,
-          nextRuleId: 8,
+          nextRuleId: 11,
           tripPlan: {
             take: [
               { item: "berry", count: 2 },
@@ -785,6 +808,9 @@ export const DOCUMENT = {
         "emptyPlace",
         "attackPossibleWithin",
         "dishBelow",
+        "campDistanceBelow",
+        "farthestBelow",
+        "inLand",
       ],
       items: [
         "stick",
@@ -2869,7 +2895,7 @@ export const WITH_JOURNEY = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 55,
+  version: 56,
   game: {
     programs: [
       {

@@ -7,6 +7,8 @@ import { CONNECTIVES } from "../sim/data/conditions.js";
 import { MOVE_KINDS, type MoveKind } from "../sim/data/creatures.js";
 import { GEAR_PLACES } from "../sim/data/gear.js";
 import { ITEMS } from "../sim/data/items.js";
+import { LANDS } from "../sim/data/lands.js";
+import { WANDER_DIRECTIONS } from "../sim/data/wander-directions.js";
 import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
 import { programConditionDef } from "../sim/camp-programs.js";
 import type {
@@ -134,13 +136,19 @@ function closedConditionPieces(
   show: ShowVariable | null,
 ): SentencePiece[] {
   const def = programConditionDef(programKind, condition.kind);
+  // A move and a land follow the label after a colon, as the word of a direction with that joint does.
+  const named =
+    "move" in condition
+      ? MOVE_KINDS[condition.move].label
+      : "land" in condition
+        ? LANDS[condition.land].name
+        : undefined;
   const head = {
     label: def.label,
-    // A move follows the label after a colon, as the word of a direction with that joint does.
     direction:
-      "move" in condition
-        ? { word: MOVE_KINDS[condition.move].label, joint: ":" as const }
-        : directionPiece(def, isOpposite(condition)),
+      named === undefined
+        ? directionPiece(def, isOpposite(condition))
+        : { word: named, joint: ":" as const },
   };
   const numbered = {
     ...head,
@@ -214,6 +222,12 @@ export function actionSentence(action: RuleAction): string {
   // A use holds only the number of its function, so it has no words of its own to give.
   if (isFunctionUse(action)) return "";
   const label = ACTIONS[action.kind].label;
+  // „Gdziekolwiek” is written by the name of the action alone, and the other direction after it.
+  if (action.kind === "wander" && action.away)
+    return actionName({
+      label,
+      target: WANDER_DIRECTIONS.away.label.toLocaleLowerCase("pl"),
+    });
   if (namesResource(action))
     return actionName({
       label,

@@ -6,8 +6,8 @@ import { FIRST_CHECKED } from "./carried-fields-fixture.mjs";
 import { SHARES } from "./carried-sweep-fixture.mjs";
 
 /**
- * The versions below the current one with no frozen document: 54 was given to another change, and its
- * document is frozen by the change that brings that version.
+ * The versions below the current one with no frozen document: 54 was the number of a change before
+ * it took 56, so no server ever saved a game of version 54.
  */
 const VERSIONS_WITH_NO_DOCUMENT = [54];
 

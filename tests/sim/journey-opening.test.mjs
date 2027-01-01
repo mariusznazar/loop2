@@ -50,6 +50,9 @@ import {
 } from "./understanding-fixture.mjs";
 
 const REAL_MS = 1_760_000_000_000;
+const SIGNPOSTS = ["wander", "campDistanceBelow", "farthestBelow", "inLand"];
+const signpostsKnown = ({ understanding: { actions, conditions } }) =>
+  SIGNPOSTS.filter((id) => actions.includes(id) || conditions.includes(id));
 const HEALTHY = { temperature: 37, satiety: 100, health: 100 };
 const EXPLORING = programFromRules({
   condition: { kind: "always" },
@@ -160,7 +163,7 @@ test("what a list of the journeys names and no event reveals waits for the journ
   // „Eksploruj” and „Zawsze” have no revealing event, so the list alone can hold them back.
   const lessons = {
     actions: ["walkToCamp", "explore"],
-    conditions: ["always"],
+    conditions: ["always", "campDistanceBelow", "farthestBelow", "inLand"],
   };
   const start = newUnderstanding(lessons);
   assert.deepEqual(start.actions, []);
@@ -171,7 +174,7 @@ test("what a list of the journeys names and no event reveals waits for the journ
     withRecipe(solving, {}, start, null, lessons).revealed,
     completeRevelation({
       actions: ["explore", "walkToCamp"],
-      conditions: ["always"],
+      conditions: ["always", "campDistanceBelow", "farthestBelow", "inLand"],
     }),
   );
 });
@@ -269,6 +272,10 @@ test("a reset of „Odkrycia” keeps „Idź — obóz” while „Las — gł�
 
   const forgotten = reset(solved, { discoveries: true });
   assert.equal(knowsTheWay(forgotten), true);
+  // decision: D-118 "The whole of „Wędruj” and the conditions „Odległość od obozu”, „Najdalej w tej podróży” and „Jestem w” enter and stay as „Idź — obóz” does."
+  // decision: D-118 "A load of an older saved game state and a reset of „Odkrycia” give them with no announcement."
+  assert.deepEqual(signpostsKnown(forgotten), SIGNPOSTS);
+  assert.equal(forgotten.discovery, null);
   assert.equal(journeysOpen(forgotten.solvedMaps), true);
   const loaded = loadSavedGame(savedGame(withSaveTime(forgotten, REAL_MS)));
   assert.ok(loaded.ok, "precondition: the load takes the state");
@@ -283,6 +290,7 @@ test("a reset of „Odkrycia” keeps „Idź — obóz” while „Las — gł�
 
   const unsolved = reset(unlearned(), { discoveries: true });
   assert.equal(knowsTheWay(unsolved), false);
+  assert.deepEqual(signpostsKnown(unsolved), []);
 });
 
 test("the temperatures of a land read as the page of the journey writes them", () => {

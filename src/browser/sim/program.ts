@@ -84,14 +84,17 @@ import {
 import { extractionRefusal } from "./extraction.js";
 import { fightStrengthRefusal, shortOfStrength } from "./fight-resources.js";
 import { feedRefusal, lowestFedSatiety, walkToFedRefusal } from "./fed.js";
-import { skillsHere, suppressedHere } from "./surroundings.js";
+import { tilesToCamp } from "./journey-tiles.js";
+import { landHere, skillsHere, suppressedHere } from "./surroundings.js";
 import type {
   Action,
   Activity,
   CharacterSkills,
   Condition,
   ConditionContext,
-  Ground,
+  JourneyGround,
+  JourneyReach,
+  MapGround,
   GroupId,
   JoinedCondition,
   Program,
@@ -103,7 +106,7 @@ import type {
 } from "./types.js";
 
 /** The part of a run the program reads: never the generator, never the current activity. */
-export type RunView = Ground &
+export type RunView = (MapGround | (JourneyGround & JourneyReach)) &
   Pick<
     RunBody,
     | "character"
@@ -251,6 +254,19 @@ function kindHolds(
       return furnaceHere(run) === undefined;
     case "attackPossibleWithin":
       return attackPossibleWithin(run, condition.value);
+    case "campDistanceBelow":
+      // A game map has no camp to be away from, so neither direction holds there (D-376).
+      return "world" in run
+        ? tilesToCamp(run.character.at) < condition.value
+        : null;
+    case "farthestBelow":
+      // The tile stood on now counts too, which the journey records after the minute.
+      return "world" in run
+        ? Math.max(run.farthest, tilesToCamp(run.character.at)) <
+            condition.value
+        : null;
+    case "inLand":
+      return landHere(run) === condition.land;
     case "dishBelow":
       // No working dish reads as 0 minutes, which every number from 1 up is above (D-376).
       return (run.dish?.minutesLeft ?? 0) < condition.value;

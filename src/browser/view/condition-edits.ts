@@ -11,6 +11,7 @@
 import { CONDITIONS, type ConnectiveId } from "../sim/data/conditions.js";
 import type { MoveKind } from "../sim/data/creatures.js";
 import type { GearPlace } from "../sim/data/gear.js";
+import type { LandId } from "../sim/data/lands.js";
 import { isGonePart } from "../sim/gone-parts.js";
 import { newCondition } from "../sim/new-condition.js";
 import { CONDITION_DEPTH_BOUND } from "../sim/program-check.js";
@@ -242,7 +243,7 @@ function withRowKey(
   program: Program,
   groupId: GroupId,
   index: number | null,
-  key: "resource" | "place" | "item" | "move" | "value",
+  key: "resource" | "place" | "item" | "move" | "land" | "value",
   value: string | number,
   path: ConditionPath,
 ): Program | null {
@@ -286,6 +287,17 @@ export function withConditionMove(
   path: ConditionPath = [],
 ): Program | null {
   return withRowKey(program, groupId, index, "move", move, path);
+}
+
+/** The land the row at `path` asks for; a null index selects the group. Null result when unchanged or absent. */
+export function withConditionLand(
+  program: Program,
+  groupId: GroupId,
+  index: number | null,
+  land: LandId,
+  path: ConditionPath = [],
+): Program | null {
+  return withRowKey(program, groupId, index, "land", land, path);
 }
 
 /** The item of the row at `path`; a null index selects the group. Null result when unchanged or absent. */

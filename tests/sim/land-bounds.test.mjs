@@ -93,6 +93,7 @@ const misnamed = (maps) =>
 // The strip and the page of a map name its region, so a region that differs from the land would tell the
 // player another land than the one the map belongs to. Catches a map left in the region of another land.
 test("each map of a land names that land by its region, its rungs included, and no other map takes the word of a land", () => {
+  // decision: D-1575 "Every game map of a land of the journeys names that land to the player by the word this condition uses."
   assert.deepEqual(
     Object.keys(LAND_WORDS).sort(),
     Object.keys(LANDS).sort(),

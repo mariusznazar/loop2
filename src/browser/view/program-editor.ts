@@ -451,6 +451,34 @@ export function withActionResource(
 }
 
 /**
+ * The „Wędruj” of the rule with the direction `away` or not; null when unchanged and when the action is
+ * no „Wędruj”.
+ */
+export function withWanderDirection(
+  program: Program,
+  groupId: GroupId,
+  index: number,
+  away: boolean,
+): Program | null {
+  const action = program.groups.find((group) => group.id === groupId)?.rules[
+    index
+  ]?.action;
+  if (
+    !action ||
+    isGonePart(action) ||
+    isFunctionUse(action) ||
+    action.kind !== "wander"
+  )
+    return null;
+  return withAction(
+    program,
+    groupId,
+    index,
+    away ? { kind: "wander", away: true } : { kind: "wander" },
+  );
+}
+
+/**
  * The „Idź” of the rule with `resource` as its thing `nth`, counted from zero, or as one more where `nth` is
  * the number of its things, and without the thing `nth` for a null; null when unchanged, when the action is
  * no „Idź” and when no thing would be left (D-1232).
@@ -603,6 +631,8 @@ export function actionFieldValue(state: GameState, action: Action): string {
     const price = actionPriceText(state, action.kind, action.resource);
     if (price !== null) return `${actionSentence(action)} (${price})`;
   }
+  // „Dalej od obozu” is part of what the field holds, while the cell of the pick names the action alone.
+  if (action.kind === "wander" && action.away) return actionSentence(action);
   return actionCellLabel(state, action.kind);
 }
 

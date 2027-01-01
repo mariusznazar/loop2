@@ -56,6 +56,10 @@ export type ProgramElement = {
   value: unknown;
   /** The kind of a move a condition names; it has no former names. */
   move: unknown;
+  /** The land a condition names; it has no former names. */
+  land: unknown;
+  /** The key of „Wędruj” that turns it farther from the camp. */
+  away: unknown;
   /**
    * A condition's key of its second direction: as the document holds it, turned where the former
    * name of its kind names a direction.
@@ -98,6 +102,8 @@ export function element(
     answer,
     value: ownField(value, "value"),
     move: ownField(value, "move"),
+    land: ownField(value, "land"),
+    away: ownField(value, "away"),
     opposite: turned ? turnedDirection(held) : held,
     // A value that is no direction leaves the direction the kind itself names.
     namedOpposite: turned ? held !== true : held === true,
@@ -114,7 +120,7 @@ function turnedDirection(held: unknown): unknown {
 
 /** An element under today's identifiers; one the data lack stays, for the check to refuse. */
 export function translated(read: ProgramElement): object {
-  const { kind, answer, value, move, opposite, targets } = read;
+  const { kind, answer, value, move, land, away, opposite, targets } = read;
   const now = (held: FormerAnswer, id: string) =>
     held.kind === "today" ? held.id : id;
   const named = Object.entries(targets).map(([field, target]) => [
@@ -126,6 +132,8 @@ export function translated(read: ProgramElement): object {
     kind: now(answer, kind),
     value,
     ...(move === undefined ? {} : { move }),
+    ...(land === undefined ? {} : { land }),
+    ...(away === undefined ? {} : { away }),
     // Left out where the document has none: the check refuses the key on a kind of one direction.
     ...(opposite === undefined ? {} : { opposite }),
   };
@@ -183,8 +191,9 @@ function conditionField(
     return (Object.keys(TARGET_CATALOGUES) as TargetField[]).find(
       (field) => targets[field],
     );
-  // A kind of a move is no element of a catalogue, so a gone condition is named without it.
-  if (def.target === "none" || def.target === "move") return undefined;
+  // A kind of a move and a land are no elements of a catalogue, so a condition is named without them.
+  if (def.target === "none" || def.target === "move" || def.target === "land")
+    return undefined;
   return def.target === "gear" ? "place" : def.target;
 }
 

@@ -21,7 +21,13 @@ import {
 import { MOVE_KINDS, type MoveKind } from "../sim/data/creatures.js";
 import { GEAR_PLACES, type GearPlace } from "../sim/data/gear.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
+import { JOURNEY_LANDS, LANDS, type LandId } from "../sim/data/lands.js";
+import { journeysOpen } from "../sim/journey-opening.js";
 import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
+import {
+  WANDER_DIRECTIONS,
+  WANDER_QUESTION,
+} from "../sim/data/wander-directions.js";
 import {
   conditionTarget,
   itemTargets,
@@ -485,17 +491,54 @@ function movePick(held: MoveKind): PickCell<MoveKind>[] {
   }));
 }
 
+/** The lands „Jestem w” may name, in the order the player reads them, all open from the start. */
+function landPick(held: LandId): PickCell<LandId>[] {
+  return JOURNEY_LANDS.map((land) => ({
+    value: land,
+    label: LANDS[land].name,
+    chosen: land === held,
+    greyed: false,
+    reason: null,
+  }));
+}
+
+/**
+ * The second step of „Wędruj”: where it goes, once the journeys are open (D-1471), and also for a rule
+ * that holds the other direction after a reset closed them, so that the player can turn it back.
+ */
+function directionStep(
+  state: GameState,
+  held: Extract<Action, { kind: "wander" }>,
+): TargetStep {
+  if (!journeysOpen(state.solvedMaps) && !held.away)
+    return { takesTarget: false, sentence: NO_TARGET_SENTENCE };
+  return {
+    takesTarget: true,
+    question: WANDER_QUESTION,
+    cells: (["anywhere", "away"] as const).map((value) => ({
+      value,
+      label: WANDER_DIRECTIONS[value].label,
+      chosen: (value === "away") === (held.away === true),
+      greyed: false,
+      reason: null,
+      time: null,
+      note: null,
+    })),
+  };
+}
+
 /**
  * The pick of the condition's target: the resources for „Tu leży”, the items of the
  * backpack for „Zapas”, the places of the gear for „Miejsce wyposażenia”, the moves for
- * „Przeciwnik szykuje”; null for a condition that names none. Pure.
+ * „Przeciwnik szykuje”, the lands for „Jestem w”; null for a condition that names none. Pure.
  */
 export function conditionTargetPick(
   state: GameState,
   held: Condition | GonePart,
-): PickCell<ItemId | GearPlace | MoveKind>[] | null {
+): PickCell<ItemId | GearPlace | MoveKind | LandId>[] | null {
   if (isGonePart(held)) return null;
   if ("move" in held) return movePick(held.move);
+  if ("land" in held) return landPick(held.land);
   if ("resource" in held) return resourcePick(state, null, held.resource);
   if ("place" in held) return placePick(held.place);
   if (!("item" in held)) return null;
@@ -633,6 +676,7 @@ export function actionTargetStep(
   // A gone action and a use of a function have no target to pick, so no second step (D-547).
   if (isGonePart(held) || isFunctionUse(held))
     return { takesTarget: false, sentence: NO_TARGET_SENTENCE };
+  if (held.kind === "wander") return directionStep(state, held);
   const def: ActionDef = ACTIONS[held.kind];
   const targets = actionTargetPick(state, held, programKind, nth);
   if (targets === null || def.question === undefined)

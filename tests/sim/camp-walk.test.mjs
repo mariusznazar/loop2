@@ -74,6 +74,7 @@ test("on the camp tile „Idź — obóz” is passed over with „już w obozie
 });
 
 test("on a map „Idź — obóz” is passed over with „nie ma tu obozu” and gets no sign of a rule that never fires", () => {
+  // decision: D-1575 "On a game map „Idź” to the camp is not feasible"
   // Control: fewer than 4 sticks and at least 6 at once, which no backpack fulfils.
   const never = {
     connective: "all",

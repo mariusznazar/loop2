@@ -172,7 +172,6 @@ function departed(
     deathSettlement: null,
     ruleCounts: countStarts(zeroCounts(carriedOut)!, started.events),
     ruleFaults: noFaults(),
-    farthest: 0,
     practiceFrom: character.farthestReturn,
     farthestBefore: character.farthest,
     paused: false,
@@ -382,7 +381,6 @@ export function advanceJourney(
     copy: span.copy,
     ruleCounts: ruleCounts!,
     ruleFaults: span.state.ruleFaults,
-    farthest: Math.max(journey.farthest, span.farthest),
     ...(span.revealed && {
       discovery: span.revealed,
       paused: !mapRunEnded(span.run),
