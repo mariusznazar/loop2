@@ -1,0 +1,21 @@
+// Appended to a copy of tests/view/journey-scene-host.test.mjs (tests/view/probe.test.mjs) in a built worktree of 9629b24a5;
+// run: node --test --test-name-pattern=PROBE tests/view/probe.test.mjs  -> 3 pass
+test("PROBE a load of another game in another land stands at once", async () => {
+  const { before, state } = overTheBorder(AT_BORDER, WASTELAND);
+  const bench = await standing(before);
+  bench.host.newGame();
+  bench.host.read(journeyShown(state), []);
+  assert.deepEqual(bench.shares(), WASTELAND_ALONE);
+});
+test("PROBE a load midway stands at once", async () => {
+  const bench = await crossing();
+  bench.frame(750);
+  bench.host.newGame();
+  bench.host.read(journeyShown(bench.state), []);
+  assert.deepEqual(bench.shares(), WASTELAND_ALONE);
+});
+test("PROBE after the passage no frame moves while paused", async () => {
+  const bench = await crossing();
+  bench.host.read(journeyShown(withJourney(bench.state, { paused: true })), []);
+  assert.equal(bench.last().moves, false);
+});
