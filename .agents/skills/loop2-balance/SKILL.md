@@ -59,7 +59,9 @@ names a map of another archetype, with a sentence that names the map.
   III), `slope` (Zbocze, which Las — głębiej opens),
   `slopeRidge` (Zbocze — grań, which Zbocze opens), `slopeRidge2` and `slopeRidge3` (Zbocze — grań II
   and III), `slope2` and `slope3` (Zbocze II and III), `forestCrossroads` (Las — rozstaje, the first map of
-  the cook, which Las — głębiej opens), the four order maps of the craftsman, each
+  the cook, which Las — głębiej opens), `slopeHut` (Zbocze — chata, which Las — rozstaje opens),
+  `wastelandWreck` (Pustkowie — rozbity wóz, which Zbocze — chata opens), both measured with the cook,
+  the four order maps of the craftsman, each
   opened by Zbocze and each followed by its rung: `forestGlade` and `forestGlade2` (Las — polana and
   II), `slopeScree` and `slopeScree2` (Zbocze — rumowisko and II), `slopePass` and `slopePass2`
   (Zbocze — przełęcz and II), `forestWolfTrail` and `forestWolfTrail2` (Las — wilczy trop and II);
@@ -164,7 +166,7 @@ Every map goes through this check before a package is defined.
    npm run --silent balance -- check-map --overlay .runs/<name>.json
    ```
 
-   It prints one row for each map the overlay adds and each reference program (76 programs; about 1
+   It prints one row for each map the overlay adds and each reference program (78 programs; about 1
    minute 20 seconds for one map on 19 threads was taken with the older set of 42). Narrow it with
    `--maps <id>` and `--programs <id,id>`, or write the table with `--out <path>` outside the tracked
    files.
@@ -241,9 +243,9 @@ tables show the mage's:
 Measured with the craftsman: Zbocze (beside the character of the tables, best share 22 %), Las — polana.
 ```
 
-The cook measures two maps alone, Las — rozstaje and Las — wykrot, and beside the mage Las — głębiej,
-which opens Las — rozstaje, and Las — wataha, which opens Las — wykrot and for which a program of his is
-written. What only the cook measures gives nothing to a measurement with
+The cook measures four maps alone, Las — rozstaje, Zbocze — chata, Pustkowie — rozbity wóz and
+Las — wykrot, and beside the mage Las — głębiej, which opens Las — rozstaje, and Las — wataha, which
+opens Las — wykrot and for which a program of his is written. What only the cook measures gives nothing to a measurement with
 another archetype, while the cook takes the stocks of every map before his (D-982). On Las — rozstaje
 his best program solved 84 % of the seeds 1-100. With the opener's character it solved 29 %, against
 68 % of the cook's best program on Las — głębiej, so the map is harder than its opener.
@@ -304,11 +306,18 @@ the mage in the same way, both with no clothes and the same branches: `slopeAlpL
 and lives on the berries of the map, and `slopeAlpSoups` brings four berry soups and seeks no berries
 while one is left. A comparison of that map names `slopeAlpSoups` as `--thing-program`.
 
-The cook has four programs. `forestDeepSoup`, written for „Las — głębiej”, lights with the lantern, keeps
+The cook has six programs. `forestDeepSoup`, written for „Las — głębiej”, lights with the lantern, keeps
 one berry soup cooked and fights the foxes that attack there. `forestCrossroadsSoups`, written for „Las —
 rozstaje”, takes two lanterns, stores seven soups by its campfire and only then goes to those it feeds
 (podopieczni), the wanderers of that map, whom it feeds again whenever one of them falls below 45 satiety
-(the condition „Sytość podopiecznych”). `forestPackCook`, written for „Las — wataha”, is the camp of
+(the condition „Sytość podopiecznych”). `slopeHutTwoDishes`, written for „Zbocze — chata”, takes two
+lanterns and ten sticks, wears the cap, the tunic and the leggings of fiber and names the branches
+`keenEye`, `quickMeal` and `extraPortion`: by its campfire it cooks two dishes on the spot, „grzyby z
+jagodami” and „zupa jagodowa”, stores both, and only then goes to the residents and feeds each the
+mushrooms first and a soup after them. `wastelandWreckPemmican`, written for „Pustkowie — rozbity wóz”,
+takes a lantern, two portions of „pemikan” and twelve sticks, wears the leather tunic enchanted with
+`warmth` and names `keenEye` and `quickMeal`: it gives each trader one portion, and the cook himself lives
+on the berries of the map. `forestPackCook`, written for „Las — wataha”, is the camp of
 `forestDeepSoup` that also carries out the hides and the fangs the wolves leave, since the knife, the
 shield and the clothes of `forestUprootedMeat` are made of them. `forestUprootedMeat`, written for „Las —
 wykrot”, where nothing but the wolves gives meat for the two lynxes, dresses each wolf's carcass, takes the
@@ -376,6 +385,13 @@ the item: it puts `flame` into a weapon and `warmth` into a piece of clothing, a
   craftsman, and stays, uncooked, on that of the cook. The list of what does not go into a map (D-187)
   binds the entry alone, so the berries of a soup are brought out and used also for a map that lets no
   berry in.
+- **Meat.** Where the list a stock is to bring out asks for meat, itself or as an ingredient of a dish,
+  as „pemikan” does, the meat counts as the carcasses it is dressed from, by the numbers the game's data
+  give „Opraw”, rounded up, with no branch and no chance (D-1352). A stock run of a candidate that is
+  measured with the cook, and whose map has a creature that leaves such a carcass, brings that carcass
+  out beside what the list „Wynieś” of its program names, and the instrument dresses the carcasses of the
+  stock into meat before it cooks a dish. A list that asks for no meat in either way is brought out as if
+  this rule did not stand.
 - **Things of ore.** A map whose data carry `withoutOreThings` (`forestPack`, `forestLair`,
   `forestRavine`, `deadZone` and their rungs) does not count them (D-438, D-982), whatever archetype
   measures it: every material taken by extraction alone and every thing made from one, directly or
@@ -485,7 +501,7 @@ second table the command always prints one line with its result, the maps checke
 failed, named, and no branch or skill:
 
 ```
-Every rule of the best program usable by the character built for its map: 51 maps checked, none failed.
+Every rule of the best program usable by the character built for its map: 53 maps checked, none failed.
 ```
 
 A failure names the maps, as `1 failed: Las — matecznik`. Every map named there is a failure, as a
@@ -908,9 +924,9 @@ plays the program with the mage, who can neither strike a fire nor light a lante
 npm run --silent balance -- sweep --overlay .runs/craftsman-slope.json --map slope --program slopeFlintCamp --seeds 1-500 --chest stone=1,stick=9,berry=5 --out .runs/<side>/slopeFlintCamp.json
 ```
 
-`sweep` plays no enchanted thing, so the seven programs that wear one, `slopeRidgeWarmTunic`,
-`forestLairFlameClub`, the four of the sword named above under "The ore brought from home" and
-`slopeBlizzardCamp`, play in it without their enchantment. Where the rebuild touches the code of
+`sweep` plays no enchanted thing, so the eight programs that wear one, `slopeRidgeWarmTunic`,
+`forestLairFlameClub`, `wastelandWreckPemmican`, the four of the sword named above under "The ore
+brought from home" and `slopeBlizzardCamp`, play in it without their enchantment. Where the rebuild touches the code of
 enchanted things, its proof is two full measurements (`--full`) instead, one before it and one after
 it, every map, seed and reference program as by default, whose results are identical in everything
 above the two fingerprint lines. Both are counted on GitHub; for the one before, push a temporary
@@ -987,7 +1003,7 @@ included, and the run of the workflow from its start to its end 60 min 19 s: mea
 of the workflow. The quick measurement was not measured there.
 
 The times below were taken on an older set of the game, 29 maps and at most 47 reference programs; the
-game now has 51 maps and 76 programs, so expect more. `progression` over every map of that set, on
+game now has 53 maps and 78 programs, so expect more. `progression` over every map of that set, on
 seeds 1-500 and `--jobs 8`, measured once each on the commit `0af24ea2` on 2026-12-24, one after another, on this
 computer: 20 logical processors (6 performance cores of two threads each and 8 efficiency cores) and
 32 GB of memory, 10 to 19 GB of it free at the lowest, beside other agent sessions whose load was not

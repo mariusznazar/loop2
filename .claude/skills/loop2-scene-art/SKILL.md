@@ -610,21 +610,24 @@ on the opaque pixels:
   where the scene draws it, `SCENE_FURNACE` in `src/browser/sim/data/scene.ts`, whose picture is
   `assets/sprites/furnace.png`; a far strip may lie behind it;
 - in the layout of a map with those fed, no standing thing and no wall takes a column of the place
-  where the scene draws them, `SCENE_FED` in `src/browser/sim/data/scene.ts`, with that of the
-  character beside them; the log lies there only on a map of the wanderers, since it belongs to the wanderers alone; a far strip may lie behind it.
+  where the scene draws the group of that map, with its background pictures and the character beside
+  them; a far strip may lie behind it. Each group of those fed has in `SCENE_FED` in
+  `src/browser/sim/data/scene.ts` background pictures of its own in `backgrounds`, or none (D-1097):
+  the log of the wanderers, the hut of the residents, the wagon of the traders, and none for the lynxes.
 
 A layout that cannot keep the room without losing what its kind shows is named in `ROOM_EXCEPTIONS`
 of that file. That nothing looks like a prop to gather no test holds: look for it on the screenshot.
 
 ### A new layout or a new kind
 
-In the kind `slope` no layout is free: `slope1` to `slope12` each belong to a map, `slope8` to
+In the kind `slope` no layout is free: `slope1` to `slope13` each belong to a map, `slope8` to
 „Zbocze — stary piec”, `slope9` to „Zbocze — długi stok”, `slope10` to „Zbocze — kuźnia pod granią”,
-`slope11` to „Zbocze — hala” and `slope12` to „Zbocze — zamieć”. Its maps take these pairs of time
+`slope11` to „Zbocze — hala”, `slope12` to „Zbocze — zamieć” and `slope13` to „Zbocze — chata”. Its maps take these pairs of time
 and weather (D-621): `morning` with `lightSnow`, `afternoon` with `overcast`, `noon` with
 `heavySnow`, `sunset` with `clear`, `dusk` with `fog`, `noon` with `overcast`, `sunset` with
 `overcast`, `morning` with `overcast`, `noon` with `clear`, `dusk` with `lightSnow`, `night` with
-`clear` and `dusk` with `blizzard`; every other pair is free.
+`clear`, `dusk` with `blizzard` and `night` with `lightSnow`; every other pair is free. In the kind
+`wasteland` each layout belongs to a map too, and the last, `wasteland5`, to „Pustkowie — rozbity wóz”.
 
 A layout: its key in `LANDSCAPE_LAYOUTS`, its entry in the table of layouts of its kind's file
 (`forest1` stands in
