@@ -1,6 +1,6 @@
 // The scene of a journey: its landscape follows the land of the character's tile, and its fights and
-// its end show as those of a map run do. The world is that of one seed written here, and each test that rests on a
-// tile checks first that the world still draws it.
+// its end show as those of a map run do. The world is that of one seed written here, and each test
+// that rests on a tile checks first that the world still draws it.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { SCENE_LAYOUTS } from "../../dist/browser/sim/data/scene-landscape.js";

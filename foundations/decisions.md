@@ -12994,13 +12994,11 @@ In a journey the pick of „Wyczuj” leaves open each thing not yet seen, with 
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-120 · derives from D-308 · derives from D-289 · narrows D-289
-- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the place of combat in the order of the reasons, the reasons „robi to {archetyp}” and „wygaszone na tej mapie” of an action, that the archetype is named before the player has met it, or which of „nie ma go w odkrytym świecie” and „nie znasz jeszcze celu” a journey gives an action or a condition that needs a resource. An agent compares a change with that part:
+- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the place of combat in the order of the reasons, the reasons „robi to {archetyp}” and „wygaszone na tej mapie” of an action, or that the archetype is named before the player has met it. An agent compares a change with that part:
   - complies: „Uderz — Patyk” outside combat with no stick reading „tylko w walce”; „Zbierz — Mech”
     on a tile with no moss in the minutes of an attack reading „trwa walka”
   - violates: „brakuje 1 × patyk” beside „Uderz — Patyk” outside combat; „tu nie leży mech” beside
     „Zbierz — Mech” in the minutes of an attack
-  - complies: in a journey with moss known and on no revealed tile, „Zbierz” greyed with „nie ma go w odkrytym świecie”
-  - violates: in that journey „Tu leży” greyed with „nie znasz jeszcze celu”
 - **Origin:** none
 
 *Rationale:* a rule that cannot start says why in the words of the game, one reason at a time, and the

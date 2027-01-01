@@ -166,6 +166,7 @@ const NO_TARGET = [true, "nie znasz jeszcze celu"];
 // condition may take, one that reads „nie ma go w odkrytym świecie” to a player who knows none, a new
 // reason on „Zapas”, which takes from the backpack, and one put before the reason of a branch.
 test("in a journey a cell with no resource to take on a revealed tile says whether the player knows one", () => {
+  // decision: D-310 "In a journey an action other than „Wyczuj”, or a condition, that needs a resource reads „nie ma go w odkrytym świecie” where the player knows such a resource and none lies on a revealed tile, in place of the „nie znasz jeszcze celu” of D-289, which one who knows none reads."
   const nothingSeen = journey({ ranks: BOUGHT });
   assert.deepEqual(targetless(nothingSeen), {
     walkTo: NOT_IN_WORLD,
