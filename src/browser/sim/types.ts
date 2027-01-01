@@ -551,6 +551,11 @@ export type ActiveCombat = {
   creatureId: CreatureId;
   attackMinute: number;
   resolveMinute: number;
+  /**
+   * In a journey alone: the tiles from the camp of the tile the fight began on, which give the numbers
+   * of its creature to its end (D-1162). Absent on a game map.
+   */
+  tilesToCamp?: number;
 };
 
 /** The last attack remains readable after combat or an early completion. */

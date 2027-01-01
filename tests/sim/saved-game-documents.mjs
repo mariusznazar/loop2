@@ -313,6 +313,18 @@ export const JOURNEY_DOCUMENTS = {
       };
     },
   ),
+  // Its character stands 2 tiles from the camp.
+  "a journey in a fight": journeyAlone((game) => {
+    const fight = {
+      creatureId: "wolf",
+      attackMinute: 95,
+      resolveMinute: 100,
+      tilesToCamp: 2,
+    };
+    game.journey.current = null;
+    game.journey.activeCombat = fight;
+    game.journey.lastCombat = { ...fight, result: null };
+  }),
   "a journey that ended in a death, its copy's program deleted": journeyAlone(
     (game) => {
       copyOfRun(

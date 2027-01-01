@@ -1,4 +1,3 @@
-import { minutesToPossibleAttack } from "./attack-cooldown.js";
 import { paidNatureEnergy } from "./body.js";
 import { ACTIONS, type ActionDef, type LastingEffect } from "./data/actions.js";
 import { natureEnergyCost } from "./action-price.js";
@@ -9,7 +8,6 @@ import type {
   Action,
   CharacterSkills,
   CombatCreatureEffects,
-  MapRun,
   Practice,
   RunCharacter,
   Wrap,
@@ -175,12 +173,4 @@ export function struckWrap(wrap: Wrap | null): Wrap | null {
   const left = wrapLeft({ wrap });
   if (left?.kind !== "blows") return wrap;
   return left.blows > 1 ? { kind: "lasting", blowsLeft: left.blows - 1 } : null;
-}
-
-/** Whether the cooldown of an attacker of `cooldownMinutes` has passed in the map run's minute (D-142). */
-export function attackCooldownPassed(
-  run: Pick<MapRun, "minute" | "attackCooldownStart" | "lastCombat">,
-  cooldownMinutes: number,
-): boolean {
-  return minutesToPossibleAttack(run, cooldownMinutes) === 0;
 }

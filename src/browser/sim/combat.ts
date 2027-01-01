@@ -16,13 +16,13 @@ import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { BALANCE } from "./data/balance.js";
 import type { ItemId } from "./data/items.js";
 import {
-  CREATURES,
   type CreatureDef,
   type CreatureDefence,
   type CreatureId,
   type CreatureMove,
 } from "./data/creatures.js";
 import { afterFlame, powerAtBlow } from "./enchanting.js";
+import { opponentOf } from "./opponent.js";
 import {
   chooseCombatRule,
   combatDamage,
@@ -80,7 +80,7 @@ export function attackContext(
 ): ConditionContext | undefined {
   if (!run.activeCombat) return undefined;
   const { creatureId } = run.activeCombat;
-  const { health, moves }: CreatureDef = CREATURES[creatureId];
+  const { health, moves } = opponentOf(run.activeCombat);
   const stamina = startingStamina(run);
   return {
     health: run.body.health,
@@ -180,6 +180,8 @@ type Round = {
   run: OutingRun;
   program: Program;
   creatureId: CreatureId;
+  /** The creature with the numbers it has in this fight. */
+  creature: CreatureDef;
   /** Counted from 1. */
   number: number;
 };
@@ -520,10 +522,9 @@ function acted(
 
 /** The defence the creature gives against an action: none against one its data do not name (D-1262). */
 function defenceAgainst(
-  creatureId: CreatureId,
+  { defence }: CreatureDef,
   action: CombatCharacterAction["action"],
 ): CreatureDefence | undefined {
-  const { defence }: CreatureDef = CREATURES[creatureId];
   const against: readonly string[] = defence?.against ?? [];
   return against.includes(action.kind) ? defence : undefined;
 }
@@ -603,13 +604,13 @@ function characterTurn(
   move: CreatureMove | null,
   defends: boolean,
 ): CharacterPart {
-  const { run, program, creatureId } = round;
+  const { run, program } = round;
   const context = turnContext(fight, move, defends, "character");
   const rule = pickedRule(viewOf(run, fight), program, context);
   if (!rule) return { fight, action: null, broken: [] };
   const action = { ...rule.action } as CombatCharacterAction["action"];
   const { skills } = run.character;
-  const defence = defends ? defenceAgainst(creatureId, action) : undefined;
+  const defence = defends ? defenceAgainst(round.creature, action) : undefined;
   const missed =
     defence?.kind === "dodge" && dodges(round, "creature", defence.chance);
   // A spell takes its nature energy as it is cast (`castInCombat`).
@@ -660,11 +661,20 @@ function actingIn(run: OutingRun): OutingRun {
   return { ...run, character: { ...run.character, skills } };
 }
 
+/**
+ * The creature of the fight of `run`, with the numbers of the distance from the camp where that fight
+ * began.
+ */
+function opponentIn(run: OutingRun, creatureId: CreatureId): CreatureDef {
+  const tilesToCamp = run.activeCombat?.tilesToCamp;
+  return opponentOf({ creatureId, tilesToCamp });
+}
+
 /** The fight against `creatureId` as the first round finds it. */
 function startingFight(run: OutingRun, creatureId: CreatureId): Fight {
   return {
     characterHealth: run.body.health,
-    creatureHealth: CREATURES[creatureId].health,
+    creatureHealth: opponentIn(run, creatureId).health,
     stamina: startingStamina(run),
     creatureStamina: creatureFightPool(creatureId)?.start ?? null,
     nextMove: 0,
@@ -693,9 +703,16 @@ export function firstDefenceTurn(
 ): { view: RunView; context: ConditionContext; strikes: boolean } {
   const acting = actingIn(run);
   const usable = programInRepertoire(program, repertoire);
-  const round = { run: acting, program: usable, creatureId, number: 1 };
+  const creature = opponentIn(acting, creatureId);
+  const round = {
+    run: acting,
+    program: usable,
+    creatureId,
+    creature,
+    number: 1,
+  };
   const fight = startingFight(acting, creatureId);
-  const { moves }: CreatureDef = CREATURES[creatureId];
+  const { moves } = creature;
   const move = moves[fight.nextMove];
   const defends = canDefend(creatureId, fight.creatureStamina);
   const after = characterTurn(round, fight, move, defends).fight;
@@ -736,7 +753,7 @@ function combatRound(
   broken: ItemId[];
 } {
   const { creatureId } = round;
-  const { moves }: CreatureDef = CREATURES[creatureId];
+  const { moves } = round.creature;
   const loses = fight.lasting.stun !== undefined;
   const announced = loses ? null : fight.nextMove;
   const move = announced === null ? null : moves[announced];
@@ -797,6 +814,7 @@ export function resolveTurns(
   // The turns read this map run; their result holds no skills, so the character keeps its own.
   const acting = actingIn(run);
   let fight = startingFight(acting, creatureId);
+  const creature = opponentIn(acting, creatureId);
   const exchanges: CombatExchange[] = [];
   const gearAfterTurns: TurnGear[] = [];
   const brokenInTurns: ItemId[][] = [];
@@ -808,7 +826,7 @@ export function resolveTurns(
     number += 1
   ) {
     const played = combatRound(
-      { run: acting, program, creatureId, number },
+      { run: acting, program, creatureId, creature, number },
       fight,
     );
     fight = played.fight;

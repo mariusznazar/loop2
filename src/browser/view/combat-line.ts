@@ -1,7 +1,6 @@
 import { ACTIONS, type ActionDef } from "../sim/data/actions.js";
 import { BALANCE } from "../sim/data/balance.js";
 import {
-  CREATURES,
   MOVE_KINDS,
   type CreatureDef,
   type CreatureMove,
@@ -15,6 +14,7 @@ import {
 import { ITEMS, type ItemDef, type ItemId } from "../sim/data/items.js";
 import type { Gender } from "../sim/data/resources.js";
 import { combatItem } from "../sim/combat-pieces.js";
+import { opponentOf } from "../sim/opponent.js";
 import { actionsOfEffect } from "../sim/skills.js";
 import type { ArchetypeWords } from "./archetype-words.js";
 import { whole } from "./body-row.js";
@@ -299,7 +299,7 @@ function outcomeWords(
 function actionText(combat: LastCombat, words: ArchetypeWords): string[] {
   const result = combat.result;
   if (!result) return [];
-  const creature: CreatureDef = CREATURES[combat.creatureId];
+  const creature = opponentOf(combat);
   const { exchanges } = result;
   const lines = exchanges.flatMap((exchange, index) =>
     roundWords(exchange, exchanges[index + 1], creature, words),
@@ -312,7 +312,7 @@ function actionText(combat: LastCombat, words: ArchetypeWords): string[] {
  * archetype's words of the character the attack names, which begin its rows.
  */
 export function combatText(combat: LastCombat, words: ArchetypeWords): string {
-  const creature: CreatureDef = CREATURES[combat.creatureId];
+  const creature = opponentOf(combat);
   const intro = `Napada ${creature.name} (${creature.health}/${creature.health}). ${creatureLore(creature)}`;
   const actions = actionText(combat, words);
   return actions.length === 0 ? intro : `${intro} ${actions.join(" · ")}`;

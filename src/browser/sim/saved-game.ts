@@ -150,7 +150,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 53;
+export const SAVED_GAME_VERSION = 55;
 
 /** The game state as JSON holds it: the world of a journey in its saved form (D-1168), the rest as it is. */
 export type SavedGameState = Omit<GameState, "journey"> & {
@@ -1268,8 +1268,15 @@ function currentActivity(
   return { activity: doing, startMinute, endMinute, stepTo };
 }
 
-/** An attack by its creature and game minutes, none after the map run's minute. */
-function attack(read: Record<keyof ActiveCombat, unknown>, minute: number) {
+/**
+ * An attack by its creature and game minutes, none after the run's minute; on a journey also the tiles
+ * from the camp where it began, which the fields of a journey's attack hold and those of a map run's
+ * do not.
+ */
+function attack(
+  read: Record<CombatKey, unknown> & { tilesToCamp?: unknown },
+  minute: number,
+) {
   const attackMinute = count(read.attackMinute);
   const resolveMinute = count(read.resolveMinute);
   if (attackMinute > minute || resolveMinute < attackMinute) refuse();
@@ -1277,10 +1284,16 @@ function attack(read: Record<keyof ActiveCombat, unknown>, minute: number) {
     creatureId: oneOf(read.creatureId, CREATURES),
     attackMinute,
     resolveMinute,
+    ...("tilesToCamp" in read && { tilesToCamp: count(read.tilesToCamp) }),
   } satisfies ActiveCombat;
 }
 
 const COMBAT_KEYS = ["creatureId", "attackMinute", "resolveMinute"] as const;
+
+/** The keys of an attack on a journey, whose distance gives the numbers of its creature (D-1162). */
+const JOURNEY_COMBAT_KEYS = [...COMBAT_KEYS, "tilesToCamp"] as const;
+
+type CombatKey = (typeof COMBAT_KEYS)[number];
 
 /**
  * The character's defence against a blow. A dodge that did not avoid it dealt nothing, since „Kontra”
@@ -1667,8 +1680,12 @@ function combatResult(value: unknown): CombatResult {
   };
 }
 
-function lastCombat(value: unknown, minute: number): LastCombat {
-  const read = fields(value, [...COMBAT_KEYS, "result"]);
+function lastCombat(
+  value: unknown,
+  minute: number,
+  keys: readonly (typeof JOURNEY_COMBAT_KEYS)[number][],
+): LastCombat {
+  const read = fields(value, [...keys, "result" as const]);
   return {
     ...attack(read, minute),
     result: read.result === null ? null : combatResult(read.result),
@@ -1996,6 +2013,7 @@ function runBody(
   read: Record<(typeof RUN_BODY_KEYS)[number], unknown>,
   records: Records,
   place: (value: unknown) => Hex,
+  combatKeys: readonly (typeof JOURNEY_COMBAT_KEYS)[number][] = COMBAT_KEYS,
 ): Omit<RunBody, "furnace" | "fed"> {
   const minute = count(read.minute);
   const carried = fields(read.character, [
@@ -2072,7 +2090,7 @@ function runBody(
   const activeCombat =
     read.activeCombat === null
       ? null
-      : attack(fields(read.activeCombat, COMBAT_KEYS), minute);
+      : attack(fields(read.activeCombat, combatKeys), minute);
   if (ended.death && ended.completion) refuse();
   const goesOn = !ended.death && !ended.completion;
   if (activeCombat ? current !== null || !goesOn : goesOn && current === null)
@@ -2103,7 +2121,9 @@ function runBody(
     current,
     activeCombat,
     lastCombat:
-      read.lastCombat === null ? null : lastCombat(read.lastCombat, minute),
+      read.lastCombat === null
+        ? null
+        : lastCombat(read.lastCombat, minute, combatKeys),
     attackRandom: uint32(read.attackRandom),
     attackCooldownStart,
     wanderRandom: uint32(read.wanderRandom),
@@ -2303,13 +2323,14 @@ function journeyWorld(value: unknown): JourneyWorld {
 /**
  * The journey, whose seed is that of its world and whose character may stand on any tile, an unrevealed
  * one too, as on a map; its farthest tile is no nearer the camp than the one the character stands on,
- * two fields of one document that agree (D-213). It has no furnace and nobody to feed, which the data
- * of a map give. One that goes on comes back paused, and one that ended as it ended (D-212).
+ * two fields of one document that agree (D-213), and so are the distances of its fights (D-1162). It has
+ * no furnace and nobody to feed, which the data of a map give. One that goes on comes back paused, and one
+ * that ended as it ended (D-212).
  */
 function journeyOf(value: unknown, records: Records): GameJourney {
   const read = fields(value, JOURNEY_KEYS);
   const world = journeyWorld(read.world);
-  const run = runBody(read, records, hex);
+  const run = runBody(read, records, hex, JOURNEY_COMBAT_KEYS);
   if (run.seed !== world.seed || read.furnace !== null || read.fed !== null)
     refuse();
   const managed = managedRun(read, run, records);
@@ -2320,10 +2341,19 @@ function journeyOf(value: unknown, records: Records): GameJourney {
   );
   const paused = flag(read.paused);
   const farthest = count(read.farthest);
+  const { tilesToCamp } = journeyStanding({ world, character: run.character });
+  if (farthest < tilesToCamp) refuse();
+  // A fight going on is on the tile the character stands on, and its record of the last fight, which has
+  // no result yet, names the same one. No fight began beyond the farthest tile.
+  const { activeCombat, lastCombat: fought } = run;
+  if (activeCombat && activeCombat.tilesToCamp !== tilesToCamp) refuse();
   if (
-    farthest < journeyStanding({ world, character: run.character }).tilesToCamp
+    activeCombat &&
+    fought?.result === null &&
+    fought.tilesToCamp !== activeCombat.tilesToCamp
   )
     refuse();
+  if (fought && fought.tilesToCamp! > farthest) refuse();
   return {
     world,
     ...run,
