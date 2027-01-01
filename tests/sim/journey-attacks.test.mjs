@@ -183,6 +183,16 @@ test("the first attack of a creature is a discovery that stops the journey", () 
   assert.equal(passed.state.journey.paused, true);
 });
 
+test("an attack interrupts the action, and the quiet is counted again from the end of the fight", () => {
+  let state = pass(before("forest", 0, 121, FIRST)).state;
+  assert.ok(state.journey.activeCombat, "precondition: attacked");
+  assert.equal(state.journey.current, null);
+  while (state.journey.activeCombat && !state.journey.death)
+    state = pass(state).state;
+  assert.equal(state.journey.death, null, "precondition: survived");
+  assert.equal(state.journey.attackCooldownStart, state.journey.minute);
+});
+
 test("health, each blow and the counterattack grow by two percent a tile, halves up", () => {
   // decision: D-1162 "The opponents of a journey grow with the distance from the camp of the tile on which they attack, without end: their health and the damage of their blows and of their counterattack pass every number"
   const bear = opponentOf({ creatureId: "bear", tilesToCamp: 25 });
