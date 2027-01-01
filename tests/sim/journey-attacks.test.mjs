@@ -300,10 +300,9 @@ test("an opponent added to a land by data alone attacks there from its distance,
   }
 });
 
-// The map runs of before the opponents of the lands: on every map the attack of each game minute is that
-// of the rule maps had then, written out here, with one attacker, its own chance and cooldown and the
-// numbers of the catalog.
-test("every map run draws its attacks as before the opponents of the lands", () => {
+// On every map the attack of each game minute is that of the map's one attacker, with its own chance and
+// cooldown, whatever the distance from any camp, and it has the numbers of the catalog.
+test("every map run draws the attacks of its one attacker, with the numbers of the catalog", () => {
   const program = programFromRules({
     condition: { kind: "always" },
     action: { kind: "explore" },

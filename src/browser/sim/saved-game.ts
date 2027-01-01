@@ -2343,9 +2343,16 @@ function journeyOf(value: unknown, records: Records): GameJourney {
   const farthest = count(read.farthest);
   const { tilesToCamp } = journeyStanding({ world, character: run.character });
   if (farthest < tilesToCamp) refuse();
-  // A fight going on is on the tile the character stands on, and no fight began beyond the farthest tile.
+  // A fight going on is on the tile the character stands on, and its record of the last fight, which has
+  // no result yet, names the same one. No fight began beyond the farthest tile.
   const { activeCombat, lastCombat: fought } = run;
   if (activeCombat && activeCombat.tilesToCamp !== tilesToCamp) refuse();
+  if (
+    activeCombat &&
+    fought?.result === null &&
+    fought.tilesToCamp !== activeCombat.tilesToCamp
+  )
+    refuse();
   if (fought && fought.tilesToCamp! > farthest) refuse();
   return {
     world,

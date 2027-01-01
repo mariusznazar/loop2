@@ -114,7 +114,7 @@ passa nie mniejsza od bieżącej i nie większa od minuty, licznik minut, przez 
 karmieni na mapie są najedzeni (D-136), nie większy od minuty, a jego najdłuższy
 ciąg nie mniejszy od bieżącego i nie większy od minuty, najdalsze pole podróży
 nie bliżej obozu niż to, na którym stoi postać, odległość od obozu walki podróży, która
-trwa, równa odległości pola postaci, a ostatniej walki nie większa od najdalszego pola, liczba ukończonych
+trwa, równa odległości pola postaci i tej samej walki bez wyniku w `lastCombat`, a ostatniej walki nie większa od najdalszego pola, liczba ukończonych
 przebiegów pętli mniejsza od numeru przebiegu, krok ruchu na pole sąsiednie
 postaci, wpłata do skrzyni w granicach planu wynoszenia, ranga tylko w drzewie,
 które trzyma Zrozumienie tego dokumentu, archetyp postaci tylko taki, jaki

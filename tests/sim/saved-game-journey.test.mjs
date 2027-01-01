@@ -607,6 +607,10 @@ test("a load refuses a fight whose distance from the camp is missing, no whole n
     withDistance("activeCombat", (fight) => (fight.tilesToCamp = 1)),
     "not the tile the character fights on",
   );
+  refused(
+    withDistance("lastCombat", (fight) => (fight.tilesToCamp = 0)),
+    "another distance than that of the fight going on",
+  );
   const [name, map] = Object.entries(DOCUMENTS).find(
     ([, document]) => document.game.run?.lastCombat,
   );
