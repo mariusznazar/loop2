@@ -66,8 +66,7 @@ import { mapRun } from "./outing.js";
 import { programById } from "./program-lookup.js";
 import { withRecipe } from "./map-recipe.js";
 import { mixSeed } from "./random.js";
-import { hexDistance } from "./hex.js";
-import { CAMP } from "./journey-tiles.js";
+import { tilesToCamp } from "./journey-tiles.js";
 import { isOnJourney } from "./loop-state.js";
 import { mapRunEnded } from "./run-end.js";
 import { nextRecord, recordOf, startRecord } from "./run-record.js";
@@ -869,7 +868,7 @@ export function passMinutes<Run extends OutingRun>(
     run = finished.run;
     // Read after every minute, so that a span does not skip a tile the character stood on.
     if ("world" in run)
-      farthest = Math.max(farthest, hexDistance(CAMP, run.character.at));
+      farthest = Math.max(farthest, tilesToCamp(run.character.at));
     if (revealed) {
       const left = withFirstTools(
         current,

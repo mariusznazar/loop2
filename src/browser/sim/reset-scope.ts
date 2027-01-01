@@ -3,7 +3,7 @@
 import { returnedToCamp } from "./camp-state.js";
 import { closedOutings, type Goods } from "./closed-outings.js";
 import { noFaults } from "./fault-marks.js";
-import { withWayToCamp } from "./journey-opening.js";
+import { withJourneyLessons } from "./journey-opening.js";
 import type { FunctionList } from "./function-copy.js";
 import { newGame } from "./game.js";
 import type { ItemId } from "./data/items.js";
@@ -186,9 +186,9 @@ export function resetByScope(
   };
 
   const solvedMaps = scope.maps ? [] : state.solvedMaps;
-  // The way home of a journey is known while the journeys stay open (D-118).
+  // What the journeys teach stays known while they stay open (D-118).
   const understanding = scope.discoveries
-    ? withWayToCamp(newUnderstanding(), solvedMaps)
+    ? withJourneyLessons(newUnderstanding(), solvedMaps)
     : state.understanding;
   return {
     state: {

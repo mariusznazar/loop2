@@ -16,6 +16,7 @@ import {
 import type { ScenePropPlace, ScenePropSpot } from "../sim/data/scene.js";
 import type { GameEvent } from "../sim/run.js";
 import type { Action, GameState } from "../sim/types.js";
+import { startsRun } from "./scene-fight.js";
 import { spriteOf } from "./scene-sprite.js";
 import type { ScenePlacedSprite, ScenePoint } from "./scene-sprite.js";
 import type { IconLook } from "./icon-look.js";
@@ -77,7 +78,7 @@ export type SceneEffect =
  * left edge at `mageX`; null where the reading shows none. The scene has no event of a hit or a
  * miss, so the backpack tells: a gathering that put a piece of its resource into it hit, and „Zbierz” or
  * „Odłup” that put none missed (D-66). „Obchód” never shows a miss, and „Przywołaj”, which brings its piece as
- * a gathering does, shows a flight only (D-365). A reading of a map run started has no
+ * a gathering does, shows a flight only (D-365). A reading of a run started has no
  * previous reading of it, and a reading that carries more than one end of a gathering, as after a tab
  * left in the background, carries effects that are all overdue, so it shows none (D-317); nor does a
  * reading in which an action that takes pieces out of the backpack also ended, since the backpack's
@@ -92,7 +93,7 @@ export function sceneEffect(
   const run = after.run;
   const was = before.run;
   if (run === null || was === null) return null;
-  if (events.some((e) => e.kind === "mapRunStarted")) return null;
+  if (startsRun(events)) return null;
   if (run.character.id !== was.character.id) return null;
   const ends = events.flatMap((e) => {
     if (e.kind !== "activityFinished" || e.activity.kind !== "rule") return [];

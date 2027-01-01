@@ -2,7 +2,7 @@ import { LANDS } from "../sim/data/lands.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { canSendMap } from "../sim/game.js";
 import { journeysOpen } from "../sim/journey-opening.js";
-import { journeyTile } from "../sim/journey-tiles.js";
+import { journeyStanding } from "../sim/journey-tiles.js";
 import { mapRun } from "../sim/outing.js";
 import type {
   CharacterId,
@@ -269,7 +269,7 @@ export function returnToRunEntry(state: GameState): ReturnEntry | null {
 export function returnToJourneyEntry(state: GameState): ReturnEntry | null {
   const journey = state.journey;
   if (journey === undefined) return null;
-  const { land } = journeyTile(journey.world.seed, journey.character.at);
+  const { land } = journeyStanding(journey);
   return {
     text: `Wróć do podróży · ${LANDS[land].name} · minuta ${clockMinute(journey)}`,
     address: screenAddress({

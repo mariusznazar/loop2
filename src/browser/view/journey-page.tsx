@@ -8,13 +8,12 @@
 import { useLayoutEffect } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { LANDS, landTemperatures } from "../sim/data/lands.js";
+import { JOURNEY_LANDS, LANDS, landTemperatures } from "../sim/data/lands.js";
 import type { CharacterId, GameState, ProgramId } from "../sim/types.js";
 import { useCardPick, useViewer, type ViewerMemory } from "./card-pick.js";
 import { JourneyCard, JourneyPhoneBar } from "./journey-card.js";
 import { LandsPicture } from "./journey-strip.js";
 import { screenAddress } from "./screen-address.js";
-import { JOURNEY_LANDS } from "./tile-list.js";
 
 export type JourneyPageProps = {
   /** The game state the page draws. */

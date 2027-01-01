@@ -28,8 +28,7 @@ import type { HintElement, HintId } from "../sim/data/hints.js";
 import { LANDS } from "../sim/data/lands.js";
 import { MAPS } from "../sim/data/maps.js";
 import { teamAndHolderAtRestart } from "../sim/game.js";
-import { hexDistance } from "../sim/hex.js";
-import { CAMP, journeyTile } from "../sim/journey-tiles.js";
+import { journeyStanding } from "../sim/journey-tiles.js";
 import { mapRun, shownRun } from "../sim/outing.js";
 import { solvingRequirements } from "../sim/solving.js";
 import { mapRunEnded } from "../sim/run-end.js";
@@ -270,11 +269,10 @@ function SolvingBar({ run }: { run: GameMapRun }) {
 
 /** „Las · 4 kafelki od obozu”: the land of the character's tile and its way from the camp (D-1473). */
 function JourneyPlace({ journey }: { journey: GameJourney }) {
-  const { at } = journey.character;
-  const land = LANDS[journeyTile(journey.world.seed, at).land].name;
+  const { land, tilesToCamp } = journeyStanding(journey);
   return (
     <p className="run-header-place">
-      {`${land} · ${fromCampText(hexDistance(at, CAMP))}`}
+      {`${LANDS[land].name} · ${fromCampText(tilesToCamp)}`}
     </p>
   );
 }

@@ -39,6 +39,7 @@ import {
   targetItem,
 } from "./skills.js";
 import { happened, sameRevelation } from "./revealing-events.js";
+import { JOURNEY_LESSONS, type JourneyLessons } from "./journey-opening.js";
 import { numberedGroup } from "./numbered-group.js";
 import { expandedProgram, isFunctionUse } from "./program-functions.js";
 import type { GameEvent } from "./run.js";
@@ -90,19 +91,22 @@ export type Repertoire = Understanding & {
 };
 
 /**
- * The Understanding of a new game (D-118): what the data gives no revealing event, less an action the
- * data mark with `notRevealedYet`, which no revealing event brings (`journey-opening.ts` gives the one
- * there is), in the order of its data — the condition "Zawsze", the action "Eksploruj" and the
- * archetype of the mage — and nothing else.
+ * The Understanding of a new game (D-118): what the data gives no revealing event, less the actions
+ * and the conditions that wait for the journeys (`lessons`), in the order of its data — the condition
+ * "Zawsze", the action "Eksploruj" and the archetype of the mage — and nothing else.
  */
-export function newUnderstanding(): Understanding {
+export function newUnderstanding(
+  lessons: Readonly<JourneyLessons> = JOURNEY_LESSONS,
+): Understanding {
   return {
     actions: (Object.keys(ACTIONS) as Action["kind"][]).filter((kind) => {
-      const { revealedBy, notRevealedYet } = ACTIONS[kind] as ActionDef;
-      return revealedBy === undefined && !notRevealedYet;
+      const { revealedBy } = ACTIONS[kind] as ActionDef;
+      return revealedBy === undefined && !lessons.actions.includes(kind);
     }),
     conditions: (Object.keys(CONDITIONS) as Condition["kind"][]).filter(
-      (kind) => (CONDITIONS[kind] as ConditionDef).revealedBy === undefined,
+      (kind) =>
+        (CONDITIONS[kind] as ConditionDef).revealedBy === undefined &&
+        !lessons.conditions.includes(kind),
     ),
     items: [],
     creatures: [],

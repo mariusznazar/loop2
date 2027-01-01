@@ -1,6 +1,6 @@
-// The scene of a journey: its landscape follows the land of the character's tile, and it ends as the
-// scene of a map run does. The world is that of one seed written here, and each test that rests on a
-// tile checks first that the world still draws it.
+// The scene of a journey: its landscape follows the land of the character's tile, and its fights and
+// its end show as those of a map run do. The world is that of one seed written here, and each test
+// that rests on a tile checks first that the world still draws it.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { SCENE_LAYOUTS } from "../../dist/browser/sim/data/scene-landscape.js";
@@ -17,6 +17,8 @@ import {
   endEffectBegins,
   momentBegins,
 } from "../../dist/browser/view/scene-moments.js";
+import { creatureEffect } from "../../dist/browser/view/scene-fight.js";
+import { sceneEffect } from "../../dist/browser/view/scene-gathering.js";
 import { sceneDrawing } from "../../dist/browser/view/scene-picture.js";
 import {
   aboutToEnter,
@@ -26,6 +28,7 @@ import {
   tripProgram,
   withJourney,
 } from "../sim/journey-fixture.mjs";
+import { fileOf, sceneOf } from "./scene-timeline-fixture.mjs";
 
 const SEED = 204219582;
 const CAMP = { q: 0, r: 0 };
@@ -51,8 +54,10 @@ function journeyOn(at, land) {
 
 const drawingOf = (state) => sceneDrawing(journeyShown(state));
 
-test("the scene of a journey takes the landscape of the first map of the kind of place of the land of the tile", () => {
+test("the scene of a journey takes the landscape of the map the land of the tile is shown as", () => {
   // decision: D-551 "A journey shows in the place of its scene what a map run shows there, the still picture being that of the kind of place of the land of the character's tile"
+  // decision: D-1490 "On a journey the scene shows the landscape of the land the character stands in, each land with one landscape, one time of day and one weather"
+  // decision: D-622 "A land of a journey takes the layout, the hour and the weather of the first map of its own kind of place, Las those of „Las”"
   for (const [at, land, mapId] of [
     [FOREST, "forest", "forest"],
     [WASTELAND, "wasteland", "wasteland"],
@@ -135,4 +140,90 @@ test("a journey that ended in a death ends the scene as a death on a map", () =>
     cold: true,
   });
   assert.equal(drawing.gold, 0);
+});
+
+/** A journey in `minute`, going on, attacked by a wolf in minute 2 where `attacked`. */
+function journeyFight(minute, attacked) {
+  const state = setOff(atCamp(tripProgram({}, always({ kind: "kick" }))));
+  const combat = { creatureId: "wolf", attackMinute: 2, resolveMinute: 7 };
+  return journeyShown(
+    withJourney(state, {
+      minute,
+      current: null,
+      paused: false,
+      discovery: null,
+      activeCombat: attacked ? combat : null,
+      lastCombat: attacked ? { ...combat, result: null } : null,
+    }),
+  );
+}
+
+const ATTACK = [{ kind: "attacked", minute: 2, creature: "wolf" }];
+
+/** One exchange of a wolf and a character that kicks it: a turn of each. */
+const EXCHANGE = {
+  kind: "turns",
+  result: {
+    exchanges: [
+      {
+        announced: 0,
+        defends: false,
+        creatureAction: { kind: "strike", damage: 3, characterHealth: 50 },
+        characterAction: {
+          ruleId: 1,
+          action: { kind: "kick" },
+          refill: false,
+          damage: 3,
+          creatureHealth: 20,
+          characterHealth: 50,
+          broke: false,
+        },
+      },
+    ],
+    outcome: "creatureDeparted",
+  },
+};
+
+/** The wolf's pictures among the things shown, each as its file and left edge. */
+const wolfIn = (shown) =>
+  shown.things
+    .filter((thing) => !("layers" in thing) && fileOf(thing).startsWith("wolf"))
+    .map((thing) => ({ file: fileOf(thing), x: thing.x }));
+
+test("the scene of a journey shows the turns of its fight, comes closer and keeps the two sides in their places", () => {
+  // decision: D-830 "Through the minutes of a fight the scene shows its real turns one after another"
+  const scene = sceneOf(journeyFight(1, false), { turns: EXCHANGE });
+  scene.read(1000, journeyFight(2, true), ATTACK);
+  // The run-in takes 300 ms and each turn 1000 ms, the kick's before the bite's; a blow lands in the
+  // last 500 ms of its turn.
+  const kicked = scene.at(1900);
+  assert.deepEqual(wolfIn(kicked), [{ file: "wolf-poses.png", x: 206 }]);
+  const bitten = scene.at(2900);
+  assert.deepEqual(wolfIn(bitten), [{ file: "wolf-bite.png", x: 199 }]);
+  assert.equal(bitten.view.width, 262.5);
+  // The next minute of the fight moves neither side.
+  const later = scene.read(2900, journeyFight(3, true)).at(2900);
+  assert.deepEqual(wolfIn(later), wolfIn(bitten));
+  assert.deepEqual(later.character, bitten.character);
+});
+
+test("the reading that starts a journey shows no effect, as one that starts a map run", () => {
+  const before = journeyFight(1, false);
+  const events = [{ kind: "journeyStarted", seed: SEED }, ...ATTACK];
+  assert.equal(
+    creatureEffect(before, journeyFight(2, true), events, 150, 100, 336),
+    null,
+  );
+  const gathered = [
+    { kind: "journeyStarted", seed: SEED },
+    {
+      kind: "activityFinished",
+      activity: {
+        kind: "rule",
+        ruleId: 1,
+        action: { kind: "gather", resource: "stick" },
+      },
+    },
+  ];
+  assert.equal(sceneEffect(before, before, gathered, 150), null);
 });
