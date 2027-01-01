@@ -30,7 +30,7 @@ import { MAPS } from "../sim/data/maps.js";
 import { teamAndHolderAtRestart } from "../sim/game.js";
 import { hexDistance } from "../sim/hex.js";
 import { CAMP, journeyTile } from "../sim/journey-tiles.js";
-import { shownRun } from "../sim/outing.js";
+import { mapRun, shownRun } from "../sim/outing.js";
 import { solvingRequirements } from "../sim/solving.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import { suppressedOn } from "../sim/surroundings.js";
@@ -129,7 +129,7 @@ export type RunHeaderProps = {
  * by the copy's program and by the backpack `restart` of the simulation measures it at.
  */
 export function restartMissing(state: GameState): string | null {
-  const run = state.run;
+  const run = mapRun(state);
   if (run === null) return null;
   const { holder } = teamAndHolderAtRestart(state, run);
   if (holder === undefined) return null;

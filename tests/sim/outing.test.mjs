@@ -486,7 +486,10 @@ test("an act in a journey goes only on a journey, and one that changes nothing g
   const nothing = (shown) => ({ state: shown, events: [] });
   assert.equal(inJourney(state, nothing).state, state);
   assert.throws(() => inJourney(camp(), nothing), /there is no journey/);
-  assert.throws(() => inJourney(state, end), /left no journey/);
+  const dropped = (shown) => ({ state: { ...shown, run: null }, events: [] });
+  assert.throws(() => inJourney(state, dropped), /left no journey/);
+  // „Zakończ” of a map run needs a map run, which a journey is not.
+  assert.throws(() => inJourney(state, end), /there is no map run/);
 
   const paused = acted(state, (shown) => setPaused(shown, true));
   assert.equal(paused.journey.paused, true);

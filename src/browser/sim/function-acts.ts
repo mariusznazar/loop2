@@ -50,10 +50,11 @@ import type {
   FunctionId,
   FunctionUse,
   GameMapRun,
+  ShownRun,
   GameState,
   GroupId,
   JoinedCondition,
-  MapRun,
+  OutingRun,
   Program,
   ProgramFunction,
   ProgramId,
@@ -65,7 +66,7 @@ import type {
 } from "./types.js";
 import { groupContent } from "./variable-edits.js";
 
-function requireRun(state: GameState, operation: string): GameMapRun {
+function requireRun(state: GameState, operation: string): ShownRun {
   if (!state.run) throw new Error(`${operation}: there is no map run`);
   return state.run;
 }
@@ -116,7 +117,7 @@ function contentOfGroup(
   group: RuleGroup,
   chosen: FunctionContent | undefined,
   kind: ProgramKind,
-  run: MapRun | null,
+  run: OutingRun | null,
 ): FunctionContent {
   const plain = groupContent(group);
   if (chosen === undefined) return plain;
@@ -360,7 +361,7 @@ export function unfoldUseInCopy(state: GameState, ruleId: RuleId): GameResult {
 function edition(
   edited: ProgramFunction,
   content: FunctionContent,
-  run: MapRun | null,
+  run: OutingRun | null,
 ): ProgramFunction {
   const {
     variables = edited.variables,

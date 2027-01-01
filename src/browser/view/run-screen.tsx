@@ -63,7 +63,7 @@ import type { GameEvent } from "../sim/run.js";
 import { backpackCap, backpackCount } from "../sim/character.js";
 import { suppressedHere } from "../sim/surroundings.js";
 import { shownRun } from "../sim/outing.js";
-import type { GameMapRun, GameState, RuleId, ShownRun } from "../sim/types.js";
+import type { GameState, RuleId, ShownRun } from "../sim/types.js";
 import type { Chronicle, PhoneTab } from "./chronicle.js";
 import { ReactTabBar, type Tab } from "./controls/react-tab-bar.js";
 import { countedName } from "./counted-name.js";
@@ -582,7 +582,7 @@ export function createRunScreen(
       events: readonly GameEvent[],
     ): void {
       const shown: GameState =
-        shownRun(state) === run ? state : { ...state, run: run as GameMapRun };
+        shownRun(state) === run ? state : { ...state, run };
       draw(shown, events);
       panel.update(shown, events);
     },

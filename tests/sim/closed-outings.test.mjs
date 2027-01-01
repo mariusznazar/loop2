@@ -33,7 +33,7 @@ function team(chest = {}) {
   state = createCharacter(state, "Ola").state;
   return completedByAll({
     ...state,
-    solvedMaps: ["forestEdge", "forest"],
+    solvedMaps: ["forestEdge", "forest", "forestDeep"],
     team: { ...state.team, chest: { pieces: chest } },
   });
 }

@@ -88,6 +88,7 @@ const TABLE = {
     "passJourneyTime",
     "advanceJourney",
     "settleJourneyDeath",
+    "journeyRestartShortage",
   ],
   "hex.js": [
     "offsetToAxial",
@@ -476,7 +477,12 @@ const journeys = [];
     withEdgeSolved(newKnowingGame()),
     clone(PROGRAMS[1]),
   );
-  const team = g.createCharacter(set.state, NAMES[0]).state;
+  const created = g.createCharacter(set.state, NAMES[0]).state;
+  // „Las — głębiej” solved, which opens the journeys.
+  const team = {
+    ...created,
+    solvedMaps: [...created.solvedMaps, "forestDeep"],
+  };
   call("journey.js", "startJourney", [team, { characterId: 1 }, T]);
   let going = ns["journey.js"].startJourney(team, { characterId: 1 }, T).state;
   journeys.push(going);
@@ -512,6 +518,7 @@ assert.ok(journeys.at(-1).journey.completion, "a journey ended by the return");
 assert.ok(journeys.at(-2).journey.death, "a journey ended by a death");
 for (const s of journeys) {
   call("journey.js", "restartJourney", [s, T_OTHER]);
+  call("journey.js", "journeyRestartShortage", [s, s.journey]);
   call("journey.js", "endJourney", [s]);
   call("journey.js", "setJourneyPaused", [s, true]);
   call("journey.js", "setJourneyPaused", [s, false]);

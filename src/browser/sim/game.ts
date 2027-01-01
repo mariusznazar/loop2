@@ -62,6 +62,7 @@ import {
   zeroCounts,
 } from "./programs.js";
 import { expandedProgram } from "./program-functions.js";
+import { mapRun } from "./outing.js";
 import { programById } from "./program-lookup.js";
 import { withRecipe } from "./map-recipe.js";
 import { mixSeed } from "./random.js";
@@ -123,8 +124,9 @@ export function canSendMap(
 }
 
 function requireRun(state: GameState, name: string): GameMapRun {
-  if (!state.run) throw new Error(`${name}: there is no map run`);
-  return state.run;
+  const run = mapRun(state);
+  if (!run) throw new Error(`${name}: there is no map run`);
+  return run;
 }
 
 /** The rules whose action started in `event`: in a round of a fight the acting one and the defending one. */
@@ -570,11 +572,13 @@ export function end(state: GameState): GameResult {
  * mark of a map run begun paused for the tutorial, which a later „Pauza” does not set again.
  */
 export function setPaused(state: GameState, paused: boolean): GameResult {
-  const { run } = state;
-  if (!run) return { state, events: [] };
+  if (!state.run) return { state, events: [] };
+  const run = mapRun(state);
   const resumed = !paused && {
     discovery: null,
-    ...(run.pausedForTutorial && { run: { ...run, pausedForTutorial: false } }),
+    ...(run?.pausedForTutorial && {
+      run: { ...run, pausedForTutorial: false },
+    }),
   };
   return { state: { ...state, paused, ...resumed }, events: [] };
 }
@@ -598,7 +602,7 @@ export function setPace(state: GameState, pace: Pace): GameResult {
  * RangeError.
  */
 export function settleDeath(state: GameState, nowMs: number): GameResult {
-  const run = state.run;
+  const run = mapRun(state);
   if (!run?.death || run.deathSettlement) return { state, events: [] };
   requireSafeMoment(nowMs, "settleDeath");
   const died = state.team.characters.find(
@@ -625,7 +629,7 @@ export function settleDeath(state: GameState, nowMs: number): GameResult {
  * integers, is a RangeError.
  */
 export function settleCompletion(state: GameState, nowMs: number): GameResult {
-  const run = state.run;
+  const run = mapRun(state);
   if (!run?.completion || run.solvedMapRun || run.completionSettlement)
     return { state, events: [] };
   requireSafeMoment(nowMs, "settleCompletion");
@@ -697,12 +701,8 @@ export function requireMinutes(name: string, minutes: number): void {
  * map run completes or a discovery pauses the game, time stops there and nothing carries over.
  */
 export function passRealTime(state: GameState, realMs: number): GameResult {
-  if (
-    !state.run ||
-    mapRunEnded(state.run) ||
-    state.paused ||
-    !realTimePasses(realMs)
-  ) {
+  const run = mapRun(state);
+  if (!run || mapRunEnded(run) || state.paused || !realTimePasses(realMs)) {
     return { state, events: [] };
   }
   const { minutes, realMsCarry } = minutesOfRealTime(state, realMs);
@@ -735,11 +735,12 @@ export function advanceMinutes(
   minutes: number,
 ): GameResult & Fought {
   requireMinutes("advanceMinutes", minutes);
-  if (!state.run || mapRunEnded(state.run) || minutes === 0)
+  const before = mapRun(state);
+  if (!before || mapRunEnded(before) || minutes === 0)
     return { state, events: [] };
-  const map = mapOf(state.run.mapId);
-  const span = passMinutes(state, state.run, map, minutes);
-  const run = runAfterSpan(state.run, span);
+  const map = mapOf(before.mapId);
+  const span = passMinutes(state, before, map, minutes);
+  const run = runAfterSpan(before, span);
   let next: GameState = { ...span.state, run };
   if (span.revealed)
     next = { ...next, discovery: span.revealed, paused: !mapRunEnded(run) };

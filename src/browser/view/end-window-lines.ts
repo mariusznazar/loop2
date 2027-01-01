@@ -4,15 +4,14 @@
  * place. Pure: each function reads its arguments and draws nothing, and nothing runs when the module
  * is imported.
  */
-import { backpackCap } from "../sim/character.js";
 import { ACTIONS } from "../sim/data/actions.js";
 import { BALANCE } from "../sim/data/balance.js";
 import { JOURNEY, LANDS } from "../sim/data/lands.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { filledRule } from "../sim/function-variables.js";
 import { type MapDef } from "../sim/data/map-defs.js";
-import { teamAtRunStop } from "../sim/gear.js";
 import { hexDistance } from "../sim/hex.js";
+import { journeyRestartShortage } from "../sim/journey.js";
 import { CAMP, journeyTile } from "../sim/journey-tiles.js";
 import { RETURNED_TO_CAMP } from "../sim/now-next.js";
 import { mapRun, shownRun } from "../sim/outing.js";
@@ -20,8 +19,6 @@ import { innerRuleId, isFunctionUse } from "../sim/program-functions.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import { solvingRequirements } from "../sim/solving.js";
 import { MINUTE_KINDS } from "../sim/run-record.js";
-import { suppressedHere } from "../sim/surroundings.js";
-import { NO_TRIP_LIMITS, tripMissing } from "../sim/trip.js";
 import type {
   GameJourney,
   GameMapRun,
@@ -120,31 +117,13 @@ export function journeyLines(run: ShownRun): string[] {
 
 /**
  * „Brakuje do kompletu: …” for the „Restart” of the journey shown in `state`, or null where it works
- * (D-179): measured as the restart of the simulation takes the things, at the camp of a new world, by
- * the skills the journey went with or, after a death that took everything, those left to the character.
+ * (D-179).
  */
 export function journeyRestartMissing(
   state: GameState,
   journey: GameJourney,
 ): string | null {
-  const character = teamAtRunStop(state).characters.find(
-    ({ id }) => id === journey.character.id,
-  );
-  if (character === undefined) return null;
-  const { traits, skills } =
-    journey.deathSettlement?.kind === "progressLost"
-      ? character
-      : journey.character;
-  const height = backpackCap(
-    { traits, skills, gear: character.gear },
-    suppressedHere({ world: journey.world, character: { at: CAMP } }),
-  );
-  const missing = tripMissing(
-    journey.copy.program.tripPlan,
-    state.team.chest,
-    height,
-    NO_TRIP_LIMITS,
-  );
+  const missing = journeyRestartShortage(state, journey);
   return missing.length === 0
     ? null
     : `Brakuje do kompletu: ${itemList(missing)}.`;

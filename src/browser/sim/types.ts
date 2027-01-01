@@ -1156,8 +1156,11 @@ export type GameState = {
   team: Team;
   /** The id the next created character takes. */
   nextCharacterId: CharacterId;
-  /** null = no map run. */
-  run: GameMapRun | null;
+  /**
+   * The manual map run, and in a state of `journeyShown` the journey in its place; null = neither. What
+   * needs a map run reads it by `mapRun`.
+   */
+  run: ShownRun | null;
   /**
    * The one journey of the game; absent without one. The saved document holds its world in a form of its
    * own (`savedGame`, D-1168).

@@ -7,10 +7,7 @@ import { programById } from "./program-lookup.js";
 import { reconcileWritten } from "./programs.js";
 import type { GameJourney, GameMapRun, GameState, ShownRun } from "./types.js";
 
-/**
- * The run a shown state holds, a journey included. `GameState.run` is typed as a map run alone, which a
- * state of `journeyShown` does not keep to, so whoever may be given one reads the run here.
- */
+/** The run a shown state holds: the map run, or in a state of `journeyShown` the journey. */
 export function shownRun(state: GameState): ShownRun | null {
   return state.run;
 }
@@ -54,8 +51,7 @@ export function journeyShown(state: GameState): GameState | null {
   const { ruleCounts, ruleFaults, paused, discovery, realMsCarry } = journey;
   const shown: GameState = {
     ...rest,
-    // Typed as the map run it stands in the place of; `shownRun` gives its own type back.
-    run: journey as unknown as GameMapRun,
+    run: journey,
     ruleCounts,
     countsProgram: null,
     ruleFaults,

@@ -154,7 +154,7 @@ export function enterActive(
  * for its link to the screen of the run (D-287); null where no run stands. Pure.
  */
 export function runNote(state: GameState): RunNote | null {
-  const run = state.run;
+  const run = mapRun(state);
   if (run === null) return null;
   return {
     parts: runWaitingParts(run.mapId),

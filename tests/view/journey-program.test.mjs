@@ -46,7 +46,7 @@ const NO_STREAK = "Zmiana zeruje passę tego przejścia.";
 /** Ala at the camp, every map solved, with program 1 „A” of `program` and the function „Zdobądź”. */
 function atCamp(program = PLAIN) {
   const state = gameWith([saved(1, "A", program)], [GATHER]);
-  return { ...state, solvedMaps: ["forestEdge", "forest"] };
+  return { ...state, solvedMaps: ["forestEdge", "forest", "forestDeep"] };
 }
 
 const away = (program) => setOff(atCamp(program));

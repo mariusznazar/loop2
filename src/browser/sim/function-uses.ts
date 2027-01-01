@@ -14,7 +14,7 @@ import type {
   FunctionId,
   FunctionUse,
   FunctionVariable,
-  MapRun,
+  OutingRun,
   Program,
   ProgramFunction,
   RuleGroup,
@@ -26,8 +26,8 @@ import type {
 /** What may stand in for an initial value that does not fit: the things discovered, and the map run. */
 export type Discovered = {
   items: readonly string[];
-  /** The map run the use stands in, whose map has to have a resource asked of it (D-990). */
-  run?: MapRun | null;
+  /** The run the use stands in; the map of a map run has to have a resource asked of it (D-990). */
+  run?: OutingRun | null;
 };
 
 const NOTHING_DISCOVERED: Discovered = { items: [] };

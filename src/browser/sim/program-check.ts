@@ -777,7 +777,7 @@ function refuseOutsideKind(program: Program, programKind: ProgramKind): void {
  */
 export function checkProgram(
   value: unknown,
-  run: MapRun | null,
+  run: OutingRun | null,
   previous: Program | null = null,
   programKind: ProgramKind = "map",
   functions: readonly ProgramFunction[] = [],
@@ -909,7 +909,7 @@ function contentBy(
  */
 export function checkFunctionContent(
   value: unknown,
-  run: MapRun | null,
+  run: OutingRun | null,
   previous: FunctionContent | null,
   programKind: ProgramKind,
 ): FunctionContent {

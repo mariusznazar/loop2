@@ -27,7 +27,7 @@ import { mapRunEnded } from "./run-end.js";
 import { programById, sameData } from "./program-lookup.js";
 import type {
   CharacterId,
-  GameMapRun,
+  ShownRun,
   GameState,
   Program,
   ProgramId,
@@ -581,7 +581,7 @@ export function zeroCounts(program: Program): GameState["ruleCounts"] {
  * the beaten attacks, the pieces made and extracted on the map and the count of those fed. The run
  * given is not changed.
  */
-function zeroedProgress<Run extends GameMapRun>(run: Run): Run {
+function zeroedProgress<Run extends ShownRun>(run: Run): Run {
   return {
     ...withFedStreakZeroed(nothingCounted(run)),
     streak: 0,
@@ -594,7 +594,7 @@ function zeroedProgress<Run extends GameMapRun>(run: Run): Run {
  * journey, which no streak ends, tells of none.
  */
 function streakLost(
-  run: GameMapRun,
+  run: ShownRun,
   cause: "programChanged" | "programSwitched",
 ): GameEvent[] {
   if (run.streak === 0 || "world" in run) return [];
@@ -614,7 +614,7 @@ function streakLost(
  */
 export function withCopyReplaced(
   state: GameState,
-  run: GameMapRun,
+  run: ShownRun,
   copy: ProgramCopy,
 ): GameResult {
   const counters = ({ program }: ProgramCopy) => [
@@ -684,7 +684,7 @@ export function programHasChangesCopyLacks(state: GameState): boolean {
   );
 }
 
-function requireMapRun(state: GameState, operation: string): GameMapRun {
+function requireRun(state: GameState, operation: string): ShownRun {
   if (!state.run) throw new Error(`${operation}: there is no map run`);
   return state.run;
 }
@@ -699,7 +699,7 @@ function requireMapRun(state: GameState, operation: string): GameMapRun {
  * program gone.
  */
 export function saveCopyIntoProgram(state: GameState): GameResult {
-  const run = requireMapRun(state, "saveCopyIntoProgram");
+  const run = requireRun(state, "saveCopyIntoProgram");
   const owner = programById(state.programs, run.copy.programId);
   if (!owner)
     throw new Error("saveCopyIntoProgram: the copy's program is gone");
@@ -740,7 +740,7 @@ export function saveCopyAsNewProgram(
   state: GameState,
   text: string,
 ): GameResult {
-  const run = requireMapRun(state, "saveCopyAsNewProgram");
+  const run = requireRun(state, "saveCopyAsNewProgram");
   if (!copyHasUnsavedChanges(state))
     throw new Error("saveCopyAsNewProgram: the copy has no unsaved changes");
   const checked = programName(state.programs, text);
@@ -786,7 +786,7 @@ export function saveCopyAsNewProgram(
  * map run, without unsaved changes and with the copy's program gone.
  */
 export function discardCopyChanges(state: GameState): GameResult {
-  const run = requireMapRun(state, "discardCopyChanges");
+  const run = requireRun(state, "discardCopyChanges");
   if (programById(state.programs, run.copy.programId) === undefined)
     throw new Error("discardCopyChanges: the copy's program is gone");
   if (!copyHasUnsavedChanges(state))
@@ -808,7 +808,7 @@ export function switchProgram(
   state: GameState,
   programId: ProgramId,
 ): GameResult {
-  const run = requireMapRun(state, "switchProgram");
+  const run = requireRun(state, "switchProgram");
   if (mapRunEnded(run)) throw new Error("switchProgram: the map run has ended");
   const chosen = requireProgramOfKind(state, programId, "map", "switchProgram");
   if (run.copy.programId === programId)

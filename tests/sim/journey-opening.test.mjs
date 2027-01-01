@@ -11,7 +11,10 @@ import {
   setProgram,
   withSaveTime,
 } from "../../dist/browser/sim/game.js";
-import { advanceJourney } from "../../dist/browser/sim/journey.js";
+import {
+  advanceJourney,
+  startJourney,
+} from "../../dist/browser/sim/journey.js";
 import { journeysOpen } from "../../dist/browser/sim/journey-opening.js";
 import {
   advanceLoopRun,
@@ -90,6 +93,16 @@ test("the journeys are open once „Las — głębiej” is solved, and not befo
   assert.equal(journeysOpen([]), false);
   assert.equal(journeysOpen(["forestEdge", "forest", "forestPack"]), false);
   assert.equal(journeysOpen(["forestEdge", "forest", "forestDeep"]), true);
+});
+
+test("no journey starts while the journeys are not open", () => {
+  // decision: D-1471 "A character can go on a journey once the map „Las — głębiej” is solved, and every land stands in the world from the first journey, a land whose map the player has not solved included."
+  const state = atCamp(tripProgram({}, always({ kind: "wander" })));
+  const closed = { ...state, solvedMaps: ["forestEdge", "forest"] };
+  assert.throws(
+    () => startJourney(closed, { characterId: 1 }, REAL_MS),
+    /journeys are not open/,
+  );
 });
 
 test("the minute that solves „Las — głębiej” reveals „Idź — obóz”, and nothing else", () => {

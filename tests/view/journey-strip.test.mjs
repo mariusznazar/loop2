@@ -87,7 +87,7 @@ test("with the journeys open the strip „Podróż” stands over the regions an
 test("before „Las — głębiej” is solved no strip „Podróż” stands", async () => {
   // decision: D-1471 "A character can go on a journey once the map „Las — głębiej” is solved"
   await withPage(async (page) => {
-    await mount(page, camp());
+    await mount(page, { ...camp(), solvedMaps: ["forestEdge", "forest"] });
     assert.ok(page.root.querySelector(".region-strips"), "the regions stand");
     assert.equal(page.root.querySelector(".journey-strip"), null);
   });

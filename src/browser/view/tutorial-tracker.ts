@@ -368,8 +368,7 @@ function entryLets(archetype: ArchetypeId, place: Place | null): boolean {
  */
 function leftByReload(state: GameState): boolean {
   return (
-    state.run !== null &&
-    state.run.pausedForTutorial &&
+    mapRun(state)?.pausedForTutorial === true &&
     mapRunGoesOn(state) &&
     !state.hints.shown.includes("firstRunSteps")
   );

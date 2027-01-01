@@ -107,7 +107,8 @@ test("#/mapy/podroz opens the page of a journey, and Siedziba before the journey
     "journeyPage",
     "#/mapy/podroz",
   ]);
-  assert.deepEqual(await landed(camp(), "#/mapy/podroz"), [
+  const closed = { ...camp(), solvedMaps: ["forestEdge", "forest"] };
+  assert.deepEqual(await landed(closed, "#/mapy/podroz"), [
     "headquarters",
     "#/",
   ]);
