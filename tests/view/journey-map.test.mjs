@@ -275,7 +275,7 @@ const FAR = { q: 16, r: 0 };
 // draws the surroundings, an arrow or a tile of any size.
 test("on a computer the card shows the surroundings and „Powiększ” the whole world with its lands", async () => {
   // decision: D-1476 "On a journey the small drawing of the map shows the surroundings of the character, with an arrow to the camp and the distance, and „Powiększ” shows the whole discovered world with its lands."
-  // decision: D-1100 "On a journey the window shows the whole discovered world (D-1476)"
+  // decision: D-1100 "On a journey the window shows the whole discovered world (D-1476) and always fits all of it, and a tile in it has an upper size limit."
   const state = journey(FAR, ...row(1, 15));
   const whole = terrainPicture(journeyShown(state));
   await onCard(state, {}, async (card) => {
@@ -361,6 +361,8 @@ test("on a phone the card holds the whole world, with the character in the middl
 // or keeps „Pokaż postać” once the character is shown.
 test("a pan keeps the same tiles in the frame while the world grows each way, until „Pokaż postać”", async () => {
   // decision: D-1595 "In the phone layout (D-396) the player pans the world of a journey with a finger in its frame, to the side too, and „Pokaż postać” returns to the character."
+  // decision: D-1100 "The world of a journey stands there in a frame in which the player pans it (D-1595)."
+  // decision: D-19 "In the phone layout (D-396) the player also pans the drawing of the world of a journey in its frame (D-1595)."
   await onCard(
     journey(FAR, ...row(1, 15)),
     PHONE,

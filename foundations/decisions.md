@@ -13748,7 +13748,7 @@ From the entry on the drawing shows the icon of those fed on the map, which foll
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-993 · derives from D-1090 · derives from D-1595
-- **Verification:** invariants: terrain-drawing-numbers. No invariant and no test checks hovering and a tap as a real browser delivers them, or what the player does on the drawing other than a click. An agent compares a change with that part:
+- **Verification:** invariants: terrain-drawing-numbers. No invariant and no test checks hovering, a tap and the pan of the world of a journey as a real browser delivers them, or what the player does on the drawing other than a click and that pan. An agent compares a change with that part:
   - complies: in a browser, hovering a tile marks its row in the list of revealed tiles, and hovering that row marks the tile, while the tab „Teren” of the area under the world on the screen of a map run is picked (D-311); in a browser with touch at a page area 360 px wide, a tap with a finger on a revealed tile marking its row in that list and the line under the drawing giving its numbers, and a tap elsewhere taking the mark off
   - violates: a double click or a drag on a tile that sends the character there or changes the program; a tap on a tile in a browser with touch that leaves its row unmarked, or a mark that stays after a tap elsewhere
 - **Origin:** none
@@ -14683,8 +14683,8 @@ On a journey the window shows the whole discovered world (D-1476) and always fit
 - **Relations:** derives from D-19 · derives from D-311 · derives from D-396 · derives from D-368 · derives from D-1476 · derives from D-1595
 - **Verification:** No invariant and no test checks the place and the look of the button and of the window,
   the sizes of the window and of the drawings in both layouts, the pace of the map run with the window
-  open, that a discovery leaves it open, or that a click outside it acts where it lands. An agent compares
-  a change with that part:
+  open, that a discovery leaves it open, that a click outside it acts where it lands, or that the window of
+  a journey always fits the whole world. An agent compares a change with that part:
   - complies: at a page area of 1280 × 720 px the window of a map of 6 × 6 tiles showing the whole drawing
     and the line of the tile under the cursor with nothing to scroll, and at a page area 360 px wide the
     drawing as wide as the content of its card
