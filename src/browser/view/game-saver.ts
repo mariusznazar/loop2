@@ -2,8 +2,8 @@
  * The saver of the game state on the server (D-207, D-208, D-209, D-210, D-211, D-97): one save
  * request at a time, every moment of saving during one coalesced into one more save after its answer,
  * except a moment asked for during the save before a logout that goes on, which is dropped (D-207); a
- * check every 30 real seconds, made only while a manual map run passes, and at a hidden page, that
- * sends only a changed state or the state of a save that failed, and then takes the place of the
+ * check every 30 real seconds, made only while a manual map run or a journey passes, and at a hidden
+ * page, that sends only a changed state or the state of a save that failed, and then takes the place of the
  * planned retry, so that one request waits at a time (D-207, D-208); each document holding the
  * clock's moment as its save time, which changes no state (D-248). The sentence of what the player
  * sees of saving and the planned retry are kept by `save-failures.ts`. An exception of its own code
@@ -46,8 +46,8 @@ export type GameSaverOptions = {
   /** The real moment of the clock's latest reading, the one `read` has just made (D-248). */
   readonly moment: () => number;
   /**
-   * A manual map run passes now: present, not ended, not paused. The 30-second rhythm checks only
-   * then; the earning loops are saved at the player's acts, at the end of each of their map runs,
+   * A manual map run or a journey passes now: present, not ended, not paused, and a journey with its
+   * screen shown. The 30-second rhythm checks only then; the earning loops are saved at the player's acts, at the end of each of their map runs,
    * when a waiting one sets off and at a hidden page, and the work of the camp by a rhythm of 5 real
    * minutes that the store of the game state keeps (D-207). `check` itself and the hidden page do not
    * ask it.
