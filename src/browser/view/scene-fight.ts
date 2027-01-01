@@ -26,7 +26,7 @@ export type SceneCreature = {
 const CREATURES: Record<CreatureId, SceneCreatureSheets> = SCENE_CREATURES;
 
 /**
- * The creature that stands in the scene, from the map run: it stands through the minutes of the combat;
+ * The creature that stands in the scene, from the run shown: it stands through the minutes of the combat;
  * after the combat has ended with the character's death it stands beside the dead mage, and where the
  * map run was solved in the minutes of a combat, a combat that has no result, it stands where it stood.
  * Any other end of a combat leaves none.
@@ -50,7 +50,7 @@ export function creatureOf(
 }
 
 /**
- * The creature that lies beaten in the scene, read from the last fight of the map run: at a stop at a
+ * The creature that lies beaten in the scene, read from the last fight of the run shown: at a stop at a
  * discovery or a completion in the very minute the fight ended with its defeat; null otherwise (D-316).
  */
 export function lyingOf(
