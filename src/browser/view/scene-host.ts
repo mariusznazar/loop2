@@ -2,17 +2,19 @@
  * The scene's host: the one object of the page that owns the canvas of the scene, its pictures, its
  * memory and its loop of frames, a memory of the page that game views built one after another share
  * (D-407, D-532). It decides when a frame is drawn (D-555) and at what times; what the frame holds
- * comes from `scene-timeline.ts` and the drawing from a stage, opened for the map of the run: another
- * map takes its place with a new stage on the same context (D-550). It also knows why the scene
+ * comes from `scene-timeline.ts` and the drawing from a stage, opened for the map of the scene, the
+ * run's own or on a journey that of the land of the tile (`sceneMapOf`): another map takes its place
+ * with a new stage on the same context (D-550). It also knows why the scene
  * cannot be drawn (D-551) and tells the screen when the effect of a moment is over. All it takes from the
  * browser comes in as arguments, so its life is checked without one.
  */
 import { MAPS } from "../sim/data/maps.js";
 import type { MapId } from "../sim/data/maps.js";
+import { shownRun } from "../sim/outing.js";
 import type { GameEvent } from "../sim/run.js";
 import type { GameState } from "../sim/types.js";
 import { errorWords } from "./last-resort.js";
-import { mapLandscape, mapLook } from "./map-landscape.js";
+import { mapLandscape, mapLook, sceneMapOf } from "./map-landscape.js";
 import type { LandscapeTables } from "./map-landscape.js";
 import type { SceneHour, SceneLook } from "./scene-look.js";
 import type { MomentShown } from "./scene-memory.js";
@@ -74,7 +76,7 @@ export type SceneSnapshot = { readonly condition: SceneCondition };
 export type SceneElements = SceneShown["elements"];
 
 export type SceneHost = {
-  /** The player came to the screen of a map run; nothing where the player is on it already. */
+  /** The player came to the screen of a map run or a journey; nothing where the player is on it already. */
   enter: () => void;
   /** The player left that screen. */
   leave: () => void;
@@ -225,7 +227,7 @@ function createGuard(failed: (error: unknown) => void) {
 }
 
 /**
- * The canvas, the pictures, the map of the run and the stage for it, and the causes for which the
+ * The canvas, the pictures, the map of the scene and the stage for it, and the causes for which the
  * stage cannot draw.
  */
 function createDrawing(
@@ -235,7 +237,7 @@ function createDrawing(
 ) {
   let canvas: HTMLCanvasElement | null = null;
   let context: WebGL2RenderingContext | null = null;
-  /** The map of the run with the landscape it is shown in; null before the first run read. */
+  /** The map of the scene with its landscape; null before the first run read. */
   let map: { id: MapId; landscape: StageLandscape } | null = null;
   let stage: Stage | null = null;
   /** The map the stage was opened for. */
@@ -259,7 +261,7 @@ function createDrawing(
       changed();
     },
   });
-  /** Asks for the pictures the map of the run still lacks. */
+  /** Asks for the pictures the map of the scene still lacks. */
   const load = () => {
     if (map !== null) set.load(map.landscape.kind);
   };
@@ -302,7 +304,7 @@ function createDrawing(
   return {
     canvas: () => canvas,
     load,
-    /** Takes the map of the run; true where it is another than before. */
+    /** Takes the map of the scene; true where it is another than before. */
     follow(id: MapId): boolean {
       if (id === map?.id) return false;
       map = { id, landscape: mapLandscape(MAPS[id], deps.landscapes) };
@@ -526,13 +528,15 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
     return taken?.value === true;
   }
 
-  /** Takes the map of the run of `state`, where it has one; null where that fails. */
+  /** Takes the map of the scene of `state`, where it holds a run; null where that fails. */
   function followMap(state: GameState): { value: boolean } | null {
-    const id = state.run?.mapId;
-    return guard.run(() => id !== undefined && drawing.follow(id));
+    return guard.run(() => {
+      const run = shownRun(state);
+      return run !== null && drawing.follow(sceneMapOf(run));
+    });
   }
 
-  /** A new try of everything that failed, at an entry to the screen of a map run. */
+  /** A new try of everything that failed, at an entry to the screen of the scene. */
   function tryAgain(): void {
     const failed = drawing.has("scene-error");
     drawing.retry();

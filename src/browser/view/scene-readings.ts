@@ -9,9 +9,9 @@ import type { GameState } from "../sim/types.js";
 import {
   advanceMemory,
   firstMemory,
+  memoryAnew,
   momentSettled,
   propsStand,
-  restartedMemory,
   runsEnded,
 } from "./scene-memory.js";
 import type { MomentShown, SceneMemory } from "./scene-memory.js";
@@ -78,11 +78,10 @@ export function createReadings(
       if (state === memory?.lastState && (known || events.length === 0))
         return false;
       const now = instant();
-      let before: SceneMemory;
-      if (memory === null) before = firstMemory(state, events);
-      else if (!known && events.some((e) => e.kind === "mapRunStarted"))
-        before = restartedMemory(memory, state);
-      else before = walkSettled(memory, now);
+      const before =
+        memory === null
+          ? firstMemory(state, events)
+          : (memoryAnew(memory, state, events) ?? walkSettled(memory, now));
       drawing = sceneDrawing(state);
       memory = advanced(before, state, events, now);
       if (owesProps) memory = propsStand(memory);
