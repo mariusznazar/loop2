@@ -1,0 +1,17 @@
+50	4	.agents/skills/loop2-play/SKILL.md
+50	4	.claude/skills/loop2-play/SKILL.md
+34	13	foundations/decisions.md
+18	10	guidelines/styleguide-browser-view.md
+89	2	src/browser/journey-map.css
+5	5	src/browser/run-screen.css
+58	0	src/browser/view/camp-arrow.ts
+114	0	src/browser/view/journey-pan.ts
+257	0	src/browser/view/journey-world-frame.tsx
+86	23	src/browser/view/map-card.tsx
+31	4	src/browser/view/terrain-drawing.tsx
+28	5	src/browser/view/terrain-picture.ts
+30	4	src/browser/view/tile-list.ts
+7	1	tests/browser/screen-layout.test.mjs
+525	0	tests/view/journey-map.test.mjs
+92	0	tests/view/journey-pan.test.mjs
+14	35	tests/view/journey-terrain.test.mjs
