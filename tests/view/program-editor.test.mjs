@@ -1273,7 +1273,7 @@ test("the actions of the pick stand in seven named groups, in the order of D-290
 test("the conditions of the pick stand in four named groups, in the order of D-290", () => {
   // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Miejsce wyposażenia; Plecak — Zapas, Wolne miejsca w plecaku; Teren — Tu leży, Czas palenia ogniska, Ognisko tutaj; and Inne — Zawsze, Zdrowie przeciwnika."
   // decision: D-290 "„Ugotuj” and „Ugotuj w garnku” stand in this order right after „Zjedz” in Żywność, and the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało."
-  // decision: D-376 "Every character has „Działanie potrawy”: 0 to 240 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1023), 0 where none works."
+  // decision: D-376 "Every character has „Działanie potrawy”: 0 to 480 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1023), 0 where none works."
   // decision: D-290 "„Rozbierz — ognisko” stands last in Ogień, „Rzuć” right after „Uderz” in Walka, „Przywołaj” right after „Wyczuj” and „Wielka odnowa” right after „Odnów” in Czary, and the condition „Czas do możliwej napaści” last in Inne."
   // decision: D-290 "„Idź — piec” stands right after „Idź — ognisko” in Ruch, „Rozpal — piec”, „Dołóż do pieca” and „Rozdmuchaj — piec” in this order right after „Zasil” in Ogień, „Przekuj” in Wytwarzanie, and the conditions „Czas palenia pieca” and „Piec tutaj” right after those of the campfire in Teren."
   // decision: D-290 "„Przeciwnik szykuje” stands right after „Zdrowie przeciwnika” in Inne. „Wytrzymałość” stands right after „Energia natury” in Ciało."
