@@ -97,6 +97,7 @@ function goingOn(game) {
   game.discovery.items = ["moss"];
   game.discovery.creatures = ["wolf"];
   const { character } = game.run;
+  character.backpack.stew = 1;
   character.gear.torso = "leatherTunic";
   character.gearPieces.torso = {
     kind: "leatherTunic",
@@ -291,8 +292,8 @@ function journeyEnded(game) {
 
 /**
  * The full documents with a journey, beside `DOCUMENTS`: only their places of the journey are taken out,
- * since every other one stands in those. An earlier version holds no journey, so they are read under the
- * current one alone.
+ * since every other one stands in those. A version up to 49 holds no journey and the reader treats one of
+ * version 50 as one of the current version, so they are read under the current one alone.
  */
 export const JOURNEY_DOCUMENTS = {
   "a journey going on with unsaved changes of its copy": journeyAlone(
