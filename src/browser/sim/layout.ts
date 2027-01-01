@@ -1,4 +1,4 @@
-import { hexDistance, offsetToAxial } from "./hex.js";
+import { hexDistance, offsetToAxial, sameHex } from "./hex.js";
 import { nextRandom, streamState } from "./random.js";
 import type { MapDef, MapResourceDef } from "./data/map-defs.js";
 import type { Hex, Tile } from "./types.js";
@@ -7,7 +7,8 @@ import type { Hex, Tile } from "./types.js";
  * Draws the tiles of a map from a seed. The draw order is a contract (D-22):
  * 1. tiles row-major; 2. per tile, per resource in the map's array order, one draw
  * (`u < density` puts the resource's full stock, unless the tile is nearer the map's
- * furnace than the resource may lie); 3. per resource in array order with density > 0
+ * furnace than the resource may lie, or is the tile of those fed and the resource is kept
+ * off it); 3. per resource in array order with density > 0
  * that no tile has, one draw picks the tile among those it may lie on; 4. a fixed
  * entrance, no draw, or one row-major tile for a random entrance.
  */
@@ -38,9 +39,11 @@ export function drawLayout(
 
   const furnace =
     map.furnace && offsetToAxial(map.furnace.col, map.furnace.row);
+  const fedAt = map.fed && offsetToAxial(map.fed.at.col, map.fed.at.row);
   const mayLie = (resource: MapResourceDef, tile: Tile): boolean =>
-    !furnace ||
-    hexDistance(tile.at, furnace) >= (resource.minFurnaceDistance ?? 0);
+    !(resource.offFedTile && fedAt && sameHex(tile.at, fedAt)) &&
+    (!furnace ||
+      hexDistance(tile.at, furnace) >= (resource.minFurnaceDistance ?? 0));
 
   for (const tile of tiles) {
     for (const resource of map.resources) {

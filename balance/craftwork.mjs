@@ -4,7 +4,8 @@
 // first level does it (D-794), and what a character is given: the stone of a craftsman's flint (D-438)
 // and the first lantern of a cook (D-1098). A dish is made from the stock beside them, one portion for
 // the pieces its row names, with no branch, no chance and no campfire, on the maps that stand after the
-// one where the player meets the cook (D-1292). Each thing is
+// one where the player meets the cook (D-1292). The meat a list asks for is gathered as carcasses and
+// dressed from them, with no branch and no chance (D-1352). Each thing is
 // read from the data: it is the work of another archetype where no skill of the given archetype grows
 // its making and a skill of another one does, and a craftsman's thing where some archetype cannot make
 // it, which the instrument makes itself whoever is measured. Nothing here writes a file, reads the
@@ -19,6 +20,7 @@ import { ITEMS } from "../dist/browser/sim/data/items.js";
 import { MAPS } from "../dist/browser/sim/data/maps.js";
 import { BRANCHES } from "../dist/browser/sim/data/skills.js";
 import { enchanted } from "../dist/browser/sim/enchanting.js";
+import { leftOnMap } from "../dist/browser/sim/map-loot.js";
 import { movedToBackpack, pieceOfKind } from "../dist/browser/sim/pieces.js";
 import { keptPieceByPiece } from "../dist/browser/sim/piece-keeping.js";
 import { skillsGrowing } from "../dist/browser/sim/skills.js";
@@ -172,9 +174,63 @@ function canBeMade(item) {
   );
 }
 
+/** The carcasses `item` is dressed from, the one that gives the fewest pieces first; none for no meat. */
+function carcassesOf(item) {
+  return Object.keys(ITEMS)
+    .filter((carcass) => ITEMS[carcass].dressing?.item === item)
+    .sort((a, b) => ITEMS[a].dressing.count - ITEMS[b].dressing.count);
+}
+
+/** Whether `item` is dressed from a carcass, as the meat is (D-1311). */
+export function isDressed(item) {
+  return carcassesOf(item).length > 0;
+}
+
+/**
+ * Whether the runs of a character of `archetype` on the map `mapId` can win `carcass` to dress: a
+ * creature of the map leaves it, and the archetype is the one that dresses, the cook (D-1352).
+ */
+export function winsCarcass(carcass, mapId, archetype) {
+  const growers = skillsGrowing("dress", carcass);
+  return (
+    leftOnMap(mapId, carcass) &&
+    ARCHETYPES[archetype].predispositions.some((skill) =>
+      growers.includes(skill),
+    )
+  );
+}
+
+/**
+ * The counts of a list with its meat counted as the carcass that gives the fewest pieces of it, so that
+ * the carcasses give enough, rounded up (D-1352). Such an entry is marked `forMeat`: the runs of a stock
+ * bring out more than their program names for it alone, and not for a carcass a list names itself.
+ */
+function withCarcasses(counts) {
+  const list = [];
+  for (const [item, count] of counts) {
+    const [carcass] = carcassesOf(item);
+    if (carcass === undefined) {
+      list.push({ item, count });
+      continue;
+    }
+    const pieces = Math.ceil(count / ITEMS[carcass].dressing.count);
+    list.push({
+      item: carcass,
+      count: pieces + (counts.get(carcass) ?? 0),
+      forMeat: true,
+    });
+  }
+  return list.filter(
+    (entry) =>
+      entry.forMeat ||
+      !list.some((each) => each.forMeat && each.item === entry.item),
+  );
+}
+
 /**
  * The list with each craftsman's thing and each dish replaced by its ingredients, opened until no such
- * thing is left, and the counts of one thing added (D-477, D-1292). The other entries stay.
+ * thing is left, the counts of one thing added, and the meat as its carcasses (D-477, D-1292, D-1352).
+ * The other entries stay.
  */
 export function rawListOf(list) {
   const counts = new Map();
@@ -186,20 +242,37 @@ export function rawListOf(list) {
     for (const use of ingredientsOf(item)) open(use.item, use.count * count);
   };
   for (const { item, count } of list) open(item, count);
-  return [...counts].map(([item, count]) => ({ item, count }));
+  return withCarcasses(counts);
+}
+
+/** The stock after one carcass it holds is dressed into `item`, or null where it holds none (D-1352). */
+function dressOne({ chest, chestPieces }, item) {
+  const carcass = carcassesOf(item).find((each) => (chest[each] ?? 0) > 0);
+  if (carcass === undefined) return null;
+  return {
+    chest: {
+      ...chest,
+      [carcass]: chest[carcass] - 1,
+      [item]: (chest[item] ?? 0) + ITEMS[carcass].dressing.count,
+    },
+    chestPieces,
+  };
 }
 
 /**
  * The stock after one piece of `item` is made, or null where an ingredient lacks. An ingredient that
  * can itself be made and that the stock lacks is made first from its own ingredients (intermediate
- * things included). A piece kept piece by piece stands last in the chest with the numbers of the middle of
- * its kind (`pieceOfKind`), so no chance and no branch takes part.
+ * things included), and meat it lacks is dressed from a carcass. A piece kept piece by piece stands last
+ * in the chest with the numbers of the middle of its kind (`pieceOfKind`), so no chance and no branch
+ * takes part.
  */
 function makeOne(stock, item) {
   let state = stock;
   for (const use of ingredientsOf(item)) {
     while ((state.chest[use.item] ?? 0) < use.count) {
-      const made = canBeMade(use.item) ? makeOne(state, use.item) : null;
+      const made = canBeMade(use.item)
+        ? makeOne(state, use.item)
+        : dressOne(state, use.item);
       if (made === null) return null;
       state = made;
     }
@@ -241,8 +314,9 @@ function inMakingOrder(list) {
  * The stock after the craftsman's things and the dishes that the list names are made from it, in the
  * order `inMakingOrder` gives, up to each entry's count (D-477, D-1292). A thing is made while the
  * stock holds its ingredients; one short of an ingredient it is not made, and the stock keeps what it
- * holds. Any other entry is not made here, and a caller leaves out a dish that `staysUncooked` for its
- * map. The stock given is not changed.
+ * holds. The meat that the list names is dressed until the stock holds its count beside the pieces the
+ * given stock held (D-1352). Any other entry is not made here, and a caller leaves out a dish that
+ * `staysUncooked` for its map. The stock given is not changed.
  */
 export function makeFromStock(stock, list) {
   let state = {
@@ -250,6 +324,12 @@ export function makeFromStock(stock, list) {
     chestPieces: [...stock.chestPieces],
   };
   for (const { item, count } of inMakingOrder(list)) {
+    const dressed = (stock.chest[item] ?? 0) + count;
+    while (isDressed(item) && (state.chest[item] ?? 0) < dressed) {
+      const next = dressOne(state, item);
+      if (next === null) break;
+      state = next;
+    }
     if (!canBeMade(item)) continue;
     for (let made = 0; made < count; made += 1) {
       const next = makeOne(state, item);

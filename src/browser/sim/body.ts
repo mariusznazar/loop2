@@ -1,5 +1,6 @@
 import { dishHaste } from "./cooking.js";
 import { BALANCE } from "./data/balance.js";
+import type { DishReturn } from "./data/items.js";
 import type { MapDef } from "./data/map-defs.js";
 import { clothingWarmthLeft } from "./enchanting.js";
 import { natureEnergyMax } from "./fight-resources.js";
@@ -54,6 +55,16 @@ export function startingNatureEnergy(): number {
   return natureEnergyMax();
 }
 
+/** What comes back of `what` in a game minute, `base` with no dish, hastened by a working `dish` that hastens it. */
+function hastenedReturn(
+  base: number,
+  dish: WorkingDish | null,
+  what: DishReturn,
+): number {
+  const haste = dish === null ? 0 : dishHaste(dish.item, what);
+  return (base * (100 + haste)) / 100;
+}
+
 /**
  * The nature energy after the body's step of a game minute outside combat: it rises by the data's
  * regain, hastened by the percent of a working `dish` (D-377), where `satiety`, the satiety after that
@@ -66,8 +77,7 @@ export function regainedNatureEnergy(
 ): number {
   const rules = BALANCE.natureEnergy;
   if (satiety < rules.wellFedFrom) return energy;
-  const haste = dish === null ? 0 : dishHaste(dish.item);
-  const regain = (rules.regain * (100 + haste)) / 100;
+  const regain = hastenedReturn(rules.regain, dish, "natureEnergy");
   return Math.min(natureEnergyMax(), decimal(energy + regain));
 }
 
@@ -98,6 +108,18 @@ export function satietyFallOf(dish: WorkingDish | null): number {
   const { satietyLossPerMinute } = BALANCE.body;
   const percent = dishSlows(dish, "satiety");
   return decimal((satietyLossPerMinute * (100 - percent)) / 100);
+}
+
+/**
+ * The health that comes back in one game minute of a map run whose working dish is `dish`, where health
+ * comes back at all. `added` is what bought ranks give: it comes beside the data's base, which alone a
+ * dish hastens (D-387).
+ */
+export function healthRegainOf(
+  dish: WorkingDish | null,
+  added: number,
+): number {
+  return hastenedReturn(BALANCE.body.healthRegain, dish, "health") + added;
 }
 
 /**

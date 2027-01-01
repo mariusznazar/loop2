@@ -410,6 +410,7 @@ test("the way-on buttons after a completion of Las name the maps it opens, and n
   // decision: D-53 "„Otwarte: {mapa} →” of the end-of-run window (D-368), which stands after a completion of a map that opens another, leads to the page of the map it opened on the screen Mapy"
   // decision: D-368 "The window scrolls in itself while its buttons"
   // decision: D-466 "The catalog of the screen Mapy, within the groups each of its views makes and after the place each view gives the solved maps among them (D-325, D-331, and for „Co daje” the rule of the screen Mapy in `guidelines/styleguide-browser-view.md`), and the end-of-run window show the maps in the order of the game maps' data, the buttons „Otwarte: {mapa} →” after a completion included"
+  // decision: D-1351 "The solving of „Las — rozstaje” opens „Zbocze — chata”, and that of „Zbocze — chata” opens „Pustkowie — rozbity wóz”."
   // Las opens Las — głębiej and then Pustkowie, in the data's order (D-466).
   assert.deepEqual(wayOnButtons(runOf({ completion: { minute: 480 } })), [
     { mapId: "forestDeep", text: "Otwarte: Las — głębiej →" },
@@ -424,6 +425,17 @@ test("the way-on buttons after a completion of Las name the maps it opens, and n
       { mapId: "slope", text: "Otwarte: Zbocze →" },
       { mapId: "forestCrossroads", text: "Otwarte: Las — rozstaje →" },
     ],
+  );
+  // Las — rozstaje opens Zbocze — chata, which opens Pustkowie — rozbity wóz (D-1351).
+  assert.deepEqual(
+    wayOnButtons(
+      runOf({ mapId: "forestCrossroads", completion: { minute: 240 } }),
+    ),
+    [{ mapId: "slopeHut", text: "Otwarte: Zbocze — chata →" }],
+  );
+  assert.deepEqual(
+    wayOnButtons(runOf({ mapId: "slopeHut", completion: { minute: 120 } })),
+    [{ mapId: "wastelandWreck", text: "Otwarte: Pustkowie — rozbity wóz →" }],
   );
   // Las — wataha opens Las — matecznik, Las — jar, Las — wataha II and then Las — wykrot, in the data's order (D-466).
   assert.deepEqual(
@@ -520,6 +532,7 @@ test("the way-on buttons after a completion of Las name the maps it opens, and n
     "forestLair",
     "forestSaplings",
     "forestUprooted",
+    "wastelandWreck",
     "deadZone3",
     "slopeGully2",
     "slopeAlp",

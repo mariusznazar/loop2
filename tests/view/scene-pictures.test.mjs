@@ -7,7 +7,7 @@ import {
 } from "../../dist/browser/view/scene-pictures.js";
 
 // The common set of D-552's pictures, written out: the creatures, the
-// props, both flames, the furnace, those fed and their log, the dust, the animals' poses and the pictures of the spells, the signs, the
+// props, both flames, the furnace, those fed and the backgrounds of their groups, the dust, the animals' poses and the pictures of the spells, the signs, the
 // weapons and the pickaxes.
 const COMMON = [
   "wolf-idle",
@@ -38,6 +38,13 @@ const COMMON = [
   "fed-girl",
   "fed-lynx",
   "fed-lynx-kitten",
+  "fed-hut",
+  "fed-grandfather",
+  "fed-mother",
+  "fed-daughter",
+  "fed-wagon",
+  "fed-standing-trader",
+  "fed-sitting-trader",
   "dust",
   "wolf-poses",
   "bear-poses",

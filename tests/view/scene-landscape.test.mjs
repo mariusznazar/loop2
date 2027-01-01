@@ -308,6 +308,29 @@ function broken(parts, exception, kind = CRAG_KIND, resources = undefined) {
 }
 const withThing = (...added) => ({ things: [...POSTS, ...added] });
 
+// Catches one place counted for all the groups together, and a place counted from the people alone. By the
+// data the hut of the residents ends at column 295 and their last person at 261, and the lynxes, which
+// have no background, end at 237.
+test("what a layout keeps clear for those fed is counted for the group of its map, so the hut of the residents asks nothing of a map of the lynxes", () => {
+  const { post, rock } = CRAG;
+  const kinds = { crag: { ...CRAG_KIND, pictures: { post, rock } } };
+  const inPlaceOf = (people, x) =>
+    landscapeFaults(
+      kinds,
+      { crag1: { ...CRAG_LAYOUT, ...withThing(thing(rock, x, 121)) } },
+      {
+        exceptions: {},
+        maps: { map: { layout: "crag1", resources: [], fed: { people } } },
+        pixelsOf: cragPixels,
+      },
+    ).some(({ rule }) => rule === 9);
+  const lynxes = ["lynx", "lynxKitten"];
+  const residents = ["grandfather", "mother", "daughter"];
+  assert.equal(inPlaceOf(lynxes, 282), false);
+  assert.equal(inPlaceOf(residents, 282), true);
+  assert.equal(inPlaceOf(lynxes, 225), true);
+});
+
 test("a layout that keeps every rule has no fault, a flat mark in the room for props and a thing right behind the room included", () => {
   assert.deepEqual(broken({}), []);
   const stream = { picture: CRAG.stream, x: 168, near: 145, far: 100 };
