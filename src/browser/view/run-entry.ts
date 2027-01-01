@@ -36,7 +36,7 @@ import type { Chronicle } from "./chronicle.js";
 import type { OutingStore } from "./journey-store.js";
 import { mapLandscape, sceneMapOf } from "./map-landscape.js";
 import { createPageLayout } from "./page-layout.js";
-import { playPickHeld } from "./pick-pause.js";
+import { playPickHeld, resumeHeld } from "./pick-pause.js";
 import {
   createProgramPanel,
   type Folding,
@@ -88,7 +88,10 @@ export type Outing = {
   readonly store: OutingStore;
   /** The player comes onto the screen. */
   entered(): void;
-  /** The player leaves it: an outing that goes on is paused as „Pauza” does (D-283). */
+  /**
+   * The player leaves it, before the state of the screen forgets what stood there: a map run that goes on
+   * is paused as „Pauza” does, and a journey is not (D-283).
+   */
   left(): void;
   setPace(pace: Pace): void;
   /** „Restart”, inside the act `take` belongs to. */
@@ -331,12 +334,7 @@ export function buildOuting(
         const asked = screenState.question();
         if (store.halted() || asked === null) return;
         closeQuestion();
-        if (asked.resume)
-          store.act((take) => {
-            const state = store.get();
-            if (state.run !== null && !mapRunEnded(state.run) && state.paused)
-              take(setPaused(state, false));
-          });
+        if (asked.resume) resumeHeld(store);
         port.focusIfLost();
       },
     };

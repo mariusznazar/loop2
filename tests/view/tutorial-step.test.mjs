@@ -1093,23 +1093,35 @@ test("while a step stands, the row of warnings under the menu bar lies over the 
   });
 });
 
-// Catches a step that does not see the bar of tabs that sticks over the element it lights up, so its scroll
-// leaves the element under the bar once the page is scrolled to it.
-test("on a phone a step scrolls its element from under the bar of tabs that sticks over it", async () => {
-  // decision: D-1193 "In the phone layout, a bar of tabs that sticks to the top of the window and stands before the element in a box that holds both lies over the element once the page scrolls it there"
+/**
+ * The scrolls of a page scrolled to 1000 px when a step of a later moment comes to stand at an element from 10 to 85,
+ * under what sticks to the top of the window there, each of the height given: the row of a waiting journey (D-1472),
+ * and a bar of tabs under it, in a box that holds the element too.
+ */
+async function scrollsUnderStuck({ width, height, row = 0, bar = 0 }) {
+  const scrolls = [];
   await withPage(async ({ document, window }) => {
-    setPage(window, { width: 360, height: 640, scrollY: 1000 });
+    setPage(window, { width, height, scrollY: 1000 });
     pageHeight(window, 3000);
-    const scrolls = recordScrolls(window);
+    window.scrollTo = (options) => scrolls.push(options);
     const area = document.createElement("div");
-    const bar = document.createElement("div");
-    bar.className = "tab-bar";
-    bar.style.position = "sticky";
     const element = document.createElement("div");
-    area.append(bar, element);
+    area.append(element);
     document.body.append(area);
-    measured(bar, { left: 0, top: 0, right: 360, bottom: 52 });
     measured(element, { left: 8, top: 10, right: 352, bottom: 85 });
+    if (row > 0) {
+      const sign = document.createElement("div");
+      sign.className = "journey-sign";
+      document.body.prepend(sign);
+      measured(sign, { left: 0, top: 0, right: width, bottom: row });
+    }
+    if (bar > 0) {
+      const tabs = document.createElement("div");
+      tabs.className = "tab-bar";
+      tabs.style.position = "sticky";
+      area.prepend(tabs);
+      measured(tabs, { left: 0, top: row, right: width, bottom: row + bar });
+    }
     const host = document.createElement("div");
     document.body.append(host);
     const root = createRoot(host);
@@ -1125,9 +1137,24 @@ test("on a phone a step scrolls its element from under the bar of tabs that stic
         }),
       ),
     );
-    assert.deepEqual(scrolls, [{ top: 1000 - 42 }]);
     await inAct(() => root.unmount());
   });
+  return scrolls;
+}
+
+// Catches a step that does not see the bar of tabs that sticks over the element it lights up, so its scroll
+// leaves the element under the bar once the page is scrolled to it, and one that forgets the bar or the row of a
+// waiting journey where the bar sticks under that row.
+test("on a phone a step scrolls its element from under the bar of tabs that sticks over it, under the row of a waiting journey too", async () => {
+  // decision: D-1193 "In the phone layout, a bar of tabs that sticks to the top of the window, or there to the foot of the row of a journey that waits (D-1472), and stands before the element in a box that holds both lies over the element once the page scrolls it there"
+  const phone = { width: 360, height: 640 };
+  // The element's top goes to the foot of the bar: from 10 to 52, and with the row above the bar to 48 + 52.
+  assert.deepEqual(await scrollsUnderStuck({ ...phone, bar: 52 }), [
+    { top: 1000 - 42 },
+  ]);
+  assert.deepEqual(await scrollsUnderStuck({ ...phone, row: 48, bar: 52 }), [
+    { top: 1000 - 90 },
+  ]);
 });
 
 /** A step of a later moment at `#lit` on a phone 360 × 640 px, its frame 344 × 180. */
@@ -1257,4 +1284,94 @@ test("a later step whose page still loads its fonts scrolls once they stand", as
     await inAct(async () => stand());
     assert.deepEqual(scrolls, [{ top: 80 }]);
   });
+});
+
+// Catches a step that does not see the row of a waiting journey that sticks to the top of the window
+// (D-1472), in either layout: its scroll would leave the element it lights up under the row.
+test("a step scrolls its element from under the row of a waiting journey that sticks over it, on a phone and on a computer", async () => {
+  // decision: D-1193 "In both layouts that row lies so over an element that stands after it in the page."
+  for (const area of [
+    { width: 360, height: 640 },
+    { width: 1280, height: 720 },
+  ])
+    assert.deepEqual(
+      await scrollsUnderStuck({ ...area, row: 48 }),
+      [{ top: 1000 - 38 }],
+      `${area.width} px wide`,
+    );
+});
+
+// Catches a frame that stays where its element was when a journey in the background comes to wait, whose row under
+// the menu bar moves the page down with no scroll and no change of a size the step would hear of.
+test("a step takes its place anew when the row of a waiting journey comes and when it leaves", async () => {
+  await withPage(async ({ window, document }) => {
+    setPage(window, { width: 1400, height: 800 });
+    frameSize(window, { width: 380, height: 160 });
+    recordScrolls(window);
+    const host = document.createElement("div");
+    host.className = "journey-sign-host";
+    document.body.prepend(host);
+    const rect = { left: 16, top: 300, right: 600, bottom: 360 };
+    await drawStep(document, { rect });
+    const top = () => frameOf(document).style.top;
+    assert.equal(top(), "372px");
+    const sign = document.createElement("div");
+    sign.className = "journey-sign";
+    await inAct(() => {
+      rect.top += 48;
+      rect.bottom += 48;
+      host.append(sign);
+    });
+    assert.equal(top(), "420px");
+    await inAct(() => {
+      rect.top -= 48;
+      rect.bottom -= 48;
+      sign.remove();
+    });
+    assert.equal(top(), "372px");
+  });
+});
+
+// Catches a step whose buttons leave the window when a journey in the background comes to wait: its row moves the
+// element down, the frame loses its place above it, and the one under it lies out of the window; and one that takes
+// the page back from a player who scrolled the frame away.
+test("a step scrolls the page again where the row of a waiting journey takes its frame out of the window, and only there", async () => {
+  // decision: D-1551 "Where the row of a journey that waits (D-1472) comes while a step of the tutorial stands, and so moves the frame of the step, which stood whole in the window, partly or wholly out of it, the page scrolls once more, as it does when the step comes to stand at its element (D-536)."
+  // decision: D-1551 "A step whose frame stays whole in the window then, or of which the player had scrolled a part out of it before, scrolls nothing."
+  const moved = async ({ top, scrolledTo = top, later = false }) => {
+    const scrolls = [];
+    await withPage(async ({ window, document }) => {
+      setPage(window, { width: 1280, height: 720, scrollY: 200 });
+      pageHeight(window, 3000);
+      frameSize(window, { width: 380, height: 268 });
+      window.scrollTo = (options) => scrolls.push(options);
+      const host = document.createElement("div");
+      host.className = "journey-sign-host";
+      document.body.prepend(host);
+      const rect = { left: 16, top, right: 1264, bottom: top + 193 };
+      await drawStep(document, { rect, props: { later } });
+      scrolls.length = 0;
+      rect.top = scrolledTo;
+      rect.bottom = scrolledTo + 193;
+      await inAct(() => document.dispatchEvent(new window.Event("scroll")));
+      const sign = document.createElement("div");
+      sign.className = "journey-sign";
+      measured(sign, { left: 0, top: 10, right: 1280, bottom: 58 });
+      await inAct(() => {
+        rect.top += 48;
+        rect.bottom += 48;
+        host.append(sign);
+      });
+    });
+    return scrolls;
+  };
+  // The frame stood above the element, from 0 to 268. The row takes that place, and under the element, from 328 to
+  // 521, the frame needs 521 + 12 + 268 = 801 of the 720 px: 81.
+  assert.deepEqual(await moved({ top: 280 }), [{ top: 200 + 81 }]);
+  // A step of a later moment stands at the same places, and 81 is the least that brings its frame in too.
+  assert.deepEqual(await moved({ top: 280, later: true }), [{ top: 200 + 81 }]);
+  // The frame under the element, from 305 to 573, stays whole at 353 to 621.
+  assert.deepEqual(await moved({ top: 100 }), []);
+  // The player scrolled the frame out of the window before the row came.
+  assert.deepEqual(await moved({ top: 280, scrolledTo: -300 }), []);
 });

@@ -606,6 +606,7 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
       sight.setEntered(false);
       unwatch();
       endRuns();
+      readings.leave();
       draw();
     },
     cover(covered) {

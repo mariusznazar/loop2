@@ -7,7 +7,7 @@
 import type { GameEvent } from "../sim/run.js";
 import { shownRun } from "../sim/outing.js";
 import { encounterTurns } from "../sim/run-readouts.js";
-import type { GameState } from "../sim/types.js";
+import type { GameState, ShownRun } from "../sim/types.js";
 import { sceneMapOf, sceneMapsOf } from "./map-landscape.js";
 import {
   advanceMemory,
@@ -15,6 +15,7 @@ import {
   memoryAnew,
   momentSettled,
   propsStand,
+  restartedMemory,
   runsEnded,
 } from "./scene-memory.js";
 import type { MomentShown, SceneMemory } from "./scene-memory.js";
@@ -53,6 +54,8 @@ export function createReadings(
   let goingSince: number | null = null;
   /** Whether the next reading brings what passed out of sight, so that what it changes stands at once. */
   let owesStanding = false;
+  /** The run as the player left its scene; null where the scene has read since, or had none. */
+  let left: ShownRun | null = null;
 
   function instant(): SceneInstant {
     const now = clock();
@@ -86,6 +89,17 @@ export function createReadings(
     );
   }
 
+  /**
+   * Whether `state` is the journey the player left, gone on while its scene read nothing: what the scene
+   * last showed of it is then no place to walk or to change from.
+   */
+  function wentOnAway(state: GameState): boolean {
+    const run = shownRun(state);
+    if (run === null || left === null) return false;
+    if (!("world" in run) || !("world" in left)) return false;
+    return run.world.seed === left.world.seed && run.minute !== left.minute;
+  }
+
   /** The memory a reading goes on from, and whether it begins the scene anew. */
   function begunBy(
     state: GameState,
@@ -94,7 +108,9 @@ export function createReadings(
   ): { before: SceneMemory; anew: boolean } {
     if (memory === null)
       return { before: firstMemory(state, events), anew: true };
-    const again = memoryAnew(memory, state, events);
+    const again = wentOnAway(state)
+      ? { ...restartedMemory(memory, state), seenEvents: events }
+      : memoryAnew(memory, state, events);
     return again === null
       ? { before: walkSettled(memory, now), anew: false }
       : { before: again, anew: true };
@@ -128,6 +144,7 @@ export function createReadings(
         return false;
       const now = instant();
       const { before, anew } = begunBy(state, events, now);
+      if (shownRun(state) !== null) left = null;
       drawing = sceneDrawing(state);
       memory = advanced(before, state, events, now);
       passage = passageAfter(state, now, anew || owesStanding);
@@ -158,6 +175,10 @@ export function createReadings(
       passage &&= passageOver(passage);
       owesStanding ||= owed;
     },
+    /** The player leaves the scene, which a journey does not wait for. */
+    leave() {
+      left = memory && shownRun(memory.lastState);
+    },
     /** The moment whose effect plays; null where none does. */
     playing(): MomentShown | null {
       return memory?.moment?.playing ? memory.moment : null;
@@ -169,6 +190,7 @@ export function createReadings(
       memory = null;
       drawing = null;
       passage = null;
+      left = null;
     },
     /** What the instant shows. The effect of a moment ends no sooner than a passage under way (D-1491). */
     shown(): SceneSeen | null {

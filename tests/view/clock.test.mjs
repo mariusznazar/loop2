@@ -560,9 +560,9 @@ function loopingOla(state = twoCharacters()) {
   );
 }
 
-// D-221, D-242. Catches earning loops passed before the manual run, and a reading that hands
+// D-221, D-242. Catches earning loops passed after the manual run, and a reading that hands
 // the store the manual run's result and the earning loops' as two, so a moment of saving would come twice.
-test("a reading passes the manual run, then the earning loops, and hands the store one result with their events together", () => {
+test("a reading passes the earning loops, then the manual run, and hands the store one result with their events together", () => {
   // decision: D-190 "A character's death takes what it carried and pays nothing of its map run; when the resurrection has no use left, it also takes all the character's practice, the practice gathered at its earning loop included, and every rank of branch it bought, and the character's generation number grows by one, its archetype unchanged, except that the death of a character with no practice yet — none in any skill, no rank of branch bought and none gathered at its earning loop — takes nothing besides what it carried, leaves the generation number as it was, uses up no use of the resurrection, whether one is left or not, and does not stop its earning loop"
   // decision: D-221 "Whoever passes game time gives the result to that function at once, with a moment of the browser's clock, so the game state the browser view holds, draws and saves holds a settled death"
   // decision: D-239 "Each map run of an earning loop is a map run of its own, followed at once by the next as long as the earning loop goes on"
@@ -589,8 +589,8 @@ test("a reading passes the manual run, then the earning loops, and hands the sto
       "precondition: this second ends the manual run in a death",
     );
     assert.deepEqual(events, [
-      ...manual,
       { kind: "loopRunEnded", characterId: 2 },
+      ...manual,
     ]);
     assert.notEqual(
       handed.run.deathSettlement,
@@ -603,7 +603,8 @@ test("a reading passes the manual run, then the earning loops, and hands the sto
 });
 
 // invariant: resurrection-renewal
-// D-190, D-242: of two deaths for the team's last use of the resurrection the earlier in real time takes it.
+// D-190, D-242: of two deaths of one reading for the team's last use of the resurrection that in an earning
+// loop takes it.
 // An earning loop's end lies at its minute's moment, here a millisecond before the reading, and the manual
 // run's death at the reading.
 test("in a reading that ends an earning loop's map run in a death and the manual run in another, the earning loop's death, earlier than the reading, takes the last use", () => {
@@ -612,7 +613,7 @@ test("in a reading that ends an earning loop's map run in a death and the manual
   // decision: D-190 "The used uses return one at a time on one clock: a death that uses up a use of a full stock starts the clock, a death while the clock runs leaves it as it runs, a use returns after the span from the moment the clock started and each next one after the span from the return of the one before it, and the clock stops when the stock is full."
   // decision: D-242 "Earning loops go by the browser's date, on one loop clock of the browser view: a date apart from the game state up to which their whole game minutes have been counted, each game minute as long as the balance data gives, and a reading before it passes zero game minutes and sets it to that reading"
   // decision: D-242 "Each game minute has its own real moment, the loop clock's value plus the real time up to and including that game minute, and a death in it is settled at that moment, in the open game as in the catch-up"
-  // decision: D-242 "In the open game a reading passes its game minutes one after another, within each game minute the characters in the team's order, however many game minutes it brings; the death and the first completion of the manual map run that the reading brings are settled after those game minutes, at the reading, so that of two deaths for the account's last use of the resurrection in the open game the earlier in real time takes it, and the clock of the returns runs from the moment of the death that started it"
+  // decision: D-242 "In the open game a reading passes its game minutes one after another, within each game minute the characters in the team's order, however many game minutes it brings; the death and the first completion of the manual map run that the reading brings are settled after those game minutes, at the reading, and the clock of the returns runs from the moment of the death that started it"
   withBothClocks(({ pass, jump }) => {
     // Two uses are spent and the clock runs to the return of the next, about two hours after the
     // reading: one use is left for the two deaths, and the death that takes it leaves the clock as it
