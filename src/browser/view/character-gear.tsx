@@ -21,7 +21,8 @@
  * run the game state holds, going, paused or ended until „Restart” or „Zakończ”, it is the gear the
  * character entered with, its tiles cannot be chosen, and „Przejście na mapie {mapa} jest niezakończone.
  * Wyposażenie zmienisz po jego zakończeniu.” stands at the top of the tab, right under its name (D-287). The
- * tiles of another character stay open. The counter under the name of the tab, „{n} z {m} miejsc”, is
+ * character of the journey, ended or not, is held the same way, with „Podróż jest niezakończona.
+ * Wyposażenie zmienisz po jej zakończeniu.” (D-287). The tiles of another character stay open. The counter under the name of the tab, „{n} z {m} miejsc”, is
  * `gearCounter` (D-446).
  *
  * At most one tile is chosen, by a touch; a touch of another tile moves the choice and a second touch of
@@ -49,6 +50,8 @@ import {
   type GearPick,
   type PieceChoice,
 } from "../sim/gear.js";
+import { isOnJourney } from "../sim/loop-state.js";
+import { mapRun } from "../sim/outing.js";
 import type { Character, GameState } from "../sim/types.js";
 import { CharacterFigure } from "./character-figure.js";
 import { ReactButton, type TileFace } from "./controls/react-button.js";
@@ -59,7 +62,8 @@ import { GameIcon } from "./controls/react-game-icon.js";
 export type CharacterGearProps = {
   character: Character;
   /**
-   * The game state: its manual map run locks the tiles of the run's own character (D-287), and the
+   * The game state: its manual map run and its journey each lock the tiles of their own character
+   * (D-287), and the
    * chest of its team is what the pick of a tile offers (D-461).
    */
   state: GameState;
@@ -352,19 +356,24 @@ export function CharacterGear({
   onPutOn,
   onTakeOff,
 }: CharacterGearProps) {
-  const run = state.run;
-  const locked = run !== null && run.character.id === character.id;
-  const sentence = locked
-    ? `Przejście na mapie ${MAPS[run.mapId].name} jest niezakończone. Wyposażenie zmienisz po jego zakończeniu.`
-    : onLoopRun
-      ? "Postać jest w pętli. Zmiana działa od następnego przejścia."
+  const run = mapRun(state);
+  const away = isOnJourney(state, character.id)
+    ? GEAR_REFUSAL_WORDS.journey
+    : run !== null && run.character.id === character.id
+      ? `Przejście na mapie ${MAPS[run.mapId].name} jest niezakończone. Wyposażenie zmienisz po jego zakończeniu.`
       : null;
+  const locked = away !== null;
+  const sentence =
+    away ??
+    (onLoopRun
+      ? "Postać jest w pętli. Zmiana działa od następnego przejścia."
+      : null);
   return (
     <div className="character-screen-gear">
       {sentence === null ? null : (
         <p className="character-gear-note">{sentence}</p>
       )}
-      {/* Keyed by the lock: a map run that starts or ends builds the body anew, with no tile chosen,
+      {/* Keyed by the lock: a map run or a journey that starts or ends builds the body anew, with no tile chosen,
           so a tile that cannot be chosen is never the chosen one. */}
       <GearBody
         key={locked ? "locked" : "open"}
