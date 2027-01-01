@@ -99,10 +99,10 @@
  * of items, so the three areas and the world area draw no box (`display: contents`). The column is the
  * box the bar of the tabs sticks in, which keeps it at the top of the window while the content of any
  * tab scrolls under it; a bar inside the area of the program would keep it for the program alone.
- * Nothing here but the world of a journey in its frame (D-1595, journey-map.css) scrolls to the side, so the table of revealed tiles fits its box and has no scroll of
- * its own. The column shows its items in the order of the document, which is the order the player
- * reads, the content of every tab after the bar, so no rule moves one by `order` and a screen reader
- * and the keyboard follow what the eye sees.
+ * Nothing here but the world of a journey in its frame (D-1595, journey-map.css) scrolls to the side,
+ * so the table of revealed tiles fits its box and has no scroll of its own. The column shows its items
+ * in the order of the document, which is the order the player reads, the content of every tab after the
+ * bar, so no rule moves one by `order` and a screen reader and the keyboard follow what the eye sees.
  */
 @media (width < 1280px) {
   .run-screen-areas {
@@ -1601,9 +1601,9 @@
 }
 
 /*
- * The phone layout (D-396) has no window of the large map (D-1100): the drawing of a map takes the width of its
- * card, in its proportions, up to the height at which it stands whole in the window of the browser with
- * the line of a tile under it and the bar of the tabs, which sticks to the top, over it.
+ * The phone layout (D-396) has no window of the large map (D-1100): the drawing of a map takes the
+ * width of its card, in its proportions, up to the height at which it stands whole in the window of the
+ * browser with the line of a tile under it and the bar of the tabs, which sticks to the top, over it.
  */
 @media (width < 1280px) {
   .world-drawing .terrain-drawing {

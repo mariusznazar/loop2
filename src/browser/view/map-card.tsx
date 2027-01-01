@@ -1,15 +1,15 @@
 /**
- * The card of the drawing of the map, of the goods of the world: under „Rysunek mapy” the drawing of the
- * game map, the line of the marked tile under it and, in the computer layout, „Powiększ” in the row of
- * the heading, which opens the same two large in a window in the middle of the screen (D-1100). The
- * marked tile is the screen's, so the two drawings, their lines and the table of revealed tiles mark one
- * tile. On a journey the card of the computer layout is „Okolica”, the surroundings of the character,
- * and its window „Cały odkryty świat”, all that is known of the world with the legend of its lands,
- * which the card of the phone layout holds itself, in a frame the player pans (D-1476, D-1595). Each of
- * them gives the way from the camp. Whether
- * the window stands is a state of this card; the screen tells it through its `ref` that the player
- * has left, and the card closes the window itself where the phone layout or the end-of-run window
- * leaves it no place. Nothing runs when the module is imported.
+ * The card of the drawing of the map, of the goods of the world: under „Rysunek mapy” the drawing of
+ * the game map, the line of the marked tile under it and, in the computer layout, „Powiększ” in the row
+ * of the heading, which opens the same two large in a window in the middle of the screen (D-1100). The
+ * marked tile is the screen's, so the two drawings, their lines and the table of revealed tiles mark
+ * one tile. On a journey the card of the computer layout is „Okolica”, the surroundings of the
+ * character, and its window „Cały odkryty świat”, all that is known of the world with the legend of its
+ * lands, which the card of the phone layout holds itself, in a frame the player pans (D-1476, D-1595).
+ * Each of them gives the way from the camp. Whether the window stands is a state of this card; the
+ * screen tells it through its `ref` that the player has left, and the card closes the window itself
+ * where the phone layout or the end-of-run window leaves it no place. Nothing runs when the module is
+ * imported.
  */
 import {
   useEffect,

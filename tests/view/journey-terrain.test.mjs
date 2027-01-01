@@ -1,8 +1,7 @@
 // The drawing of the whole world of a journey, its list of revealed tiles and the cards around them, on
-// jsdom through
-// tests/view/page-document.mjs (D-264). The state is a journey the simulation set off, shown as the
-// screen of a journey is given it, with the tiles a case needs revealed in its world. How the drawing
-// looks is checked in the browser (D-88).
+// jsdom through tests/view/page-document.mjs (D-264). The state is a journey the simulation set off,
+// shown as the screen of a journey is given it, with the tiles a case needs revealed in its world. How
+// the drawing looks is checked in the browser (D-88).
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { test } from "node:test";

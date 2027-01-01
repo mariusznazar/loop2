@@ -207,8 +207,8 @@ the frame to it, which counts as the player moving the world.
 **Move the world of a journey.** A swipe is a row of touch events of the browser's protocol. This one
 moves the finger 100 px left and 100 px up and answers with where the camp stands from the corner of
 the frame, before and after; read no `scrollLeft`, which the frame sets anew once it rests. The world
-glides on a little after the finger leaves it, and stops where nothing is left to show. A swipe nearly along one axis moves the
-frame along that axis alone, as on a phone:
+glides on a little after the finger leaves it, and stops where nothing is left to show. A swipe nearly
+along one axis moves the frame along that axis alone, as on a phone:
 
 ```sh
 cat > .playwright-cli/swipe.js <<'EOF'

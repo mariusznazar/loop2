@@ -83,7 +83,10 @@ export type TerrainPicture = {
    */
   left?: number;
   top?: number;
-  /** The points of the arrow to the camp of a journey, or null where the camp is near (D-1476); absent on a map. */
+  /**
+   * The points of the arrow to the camp of a journey, or null where the camp is near (D-1476); absent on
+   * a map.
+   */
   campArrow?: string | null;
   tiles: PictureTile[];
 };
@@ -306,9 +309,9 @@ function journeyPicture(
 }
 
 /**
- * The terrain of the run as plain data for drawing; pure, no DOM, no number of stock or of the
- * minutes of a campfire or the furnace. A burning stick is not drawn: it stands only in the list of revealed tiles.
- * `scope` is read on a journey alone.
+ * The terrain of the run as plain data for drawing; pure, no DOM, no number of stock or of the minutes
+ * of a campfire or the furnace. A burning stick is not drawn: it stands only in the list of revealed
+ * tiles. `scope` is read on a journey alone.
  */
 export function terrainPicture(
   state: GameState,
