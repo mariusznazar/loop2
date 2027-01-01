@@ -43,13 +43,17 @@ function quietAt(cooldownMinutes: number, tiles: number): number {
 }
 
 /**
- * Who can attack where a run stands: on a game map its attackers, and on a journey those of the land of
- * the character's tile whose distance from the camp it has reached, each with its quiet there (D-1162).
+ * Who can attack where a run stands: on a game map the attackers of `map`, the data of the map the run
+ * is on, and on a journey those of the land of the character's tile whose distance from the camp it has
+ * reached, each with its quiet there (D-1162).
  */
-function attackersHere(run: Place): readonly MapAttackerDef[] {
+function attackersHere(
+  run: Place,
+  map: MapDef | null,
+): readonly MapAttackerDef[] {
   if (!("world" in run)) {
-    const map: MapDef = MAPS[run.mapId];
-    return map.attackers ?? [];
+    const here: MapDef = map ?? MAPS[run.mapId];
+    return here.attackers ?? [];
   }
   const { land, tilesToCamp } = journeyStanding(run);
   return LANDS[land].attackers
@@ -69,11 +73,12 @@ function attackersHere(run: Place): readonly MapAttackerDef[] {
  */
 export function drawAttack(
   run: Quiet & Place & Pick<RunBody, "attackRandom">,
+  map: MapDef | null,
 ): {
   attackRandom: number;
   attack: Pick<ActiveCombat, "creatureId" | "tilesToCamp"> | null;
 } {
-  const ready = attackersHere(run).filter(
+  const ready = attackersHere(run, map).filter(
     ({ cooldownMinutes }) =>
       minutesToPossibleAttack(run, cooldownMinutes) === 0,
   );
@@ -112,7 +117,7 @@ export function attackPossibleWithin(
   minutes: number,
 ): boolean | null {
   if (run.lastCombat !== null && run.lastCombat.result === null) return null;
-  return attackersHere(run).some(
+  return attackersHere(run, null).some(
     (attacker) =>
       minutesToPossibleAttack(run, attacker.cooldownMinutes) < minutes,
   );

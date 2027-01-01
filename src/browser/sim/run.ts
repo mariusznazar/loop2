@@ -851,7 +851,7 @@ export function finishMinute<Run extends OutingRun>(
   }
   // Even the final combat minute cannot draw another attack.
   if (!combat) {
-    const { attackRandom, attack } = drawAttack(run);
+    const { attackRandom, attack } = drawAttack(run, map);
     run = { ...run, attackRandom };
     if (attack) {
       const { creatureId, ...distance } = attack;
