@@ -1,6 +1,6 @@
 /**
  * Pustkowie: single dry trees on dry rusty earth with hoarfrost and no snow, before an empty flat horizon,
- * and the layouts of its four maps (D-314, D-622).
+ * and the layouts of its maps (D-314, D-622).
  */
 import type { ScenePicture } from "./scene.js";
 import type { SceneKind, SceneLayout } from "./scene-landscape.js";
@@ -48,8 +48,8 @@ export const WASTELAND = {
   mayLeave: {},
 } as const satisfies SceneKind;
 
-/** Nothing that stands is mirrored: every drawing is lit from the right, as the scene is. Only three trees
- * stand on a map, far apart, so that the plain stays empty. */
+/** Nothing that stands is mirrored: every drawing is lit from the right, as the scene is. No more than
+ * three trees stand on a map, far apart, so that the plain stays empty. */
 export const WASTELAND_LAYOUTS = {
   /** The broad tree near on the left, the bent one on the right. */
   wasteland1: {
@@ -205,5 +205,34 @@ export const WASTELAND_LAYOUTS = {
     walls: [],
     groundEnd: null,
     plaques: { left: { x: 57, y: 64 }, right: { x: 274, y: 52 } },
+  },
+  /** The wrecked wagon: the slim tree and the broad one stand on the left and nothing on the right, so that the wagon stands alone on the plain (D-622). The twigs at the horizon give the right plaque. */
+  wasteland5: {
+    kind: "wasteland",
+    strips: [{ picture: PICTURES.far, x: 168, y: 80, mirrored: false }],
+    marks: [
+      {
+        picture: PICTURES.frostBroad,
+        x: 214,
+        near: 108,
+        far: 98,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.frostSmall,
+        x: 84,
+        near: 125,
+        far: 116,
+        mirrored: false,
+      },
+      { picture: PICTURES.clay, x: 94, near: 147, far: 133, mirrored: false },
+    ],
+    things: [
+      { picture: PICTURES.treeBroad, x: 106, y: 104, mirrored: false },
+      { picture: PICTURES.treeSlim, x: 40, y: 110, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: null,
+    plaques: { left: { x: 40, y: 50 }, right: { x: 216, y: 71 } },
   },
 } as const satisfies Record<string, SceneLayout>;

@@ -60,13 +60,16 @@ const NO_BREAK_SPACE = "\u00a0";
 
 /**
  * The working dish's word from its note and its minutes left, as „zupa 140 min” (D-1027, D-1028), for
- * the camp's line and the second line of the body row. The three words are joined by no-break spaces,
- * so a narrow screen does not break the fact between them.
+ * the camp's line, the second line of the body row and the values of those fed. The words are joined by
+ * no-break spaces, so a narrow screen does not break the fact between them; a place narrower than the
+ * whole fact gives an ordinary space as `afterNote`, since the line would else break inside a word.
  */
-export function dishWords(dish: WorkingDish): string {
-  return [ITEMS[dish.item].dish!.note, dish.minutesLeft, "min"].join(
-    NO_BREAK_SPACE,
-  );
+export function dishWords(
+  dish: WorkingDish,
+  afterNote: string = NO_BREAK_SPACE,
+): string {
+  const { note } = ITEMS[dish.item].dish!;
+  return `${note}${afterNote}${dish.minutesLeft}${NO_BREAK_SPACE}min`;
 }
 
 /** How the camp names the things made, whatever their number: the plural, and a mass noun by its name. */

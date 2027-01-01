@@ -38,6 +38,7 @@ export function fedLines(run: ShownRun): FedLine[] {
     hunger: isHungry(person)
       ? satietyNoteText({ kind: "starving" }).text
       : null,
-    dish: person.dish === null ? null : dishWords(person.dish),
+    // Three of them side by side on a phone are each narrower than „grzyby 100 min”.
+    dish: person.dish === null ? null : dishWords(person.dish, " "),
   }));
 }

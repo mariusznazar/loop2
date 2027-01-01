@@ -289,6 +289,11 @@ const ALLOWED_REPEATS = [
     meanings: ["action feedCampfire", "action feedFurnace"],
     reason: "the same adding of fuel, to another fire",
   },
+  {
+    meanings: ["those fed wanderers", "those fed traders"],
+    reason:
+      "the same people on the road: the human chose the present picture of them for both groups",
+  },
 ];
 
 /** The drawings reserved for planned things, by name: the text grids beside the skill's list. */
@@ -836,6 +841,13 @@ const PACK_OF_SPRITE = {
   "fed-lynx-kitten.png": OWN_DRAWING,
   "fed-lynx.png": OWN_DRAWING,
   "fed-old-man.png": OWN_DRAWING,
+  "fed-grandfather.png": OWN_DRAWING,
+  "fed-mother.png": OWN_DRAWING,
+  "fed-daughter.png": OWN_DRAWING,
+  "fed-standing-trader.png": OWN_DRAWING,
+  "fed-sitting-trader.png": OWN_DRAWING,
+  "fed-hut.png": OWN_DRAWING,
+  "fed-wagon.png": OWN_DRAWING,
   "fox-bite.png": OWN_DRAWING,
   "fox-death.png": OWN_DRAWING,
   "fox-idle.png": OWN_DRAWING,

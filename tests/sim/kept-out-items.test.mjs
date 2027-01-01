@@ -248,6 +248,8 @@ const DATA_LISTS = [
       "mossBrew",
       "mushroomsWithBerries",
       "stew",
+      "pemmican",
+      "herbBroth",
       "stick",
       "flint",
     ],
@@ -266,12 +268,20 @@ const DATA_LISTS = [
       "meat",
       "driedMeat",
     ],
-    letIn: ["berrySoup", "mossBrew", "mushroomsWithBerries", "stew", "lantern"],
+    letIn: [
+      "berrySoup",
+      "mossBrew",
+      "mushroomsWithBerries",
+      "stew",
+      "pemmican",
+      "herbBroth",
+      "lantern",
+    ],
     worn: null,
   },
   // The maps that ask for those on them to be fed list only what can be eaten and what is dressed or
   // dried into it (D-1092), so no piece in the hand is listed: no worn one.
-  ...["forestCrossroads", "forestUprooted"].map((id) => ({
+  ...["forestCrossroads", "slopeHut", "forestUprooted"].map((id) => ({
     id,
     listed: [
       "berry",
@@ -281,6 +291,8 @@ const DATA_LISTS = [
       "mossBrew",
       "mushroomsWithBerries",
       "stew",
+      "pemmican",
+      "herbBroth",
       "wolfCarcass",
       "bearCarcass",
       "meat",
@@ -289,6 +301,29 @@ const DATA_LISTS = [
     letIn: ["stick", "moss", "lantern"],
     worn: null,
   })),
+  // The one map with those fed that lets the dishes in (D-1092).
+  {
+    id: "wastelandWreck",
+    listed: [
+      "berry",
+      "driedBerry",
+      "mushroom",
+      "wolfCarcass",
+      "bearCarcass",
+      "meat",
+      "driedMeat",
+    ],
+    letIn: [
+      "berrySoup",
+      "mossBrew",
+      "mushroomsWithBerries",
+      "stew",
+      "pemmican",
+      "herbBroth",
+      "stick",
+    ],
+    worn: null,
+  },
 ];
 
 for (const { id, listed, letIn, worn: held } of DATA_LISTS) {
@@ -296,6 +331,7 @@ for (const { id, listed, letIn, worn: held } of DATA_LISTS) {
     // invariant: trip-transfer
     // decision: D-187 "A map's data can also list items that do not go from the chest into a map run on it, each map with a list of its own or none, and the list keeps out no piece the gear holds."
     // decision: D-1092 "Nothing that can be eaten, neither a food nor a dish, and no carcass and no meat goes from the chest into a map run on a map that asks in its solving condition for those on it to stay fed (D-136)."
+    // decision: D-1092 "„Pustkowie — rozbity wóz” is the one exception: every dish goes into it, while every other food, every carcass and all meat stay out, by a list worked out from the data in the same way."
     const names = (item) =>
       tripKeepsOut({ take: [entry(item, 1)], bring: [] }, MAPS[id]);
     assert.deepEqual(MAPS[id].keepsOut, listed);
@@ -390,6 +426,8 @@ test("a food added to the data, and what it is made of, stay out of the maps tha
       "mossBrew",
       "mushroomsWithBerries",
       "stew",
+      "pemmican",
+      "herbBroth",
       "wolfCarcass",
       "bearCarcass",
       "meat",

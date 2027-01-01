@@ -30,6 +30,9 @@ export type NumberRule = NumberDraw | "fixed";
 /** What a dish slows: the fall of satiety, or the cooling of the body (D-1023). */
 export type DishNeed = "satiety" | "cooling";
 
+/** What comes back to a character by itself and a dish can hasten (D-377, D-387). */
+export type DishReturn = "natureEnergy" | "health";
+
 /**
  * The actions to whose blow the game adds the damage of a working dish: the strike, the throw and the
  * kick. A spell and „Kontra” ask no dish, so a dish that names one would add nothing (D-1023).
@@ -41,14 +44,14 @@ export type StrengthenedAction = Extract<
 
 /**
  * The one effect of a dish (D-1023), by the name of its kind, with the game minutes it works: it slows
- * a need by `percent`, it hastens the return of nature energy by `percent`, so 100 doubles it (D-377),
- * or it adds `damage` to each blow of one action of combat (D-144).
+ * a need by `percent`, it hastens by `percent` the return of `what`, so 100 doubles it, or it adds
+ * `damage` to each blow of one action of combat (D-144).
  */
 export type DishEffect<Verb = StrengthenedAction> = {
   minutes: number;
 } & (
   | { kind: "slows"; need: DishNeed; percent: number }
-  | { kind: "hastens"; what: "natureEnergy"; percent: number }
+  | { kind: "hastens"; what: DishReturn; percent: number }
   | { kind: "strengthens"; action: Verb; damage: number }
 );
 

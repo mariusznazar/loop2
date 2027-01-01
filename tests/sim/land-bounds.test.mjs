@@ -57,8 +57,10 @@ test("a map belongs to a land by its kind of place, or else by its region", () =
   assert.equal(landOf("forestClearcut"), "forest");
   assert.equal(landOf("wasteland"), "wasteland");
   assert.equal(landOf("wastelandDen2"), "wasteland");
+  assert.equal(landOf("wastelandWreck"), "wasteland");
   assert.equal(landOf("slope"), undefined);
   assert.equal(landOf("slopeRidge3"), undefined);
+  assert.equal(landOf("slopeHut"), undefined);
 });
 
 test("the map a land is shown as on a journey is the first of its own kind of place, and one of the land's maps", () => {

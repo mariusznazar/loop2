@@ -54,7 +54,7 @@ import { frozen as deepFreeze } from "./frozen.mjs";
  * the firewood, the torch, the herb and the poultice, and with the six items of the loot and the weapons
  * (D-121, D-128, D-144, D-145): the wolf's skin and fang, the bear's fur, the stone knife, the spear and the
  * fang knife, and with the six of the clothing and the shield (D-121, D-456, D-469): the fibre cap, tunic and
- * leggings, the leather tunic, the fur tunic and the hide shield, with the breastplate and the four
+ * leggings, the leather tunic, the fur tunic and the hide shield, with the breastplate and the six
  * dishes, and with the two carcasses, the meat and the dried meat (D-480, D-1311). A backpack of
  * the saved game holds every item of the data, so the counts of a backpack written out here gain these;
  * the chest may hold any subset of the items.
@@ -89,6 +89,8 @@ const withCatalogItems = (counts) => ({
   mossBrew: 0,
   mushroomsWithBerries: 0,
   stew: 0,
+  pemmican: 0,
+  herbBroth: 0,
 });
 
 /** `backpack` with the counts of „nosidło ze skóry”, of the things of extraction and of the lantern at none. */
@@ -112,11 +114,11 @@ const withCarrierCount = (backpack) => ({
 // discovery held, counts beside the copy's rules, and a character with an empty gear; a flight and a
 // lost turn in a combat record, an Otulina of minutes and one of blows, hints of the tutorial counted
 // as shown and brought back, and counts of the screen Wiedza; a working dish in the manual map run and
-// at the camp, the streams of cooking and of dressing of each, the four dishes counted in each
-// backpack, all at none but one stew in the backpack of the last combat's result, and the embers of a
-// campfire and of the camp (D-1024). `HEADQUARTERS` holds the counts beside a program of the list,
-// which a game state holds only outside a map run, and an earning loop in a combat going on, with no
-// manual map run, no hint shown and none brought back. Their map runs are written paused, so the load's
+// at the camp, the streams of cooking and of dressing of each, the six dishes counted in each
+// backpack, all at none but one stew, one „pemikan” and one „polewka ziołowa” in the backpack of the last
+// combat's result, and the embers of a campfire and of the camp (D-1024). `HEADQUARTERS` holds the
+// counts beside a program of the list, which a game state holds only outside a map run, and an earning
+// loop in a combat going on, with no manual map run, no hint shown and none brought back. Their map runs are written paused, so the load's
 // pause changes nothing in them. A change of the game state's shape makes the
 // load refuse these documents; they are rewritten only together with a raised version, or while no
 // saved game state of the current version exists anywhere. The furnace of their map runs is null, as their
@@ -334,8 +336,12 @@ test("the server's save of the current version loads into the game it holds, its
     game: structuredClone(DOCUMENT.game),
   };
   assert.deepEqual(loadSavedGame(save), { ok: true, state: DOCUMENT.game });
-  // D-206: 52 is the current version since the raise, so 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27,
+  // D-206: 53 is the current version since the raise, so 52, 51, 50, 49, 48, 47, 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27,
   // 26, 25, 24, 23, 22, 21, 20, 19 and 14 are other ones.
+  assert.deepEqual(loadSavedGame({ ...save, version: 52 }), {
+    ok: false,
+    reason: "version",
+  });
   assert.deepEqual(loadSavedGame({ ...save, version: 51 }), {
     ok: false,
     reason: "version",
@@ -872,11 +878,11 @@ test("a game with no map run and no faults loads, a fault with no map run and no
 
 test("a document of another version is refused as version, whatever its game holds", () => {
   // decision: D-213 "Saved-game code turns a game state into the saved document of the current version of its shape, and an unknown value — a saved game state downloaded from the server or the unsaved game state kept in the page's memory (D-211) — into a game state or a refusal naming why, inside the simulation, no value a document can hold making it throw, and changing nothing passed to it"
-  // D-206: 52 is the current version, so 51 and the earlier ones stand in for another one.
+  // D-206: 53 is the current version, so 52 and the earlier ones stand in for another one.
   for (const version of [
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
     21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
-    40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, -1,
+    40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, -1,
   ]) {
     assertRefused(
       `version ${version}`,
@@ -1062,6 +1068,10 @@ const DOCUMENT_OF_VERSION = {
   },
   51: {
     version: 51,
+    game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
+  },
+  52: {
+    version: 52,
     game: { programs: PROGRAMS_WITH_REVISION, hints: HINTS },
   },
 };
