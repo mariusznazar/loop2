@@ -4,13 +4,13 @@ import {
   type SatietyNote,
   type TemperatureNote,
 } from "../sim/body.js";
-import { dishHaste, dishSlowing, dishStrengthening } from "../sim/cooking.js";
+import { byDishEffect, dishEffect } from "../sim/cooking.js";
 import { ACTIONS, type ActionDef } from "../sim/data/actions.js";
 import { BALANCE } from "../sim/data/balance.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { ENCHANTMENTS } from "../sim/data/enchanting.js";
 import { FURNACE } from "../sim/data/furnace.js";
-import { type DishNeed, ITEMS, type ItemId } from "../sim/data/items.js";
+import { type DishEffect, ITEMS, type ItemId } from "../sim/data/items.js";
 import type { MapDef } from "../sim/data/map-defs.js";
 import { BRANCHES } from "../sim/data/skills.js";
 import { tenths } from "../sim/element-words.js";
@@ -163,6 +163,27 @@ export type BodyRowCell = {
 };
 
 /**
+ * The value of the body row a dish of `effect` stands under (D-1027). More than one kind of effect may
+ * stand under one value.
+ */
+function standsUnder(effect: DishEffect): BodyCellId {
+  return byDishEffect<BodyCellId>(effect, {
+    slows: ({ need }) => (need === "satiety" ? "satiety" : "temperature"),
+    hastens: ({ what }) => what,
+    strengthens: () => "health",
+  });
+}
+
+/** The effect of the working dish that stands under `id`; null where no dish works on that value. */
+function effectUnder(
+  dish: WorkingDish | null,
+  id: BodyCellId,
+): DishEffect | null {
+  const effect = dish === null ? null : dishEffect(dish.item);
+  return effect !== null && standsUnder(effect) === id ? effect : null;
+}
+
+/**
  * The line under the note of a value while a working dish acts on it: „zupa {n} min” under satiety
  * while the soup works, „wywar {n} min” under temperature while the brew works, „grzyby {n} min”
  * under nature energy while the dish that hastens its return works, and „gulasz {n} min” under health
@@ -170,16 +191,9 @@ export type BodyRowCell = {
  * Null where no dish works on this value. Pure.
  */
 function dishLine(dish: WorkingDish | null, id: BodyCellId): string | null {
-  if (dish === null) return null;
-  if (id === "natureEnergy")
-    return dishHaste(dish.item) > 0 ? dishWords(dish) : null;
-  if (id === "health")
-    return dishStrengthening(dish.item) === null ? null : dishWords(dish);
-  const need: DishNeed | null =
-    id === "satiety" ? "satiety" : id === "temperature" ? "cooling" : null;
-  const slowing = dishSlowing(dish.item);
-  if (slowing === null || slowing.need !== need) return null;
-  return dishWords(dish);
+  return dish !== null && effectUnder(dish, id) !== null
+    ? dishWords(dish)
+    : null;
 }
 
 /** One zone of the temperature scale: its degrees and its share of the scale's width, in percent. */
@@ -386,34 +400,6 @@ function upperFirst(text: string): string {
 }
 
 /**
- * The dish that works and slows `need`, with its name as a sentence writes it, its minutes left and
- * the percent it slows by; null where no dish works on that need (D-1023).
- */
-function slowedBy(
-  dish: WorkingDish | null,
-  need: DishNeed,
-): { name: string; minutes: number; percent: number } | null {
-  const slowing = dish === null ? null : dishSlowing(dish.item);
-  if (dish === null || slowing === null || slowing.need !== need) return null;
-  return {
-    name: upperFirst(ITEMS[dish.item].name),
-    minutes: dish.minutesLeft,
-    percent: slowing.percent,
-  };
-}
-
-/**
- * The sentence of the working soup under the explanation of satiety, led by its space; empty where
- * no soup works (D-450, D-1027).
- */
-function soupSentence(dish: WorkingDish | null): string {
-  const soup = slowedBy(dish, "satiety");
-  return soup === null
-    ? ""
-    : ` ${soup.name} działa jeszcze przez ${soup.minutes} min i spowalnia ten spadek o ${soup.percent} %.`;
-}
-
-/**
  * The name of a working dish as a sentence starts with it, with the verb „działać” of its gender,
  * plural for the mushrooms (D-1027).
  */
@@ -423,45 +409,40 @@ function worksWords(item: ItemId): string {
 }
 
 /**
- * The sentence of the working dish that strengthens an action, led by its space; empty where none
- * works. It names that action alone, since the dish strengthens no other blow (D-1027).
+ * The sentence of the working dish under the explanation of `id`, led by its space; empty where no
+ * dish works on that value (D-450, D-1027). The one of a dish that strengthens an action names that
+ * action alone, since the dish strengthens no other blow. The brew adds no sentence where the clothing
+ * `worn` and the warm `meal` take away the cap of D-58 with it or without it, so that it slows nothing;
+ * it stands before the sentence of the warm meal.
  */
-function strengthSentence(dish: WorkingDish | null): string {
-  const strengthening = dish === null ? null : dishStrengthening(dish.item);
-  if (dish === null || strengthening === null) return "";
-  const { action, damage } = strengthening;
-  return ` ${worksWords(dish.item)} jeszcze przez ${dish.minutesLeft} min: „${ACTIONS[action].label}” zadaje ${damageCount(damage)} więcej.`;
-}
-
-/**
- * The sentence of the working dish that hastens the return of nature energy, led by its space; empty
- * where none works. Its verbs take the number of its name (D-1027).
- */
-function hasteSentence(dish: WorkingDish | null): string {
-  const hastens = dish === null ? 0 : dishHaste(dish.item);
-  if (dish === null || hastens === 0) return "";
-  const plural = ITEMS[dish.item].gender === "plural";
-  const hastenVerb = plural ? "przyspieszają" : "przyspiesza";
-  return ` ${worksWords(dish.item)} jeszcze przez ${dish.minutesLeft} min i ${hastenVerb} ten powrót o ${hastens} %.`;
-}
-
-/**
- * The sentence of the working brew, led by its space; empty where none works, and where the clothing
- * `worn` and the warm `meal` take away the cap of D-58 with it or without it, so that the brew slows
- * nothing (D-450, D-1027). It stands before the sentence of the warm meal.
- */
-function brewSentence(
+function dishSentence(
+  id: BodyCellId,
+  dish: WorkingDish | null,
   worn: Worn,
   meal: WarmMeal | null,
-  dish: WorkingDish | null,
 ): string {
-  const brew = slowedBy(dish, "cooling");
-  if (
-    brew === null ||
-    coolingTakenAway(worn, meal, dish) === coolingTakenAway(worn, meal, null)
-  )
-    return "";
-  return ` ${brew.name} działa jeszcze przez ${brew.minutes} min: ciało stygnie o ${brew.percent} % wolniej.`;
+  const effect = effectUnder(dish, id);
+  if (dish === null || effect === null) return "";
+  const { name, gender } = ITEMS[dish.item];
+  const still = `jeszcze przez ${dish.minutesLeft} min`;
+  return byDishEffect<string>(effect, {
+    slows: ({ need, percent }) => {
+      if (need === "satiety")
+        return ` ${upperFirst(name)} działa ${still} i spowalnia ten spadek o ${percent} %.`;
+      if (
+        coolingTakenAway(worn, meal, dish) ===
+        coolingTakenAway(worn, meal, null)
+      )
+        return "";
+      return ` ${upperFirst(name)} działa ${still}: ciało stygnie o ${percent} % wolniej.`;
+    },
+    hastens: ({ percent }) => {
+      const hasten = gender === "plural" ? "przyspieszają" : "przyspiesza";
+      return ` ${worksWords(dish.item)} ${still} i ${hasten} ten powrót o ${percent} %.`;
+    },
+    strengthens: ({ action, damage }) =>
+      ` ${worksWords(dish.item)} ${still}: „${ACTIONS[action].label}” zadaje ${damageCount(damage)} więcej.`,
+  });
 }
 
 /**
@@ -551,10 +532,11 @@ export function bodyExplanation(
   run?: WarmedRun,
 ): string {
   const rules = BALANCE.body;
+  const meal = run?.warmMeal ?? null;
+  const dish = run?.dish ?? null;
+  const working = dishSentence(id, dish, character, meal);
   switch (id) {
     case "temperature": {
-      const meal = run?.warmMeal ?? null;
-      const dish = run?.dish ?? null;
       const cooling = insulatedCooling(
         coolingIn(around),
         coolingTakenAway(character, meal, dish),
@@ -565,19 +547,19 @@ export function bodyExplanation(
       const below = `Poniżej ${plain(rules.chilledBelow)} °C postać marznie — traci ${plain(rules.healthLossChilled)} zdrowia na minutę, a passa się zeruje.`;
       const ambient = `Otoczenie ${withMinusSign(plain(around.ambientTemperature))} °C`;
       return cooling > 0
-        ? `${below} ${ambient}: temperatura spada tu o ${perMinute(cooling)} °C na minutę${clothed}, a ognisko podnosi ją o ${perMinute(CAMPFIRE.warmth)} °C na minutę${furnaceWords(run)}, najwyżej do ${plain(rules.startTemperature)} °C.${clothingSentence(run)}${brewSentence(character, meal, dish)}${mealSentence(character, meal)}`
+        ? `${below} ${ambient}: temperatura spada tu o ${perMinute(cooling)} °C na minutę${clothed}, a ognisko podnosi ją o ${perMinute(CAMPFIRE.warmth)} °C na minutę${furnaceWords(run)}, najwyżej do ${plain(rules.startTemperature)} °C.${clothingSentence(run)}${working}${mealSentence(character, meal)}`
         : `${below} ${ambient}: ciało tu nie stygnie.`;
     }
     case "satiety":
-      return `Poniżej ${plain(rules.starvingBelow)} % postać głoduje — traci ${plain(rules.healthLossStarving)} zdrowia na minutę, a passa się zeruje. Sytość spada o ${plain(rules.satietyLossPerMinute)} % na minutę, tak samo na każdej mapie.${soupSentence(run?.dish ?? null)}`;
+      return `Poniżej ${plain(rules.starvingBelow)} % postać głoduje — traci ${plain(rules.healthLossStarving)} zdrowia na minutę, a passa się zeruje. Sytość spada o ${plain(rules.satietyLossPerMinute)} % na minutę, tak samo na każdej mapie.${working}`;
     case "stamina":
       return staminaExplanation();
     case "natureEnergy":
-      return `${natureEnergyExplanation()}${hasteSentence(run?.dish ?? null)}`;
+      return `${natureEnergyExplanation()}${working}`;
     case "health": {
       const regain =
         rules.healthRegain + skillBonus(character.skills ?? {}, "healthRegain");
-      return `Poza walką zdrowie spada o ${plain(rules.healthLossChilled)} na minutę, gdy postać marznie, i o kolejne ${plain(rules.healthLossStarving)}, gdy głoduje, a gdy ani nie marznie, ani nie głoduje, wraca o ${plain(regain)} na minutę. W walce spada od ciosów stworzeń. Przy zerze postać ginie.${strengthSentence(run?.dish ?? null)}`;
+      return `Poza walką zdrowie spada o ${plain(rules.healthLossChilled)} na minutę, gdy postać marznie, i o kolejne ${plain(rules.healthLossStarving)}, gdy głoduje, a gdy ani nie marznie, ani nie głoduje, wraca o ${plain(regain)} na minutę. W walce spada od ciosów stworzeń. Przy zerze postać ginie.${working}`;
     }
   }
 }

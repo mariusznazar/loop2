@@ -3,7 +3,7 @@
  * data. They stand apart from the other rows for the size of one file (D-425), and `items.ts` alone
  * reads them: it checks them as it checks its own rows. A dish holds no number of its own beyond its
  * food and its `dish` (D-1025), and `dish` stands beside `recipe` and is not one (D-1023). A dish holds
- * one effect: it slows a need, it hastens a return, or it strengthens an action.
+ * one effect, named by its kind: it slows a need, it hastens a return, or it strengthens an action.
  */
 export const DISH_ROWS = {
   berrySoup: {
@@ -21,7 +21,7 @@ export const DISH_ROWS = {
     food: { satiety: 50, minutes: 5 },
     dish: {
       of: [{ item: "berry", count: 3 }],
-      slows: { need: "satiety", percent: 50, minutes: 180 },
+      effect: { kind: "slows", need: "satiety", percent: 50, minutes: 180 },
       note: "zupa",
     },
   },
@@ -40,7 +40,7 @@ export const DISH_ROWS = {
     food: { satiety: 10, minutes: 5 },
     dish: {
       of: [{ item: "moss", count: 3 }],
-      slows: { need: "cooling", percent: 25, minutes: 240 },
+      effect: { kind: "slows", need: "cooling", percent: 25, minutes: 240 },
       note: "wywar",
     },
   },
@@ -68,7 +68,12 @@ export const DISH_ROWS = {
         { item: "mushroom", count: 2 },
         { item: "berry", count: 1 },
       ],
-      hastens: { what: "natureEnergy", percent: 100, minutes: 180 },
+      effect: {
+        kind: "hastens",
+        what: "natureEnergy",
+        percent: 100,
+        minutes: 180,
+      },
       note: "grzyby",
     },
   },
@@ -90,7 +95,12 @@ export const DISH_ROWS = {
         { item: "meat", count: 2 },
         { item: "mushroom", count: 1 },
       ],
-      strengthens: { action: "strike", damage: 4, minutes: 180 },
+      effect: {
+        kind: "strengthens",
+        action: "strike",
+        damage: 4,
+        minutes: 180,
+      },
       note: "gulasz",
     },
   },

@@ -20,12 +20,7 @@ import { FURNACE } from "../sim/data/furnace.js";
 import { ITEMS, type ItemDef, type ItemId } from "../sim/data/items.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import { actionPrice } from "../sim/action-price.js";
-import {
-  dishHaste,
-  dishMinutes,
-  dishSlowing,
-  dishStrengthening,
-} from "../sim/cooking.js";
+import { byDishEffect, dishEffect } from "../sim/cooking.js";
 import { countedName, itemForms } from "./counted-name.js";
 import { targetName } from "../sim/element-words.js";
 import { priceText } from "./item-target-pick.js";
@@ -153,32 +148,19 @@ function useParts(row: ItemDef): string[] {
  * the one action it strengthens (D-1023). An item that is no dish has none.
  */
 function dishParts(id: ItemId): string[] {
-  const minutes = dishMinutes(id);
-  if (minutes === null) return [];
-  const slowing = dishSlowing(id);
-  if (slowing !== null) {
-    const slowed =
-      slowing.need === "satiety" ? "spadek sytości" : "stygnięcie ciała";
-    return [
-      `działa ${withUnit(minutes, "min")}`,
-      `zwalnia ${slowed} o ${withUnit(slowing.percent, "%")}`,
-    ];
-  }
-  const strengthening = dishStrengthening(id);
-  if (strengthening !== null) {
-    const { action, damage } = strengthening;
-    return [
-      `działa ${withUnit(minutes, "min")}`,
+  const effect = dishEffect(id);
+  if (effect === null) return [];
+  const does = byDishEffect<string>(effect, {
+    slows: ({ need, percent }) => {
+      const slowed = need === "satiety" ? "spadek sytości" : "stygnięcie ciała";
+      return `zwalnia ${slowed} o ${withUnit(percent, "%")}`;
+    },
+    hastens: ({ percent }) =>
+      `przyspiesza powrót energii natury o ${withUnit(percent, "%")}`,
+    strengthens: ({ action, damage }) =>
       `„${ACTIONS[action].label}” zadaje ${counted(damage, DAMAGE)} więcej`,
-    ];
-  }
-  const hastens = dishHaste(id);
-  return hastens > 0
-    ? [
-        `działa ${withUnit(minutes, "min")}`,
-        `przyspiesza powrót energii natury o ${withUnit(hastens, "%")}`,
-      ]
-    : [];
+  });
+  return [`działa ${withUnit(effect.minutes, "min")}`, does];
 }
 
 /** The parts of the base values of the item as a weapon, clothing, a shield, armour or a tool, and what its wear gets back. */

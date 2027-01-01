@@ -9,7 +9,12 @@ import type { ActionsWith } from "./action-kinds.js";
 import { lackingFirst, takenFrom } from "./character.js";
 import { campfireHere } from "./branch-actions.js";
 import { ACTIONS, type ActionDef } from "./data/actions.js";
-import { type DishNeed, ITEMS, type ItemId } from "./data/items.js";
+import {
+  type DishEffect,
+  type DishNeed,
+  ITEMS,
+  type ItemId,
+} from "./data/items.js";
 import { piecesFitting } from "./places.js";
 import { drawnUnder } from "./random.js";
 import { skillBonus } from "./skills.js";
@@ -48,26 +53,45 @@ export function cookingPieces(
 }
 
 /**
- * The game minutes a dish works once eaten, from its row; null where the item is no dish (D-1023).
- * Readers ask here and not of the row, so that each effect a dish can hold is read in one place.
+ * The one effect of a dish, from its row; null where the item is no dish (D-1023). Readers ask here and
+ * not of the row, so that each effect a dish can hold is read in one place.
  */
-export function dishMinutes(item: ItemId): number | null {
-  const dish = ITEMS[item].dish;
-  const effect = dish?.slows ?? dish?.hastens ?? dish?.strengthens;
-  return effect?.minutes ?? null;
+export function dishEffect(item: ItemId): DishEffect | null {
+  return ITEMS[item].dish?.effect ?? null;
 }
 
 /**
- * The need a dish slows and the percent it slows it by, from its row; null where the item is no dish
- * or slows no need (D-1023). A working dish is read through this function, as `dishMinutes` is.
+ * An answer for each kind of effect of a dish, each given the effect of its kind. A table of this type
+ * with a kind left out does not compile, so a new kind is answered at every place that tells the kinds
+ * apart.
+ */
+export type ByDishEffect<Answer> = {
+  [Kind in DishEffect["kind"]]: (
+    effect: Extract<DishEffect, { kind: Kind }>,
+  ) => Answer;
+};
+
+/** The answer of `answers` for the kind of `effect`. */
+export function byDishEffect<Answer>(
+  effect: DishEffect,
+  answers: ByDishEffect<Answer>,
+): Answer {
+  // The table holds at each kind a function of that kind, which the type of an index cannot say.
+  const answer = answers[effect.kind] as (effect: DishEffect) => Answer;
+  return answer(effect);
+}
+
+/**
+ * The need a dish slows and the percent it slows it by; null where the item is no dish or slows no need
+ * (D-1023).
  */
 export function dishSlowing(
   item: ItemId,
 ): { need: DishNeed; percent: number } | null {
-  const slows = ITEMS[item].dish?.slows;
-  return slows === undefined
-    ? null
-    : { need: slows.need, percent: slows.percent };
+  const effect = dishEffect(item);
+  return effect?.kind === "slows"
+    ? { need: effect.need, percent: effect.percent }
+    : null;
 }
 
 /**
@@ -75,8 +99,8 @@ export function dishSlowing(
  * before, and ordinary food leaves the dish as it was (D-1023).
  */
 export function dishEaten(dish: MapRun["dish"], item: ItemId): MapRun["dish"] {
-  const minutes = dishMinutes(item);
-  return minutes === null ? dish : { item, minutesLeft: minutes };
+  const effect = dishEffect(item);
+  return effect === null ? dish : { item, minutesLeft: effect.minutes };
 }
 
 /**
@@ -84,20 +108,8 @@ export function dishEaten(dish: MapRun["dish"], item: ItemId): MapRun["dish"] {
  * hastens none (D-377).
  */
 export function dishHaste(item: ItemId): number {
-  return ITEMS[item].dish?.hastens?.percent ?? 0;
-}
-
-/**
- * The action a dish strengthens and the damage it adds to it, from its row; null where the item is no
- * dish or strengthens none (D-1023).
- */
-export function dishStrengthening(
-  item: ItemId,
-): { action: Action["kind"]; damage: number } | null {
-  const strengthens = ITEMS[item].dish?.strengthens;
-  return strengthens === undefined
-    ? null
-    : { action: strengthens.action, damage: strengthens.damage };
+  const effect = dishEffect(item);
+  return effect?.kind === "hastens" ? effect.percent : 0;
 }
 
 /**
@@ -105,8 +117,10 @@ export function dishStrengthening(
  * another action or none (D-1023, D-144).
  */
 export function dishDamage(item: ItemId, kind: Action["kind"]): number {
-  const strengthening = dishStrengthening(item);
-  return strengthening?.action === kind ? strengthening.damage : 0;
+  const effect = dishEffect(item);
+  return effect?.kind === "strengthens" && effect.action === kind
+    ? effect.damage
+    : 0;
 }
 
 /** The bought ranks of the cook that the place where it stands lets act, as a cooking reads them. */
