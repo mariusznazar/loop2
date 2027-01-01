@@ -7,7 +7,7 @@ import {
   satietyFallOf,
 } from "./body.js";
 import { resolveTurns, type TurnGear } from "./combat.js";
-import { attackCooldownPassed } from "./combat-spells.js";
+import { drawAttack } from "./attack-cooldown.js";
 import { copyGearPieces, copyPiece } from "./character.js";
 import { isCombatVerb, movesCharacter } from "./action-kinds.js";
 import { BALANCE } from "./data/balance.js";
@@ -48,7 +48,6 @@ import { senseRadius } from "./program.js";
 import { startActivity, type ActivityStartedEvent } from "./activity-start.js";
 import { lootBeaten, type LootEvent } from "./loot.js";
 import { askedItems } from "./made-here.js";
-import { nextRandom } from "./random.js";
 import { sensed, wrapMinute } from "./spells.js";
 import { summoned } from "./branch-actions.js";
 import { warmthAt, worldMinute, type World } from "./world.js";
@@ -854,30 +853,28 @@ export function finishMinute<Run extends OutingRun>(
   }
   // Even the final combat minute cannot draw another attack.
   if (!combat) {
-    const attacker = map?.attackers?.[0];
-    // The cooldown is half the map's after a flight by „Podmuch” (D-142).
-    if (attacker && attackCooldownPassed(run, attacker.cooldownMinutes)) {
-      const draw = nextRandom(run.attackRandom);
-      run = { ...run, attackRandom: draw.state };
-      if (draw.value < attacker.chancePerMinute) {
-        const activeCombat = {
-          creatureId: attacker.id,
-          attackMinute: run.minute,
-          resolveMinute: run.minute + BALANCE.combatMinutes,
-        };
-        run = {
-          ...run,
-          current: null,
-          activeCombat,
-          lastCombat: { ...activeCombat, result: null },
-        };
-        events.push({
-          kind: "attacked",
-          minute: run.minute,
-          creature: attacker.id,
-        });
-        return { run, events };
-      }
+    const { attackRandom, attack } = drawAttack(run, map);
+    run = { ...run, attackRandom };
+    if (attack) {
+      const { creatureId, ...distance } = attack;
+      const activeCombat = {
+        creatureId,
+        attackMinute: run.minute,
+        resolveMinute: run.minute + BALANCE.combatMinutes,
+        ...distance,
+      };
+      run = {
+        ...run,
+        current: null,
+        activeCombat,
+        lastCombat: { ...activeCombat, result: null },
+      };
+      events.push({
+        kind: "attacked",
+        minute: run.minute,
+        creature: creatureId,
+      });
+      return { run, events };
     }
   }
   if (picks) {

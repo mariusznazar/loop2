@@ -1,11 +1,11 @@
 import { backpackCap, newBackpack } from "./character.js";
 import { ARCHETYPES } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
-import { CREATURES } from "./data/creatures.js";
 import type { MapDef } from "./data/map-defs.js";
 import { MAPS, type MapId } from "./data/maps.js";
 import { canSendMap, programOf, type GameResult } from "./game.js";
 import { recordOfJudging, type JudgingRecord } from "./judging-record.js";
+import { opponentOf } from "./opponent.js";
 import { movedToBackpack, pieceOfKind, type Piece } from "./pieces.js";
 import { keptPieceByPiece } from "./piece-keeping.js";
 import { expandedProgram } from "./program-functions.js";
@@ -42,7 +42,7 @@ function resultOf(run: MapRun): SeedResult {
 function fightDamage(run: MapRun): number {
   const fight = run.lastCombat;
   if (!fight?.result) return 0;
-  return CREATURES[fight.creatureId].health - fight.result.creatureHealth;
+  return opponentOf(fight).health - fight.result.creatureHealth;
 }
 
 /**

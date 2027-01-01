@@ -107,7 +107,7 @@ test("Las — głębiej has the map data, attacker, solving requirements and ope
   // decision: D-58 "A character's body cools in each game minute outside combat by more, the further the game map's ambient temperature lies below 20 °C, and the ambient temperature stands in the game map's data"
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-133 "The page of each open map shows the sentence of its solving condition from the map's data in its section „Cel”"
-  // decision: D-142 "An attack uses the per-game-minute chance and cooldown in its map's data, with the cooldown counted from the start of the map run and from the end of each encounter; for Las — głębiej the chance is 0.028 and the cooldown protects the full 54 minutes after either point, so the first eligible minute is 55 or E+55 after an encounter ending in E"
+  // decision: D-142 "An attack of a map run uses the per-game-minute chance and cooldown in its map's data, with the cooldown counted from the start of the map run and from the end of each encounter; for Las — głębiej the chance is 0.028 and the cooldown protects the full 54 minutes after either point, so the first eligible minute is 55 or E+55 after an encounter ending in E"
   assert.deepEqual(MAPS.forestDeep, {
     name: "Las — głębiej",
     region: "Las",

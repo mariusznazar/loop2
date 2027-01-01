@@ -10,11 +10,12 @@ import {
 } from "../../dist/browser/sim/game.js";
 import { setJourneyPaused } from "../../dist/browser/sim/journey.js";
 import {
+  T,
   aboutToEnter,
   always,
   atCamp,
+  nobodyAttacks,
   setOff,
-  T,
   toItsEnd,
   tripProgram,
 } from "../sim/journey-fixture.mjs";
@@ -134,7 +135,9 @@ test("every 30 real seconds bring one save while a journey, a map run or both pa
 });
 
 // Catches a save between the two ends, which would hold the map run ended and the journey going on.
-test("a map run and a journey that end in one reading are one save with both ends", async () => {
+test("a map run and a journey that end in one reading are one save with both ends", async (t) => {
+  // The journey dies of cold: a fight would slow its clock (D-830).
+  nobodyAttacks(t);
   const dying = toItsEnd(setOff(waiting())).states.at(-2);
   const { journey } = setJourneyPaused(dying, false).state;
   let before = withOla(waiting());

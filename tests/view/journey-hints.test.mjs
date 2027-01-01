@@ -15,10 +15,11 @@ import { newUnderstanding } from "../../dist/browser/sim/understanding.js";
 import { createStateStore } from "../../dist/browser/view/state-store.js";
 import { createTutorialLayer } from "../../dist/browser/view/tutorial-layer.js";
 import {
+  T,
   always,
   atCamp,
+  nobodyAttacks,
   setOff,
-  T,
   toItsEnd,
   tripProgram,
   withJourney,
@@ -320,7 +321,9 @@ test("the animation of the pick holds the journey in its pause, not the map run 
 
 // Catches an end of the journey that ends the moments of the map run the player looks at, and one of the
 // map run that ends those of the journey.
-test("a journey that ends beside a map run leaves the hint that stands there, and the other way round", async () => {
+test("a journey that ends beside a map run leaves the hint that stands there, and the other way round", async (t) => {
+  // The journey dies of cold: a fight would slow its clock (D-830).
+  nobodyAttacks(t);
   const camp = atCamp(tripProgram({}));
   const dying = toItsEnd(setOff(camp)).states.at(-2);
   const { journey } = setJourneyPaused(dying, false).state;

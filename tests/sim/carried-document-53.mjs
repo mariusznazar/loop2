@@ -16,28 +16,19 @@ export const DOCUMENT_OF_53 = {
             {
               id: 1,
               name: "Program",
-              condition: {
-                kind: "always",
-              },
+              condition: { kind: "always" },
               rules: [
                 {
                   id: 1,
-                  condition: {
-                    kind: "always",
-                  },
-                  action: {
-                    kind: "explore",
-                  },
+                  condition: { kind: "always" },
+                  action: { kind: "explore" },
                 },
               ],
             },
           ],
           nextGroupId: 2,
           nextRuleId: 2,
-          tripPlan: {
-            take: [],
-            bring: [],
-          },
+          tripPlan: { take: [], bring: [] },
         },
         contentRevision: 0,
       },
@@ -50,20 +41,14 @@ export const DOCUMENT_OF_53 = {
             {
               id: 1,
               name: "Program",
-              condition: {
-                kind: "always",
-              },
+              condition: { kind: "always" },
               rules: [
                 {
                   id: 1,
                   condition: {
                     connective: "all",
                     parts: [
-                      {
-                        kind: "hereBelow",
-                        resource: "berry",
-                        value: 1,
-                      },
+                      { kind: "hereBelow", resource: "berry", value: 1 },
                       {
                         kind: "itemBelow",
                         item: "berry",
@@ -75,14 +60,7 @@ export const DOCUMENT_OF_53 = {
                   action: {
                     kind: "walkTo",
                     resource: "berry",
-                    besides: [
-                      {
-                        resource: "stick",
-                      },
-                      {
-                        resource: "moss",
-                      },
-                    ],
+                    besides: [{ resource: "stick" }, { resource: "moss" }],
                   },
                 },
                 {
@@ -90,11 +68,7 @@ export const DOCUMENT_OF_53 = {
                   condition: {
                     connective: "any",
                     parts: [
-                      {
-                        kind: "itemBelow",
-                        item: "berry",
-                        value: 12,
-                      },
+                      { kind: "itemBelow", item: "berry", value: 12 },
                       {
                         kind: "itemBelow",
                         item: "stick",
@@ -103,10 +77,7 @@ export const DOCUMENT_OF_53 = {
                       },
                     ],
                   },
-                  action: {
-                    kind: "patrol",
-                    resource: "berry",
-                  },
+                  action: { kind: "patrol", resource: "berry" },
                 },
                 {
                   id: 4,
@@ -116,21 +87,12 @@ export const DOCUMENT_OF_53 = {
                     value: 2,
                     opposite: true,
                   },
-                  action: {
-                    kind: "craft",
-                    item: "bandage",
-                  },
+                  action: { kind: "craft", item: "bandage" },
                 },
                 {
                   id: 5,
-                  condition: {
-                    kind: "healthBelow",
-                    value: 40,
-                  },
-                  action: {
-                    kind: "tend",
-                    item: "bandage",
-                  },
+                  condition: { kind: "healthBelow", value: 40 },
+                  action: { kind: "tend", item: "bandage" },
                 },
               ],
             },
@@ -140,18 +102,11 @@ export const DOCUMENT_OF_53 = {
               condition: {
                 connective: "any",
                 parts: [
-                  {
-                    kind: "temperatureBelow",
-                    value: 35.5,
-                    opposite: true,
-                  },
+                  { kind: "temperatureBelow", value: 35.5, opposite: true },
                   {
                     connective: "all",
                     parts: [
-                      {
-                        kind: "awayFromCampfire",
-                        opposite: true,
-                      },
+                      { kind: "awayFromCampfire", opposite: true },
                       {
                         kind: "itemBelow",
                         item: "stick",
@@ -165,41 +120,18 @@ export const DOCUMENT_OF_53 = {
               rules: [
                 {
                   id: 2,
-                  condition: {
-                    kind: "awayFromCampfire",
-                  },
-                  action: {
-                    kind: "walkToCampfire",
-                  },
+                  condition: { kind: "awayFromCampfire" },
+                  action: { kind: "walkToCampfire" },
                 },
                 {
                   id: 6,
-                  condition: {
-                    kind: "temperatureBelow",
-                    value: 36,
-                  },
-                  action: {
-                    use: 2,
-                    values: {
-                      1: "berry",
-                      2: 30,
-                    },
-                  },
+                  condition: { kind: "temperatureBelow", value: 36 },
+                  action: { use: 2, values: { 1: "berry", 2: 30 } },
                 },
                 {
                   id: 7,
-                  condition: {
-                    kind: "always",
-                  },
-                  action: {
-                    use: 2,
-                    values: {
-                      1: {
-                        gone: "tłuk",
-                      },
-                      2: 45,
-                    },
-                  },
+                  condition: { kind: "always" },
+                  action: { use: 2, values: { 1: { gone: "tłuk" }, 2: 45 } },
                 },
               ],
             },
@@ -208,28 +140,13 @@ export const DOCUMENT_OF_53 = {
           nextRuleId: 8,
           tripPlan: {
             take: [
-              {
-                item: "berry",
-                count: 2,
-              },
-              {
-                item: "bandage",
-                count: 1,
-              },
-              {
-                gone: "tłuk",
-                count: 2,
-              },
+              { item: "berry", count: 2 },
+              { item: "bandage", count: 1 },
+              { gone: "tłuk", count: 2 },
             ],
             bring: [
-              {
-                item: "stick",
-                count: 12,
-              },
-              {
-                gone: "tłuk",
-                count: 1,
-              },
+              { item: "stick", count: 12 },
+              { gone: "tłuk", count: 1 },
             ],
             waitForAll: true,
           },
@@ -245,196 +162,104 @@ export const DOCUMENT_OF_53 = {
             {
               id: 1,
               name: "Program",
-              condition: {
-                kind: "always",
-              },
+              condition: { kind: "always" },
               rules: [
                 {
                   id: 1,
-                  condition: {
-                    kind: "always",
-                  },
-                  action: {
-                    kind: "eat",
-                    item: "berry",
-                  },
+                  condition: { kind: "always" },
+                  action: { kind: "eat", item: "berry" },
                 },
                 {
                   id: 2,
-                  condition: {
-                    kind: "always",
-                  },
-                  action: {
-                    kind: "feedCampfire",
-                    item: "stick",
-                  },
+                  condition: { kind: "always" },
+                  action: { kind: "feedCampfire", item: "stick" },
                 },
                 {
                   id: 3,
-                  condition: {
-                    kind: "always",
-                  },
-                  action: {
-                    kind: "lightItem",
-                    item: "stick",
-                  },
+                  condition: { kind: "always" },
+                  action: { kind: "lightItem", item: "stick" },
                 },
                 {
                   id: 4,
-                  condition: {
-                    gone: "Zapas poniżej 8 szt. · tłuk",
-                  },
-                  action: {
-                    gone: "Wytwórz — tłuk",
-                  },
+                  condition: { gone: "Zapas poniżej 8 szt. · tłuk" },
+                  action: { gone: "Wytwórz — tłuk" },
                 },
                 {
                   id: 5,
-                  condition: {
-                    kind: "always",
-                  },
-                  action: {
-                    kind: "ember",
-                  },
+                  condition: { kind: "always" },
+                  action: { kind: "ember" },
                 },
                 {
                   id: 6,
-                  condition: {
-                    kind: "always",
-                  },
-                  action: {
-                    kind: "frost",
-                  },
+                  condition: { kind: "always" },
+                  action: { kind: "frost" },
                 },
                 {
                   id: 7,
-                  condition: {
-                    kind: "attackPossibleWithin",
-                    value: 40,
-                  },
-                  action: {
-                    kind: "dismantleCampfire",
-                  },
+                  condition: { kind: "attackPossibleWithin", value: 40 },
+                  action: { kind: "dismantleCampfire" },
                 },
                 {
                   id: 8,
-                  condition: {
-                    kind: "always",
-                  },
-                  action: {
-                    kind: "gale",
-                  },
+                  condition: { kind: "always" },
+                  action: { kind: "gale" },
                 },
                 {
                   id: 9,
-                  condition: {
-                    kind: "always",
-                  },
-                  action: {
-                    kind: "throwWeapon",
-                    item: "club",
-                  },
+                  condition: { kind: "always" },
+                  action: { kind: "throwWeapon", item: "club" },
                 },
                 {
                   id: 10,
-                  condition: {
-                    kind: "always",
-                  },
-                  action: {
-                    kind: "summon",
-                    resource: "berry",
-                  },
+                  condition: { kind: "always" },
+                  action: { kind: "summon", resource: "berry" },
                 },
                 {
                   id: 11,
-                  condition: {
-                    kind: "always",
-                  },
-                  action: {
-                    kind: "greatRenewal",
-                  },
+                  condition: { kind: "always" },
+                  action: { kind: "greatRenewal" },
                 },
                 {
                   id: 12,
-                  condition: {
-                    kind: "always",
-                  },
-                  action: {
-                    kind: "lanternCampfire",
-                  },
+                  condition: { kind: "always" },
+                  action: { kind: "lanternCampfire" },
                 },
                 {
                   id: 13,
-                  condition: {
-                    kind: "dishBelow",
-                    value: 30,
-                  },
-                  action: {
-                    kind: "cookDish",
-                    item: "berrySoup",
-                  },
+                  condition: { kind: "dishBelow", value: 30 },
+                  action: { kind: "cookDish", item: "berrySoup" },
                 },
                 {
                   id: 14,
-                  condition: {
-                    kind: "always",
-                  },
-                  action: {
-                    kind: "cookPot",
-                    item: "mossBrew",
-                  },
+                  condition: { kind: "always" },
+                  action: { kind: "cookPot", item: "mossBrew" },
                 },
                 {
                   id: 17,
-                  condition: {
-                    kind: "fedSatietyBelow",
-                    value: 40,
-                  },
-                  action: {
-                    kind: "feed",
-                    item: "meat",
-                  },
+                  condition: { kind: "fedSatietyBelow", value: 40 },
+                  action: { kind: "feed", item: "meat" },
                 },
                 {
                   id: 18,
-                  condition: {
-                    kind: "dishBelow",
-                    value: 30,
-                  },
-                  action: {
-                    kind: "cookPot",
-                    item: "stew",
-                  },
+                  condition: { kind: "dishBelow", value: 30 },
+                  action: { kind: "cookPot", item: "stew" },
                 },
                 {
                   id: 15,
-                  condition: {
-                    kind: "fedSatietyBelow",
-                    value: 40,
-                  },
-                  action: {
-                    kind: "feed",
-                    item: "mushroomsWithBerries",
-                  },
+                  condition: { kind: "fedSatietyBelow", value: 40 },
+                  action: { kind: "feed", item: "mushroomsWithBerries" },
                 },
                 {
                   id: 16,
-                  condition: {
-                    kind: "always",
-                  },
-                  action: {
-                    kind: "walkToWanderers",
-                  },
+                  condition: { kind: "always" },
+                  action: { kind: "walkToWanderers" },
                 },
               ],
             },
           ],
           nextGroupId: 2,
           nextRuleId: 19,
-          tripPlan: {
-            take: [],
-            bring: [],
-          },
+          tripPlan: { take: [], bring: [] },
         },
         contentRevision: 1,
       },
@@ -447,20 +272,12 @@ export const DOCUMENT_OF_53 = {
             {
               id: 1,
               name: "Grupa 1",
-              condition: {
-                kind: "always",
-              },
+              condition: { kind: "always" },
               rules: [
                 {
                   id: 1,
-                  condition: {
-                    kind: "satietyBelow",
-                    value: 30,
-                  },
-                  action: {
-                    kind: "eat",
-                    item: "berry",
-                  },
+                  condition: { kind: "satietyBelow", value: 30 },
+                  action: { kind: "eat", item: "berry" },
                 },
                 {
                   id: 2,
@@ -473,71 +290,37 @@ export const DOCUMENT_OF_53 = {
                         value: 60,
                         opposite: true,
                       },
-                      {
-                        kind: "campfireLeftBelow",
-                        value: 1440,
-                      },
+                      { kind: "campfireLeftBelow", value: 1440 },
                     ],
                   },
-                  action: {
-                    kind: "feedCampfire",
-                    item: "firewood",
-                  },
+                  action: { kind: "feedCampfire", item: "firewood" },
                 },
                 {
                   id: 3,
-                  condition: {
-                    kind: "campfireLeftBelow",
-                    value: 60,
-                  },
-                  action: {
-                    kind: "lanternCampfire",
-                  },
+                  condition: { kind: "campfireLeftBelow", value: 60 },
+                  action: { kind: "lanternCampfire" },
                 },
                 {
                   id: 4,
-                  condition: {
-                    kind: "dishBelow",
-                    value: 30,
-                  },
-                  action: {
-                    kind: "cookDish",
-                    item: "berrySoup",
-                  },
+                  condition: { kind: "dishBelow", value: 30 },
+                  action: { kind: "cookDish", item: "berrySoup" },
                 },
                 {
                   id: 5,
-                  condition: {
-                    kind: "dishBelow",
-                    value: 30,
-                  },
-                  action: {
-                    kind: "cookPot",
-                    item: "berrySoup",
-                  },
+                  condition: { kind: "dishBelow", value: 30 },
+                  action: { kind: "cookPot", item: "berrySoup" },
                 },
                 {
                   id: 6,
-                  condition: {
-                    kind: "always",
-                  },
-                  action: {
-                    use: 5,
-                    values: {
-                      1: 90,
-                      2: "firewood",
-                    },
-                  },
+                  condition: { kind: "always" },
+                  action: { use: 5, values: { 1: 90, 2: "firewood" } },
                 },
               ],
             },
           ],
           nextGroupId: 2,
           nextRuleId: 7,
-          tripPlan: {
-            take: [],
-            bring: [],
-          },
+          tripPlan: { take: [], bring: [] },
         },
         contentRevision: 2,
       },
@@ -554,11 +337,7 @@ export const DOCUMENT_OF_53 = {
             condition: {
               connective: "all",
               parts: [
-                {
-                  kind: "satietyBelow",
-                  value: 30,
-                  numberVariable: 2,
-                },
+                { kind: "satietyBelow", value: 30, numberVariable: 2 },
                 {
                   kind: "itemBelow",
                   item: "berry",
@@ -568,30 +347,17 @@ export const DOCUMENT_OF_53 = {
                 },
               ],
             },
-            action: {
-              kind: "eat",
-              item: "berry",
-              thingVariable: 1,
-            },
+            action: { kind: "eat", item: "berry", thingVariable: 1 },
           },
           {
             id: 3,
-            condition: {
-              gone: "Stary warunek",
-            },
-            action: {
-              gone: "Wytwórz — tłuk",
-            },
+            condition: { gone: "Stary warunek" },
+            action: { gone: "Wytwórz — tłuk" },
           },
         ],
         nextRuleId: 4,
         variables: [
-          {
-            id: 1,
-            name: "rzecz",
-            kind: "thing",
-            initial: "berry",
-          },
+          { id: 1, name: "rzecz", kind: "thing", initial: "berry" },
           {
             id: 2,
             name: "sytość",
@@ -630,24 +396,14 @@ export const DOCUMENT_OF_53 = {
             condition: "campfireLeftBelow",
             initial: 60,
           },
-          {
-            id: 2,
-            name: "opał",
-            kind: "thing",
-            initial: "firewood",
-          },
+          { id: 2, name: "opał", kind: "thing", initial: "firewood" },
         ],
         nextVariableId: 3,
       },
     ],
     nextFunctionId: 8,
-    mapPrograms: {
-      1: 2,
-      2: 3,
-    },
-    campPrograms: {
-      2: 5,
-    },
+    mapPrograms: { 1: 2, 2: 3 },
+    campPrograms: { 2: 5 },
     lastEnteredProgram: 2,
     understanding: {
       trees: [
@@ -745,22 +501,10 @@ export const DOCUMENT_OF_53 = {
     countsProgram: null,
     ruleFaults: {
       rules: {
-        1: {
-          reason: "contradictory",
-          waitedMs: 15000,
-        },
-        2: {
-          reason: "covered",
-          waitedMs: 15000,
-        },
-        3: {
-          reason: "threshold",
-          waitedMs: 7500.5,
-        },
-        "-536870913": {
-          reason: "covered",
-          waitedMs: 12.5,
-        },
+        1: { reason: "contradictory", waitedMs: 15000 },
+        2: { reason: "covered", waitedMs: 15000 },
+        3: { reason: "threshold", waitedMs: 7500.5 },
+        "-536870913": { reason: "covered", waitedMs: 12.5 },
       },
       outing: null,
     },
@@ -770,95 +514,28 @@ export const DOCUMENT_OF_53 = {
           id: 1,
           name: "Ala",
           archetypeId: "elementalMage",
-          traits: {
-            carryingCapacity: 15,
-          },
+          traits: { carryingCapacity: 15 },
           skills: {
-            exploration: {
-              practice: 50,
-              ranks: {
-                practicedStep: 2,
-              },
-            },
-            smallItemGathering: {
-              practice: 85,
-              ranks: {
-                keenEye: 1,
-              },
-            },
-            campfireCrafting: {
-              practice: 110,
-              ranks: {
-                dismantling: 1,
-              },
-            },
-            eating: {
-              practice: 80,
-              ranks: {
-                warmMeal: 1,
-              },
-            },
-            flameSpell: {
-              practice: 6,
-              ranks: {
-                quickHand: 1,
-              },
-            },
+            exploration: { practice: 50, ranks: { practicedStep: 2 } },
+            smallItemGathering: { practice: 85, ranks: { keenEye: 1 } },
+            campfireCrafting: { practice: 110, ranks: { dismantling: 1 } },
+            eating: { practice: 80, ranks: { warmMeal: 1 } },
+            flameSpell: { practice: 6, ranks: { quickHand: 1 } },
             emberSpell: {
               practice: 130,
-              ranks: {
-                strongerEmber: 1,
-                emberFeeding: 1,
-              },
+              ranks: { strongerEmber: 1, emberFeeding: 1 },
             },
             frostSpell: {
               practice: 130,
-              ranks: {
-                longerFrost: 1,
-                brittleIce: 1,
-              },
+              ranks: { longerFrost: 1, brittleIce: 1 },
             },
-            enchanting: {
-              practice: 0,
-              ranks: {},
-            },
-            oneHandedCombat: {
-              practice: 100,
-              ranks: {
-                weaponThrow: 1,
-              },
-            },
-            kicking: {
-              practice: 60,
-              ranks: {
-                heavierKick: 2,
-              },
-            },
-            dodging: {
-              practice: 35,
-              ranks: {
-                vigilance: 1,
-              },
-            },
-            senseSpell: {
-              practice: 70,
-              ranks: {
-                summoning: 1,
-              },
-            },
-            renewSpell: {
-              practice: 35,
-              ranks: {
-                greatRenewing: 1,
-              },
-            },
-            tending: {
-              practice: 110,
-              ranks: {
-                strongerRoll: 1,
-                pressure: 1,
-              },
-            },
+            enchanting: { practice: 0, ranks: {} },
+            oneHandedCombat: { practice: 100, ranks: { weaponThrow: 1 } },
+            kicking: { practice: 60, ranks: { heavierKick: 2 } },
+            dodging: { practice: 35, ranks: { vigilance: 1 } },
+            senseSpell: { practice: 70, ranks: { summoning: 1 } },
+            renewSpell: { practice: 35, ranks: { greatRenewing: 1 } },
+            tending: { practice: 110, ranks: { strongerRoll: 1, pressure: 1 } },
           },
           generation: 2,
           gear: {
@@ -873,31 +550,20 @@ export const DOCUMENT_OF_53 = {
             back: "hideCarrier",
           },
           changedSlots: [],
-          wear: {
-            stick: 7,
-          },
+          wear: { stick: 7 },
           gearPieces: {
             mainHand: null,
             secondHand: {
               kind: "hideShield",
-              numbers: {
-                reduction: 3,
-                blows: 21,
-              },
+              numbers: { reduction: 3, blows: 21 },
               wear: 20,
             },
             head: null,
             torso: {
               kind: "leatherTunic",
-              numbers: {
-                insulation: 27,
-                minutes: 910,
-              },
+              numbers: { insulation: 27, minutes: 910 },
               wear: 45,
-              enchantment: {
-                kind: "warmth",
-                value: 60,
-              },
+              enchantment: { kind: "warmth", value: 60 },
             },
             legs: null,
             pocket1: null,
@@ -912,58 +578,20 @@ export const DOCUMENT_OF_53 = {
           id: 2,
           name: "Ola",
           archetypeId: "elementalMage",
-          traits: {
-            carryingCapacity: 15,
-          },
+          traits: { carryingCapacity: 15 },
           skills: {
-            exploration: {
-              practice: 0,
-              ranks: {},
-            },
-            smallItemGathering: {
-              practice: 0,
-              ranks: {},
-            },
-            campfireCrafting: {
-              practice: 0,
-              ranks: {},
-            },
-            eating: {
-              practice: 0,
-              ranks: {},
-            },
-            flameSpell: {
-              practice: 0,
-              ranks: {},
-            },
-            emberSpell: {
-              practice: 0,
-              ranks: {},
-            },
-            frostSpell: {
-              practice: 0,
-              ranks: {},
-            },
-            enchanting: {
-              practice: 0,
-              ranks: {},
-            },
-            oneHandedCombat: {
-              practice: 0,
-              ranks: {},
-            },
-            kicking: {
-              practice: 0,
-              ranks: {},
-            },
-            dodging: {
-              practice: 0,
-              ranks: {},
-            },
-            tending: {
-              practice: 0,
-              ranks: {},
-            },
+            exploration: { practice: 0, ranks: {} },
+            smallItemGathering: { practice: 0, ranks: {} },
+            campfireCrafting: { practice: 0, ranks: {} },
+            eating: { practice: 0, ranks: {} },
+            flameSpell: { practice: 0, ranks: {} },
+            emberSpell: { practice: 0, ranks: {} },
+            frostSpell: { practice: 0, ranks: {} },
+            enchanting: { practice: 0, ranks: {} },
+            oneHandedCombat: { practice: 0, ranks: {} },
+            kicking: { practice: 0, ranks: {} },
+            dodging: { practice: 0, ranks: {} },
+            tending: { practice: 0, ranks: {} },
           },
           generation: 1,
           gear: {
@@ -978,9 +606,7 @@ export const DOCUMENT_OF_53 = {
             back: null,
           },
           changedSlots: ["mainHand"],
-          wear: {
-            stick: 2,
-          },
+          wear: { stick: 2 },
           gearPieces: {
             mainHand: null,
             secondHand: null,
@@ -999,60 +625,20 @@ export const DOCUMENT_OF_53 = {
           id: 3,
           name: "Ewa",
           archetypeId: "craftsman",
-          traits: {
-            carryingCapacity: 15,
-          },
+          traits: { carryingCapacity: 15 },
           skills: {
-            exploration: {
-              practice: 0,
-              ranks: {},
-            },
-            smallItemGathering: {
-              practice: 0,
-              ranks: {},
-            },
-            campfireCrafting: {
-              practice: 0,
-              ranks: {},
-            },
-            eating: {
-              practice: 0,
-              ranks: {},
-            },
-            oneHandedCombat: {
-              practice: 0,
-              ranks: {},
-            },
-            kicking: {
-              practice: 0,
-              ranks: {},
-            },
-            dodging: {
-              practice: 0,
-              ranks: {},
-            },
-            tending: {
-              practice: 0,
-              ranks: {},
-            },
-            weaponCrafting: {
-              practice: 5,
-              ranks: {
-                strongBinding: 1,
-              },
-            },
-            toolCrafting: {
-              practice: 0,
-              ranks: {},
-            },
-            clothingCrafting: {
-              practice: 0,
-              ranks: {},
-            },
-            fireStriking: {
-              practice: 0,
-              ranks: {},
-            },
+            exploration: { practice: 0, ranks: {} },
+            smallItemGathering: { practice: 0, ranks: {} },
+            campfireCrafting: { practice: 0, ranks: {} },
+            eating: { practice: 0, ranks: {} },
+            oneHandedCombat: { practice: 0, ranks: {} },
+            kicking: { practice: 0, ranks: {} },
+            dodging: { practice: 0, ranks: {} },
+            tending: { practice: 0, ranks: {} },
+            weaponCrafting: { practice: 5, ranks: { strongBinding: 1 } },
+            toolCrafting: { practice: 0, ranks: {} },
+            clothingCrafting: { practice: 0, ranks: {} },
+            fireStriking: { practice: 0, ranks: {} },
           },
           generation: 3,
           gear: {
@@ -1067,9 +653,7 @@ export const DOCUMENT_OF_53 = {
             back: null,
           },
           changedSlots: [],
-          wear: {
-            stick: 0,
-          },
+          wear: { stick: 0 },
           gearPieces: {
             mainHand: null,
             secondHand: null,
@@ -1088,54 +672,20 @@ export const DOCUMENT_OF_53 = {
           id: 4,
           name: "Ula",
           archetypeId: "cook",
-          traits: {
-            carryingCapacity: 15,
-          },
+          traits: { carryingCapacity: 15 },
           skills: {
-            exploration: {
-              practice: 0,
-              ranks: {},
-            },
-            smallItemGathering: {
-              practice: 0,
-              ranks: {},
-            },
-            campfireCrafting: {
-              practice: 0,
-              ranks: {},
-            },
-            eating: {
-              practice: 0,
-              ranks: {},
-            },
-            oneHandedCombat: {
-              practice: 0,
-              ranks: {},
-            },
-            kicking: {
-              practice: 0,
-              ranks: {},
-            },
-            dodging: {
-              practice: 0,
-              ranks: {},
-            },
-            tending: {
-              practice: 0,
-              ranks: {},
-            },
-            cooking: {
-              practice: 40,
-              ranks: {
-                quickCooking: 1,
-              },
-            },
+            exploration: { practice: 0, ranks: {} },
+            smallItemGathering: { practice: 0, ranks: {} },
+            campfireCrafting: { practice: 0, ranks: {} },
+            eating: { practice: 0, ranks: {} },
+            oneHandedCombat: { practice: 0, ranks: {} },
+            kicking: { practice: 0, ranks: {} },
+            dodging: { practice: 0, ranks: {} },
+            tending: { practice: 0, ranks: {} },
+            cooking: { practice: 40, ranks: { quickCooking: 1 } },
             dressing: {
               practice: 10,
-              ranks: {
-                quickDressing: 1,
-                carefulCutting: 1,
-              },
+              ranks: { quickDressing: 1, carefulCutting: 1 },
             },
           },
           generation: 3,
@@ -1151,9 +701,7 @@ export const DOCUMENT_OF_53 = {
             back: null,
           },
           changedSlots: [],
-          wear: {
-            stick: 0,
-          },
+          wear: { stick: 0 },
           gearPieces: {
             mainHand: null,
             secondHand: null,
@@ -1196,47 +744,18 @@ export const DOCUMENT_OF_53 = {
       chestPieces: [
         {
           kind: "club",
-          numbers: {
-            damage: 11,
-            blows: 19,
-          },
+          numbers: { damage: 11, blows: 19 },
           wear: 4,
-          enchantment: {
-            kind: "flame",
-            value: 4,
-          },
+          enchantment: { kind: "flame", value: 4 },
         },
         {
           kind: "fiberCap",
-          numbers: {
-            insulation: 9,
-            minutes: 470,
-          },
+          numbers: { insulation: 9, minutes: 470 },
           wear: 12,
         },
-        {
-          kind: "hideShield",
-          numbers: {
-            reduction: 2,
-            blows: 22,
-          },
-          wear: 0,
-        },
-        {
-          kind: "flint",
-          numbers: {
-            shortening: 0,
-            uses: 18,
-          },
-          wear: 6,
-        },
-        {
-          kind: "lantern",
-          numbers: {
-            uses: 20,
-          },
-          wear: 5,
-        },
+        { kind: "hideShield", numbers: { reduction: 2, blows: 22 }, wear: 0 },
+        { kind: "flint", numbers: { shortening: 0, uses: 18 }, wear: 6 },
+        { kind: "lantern", numbers: { uses: 20 }, wear: 5 },
       ],
     },
     nextCharacterId: 5,
@@ -1254,37 +773,23 @@ export const DOCUMENT_OF_53 = {
         {
           col: 0,
           row: 0,
-          at: {
-            q: 0,
-            r: 0,
-          },
+          at: { q: 0, r: 0 },
           revealed: false,
           stepMinutes: 5,
-          stock: {
-            stick: 12,
-          },
+          stock: { stick: 12 },
         },
         {
           col: 1,
           row: 0,
-          at: {
-            q: 1,
-            r: 0,
-          },
+          at: { q: 1, r: 0 },
           revealed: true,
           stepMinutes: 5,
-          stock: {
-            stick: 12,
-            berry: 8,
-          },
+          stock: { stick: 12, berry: 8 },
         },
         {
           col: 2,
           row: 0,
-          at: {
-            q: 2,
-            r: 0,
-          },
+          at: { q: 2, r: 0 },
           revealed: false,
           stepMinutes: 5,
           stock: {},
@@ -1292,90 +797,55 @@ export const DOCUMENT_OF_53 = {
         {
           col: 3,
           row: 0,
-          at: {
-            q: 3,
-            r: 0,
-          },
+          at: { q: 3, r: 0 },
           revealed: false,
           stepMinutes: 5,
-          stock: {
-            moss: 6,
-          },
+          stock: { moss: 6 },
         },
         {
           col: 4,
           row: 0,
-          at: {
-            q: 4,
-            r: 0,
-          },
+          at: { q: 4, r: 0 },
           revealed: false,
           stepMinutes: 5,
-          stock: {
-            stick: 12,
-            fiber: 6,
-          },
+          stock: { stick: 12, fiber: 6 },
         },
         {
           col: 0,
           row: 1,
-          at: {
-            q: 0,
-            r: 1,
-          },
+          at: { q: 0, r: 1 },
           revealed: true,
           stepMinutes: 5,
-          stock: {
-            berry: 3,
-          },
+          stock: { berry: 3 },
         },
         {
           col: 1,
           row: 1,
-          at: {
-            q: 1,
-            r: 1,
-          },
+          at: { q: 1, r: 1 },
           revealed: true,
           stepMinutes: 5,
-          stock: {
-            stick: 0,
-            moss: 6,
-          },
+          stock: { stick: 0, moss: 6 },
         },
         {
           col: 2,
           row: 1,
-          at: {
-            q: 2,
-            r: 1,
-          },
+          at: { q: 2, r: 1 },
           revealed: true,
           stepMinutes: 5,
-          stock: {
-            stick: 11,
-          },
+          stock: { stick: 11 },
         },
         {
           col: 3,
           row: 1,
-          at: {
-            q: 3,
-            r: 1,
-          },
+          at: { q: 3, r: 1 },
           revealed: false,
           stepMinutes: 5,
-          stock: {
-            berry: 8,
-          },
+          stock: { berry: 8 },
         },
         {
           col: 4,
           row: 1,
-          at: {
-            q: 4,
-            r: 1,
-          },
+          at: { q: 4, r: 1 },
           revealed: false,
           stepMinutes: 5,
           stock: {},
@@ -1383,23 +853,15 @@ export const DOCUMENT_OF_53 = {
         {
           col: 0,
           row: 2,
-          at: {
-            q: -1,
-            r: 2,
-          },
+          at: { q: -1, r: 2 },
           revealed: false,
           stepMinutes: 5,
-          stock: {
-            fiber: 6,
-          },
+          stock: { fiber: 6 },
         },
         {
           col: 1,
           row: 2,
-          at: {
-            q: 0,
-            r: 2,
-          },
+          at: { q: 0, r: 2 },
           revealed: true,
           stepMinutes: 5,
           stock: {},
@@ -1407,37 +869,23 @@ export const DOCUMENT_OF_53 = {
         {
           col: 2,
           row: 2,
-          at: {
-            q: 1,
-            r: 2,
-          },
+          at: { q: 1, r: 2 },
           revealed: false,
           stepMinutes: 5,
-          stock: {
-            stick: 12,
-          },
+          stock: { stick: 12 },
         },
         {
           col: 3,
           row: 2,
-          at: {
-            q: 2,
-            r: 2,
-          },
+          at: { q: 2, r: 2 },
           revealed: false,
           stepMinutes: 5,
-          stock: {
-            stick: 12,
-            berry: 8,
-          },
+          stock: { stick: 12, berry: 8 },
         },
         {
           col: 4,
           row: 2,
-          at: {
-            q: 3,
-            r: 2,
-          },
+          at: { q: 3, r: 2 },
           revealed: false,
           stepMinutes: 5,
           stock: {},
@@ -1445,37 +893,23 @@ export const DOCUMENT_OF_53 = {
         {
           col: 0,
           row: 3,
-          at: {
-            q: -1,
-            r: 3,
-          },
+          at: { q: -1, r: 3 },
           revealed: false,
           stepMinutes: 5,
-          stock: {
-            stick: 12,
-          },
+          stock: { stick: 12 },
         },
         {
           col: 1,
           row: 3,
-          at: {
-            q: 0,
-            r: 3,
-          },
+          at: { q: 0, r: 3 },
           revealed: false,
           stepMinutes: 5,
-          stock: {
-            berry: 8,
-            moss: 6,
-          },
+          stock: { berry: 8, moss: 6 },
         },
         {
           col: 2,
           row: 3,
-          at: {
-            q: 1,
-            r: 3,
-          },
+          at: { q: 1, r: 3 },
           revealed: false,
           stepMinutes: 5,
           stock: {},
@@ -1483,36 +917,23 @@ export const DOCUMENT_OF_53 = {
         {
           col: 3,
           row: 3,
-          at: {
-            q: 2,
-            r: 3,
-          },
+          at: { q: 2, r: 3 },
           revealed: false,
           stepMinutes: 5,
-          stock: {
-            stick: 12,
-          },
+          stock: { stick: 12 },
         },
         {
           col: 4,
           row: 3,
-          at: {
-            q: 3,
-            r: 3,
-          },
+          at: { q: 3, r: 3 },
           revealed: false,
           stepMinutes: 5,
-          stock: {
-            fiber: 6,
-          },
+          stock: { fiber: 6 },
         },
         {
           col: 0,
           row: 4,
-          at: {
-            q: -2,
-            r: 4,
-          },
+          at: { q: -2, r: 4 },
           revealed: false,
           stepMinutes: 5,
           stock: {},
@@ -1520,36 +941,23 @@ export const DOCUMENT_OF_53 = {
         {
           col: 1,
           row: 4,
-          at: {
-            q: -1,
-            r: 4,
-          },
+          at: { q: -1, r: 4 },
           revealed: false,
           stepMinutes: 5,
-          stock: {
-            stick: 12,
-          },
+          stock: { stick: 12 },
         },
         {
           col: 2,
           row: 4,
-          at: {
-            q: 0,
-            r: 4,
-          },
+          at: { q: 0, r: 4 },
           revealed: false,
           stepMinutes: 5,
-          stock: {
-            berry: 8,
-          },
+          stock: { berry: 8 },
         },
         {
           col: 3,
           row: 4,
-          at: {
-            q: 1,
-            r: 4,
-          },
+          at: { q: 1, r: 4 },
           revealed: false,
           stepMinutes: 5,
           stock: {},
@@ -1557,114 +965,38 @@ export const DOCUMENT_OF_53 = {
         {
           col: 4,
           row: 4,
-          at: {
-            q: 2,
-            r: 4,
-          },
+          at: { q: 2, r: 4 },
           revealed: false,
           stepMinutes: 5,
-          stock: {
-            stick: 12,
-            moss: 6,
-          },
+          stock: { stick: 12, moss: 6 },
         },
       ],
       character: {
         skills: {
-          exploration: {
-            practice: 50,
-            ranks: {
-              practicedStep: 2,
-            },
-          },
-          smallItemGathering: {
-            practice: 85,
-            ranks: {
-              keenEye: 1,
-            },
-          },
-          campfireCrafting: {
-            practice: 110,
-            ranks: {
-              dismantling: 1,
-            },
-          },
-          eating: {
-            practice: 80,
-            ranks: {
-              warmMeal: 1,
-            },
-          },
-          flameSpell: {
-            practice: 6,
-            ranks: {
-              quickHand: 1,
-            },
-          },
+          exploration: { practice: 50, ranks: { practicedStep: 2 } },
+          smallItemGathering: { practice: 85, ranks: { keenEye: 1 } },
+          campfireCrafting: { practice: 110, ranks: { dismantling: 1 } },
+          eating: { practice: 80, ranks: { warmMeal: 1 } },
+          flameSpell: { practice: 6, ranks: { quickHand: 1 } },
           emberSpell: {
             practice: 130,
-            ranks: {
-              strongerEmber: 1,
-              emberFeeding: 1,
-            },
+            ranks: { strongerEmber: 1, emberFeeding: 1 },
           },
           frostSpell: {
             practice: 130,
-            ranks: {
-              longerFrost: 1,
-              brittleIce: 1,
-            },
+            ranks: { longerFrost: 1, brittleIce: 1 },
           },
-          enchanting: {
-            practice: 0,
-            ranks: {},
-          },
-          oneHandedCombat: {
-            practice: 100,
-            ranks: {
-              weaponThrow: 1,
-            },
-          },
-          kicking: {
-            practice: 60,
-            ranks: {
-              heavierKick: 2,
-            },
-          },
-          dodging: {
-            practice: 35,
-            ranks: {
-              vigilance: 1,
-            },
-          },
-          senseSpell: {
-            practice: 70,
-            ranks: {
-              summoning: 1,
-            },
-          },
-          renewSpell: {
-            practice: 35,
-            ranks: {
-              greatRenewing: 1,
-            },
-          },
-          tending: {
-            practice: 110,
-            ranks: {
-              strongerRoll: 1,
-              pressure: 1,
-            },
-          },
+          enchanting: { practice: 0, ranks: {} },
+          oneHandedCombat: { practice: 100, ranks: { weaponThrow: 1 } },
+          kicking: { practice: 60, ranks: { heavierKick: 2 } },
+          dodging: { practice: 35, ranks: { vigilance: 1 } },
+          senseSpell: { practice: 70, ranks: { summoning: 1 } },
+          renewSpell: { practice: 35, ranks: { greatRenewing: 1 } },
+          tending: { practice: 110, ranks: { strongerRoll: 1, pressure: 1 } },
         },
         id: 1,
-        at: {
-          q: 1,
-          r: 1,
-        },
-        traits: {
-          carryingCapacity: 15,
-        },
+        at: { q: 1, r: 1 },
+        traits: { carryingCapacity: 15 },
         backpack: {
           stick: 10,
           berry: 2,
@@ -1724,38 +1056,21 @@ export const DOCUMENT_OF_53 = {
           pocket3: null,
           back: "hideCarrier",
         },
-        wear: {
-          stick: 1,
-        },
+        wear: { stick: 1 },
         backpackPieces: [
           {
             kind: "club",
-            numbers: {
-              damage: 13,
-              blows: 24,
-            },
+            numbers: { damage: 13, blows: 24 },
             wear: 0,
-            enchantment: {
-              kind: "ember",
-              value: 5,
-            },
+            enchantment: { kind: "ember", value: 5 },
             madeHere: true,
           },
           {
             kind: "stoneHatchet",
-            numbers: {
-              shortening: 4,
-              uses: 30,
-            },
+            numbers: { shortening: 4, uses: 30 },
             wear: 9,
           },
-          {
-            kind: "lantern",
-            numbers: {
-              uses: 20,
-            },
-            wear: 17,
-          },
+          { kind: "lantern", numbers: { uses: 20 }, wear: 17 },
         ],
         gearPieces: {
           mainHand: null,
@@ -1769,29 +1084,14 @@ export const DOCUMENT_OF_53 = {
           back: null,
         },
       },
-      madeHereCounts: {
-        rope: 1,
-      },
-      body: {
-        temperature: 36.4,
-        satiety: 71.2,
-        health: 65.85,
-      },
+      madeHereCounts: { rope: 1 },
+      body: { temperature: 36.4, satiety: 71.2, health: 65.85 },
       natureEnergy: 80.5,
       hasNatureEnergy: true,
-      figure: {
-        archetype: "craftsman",
-        at: {
-          q: 1,
-          r: 1,
-        },
-      },
+      figure: { archetype: "craftsman", at: { q: 1, r: 1 } },
       campfires: [
         {
-          at: {
-            q: 1,
-            r: 1,
-          },
+          at: { q: 1, r: 1 },
           minutesLeft: 41,
           emberMinutesLeft: 0,
           embersUsed: false,
@@ -1800,24 +1100,12 @@ export const DOCUMENT_OF_53 = {
       furnace: null,
       fed: null,
       fedStreak: 0,
-      burningItems: [
-        {
-          item: "stick",
-          at: {
-            q: 1,
-            r: 1,
-          },
-          minutesLeft: 2,
-        },
-      ],
+      burningItems: [{ item: "stick", at: { q: 1, r: 1 }, minutesLeft: 2 }],
       current: {
         activity: {
           kind: "rule",
           ruleId: 4,
-          action: {
-            kind: "craft",
-            item: "bandage",
-          },
+          action: { kind: "craft", item: "bandage" },
         },
         startMinute: 210,
         endMinute: 220,
@@ -1829,11 +1117,7 @@ export const DOCUMENT_OF_53 = {
         attackMinute: 190,
         resolveMinute: 195,
         result: {
-          practice: {
-            oneHandedCombat: 3,
-            tending: 2,
-            kicking: 1,
-          },
+          practice: { oneHandedCombat: 3, tending: 2, kicking: 1 },
           characterHealth: 86,
           creatureHealth: 0,
           outcome: "creatureDefeated",
@@ -1842,18 +1126,11 @@ export const DOCUMENT_OF_53 = {
               announced: 0,
               defends: true,
               creatureEffects: {
-                burn: {
-                  damage: 4,
-                  creatureHealth: 14,
-                  ends: false,
-                },
+                burn: { damage: 4, creatureHealth: 14, ends: false },
               },
               characterAction: {
                 ruleId: 3,
-                action: {
-                  kind: "strike",
-                  item: "stick",
-                },
+                action: { kind: "strike", item: "stick" },
                 refill: true,
                 damage: 6,
                 creatureHealth: 18,
@@ -1861,10 +1138,7 @@ export const DOCUMENT_OF_53 = {
                 broke: true,
                 power: "flame",
                 missed: false,
-                reaction: {
-                  kind: "dodge",
-                  avoided: false,
-                },
+                reaction: { kind: "dodge", avoided: false },
               },
               creatureAction: {
                 kind: "strike",
@@ -1874,36 +1148,20 @@ export const DOCUMENT_OF_53 = {
                 defence: null,
               },
               strengths: {
-                afterCharacter: {
-                  character: 48.5,
-                  creature: 0,
-                },
-                afterCreature: {
-                  character: 48.5,
-                  creature: 0,
-                },
-                afterReturn: {
-                  character: 48.5,
-                  creature: 30,
-                },
+                afterCharacter: { character: 48.5, creature: 0 },
+                afterCreature: { character: 48.5, creature: 0 },
+                afterReturn: { character: 48.5, creature: 30 },
               },
             },
             {
               announced: 1,
               defends: true,
               creatureEffects: {
-                burn: {
-                  damage: 4,
-                  creatureHealth: 10,
-                  ends: true,
-                },
+                burn: { damage: 4, creatureHealth: 10, ends: true },
               },
               characterAction: {
                 ruleId: 7,
-                action: {
-                  kind: "equip",
-                  item: "bandage",
-                },
+                action: { kind: "equip", item: "bandage" },
                 refill: false,
                 damage: 0,
                 creatureHealth: 14,
@@ -1920,18 +1178,9 @@ export const DOCUMENT_OF_53 = {
                 defence: null,
               },
               strengths: {
-                afterCharacter: {
-                  character: 48.5,
-                  creature: 30,
-                },
-                afterCreature: {
-                  character: 48.5,
-                  creature: 30,
-                },
-                afterReturn: {
-                  character: 48.5,
-                  creature: 30,
-                },
+                afterCharacter: { character: 48.5, creature: 30 },
+                afterCreature: { character: 48.5, creature: 30 },
+                afterReturn: { character: 48.5, creature: 30 },
               },
             },
             {
@@ -1939,20 +1188,14 @@ export const DOCUMENT_OF_53 = {
               defends: true,
               characterAction: {
                 ruleId: 3,
-                action: {
-                  kind: "strike",
-                  item: "stick",
-                },
+                action: { kind: "strike", item: "stick" },
                 refill: true,
                 damage: 0,
                 creatureHealth: 10,
                 characterHealth: 79,
                 broke: false,
                 missed: true,
-                reaction: {
-                  kind: "dodge",
-                  avoided: true,
-                },
+                reaction: { kind: "dodge", avoided: true },
               },
               creatureAction: {
                 kind: "strike",
@@ -1962,18 +1205,9 @@ export const DOCUMENT_OF_53 = {
                 defence: null,
               },
               strengths: {
-                afterCharacter: {
-                  character: 44.5,
-                  creature: 0,
-                },
-                afterCreature: {
-                  character: 44.5,
-                  creature: 0,
-                },
-                afterReturn: {
-                  character: 44.5,
-                  creature: 30,
-                },
+                afterCharacter: { character: 44.5, creature: 0 },
+                afterCreature: { character: 44.5, creature: 0 },
+                afterReturn: { character: 44.5, creature: 30 },
               },
             },
             {
@@ -1981,10 +1215,7 @@ export const DOCUMENT_OF_53 = {
               defends: true,
               characterAction: {
                 ruleId: 8,
-                action: {
-                  kind: "pressure",
-                  item: "bandage",
-                },
+                action: { kind: "pressure", item: "bandage" },
                 refill: false,
                 damage: 0,
                 creatureHealth: 10,
@@ -2007,18 +1238,9 @@ export const DOCUMENT_OF_53 = {
                 },
               },
               strengths: {
-                afterCharacter: {
-                  character: 44.5,
-                  creature: 30,
-                },
-                afterCreature: {
-                  character: 39.5,
-                  creature: 30,
-                },
-                afterReturn: {
-                  character: 39.5,
-                  creature: 30,
-                },
+                afterCharacter: { character: 44.5, creature: 30 },
+                afterCreature: { character: 39.5, creature: 30 },
+                afterReturn: { character: 39.5, creature: 30 },
               },
             },
             {
@@ -2026,10 +1248,7 @@ export const DOCUMENT_OF_53 = {
               defends: true,
               characterAction: {
                 ruleId: 8,
-                action: {
-                  kind: "pressure",
-                  item: "bandage",
-                },
+                action: { kind: "pressure", item: "bandage" },
                 refill: true,
                 damage: 0,
                 creatureHealth: 7,
@@ -2052,18 +1271,9 @@ export const DOCUMENT_OF_53 = {
                 },
               },
               strengths: {
-                afterCharacter: {
-                  character: 39.5,
-                  creature: 30,
-                },
-                afterCreature: {
-                  character: 34.5,
-                  creature: 30,
-                },
-                afterReturn: {
-                  character: 34.5,
-                  creature: 30,
-                },
+                afterCharacter: { character: 39.5, creature: 30 },
+                afterCreature: { character: 34.5, creature: 30 },
+                afterReturn: { character: 34.5, creature: 30 },
               },
             },
             {
@@ -2071,9 +1281,7 @@ export const DOCUMENT_OF_53 = {
               defends: true,
               characterAction: {
                 ruleId: 9,
-                action: {
-                  kind: "gale",
-                },
+                action: { kind: "gale" },
                 refill: false,
                 damage: 0,
                 creatureHealth: 7,
@@ -2087,45 +1295,23 @@ export const DOCUMENT_OF_53 = {
                 damage: 10,
                 characterHealth: 86,
                 missed: false,
-                defence: {
-                  kind: "noStrength",
-                },
+                defence: { kind: "noStrength" },
               },
               strengths: {
-                afterCharacter: {
-                  character: 4.5,
-                  creature: 30,
-                },
-                afterCreature: {
-                  character: 4.5,
-                  creature: 30,
-                },
-                afterReturn: {
-                  character: 4.5,
-                  creature: 30,
-                },
+                afterCharacter: { character: 4.5, creature: 30 },
+                afterCreature: { character: 4.5, creature: 30 },
+                afterReturn: { character: 4.5, creature: 30 },
               },
             },
             {
               announced: null,
               defends: false,
               characterAction: null,
-              creatureAction: {
-                kind: "lost",
-              },
+              creatureAction: { kind: "lost" },
               strengths: {
-                afterCharacter: {
-                  character: 4.5,
-                  creature: 30,
-                },
-                afterCreature: {
-                  character: 4.5,
-                  creature: 30,
-                },
-                afterReturn: {
-                  character: 4.5,
-                  creature: 30,
-                },
+                afterCharacter: { character: 4.5, creature: 30 },
+                afterCreature: { character: 4.5, creature: 30 },
+                afterReturn: { character: 4.5, creature: 30 },
               },
             },
             {
@@ -2133,10 +1319,7 @@ export const DOCUMENT_OF_53 = {
               defends: false,
               characterAction: {
                 ruleId: 10,
-                action: {
-                  kind: "throwWeapon",
-                  item: "club",
-                },
+                action: { kind: "throwWeapon", item: "club" },
                 refill: true,
                 damage: 36,
                 creatureHealth: 0,
@@ -2147,29 +1330,13 @@ export const DOCUMENT_OF_53 = {
               },
               creatureAction: null,
               strengths: {
-                afterCharacter: {
-                  character: 0.5,
-                  creature: 30,
-                },
-                afterCreature: {
-                  character: 0.5,
-                  creature: 30,
-                },
-                afterReturn: {
-                  character: 0.5,
-                  creature: 30,
-                },
+                afterCharacter: { character: 0.5, creature: 30 },
+                afterCreature: { character: 0.5, creature: 30 },
+                afterReturn: { character: 0.5, creature: 30 },
               },
             },
           ],
-          ruleStarts: {
-            3: 2,
-            7: 1,
-            8: 2,
-            9: 1,
-            10: 1,
-            11: 2,
-          },
+          ruleStarts: { 3: 2, 7: 1, 8: 2, 9: 1, 10: 1, 11: 2 },
           gear: {
             mainHand: null,
             secondHand: null,
@@ -2229,16 +1396,11 @@ export const DOCUMENT_OF_53 = {
             hideCarrier: 0,
             lantern: 0,
           },
-          wear: {
-            stick: 0,
-          },
+          wear: { stick: 0 },
           backpackPieces: [
             {
               kind: "club",
-              numbers: {
-                damage: 13,
-                blows: 24,
-              },
+              numbers: { damage: 13, blows: 24 },
               wear: 0,
               madeHere: true,
             },
@@ -2255,10 +1417,7 @@ export const DOCUMENT_OF_53 = {
             back: null,
           },
           natureEnergy: 0.5,
-          wrap: {
-            kind: "timed",
-            minutesLeft: 57,
-          },
+          wrap: { kind: "timed", minutesLeft: 57 },
         },
       },
       attackRandom: 2654435769,
@@ -2278,15 +1437,11 @@ export const DOCUMENT_OF_53 = {
               condition: {
                 connective: "any",
                 parts: [
-                  {
-                    kind: "always",
-                  },
+                  { kind: "always" },
                   {
                     connective: "all",
                     parts: [
-                      {
-                        kind: "awayFromCampfire",
-                      },
+                      { kind: "awayFromCampfire" },
                       {
                         kind: "itemBelow",
                         item: "stick",
@@ -2295,9 +1450,7 @@ export const DOCUMENT_OF_53 = {
                       },
                     ],
                   },
-                  {
-                    gone: "Stary warunek",
-                  },
+                  { gone: "Stary warunek" },
                 ],
               },
               rules: [
@@ -2306,9 +1459,7 @@ export const DOCUMENT_OF_53 = {
                   condition: {
                     connective: "all",
                     parts: [
-                      {
-                        kind: "always",
-                      },
+                      { kind: "always" },
                       {
                         kind: "itemBelow",
                         item: "berry",
@@ -2317,31 +1468,19 @@ export const DOCUMENT_OF_53 = {
                       },
                     ],
                   },
-                  action: {
-                    kind: "explore",
-                  },
+                  action: { kind: "explore" },
                 },
                 {
                   id: 2,
-                  condition: {
-                    kind: "itemBelow",
-                    item: "stick",
-                    value: 8,
-                  },
-                  action: {
-                    kind: "gather",
-                    resource: "stick",
-                  },
+                  condition: { kind: "itemBelow", item: "stick", value: 8 },
+                  action: { kind: "gather", resource: "stick" },
                 },
                 {
                   id: 3,
                   condition: {
                     connective: "any",
                     parts: [
-                      {
-                        kind: "opponentHealthBelow",
-                        value: 30,
-                      },
+                      { kind: "opponentHealthBelow", value: 30 },
                       {
                         kind: "itemBelow",
                         item: "stick",
@@ -2350,72 +1489,32 @@ export const DOCUMENT_OF_53 = {
                       },
                     ],
                   },
-                  action: {
-                    kind: "strike",
-                    item: "stick",
-                  },
+                  action: { kind: "strike", item: "stick" },
                 },
                 {
                   id: 4,
-                  condition: {
-                    kind: "itemBelow",
-                    item: "bandage",
-                    value: 2,
-                  },
-                  action: {
-                    kind: "craft",
-                    item: "bandage",
-                  },
+                  condition: { kind: "itemBelow", item: "bandage", value: 2 },
+                  action: { kind: "craft", item: "bandage" },
                 },
                 {
                   id: 5,
-                  condition: {
-                    kind: "healthBelow",
-                    value: 40,
-                  },
-                  action: {
-                    kind: "tend",
-                    item: "bandage",
-                  },
+                  condition: { kind: "healthBelow", value: 40 },
+                  action: { kind: "tend", item: "bandage" },
                 },
                 {
                   id: 6,
-                  condition: {
-                    kind: "temperatureBelow",
-                    value: 36.5,
-                  },
-                  action: {
-                    gone: "Wytwórz — tłuk",
-                  },
+                  condition: { kind: "temperatureBelow", value: 36.5 },
+                  action: { gone: "Wytwórz — tłuk" },
                 },
                 {
                   id: 7,
-                  condition: {
-                    kind: "satietyBelow",
-                    value: 50,
-                  },
-                  action: {
-                    use: 2,
-                    values: {
-                      1: "berry",
-                      2: 30,
-                    },
-                  },
+                  condition: { kind: "satietyBelow", value: 50 },
+                  action: { use: 2, values: { 1: "berry", 2: 30 } },
                 },
                 {
                   id: 8,
-                  condition: {
-                    kind: "always",
-                  },
-                  action: {
-                    use: 2,
-                    values: {
-                      1: {
-                        gone: "tłuk",
-                      },
-                      2: 45,
-                    },
-                  },
+                  condition: { kind: "always" },
+                  action: { use: 2, values: { 1: { gone: "tłuk" }, 2: 45 } },
                 },
               ],
             },
@@ -2424,24 +1523,12 @@ export const DOCUMENT_OF_53 = {
           nextRuleId: 9,
           tripPlan: {
             take: [
-              {
-                item: "stick",
-                count: 4,
-              },
-              {
-                gone: "tłuk",
-                count: 3,
-              },
+              { item: "stick", count: 4 },
+              { gone: "tłuk", count: 3 },
             ],
             bring: [
-              {
-                item: "berry",
-                count: 5,
-              },
-              {
-                item: "stick",
-                count: 20,
-              },
+              { item: "berry", count: 5 },
+              { item: "stick", count: 20 },
             ],
           },
         },
@@ -2455,15 +1542,11 @@ export const DOCUMENT_OF_53 = {
               condition: {
                 connective: "any",
                 parts: [
-                  {
-                    kind: "always",
-                  },
+                  { kind: "always" },
                   {
                     connective: "all",
                     parts: [
-                      {
-                        kind: "awayFromCampfire",
-                      },
+                      { kind: "awayFromCampfire" },
                       {
                         kind: "itemBelow",
                         item: "stick",
@@ -2472,9 +1555,7 @@ export const DOCUMENT_OF_53 = {
                       },
                     ],
                   },
-                  {
-                    gone: "Stary warunek",
-                  },
+                  { gone: "Stary warunek" },
                 ],
               },
               rules: [
@@ -2483,9 +1564,7 @@ export const DOCUMENT_OF_53 = {
                   condition: {
                     connective: "all",
                     parts: [
-                      {
-                        kind: "always",
-                      },
+                      { kind: "always" },
                       {
                         kind: "itemBelow",
                         item: "berry",
@@ -2494,31 +1573,19 @@ export const DOCUMENT_OF_53 = {
                       },
                     ],
                   },
-                  action: {
-                    kind: "explore",
-                  },
+                  action: { kind: "explore" },
                 },
                 {
                   id: 2,
-                  condition: {
-                    kind: "itemBelow",
-                    item: "stick",
-                    value: 8,
-                  },
-                  action: {
-                    kind: "gather",
-                    resource: "stick",
-                  },
+                  condition: { kind: "itemBelow", item: "stick", value: 8 },
+                  action: { kind: "gather", resource: "stick" },
                 },
                 {
                   id: 3,
                   condition: {
                     connective: "any",
                     parts: [
-                      {
-                        kind: "opponentHealthBelow",
-                        value: 30,
-                      },
+                      { kind: "opponentHealthBelow", value: 30 },
                       {
                         kind: "itemBelow",
                         item: "stick",
@@ -2527,62 +1594,27 @@ export const DOCUMENT_OF_53 = {
                       },
                     ],
                   },
-                  action: {
-                    kind: "strike",
-                    item: "stick",
-                  },
+                  action: { kind: "strike", item: "stick" },
                 },
                 {
                   id: 4,
-                  condition: {
-                    kind: "itemBelow",
-                    item: "bandage",
-                    value: 2,
-                  },
-                  action: {
-                    kind: "craft",
-                    item: "bandage",
-                  },
+                  condition: { kind: "itemBelow", item: "bandage", value: 2 },
+                  action: { kind: "craft", item: "bandage" },
                 },
                 {
                   id: 5,
-                  condition: {
-                    kind: "healthBelow",
-                    value: 40,
-                  },
-                  action: {
-                    kind: "tend",
-                    item: "bandage",
-                  },
+                  condition: { kind: "healthBelow", value: 40 },
+                  action: { kind: "tend", item: "bandage" },
                 },
                 {
                   id: 7,
-                  condition: {
-                    kind: "satietyBelow",
-                    value: 50,
-                  },
-                  action: {
-                    use: 2,
-                    values: {
-                      1: "berry",
-                      2: 30,
-                    },
-                  },
+                  condition: { kind: "satietyBelow", value: 50 },
+                  action: { use: 2, values: { 1: "berry", 2: 30 } },
                 },
                 {
                   id: 8,
-                  condition: {
-                    kind: "always",
-                  },
-                  action: {
-                    use: 2,
-                    values: {
-                      1: {
-                        gone: "tłuk",
-                      },
-                      2: 45,
-                    },
-                  },
+                  condition: { kind: "always" },
+                  action: { use: 2, values: { 1: { gone: "tłuk" }, 2: 45 } },
                 },
               ],
             },
@@ -2591,24 +1623,12 @@ export const DOCUMENT_OF_53 = {
           nextRuleId: 9,
           tripPlan: {
             take: [
-              {
-                item: "stick",
-                count: 4,
-              },
-              {
-                gone: "tłuk",
-                count: 3,
-              },
+              { item: "stick", count: 4 },
+              { gone: "tłuk", count: 3 },
             ],
             bring: [
-              {
-                item: "berry",
-                count: 5,
-              },
-              {
-                item: "stick",
-                count: 20,
-              },
+              { item: "berry", count: 5 },
+              { item: "stick", count: 20 },
             ],
           },
         },
@@ -2623,11 +1643,7 @@ export const DOCUMENT_OF_53 = {
                 condition: {
                   connective: "all",
                   parts: [
-                    {
-                      kind: "satietyBelow",
-                      value: 20,
-                      numberVariable: 2,
-                    },
+                    { kind: "satietyBelow", value: 20, numberVariable: 2 },
                     {
                       kind: "itemBelow",
                       item: "berry",
@@ -2637,30 +1653,17 @@ export const DOCUMENT_OF_53 = {
                     },
                   ],
                 },
-                action: {
-                  kind: "eat",
-                  item: "berry",
-                  thingVariable: 1,
-                },
+                action: { kind: "eat", item: "berry", thingVariable: 1 },
               },
               {
                 id: 3,
-                condition: {
-                  gone: "Stary warunek",
-                },
-                action: {
-                  gone: "Wytwórz — tłuk",
-                },
+                condition: { gone: "Stary warunek" },
+                action: { gone: "Wytwórz — tłuk" },
               },
             ],
             nextRuleId: 4,
             variables: [
-              {
-                id: 1,
-                name: "rzecz",
-                kind: "thing",
-                initial: "berry",
-              },
+              { id: 1, name: "rzecz", kind: "thing", initial: "berry" },
               {
                 id: 2,
                 name: "sytość",
@@ -2671,13 +1674,7 @@ export const DOCUMENT_OF_53 = {
             ],
             nextVariableId: 3,
           },
-          {
-            id: 7,
-            name: "Grupa",
-            kind: "map",
-            rules: [],
-            nextRuleId: 1,
-          },
+          { id: 7, name: "Grupa", kind: "map", rules: [], nextRuleId: 1 },
         ],
         baseFunctions: [
           {
@@ -2690,11 +1687,7 @@ export const DOCUMENT_OF_53 = {
                 condition: {
                   connective: "all",
                   parts: [
-                    {
-                      kind: "satietyBelow",
-                      value: 30,
-                      numberVariable: 2,
-                    },
+                    { kind: "satietyBelow", value: 30, numberVariable: 2 },
                     {
                       kind: "itemBelow",
                       item: "berry",
@@ -2704,30 +1697,17 @@ export const DOCUMENT_OF_53 = {
                     },
                   ],
                 },
-                action: {
-                  kind: "eat",
-                  item: "berry",
-                  thingVariable: 1,
-                },
+                action: { kind: "eat", item: "berry", thingVariable: 1 },
               },
               {
                 id: 3,
-                condition: {
-                  gone: "Stary warunek",
-                },
-                action: {
-                  gone: "Wytwórz — tłuk",
-                },
+                condition: { gone: "Stary warunek" },
+                action: { gone: "Wytwórz — tłuk" },
               },
             ],
             nextRuleId: 4,
             variables: [
-              {
-                id: 1,
-                name: "rzecz",
-                kind: "thing",
-                initial: "berry",
-              },
+              { id: 1, name: "rzecz", kind: "thing", initial: "berry" },
               {
                 id: 2,
                 name: "sytość",
@@ -2741,14 +1721,8 @@ export const DOCUMENT_OF_53 = {
         ],
       },
       bringPlan: [
-        {
-          item: "berry",
-          count: 5,
-        },
-        {
-          item: "stick",
-          count: 20,
-        },
+        { item: "berry", count: 5 },
+        { item: "stick", count: 20 },
       ],
       deposited: null,
       solvedMapRun: false,
@@ -2804,14 +1778,8 @@ export const DOCUMENT_OF_53 = {
         feed: 0,
       },
       enteredWith: [
-        {
-          item: "stick",
-          count: 4,
-        },
-        {
-          item: "rope",
-          count: 1,
-        },
+        { item: "stick", count: 4 },
+        { item: "rope", count: 1 },
       ],
       completionSettlement: null,
       pieceRandom: 2718281828,
@@ -2819,17 +1787,9 @@ export const DOCUMENT_OF_53 = {
       extractionRandom: 3141592653,
       cookingRandom: 1414213562,
       dressingRandom: 1732050807,
-      dish: {
-        item: "berrySoup",
-        minutesLeft: 45,
-      },
-      wrap: {
-        kind: "timed",
-        minutesLeft: 40,
-      },
-      warmMeal: {
-        minutesLeft: 37,
-      },
+      dish: { item: "berrySoup", minutesLeft: 45 },
+      wrap: { kind: "timed", minutesLeft: 40 },
+      warmMeal: { minutesLeft: 37 },
       characterCompletedMap: false,
       pausedForTutorial: false,
     },
@@ -2860,20 +1820,14 @@ export const DOCUMENT_OF_53 = {
             {
               id: 1,
               name: "Program",
-              condition: {
-                kind: "always",
-              },
+              condition: { kind: "always" },
               rules: [
                 {
                   id: 1,
                   condition: {
                     connective: "all",
                     parts: [
-                      {
-                        kind: "hereBelow",
-                        resource: "berry",
-                        value: 1,
-                      },
+                      { kind: "hereBelow", resource: "berry", value: 1 },
                       {
                         kind: "itemBelow",
                         item: "berry",
@@ -2882,21 +1836,14 @@ export const DOCUMENT_OF_53 = {
                       },
                     ],
                   },
-                  action: {
-                    kind: "walkTo",
-                    resource: "berry",
-                  },
+                  action: { kind: "walkTo", resource: "berry" },
                 },
                 {
                   id: 3,
                   condition: {
                     connective: "any",
                     parts: [
-                      {
-                        kind: "itemBelow",
-                        item: "berry",
-                        value: 12,
-                      },
+                      { kind: "itemBelow", item: "berry", value: 12 },
                       {
                         kind: "itemBelow",
                         item: "stick",
@@ -2905,33 +1852,17 @@ export const DOCUMENT_OF_53 = {
                       },
                     ],
                   },
-                  action: {
-                    kind: "patrol",
-                    resource: "berry",
-                  },
+                  action: { kind: "patrol", resource: "berry" },
                 },
                 {
                   id: 4,
-                  condition: {
-                    kind: "itemBelow",
-                    item: "bandage",
-                    value: 2,
-                  },
-                  action: {
-                    kind: "craft",
-                    item: "bandage",
-                  },
+                  condition: { kind: "itemBelow", item: "bandage", value: 2 },
+                  action: { kind: "craft", item: "bandage" },
                 },
                 {
                   id: 5,
-                  condition: {
-                    kind: "healthBelow",
-                    value: 40,
-                  },
-                  action: {
-                    kind: "tend",
-                    item: "bandage",
-                  },
+                  condition: { kind: "healthBelow", value: 40 },
+                  action: { kind: "tend", item: "bandage" },
                 },
               ],
             },
@@ -2941,16 +1872,11 @@ export const DOCUMENT_OF_53 = {
               condition: {
                 connective: "any",
                 parts: [
-                  {
-                    kind: "temperatureBelow",
-                    value: 35.5,
-                  },
+                  { kind: "temperatureBelow", value: 35.5 },
                   {
                     connective: "all",
                     parts: [
-                      {
-                        kind: "awayFromCampfire",
-                      },
+                      { kind: "awayFromCampfire" },
                       {
                         kind: "itemBelow",
                         item: "stick",
@@ -2964,21 +1890,13 @@ export const DOCUMENT_OF_53 = {
               rules: [
                 {
                   id: 2,
-                  condition: {
-                    kind: "awayFromCampfire",
-                  },
-                  action: {
-                    kind: "walkToCampfire",
-                  },
+                  condition: { kind: "awayFromCampfire" },
+                  action: { kind: "walkToCampfire" },
                 },
                 {
                   id: 6,
-                  condition: {
-                    gone: "Stary warunek",
-                  },
-                  action: {
-                    gone: "Wytwórz — tłuk",
-                  },
+                  condition: { gone: "Stary warunek" },
+                  action: { gone: "Wytwórz — tłuk" },
                 },
               ],
             },
@@ -2987,35 +1905,18 @@ export const DOCUMENT_OF_53 = {
           nextRuleId: 7,
           tripPlan: {
             take: [
-              {
-                item: "berry",
-                count: 2,
-              },
-              {
-                item: "bandage",
-                count: 1,
-              },
-              {
-                gone: "tłuk",
-                count: 2,
-              },
+              { item: "berry", count: 2 },
+              { item: "bandage", count: 1 },
+              { gone: "tłuk", count: 2 },
             ],
             bring: [
-              {
-                item: "stick",
-                count: 12,
-              },
-              {
-                gone: "tłuk",
-                count: 1,
-              },
+              { item: "stick", count: 12 },
+              { gone: "tłuk", count: 1 },
             ],
           },
         },
         run: {
-          practice: {
-            exploration: 2,
-          },
+          practice: { exploration: 2 },
           mapId: "forest",
           seed: 77,
           minute: 42,
@@ -3023,36 +1924,23 @@ export const DOCUMENT_OF_53 = {
             {
               col: 0,
               row: 0,
-              at: {
-                q: 0,
-                r: 0,
-              },
+              at: { q: 0, r: 0 },
               revealed: false,
               stepMinutes: 5,
-              stock: {
-                stick: 12,
-              },
+              stock: { stick: 12 },
             },
             {
               col: 1,
               row: 0,
-              at: {
-                q: 1,
-                r: 0,
-              },
+              at: { q: 1, r: 0 },
               revealed: true,
               stepMinutes: 5,
-              stock: {
-                berry: 8,
-              },
+              stock: { berry: 8 },
             },
             {
               col: 2,
               row: 0,
-              at: {
-                q: 2,
-                r: 0,
-              },
+              at: { q: 2, r: 0 },
               revealed: false,
               stepMinutes: 5,
               stock: {},
@@ -3060,23 +1948,15 @@ export const DOCUMENT_OF_53 = {
             {
               col: 3,
               row: 0,
-              at: {
-                q: 3,
-                r: 0,
-              },
+              at: { q: 3, r: 0 },
               revealed: false,
               stepMinutes: 5,
-              stock: {
-                moss: 6,
-              },
+              stock: { moss: 6 },
             },
             {
               col: 0,
               row: 1,
-              at: {
-                q: 0,
-                r: 1,
-              },
+              at: { q: 0, r: 1 },
               revealed: true,
               stepMinutes: 5,
               stock: {},
@@ -3084,36 +1964,23 @@ export const DOCUMENT_OF_53 = {
             {
               col: 1,
               row: 1,
-              at: {
-                q: 1,
-                r: 1,
-              },
+              at: { q: 1, r: 1 },
               revealed: true,
               stepMinutes: 5,
-              stock: {
-                stick: 3,
-              },
+              stock: { stick: 3 },
             },
             {
               col: 2,
               row: 1,
-              at: {
-                q: 2,
-                r: 1,
-              },
+              at: { q: 2, r: 1 },
               revealed: true,
               stepMinutes: 5,
-              stock: {
-                fiber: 6,
-              },
+              stock: { fiber: 6 },
             },
             {
               col: 3,
               row: 1,
-              at: {
-                q: 3,
-                r: 1,
-              },
+              at: { q: 3, r: 1 },
               revealed: false,
               stepMinutes: 5,
               stock: {},
@@ -3121,23 +1988,15 @@ export const DOCUMENT_OF_53 = {
             {
               col: 0,
               row: 2,
-              at: {
-                q: -1,
-                r: 2,
-              },
+              at: { q: -1, r: 2 },
               revealed: false,
               stepMinutes: 5,
-              stock: {
-                stick: 12,
-              },
+              stock: { stick: 12 },
             },
             {
               col: 1,
               row: 2,
-              at: {
-                q: 0,
-                r: 2,
-              },
+              at: { q: 0, r: 2 },
               revealed: true,
               stepMinutes: 5,
               stock: {},
@@ -3145,23 +2004,15 @@ export const DOCUMENT_OF_53 = {
             {
               col: 2,
               row: 2,
-              at: {
-                q: 1,
-                r: 2,
-              },
+              at: { q: 1, r: 2 },
               revealed: false,
               stepMinutes: 5,
-              stock: {
-                berry: 8,
-              },
+              stock: { berry: 8 },
             },
             {
               col: 3,
               row: 2,
-              at: {
-                q: 2,
-                r: 2,
-              },
+              at: { q: 2, r: 2 },
               revealed: false,
               stepMinutes: 5,
               stock: {},
@@ -3169,10 +2020,7 @@ export const DOCUMENT_OF_53 = {
             {
               col: 0,
               row: 3,
-              at: {
-                q: -1,
-                r: 3,
-              },
+              at: { q: -1, r: 3 },
               revealed: false,
               stepMinutes: 5,
               stock: {},
@@ -3180,23 +2028,15 @@ export const DOCUMENT_OF_53 = {
             {
               col: 1,
               row: 3,
-              at: {
-                q: 0,
-                r: 3,
-              },
+              at: { q: 0, r: 3 },
               revealed: false,
               stepMinutes: 5,
-              stock: {
-                moss: 6,
-              },
+              stock: { moss: 6 },
             },
             {
               col: 2,
               row: 3,
-              at: {
-                q: 1,
-                r: 3,
-              },
+              at: { q: 1, r: 3 },
               revealed: false,
               stepMinutes: 5,
               stock: {},
@@ -3204,94 +2044,33 @@ export const DOCUMENT_OF_53 = {
             {
               col: 3,
               row: 3,
-              at: {
-                q: 2,
-                r: 3,
-              },
+              at: { q: 2, r: 3 },
               revealed: false,
               stepMinutes: 5,
-              stock: {
-                stick: 12,
-              },
+              stock: { stick: 12 },
             },
           ],
           character: {
             skills: {
-              exploration: {
-                practice: 0,
-                ranks: {},
-              },
-              smallItemGathering: {
-                practice: 0,
-                ranks: {},
-              },
-              campfireCrafting: {
-                practice: 0,
-                ranks: {},
-              },
-              eating: {
-                practice: 0,
-                ranks: {},
-              },
-              flameSpell: {
-                practice: 0,
-                ranks: {},
-              },
-              emberSpell: {
-                practice: 0,
-                ranks: {},
-              },
-              frostSpell: {
-                practice: 0,
-                ranks: {},
-              },
-              enchanting: {
-                practice: 0,
-                ranks: {},
-              },
-              oneHandedCombat: {
-                practice: 0,
-                ranks: {},
-              },
-              kicking: {
-                practice: 0,
-                ranks: {},
-              },
-              dodging: {
-                practice: 0,
-                ranks: {},
-              },
-              tending: {
-                practice: 0,
-                ranks: {},
-              },
-              sparkSpell: {
-                practice: 130,
-                ranks: {
-                  firstBlow: 1,
-                },
-              },
-              gustSpell: {
-                practice: 55,
-                ranks: {
-                  galeOpening: 1,
-                },
-              },
-              wrapSpell: {
-                practice: 35,
-                ranks: {
-                  secondSkin: 1,
-                },
-              },
+              exploration: { practice: 0, ranks: {} },
+              smallItemGathering: { practice: 0, ranks: {} },
+              campfireCrafting: { practice: 0, ranks: {} },
+              eating: { practice: 0, ranks: {} },
+              flameSpell: { practice: 0, ranks: {} },
+              emberSpell: { practice: 0, ranks: {} },
+              frostSpell: { practice: 0, ranks: {} },
+              enchanting: { practice: 0, ranks: {} },
+              oneHandedCombat: { practice: 0, ranks: {} },
+              kicking: { practice: 0, ranks: {} },
+              dodging: { practice: 0, ranks: {} },
+              tending: { practice: 0, ranks: {} },
+              sparkSpell: { practice: 130, ranks: { firstBlow: 1 } },
+              gustSpell: { practice: 55, ranks: { galeOpening: 1 } },
+              wrapSpell: { practice: 35, ranks: { secondSkin: 1 } },
             },
             id: 2,
-            at: {
-              q: 1,
-              r: 1,
-            },
-            traits: {
-              carryingCapacity: 15,
-            },
+            at: { q: 1, r: 1 },
+            traits: { carryingCapacity: 15 },
             backpack: {
               stick: 3,
               berry: 0,
@@ -3351,17 +2130,12 @@ export const DOCUMENT_OF_53 = {
               pocket3: null,
               back: null,
             },
-            wear: {
-              stick: 3,
-            },
+            wear: { stick: 3 },
             backpackPieces: [],
             gearPieces: {
               mainHand: {
                 kind: "club",
-                numbers: {
-                  damage: 14,
-                  blows: 23,
-                },
+                numbers: { damage: 14, blows: 23 },
                 wear: 9,
                 madeHere: true,
               },
@@ -3375,14 +2149,8 @@ export const DOCUMENT_OF_53 = {
               back: null,
             },
           },
-          madeHereCounts: {
-            rope: 1,
-          },
-          body: {
-            temperature: 36.6,
-            satiety: 90.5,
-            health: 100,
-          },
+          madeHereCounts: { rope: 1 },
+          body: { temperature: 36.6, satiety: 90.5, health: 100 },
           natureEnergy: 100,
           hasNatureEnergy: true,
           figure: null,
@@ -3395,10 +2163,7 @@ export const DOCUMENT_OF_53 = {
             activity: {
               kind: "rule",
               ruleId: 5,
-              action: {
-                kind: "tend",
-                item: "bandage",
-              },
+              action: { kind: "tend", item: "bandage" },
             },
             startMinute: 40,
             endMinute: 50,
@@ -3420,10 +2185,7 @@ export const DOCUMENT_OF_53 = {
                   defends: true,
                   characterAction: {
                     ruleId: 2,
-                    action: {
-                      kind: "strike",
-                      item: "club",
-                    },
+                    action: { kind: "strike", item: "club" },
                     refill: false,
                     damage: 13,
                     creatureHealth: 53,
@@ -3444,18 +2206,9 @@ export const DOCUMENT_OF_53 = {
                     defence: null,
                   },
                   strengths: {
-                    afterCharacter: {
-                      character: 96,
-                      creature: 0,
-                    },
-                    afterCreature: {
-                      character: 96,
-                      creature: 0,
-                    },
-                    afterReturn: {
-                      character: 96,
-                      creature: 50,
-                    },
+                    afterCharacter: { character: 96, creature: 0 },
+                    afterCreature: { character: 96, creature: 0 },
+                    afterReturn: { character: 96, creature: 50 },
                   },
                 },
                 {
@@ -3470,18 +2223,9 @@ export const DOCUMENT_OF_53 = {
                     defence: null,
                   },
                   strengths: {
-                    afterCharacter: {
-                      character: 96,
-                      creature: 50,
-                    },
-                    afterCreature: {
-                      character: 96,
-                      creature: 50,
-                    },
-                    afterReturn: {
-                      character: 96,
-                      creature: 100,
-                    },
+                    afterCharacter: { character: 96, creature: 50 },
+                    afterCreature: { character: 96, creature: 50 },
+                    afterReturn: { character: 96, creature: 100 },
                   },
                 },
                 {
@@ -3489,18 +2233,14 @@ export const DOCUMENT_OF_53 = {
                   defends: true,
                   characterAction: {
                     ruleId: 3,
-                    action: {
-                      kind: "kick",
-                    },
+                    action: { kind: "kick" },
                     refill: false,
                     damage: 3,
                     creatureHealth: 50,
                     characterHealth: 71,
                     broke: false,
                     missed: false,
-                    reaction: {
-                      kind: "drained",
-                    },
+                    reaction: { kind: "drained" },
                   },
                   creatureAction: {
                     kind: "strike",
@@ -3510,18 +2250,9 @@ export const DOCUMENT_OF_53 = {
                     defence: null,
                   },
                   strengths: {
-                    afterCharacter: {
-                      character: 96,
-                      creature: 0,
-                    },
-                    afterCreature: {
-                      character: 96,
-                      creature: 0,
-                    },
-                    afterReturn: {
-                      character: 96,
-                      creature: 50,
-                    },
+                    afterCharacter: { character: 96, creature: 0 },
+                    afterCreature: { character: 96, creature: 0 },
+                    afterReturn: { character: 96, creature: 50 },
                   },
                 },
                 {
@@ -3529,9 +2260,7 @@ export const DOCUMENT_OF_53 = {
                   defends: false,
                   characterAction: {
                     ruleId: 1,
-                    action: {
-                      kind: "gale",
-                    },
+                    action: { kind: "gale" },
                     refill: false,
                     damage: 0,
                     creatureHealth: 50,
@@ -3548,47 +2277,23 @@ export const DOCUMENT_OF_53 = {
                     defence: null,
                   },
                   strengths: {
-                    afterCharacter: {
-                      character: 66,
-                      creature: 50,
-                    },
-                    afterCreature: {
-                      character: 66,
-                      creature: 50,
-                    },
-                    afterReturn: {
-                      character: 66,
-                      creature: 100,
-                    },
+                    afterCharacter: { character: 66, creature: 50 },
+                    afterCreature: { character: 66, creature: 50 },
+                    afterReturn: { character: 66, creature: 100 },
                   },
                 },
                 {
                   announced: null,
                   defends: false,
                   creatureEffects: {
-                    burn: {
-                      damage: 3,
-                      creatureHealth: 47,
-                      ends: true,
-                    },
+                    burn: { damage: 3, creatureHealth: 47, ends: true },
                   },
                   characterAction: null,
-                  creatureAction: {
-                    kind: "lost",
-                  },
+                  creatureAction: { kind: "lost" },
                   strengths: {
-                    afterCharacter: {
-                      character: 66,
-                      creature: 100,
-                    },
-                    afterCreature: {
-                      character: 66,
-                      creature: 100,
-                    },
-                    afterReturn: {
-                      character: 66,
-                      creature: 100,
-                    },
+                    afterCharacter: { character: 66, creature: 100 },
+                    afterCreature: { character: 66, creature: 100 },
+                    afterReturn: { character: 66, creature: 100 },
                   },
                 },
                 {
@@ -3596,9 +2301,7 @@ export const DOCUMENT_OF_53 = {
                   defends: false,
                   characterAction: {
                     ruleId: 1,
-                    action: {
-                      kind: "gust",
-                    },
+                    action: { kind: "gust" },
                     refill: false,
                     damage: 0,
                     creatureHealth: 47,
@@ -3609,26 +2312,13 @@ export const DOCUMENT_OF_53 = {
                   },
                   creatureAction: null,
                   strengths: {
-                    afterCharacter: {
-                      character: 46,
-                      creature: 100,
-                    },
-                    afterCreature: {
-                      character: 46,
-                      creature: 100,
-                    },
-                    afterReturn: {
-                      character: 46,
-                      creature: 100,
-                    },
+                    afterCharacter: { character: 46, creature: 100 },
+                    afterCreature: { character: 46, creature: 100 },
+                    afterReturn: { character: 46, creature: 100 },
                   },
                 },
               ],
-              ruleStarts: {
-                1: 2,
-                2: 1,
-                3: 1,
-              },
+              ruleStarts: { 1: 2, 2: 1, 3: 1 },
               gear: {
                 mainHand: "club",
                 secondHand: null,
@@ -3692,10 +2382,7 @@ export const DOCUMENT_OF_53 = {
               gearPieces: {
                 mainHand: {
                   kind: "club",
-                  numbers: {
-                    damage: 14,
-                    blows: 23,
-                  },
+                  numbers: { damage: 14, blows: 23 },
                   wear: 9,
                   madeHere: true,
                 },
@@ -3708,14 +2395,9 @@ export const DOCUMENT_OF_53 = {
                 pocket3: null,
                 back: null,
               },
-              wear: {
-                stick: 3,
-              },
+              wear: { stick: 3 },
               natureEnergy: 46,
-              wrap: {
-                kind: "lasting",
-                blowsLeft: 2,
-              },
+              wrap: { kind: "lasting", blowsLeft: 2 },
             },
           },
           attackRandom: 11,
@@ -3731,90 +2413,51 @@ export const DOCUMENT_OF_53 = {
           extractionRandom: 66,
           cookingRandom: 77,
           dressingRandom: 88,
-          dish: {
-            item: "mossBrew",
-            minutesLeft: 30,
-          },
-          wrap: {
-            kind: "lasting",
-            blowsLeft: 2,
-          },
-          warmMeal: {
-            minutesLeft: 12,
-          },
+          dish: { item: "mossBrew", minutesLeft: 30 },
+          wrap: { kind: "lasting", blowsLeft: 2 },
+          warmMeal: { minutesLeft: 12 },
         },
         runNumber: 4,
         completed: 3,
-        practice: {
-          exploration: 12,
-          smallItemGathering: 30,
-        },
+        practice: { exploration: 12, smallItemGathering: 30 },
         inARow: 2,
         loopRecord: 3,
       },
     },
-    stoppedLoops: {
-      3: {
-        exploration: 9,
-        smallItemGathering: 1,
-      },
-    },
+    stoppedLoops: { 3: { exploration: 9, smallItemGathering: 1 } },
     awayReport: [
       {
         characterId: 3,
         minutes: 57,
         chest: {},
         resurrectionUsed: false,
-        stop: {
-          generation: 3,
-          away: true,
-        },
+        stop: { generation: 3, away: true },
       },
       {
         characterId: 1,
         minutes: 0,
         chest: {},
         resurrectionUsed: false,
-        stop: {
-          generation: 2,
-          away: false,
-        },
+        stop: { generation: 2, away: false },
       },
       {
         characterId: 2,
         minutes: 120,
-        chest: {
-          stick: 7,
-          berry: -2,
-          bandage: 2,
-        },
+        chest: { stick: 7, berry: -2, bandage: 2 },
         resurrectionUsed: true,
         stop: null,
-        waited: {
-          minutes: 1,
-          missing: [
-            {
-              item: "rope",
-              count: 2,
-            },
-          ],
-        },
+        waited: { minutes: 1, missing: [{ item: "rope", count: 2 }] },
       },
     ],
     saveTimeMs: 1760000000000,
     madeAtMs: 1759900000000,
-    hints: {
-      shown: ["headquartersSteps", "pickAnimation"],
-      restored: true,
-    },
+    hints: { shown: ["headquartersSteps", "pickAnimation"], restored: true },
     toolsLeftBy: ["cook", "craftsman"],
     camp: {
       campfireMinutes: 95,
       emberMinutesLeft: 0,
       embersUsed: false,
-      leaveAtLeast: {
-        stick: 3,
-      },
+      leaveAtLeast: { stick: 3 },
       characters: {
         1: {
           satiety: 41.5,
@@ -3824,15 +2467,9 @@ export const DOCUMENT_OF_53 = {
           flintRandom: 8,
           cookingRandom: 9,
           dressingRandom: 12,
-          dish: {
-            item: "berrySoup",
-            minutesLeft: 60,
-          },
+          dish: { item: "berrySoup", minutesLeft: 60 },
           current: {
-            action: {
-              kind: "eat",
-              item: "berry",
-            },
+            action: { kind: "eat", item: "berry" },
             minutes: 5,
             minutesLeft: 2,
           },
@@ -3846,15 +2483,9 @@ export const DOCUMENT_OF_53 = {
           flintRandom: 3,
           cookingRandom: 10,
           dressingRandom: 13,
-          dish: {
-            item: "pemmican",
-            minutesLeft: 300,
-          },
+          dish: { item: "pemmican", minutesLeft: 300 },
           current: null,
-          stop: {
-            kind: "hunger",
-            cause: "noFood",
-          },
+          stop: { kind: "hunger", cause: "noFood" },
         },
         3: {
           satiety: 80,
@@ -3864,54 +2495,22 @@ export const DOCUMENT_OF_53 = {
           flintRandom: 6,
           cookingRandom: 11,
           dressingRandom: 14,
-          dish: {
-            item: "stew",
-            minutesLeft: 100,
-          },
+          dish: { item: "stew", minutesLeft: 100 },
           current: null,
-          stop: {
-            kind: "fire",
-            noEnergy: true,
-          },
+          stop: { kind: "fire", noEnergy: true },
         },
       },
       report: [
         {
           characterId: 2,
           minutes: 30,
-          made: {
-            rope: 2,
-          },
-          practice: {
-            eating: 4,
-          },
+          made: { rope: 2 },
+          practice: { eating: 4 },
           stops: [
-            {
-              stop: {
-                kind: "leave",
-                item: "stick",
-              },
-              minutes: 10,
-            },
-            {
-              stop: {
-                kind: "full",
-              },
-              minutes: 5,
-            },
-            {
-              stop: {
-                kind: "missing",
-                item: "berry",
-              },
-              minutes: 15,
-            },
-            {
-              stop: {
-                kind: "energy",
-              },
-              minutes: 0,
-            },
+            { stop: { kind: "leave", item: "stick" }, minutes: 10 },
+            { stop: { kind: "full" }, minutes: 5 },
+            { stop: { kind: "missing", item: "berry" }, minutes: 15 },
+            { stop: { kind: "energy" }, minutes: 0 },
           ],
         },
       ],
@@ -3932,68 +2531,28 @@ export const DOCUMENT_OF_53 = {
           [2, -1, 0, 8, 0, 2],
         ],
       },
-      practice: {
-        exploration: 4,
-        cooking: 2,
-      },
+      practice: { exploration: 4, cooking: 2 },
       seed: 77,
       minute: 96,
       character: {
         skills: {
-          exploration: {
-            practice: 0,
-            ranks: {},
-          },
-          smallItemGathering: {
-            practice: 0,
-            ranks: {},
-          },
-          campfireCrafting: {
-            practice: 0,
-            ranks: {},
-          },
-          eating: {
-            practice: 0,
-            ranks: {},
-          },
-          oneHandedCombat: {
-            practice: 0,
-            ranks: {},
-          },
-          kicking: {
-            practice: 0,
-            ranks: {},
-          },
-          dodging: {
-            practice: 0,
-            ranks: {},
-          },
-          tending: {
-            practice: 0,
-            ranks: {},
-          },
-          cooking: {
-            practice: 40,
-            ranks: {
-              quickCooking: 1,
-            },
-          },
+          exploration: { practice: 0, ranks: {} },
+          smallItemGathering: { practice: 0, ranks: {} },
+          campfireCrafting: { practice: 0, ranks: {} },
+          eating: { practice: 0, ranks: {} },
+          oneHandedCombat: { practice: 0, ranks: {} },
+          kicking: { practice: 0, ranks: {} },
+          dodging: { practice: 0, ranks: {} },
+          tending: { practice: 0, ranks: {} },
+          cooking: { practice: 40, ranks: { quickCooking: 1 } },
           dressing: {
             practice: 10,
-            ranks: {
-              quickDressing: 1,
-              carefulCutting: 1,
-            },
+            ranks: { quickDressing: 1, carefulCutting: 1 },
           },
         },
         id: 4,
-        at: {
-          q: 2,
-          r: -1,
-        },
-        traits: {
-          carryingCapacity: 15,
-        },
+        at: { q: 2, r: -1 },
+        traits: { carryingCapacity: 15 },
         backpack: {
           stick: 0,
           berry: 0,
@@ -4045,10 +2604,7 @@ export const DOCUMENT_OF_53 = {
         backpackPieces: [
           {
             kind: "stoneHatchet",
-            numbers: {
-              shortening: 4,
-              uses: 30,
-            },
+            numbers: { shortening: 4, uses: 30 },
             wear: 1,
             madeHere: true,
           },
@@ -4069,10 +2625,7 @@ export const DOCUMENT_OF_53 = {
           secondHand: null,
           head: {
             kind: "fiberCap",
-            numbers: {
-              insulation: 8,
-              minutes: 455,
-            },
+            numbers: { insulation: 8, minutes: 455 },
             wear: 31,
             madeHere: true,
           },
@@ -4083,64 +2636,30 @@ export const DOCUMENT_OF_53 = {
           pocket3: null,
           back: null,
         },
-        wear: {
-          stick: 5,
-        },
+        wear: { stick: 5 },
       },
-      madeHereCounts: {
-        bandage: 1,
-      },
-      body: {
-        temperature: 35.9,
-        satiety: 52.25,
-        health: 91.5,
-      },
+      madeHereCounts: { bandage: 1 },
+      body: { temperature: 35.9, satiety: 52.25, health: 91.5 },
       natureEnergy: 12.5,
       hasNatureEnergy: true,
       figure: null,
-      wrap: {
-        kind: "lasting",
-        blowsLeft: 2,
-      },
-      warmMeal: {
-        minutesLeft: 11,
-      },
-      dish: {
-        item: "berrySoup",
-        minutesLeft: 33,
-      },
+      wrap: { kind: "lasting", blowsLeft: 2 },
+      warmMeal: { minutesLeft: 11 },
+      dish: { item: "berrySoup", minutesLeft: 33 },
       campfires: [
         {
-          at: {
-            q: 1,
-            r: 0,
-          },
+          at: { q: 1, r: 0 },
           minutesLeft: 27,
           emberMinutesLeft: 0,
           embersUsed: true,
         },
       ],
-      burningItems: [
-        {
-          item: "stick",
-          at: {
-            q: 2,
-            r: -1,
-          },
-          minutesLeft: 3,
-        },
-      ],
+      burningItems: [{ item: "stick", at: { q: 2, r: -1 }, minutesLeft: 3 }],
       furnace: null,
       fed: null,
       fedStreak: 0,
       current: {
-        activity: {
-          kind: "rule",
-          ruleId: 1,
-          action: {
-            kind: "explore",
-          },
-        },
+        activity: { kind: "rule", ruleId: 1, action: { kind: "explore" } },
         startMinute: 90,
         endMinute: 110,
         stepTo: null,
@@ -4210,40 +2729,26 @@ export const DOCUMENT_OF_53 = {
         walkToCamp: 0,
         feed: 0,
       },
-      enteredWith: [
-        {
-          item: "bandage",
-          count: 1,
-        },
-      ],
+      enteredWith: [{ item: "bandage", count: 1 }],
       copy: {
         program: {
           groups: [
             {
               id: 1,
               name: "Program",
-              condition: {
-                kind: "always",
-              },
+              condition: { kind: "always" },
               rules: [
                 {
                   id: 1,
-                  condition: {
-                    kind: "always",
-                  },
-                  action: {
-                    kind: "explore",
-                  },
+                  condition: { kind: "always" },
+                  action: { kind: "explore" },
                 },
               ],
             },
           ],
           nextGroupId: 2,
           nextRuleId: 2,
-          tripPlan: {
-            take: [],
-            bring: [],
-          },
+          tripPlan: { take: [], bring: [] },
         },
         programId: 1,
         deletedName: null,
@@ -4252,52 +2757,30 @@ export const DOCUMENT_OF_53 = {
             {
               id: 1,
               name: "Program",
-              condition: {
-                kind: "always",
-              },
+              condition: { kind: "always" },
               rules: [
                 {
                   id: 1,
-                  condition: {
-                    kind: "always",
-                  },
-                  action: {
-                    kind: "explore",
-                  },
+                  condition: { kind: "always" },
+                  action: { kind: "explore" },
                 },
               ],
             },
           ],
           nextGroupId: 2,
           nextRuleId: 2,
-          tripPlan: {
-            take: [],
-            bring: [],
-          },
+          tripPlan: { take: [], bring: [] },
         },
       },
       bringPlan: [
-        {
-          item: "fiber",
-          count: 6,
-        },
-        {
-          item: "herb",
-          count: 2,
-        },
+        { item: "fiber", count: 6 },
+        { item: "herb", count: 2 },
       ],
       deposited: null,
       deathSettlement: null,
-      ruleCounts: {
-        1: 7,
-      },
+      ruleCounts: { 1: 7 },
       ruleFaults: {
-        rules: {
-          1: {
-            reason: "contradictory",
-            waitedMs: 7500.5,
-          },
-        },
+        rules: { 1: { reason: "contradictory", waitedMs: 7500.5 } },
         outing: null,
       },
       farthest: 5,

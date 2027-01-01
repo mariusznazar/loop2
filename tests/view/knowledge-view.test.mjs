@@ -262,7 +262,9 @@ test("the card of a creature names the open maps its attackers stand on, as the 
       },
       noCounts,
     );
-    assert.deepEqual(skąd(page.root), ["Las — wataha, Zbocze"]);
+    assert.deepEqual(skąd(page.root), [
+      "Las — wataha, Zbocze, w podróży: Las, Pustkowie, Martwa strefa",
+    ]);
   });
   await withPage(async (page) => {
     Object.defineProperty(page.window, "innerWidth", {

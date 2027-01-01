@@ -3,11 +3,11 @@
  * rounds (`CombatExchange`) at the place `fight-time.ts` gives, so the bars tell nothing the scene has not
  * shown yet. Pure: no page and no clock; nothing runs when the module is imported.
  */
-import { CREATURES, type CreatureId } from "../sim/data/creatures.js";
 import {
   characterFightPool,
   creatureFightPool,
 } from "../sim/fight-resources.js";
+import { opponentOf, type FoughtCreature } from "../sim/opponent.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import type { EncounterTurns } from "../sim/run-readouts.js";
 import type { CombatExchange, CombatResult, ShownRun } from "../sim/types.js";
@@ -20,8 +20,7 @@ export type SideStrength = { health: number; stamina: number | null };
 /** The character also has its nature energy where it fights with it, and null where it does not. */
 export type CharacterStrength = SideStrength & { natureEnergy: number | null };
 
-export type FightStrength = {
-  creatureId: CreatureId;
+export type FightStrength = FoughtCreature & {
   character: CharacterStrength;
   creature: SideStrength;
 };
@@ -123,7 +122,8 @@ function turnSides(
 }
 
 /** What both sides start the fight with: the character what it brought, the creature full. */
-function startingSides(run: ShownRun, creatureId: CreatureId): Sides {
+function startingSides(run: ShownRun, fought: FoughtCreature): Sides {
+  const { creatureId } = fought;
   const pool = characterFightPool(run.hasNatureEnergy, run.natureEnergy);
   return {
     character: {
@@ -132,7 +132,7 @@ function startingSides(run: ShownRun, creatureId: CreatureId): Sides {
       natureEnergy: pool.resource === "natureEnergy" ? pool.start : null,
     },
     creature: {
-      health: CREATURES[creatureId].health,
+      health: opponentOf(fought).health,
       stamina: creatureFightPool(creatureId)?.start ?? null,
     },
   };
@@ -149,12 +149,16 @@ export function fightStrength(
   shown: TurnShown = ATTACK_SHOWN,
 ): FightStrength | null {
   if (run.activeCombat === null || mapRunEnded(run)) return null;
-  const { creatureId } = run.activeCombat;
-  const start = startingSides(run, creatureId);
+  const { creatureId, tilesToCamp } = run.activeCombat;
+  const fought = {
+    creatureId,
+    ...(tilesToCamp !== undefined && { tilesToCamp }),
+  };
+  const start = startingSides(run, fought);
   const list =
     turns.kind === "turns" ? turnSides(start, turns.result) : undefined;
   const turn = list?.[Math.min(shown.turn, list.length - 1)];
-  if (turn === undefined) return { creatureId, ...start };
+  if (turn === undefined) return { ...fought, ...start };
   const sides = shown.share >= LANDED_SHARE ? turn.after : turn.before;
-  return { creatureId, ...sides };
+  return { ...fought, ...sides };
 }

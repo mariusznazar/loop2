@@ -6,8 +6,8 @@
  * module is imported.
  */
 import type { CSSProperties } from "react";
-import { CREATURES } from "../sim/data/creatures.js";
 import { creatureFightPool } from "../sim/fight-resources.js";
+import { opponentOf } from "../sim/opponent.js";
 import { CELL_NAMES, whole } from "./body-row.js";
 import { capitalized } from "./capitalized.js";
 import { GameIcon } from "./controls/react-game-icon.js";
@@ -44,7 +44,7 @@ function OpponentValue({
 export function OpponentRow({ strength }: { strength: FightStrength | null }) {
   if (strength === null) return null;
   const { creatureId, creature } = strength;
-  const data = CREATURES[creatureId];
+  const data = opponentOf(strength);
   const name = capitalized(data.name);
   const pool = creatureFightPool(creatureId);
   return (

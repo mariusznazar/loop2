@@ -29,6 +29,7 @@ import {
   aboutToEnter,
   always,
   atCamp,
+  nobodyAttacks,
   practised,
   rule,
   setOff,
@@ -63,7 +64,8 @@ const OVER_THE_BORDER = T + 120_000;
 const landOf = ({ journey }) =>
   journeyTile(journey.seed, journey.character.at).land;
 
-test("a program leads the character from the camp over the border of two lands and back, and its loot goes to the chest", () => {
+test("a program leads the character from the camp over the border of two lands and back, and its loot goes to the chest", (t) => {
+  nobodyAttacks(t);
   // decision: D-71 "On a journey the return to the camp is checked in place of completion, so a death of cold or hunger in that game minute is a death."
   // decision: D-1010 "After a journey that ended with the return to the camp, „Zakończ” brings the character back with the satiety and nature energy at the end of the journey."
   const start = atCamp(THERE_AND_BACK, { moss: 1 });
@@ -130,7 +132,8 @@ test("the chest takes of „Wynieś” what it has room for", () => {
   assert.deepEqual(state.journey.deposited, [{ item: "moss", count: 2 }]);
 });
 
-test("a program that never turns back leads to a death, which costs what a death on a map costs", () => {
+test("a program that never turns back leads to a death, which costs what a death on a map costs", (t) => {
+  nobodyAttacks(t);
   // decision: D-190 "The death of a character with practice uses up one use while any is left"
   // decision: D-1010 "After a death on a journey, or „Zakończ” before its end, the character comes back with those it left the camp with."
   const start = practised(
@@ -572,7 +575,8 @@ test("real time passes to a journey in parts as in one, by the pace of journeys"
   assert.throws(() => advanceJourney(gone, 1.5), RangeError);
 });
 
-test("„Wędruj” goes to a tile not yet revealed beside it, and nobody attacks on the way", () => {
+test("„Wędruj” goes to a tile not yet revealed beside it", (t) => {
+  nobodyAttacks(t);
   // decision: D-375 "„Wędruj” takes the character onto a neighbouring tile of the map: onto one of the neighbours not yet revealed where the character's tile has any, and onto any neighbour otherwise"
   const gone = setOff(atCamp(tripProgram({}, always(EXPLORE), always(WANDER))));
   const { states, events } = toItsEnd(gone);
@@ -580,7 +584,6 @@ test("„Wędruj” goes to a tile not yet revealed beside it, and nobody attack
   assert.ok(steps > 5, "precondition: a way of several steps");
   for (const { journey } of states) {
     const { current, character, world } = journey;
-    assert.equal(journey.activeCombat, null);
     if (current?.stepTo && current.startMinute === journey.minute) {
       const beside = [
         [0, -1],
