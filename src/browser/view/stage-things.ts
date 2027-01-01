@@ -1,6 +1,6 @@
 /**
- * What stands in the scene on the stage: the props, the furnace, those fed and the wanderers' log,
- * the campfire, the dust, the creature, the met archetype, the glow of Otulina, the character, the
+ * What stands in the scene on the stage: the props, the furnace, those fed and the background
+ * pictures of their group, the campfire, the dust, the creature, the met archetype, the glow of Otulina, the character, the
  * pictures of the spells, the signs of the lasting effects and the pieces of a broken weapon, each a
  * card with its picture.
  * They are drawn after the landscape in the order the timeline gives, with no test for depth, so no tree

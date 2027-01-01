@@ -6,7 +6,8 @@
 // gives it, and a cook its first lantern (D-1098). The craftsman's things the program names are made
 // from that stock first, on the maps where they stand for that archetype, which for the craftsman are
 // all of them save for a thing made at a place of work (`balance/craftwork.mjs`, D-982, D-1001), the
-// dishes it names are cooked from that stock on the maps after the one where the cook is met (D-1292), and
+// dishes it names are cooked from that stock on the maps after the one where the cook is met (D-1292), the
+// meat it takes is dressed from the carcasses of that stock (D-1352), and
 // a worn one the program names an enchantment for is enchanted with a fang of the stock (D-794). What
 // a program names is read by
 // `balance/program-needs.mjs`. The ranks are bought with the game's `buyBranch` and the gear is put on
@@ -32,6 +33,7 @@ import {
   givenTo,
   isCraftsmanThing,
   isDish,
+  isDressed,
   makeFromStock,
   rawListOf,
   staysUncooked,
@@ -181,7 +183,8 @@ function lessGiven(list, given) {
 
 /**
  * The list the stock of `namedList` is gathered for: each craftsman's thing and each dish replaced by
- * its raw ingredients, a dish that stays uncooked for the map standing as it is (D-477, D-1292), and
+ * its raw ingredients, a dish that stays uncooked for the map standing as it is (D-477, D-1292), meat as
+ * the carcasses it is dressed from (D-1352), and
  * for each item of `enchanted` that stands on the map, the fang its enchantment uses up, beside any
  * fang a recipe asks (D-794). What the character is given for the map (`givenTo`) the stock is not
  * asked for: a thing the list names leaves it before it is opened into its ingredients, and what is
@@ -247,14 +250,16 @@ function enchantAll(state, enchanted) {
 /**
  * The things the instrument makes for the map `mapId` and a character of `archetype` (D-438), of those
  * a candidate on that map names in its `gear` and in the take list of its `program`: the craftsman's
- * things that stand there and the dishes cooked from the stock.
+ * things that stand there, the dishes cooked from the stock and the meat dressed from it.
  */
 export function standingThings({ mapId, program, gear = [], archetype }) {
   return namedList(program.tripPlan.take, gear, mapId, archetype)
     .map(({ item }) => item)
     .filter(
       (item) =>
-        isCraftsmanThing(item) || (isDish(item) && !staysUncooked(item, mapId)),
+        isCraftsmanThing(item) ||
+        isDressed(item) ||
+        (isDish(item) && !staysUncooked(item, mapId)),
     );
 }
 

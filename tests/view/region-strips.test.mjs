@@ -180,8 +180,8 @@ test("the counter of a region is its solved maps over all its maps of the data, 
       all(computer.host, ".region-count").map((count) => count.textContent),
       [
         "3 z 25 rozwiązanych",
-        "0 z 17 rozwiązanych",
-        "0 z 6 rozwiązanych",
+        "0 z 18 rozwiązanych",
+        "0 z 7 rozwiązanych",
         "0 z 3 rozwiązanych",
       ],
       "Las holds twenty-two maps the player has not solved, and they count",
@@ -193,7 +193,7 @@ test("the counter of a region is its solved maps over all its maps of the data, 
     });
     assert.deepEqual(
       all(phone.host, ".region-count").map((count) => count.textContent),
-      ["3 z 25", "0 z 17", "0 z 6", "0 z 3"],
+      ["3 z 25", "0 z 18", "0 z 7", "0 z 3"],
     );
     const count = phone.host.querySelector(".region-count");
     assert.equal(
@@ -384,16 +384,16 @@ test("the circles stand in the order of the data on a path through their centres
     );
     assert.equal(las.querySelector(".region-track").style.minWidth, "3520px");
     const zbocze = regionOf(computer.host, "Zbocze");
-    assert.equal(zbocze.querySelector("svg").getAttribute("width"), "2400");
+    assert.equal(zbocze.querySelector("svg").getAttribute("width"), "2540");
     // Zbocze — kuźnia pod granią, which Zbocze — stary piec opens, and Zbocze — zamieć, which a map of Las
-    // opens, stand last, after the fifteen maps before them (D-466).
+    // opens, stand last, after the sixteen maps before them (D-466).
     assert.deepEqual(
       circlesOf(zbocze)
         .slice(-2)
         .map((circle) => [circle.style.left, circle.style.top]),
       [
-        ["2180px", "124px"],
         ["2320px", "72px"],
+        ["2460px", "124px"],
       ],
     );
 
@@ -744,7 +744,7 @@ test("the strip of a region whose every map is a padlock stands under a darker l
         "its condition in full colour",
       );
     }
-    assert.equal(zbocze.querySelectorAll(".region-circle.padlock").length, 17);
+    assert.equal(zbocze.querySelectorAll(".region-circle.padlock").length, 18);
 
     const opened = await mount(page, {
       solvedMaps: LAS_START,
@@ -1056,8 +1056,8 @@ test("a strip opens at the first map of its region that waits, else at its last 
     assert.equal(scrollOf(regionOf(first.host, "Zbocze")).scrollLeft, 0);
     assert.equal(scrollOf(regionOf(first.host, "Pustkowie")).scrollLeft, 0);
 
-    // Pustkowie solved as far as it opens (its five first maps), the rest of it behind padlocks that
-    // Las — wąwóz would open: no map of it waits, and its last solved map is the fifth, 640 px from
+    // Pustkowie solved as far as it opens (its five first maps), the rest of it behind padlocks, since
+    // the maps that open it are not solved: no map of it waits, and its last solved map is the fifth, 640 px from
     // the start, with the fourth, 500 px, before it. Zbocze has no solved map and none that waits.
     const none = await mount(page, {
       solvedMaps: [
@@ -1200,7 +1200,7 @@ test("the computer layout holds the arrows „W lewo” and „W prawo” at the
 test("a strip that fits its area has both arrows inactive, no fade and no counter", async () => {
   // decision: D-331 "A strip longer than its area scrolls sideways"
   await withPage(async (page) => {
-    layOutStrips(page.window, 2400);
+    layOutStrips(page.window, 2540);
     const { host } = await mount(page, {
       solvedMaps: [],
       layout: "computer",
@@ -1215,7 +1215,7 @@ test("a strip that fits its area has both arrows inactive, no fade and no counte
     assert.equal(counterOf(zbocze), null);
     assert.ok(
       fadesOf(regionOf(host, "Las")).includes("right"),
-      "Las, 3520 px of path, does not fit 2400 px",
+      "Las, 3520 px of path, does not fit 2540 px",
     );
   });
 });

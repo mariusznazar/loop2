@@ -44,6 +44,41 @@ export const FED_PEOPLE = {
     hungry: "głodne",
     group: "lynxes",
   },
+  grandfather: {
+    name: "Dziadek",
+    gender: "masculine",
+    ate: "zjadł",
+    hungry: "głodny",
+    group: "residents",
+  },
+  mother: {
+    name: "Matka",
+    gender: "feminine",
+    ate: "zjadła",
+    hungry: "głodna",
+    group: "residents",
+  },
+  daughter: {
+    name: "Córka",
+    gender: "feminine",
+    ate: "zjadła",
+    hungry: "głodna",
+    group: "residents",
+  },
+  standingTrader: {
+    name: "Handlarz stojący",
+    gender: "masculine",
+    ate: "zjadł",
+    hungry: "głodny",
+    group: "traders",
+  },
+  sittingTrader: {
+    name: "Handlarz siedzący",
+    gender: "masculine",
+    ate: "zjadł",
+    hungry: "głodny",
+    group: "traders",
+  },
 } as const satisfies Record<string, FedPersonDef>;
 
 export type FedPersonId = keyof typeof FED_PEOPLE;
@@ -83,6 +118,22 @@ export const FED_GROUPS = {
     wellFed: "najedzone",
     wellFedOf: "najedzonych rysiów",
     eats: { meat: 50, driedMeat: 50 },
+  },
+  residents: {
+    name: "mieszkańcy",
+    icon: "residents",
+    counted: { one: "mieszkaniec", few: "mieszkańców", many: "mieszkańców" },
+    wellFed: "najedzeni",
+    wellFedOf: "najedzonych mieszkańców",
+    eats: "asTheCharacter",
+  },
+  traders: {
+    name: "handlarze",
+    icon: "wanderers",
+    counted: { one: "handlarz", few: "handlarzy", many: "handlarzy" },
+    wellFed: "najedzeni",
+    wellFedOf: "najedzonych handlarzy",
+    eats: "asTheCharacter",
   },
 } as const satisfies Record<string, FedGroupDef>;
 

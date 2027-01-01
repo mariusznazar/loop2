@@ -54,7 +54,7 @@ import { frozen as deepFreeze } from "./frozen.mjs";
  * the firewood, the torch, the herb and the poultice, and with the six items of the loot and the weapons
  * (D-121, D-128, D-144, D-145): the wolf's skin and fang, the bear's fur, the stone knife, the spear and the
  * fang knife, and with the six of the clothing and the shield (D-121, D-456, D-469): the fibre cap, tunic and
- * leggings, the leather tunic, the fur tunic and the hide shield, with the breastplate and the four
+ * leggings, the leather tunic, the fur tunic and the hide shield, with the breastplate and the six
  * dishes, and with the two carcasses, the meat and the dried meat (D-480, D-1311). A backpack of
  * the saved game holds every item of the data, so the counts of a backpack written out here gain these;
  * the chest may hold any subset of the items.
@@ -89,6 +89,8 @@ const withCatalogItems = (counts) => ({
   mossBrew: 0,
   mushroomsWithBerries: 0,
   stew: 0,
+  pemmican: 0,
+  herbBroth: 0,
 });
 
 /** `backpack` with the counts of „nosidło ze skóry”, of the things of extraction and of the lantern at none. */
@@ -112,11 +114,11 @@ const withCarrierCount = (backpack) => ({
 // discovery held, counts beside the copy's rules, and a character with an empty gear; a flight and a
 // lost turn in a combat record, an Otulina of minutes and one of blows, hints of the tutorial counted
 // as shown and brought back, and counts of the screen Wiedza; a working dish in the manual map run and
-// at the camp, the streams of cooking and of dressing of each, the four dishes counted in each
-// backpack, all at none but one stew in the backpack of the last combat's result, and the embers of a
-// campfire and of the camp (D-1024). `HEADQUARTERS` holds the counts beside a program of the list,
-// which a game state holds only outside a map run, and an earning loop in a combat going on, with no
-// manual map run, no hint shown and none brought back. Their map runs are written paused, so the load's
+// at the camp, the streams of cooking and of dressing of each, the six dishes counted in each
+// backpack, all at none but one stew, one „pemikan” and one „polewka ziołowa” in the backpack of the last
+// combat's result, and the embers of a campfire and of the camp (D-1024). `HEADQUARTERS` holds the
+// counts beside a program of the list, which a game state holds only outside a map run, and an earning
+// loop in a combat going on, with no manual map run, no hint shown and none brought back. Their map runs are written paused, so the load's
 // pause changes nothing in them. A change of the game state's shape makes the
 // load refuse these documents; they are rewritten only together with a raised version, or while no
 // saved game state of the current version exists anywhere. The furnace of their map runs is null, as their

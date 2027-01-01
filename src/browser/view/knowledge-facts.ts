@@ -17,7 +17,12 @@ import { ACTIONS } from "../sim/data/actions.js";
 import { CAMPFIRE, type CampfireDef } from "../sim/data/campfire.js";
 import { CREATURES, type CreatureDef } from "../sim/data/creatures.js";
 import { FURNACE } from "../sim/data/furnace.js";
-import { ITEMS, type ItemDef, type ItemId } from "../sim/data/items.js";
+import {
+  type DishReturn,
+  ITEMS,
+  type ItemDef,
+  type ItemId,
+} from "../sim/data/items.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import { actionPrice } from "../sim/action-price.js";
 import { byDishEffect, dishEffect } from "../sim/cooking.js";
@@ -142,9 +147,15 @@ function useParts(row: ItemDef): string[] {
   return parts;
 }
 
+/** How the card of a dish names the return the dish hastens. */
+const RETURN_NAMES: Record<DishReturn, string> = {
+  health: "zdrowia",
+  natureEnergy: "energii natury",
+};
+
 /**
  * The parts of the base values of a dish: how long it works and what it does, each a number its row holds:
- * the one need it slows, by how much, the return of nature energy it hastens, or the damage it adds to
+ * the one need it slows, by how much, the return it hastens, or the damage it adds to
  * the one action it strengthens (D-1023). An item that is no dish has none.
  */
 function dishParts(id: ItemId): string[] {
@@ -155,8 +166,8 @@ function dishParts(id: ItemId): string[] {
       const slowed = need === "satiety" ? "spadek sytości" : "stygnięcie ciała";
       return `zwalnia ${slowed} o ${withUnit(percent, "%")}`;
     },
-    hastens: ({ percent }) =>
-      `przyspiesza powrót energii natury o ${withUnit(percent, "%")}`,
+    hastens: ({ what, percent }) =>
+      `przyspiesza powrót ${RETURN_NAMES[what]} o ${withUnit(percent, "%")}`,
     strengthens: ({ action, damage }) =>
       `„${ACTIONS[action].label}” zadaje ${counted(damage, DAMAGE)} więcej`,
   });

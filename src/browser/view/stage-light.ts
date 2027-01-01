@@ -54,11 +54,11 @@ const SHADOW = { width: 2048, height: 1024, radius: 2 };
  */
 const FIRE_LIGHT = { up: 32, range: 256, decay: 1.2 };
 
-/** Where the scene puts the props, the fire, the furnace, those fed and the wanderers' log. */
+/** Where the scene puts the props, the fire, the furnace, those fed and the background pictures of their groups. */
 const PLACED = [
   SCENE_FIRE,
   SCENE_FURNACE,
-  SCENE_FED.log,
+  ...Object.values(SCENE_FED.backgrounds).flat(),
   ...Object.values(SCENE_FED.people),
   ...Object.values(SCENE_PROPS),
 ];

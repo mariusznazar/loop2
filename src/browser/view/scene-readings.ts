@@ -1,11 +1,14 @@
 /**
- * The readings of the scene (D-532): its memory with the times it goes by, advanced at each reading of
- * the game state and asked for what an instant shows. It reads no page: the clock and the setting for
+ * The readings of the scene (D-532): its memory and the passage from one landscape into another (D-1490),
+ * with the times they go by, advanced at each reading of the game state and asked for what an instant
+ * shows. It reads no page: the clock and the setting for
  * reduced motion come in from the host, which says when a reading is taken and when what runs ends.
  */
 import type { GameEvent } from "../sim/run.js";
+import { shownRun } from "../sim/outing.js";
 import { encounterTurns } from "../sim/run-readouts.js";
 import type { GameState } from "../sim/types.js";
+import { sceneMapOf, sceneMapsOf } from "./map-landscape.js";
 import {
   advanceMemory,
   firstMemory,
@@ -16,12 +19,22 @@ import {
 } from "./scene-memory.js";
 import type { MomentShown, SceneMemory } from "./scene-memory.js";
 import { GAME_MOVEMENTS } from "./scene-movement.js";
+import {
+  landscapesAt,
+  passageLeft,
+  passageOver,
+  passageRead,
+} from "./scene-passage.js";
+import type { LandscapeShare, Passage } from "./scene-passage.js";
 import { sceneDrawing } from "./scene-picture.js";
 import type { SceneDrawing } from "./scene-picture.js";
 import type { SceneInstant } from "./scene-thing.js";
 import { reachedAt, sceneAt, walkSettled } from "./scene-timeline.js";
 import type { SceneShown } from "./scene-timeline.js";
 import { shownTurnOf } from "./state-store.js";
+
+/** What the scene shows at an instant, with the landscapes that make its picture then. */
+export type SceneSeen = SceneShown & { landscapes: readonly LandscapeShare[] };
 
 /**
  * The memory of the scene with its two times, both counted from the clock and never from frames, so a
@@ -34,10 +47,12 @@ export function createReadings(
 ) {
   let memory: SceneMemory | null = null;
   let drawing: SceneDrawing | null = null;
+  /** The landscape of the run last read; null before the first one. */
+  let passage: Passage | null = null;
   let passed = 0;
   let goingSince: number | null = null;
-  /** Whether the next reading brings what passed out of sight, so that its props stand at once. */
-  let owesProps = false;
+  /** Whether the next reading brings what passed out of sight, so that what it changes stands at once. */
+  let owesStanding = false;
 
   function instant(): SceneInstant {
     const now = clock();
@@ -71,6 +86,40 @@ export function createReadings(
     );
   }
 
+  /** The memory a reading goes on from, and whether it begins the scene anew. */
+  function begunBy(
+    state: GameState,
+    events: readonly GameEvent[],
+    now: SceneInstant,
+  ): { before: SceneMemory; anew: boolean } {
+    if (memory === null)
+      return { before: firstMemory(state, events), anew: true };
+    const again = memoryAnew(memory, state, events);
+    return again === null
+      ? { before: walkSettled(memory, now), anew: false }
+      : { before: again, anew: true };
+  }
+
+  /** The passage after the reading of `state`; where it begins `anew`, the landscape stands at once. */
+  function passageAfter(
+    state: GameState,
+    now: SceneInstant,
+    anew: boolean,
+  ): Passage | null {
+    const run = shownRun(state);
+    if (run === null || drawing === null) return null;
+    const passes =
+      !anew &&
+      !now.reducedMotion &&
+      passage !== null &&
+      sceneMapsOf(run).includes(passage.to);
+    return passageRead(passes ? passage : null, {
+      map: sceneMapOf(run),
+      standing: drawing.standing,
+      times: now,
+    });
+  }
+
   return {
     /** Takes a reading; false where it brings nothing new. */
     take(state: GameState, events: readonly GameEvent[]): boolean {
@@ -78,14 +127,12 @@ export function createReadings(
       if (state === memory?.lastState && (known || events.length === 0))
         return false;
       const now = instant();
-      const before =
-        memory === null
-          ? firstMemory(state, events)
-          : (memoryAnew(memory, state, events) ?? walkSettled(memory, now));
+      const { before, anew } = begunBy(state, events, now);
       drawing = sceneDrawing(state);
       memory = advanced(before, state, events, now);
-      if (owesProps) memory = propsStand(memory);
-      owesProps = false;
+      passage = passageAfter(state, now, anew || owesStanding);
+      if (owesStanding) memory = propsStand(memory);
+      owesStanding = false;
       passed = now.scene;
       goingSince = drawing?.standing === "going" ? now.moment : null;
       return true;
@@ -98,16 +145,18 @@ export function createReadings(
       if (memory === null) return;
       const now = instant();
       const ended = walkSettled(runsEnded(memory), now);
+      passage &&= passageOver(passage);
       const { lastState, seenEvents } = ended;
       memory = advanced(ended, lastState, seenEvents, now, now.scene - passed);
     },
     /**
-     * Has the props stand as last read, for a scene nobody sees (D-1012); with `owed`, those of the next
-     * reading too, which brings the time that passed meanwhile.
+     * Has the props and the landscape stand as last read, for a scene nobody sees (D-1012, D-1490); with
+     * `owed`, those of the next reading too, which brings the time that passed meanwhile.
      */
-    settleProps(owed: boolean) {
+    settleUnseen(owed: boolean) {
       if (memory !== null) memory = propsStand(memory);
-      owesProps ||= owed;
+      passage &&= passageOver(passage);
+      owesStanding ||= owed;
     },
     /** The moment whose effect plays; null where none does. */
     playing(): MomentShown | null {
@@ -119,9 +168,21 @@ export function createReadings(
     forget() {
       memory = null;
       drawing = null;
+      passage = null;
     },
-    shown(): SceneShown | null {
-      return memory === null ? null : sceneAt(drawing, memory, instant());
+    /** What the instant shows. The effect of a moment ends no sooner than a passage under way (D-1491). */
+    shown(): SceneSeen | null {
+      if (memory === null || passage === null) return null;
+      const now = instant();
+      const shown = sceneAt(drawing, memory, now);
+      if (shown === null) return null;
+      const left = passageLeft(passage, now);
+      const landscapes = landscapesAt(passage, now);
+      if (left === 0) return { ...shown, landscapes };
+      const momentEnds = memory.moment?.playing
+        ? Math.max(shown.momentEnds ?? 0, now.moment + left)
+        : shown.momentEnds;
+      return { ...shown, landscapes, momentEnds, moves: true };
     },
   };
 }

@@ -1,6 +1,7 @@
 /*
- * The drawing of the map of a journey: the known tiles in the colour of their land (D-41), the camp,
- * and the legend of the lands under the drawing and in the enlarged window.
+ * The drawings of the map of a journey (D-1476, D-1100, D-1595): the known tiles in the colour of their
+ * land (D-41), the arrow to the camp, the way from the camp, the legend of the lands, the window of the
+ * whole discovered world and, in the phone layout, the frame the player pans that world in.
  */
 
 .terrain-drawing .tile.revealed.land-forest polygon {
@@ -13,6 +14,92 @@
 
 .terrain-drawing .tile.revealed.land-deadZone polygon {
   fill: var(--tile-dead-zone);
+}
+
+/*
+ * The arrow to the camp, over the tiles and under no pointer. `accent` stands at less than 3:1 against the
+ * colours of the lands, so the arrow has an outline in `tile-hidden`, which holds the 3:1 of D-42 against
+ * it. The outline is painted first, so half of the width of a tile's outline shows around the arrow.
+ */
+.terrain-drawing .camp-arrow {
+  fill: var(--accent);
+  stroke: var(--tile-hidden);
+  stroke-width: var(--character-outline-width);
+  stroke-linejoin: round;
+  paint-order: stroke;
+  pointer-events: none;
+}
+
+.journey-distance {
+  margin: 0;
+  color: var(--text);
+}
+
+/* Under the small drawing the way from the camp stands in the middle, as the line of a tile does. */
+.world-drawing + .journey-distance {
+  margin-top: var(--space-xs);
+  text-align: center;
+}
+
+/*
+ * The window of the whole world is wide, since a journey leads far one way. Its drawing stands in the
+ * middle of its room, no larger than the drawing itself says, and the rest stays empty.
+ */
+.over-screen-middle.journey-map-window {
+  width: 84vw;
+}
+
+.journey-map-window .map-window-heading {
+  margin-bottom: var(--space-xs);
+}
+
+.journey-map-window .map-window-drawing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/*
+ * The frame of the world in the phone layout (D-1595): a layout dimension of a constant height, at which
+ * the card stands whole in the window of the browser under the bar of the tabs, down to its line of a
+ * tile. It scrolls both ways and passes a scroll up or down on to the page where it has nothing left to
+ * show; one to the side it keeps, since a browser takes it for the way back to the last page.
+ */
+.journey-world {
+  position: relative;
+  margin-top: var(--space-xs);
+}
+
+.journey-world-frame {
+  height: max(calc(100svh - 19rem), 10rem);
+  overflow: auto;
+  overscroll-behavior-x: contain;
+  /* The frame keeps its place in the world itself, and a browser's own hold on it would move it. */
+  overflow-anchor: none;
+}
+
+/* The box that scrolls: as large as the frame and, by journey-world-frame.tsx, as far as it may go. */
+.journey-world-field {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+}
+
+/* The middle of the tile of the camp, which the drawing stands around. */
+.journey-world-camp {
+  position: absolute;
+}
+
+.journey-world-camp .terrain-drawing {
+  position: absolute;
+  max-width: none;
+}
+
+.journey-world-back {
+  position: absolute;
+  right: var(--space-s);
+  bottom: var(--space-s);
 }
 
 /* Each land of the legend is a square of its colour with its name; they wrap where the card is narrow. */

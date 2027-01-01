@@ -1,6 +1,7 @@
 import {
   bodyMinute,
   type HealthLossCause,
+  healthRegainOf,
   paidNatureEnergy,
   regainedNatureEnergy,
   satietyFallOf,
@@ -573,7 +574,7 @@ export function minuteBeforePick<Run extends OutingRun>(
     // Warm clothing adds nothing while Otulina warms (D-58).
     warmthAt(run, run.character.at) + (warmth || clothingWarmth(run)),
     surroundingsHere(run, map),
-    BALANCE.body.healthRegain + skillBonus(skills, "healthRegain"),
+    healthRegainOf(run.dish, skillBonus(skills, "healthRegain")),
     coolingTakenAway(run.character, run.warmMeal, run.dish),
     satietyFallOf(run.dish),
   );

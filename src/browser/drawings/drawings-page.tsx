@@ -20,21 +20,16 @@ import type {
   DrawingUnit,
   DrawingUnitDeps,
 } from "./drawing-unit.js";
-import {
-  drawingsList,
-  drawnMaps,
-  outfitsOf,
-  weaponsOf,
-} from "./drawings-list.js";
+import { drawingsList, drawnMaps } from "./drawings-list.js";
 import type {
   DrawingGroup,
   DrawingKind,
   DrawingsData,
   DrawnMap,
-  Outfit,
   Variant,
-  WeaponChoice,
 } from "./drawings-list.js";
+import { outfitsOf, weaponsOf } from "./outfit-choices.js";
+import type { Outfit, WeaponChoice } from "./outfit-choices.js";
 
 export type DrawingsPageDeps = Omit<DrawingUnitDeps, "pictures" | "tell"> & {
   /** Loads one picture by its address relative to the page, ready to be drawn; rejects where it cannot. */

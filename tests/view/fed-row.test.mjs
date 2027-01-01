@@ -91,8 +91,8 @@ const valuesOf = (screen) =>
     hungry: value.classList.contains("alarm"),
   }));
 
-/** The words of a dish line, its parts joined by no-break spaces. */
-const dish = (note, minutes) => [note, minutes, "min"].join("\u00a0");
+/** The words of a dish line: it may break after the dish's word, and never between the number and „min”. */
+const dish = (note, minutes) => `${note} ${minutes}\u00a0min`;
 
 /** The same state with those fed holding these needs. */
 const withFed = (state, fed) => ({ ...state, run: { ...state.run, fed } });

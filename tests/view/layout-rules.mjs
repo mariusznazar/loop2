@@ -1,4 +1,5 @@
 // The rules every layout of a landscape keeps (D-622), at both far scales, for the tests of the scene.
+import { FED_PEOPLE } from "../../dist/browser/sim/data/fed-people.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
   SCENE,
@@ -67,9 +68,12 @@ const FURNACE_PLACE = {
  */
 const STANDING = { from: 16, to: 48, height: 34 };
 
-/** Where the scene draws those fed, the wanderers' log and the character beside them. */
-const FED_PLACE = (() => {
-  const spots = [SCENE_FED.log, ...Object.values(SCENE_FED.people)];
+/** Where the scene draws those of a group of those fed, its background pictures and the character beside them. */
+function fedPlace(group) {
+  const people = Object.entries(SCENE_FED.people)
+    .filter(([person]) => FED_PEOPLE[person].group === group)
+    .map(([, spot]) => spot);
+  const spots = [...SCENE_FED.backgrounds[group], ...people];
   const tall = spots.map(({ picture }) => picture.height);
   return {
     left: SCENE_FED.mageAt + STANDING.from,
@@ -77,7 +81,7 @@ const FED_PLACE = (() => {
     top: SCENE.groundLine - Math.max(STANDING.height, ...tall),
     bottom: SCENE.groundLine,
   };
-})();
+}
 
 /** A figure's columns in its frame where it faces left, and its width. */
 const FIGURE = { left: 19, width: 25 };
@@ -392,7 +396,8 @@ function pictureFaults(layout, kind) {
  * What a layout of the kind breaks, each fault with the number of its rule: 1 the room for props, 2 the
  * order of what stands, 3 the paths of the specks, 4 the sources of plaques, 5 whole things, 6 things in
  * sight, 7 the pictures of its own kind, 8 the place of the furnace, 9 that of those fed with the
- * character beside them. `furnace` and `fed` say that the map of the layout has them. `exception` is the layout's entry in the list of exceptions,
+ * character beside them. `furnace` says that the map of the layout has one, and `fed` names the groups
+ * of those fed on the maps of the layout. `exception` is the layout's entry in the list of exceptions,
  * `resources` are those its map holds, every one of the data where it is left out, and `pixelsOf` gives
  * the rows of pixels of a picture by its file.
  */
@@ -403,7 +408,7 @@ export function layoutFaults(
     exception,
     resources = Object.keys(SCENE_PROPS),
     furnace = false,
-    fed = false,
+    fed = [],
     pixelsOf = spritePixels,
   } = {},
 ) {
@@ -426,7 +431,9 @@ export function layoutFaults(
       sightFaults(standing, layout.groundEnd),
       pictureFaults(layout, kind),
       furnace ? placeFaults(standing, FURNACE_PLACE, "the furnace") : [],
-      fed ? placeFaults(standing, FED_PLACE, "those fed") : [],
+      fed.flatMap((group) =>
+        placeFaults(standing, fedPlace(group), "those fed"),
+      ),
     ].flatMap((texts, at) =>
       texts.map((text) => ({ rule: at + 1, farScale, text })),
     );
@@ -435,6 +442,14 @@ export function layoutFaults(
 
 const mapsOf = (of, maps) =>
   Object.values(maps).filter(({ layout }) => layout === of);
+
+/** The groups of those fed on the maps shown in the layout, each once. */
+function fedGroupsOf(of, maps) {
+  const groups = mapsOf(of, maps).flatMap(({ fed }) =>
+    fed === undefined ? [] : [FED_PEOPLE[fed.people[0]].group],
+  );
+  return [...new Set(groups)];
+}
 
 /** The resources of the maps shown in the layout; undefined where no map names it. */
 function resourcesOf(of, maps) {
@@ -457,7 +472,7 @@ export function landscapeFaults(
       exception: exceptions[of],
       resources: resourcesOf(of, maps),
       furnace: mapsOf(of, maps).some(({ furnace }) => furnace !== undefined),
-      fed: mapsOf(of, maps).some(({ fed }) => fed !== undefined),
+      fed: fedGroupsOf(of, maps),
       pixelsOf,
     }).map((fault) => ({ of, ...fault })),
   );
