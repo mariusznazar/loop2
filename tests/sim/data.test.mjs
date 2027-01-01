@@ -195,6 +195,7 @@ test("each map's data name its region, and the region stands in the list of regi
     forestRavine3: "Las",
     forestPack2: "Las",
     forestPack3: "Las",
+    forestUprooted: "Las",
     forestHunt: "Las",
     forestThreeBears: "Las",
     wastelandHush: "Pustkowie",
@@ -214,6 +215,7 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
   // decision: D-466 "Zbocze — hala, which Zbocze opens, stands right after Zbocze — żleb II, the rung that grows from Zbocze — żleb, the last map that Zbocze opened before it, and before Zbocze — stary piec."
   // decision: D-466 "Las — naganka and Las — łowisko, which Las — wataha III opens, stand at the end of the data, each followed by the maps it opens: Las — naganka, Las — trzy niedźwiedzie, Pustkowie — głusza, Las — łowisko and Zbocze — zamieć."
   // decision: D-466 "Zbocze — stary piec, which Zbocze — żleb opens, stands after Zbocze — żleb II, the rung that Zbocze — żleb opened before it, right after Zbocze — hala, and before Las — matecznik."
+  // decision: D-466 "Las — wykrot, which Las — wataha opens, stands right after Las — wataha III, the line of rungs of Las — wataha II, the last map that Las — wataha opened before it, and before the maps that Las — wataha III opens."
   const ids = Object.keys(MAPS);
   assert.deepEqual(ids, [
     "forestEdge",
@@ -261,6 +263,7 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
     "forestRavine3",
     "forestPack2",
     "forestPack3",
+    "forestUprooted",
     "forestHunt",
     "forestThreeBears",
     "wastelandHush",
@@ -274,7 +277,7 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
   }
 });
 
-test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań, its own line of rungs, the four order maps of the craftsman, Zbocze — hala, which opens nothing, and Zbocze — żleb, which opens its rung and Zbocze — stary piec, which opens Zbocze — długi stok and Zbocze — kuźnia pod granią, each of those four order maps opens its rung, and Las — polana also Las — młodnik, which opens nothing, each line of rungs growing by one rung after another, the wolf pack opens the lair, Las — jar and its own line of rungs, whose last opens Las — naganka and Las — łowisko, which open the last three maps, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its", () => {
+test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań, its own line of rungs, the four order maps of the craftsman, Zbocze — hala, which opens nothing, and Zbocze — żleb, which opens its rung and Zbocze — stary piec, which opens Zbocze — długi stok and Zbocze — kuźnia pod granią, each of those four order maps opens its rung, and Las — polana also Las — młodnik, which opens nothing, each line of rungs growing by one rung after another, the wolf pack opens the lair, Las — jar, Las — wykrot and its own line of rungs, whose last opens Las — naganka and Las — łowisko, which open the last three maps, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its", () => {
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it"
   const openedBy = (opener) =>
@@ -300,6 +303,7 @@ test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each run
     "forestLair",
     "forestRavine",
     "forestPack2",
+    "forestUprooted",
   ]);
   assert.deepEqual(openedBy("forestPack2"), ["forestPack3"]);
   assert.deepEqual(openedBy("forestPack3"), ["forestHunt", "forestHides"]);
@@ -761,6 +765,7 @@ test("Las — rozstaje is a forest map that Las — głębiej opens, asks for th
     "mossBrew",
     "mushroom",
     "mushroomsWithBerries",
+    "stew",
     "wolfCarcass",
   ]);
   assert.equal(
@@ -1714,6 +1719,7 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
     "berrySoup",
     "mossBrew",
     "mushroomsWithBerries",
+    "stew",
     "firewood",
     "torch",
     "herb",
@@ -2297,6 +2303,7 @@ test("every item of a resource takes its words from the resource, and every item
         "berrySoup",
         "mossBrew",
         "mushroomsWithBerries",
+        "stew",
         "firewood",
         "torch",
         "poultice",
@@ -2376,6 +2383,7 @@ test("every item carries the gender, the accusative and the instrumental of its 
       ],
       firewood: ["feminine", "szczapę", "szczapą"],
       torch: ["feminine", "pochodnię", "pochodnią"],
+      stew: ["masculine", "gulasz", "gulaszem"],
       poultice: ["masculine", "okład z ziół", "okładem z ziół"],
       wolfHide: ["feminine", "skórę wilka", "skórą wilka"],
       wolfFang: ["masculine", "kieł wilka", "kłem wilka"],
@@ -3319,6 +3327,7 @@ test("the campfire is revealed by the first gathered stick and has an identifier
     "berrySoup",
     "mossBrew",
     "mushroomsWithBerries",
+    "stew",
     "firewood",
     "torch",
     "herb",

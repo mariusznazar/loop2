@@ -300,6 +300,12 @@ const MAP_RESOURCES = {
     { id: "mushroom", stock: 6 },
     { id: "herb", stock: 6 },
   ],
+  forestUprooted: [
+    { id: "stick", stock: 12 },
+    { id: "berry", stock: 8 },
+    { id: "moss", stock: 6 },
+    { id: "fiber", stock: 6 },
+  ],
   forestHunt: [
     { id: "stick", stock: 12 },
     { id: "berry", stock: 8 },
