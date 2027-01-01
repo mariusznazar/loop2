@@ -48,6 +48,7 @@ import {
 import { formerIdentifier, type FormerSource } from "./former-names-lookup.js";
 import type { FunctionList } from "./function-copy.js";
 import { newGame, withSaveTime } from "./game.js";
+import { withWayToCamp } from "./journey-opening.js";
 import { keepCopy, type KeptCopy, type KeptFrom } from "./kept-copy.js";
 import { freeName, mapProgramById } from "./programs.js";
 import { programById } from "./program-lookup.js";
@@ -67,7 +68,6 @@ import type {
   CharacterId,
   GameState,
   KnowledgeSeen,
-  Pace,
   ProgramId,
   ProgramKind,
   Team,
@@ -319,12 +319,14 @@ function discovered(
 
 /**
  * The Understanding of the carried game (D-548): what the document holds, the archetype of each
- * carried character and the tree of each skill it practised or bought ranks in, and what follows from
- * them; and what the player saw of it on Wiedza, everything the carrying added counting as not seen.
+ * carried character and the tree of each skill it practised or bought ranks in, what follows from them,
+ * and „Idź — obóz” where `solvedMaps` open the journeys (D-118); and what the player saw of it on
+ * Wiedza, everything the carrying added counting as not seen.
  */
 function understood(
   { held, seen }: Discovered,
   team: Team,
+  solvedMaps: readonly MapId[],
   base: GameState,
 ): Pick<GameState, "understanding" | "knowledgeSeen"> {
   const archetypes = new Set(held.archetypes);
@@ -338,17 +340,27 @@ function understood(
   const knowledgeSeen: KnowledgeSeen = { ...base.knowledgeSeen };
   for (const key of Object.keys(knowledgeSeen) as (keyof KnowledgeSeen)[])
     knowledgeSeen[key] = seen[key] ?? knowledgeSeen[key];
+  const completed = completedUnderstanding(
+    {
+      ...(held as Understanding),
+      archetypes: [...archetypes] as ArchetypeId[],
+      trees: [...trees] as SkillId[],
+    },
+    base.understanding,
+  );
   return {
-    understanding: completedUnderstanding(
-      {
-        ...(held as Understanding),
-        archetypes: [...archetypes] as ArchetypeId[],
-        trees: [...trees] as SkillId[],
-      },
-      base.understanding,
-    ),
+    understanding: withWayToCamp(completed, solvedMaps),
     knowledgeSeen,
   };
+}
+
+/** The pace the document holds where it is one of `paces`, else `fresh`, that of the new game. */
+function carriedPace<Value>(
+  held: unknown,
+  paces: readonly Value[],
+  fresh: Value,
+): Value {
+  return (paces as readonly unknown[]).includes(held) ? (held as Value) : fresh;
 }
 
 /** The opened maps of the document and those a carried character completed, each once. */
@@ -621,7 +633,7 @@ function carriedGame(
       mapProgramById(programs.programs, lastEntered)
         ? lastEntered
         : null,
-    ...understood(found, closing.team, base),
+    ...understood(found, closing.team, maps.maps, base),
     team: {
       ...closing.team,
       // No loop is left for a changed slot to be marked against.
@@ -633,9 +645,13 @@ function carriedGame(
     },
     nextCharacterId: team.nextCharacterId,
     solvedMaps: maps.maps,
-    pace: (BALANCE.paces as readonly unknown[]).includes(field("pace"))
-      ? (field("pace") as Pace)
-      : base.pace,
+    pace: carriedPace(field("pace"), BALANCE.paces, base.pace),
+    // A version before the journeys holds no pace of theirs (D-130).
+    journeyPace: carriedPace(
+      field("journeyPace"),
+      BALANCE.journeyPaces,
+      base.journeyPace,
+    ),
     hints: carriedHints(field("hints")),
     toolsLeftBy: carriedToolsLeftBy(field("toolsLeftBy"), source),
     camp: carriedReturn(
