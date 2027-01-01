@@ -951,6 +951,9 @@ export type GameJourney = JourneyRun &
     realMsCarry: number;
   };
 
+/** The run a screen shows: the map run of the game state, or the journey in its place (`outing.ts`). */
+export type ShownRun = GameMapRun | GameJourney;
+
 /**
  * How a judging's map run on one seed ended (D-439): the map solved, the character dead of `cause`
  * in game minute `minute`, or neither by the cap of game minutes, so undecided.

@@ -28,6 +28,7 @@ import type {
   GonePart,
   JoinedCondition,
   MapRun,
+  OutingRun,
   Program,
   ProgramFunction,
   ProgramKind,
@@ -73,11 +74,13 @@ function shown(value: unknown): string {
 }
 
 /**
- * The resources any part of a program may name: the run's map's, or without a run those of any map. An edit
- * of the copy keeps besides what the copy named before it (D-990).
+ * The resources any part of a program may name: the run's map's, or without a run and on a journey, which
+ * goes over no map, those of any map. An edit of the copy keeps besides what the copy named before it
+ * (D-990).
  */
-export function allowedResources(run: MapRun | null): ReadonlySet<string> {
-  const maps: MapDef[] = run ? [MAPS[run.mapId]] : Object.values(MAPS);
+export function allowedResources(run: OutingRun | null): ReadonlySet<string> {
+  const maps: MapDef[] =
+    run && !("world" in run) ? [MAPS[run.mapId]] : Object.values(MAPS);
   return new Set(
     maps.flatMap((map) => map.resources.map((resource) => resource.id)),
   );

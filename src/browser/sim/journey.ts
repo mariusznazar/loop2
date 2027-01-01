@@ -5,7 +5,6 @@
 import { leftCamp, returnedToCamp } from "./camp-state.js";
 import { backpackCap } from "./character.js";
 import { ARCHETYPES } from "./data/archetypes.js";
-import { noFaults, rejudgedFaults } from "./fault-marks.js";
 import { unchangedCopy } from "./function-copy.js";
 import {
   countStarts,
@@ -15,19 +14,15 @@ import {
   realTimePasses,
   requireMinutes,
   type GameResult,
+  type Span,
 } from "./game.js";
 import { teamAtRunEnd } from "./gear.js";
 import { workingEntries } from "./gone-parts.js";
 import { CAMP } from "./journey-tiles.js";
 import { isAtCamp } from "./loop-state.js";
+import { besideJourney, journeyShown } from "./outing.js";
 import { expandedProgram } from "./program-functions.js";
-import { programById } from "./program-lookup.js";
-import {
-  mapProgramById,
-  reconcileWritten,
-  rowProgram,
-  zeroCounts,
-} from "./programs.js";
+import { mapProgramById, rowProgram, zeroCounts } from "./programs.js";
 import { mixSeed } from "./random.js";
 import { teamAfterDeath } from "./resurrection.js";
 import { mapRunEnded } from "./run-end.js";
@@ -295,12 +290,15 @@ export function passJourneyTime(state: GameState, realMs: number): GameResult {
  * brings „Wynieś” to the chest and the gear to the character in its own minute; it solves no map and pays
  * no practice. A death stays unsettled here, since this function knows no real time.
  */
-export function advanceJourney(state: GameState, minutes: number): GameResult {
+export function advanceJourney(
+  state: GameState,
+  minutes: number,
+): GameResult & Span["fought"] {
   requireMinutes("advanceJourney", minutes);
   const { journey } = state;
   if (!journey || mapRunEnded(journey) || minutes === 0)
     return { state, events: [] };
-  const span = passMinutes(lentTo(journey, state), journey, null, minutes);
+  const span = passMinutes(journeyShown(state)!, journey, null, minutes);
   const { ruleCounts } = span.state;
   const after: GameJourney = {
     ...journey,
@@ -313,48 +311,12 @@ export function advanceJourney(state: GameState, minutes: number): GameResult {
       paused: !mapRunEnded(span.run),
     }),
   };
-  const next = { ...givenBack(state, span.state), journey: after };
+  const next = { ...besideJourney(state, span.state), journey: after };
   return {
     state: after.completion ? withReturnSettled(next, after) : next,
     events: span.events,
+    ...span.fought,
   };
-}
-
-/**
- * The game state as the minutes of the journey read it: those of a map run keep the counts and the faults
- * of the rules in the game state, so the journey stands there with counts of its own and with no fault.
- */
-function lentTo(journey: GameJourney, state: GameState): GameState {
-  return {
-    ...state,
-    run: null,
-    ruleCounts: journey.ruleCounts,
-    countsProgram: null,
-    ruleFaults: noFaults(),
-  };
-}
-
-/**
- * The game state after the minutes of the journey, with the manual map run and the counts and the faults
- * that stand beside it, or beside a program after „Zakończ”, as `before` held them. Where the first chill
- * wrote its rule into that very program, they are brought to its new content, as any change of a saved
- * program does.
- */
-function givenBack(before: GameState, passed: GameState): GameState {
-  const { run, ruleCounts, countsProgram, ruleFaults } = before;
-  const own = { ...passed, run, ruleCounts, countsProgram, ruleFaults };
-  const counted = programById(before.programs, countsProgram);
-  const written = programById(passed.programs, countsProgram);
-  if (!counted || !written || counted === written) return own;
-  const { functions } = before;
-  return rejudgedFaults({
-    ...own,
-    ruleCounts: reconcileWritten(
-      ruleCounts,
-      { program: counted.program, functions },
-      { program: written.program, functions },
-    ),
-  });
 }
 
 /** The return settled: „Wynieś” of the start in the chest, as room allows, and the gear at the character. */
