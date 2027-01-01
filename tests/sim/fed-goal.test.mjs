@@ -3,6 +3,7 @@
 // its own map; the numbers are written out by hand.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { FED_GROUPS } from "../../dist/browser/sim/data/fed-people.js";
 import { composeMaps, MAPS } from "../../dist/browser/sim/data/maps.js";
 import { newMapRun, stepMinute } from "../../dist/browser/sim/run.js";
 import {
@@ -42,6 +43,7 @@ test("the requirement of those fed counts their streak against the number the ma
   );
   assert.deepEqual(solvingRequirements(run, map)[1], {
     kind: "fedStreak",
+    group: FED_GROUPS.wanderers,
     count: 239,
     required: 240,
     met: false,

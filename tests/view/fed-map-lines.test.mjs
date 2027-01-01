@@ -113,3 +113,34 @@ test("the drawn page holds the count of those fed and the reward, solved or not"
     MAPS.forest = before;
   }
 });
+
+test("the page of „Las — wykrot” and its bar of the goal name the lynxes", () => {
+  // decision: D-1094 "The page of a map with those fed (D-1090) says how many there are to feed, as „Do nakarmienia: 2 wędrowców” or „Do nakarmienia: 2 rysie”, and its section „Teren” (D-327) names them as it names a furnace (D-1000), as „wędrowcy — widać od wejścia” or „rysie — widać od wejścia”, in the words of those who are on the map."
+  // decision: D-133 "Where the condition asks that those fed on the map stay fed (D-136), a bar named after those on the map, „Najedzeni wędrowcy” or „Najedzone rysie”, stands right after the streak, its numbers in the form of those of the streak."
+  const map = MAPS.forestUprooted;
+  assert.equal(fedCountLine(map), "Do nakarmienia: 2 rysie");
+  assert.deepEqual(
+    terrainRows(map).filter((row) => row.label === "rysie"),
+    [{ label: "rysie", value: "widać od wejścia", note: null }],
+  );
+  assert.deepEqual(
+    goalBars(map).map(({ name, numbers }) => [name, numbers]),
+    [
+      ["Passa", "0 / 6 h"],
+      ["Najedzone rysie", "0 / 6 h"],
+    ],
+  );
+});
+
+test("the row of „Las — wykrot” in the lists names the lynxes fed, in minutes", () => {
+  // decision: D-133 "The row of such a map in the lists of the screen Mapy names the requirement beside the streak, as „240 min najedzeni wędrowcy” or „360 min najedzone rysie”."
+  const facts = catalogLinesOf(MAPS, REGIONS, {
+    solvedMaps: ["forestPack"],
+    query: "",
+    view: "postep",
+    recordOf: () => null,
+  })
+    .regions[0].rows.find((row) => row.id === "forestUprooted")
+    .facts.map((fact) => fact.text);
+  assert.deepEqual(facts.slice(0, 2), ["6 h", "360 min najedzone rysie"]);
+});
