@@ -315,7 +315,8 @@ header .failure-line {
  * does. Where they do not, the page marks it `menu-bar-stacked` (menu-bar.tsx measures it): the bar then
  * wraps, and „Konto” sits on the first line with the name, at its right edge, while the items take the line
  * under them, across the whole bar (D-396). The grid this replaced kept a second row even for the name
- * alone, which made the bar of the waiting screens 4 px higher than before.
+ * alone, which made the bar of the waiting screens 4 px higher than before. A way back to a map run or
+ * to a journey takes a row of its own among the items (D-1472), so the bar that holds one stacks.
  */
 @media (width < 1280px) {
   body {
@@ -340,6 +341,10 @@ header .failure-line {
 
   .menu-bar.menu-bar-stacked .menu-bar-items {
     order: 2;
+    flex-basis: 100%;
+  }
+
+  .menu-bar-way-back {
     flex-basis: 100%;
   }
 }

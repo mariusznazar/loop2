@@ -4,8 +4,8 @@
  * result of the simulation and after a reading of the clock, picks the element that gets the
  * keyboard's focus, tells of each screen shown and whether it is an entry, which the tracker of the
  * hints of the tutorial takes its visits from, and cleans up. A new screen is one more entry of the table; no function of the
- * view names it. The registry knows no screen but Przejście, whose way back the page is told of
- * (`ScreenPlace`): an entry tells it which kinds of `Screen` it holds, whether its instance lives
+ * view names it. The registry knows no screen but Przejście and that of a journey, whose ways back
+ * the page is told of (`ScreenPlace`): an entry tells it which kinds of `Screen` it holds, whether its instance lives
  * always or only while the player is on it, and how to build it. Nothing here runs when the module
  * is imported.
  */
@@ -13,6 +13,7 @@ import type { GameEvent } from "../sim/run.js";
 import type { GameState } from "../sim/types.js";
 import type { PageAddress } from "./email-confirmation.js";
 import {
+  returnToJourneyEntry,
   returnToRunEntry,
   SCREEN_KINDS,
   screenAddress,
@@ -22,10 +23,13 @@ import {
 
 export type { Screen };
 
-/** Where the player is: the screen, and the bar's way back to a map run the player left. */
+/** Where the player is: the screen, and the bar's ways back to what the player left. */
 export type ScreenPlace = {
   readonly screen: Screen;
+  /** The way back to a map run (D-280). */
   readonly returnEntry: ReturnEntry | null;
+  /** The way back to a journey (D-1472); absent where none is to be held. */
+  readonly journeyEntry?: ReturnEntry;
 };
 
 /** How a change of screen treats the address: a new entry of the history, none, or no write. */
@@ -143,7 +147,9 @@ function samePlace(one: ScreenPlace, other: ScreenPlace): boolean {
   return (
     sameScreen(one.screen, other.screen) &&
     one.returnEntry?.text === other.returnEntry?.text &&
-    one.returnEntry?.address === other.returnEntry?.address
+    one.returnEntry?.address === other.returnEntry?.address &&
+    one.journeyEntry?.text === other.journeyEntry?.text &&
+    one.journeyEntry?.address === other.journeyEntry?.address
   );
 }
 
@@ -201,10 +207,13 @@ export function createScreenRegistry(
   /** Tells the page where the player is, when that changed. */
   function tellPlace(): void {
     if (disposed) return;
+    const journeyEntry =
+      current.kind === "journey" ? null : returnToJourneyEntry(options.state());
     const place: ScreenPlace = {
       screen: current,
       returnEntry:
         current.kind === "run" ? null : returnToRunEntry(options.state()),
+      ...(journeyEntry === null ? {} : { journeyEntry }),
     };
     if (told !== null && samePlace(told, place)) return;
     told = place;
