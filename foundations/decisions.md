@@ -10329,7 +10329,7 @@ An action is a verb with a target, and the targets a verb takes follow from the 
 
 The furnace is no item of the data either, so „Idź — piec”, „Rozpal — piec” and „Rozdmuchaj — piec” keep kinds of their own, while „Dołóż do pieca” and „Przekuj” take their targets from the properties of the items.
 
-Those fed on a map are no item of the data either, so „Idź — podopieczni” keeps a kind of its own, while „Nakarm” takes its targets from the properties of the items.
+Those fed on a map are no item of the data either, so „Idź — podopieczni” keeps a kind of its own, while „Nakarm” takes the items that hold the property of a food and, as the one exception to the first sentence, the things that the data of those fed list as their food (D-1091). A thing on such a list needs no property on its row to be a target of „Nakarm”.
 
 The camp a journey starts from is no item of the data either, so „Idź — obóz” keeps a kind of its own.
 
@@ -10342,7 +10342,7 @@ The camp a journey starts from is no item of the data either, so „Idź — ob�
 - **Origin:** none
 
 *Rationale:* With every pair of an action and an item a kind of action of its own, each new item costs a new kind of action in several files of code and of tests. The campfire stands on a tile and is made and fed there; no row of the items describes it, so no property of an item could make it a target.
-*Rejected:* the present model, a kind of action for each pair of an action and an item — about eight new kinds for the items this rule comes with, each in several files of code and of tests; a trial with no direction settled — the agent does not know what it aims at; the campfire a target like any other — it would need a row among the items, though it is none; for the actions of a furnace, what was weighed is unknown; for „Idź — wędrowcy” and „Nakarm”, what was weighed is unknown; for „Idź — obóz”, what was weighed is unknown.
+*Rejected:* the present model, a kind of action for each pair of an action and an item — about eight new kinds for the items this rule comes with, each in several files of code and of tests; a trial with no direction settled — the agent does not know what it aims at; the campfire a target like any other — it would need a row among the items, though it is none; for the actions of a furnace, what was weighed is unknown; for „Idź — wędrowcy” and „Nakarm”, what was weighed is unknown; for the things the lists of those fed name, what was weighed is unknown; for „Idź — obóz”, what was weighed is unknown.
 
 ### D-491 — How does a program rule join several conditions?
 
@@ -13681,10 +13681,9 @@ The card „Wyślij na wyprawę” (D-327) warns in `warning` where those fed on
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-327 · derives from D-1091 · derives from D-1313
-- **Verification:** No invariant and no test checks that the warning follows what the character can do and not
-  the name of its archetype, or that sending stays allowed. An agent compares a change with that part:
-  - complies: a warning worked out from whether the character could ever dress a carcass, the mage still sent to „Las — wykrot”
-  - violates: the code of the card naming the mage as the one to warn; a send to „Las — wykrot” refused to a mage
+- **Verification:** No invariant and no test checks that sending stays allowed. An agent compares a change with that part:
+  - complies: the mage still sent to „Las — wykrot” under its warning
+  - violates: a send to „Las — wykrot” refused to a mage
 - **Origin:** none
 
 *Rationale:* The player would otherwise learn it only on the map, after some hours of game. Accepted with it: one more case in the warnings of the card. That the card warns is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.

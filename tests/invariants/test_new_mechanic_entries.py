@@ -32,14 +32,10 @@ import loop2_invariant_support as support
 GUIDELINE = "guidelines/coding-simulation-module.md"
 RULE_HEADING = "### Gdzie dochodzi nowa mechanika"
 SIMULATION = "src/browser/sim/"
-COMPILER = "node_modules/typescript-compiler/bin/tsc"
 SIMULATION_CONFIG = "tsconfig.sim.json"
 
 # A place of the list: - `program.ts`, `worldRefusal` — ...
 PLACE = re.compile(r"(?m)^- `([\w./-]+\.ts)`, `(\w+)`")
-# A function or a table at the top level of a file, which Prettier starts at the first column.
-DECLARATION = re.compile(r"(?:export )?(?:function|const) (\w+)\b")
-ERROR = re.compile(r"(?m)^" + re.escape(SIMULATION) + r"([\w./-]+\.ts)\((\d+),\d+\): error TS\d+")
 
 ACTION_ROW = (
     'label: "Próba", description: "Próba.", group: "fire", status: "Próbuje", '
@@ -112,16 +108,6 @@ def listed_places():
     return PLACE.findall(rule)
 
 
-def declarations(text):
-    """(line, name) of each function and table at the top level, in the order of the file."""
-    found = []
-    for number, line in enumerate(text.splitlines(), start=1):
-        match = DECLARATION.match(line)
-        if match:
-            found.append((number, match.group(1)))
-    return found
-
-
 def add_made_up_kinds(copy):
     for name, opening, added in ADDED:
         path = copy.file(SIMULATION + name)
@@ -130,24 +116,6 @@ def add_made_up_kinds(copy):
             raise AssertionError(f"{SIMULATION}{name} does not hold one line {opening.strip()!r}")
         with open(path, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(text.replace(opening, opening + added))
-
-
-def type_check(copy):
-    return support.run(["node", copy.file(COMPILER), "-p", SIMULATION_CONFIG], copy.path)
-
-
-def places_of(copy, output):
-    """The function or the table that holds each error of the compiler, with its file."""
-    found = set()
-    for name, line in ERROR.findall(output):
-        before = [
-            declared
-            for number, declared in declarations(support.read_text(copy.file(SIMULATION + name)))
-            if number <= int(line)
-        ]
-        if before:
-            found.add((name, before[-1]))
-    return found
 
 
 class NewMechanicEntries(unittest.TestCase):
@@ -166,14 +134,14 @@ class NewMechanicEntries(unittest.TestCase):
             with self.subTest("the place exists", file=name, name=declared):
                 path = self.copy.file(SIMULATION + name)
                 self.assertTrue(os.path.isfile(path), f"{SIMULATION}{name} does not exist")
-                names = {found for _line, found in declarations(support.read_text(path))}
+                names = {found for _line, found in support.declarations(support.read_text(path))}
                 self.assertIn(declared, names, f"{SIMULATION}{name} declares no {declared}")
 
-        code, output = type_check(self.copy)
+        code, output = support.type_check(self.copy, "-p", SIMULATION_CONFIG)
         self.assertEqual(code, 0, f"the unchanged simulation fails its type check:\n{output}")
 
         add_made_up_kinds(self.copy)
-        _code, output = type_check(self.copy)
+        _code, output = support.type_check(self.copy, "-p", SIMULATION_CONFIG)
         added_to = tuple(f"{SIMULATION}{name}(" for name, _opening, _added in ADDED)
         self.assertEqual(
             [line for line in output.splitlines() if line.startswith(added_to)],
@@ -182,7 +150,10 @@ class NewMechanicEntries(unittest.TestCase):
             "come from them and hide a place that answers in silence; give them the fields the data "
             "ask for",
         )
-        reported = places_of(self.copy, output)
+        reported = {
+            (path.removeprefix(SIMULATION), declared)
+            for path, declared in support.places_of(self.copy, output)
+        }
         for name, declared in places:
             with self.subTest("the compiler reports the place", file=name, name=declared):
                 self.assertIn(

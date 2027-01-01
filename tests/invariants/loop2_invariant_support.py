@@ -331,6 +331,41 @@ class TreeCopy:
 _built = {}
 
 
+COMPILER = "node_modules/typescript-compiler/bin/tsc"
+# A function or a table at the top level of a file, which Prettier starts at the first column.
+DECLARATION = re.compile(r"(?:export )?(?:function|const) (\w+)\b")
+TYPE_ERROR = re.compile(r"(?m)^(src/[\w./-]+\.tsx?)\((\d+),\d+\): error TS\d+")
+
+
+def type_check(copy, *arguments):
+    """The exit code and the output of the compiler run on the copy with `arguments`."""
+    return run(["node", copy.file(COMPILER), *arguments], copy.path)
+
+
+def declarations(text):
+    """(line, name) of each function and table at the top level, in the order of the file."""
+    found = []
+    for number, line in enumerate(text.splitlines(), start=1):
+        match = DECLARATION.match(line)
+        if match:
+            found.append((number, match.group(1)))
+    return found
+
+
+def places_of(copy, output):
+    """The file and the function or table that holds each error of the compiler."""
+    found = set()
+    for name, line in TYPE_ERROR.findall(output):
+        before = [
+            declared
+            for number, declared in declarations(read_text(copy.file(name)))
+            if number <= int(line)
+        ]
+        if before:
+            found.add((name, before[-1]))
+    return found
+
+
 def built_copy():
     """One copy per test run, built by `npm run build`; removed when the run ends."""
     if "error" in _built:

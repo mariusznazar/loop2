@@ -79,13 +79,13 @@ export type ActionDef = {
   addsToBackpack: BackpackSource;
   /**
    * Present for an action that takes an item as its target: the property of the items' rows that
-   * gives it its targets, so the targets are the items whose row holds it. Absent for an action
-   * that takes no item.
+   * gives it its targets, so the targets are the items whose row holds it, and those `fedLists`
+   * adds. Absent for an action that takes no item.
    */
   itemTargets?: {
     property: TargetProperty;
-    /** Where present, a second property: the items whose row holds it are targets too. */
-    secondProperty?: TargetProperty;
+    /** Where present, what stands on the list of food of a group of those fed is a target too (D-1091). */
+    fedLists?: true;
     /** Where present, narrows the targets to the items kept piece by piece (D-469). */
     keptPieceByPiece?: true;
   };
@@ -566,8 +566,8 @@ export const ACTIONS = {
     description:
       "Dzieli tuszę na mięso; tuszę trzeba najpierw wpisać na listę „Wynieś”.",
   },
-  // „Nakarm” takes the targets of the items that are food, the dishes among them, and of the food of
-  // animals alone, and uses up a piece of its target (D-1091).
+  // „Nakarm” takes the targets of the items that are food, the dishes among them, and of what a group of
+  // those fed lists as its food, and uses up a piece of its target (D-1091).
   feed: {
     label: "Nakarm",
     question: "Czym nakarmić?",
@@ -575,7 +575,7 @@ export const ACTIONS = {
     status: "Karmi",
     minutes: 5,
     addsToBackpack: "none",
-    itemTargets: { property: "food", secondProperty: "animalFood" },
+    itemTargets: { property: "food", fedLists: true },
     revealedBy: { kind: "fedEntered" },
     icon: "feed",
     plate: "fire",

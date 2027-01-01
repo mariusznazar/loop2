@@ -55,7 +55,6 @@ export const MEAT_ROWS = {
     description: "Surowe mięso, które nadaje się do ususzenia.",
     revealedBy: BEATEN_ANIMAL,
     keeping: "counted",
-    animalFood: true,
   },
   driedMeat: {
     group: "food",

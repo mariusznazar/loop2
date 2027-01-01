@@ -2,10 +2,11 @@
 // any other value, and how the repertoire holds an action with such a target, shown on „Wytwórz” and
 // „Opatrz”; and for „Zjedz”, „Zasil” and „Zapal” their targets, their price and the piece their end
 // uses. Expectations come from D-443 (the targets a verb takes follow from the properties of the
-// items in the game's data), D-363 and D-63 (the price of a verb is read from its target), D-126 (a rule whose target lies outside the repertoire is passed over),
-// D-120 and D-193 (an action no character skill grows is open to every character and adds no
-// practice) and D-289 (a thing on no map is no target of the actions that go to a thing of a map) in
-// foundations/decisions.md; every expected value is written out here.
+// items in the game's data, and „Nakarm” takes what those fed list too), D-363 and D-63 (the price
+// of a verb is read from its target), D-126 (a rule whose target lies outside the repertoire is
+// passed over), D-120 and D-193 (an action no character skill grows is open to every character and
+// adds no practice) and D-289 (a thing on no map is no target of the actions that go to a thing of a
+// map) in foundations/decisions.md; every expected value is written out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -15,6 +16,7 @@ import {
 } from "../../dist/browser/sim/action-targets.js";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
+import { FED_GROUPS } from "../../dist/browser/sim/data/fed-people.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { RESOURCES } from "../../dist/browser/sim/data/resources.js";
@@ -126,6 +128,37 @@ test("the targets follow the data: the bandage is a target of both verbs and mos
     assert.ok(targets.includes("bandage"), `${verb} takes the bandage`);
     for (const resource of ["moss", "stick", "berry", "fiber"])
       assert.ok(!targets.includes(resource), `${verb} takes no ${resource}`);
+  }
+});
+
+// Catches „Nakarm” that offers a thing fewer or more, or in another order.
+test("„Nakarm” takes the food of a character and what those fed list, in the order of the data", () => {
+  // decision: D-1091 "The data of those fed say what they eat and how much satiety a portion of each thing gives them"
+  assert.deepEqual(itemTargets("feed"), [
+    "berry",
+    "driedBerry",
+    "mushroom",
+    "berrySoup",
+    "mossBrew",
+    "mushroomsWithBerries",
+    "stew",
+    "meat",
+    "driedMeat",
+  ]);
+});
+
+// Catches a second place that says what those fed eat, so that a thing on a list alone is not offered.
+test("a thing put on the list of a group of those fed becomes a target of „Nakarm” with no other change", () => {
+  // decision: D-1091 "The data of those fed say what they eat and how much satiety a portion of each thing gives them"
+  // decision: D-443 "A thing on such a list needs no property on its row to be a target of „Nakarm”."
+  const { eats } = FED_GROUPS.lynxes;
+  assert.ok(!itemTargets("feed").includes("stick"), "precondition");
+  eats.stick = 5;
+  try {
+    assert.equal(itemTargets("feed")[0], "stick");
+    assert.ok(!itemTargets("eat").includes("stick"));
+  } finally {
+    delete eats.stick;
   }
 });
 

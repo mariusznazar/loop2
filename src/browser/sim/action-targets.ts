@@ -4,6 +4,7 @@ import {
   type ConditionDef,
   type ConditionTarget,
 } from "./data/conditions.js";
+import { FED_GROUPS, type FedGroupDef } from "./data/fed-people.js";
 import { ITEMS, type ItemId } from "./data/items.js";
 import { MAPS } from "./data/maps.js";
 import { RESOURCES, type ResourceId } from "./data/resources.js";
@@ -31,20 +32,28 @@ export function conditionTarget(kind: Condition["kind"]): ConditionTarget {
   return (CONDITIONS[kind] as ConditionDef).target;
 }
 
+/** Whether a group of those fed lists the item as its food (D-1091). */
+function onFedList(item: ItemId): boolean {
+  return Object.values<FedGroupDef>(FED_GROUPS).some(
+    ({ eats }) => eats !== "asTheCharacter" && eats[item] !== undefined,
+  );
+}
+
 /**
  * The items a kind of action takes as its target: the items of the data, in the data's order, whose
- * row holds a property the action's row names, and, where the row asks it, that are kept piece by
- * piece; none for a kind that takes no item. Read from the tables at each call, never kept from the
- * load, so a table the balance instrument lays over the data is read too.
+ * row holds the property the action's row names, with those on a list of those fed where the row
+ * asks it, narrowed to those kept piece by piece where the row asks that; none for a kind that takes
+ * no item. Read from the tables at each call, never kept from the load, so a table the balance
+ * instrument lays over the data is read too.
  */
 export function itemTargets(kind: Action["kind"]): ItemId[] {
   const targets = (ACTIONS[kind] as ActionDef).itemTargets;
   if (targets === undefined) return [];
-  const { property, secondProperty = property } = targets;
+  const { property, fedLists } = targets;
   return (Object.keys(ITEMS) as ItemId[]).filter(
     (id) =>
       (ITEMS[id][property] !== undefined ||
-        ITEMS[id][secondProperty] !== undefined) &&
+        (fedLists === true && onFedList(id))) &&
       (targets.keptPieceByPiece !== true || keptPieceByPiece(id)),
   );
 }
