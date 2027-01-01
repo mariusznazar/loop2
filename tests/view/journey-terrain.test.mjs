@@ -228,15 +228,27 @@ test("a legend of the three lands stands under the drawing of a journey and in t
 });
 
 test("a revealed tile of a journey takes the colour of its land from the game's stylesheets", async () => {
+  // decision: D-41 "On the drawing of the map of a journey a place known takes the colour of its land in place of that of `tile-revealed`, the colour the scene gives that land, with a role for each land."
+  // A tile of each land: the camp's of Las, and the nearest to its east of each of the other two.
+  const { seed } = journey().journey.world;
+  const eastOf = (land) =>
+    Array.from({ length: 60 }, (_, q) => ({ q, r: 0 })).find(
+      (at) => journeyTile(seed, at).land === land,
+    );
+  const places = [eastOf("wasteland"), eastOf("deadZone")];
+  assert.ok(places.every(Boolean), "precondition: both lands lie to the east");
   await withPage(async ({ document, window }) => {
     const style = document.head.appendChild(document.createElement("style"));
     style.textContent = gameStylesheetText();
-    const { main, root } = await render(document, mapCard(shown(journey())));
+    const state = shown(journey(...places));
+    const { main, root } = await render(document, mapCard(state));
     const fill = (key) =>
       window.getComputedStyle(
         main.querySelector(`[data-tile="${key}"] polygon`),
       ).fill;
     assert.equal(fill("0,0"), "var(--tile-forest)");
+    assert.equal(fill(`${places[0].q},0`), "var(--tile-wasteland)");
+    assert.equal(fill(`${places[1].q},0`), "var(--tile-dead-zone)");
     assert.equal(fill("1,0"), "var(--tile-hidden)");
     await inAct(() => root.unmount());
     style.remove();
