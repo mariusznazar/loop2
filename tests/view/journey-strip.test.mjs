@@ -2,7 +2,6 @@
 // (D-264). How it looks is not proven here.
 import { assert, inAct, press, typeInto, withPage } from "./page-document.mjs";
 import { test } from "node:test";
-import { send } from "../../dist/browser/sim/game.js";
 import { createMapsScreen } from "../../dist/browser/view/maps-screen.js";
 import {
   atCamp,
@@ -108,20 +107,102 @@ test("while a journey goes on or waits for its end the strip leads back to its s
   }
 });
 
-// Catches a strip that the search or the switch of characters filters, and one outside „Krainy”.
-test("the search and the switch of characters leave the strip as it is, and it stands in „Krainy” alone", async () => {
+/** `state` with the records of the characters named, `[farthest, farthestReturn]` each, by name. */
+const withRecords = (state, records) => ({
+  ...state,
+  team: {
+    ...state.team,
+    characters: state.team.characters.map((character) =>
+      records[character.name] === undefined
+        ? character
+        : {
+            ...character,
+            farthest: records[character.name][0],
+            farthestReturn: records[character.name][1],
+          },
+    ),
+  },
+});
+
+const recordsText = (root) => text(root, ".journey-strip-records");
+const nameText = (root) => text(root, ".journey-strip-name");
+
+// Catches a strip that does not give the records of the character picked in the switch, and one that gives
+// the records of the character that has been farthest with „Cała drużyna” picked.
+test("the strip gives the records of the character picked in the switch, and with „Cała drużyna” the farthest", async () => {
+  // decision: D-1013 "The switch also picks whose records of journeys the strip „Podróż” shows (D-1470)."
+  // decision: D-1470 "The strip gives both records of the character picked in the switch of D-1013, with „Cała drużyna” picked or no switch those of the character that has been farthest, and the names of the three lands while the character it would give has never left the camp."
+  const state = withRecords(open(), { Ala: [5, 2], Ola: [31, 18] });
+  await withPage(async (page) => {
+    await mount(page, state);
+    const strip = page.root.querySelector(".journey-strip");
+    assert.equal(
+      recordsText(strip),
+      "Ola · najdalej 31 kafelków · najdalej z powrotem 18",
+      "the whole team picked gives the farthest",
+    );
+    assert.equal(nameText(strip), "Ola");
+    await press(all(page.root, ".maps-who button")[1]);
+    assert.equal(
+      recordsText(strip),
+      "Ala · najdalej 5 kafelków · najdalej z powrotem 2",
+      "the switch gives the character picked",
+    );
+    assert.equal(nameText(strip), "Ala");
+  });
+});
+
+// Catches a strip that takes a later character of equal records, or one that gives another character where the
+// team holds only one.
+test("of equal records the first of the team is given, and one character with no switch gives its own", async () => {
+  // decision: D-1470 "The strip gives both records of the character picked in the switch of D-1013, with „Cała drużyna” picked or no switch those of the character that has been farthest, and the names of the three lands while the character it would give has never left the camp."
+  await withPage(async (page) => {
+    await mount(page, withRecords(open(), { Ala: [7, 3], Ola: [7, 1] }));
+    assert.equal(nameText(page.root), "Ala");
+  });
+  await withPage(async (page) => {
+    const alone = withRecords(open(), { Ala: [4, 4] });
+    await mount(page, {
+      ...alone,
+      team: { ...alone.team, characters: [alone.team.characters[0]] },
+    });
+    assert.equal(
+      recordsText(page.root),
+      "Ala · najdalej 4 kafelki · najdalej z powrotem 4",
+    );
+  });
+});
+
+// Catches a strip that shows records of 0 in place of the names of the lands, for a character that has never
+// left the camp.
+test("while the shown character's „Najdalej” is 0 the names of the lands stay", async () => {
+  // decision: D-1470 "The strip gives both records of the character picked in the switch of D-1013, with „Cała drużyna” picked or no switch those of the character that has been farthest, and the names of the three lands while the character it would give has never left the camp."
+  await withPage(async (page) => {
+    await mount(page, withRecords(open(), { Ala: [0, 0], Ola: [9, 9] }));
+    const strip = page.root.querySelector(".journey-strip");
+    assert.equal(
+      recordsText(strip),
+      "Ola · najdalej 9 kafelków · najdalej z powrotem 9",
+      "precondition: the whole team gives Ola",
+    );
+    await press(all(page.root, ".maps-who button")[1]);
+    assert.equal(recordsText(strip), undefined, "Ala at 0 gives no records");
+    assert.equal(
+      text(strip, ".journey-strip-lands"),
+      "Las · Pustkowie · Martwa strefa",
+    );
+  });
+});
+
+// Catches a strip that the search filters, and one that the tab changes beside „Krainy”.
+test("the search leaves the strip as it is, and it stands in „Krainy” alone", async () => {
   // decision: D-325 "The tab picked and the text typed live while the screen Mapy stands"
   await withPage(async (page) => {
-    await mount(
-      page,
-      send(open(), { mapId: "forest", characterId: 2 }, T).state,
-    );
+    await mount(page, withRecords(open(), { Ala: [5, 2], Ola: [31, 18] }));
     const strip = () => page.root.querySelector(".journey-strip")?.innerHTML;
     const before = strip();
     assert.ok(before, "precondition: the strip stands");
     await typeInto(page.root.querySelector("input"), "nie ma takiej mapy");
-    assert.equal(strip(), before);
-    await press(all(page.root, ".maps-who button")[1]);
     assert.equal(strip(), before);
     await press(all(page.root, ".maps-catalog-tabs button")[1]);
     assert.equal(strip(), undefined);

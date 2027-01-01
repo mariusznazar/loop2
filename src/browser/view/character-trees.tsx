@@ -13,8 +13,9 @@
  * page.
  * At the character of a manual map run that waits or has ended, a sentence at the top of the tab says
  * that a rank bought acts, and a rank taken back stops acting, from the character's next map run and
- * not from „Restart” (D-287, D-200); at the character of the journey, ended or not, the sentence
- * names the next journey or map run instead. The counter under the name of the tab is `skillsCounter` (D-199).
+ * not from „Restart” (D-287, D-200); at the character of a journey that goes on, paused or not, the
+ * sentence says that a rank bought acts at once and a rank taken back only after the journey (D-287,
+ * D-492), and once the journey has ended no sentence stands. The counter under the name of the tab is `skillsCounter` (D-199).
  * Nothing runs when the module is imported.
  */
 import { useRef, useState, type CSSProperties, type RefObject } from "react";
@@ -37,10 +38,12 @@ export type CharacterTreesProps = {
    * character alone the section says when a rank bought acts (D-287).
    */
   run: MapRun | null;
-  /** Whether the character is the one of the journey, whose own sentence then stands (D-287). */
+  /** Whether the character is on a journey that goes on, whose own sentence then stands (D-287). */
   onJourney: boolean;
   /** Whether the game takes a purchase now; a manual map run that goes on stops it (D-200). */
   purchaseOpen: boolean;
+  /** Whether the game takes a take-back of this character now; its journey that goes on stops it (D-492). */
+  takeBackOpen: boolean;
   onBuy: (branch: BranchId) => void;
   /** Takes back the last bought rank of a branch (D-492); the page refuses it where the game does. */
   onTakeBack: (branch: BranchId) => void;
@@ -52,13 +55,16 @@ export type CharacterTreesProps = {
  * fully bought, „Kup”, the action of its section (D-274), and „Cofnij”, a plain button. „Kup” stays
  * inactive where no point, a full branch, a tier the level does not reach or a manual map run going on
  * stops it; „Cofnij” stays inactive at a branch with
- * no bought rank and where the purchases are closed (D-199, D-492). A button that held the focus and
- * disables itself by its own act hands the focus to the other button of the tile.
+ * no bought rank and where the take-back is closed, a journey that goes on included (D-199, D-492). A
+ * button that held the focus and disables itself by its own act hands the focus to the other button of
+ * the tile, and where that one is disabled too, as „Cofnij” on a journey going on, to the collapser of
+ * the tree.
  */
 function BranchTile({
   card,
   points,
   purchaseOpen,
+  takeBackOpen,
   onBuy,
   onTakeBack,
 }: {
@@ -66,6 +72,7 @@ function BranchTile({
   /** The points of the tree left to spend. */
   points: number;
   purchaseOpen: boolean;
+  takeBackOpen: boolean;
   onBuy: () => void;
   onTakeBack: () => void;
 }) {
@@ -80,7 +87,14 @@ function BranchTile({
   ) => {
     const held = pressed.ownerDocument.activeElement === pressed;
     send();
-    if (held && pressed.disabled) other.current?.focus();
+    if (!held || !pressed.disabled) return;
+    const next =
+      other.current?.disabled === false
+        ? other.current
+        : pressed
+            .closest(".character-screen-tree")
+            ?.querySelector<HTMLButtonElement>(".character-tree-row button");
+    next?.focus();
   };
   return (
     <div className="character-screen-branch">
@@ -113,7 +127,7 @@ function BranchTile({
         <ReactButton
           text="Cofnij"
           label={`Cofnij: ${card.name}`}
-          disabled={!purchaseOpen || card.rank === 0}
+          disabled={!takeBackOpen || card.rank === 0}
           buttonRef={takeBack}
           onClick={(event) => act(event.currentTarget, buy, onTakeBack)}
         />
@@ -130,12 +144,14 @@ function Branches({
   character,
   tree,
   purchaseOpen,
+  takeBackOpen,
   onBuy,
   onTakeBack,
 }: {
   character: Character;
   tree: SkillId;
   purchaseOpen: boolean;
+  takeBackOpen: boolean;
   onBuy: (branch: BranchId) => void;
   onTakeBack: (branch: BranchId) => void;
 }) {
@@ -159,6 +175,7 @@ function Branches({
                 card={card}
                 points={points}
                 purchaseOpen={purchaseOpen}
+                takeBackOpen={takeBackOpen}
                 onBuy={() => onBuy(id)}
                 onTakeBack={() => onTakeBack(id)}
               />
@@ -200,6 +217,7 @@ export function CharacterTrees({
   run,
   onJourney,
   purchaseOpen,
+  takeBackOpen,
   onBuy,
   onTakeBack,
 }: CharacterTreesProps) {
@@ -217,7 +235,9 @@ export function CharacterTrees({
       )}
       {onJourney ? (
         <p className="character-screen-skills-note">
-          {`Podróż jest niezakończona. Kupiony stopień działa, a cofnięty przestaje działać od następnej podróży albo przejścia tej postaci, także w pętli; „Restart” zaczyna bez tych zmian.`}
+          {
+            "Postać jest w podróży. Kupiony stopień działa od razu, a cofnąć go można dopiero po podróży."
+          }
         </p>
       ) : null}
       <ul className="character-trees">
@@ -262,6 +282,7 @@ export function CharacterTrees({
                   character={character}
                   tree={id}
                   purchaseOpen={purchaseOpen}
+                  takeBackOpen={takeBackOpen}
                   onBuy={onBuy}
                   onTakeBack={onTakeBack}
                 />

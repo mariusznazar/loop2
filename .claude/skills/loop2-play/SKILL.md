@@ -176,6 +176,42 @@ compose a state with that map in `solvedMaps` (section "Compose a game state").
    podróży”, with „Restart” and „Zakończ”. „Zakończ” in the header ends a journey that is still going
    on, and its backpack is lost.
 
+**Records and practice.** Each character keeps two distances from the camp: „Najdalej”, the farthest it
+has been, and „Najdalej z powrotem”, the farthest of the journeys it came back from. Both are 0 for a new
+character and stay after „Zakończ”, „Restart” and a death, save that a death that takes all the
+practice of the character sets „Najdalej z powrotem” to 0 and leaves „Najdalej”. Where to see them:
+
+- the line „Podróże: najdalej 31 kafelków, z powrotem 18” on the card of the character in Siedziba, under
+  everything the card says of its state, with „Zatrzymaj” included; it is absent while „Najdalej” is 0;
+- the strip „Podróż” on Mapy, in the place of „Las · Pustkowie · Martwa strefa”: the character picked in
+  the switch above the tabs, or with „Cała drużyna” (or no switch) the one with the largest „Najdalej”,
+  of equal ones the first of the team; with „Najdalej” at 0 the names of the lands stay;
+- the section „{imię} w podróży” on the page of a journey, above „Krainy”, for the character picked in
+  the card „Wyślij w podróż”. In the phone layout it stands under that card. The screen Postać has none.
+
+A journey pays practice only for what had an effect farther from the camp than „Najdalej z powrotem”
+stood at the start of that journey, on the way out and back, and the sentence on the page says the
+threshold: „Wprawę daje tylko to, co … zrobi dalej niż 18 kafelków od obozu, jeśli wróci.”, at a threshold
+of 0 „… zrobi poza obozem”. Practice is paid at the return, and at the carrying of a journey going on to
+a new version of the saved game state (D-206), alone: a death, „Zakończ” or „Restart” before them pays
+nothing. On the screen of the journey the line reads „Wprawa dopiero dalej niż 18 kafelków od
+obozu.” until the first action counts, then „Wprawa w tej podróży: …” with only what the return pays; it
+stays after the end. The window at the end says „Wprawa: …” after a return, or „Bez wprawy: …” with the
+threshold when nothing counted; it adds „ · nowy rekord powrotu” after a return past the threshold, and
+after a death „ · nowy rekord” past the former „Najdalej”, with no practice line.
+
+A rank bought on the way: „Kup” on the screen Postać works for the travelling character for the whole
+journey, paused too, save while a manual map run goes on (D-200), for the points it already has, and the
+rank acts from the next game minute. „Cofnij”
+is inactive while the journey goes on, and the tab „Umiejętności” says why: „Postać jest w podróży.
+Kupiony stopień działa od razu, a cofnąć go można dopiero po podróży.” The practice gathered on the way
+still comes only with the return.
+
+A composed state with records: set `farthest` and `farthestReturn` on the character of the saved document
+(`farthestReturn` is never above `farthest`, and the load refuses it otherwise). A journey that has
+already ended loads only where the fields of its end agree with each other, so reach one by playing,
+as above, or let the simulation end it before you save the state.
+
 **Attacks and fights.** A journey is attacked by the opponents of the land of the tile the character
 stands on, from the distance from the camp that `attackers` of `LANDS` in
 `src/browser/sim/data/lands.ts` give them; the page of a journey names them under each land. The quiet

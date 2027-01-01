@@ -7,11 +7,16 @@ import { test } from "node:test";
 import { createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
-import { createCharacter, send } from "../../dist/browser/sim/game.js";
+import {
+  createCharacter,
+  send,
+  withSaveTime,
+} from "../../dist/browser/sim/game.js";
 import { hexDistance } from "../../dist/browser/sim/hex.js";
 import { journeyTile } from "../../dist/browser/sim/journey-tiles.js";
 import { revealJourneyTile } from "../../dist/browser/sim/journey-world.js";
 import { journeyShown } from "../../dist/browser/sim/outing.js";
+import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import { EndWindow } from "../../dist/browser/view/end-window.js";
 import { fromCampText } from "../../dist/browser/view/journey-words.js";
 import {
@@ -154,8 +159,9 @@ test("after a return the window says the return, the farthest tile and what went
     assert.equal(title.textContent, "Postać wróciła do obozu");
     assert.equal(title.classList.contains("positive"), true);
     assert.deepEqual(head(container), [
-      "Najdalej w tej podróży: 14 kafelków od obozu",
+      "Najdalej w tej podróży: 14 kafelków od obozu · nowy rekord powrotu",
       "Do skrzynki: patyk 3.",
+      "Bez wprawy: liczy się tylko to, co postać zrobi poza obozem.",
     ]);
     assert.equal(container.querySelector(".run-header-requirement"), null);
     assert.equal(
@@ -188,7 +194,10 @@ test("after a death the window says the cause, where the character died, how far
       );
       const [place, farthest, cost, ...rest] = head(container);
       assert.equal(place, `${name}, 16 kafelków od obozu, minuta 213`);
-      assert.equal(farthest, "Najdalej w tej podróży: 21 kafelków od obozu");
+      assert.equal(
+        farthest,
+        "Najdalej w tej podróży: 21 kafelków od obozu · nowy rekord",
+      );
       assert.match(
         cost,
         /^Zużyte jedno użycie wskrzeszenia drużyny: wprawa z tej podróży przepada, wcześniejsza i wykupione stopnie zostają\./u,
@@ -249,5 +258,161 @@ test("no button to the journeys after another solving, a later solving of the ma
       assert.equal(ways(container).includes("Otwarte: podróż →"), false, name);
       container.remove();
     }
+  });
+});
+
+/** The shown journey of a death on a tile of the wasteland, 16 tiles from the camp, with the fields of the case. */
+function diedWith(fields) {
+  const state = journey({});
+  const { character, world } = state.journey;
+  return journeyShown(
+    withJourney(state, {
+      minute: 213,
+      character: { ...character, at: tileOf(world.seed, "wasteland", 16) },
+      death: { minute: 213, cause: "cold" },
+      deathSettlement: { kind: "noPractice" },
+      ...fields,
+    }),
+  );
+}
+
+/** The shown journey of a return, with the fields of the case. */
+function returnedWith(fields) {
+  return journeyShown(
+    withJourney(journey({}), {
+      completion: { minute: 213 },
+      deposited: [{ item: "stick", count: 3 }],
+      ...fields,
+    }),
+  );
+}
+
+test("after a return the record says „nowy rekord powrotu” only above the threshold of practice, and the line of the practice follows the loot", async () => {
+  // decision: D-1533 "The window at the end of a journey tells of a new record, compared with the records the character had before that journey, and after a return also what practice the journey paid or why it paid none."
+  // decision: D-368 "The window stands at the end of a journey too, and says after a return and after a death how far from the camp the character went, and after a death also where it died."
+  await withPage(async ({ document }) => {
+    const cases = [
+      [
+        "above the threshold, no practice",
+        { practiceFrom: 18, farthest: 24, practice: {} },
+        [
+          "Najdalej w tej podróży: 24 kafelki od obozu · nowy rekord powrotu",
+          "Do skrzynki: patyk 3.",
+          "Bez wprawy: liczy się tylko to, co postać zrobi dalej niż 18 kafelków od obozu.",
+        ],
+      ],
+      [
+        "equal to the threshold, no practice",
+        { practiceFrom: 18, farthest: 18, practice: {} },
+        [
+          "Najdalej w tej podróży: 18 kafelków od obozu",
+          "Do skrzynki: patyk 3.",
+          "Bez wprawy: liczy się tylko to, co postać zrobi dalej niż 18 kafelków od obozu.",
+        ],
+      ],
+      [
+        "above the threshold, with practice",
+        { practiceFrom: 18, farthest: 24, practice: { exploration: 3 } },
+        [
+          "Najdalej w tej podróży: 24 kafelki od obozu · nowy rekord powrotu",
+          "Do skrzynki: patyk 3.",
+          "Wprawa: Eksploracja +3",
+        ],
+      ],
+      [
+        "threshold 0, no practice",
+        { practiceFrom: 0, farthest: 5, practice: {} },
+        [
+          "Najdalej w tej podróży: 5 kafelków od obozu · nowy rekord powrotu",
+          "Do skrzynki: patyk 3.",
+          "Bez wprawy: liczy się tylko to, co postać zrobi poza obozem.",
+        ],
+      ],
+    ];
+    for (const [name, fields, lines] of cases) {
+      const { container } = await draw(document, returnedWith(fields));
+      assert.deepEqual(head(container), lines, name);
+      container.remove();
+    }
+  });
+});
+
+test("after a death the record says „nowy rekord” only above the farthest from before the journey, and no line of the practice follows", async () => {
+  // decision: D-1533 "The window at the end of a journey tells of a new record, compared with the records the character had before that journey, and after a return also what practice the journey paid or why it paid none."
+  await withPage(async ({ document }) => {
+    const cases = [
+      ["above", { farthestBefore: 20, farthest: 21 }, " · nowy rekord"],
+      ["equal", { farthestBefore: 21, farthest: 21 }, ""],
+      ["below", { farthestBefore: 30, farthest: 21 }, ""],
+    ];
+    for (const [name, fields, suffix] of cases) {
+      const { container } = await draw(
+        document,
+        diedWith({ ...fields, practiceFrom: 18, practice: {} }),
+      );
+      assert.equal(
+        head(container)[1],
+        `Najdalej w tej podróży: 21 kafelków od obozu${suffix}`,
+        name,
+      );
+      assert.equal(
+        head(container).some((line) => /Wprawa|Bez wprawy/u.test(line)),
+        false,
+        name,
+      );
+      container.remove();
+    }
+  });
+});
+
+test("a death that took all the practice says nothing of a zeroed record and shows no line of the practice", async () => {
+  await withPage(async ({ document }) => {
+    const { container } = await draw(
+      document,
+      diedWith({
+        farthest: 21,
+        farthestBefore: 0,
+        practiceFrom: 18,
+        practice: {},
+        deathSettlement: { kind: "progressLost", generation: 2 },
+      }),
+    );
+    const words = head(container).join(" ");
+    assert.equal(/Wprawa|Bez wprawy|0 kafelków/u.test(words), false, words);
+    container.remove();
+  });
+});
+
+test("the window says the same words after the journey is saved and loaded anew", async () => {
+  await withPage(async ({ document }) => {
+    // The completion keeps the minute of the journey, and the team keeps the journey's farthest and the
+    // threshold as the journey leaves them: a saved game refuses a journey whose records disagree.
+    const started = journey({});
+    const base = withJourney(started, {
+      completion: { minute: started.journey.minute },
+      deposited: [],
+      practiceFrom: 18,
+      farthest: 24,
+      farthestBefore: 18,
+      practice: { exploration: 3 },
+    });
+    const raw = {
+      ...base,
+      team: {
+        ...base.team,
+        characters: base.team.characters.map((each) =>
+          each.id === 1 ? { ...each, farthest: 24, farthestReturn: 18 } : each,
+        ),
+      },
+    };
+    const loaded = loadSavedGame(
+      JSON.parse(JSON.stringify(savedGame(withSaveTime(raw, REAL_MS)))),
+    );
+    assert.equal(loaded.ok, true, JSON.stringify(loaded.reason));
+    const before = await draw(document, journeyShown(raw));
+    const after = await draw(document, journeyShown(loaded.state));
+    assert.deepEqual(head(after.container), head(before.container));
+    before.container.remove();
+    after.container.remove();
   });
 });

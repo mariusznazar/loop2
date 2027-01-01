@@ -300,8 +300,8 @@ test("the backpack of a journey enters the chest after that of the manual map ru
   assert.deepEqual(closed.lost, { stone: 1, fiber: 2 });
 });
 
-// decision: D-546 "A journey that goes on ends at the carrying as a safe return to the camp, with no practice paid and no use of the resurrection taken"
-test("a journey that goes on gives its gear back, its whole backpack whatever „Wynieś” says, and no practice", () => {
+// decision: D-1530 "A reset (D-402) closes a journey as it closes a manual map run, with no practice and no record of a return."
+test("at a reset a journey that goes on gives its gear back, its whole backpack whatever „Wynieś” says, and no practice", () => {
   const state = onJourney(
     team(),
     1,
@@ -423,4 +423,33 @@ test("with no outing the given gear alone goes to the chest and the state is not
   assert.deepEqual(closed.team.chest.pieces, { berry: 1, club: 1 });
   assert.deepEqual(closed.team.chestPieces, [club(3)]);
   assert.deepEqual(state, before);
+});
+
+/** Ala on a journey that reached 6 tiles and holds practice, her records standing at 4 and 2. */
+function onPaidJourney() {
+  const state = onJourney(
+    changing(team(), 1, { farthest: 4, farthestReturn: 2 }),
+    1,
+    {},
+    { farthest: 6, practice: { exploration: 3 } },
+  );
+  return state;
+}
+
+const held = (closed, id) => {
+  const { farthest, farthestReturn, skills } = characterOf(closed, id);
+  return [farthest, farthestReturn, skills.exploration.practice];
+};
+
+// decision: D-1530 "A journey going on when a saved game state is carried to a new version (D-206) ends as if the character had returned: with its loot, its practice and both its records."
+test("the journey the carrying ends pays its practice and raises both records of its character", () => {
+  const closed = closedOutings(onPaidJourney(), NOTHING, T0, 1);
+  assert.deepEqual(held(closed, 1), [6, 6, 3]);
+  assert.deepEqual(held(closed, 2), [0, 0, 0]);
+});
+
+// decision: D-1530 "A reset (D-402) closes a journey as it closes a manual map run, with no practice and no record of a return."
+test("a journey a reset ends pays no practice and raises no record", () => {
+  const closed = closedOutings(onPaidJourney(), NOTHING, T0);
+  assert.deepEqual(held(closed, 1), [4, 2, 0]);
 });

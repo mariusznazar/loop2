@@ -229,6 +229,11 @@
   color: var(--text-secondary);
 }
 
+/* The sentence of a journey's threshold of practice, before its first practice: an explanation, so `text-secondary` (D-201, D-40). */
+.run-practice.threshold {
+  color: var(--text-secondary);
+}
+
 /*
  * The header of the screen of a map run or of a journey (D-311): the character's name and the map's
  * name, or „Podróż” on a journey (D-1473), in `text-strong` as names are (D-40), then the clock, the

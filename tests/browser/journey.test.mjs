@@ -5,8 +5,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { HINTS } from "../../dist/browser/sim/data/hints.js";
+import { BRANCHES, SKILLS } from "../../dist/browser/sim/data/skills.js";
 import {
   advanceJourney,
+  setJourneyPaused,
   settleJourneyDeath,
 } from "../../dist/browser/sim/journey.js";
 import { knownTeam } from "./known-game.mjs";
@@ -53,6 +55,27 @@ const returned = toItsEnd(aboutToEnter(under, 1, { q: 1, r: 0 }, camp)).last;
 /** A journey that never turns back, played to the death and settled. */
 const died = settleJourneyDeath(toItsEnd(gone).last, T).state;
 
+/** A branch of the first tier whose first rank costs one point. */
+const branch = Object.values(BRANCHES).find(
+  ({ tier, costs }) => tier === 1 && costs[0] === 1,
+);
+const tree = SKILLS[branch.skill];
+
+/** A paused journey of a character with exactly one point to spend, in the tree of `branch`. */
+function onePointOnAJourney() {
+  const known = knownTeam();
+  const [character] = known.team.characters;
+  const skills = {
+    ...character.skills,
+    [branch.skill]: { practice: tree.thresholds[0], ranks: {} },
+  };
+  const state = {
+    ...known,
+    team: { ...known.team, characters: [{ ...character, skills }] },
+  };
+  return shown(setJourneyPaused(setOff(state), true).state);
+}
+
 const players = {};
 const game = withLocalGame(async () => {
   for (const [name, state] of Object.entries({
@@ -61,6 +84,7 @@ const game = withLocalGame(async () => {
     phone: knownTeam(),
     returned: shown(returned),
     died: shown(died),
+    buying: onePointOnAJourney(),
   })) {
     players[name] = await game.newPlayer();
     await players[name].putState(state);
@@ -101,3 +125,41 @@ for (const layout of Object.keys(LAYOUTS)) {
       });
     });
 }
+
+// Catches the focus left on the page when „Kup” closes while „Cofnij” is closed by the journey, which
+// only a real browser shows: it takes the focus from a button that disables itself.
+test("the last point spent on a journey leaves the focus on the collapser of the tree", async () => {
+  await game.onPage(
+    { layout: "computer", player: players.buying },
+    async ({ page }) => {
+      await openGame(page, game.origin(), SCREENS.character);
+      const tab = openTabs(page).filter({ hasText: "Umiejętności" });
+      await tab.click();
+      await chosen(page, tab);
+      const screen = page.locator(OPEN_SCREEN);
+      const collapser = screen.getByRole("button", {
+        name: tree.name,
+        exact: true,
+      });
+      await collapser.click();
+      const buy = screen.getByRole("button", { name: `Kup: ${branch.name}` });
+      const takeBack = screen.getByRole("button", {
+        name: `Cofnij: ${branch.name}`,
+      });
+      await buy.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(
+        (button) => button.disabled,
+        await buy.elementHandle(),
+      );
+      assert.equal(await takeBack.isDisabled(), true, "„Cofnij” stays closed");
+      assert.equal(
+        await collapser.evaluate(
+          (button) => button === button.ownerDocument.activeElement,
+        ),
+        true,
+        "the focus stands on the collapser",
+      );
+    },
+  );
+});

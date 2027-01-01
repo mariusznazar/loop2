@@ -2,7 +2,8 @@
 // read as that run is, and the earning loops that carrying or a reset closes, read as far as their data
 // allow. Each outing gives whose it is, the gear and wear on its character, its backpack with its pieces,
 // and for a manual run how it ended; a loop gives the practice waiting in it and of its run going on, and
-// whether it has a map run at all; the manual run gives its copy of the program with the base. A
+// whether it has a map run at all; the manual run gives its copy of the program with the base; a journey
+// going on gives besides its practice and the distance it reached. A
 // character the team no longer lists gives its gear as a pile and no practice. It throws for no value of
 // a document.
 import { addedUpTo } from "./carried-numbers.js";
@@ -237,6 +238,27 @@ function practiceOf(
       practice[skill] = addedUpTo(practice[skill] ?? 0, amount);
   }
   return { practice, goneSkills };
+}
+
+/**
+ * What a journey going on brings to its character beside what it holds (D-1530): its practice by skill,
+ * the names of the skills gone from the data in which it holds practice, and the distance it reached,
+ * one nobody can read as 0.
+ */
+export type CarriedTravel = {
+  practice: Partial<Record<SkillId, number>>;
+  goneSkills: string[];
+  farthest: number;
+};
+
+export function carriedTravel(
+  journey: unknown,
+  source?: FormerSource,
+): CarriedTravel {
+  return {
+    ...practiceOf(ownField(journey, "practice"), source),
+    farthest: orNothing(() => count(ownField(journey, "farthest"))) ?? 0,
+  };
 }
 
 /** Each skill's practice of the records summed, each sum stopped at the largest safe integer. */

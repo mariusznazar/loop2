@@ -25,6 +25,7 @@ import {
   takeBackBranch,
 } from "../../dist/browser/sim/branch-ranks.js";
 import { writeFirstRule } from "../../dist/browser/sim/tutorial.js";
+import { startJourney } from "../../dist/browser/sim/journey.js";
 import {
   assertLoads,
   CONTRADICTORY,
@@ -252,6 +253,29 @@ test("the purchase of a branch after „Zakończ” takes a threshold away", () 
   assert.ok(marks(ended)[2], "precondition: a standing mark");
   const bought = buyBranch(ended, 1, "fullHand").state;
   assert.notEqual(bought, ended, "precondition: bought");
+  assert.deepEqual(bought.ruleFaults, NONE);
+  assertLoads(bought);
+});
+
+test("a purchase while the character travels takes the threshold of its ended map run away too", () => {
+  const program = programOf(
+    gatherBelow(1, 5),
+    rule(2, EXPLORE, {
+      kind: "itemBelow",
+      item: "stick",
+      value: 6,
+      opposite: true,
+    }),
+  );
+  const skills = { smallItemGathering: { practice: 100_000, ranks: {} } };
+  const started = advanceMinutes(withSticks(sent(program, skills), 5), 2).state;
+  const ended = end(started).state;
+  const open = { ...ended, solvedMaps: ["forestEdge", "forest", "forestDeep"] };
+  const travelling = startJourney(open, { characterId: 1 }, REAL_MS).state;
+  assert.ok(travelling.journey, "precondition: set off");
+  assert.ok(marks(travelling)[2], "precondition: a standing mark");
+  const bought = buyBranch(travelling, 1, "fullHand").state;
+  assert.notEqual(bought, travelling, "precondition: bought");
   assert.deepEqual(bought.ruleFaults, NONE);
   assertLoads(bought);
 });

@@ -333,6 +333,29 @@ test("Mapy closes a journey that goes on: the gear stays on the character, the b
   loads(next);
 });
 
+// decision: D-1530 "A reset (D-402) closes a journey as it closes a manual map run, with no practice and no record of a return."
+// decision: D-1531 "Both records stay with the character when its saved game state is carried to a new version (D-206), and a reset of „Mapy” alone leaves both (D-402)."
+test("Mapy closes a journey that goes on with no practice and no record of a return, and „Najdalej” stays as it rose", () => {
+  const gone = withJourney({}, { farthest: 7, practice: { exploration: 3 } });
+  const elaOf = ({ team }) => team.characters.find(({ id }) => id === 3);
+  const state = {
+    ...gone,
+    team: {
+      ...gone.team,
+      characters: gone.team.characters.map((character) =>
+        character.id === 3
+          ? { ...character, farthest: 7, farthestReturn: 2 }
+          : character,
+      ),
+    },
+  };
+  const { state: next } = resetByScope(state, only("maps"), T1);
+  assert.deepEqual(elaOf(next).skills, elaOf(state).skills);
+  assert.equal(elaOf(next).farthest, 7);
+  assert.equal(elaOf(next).farthestReturn, 2);
+  loads(next);
+});
+
 // decision: D-1010 "A carried game ends a journey that goes on as such a return, while a reset leaves the character with those it left the camp with unless the journey had returned."
 test("Mapy closes a journey that returned with the satiety and the energy it came with, and gives nothing twice", () => {
   const state = withJourney({ backpack: { moss: 1 } }, RETURNED);

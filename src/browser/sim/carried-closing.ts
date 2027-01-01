@@ -5,11 +5,13 @@ import { gearSlots, newBackpack, newGear, newGearPieces } from "./character.js";
 import { addedUpTo } from "./carried-numbers.js";
 import {
   carriedOutings,
+  carriedTravel,
   outingEnd,
   type CarriedCopy,
   type CarriedLoop,
   type CarriedOutings,
   type CarriedRun,
+  type CarriedTravel,
 } from "./carried-outings.js";
 import type { CarriedPrograms } from "./carried-programs.js";
 import type { CarriedTeam, LostThing } from "./carried-team.js";
@@ -233,6 +235,8 @@ type SingleOuting = {
 export type ReadOutings = {
   run: SingleOuting;
   journey: SingleOuting;
+  /** What a journey going on brings to its character; null where no journey goes on. */
+  travel: CarriedTravel | null;
   loops: CarriedLoop[];
   lost: LostThing[];
   unread: ("run" | "journey" | "loops")[];
@@ -326,6 +330,10 @@ export function readOutings(
   return {
     run,
     journey,
+    travel:
+      journey.fate === "goesOn"
+        ? carriedTravel(ownField(game, "journey"), source)
+        : null,
     loops: looping.loops,
     lost: [...run.lost, ...journey.lost, ...looping.lost],
     unread,
@@ -447,6 +455,7 @@ export function closed(
   };
   const manual = closing(run, "run", 0);
   const gone = closing(journey, "journey", -1 - outings.loops.length);
+  const { travel } = outings;
   const piles = [run, journey].flatMap(({ run: held, gearBack }) =>
     held && gearBack ? [held.holding.pile] : [],
   );
@@ -455,10 +464,19 @@ export function closed(
       ...base,
       team,
       run: manual,
-      ...(gone && { journey: gone as unknown as GameJourney }),
+      ...(gone && {
+        journey: {
+          ...gone,
+          practice: travel?.practice ?? {},
+          farthest: travel?.farthest ?? 0,
+        } as unknown as GameJourney,
+      }),
       loops,
     },
     goodsOf(pile, ...piles, ...loopPiles),
     nowMs,
+    // The journey's own character, which a damaged document may also put on another outing; one the
+    // team lost has no number and is paid nothing.
+    journey.run?.characterId ?? null,
   );
 }

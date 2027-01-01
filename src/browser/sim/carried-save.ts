@@ -162,21 +162,22 @@ export type Carrying =
 
 /**
  * The skills gone from the data that a character of the carried team loses practice in (D-563), each
- * named once for it, whether the practice stood on the character or waited at its loop. A death
+ * named once for it, whether the practice stood on the character, waited at its loop or was held by
+ * its journey going on. A death
  * settled by the closing that took all the practice (D-190) left the carrying none of its own to take.
  */
 function lostGoneSkills(
   { team, goneSkills }: CarriedTeam,
-  loops: readonly CarriedLoop[],
+  outings: readonly Pick<CarriedLoop, "characterId" | "goneSkills">[],
   closedTeam: Team,
 ): LostThing[] {
   return closedTeam.characters.flatMap(({ id, name, generation }) => {
     const before = team.characters.find((character) => character.id === id);
     const names = new Set([
       ...(before?.generation === generation ? (goneSkills.get(id) ?? []) : []),
-      ...loops
-        .filter((loop) => loop.characterId === id)
-        .flatMap((loop) => loop.goneSkills),
+      ...outings
+        .filter((outing) => outing.characterId === id)
+        .flatMap((outing) => outing.goneSkills),
     ]);
     return [...names].map((skill) => ({
       kind: "skill" as const,
@@ -683,7 +684,17 @@ function carriedGame(
       emptiedTrees: trees.flatMap((tree) => tree.emptied),
       lost: lossesOf([
         ...team.lost,
-        ...lostGoneSkills(team, outings.loops, closing.team),
+        ...lostGoneSkills(
+          team,
+          [
+            ...outings.loops,
+            {
+              characterId: outings.journey.run?.characterId ?? null,
+              goneSkills: outings.travel?.goneSkills ?? [],
+            },
+          ],
+          closing.team,
+        ),
         ...outings.lost,
         ...Object.entries(closing.lost).map(([item, amount]) => ({
           kind: "item" as const,

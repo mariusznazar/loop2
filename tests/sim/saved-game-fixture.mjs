@@ -289,6 +289,10 @@ export const JOURNEY = {
   },
   // Above the distance of the tile the character stands on, which is 2.
   farthest: 5,
+  // Bound at the start, when the character's „Najdalej z powrotem” was 3 and its „Najdalej” 6 (D-1531);
+  // the character now holds 4 and 9, and the journey's 5 stays below its „Najdalej”.
+  practiceFrom: 3,
+  farthestBefore: 6,
   paused: true,
   discovery: {
     trees: ["dressing"],
@@ -311,12 +315,12 @@ export const JOURNEY = {
  * the copy of a map run and its base, with the counts and a fault of their rules, their variables of both
  * kinds, the marks of those and the values of the uses, a gone thing among them. The furnace of a map run
  * and those fed with their counts stand empty here and are filled in `saved-game-documents.mjs`. It holds
- * no journey: `WITH_JOURNEY` does. No saved game state of version 56 exists on any server yet, so this
+ * no journey: `WITH_JOURNEY` does. No saved game state of version 57 exists on any server yet, so this
  * document and `HEADQUARTERS` are rewritten without another raise while the version takes its new fields
  * (`guidelines/coding-saved-game.md`).
  */
 export const DOCUMENT = {
-  version: 56,
+  version: 57,
   game: {
     programs: [
       {
@@ -914,6 +918,8 @@ export const DOCUMENT = {
             back: null,
           },
           completedMaps: ["forestEdge", "forest"],
+          farthest: 7,
+          farthestReturn: 3,
           judgingResets: 3,
         },
         {
@@ -961,6 +967,8 @@ export const DOCUMENT = {
             back: null,
           },
           completedMaps: ["forest"],
+          farthest: 2,
+          farthestReturn: 0,
           judgingResets: 1,
         },
         {
@@ -1008,6 +1016,8 @@ export const DOCUMENT = {
             back: null,
           },
           completedMaps: [],
+          farthest: 0,
+          farthestReturn: 0,
           judgingResets: 0,
         },
         {
@@ -1056,6 +1066,8 @@ export const DOCUMENT = {
             back: null,
           },
           completedMaps: [],
+          farthest: 9,
+          farthestReturn: 4,
           judgingResets: 0,
         },
       ],
@@ -2883,7 +2895,7 @@ export const WITH_JOURNEY = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 56,
+  version: 57,
   game: {
     programs: [
       {
@@ -2978,6 +2990,8 @@ export const HEADQUARTERS = {
           changedSlots: ["pocket1", "mainHand"],
           wear: { stick: 5 },
           completedMaps: ["forest"],
+          farthest: 7,
+          farthestReturn: 3,
           judgingResets: 2,
         },
       ],

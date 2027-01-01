@@ -114,7 +114,11 @@ passa nie mniejsza od bieżącej i nie większa od minuty, licznik minut, przez 
 karmieni na mapie są najedzeni (D-136), nie większy od minuty, a jego najdłuższy
 ciąg nie mniejszy od bieżącego i nie większy od minuty, najdalsze pole podróży
 nie bliżej obozu niż to, na którym stoi postać, odległość od obozu walki podróży, która
-trwa, równa odległości pola postaci i tej samej walki bez wyniku w `lastCombat`, a ostatniej walki nie większa od najdalszego pola, liczba ukończonych
+trwa, równa odległości pola postaci i tej samej walki bez wyniku w `lastCombat`, a ostatniej walki nie większa od najdalszego pola, rekordy postaci (D-1531):
+„Najdalej z powrotem” nie dalsze niż „Najdalej”, próg wprawy podróży
+(`practiceFrom`) nie dalszy niż „Najdalej” z jej startu (`farthestBefore`),
+a „Najdalej” postaci podróży nie bliższe ani niż to z jej startu, ani niż
+najdalsze pole tej podróży, liczba ukończonych
 przebiegów pętli mniejsza od numeru przebiegu, krok ruchu na pole sąsiednie
 postaci, wpłata do skrzyni w granicach planu wynoszenia, ranga tylko w drzewie,
 które trzyma Zrozumienie tego dokumentu, archetyp postaci tylko taki, jaki
@@ -406,6 +410,12 @@ Jej część wspólną z przebiegiem mapy czyta `runBody`, a pola przebiegu
 ręcznego `managedRun`, więc nowe pole wspólne dopisz tam, raz dla obu. Podróż, która
 trwała, wraca zatrzymana, a zakończona zakończona (D-212). Jej postać nie stoi naraz
 w przebiegu mapy, w pętli ani w zatrzymanej pętli, także gdy podróż już się skończyła.
+
+Podróż wiąże na starcie dwie liczby, których potem nie zmienia: `practiceFrom`,
+czyli „Najdalej z powrotem” postaci, próg wprawy, i `farthestBefore`, czyli jej
+„Najdalej”. Wczytanie nie porównuje `practiceFrom` z obecnym „Najdalej
+z powrotem” postaci, bo śmierć może je wyzerować, ani wprawy podróży
+z odległością.
 
 Walka podróży — `activeCombat` i `lastCombat` — ma ponad walkę na mapie `tilesToCamp`,
 odległość od obozu pola, na którym się zaczęła, z której biorą się liczby przeciwnika
