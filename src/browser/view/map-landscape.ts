@@ -8,7 +8,7 @@ import type { MapDef } from "../sim/data/map-defs.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import type { ShownRun } from "../sim/types.js";
 import { SCENE_KINDS, SCENE_LAYOUTS } from "../sim/data/scene-landscape.js";
-import { journeyTile } from "../sim/journey-tiles.js";
+import { journeyStanding } from "../sim/journey-tiles.js";
 import { readSceneLook } from "./scene-look.js";
 import type { SceneHour, SceneLook, Styles } from "./scene-look.js";
 import type { StageLandscape } from "./stage.js";
@@ -34,7 +34,7 @@ export function mapLandscape(
  */
 export function sceneMapOf(run: ShownRun): MapId {
   if (!("world" in run)) return run.mapId;
-  const { land } = journeyTile(run.world.seed, run.character.at);
+  const { land } = journeyStanding(run);
   const first = (Object.keys(MAPS) as MapId[]).find(
     (id) => MAPS[id].kind === land,
   );
