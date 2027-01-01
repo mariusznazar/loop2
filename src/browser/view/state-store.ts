@@ -393,6 +393,8 @@ export function createStateStore(options: StateStoreOptions): StateStore {
   const hints = createTutorialTracker({
     get: () => outing().get(),
     act: (body) => outing().act(body),
+    whole: wholeGame,
+    journeyShows: () => journey.shows(),
     // A hint due to count stays due while the store takes nothing, and counts once it goes on.
     halted: refuses,
   });

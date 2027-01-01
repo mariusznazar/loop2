@@ -46,16 +46,16 @@ async function gameAt(state, hash, entry = "address") {
   return { view, address };
 }
 
-/** The screen that shows, the two of a journey by their own class and heading. */
+/** The screen that shows, the two of a journey by their own class and the name each bears. */
 function screenShown() {
   const page = pageDocument().body;
-  for (const [className, name] of [
-    ["journey-page-screen", "journeyPage"],
-    ["journey-screen", "journey"],
+  for (const [className, name, title] of [
+    ["journey-page-screen", "journeyPage", "h2"],
+    ["journey-screen", "journey", ".run-header-map"],
   ]) {
     const [element] = byClass(page, className);
     if (element !== undefined && shown(element)) {
-      assert.equal(element.querySelector("h2")?.textContent, "Podróż", name);
+      assert.equal(element.querySelector(title)?.textContent, "Podróż", name);
       return name;
     }
   }

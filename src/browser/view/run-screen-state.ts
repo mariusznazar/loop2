@@ -1,5 +1,6 @@
 /**
- * The state of the screen Przejście that the game view alone remembers, outside React (D-173, D-311,
+ * The state of the screen Przejście, or of the screen of a journey, which has one of its own, that the
+ * game view alone remembers, outside React (D-173, D-311,
  * D-322, D-324, D-368, D-371, D-518): the question „Zapisać, odrzucić, wrócić?”, the end-of-run
  * window, the window's wait for the scene's effect, the play of the animation of the pick and the
  * focus owed to a window opened before the game stood in the page. All of it is a memory of the page, never of the game state or the save. The
@@ -11,23 +12,34 @@
 import { mapRunEnded } from "../sim/run-end.js";
 import { readPick, type PickRow } from "../sim/pick-reading.js";
 import { copyHasUnsavedChanges } from "../sim/programs.js";
+import type { GameEvent } from "../sim/run.js";
 import type { MapId } from "../sim/data/maps.js";
 import { endEffectBegins } from "./scene-moments.js";
 import type { StateStore, Taken } from "./state-store.js";
 
 /**
- * The question of „Zakończ” or of „Otwarte: {mapa} →” (D-173): `resume` is whether „Wróć” sets the
- * map run going again, which is so when the question paused a map run that went on, and `opens` the
- * map „Otwarte: {mapa} →” asked it for, null where „Zakończ” did, since „Zapisz” and „Odrzuć” lead
- * where the button that asked leads.
+ * What the button that ends the map run or the journey opens: the map of „Otwarte: {mapa} →”, the page
+ * of a journey of „Otwarte: podróż →”, or null for „Zakończ”, which leads to Postać.
+ */
+export type EndOpens = MapId | "journeyPage" | null;
+
+/**
+ * The question of „Zakończ” or of an „Otwarte: … →” (D-173): `resume` is whether „Wróć” sets the
+ * map run going again, which is so when the question paused a map run that went on, and `opens` what
+ * the button that asked it opens, since „Zapisz” and „Odrzuć” lead where that button leads.
  */
 export type EndQuestion = {
   readonly resume: boolean;
-  readonly opens: MapId | null;
+  readonly opens: EndOpens;
 };
 
 export type RunScreenStateOptions = {
-  /** What the state reads of the game: its state and whether `halt()` was called (D-323). */
+  /** Whose screen it is; left out, the map run's. The results of the other outing change nothing here. */
+  readonly outing?: "mapRun" | "journey";
+  /**
+   * What the state reads of the game: its state, with a journey in the place of the map run on the
+   * screen of a journey, and whether `halt()` was called (D-323).
+   */
   readonly game: Pick<StateStore, "get" | "halted">;
   /** Whether the system's setting asks for less motion, which leaves the scene's effects out (D-317). */
   reducedMotion(): boolean;
@@ -86,11 +98,11 @@ export type RunScreenState = {
    */
   left(): void;
   /**
-   * „Zakończ” or „Otwarte: {mapa} →” with unsaved changes: where the game is not halted and no
+   * „Zakończ” or an „Otwarte: … →” with unsaved changes: where the game is not halted and no
    * question stands, the question stands, the window closes and the wait ends. Returns the question
    * asked, null where none was (D-173).
    */
-  ask(opens: MapId | null): EndQuestion | null;
+  ask(opens: EndOpens): EndQuestion | null;
   /** Closes a standing question unless the game is halted; returns whether it closed one (D-324). */
   closeQuestion(): boolean;
   /** The map run ends: the question goes, whether or not the game is halted. */
@@ -126,11 +138,20 @@ export type RunScreenState = {
   snapshot(): RunScreenSnapshot;
 };
 
-/** Makes the state of the screen of a map run of the game `options.game` holds. */
+/** The events that start or end an outing. */
+const STARTS_AND_ENDS: Record<
+  "mapRun" | "journey",
+  readonly GameEvent["kind"][]
+> = {
+  mapRun: ["mapRunStarted", "mapRunEnded"],
+  journey: ["journeyStarted", "journeyEnded"],
+};
+
+/** Makes the state of the screen of a map run, or of a journey, of the game `options.game` holds. */
 export function createRunScreenState(
   options: RunScreenStateOptions,
 ): RunScreenState {
-  const { game } = options;
+  const { game, outing = "mapRun" } = options;
   let question: EndQuestion | null = null;
   /**
    * Whether the end-of-run window is open: it opens when a map run ends and at every entering of the
@@ -211,27 +232,23 @@ export function createRunScreenState(
         pick = null;
       });
     },
-    taken({ endedRun, result }) {
+    taken({ endedRun, endedJourney, result }) {
       settled(() => {
-        const { state, events } = result;
+        const state = game.get();
+        const { events } = result;
         // A map run that starts or ends takes the play with it, whatever ended it (D-518).
         if (
           state.run === null ||
-          events.some(
-            (event) =>
-              event.kind === "mapRunStarted" || event.kind === "mapRunEnded",
-          )
+          events.some(({ kind }) => STARTS_AND_ENDS[outing].includes(kind))
         )
           pick = null;
         // The window opens at the game minute a map run ends, once the scene's effect of the end has
         // played where it plays one. The end and the restart of the map run leave no ended map run,
         // which is where it stands no more (D-368, D-322).
-        if (endedRun) {
+        if (outing === "journey" ? endedJourney : endedRun) {
           windowOpen = true;
           effectPending =
-            onScreen &&
-            endEffectBegins(result.events) &&
-            !options.reducedMotion();
+            onScreen && endEffectBegins(events) && !options.reducedMotion();
         } else if (state.run === null || !mapRunEnded(state.run)) {
           effectPending = false;
         }

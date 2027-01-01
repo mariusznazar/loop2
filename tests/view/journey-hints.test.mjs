@@ -95,6 +95,136 @@ test("the window of the first map run that a reload left standing does not stand
   });
 });
 
+/** The window and the steps of the first map run seen, so that they stand over no case. */
+const KNOWN = { shown: ["firstRunWindow", "firstRunSteps"], restored: false };
+
+/** The player goes from the screen of the journey to that of Ola's map run. */
+function toTheRun(store) {
+  store.journey.left();
+  store.hints.moved(RUN_OF_OLA, true);
+}
+
+/** The player goes from there back to the screen of the journey. */
+const toTheJourney = enter;
+
+/** Ala's journey paused at a discovery, beside Ola's map run that holds none. */
+const beside = (discovery) =>
+  withJourney(setOff(withOlaSent(waiting())), { discovery, paused: true });
+
+// Catches a hint that counts as shown, and is gone, because the player looked at the other outing
+// while it stood: its moment has not ended.
+test("a hint that stands on one outing waits there while the screen of the other shows", async () => {
+  // decision: D-482 "A hint counts as shown once it has stood on the screen, and the steps of a screen together once the player has gone past the last of them or skipped them; a hint shown does not come back in that game on any device unless the player brings the hints back (D-280), the game state holding which hints were shown, once for the game and not for each character."
+  const onJourney = { ...beside(DISCOVERY), hints: KNOWN };
+  const onRun = { ...beside(null), discovery: DISCOVERY, hints: KNOWN };
+  for (const [name, state, there, away] of [
+    ["the journey", onJourney, toTheJourney, toTheRun],
+    ["the map run", onRun, toTheRun, toTheJourney],
+  ])
+    await onStore(state, async ({ store }) => {
+      store.hints.report({ elements: { discoveryBand: true } });
+      there(store);
+      assert.equal(store.hints.standing()?.id, "discovery", name);
+      store.hints.stood("discovery");
+      away(store);
+      assert.equal(store.hints.standing(), null, name);
+      assert.deepEqual(store.get().hints, KNOWN, name);
+      there(store);
+      assert.equal(store.hints.standing()?.id, "discovery", name);
+      store.hints.press("discovery", "understood");
+      assert.deepEqual(
+        store.get().hints.shown,
+        [...KNOWN.shown, "discovery"],
+        name,
+      );
+    });
+});
+
+// Catches a hint of the run the player goes to that stands before its screen does.
+test("between the two screens no hint of a run stands", async () => {
+  const state = {
+    ...beside(DISCOVERY),
+    discovery: DISCOVERY,
+    hints: KNOWN,
+  };
+  await onStore(state, async ({ store }) => {
+    toTheJourney(store);
+    store.hints.report({ elements: { discoveryBand: true } });
+    assert.equal(store.hints.standing()?.id, "discovery", "precondition");
+    store.journey.left();
+    assert.equal(store.hints.standing(), null);
+    store.hints.moved(RUN_OF_OLA, true);
+    assert.equal(store.hints.standing()?.id, "discovery");
+    store.hints.moved(JOURNEY, true);
+    assert.equal(store.hints.standing(), null);
+  });
+});
+
+// Catches a map run left under the mark of the tutorial's pause, whose window a reload would bring
+// back at once.
+test("bringing the hints back on a journey takes the mark off the map run and leaves its pause", async () => {
+  // decision: D-519 "Bringing the hints back (D-280) takes the mark off a map run that carries it, and its pause stays as it is."
+  const state = setOff(withOlaSent(waiting()));
+  assert.equal(state.run.pausedForTutorial, true, "precondition");
+  await onStore(state, async ({ store }) => {
+    enter(store);
+    store.hints.restore();
+    const { run, paused, hints, journey } = store.get();
+    assert.deepEqual(
+      [run.pausedForTutorial, paused, hints.restored],
+      [false, true, true],
+    );
+    assert.equal(journey.paused, state.journey.paused);
+    toTheRun(store);
+    assert.equal(store.hints.standing(), null);
+  });
+});
+
+const MET = { ...DISCOVERY, items: [], archetypes: ["cook"] };
+
+// Catches a window of a meeting that stands again on the run the player did not look at when the hints
+// were brought back.
+test("a meeting on the outing that does not show is spent when the hints are brought back", async () => {
+  // decision: D-528 "The window of an archetype met on a map is the exception (D-1019): brought back, it stands at the next entry to Siedziba, not at once on Siedziba that stands open nor at a band „Poznano: …” that still stands."
+  await onStore({ ...beside(MET), hints: KNOWN }, async ({ store }) => {
+    enter(store);
+    const window = store.hints.standing()?.id;
+    assert.ok(window, "precondition: the window stands at the meeting");
+    store.hints.stood(window);
+    toTheRun(store);
+    store.hints.restore();
+    toTheJourney(store);
+    assert.equal(store.hints.standing(), null);
+    store.journey.left();
+    store.hints.moved(HEADQUARTERS, true);
+    assert.deepEqual(store.get().hints.shown, []);
+  });
+});
+
+// Catches a reload that forgets the hints were brought back at a meeting on a journey.
+test("after a reload the window brought back at a meeting on a journey waits for Siedziba", async () => {
+  // decision: D-528 "The window of an archetype met on a map is the exception (D-1019): brought back, it stands at the next entry to Siedziba, not at once on Siedziba that stands open nor at a band „Poznano: …” that still stands."
+  const state = { ...beside(MET), hints: { shown: [], restored: true } };
+  await onStore(state, async ({ store }) => {
+    enter(store);
+    assert.equal(store.hints.standing(), null);
+  });
+  // The same meeting, met afresh, brings its window.
+  await onStore(
+    { ...beside(null), hints: { shown: [], restored: true } },
+    async ({ store }) => {
+      enter(store);
+      store.journey.act((take) =>
+        take({
+          state: { ...store.journey.get(), discovery: MET },
+          events: [],
+        }),
+      );
+      assert.ok(store.hints.standing(), "the window stands at a new meeting");
+    },
+  );
+});
+
 /**
  * Runs `body` with the layer over the store of `state` on the screen of a journey, on which the
  * element `element` stands; `pick` is the play of the animation the layer is given.
