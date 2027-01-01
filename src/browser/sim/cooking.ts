@@ -12,6 +12,7 @@ import { ACTIONS, type ActionDef } from "./data/actions.js";
 import {
   type DishEffect,
   type DishNeed,
+  type DishReturn,
   ITEMS,
   type ItemId,
 } from "./data/items.js";
@@ -104,12 +105,14 @@ export function dishEaten(dish: MapRun["dish"], item: ItemId): MapRun["dish"] {
 }
 
 /**
- * The percent by which a dish hastens the return of nature energy, 0 where the item is no dish or
- * hastens none (D-377).
+ * The percent by which a dish hastens the return of `what`, 0 where the item is no dish or hastens
+ * another return or none (D-377, D-387).
  */
-export function dishHaste(item: ItemId): number {
+export function dishHaste(item: ItemId, what: DishReturn): number {
   const effect = dishEffect(item);
-  return effect?.kind === "hastens" ? effect.percent : 0;
+  return effect?.kind === "hastens" && effect.what === what
+    ? effect.percent
+    : 0;
 }
 
 /**

@@ -2,7 +2,9 @@
 // end of its eating. „Zupa jagodowa” (berrySoup) halves the fall of satiety for 180 game minutes;
 // „Gorący wywar z mchu” (mossBrew) slows the cooling by 25 points for 240, under the one cap of 70 %
 // that it shares with worn clothing and a warm meal; „gulasz” (stew) adds 4 damage to „Uderz” alone for
-// 180. A stick strikes for 6, a club for 12, a club thrown for twice that, a kick for 3 and „Iskra” for
+// 180; „pemikan” (pemmican) slows the fall of satiety by 75 % for 480; „polewka ziołowa” (herbBroth)
+// brings health back five times as fast for 240, 0.25 a minute in place of 0.05, beside which each rank
+// of „Szybkie gojenie” adds its 0.05. A stick strikes for 6, a club for 12, a club thrown for twice that, a kick for 3 and „Iskra” for
 // 12; one rank of „Kontra” takes 2 health at a successful dodge, and seed 1 draws one in the first round.
 // The fox has 30 health and defends against nothing. Every number below is written out by hand: a
 // body cools by 0.0004 × d + 0.00004 × d² °C a minute, d being the degrees the map's air lies below
@@ -32,6 +34,8 @@ const IDLE = programFromRules();
 const SOUP = { item: "berrySoup", minutesLeft: 180 };
 const BREW = { item: "mossBrew", minutesLeft: 240 };
 const STEW = { item: "stew", minutesLeft: 180 };
+const PEMMICAN = { item: "pemmican", minutesLeft: 480 };
+const BROTH = { item: "herbBroth", minutesLeft: 240 };
 /** 80 practice give „Jedzenie” level 4 and 3 points, the price of „Ciepły posiłek”. */
 const BOUGHT = { eating: { practice: 80, ranks: { warmMeal: 1 } } };
 
@@ -367,6 +371,26 @@ test("the next dish eaten takes the stew's damage away", () => {
   assert.equal(strikeDamage("stick", { dish }), 6);
 });
 
+/** The entry of `who` after `minutes` of a camp with no fire and an empty chest, from `entry`. */
+function livedAtCamp(who, entry, minutes) {
+  const game = newKnowingGame();
+  let frame = campFrame({
+    ...game,
+    team: { ...game.team, characters: [who], chest: { pieces: {} } },
+    camp: {
+      campfireMinutes: 0,
+      emberMinutesLeft: 0,
+      embersUsed: false,
+      leaveAtLeast: {},
+      characters: { [who.id]: campEntry(entry) },
+      report: [],
+    },
+  });
+  for (let minute = 0; minute < minutes; minute += 1)
+    frame = campCharacterMinute(frame, 0, false);
+  return campFrameState(frame).camp.characters[who.id];
+}
+
 test("a stew eaten at the camp gives its satiety alone, and its minutes pass", () => {
   // decision: D-1028 "„Gulasz” gives a character at the camp its satiety alone"
   // decision: D-1023 "At the camp they pass with every game minute of the camp"
@@ -381,27 +405,171 @@ test("a stew eaten at the camp gives its satiety alone, and its minutes pass", (
   assert.equal(camp.satiety, 90);
   assert.equal(camp.natureEnergy, 10);
   assert.deepEqual(camp.dish, STEW);
-  const game = newKnowingGame();
-  const state = {
-    ...game,
-    team: { ...game.team, characters: [who], chest: { pieces: {} } },
-    camp: {
-      campfireMinutes: 0,
-      emberMinutesLeft: 0,
-      embersUsed: false,
-      leaveAtLeast: {},
-      characters: {
-        [who.id]: campEntry({ satiety: 90, natureEnergy: 10, dish: camp.dish }),
-      },
-      report: [],
-    },
-  };
-  let frame = campFrame(state);
-  for (let minute = 0; minute < 10; minute += 1)
-    frame = campCharacterMinute(frame, 0, false);
-  const lived = campFrameState(frame).camp.characters[who.id];
+  const lived = livedAtCamp(
+    who,
+    { satiety: 90, natureEnergy: 10, dish: camp.dish },
+    10,
+  );
   // The whole fall of 0.6 a minute and the plain return of 0.5.
   assert.equal(lived.satiety, 84);
   assert.equal(lived.natureEnergy, 15);
   assert.deepEqual(lived.dish, { item: "stew", minutesLeft: 170 });
+});
+
+/** A body at 50 health, neither chilled nor starving after the next minute, with `fields` put over it. */
+const wounded = (fields = {}) => ({
+  temperature: 37,
+  satiety: 100,
+  health: 50,
+  ...fields,
+});
+
+/** The health after one minute of a run with the working `dish`, the `body` and the `skills` given. */
+const healthAfter = (dish, body = wounded(), skills = undefined) =>
+  after(runWith({ dish, skills, fields: { body } }), 1).body.health;
+
+/**
+ * What `minutes` minutes leave of `body` and `dish`, each minute lived in a run of its own, with no
+ * attack drawn before it, and begun with the fields of `kept` put over the body.
+ */
+function livedOn({ body, dish }, minutes, kept = { temperature: 37 }) {
+  let left = { body, dish };
+  for (let minute = 0; minute < minutes; minute += 1)
+    left = after(
+      runWith({ dish: left.dish, fields: { body: { ...left.body, ...kept } } }),
+      1,
+    );
+  return left;
+}
+
+test("health comes back by 0.25 a minute while the broth works, and by 0.05 without it", () => {
+  // decision: D-387 "So is the regain of health: while „polewka ziołowa” works, the base alone is multiplied by five, 0.25 health a game minute in place of 0.05, and what the ranks of „Szybkie gojenie” add comes beside it unmultiplied."
+  assert.equal(healthAfter(BROTH), 50.25);
+  assert.equal(healthAfter(null), 50.05);
+});
+
+test("what „Szybkie gojenie” adds comes beside the broth, unmultiplied", () => {
+  // decision: D-387 "So is the regain of health: while „polewka ziołowa” works, the base alone is multiplied by five, 0.25 health a game minute in place of 0.05, and what the ranks of „Szybkie gojenie” add comes beside it unmultiplied."
+  // One rank adds 0.05 and two add 0.1: 0.25 + 0.05 and 0.25 + 0.1; without the broth 0.05 + 0.1.
+  const ranks = (count) => ({
+    tending: { practice: 0, ranks: { quickHealing: count } },
+  });
+  assert.equal(healthAfter(BROTH, wounded(), ranks(1)), 50.3);
+  assert.equal(healthAfter(BROTH, wounded(), ranks(2)), 50.35);
+  assert.equal(healthAfter(null, wounded(), ranks(2)), 50.15);
+});
+
+test("the broth gives no health back to a chilled or a starving character", () => {
+  // decision: D-1023 "„Polewka ziołowa” is cooked of 2 herbs and 1 mushroom, gives 30 satiety and is eaten in 5 game minutes, and for 240 game minutes health comes back five times as fast as it does by itself (D-387), in the game minutes in which it comes back at all (D-60)"
+  // Each of the two takes its 0.35, as without the dish, and both together 0.7.
+  const chilled = { temperature: 34 };
+  const starving = { satiety: 20 };
+  assert.equal(healthAfter(BROTH, wounded(chilled)), 49.65);
+  assert.equal(healthAfter(BROTH, wounded(starving)), 49.65);
+  assert.equal(healthAfter(BROTH, wounded({ ...chilled, ...starving })), 49.3);
+});
+
+test("in a fight the broth gives no health back and its minutes stand", () => {
+  // decision: D-1023 "The minutes of a working dish pass in the step of the body, as those of a warm meal do (D-71), stand still in each game minute of combat"
+  const fighting = runWith({
+    dish: BROTH,
+    fields: {
+      body: wounded(),
+      current: null,
+      activeCombat: { creatureId: "wolf", attackMinute: 0, resolveMinute: 5 },
+    },
+  });
+  const fought = after(fighting, 4);
+  assert.equal(fought.body.health, 50);
+  assert.deepEqual(fought.dish, BROTH);
+});
+
+test("the broth hastens health to the last of its 240 minutes and not after it", () => {
+  // decision: D-1023 "„Polewka ziołowa” is cooked of 2 herbs and 1 mushroom, gives 30 satiety and is eaten in 5 game minutes, and for 240 game minutes health comes back five times as fast as it does by itself (D-387), in the game minutes in which it comes back at all (D-60)"
+  const run = runWith({ fields: { body: wounded({ health: 20 }) } });
+  const eaten = after(eating(run, "herbBroth"), 1);
+  assert.deepEqual(eaten.dish, BROTH);
+  // The minute of the eating still gives 0.05; then 240 × 0.25 = 60, and 0.05 again.
+  assert.equal(eaten.body.health, 20.05);
+  const unharmed = { temperature: 37, satiety: 100 };
+  const ended = livedOn(eaten, 240, unharmed);
+  assert.equal(ended.body.health, 80.05);
+  assert.equal(ended.dish, null);
+  assert.equal(livedOn(ended, 1, unharmed).body.health, 80.1);
+});
+
+test("the broth hastens no nature energy and the mushrooms with berries hasten no health", () => {
+  // decision: D-387 "So is the regain of health: while „polewka ziołowa” works, the base alone is multiplied by five, 0.25 health a game minute in place of 0.05, and what the ranks of „Szybkie gojenie” add comes beside it unmultiplied."
+  const mushrooms = { item: "mushroomsWithBerries", minutesLeft: 180 };
+  const energyAfter = (dish) =>
+    after(runWith({ dish, fields: { natureEnergy: 10 } }), 1).natureEnergy;
+  assert.equal(energyAfter(BROTH), 10.5);
+  assert.equal(energyAfter(mushrooms), 11);
+  assert.equal(healthAfter(mushrooms), 50.05);
+});
+
+test("satiety falls 75 % slower to the last of the 480 minutes of „pemikan” and not after it", () => {
+  // decision: D-1023 "„Pemikan” is cooked of 2 pieces of meat and 3 berries, gives 80 satiety and is eaten in 5 game minutes, and for 480 game minutes satiety falls 75 % slower, at the camp as on a map"
+  const run = runWith({ fields: { body: wounded({ satiety: 10 }) } });
+  const eaten = after(eating(run, "pemmican"), 1);
+  assert.deepEqual(eaten.dish, PEMMICAN);
+  // 10 − 0.6 in the minute of the eating, then the 80 of the dish.
+  assert.equal(eaten.body.satiety, 89.4);
+  // 0.6 a minute falls to 0.15: 100 − 480 × 0.15 = 28, and 0.6 again after it.
+  const start = { dish: eaten.dish, body: wounded() };
+  assert.equal(livedOn(start, 1).body.satiety, 99.85);
+  const ended = livedOn(start, 480);
+  assert.equal(ended.body.satiety, 28);
+  assert.equal(ended.dish, null);
+  assert.equal(livedOn(ended, 1).body.satiety, 27.4);
+});
+
+test("a dish eaten after the broth or „pemikan” ends what it did", () => {
+  // decision: D-1023 "Only the dish a character ate last works on it, from the moment it finishes eating it"
+  const nextDish = (dish, item) =>
+    after(eating(runWith({ dish }), item), 1).dish;
+  const afterBroth = nextDish(BROTH, "pemmican");
+  assert.deepEqual(afterBroth, PEMMICAN);
+  assert.equal(healthAfter(afterBroth), 50.05);
+  const afterPemmican = nextDish(PEMMICAN, "herbBroth");
+  assert.deepEqual(afterPemmican, BROTH);
+  assert.equal(after(runWith({ dish: afterPemmican }), 1).body.satiety, 99.4);
+});
+
+/** The camp entry of `who` once it finished eating `item`, from `satiety` and 10 of nature energy. */
+const eatenAtCamp = (who, item, satiety) =>
+  campLanded(
+    campStore({ [item]: 1 }),
+    who,
+    campEntry({
+      satiety,
+      natureEnergy: 10,
+      current: under({ kind: "eat", item }, 5, 1),
+    }),
+  ).camp;
+
+test("„pemikan” eaten at the camp slows the fall of satiety there as on a map", () => {
+  // decision: D-1023 "„Pemikan” is cooked of 2 pieces of meat and 3 berries, gives 80 satiety and is eaten in 5 game minutes, and for 480 game minutes satiety falls 75 % slower, at the camp as on a map"
+  const who = campCharacter("cook");
+  const { satiety, dish } = eatenAtCamp(who, "pemmican", 15);
+  assert.equal(satiety, 95);
+  assert.deepEqual(dish, PEMMICAN);
+  const lived = livedAtCamp(who, { satiety, dish }, 10);
+  // 95 − 10 × 0.15.
+  assert.equal(lived.satiety, 93.5);
+  assert.deepEqual(lived.dish, { item: "pemmican", minutesLeft: 470 });
+});
+
+test("the broth eaten at the camp gives its satiety alone, and its minutes pass", () => {
+  // decision: D-1023 "At the camp it gives its satiety alone, since the camp has no health."
+  // A mage, whose nature energy would show a return the dish hastened.
+  const who = campCharacter("elementalMage");
+  const { satiety, natureEnergy, dish } = eatenAtCamp(who, "herbBroth", 60);
+  assert.equal(satiety, 90);
+  assert.deepEqual(dish, BROTH);
+  const lived = livedAtCamp(who, { satiety, natureEnergy, dish }, 10);
+  // The whole fall of 0.6 a minute and the plain return of 0.5.
+  assert.equal(lived.satiety, 84);
+  assert.equal(lived.natureEnergy, 15);
+  assert.deepEqual(lived.dish, { item: "herbBroth", minutesLeft: 230 });
 });
