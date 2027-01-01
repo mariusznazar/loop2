@@ -538,16 +538,6 @@ export const DOCUMENT = {
                   action: { kind: "cookPot", item: "mossBrew" },
                 },
                 {
-                  id: 15,
-                  condition: { kind: "fedSatietyBelow", value: 40 },
-                  action: { kind: "feed", item: "mushroomsWithBerries" },
-                },
-                {
-                  id: 16,
-                  condition: { kind: "always" },
-                  action: { kind: "walkToWanderers" },
-                },
-                {
                   id: 17,
                   condition: { kind: "fedSatietyBelow", value: 40 },
                   action: { kind: "feed", item: "meat" },
@@ -556,6 +546,16 @@ export const DOCUMENT = {
                   id: 18,
                   condition: { kind: "dishBelow", value: 30 },
                   action: { kind: "cookPot", item: "stew" },
+                },
+                {
+                  id: 15,
+                  condition: { kind: "fedSatietyBelow", value: 40 },
+                  action: { kind: "feed", item: "mushroomsWithBerries" },
+                },
+                {
+                  id: 16,
+                  condition: { kind: "always" },
+                  action: { kind: "walkToWanderers" },
                 },
               ],
             },
@@ -779,10 +779,10 @@ export const DOCUMENT = {
         "campfire",
         "moss",
         "bandage",
+        "stew",
         "stone",
         "rope",
         "club",
-        "stew",
       ],
       creatures: ["wolf"],
       // Not in the order of the data and not led by the mage: the list loads as it stands (D-213).
