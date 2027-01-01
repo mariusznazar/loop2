@@ -10,7 +10,6 @@ import { MAPS } from "../sim/data/maps.js";
 import type { SolvingDef } from "../sim/data/map-defs.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import type { ResourceId } from "../sim/data/resources.js";
-import { WANDER_DIRECTIONS } from "../sim/data/wander-directions.js";
 import {
   SCENE_FED,
   SCENE_FIRE,
@@ -35,7 +34,7 @@ import { namesInRow } from "../sim/element-words.js";
 import { namedResources } from "../sim/walk-things.js";
 import { revealedTile } from "../sim/journey-world.js";
 import { namesItem } from "./item-target-pick.js";
-import { namesResource } from "./rule-sentence.js";
+import { AWAY_TARGET, namesResource } from "./rule-sentence.js";
 import { goalOf } from "./scene-actions.js";
 import type { MageGoal } from "./scene-actions.js";
 import { creatureOf, drawnCreature } from "./scene-fight.js";
@@ -166,7 +165,7 @@ function metOf(
 function badgeWords(action: Action): string {
   const label = ACTIONS[action.kind].label;
   if (action.kind === "wander" && action.away)
-    return `${label} · ${WANDER_DIRECTIONS.away.label.toLocaleLowerCase("pl")}`;
+    return `${label} · ${AWAY_TARGET}`;
   if (namesResource(action))
     return `${label} · ${namesInRow(
       namedResources(action).map((id) =>
