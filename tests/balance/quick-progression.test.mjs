@@ -306,6 +306,118 @@ test("the quick measurement gives what the full one does under its first table, 
   );
 });
 
+/**
+ * A full measurement narrowed to its maps, as the command `--full --maps` makes it, on `threads` threads:
+ * `result`, the map runs of the maps counted whole, `whole`, each `{ mapId, programId, seeds }`, the
+ * chunks of the other maps, `asked`, and the names of the saved results read or written, `saved`.
+ */
+function narrowedMeasurement(given, threads) {
+  return withMadeUp({}, async (overlay) => {
+    const { keyOf } = await takeFingerprint();
+    const whole = [];
+    const asked = [];
+    const saved = [];
+    const result = await withThreads(
+      { threads, overlays: [overlay] },
+      ({ count, measureProgram, programStocks }) =>
+        measureProgression({
+          ...optionsOf(given),
+          atOnce: threads,
+          runProgram: (measurement) => {
+            const { mapId, programId, seeds } = measurement;
+            whole.push({ mapId, programId, seeds: seeds.length });
+            return measureProgram(measurement);
+          },
+          runStocks: programStocks,
+          quick: {
+            namedWhole: true,
+            keyOf,
+            count: (name, args, request) => {
+              asked.push({ name, args, rank: request.rank });
+              return count(name, args, request);
+            },
+            read: (file) => void saved.push(file),
+            write: (file) => saved.push(file),
+          },
+        }),
+    );
+    return { result, whole, asked, saved };
+  });
+}
+
+/** How many seeds of map runs the chunks `asked` hold, by map and program, those of `left` maps left out. */
+function runsAsked(asked, left) {
+  const counts = {};
+  for (const { name, args, rank } of asked) {
+    if (name !== "runSeeds" || rank !== RANKS.map || left.includes(args.mapId))
+      continue;
+    const programId = Object.keys(PROGRAMS).find(
+      (id) => PROGRAMS[id] === args.program,
+    );
+    const key = `${args.mapId} ${programId ?? JSON.stringify(args.program)}`;
+    counts[key] = (counts[key] ?? 0) + args.seeds.length;
+  }
+  return counts;
+}
+
+// Catches a narrowed measurement that counts the maps before the named ones whole, one that stops a
+// program on a named map, one that gives another result than the full one, and one that takes or saves a
+// saved result.
+// decision: D-980 "Where the command of a full measurement names maps, those maps alone are played so, and every other map it measures, one that opens a named map included, is counted as in the quick measurement."
+// decision: D-980 "A map counted either way takes no saved result and saves none."
+// invariant: balance-instrument-threads
+test("a full measurement narrowed to maps gives what the one that counts every map whole does, and plays on the maps before them what the quick one plays", async () => {
+  const cases = {
+    "a wall with its thing, its opener not named": {
+      mapIds: ["quickWall"],
+      ...WALLS,
+    },
+    "a named map that opens another named one": {
+      mapIds: ["quickHill", "quickWall"],
+    },
+  };
+  for (const [name, given] of Object.entries(cases)) {
+    const full = await fullMeasurement(given);
+    for (const threads of [1, 3]) {
+      const message = `${name}, ${threads} threads`;
+      const { result, whole, asked, saved } = await narrowedMeasurement(
+        given,
+        threads,
+      );
+      for (const field of ["seeds", "rows", "maps", "comparisons", "others"])
+        assert.deepEqual(result[field], full[field], `${message}: ${field}`);
+      assert.equal(renderProgression(result), renderProgression(full), message);
+      assert.deepEqual(saved, [], message);
+      assert.deepEqual(
+        [...new Set(whole.map(({ mapId }) => mapId))].sort(),
+        [...given.mapIds].sort(),
+        message,
+      );
+      for (const mapId of given.mapIds)
+        for (const programId of Object.keys(PROGRAMS))
+          assert.ok(
+            whole.some(
+              (run) =>
+                run.mapId === mapId &&
+                run.programId === programId &&
+                run.seeds === SEEDS.length,
+            ),
+            `${message}: ${programId} on ${mapId}`,
+          );
+      for (const { args } of asked.filter(({ rank }) => rank === RANKS.map))
+        assert.ok(!given.mapIds.includes(args.mapId), `${message}: named map`);
+      if (threads === 1) {
+        const quick = await quickMeasurement(given);
+        assert.deepEqual(
+          runsAsked(asked, given.mapIds),
+          runsAsked(quick.asked, given.mapIds),
+          message,
+        );
+      }
+    }
+  }
+});
+
 // Catches a quick measurement that saves nothing, and one that plays a program where it does not count.
 // decision: D-980 "On each map the quick measurement plays the reference programs that count there (D-438), and in the comparison of a wall the program with the thing too (D-468), and it stops a program only once that program, were it to solve every seed left, could no longer match the share of the best of the programs it is chosen among."
 test("on a map the quick measurement plays the programs that count there alone, and counts one that can no longer match on some of the seeds only", async () => {

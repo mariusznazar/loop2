@@ -24,6 +24,11 @@ export type ArchetypeDef = {
   revealedBy?: Revelation;
   /** The tool a figure of the archetype leaves in the chest as the player meets it (D-541). */
   firstTool?: ItemId;
+  /**
+   * Whether the maps measured with this archetype alone give nothing to a measurement of the balance
+   * instrument with another one (D-982); the game reads it nowhere.
+   */
+  ownMapsFeedNoOther?: boolean;
 };
 
 /** A row with `hasNatureEnergy` read from its resource, so the two cannot disagree. */
@@ -80,6 +85,7 @@ const archetypes = {
     ],
     revealedBy: { kind: "met", archetype: "cook" },
     firstTool: "lantern",
+    ownMapsFeedNoOther: true,
   }),
   craftsman: withEnergyFlag({
     name: "Rzemieślnik",

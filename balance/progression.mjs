@@ -16,7 +16,8 @@
 // a list, as they are for a program whose map lays none of the ore it takes
 // (`balance/extraction-stock.mjs`, D-438, D-448, D-956, D-982). The full measurement counts every program
 // of the archetype on every map to the last seed; a program written for a later map is measured and
-// printed there too, and counts for nothing on it. The quick one plays on a map only the programs that
+// printed there too, and counts for nothing on it. A full one narrowed to maps does so on those alone
+// and counts every other map as the quick one does, with no saved result. The quick one plays on a map only the programs that
 // count there, stops one once it can no longer match the best share (`balance/best-share.mjs`), prints the
 // best one's row alone, and takes its results through the lines of `balance/lines.mjs`, where equal starts
 // are counted once and a saved result may stand in for a count (D-981); the best program of a map, its
@@ -379,7 +380,8 @@ export function programRow(measurement, stock, results) {
 
 /**
  * The counting of the full measurement: every program of `programIds` written for the archetype that
- * measures a map, on every map, to the last seed, by `runProgram` and `runStocks`. It offers what
+ * measures a map, on every map it is opened for, to the last seed, by `runProgram` and `runStocks`: every
+ * map of a full measurement, or of one narrowed to maps those alone. It offers what
  * `quickCounting` does, so a map and its comparisons are derived the same way in both: `stocked`, the
  * programs whose stocks a map brings out; `stocks`, those stocks; `measured`, the programs of a map
  * counted on every seed, each as `measureProgram` gives it; `shown`, the rows of them the first table
@@ -536,13 +538,17 @@ function quickPlaying({
 }
 
 /**
- * How a measurement counts: a function that opens the counting of one asker, `quickCounting` through
- * `lines` where they are given, and else `fullCounting`.
+ * How a measurement counts: a function that opens the counting of one asker about the map `mapId`,
+ * `quickCounting` through `lines` where they are given and the map is none of `wholeMaps`, and else
+ * `fullCounting`.
  */
-function countingBy({ lines, atOnce, ...options }) {
+function countingBy({ lines, atOnce, wholeMaps, ...options }) {
   if (lines === undefined) return () => fullCounting(options);
   const playing = quickPlaying(options);
-  return () => quickCounting({ lines, playing, atOnce });
+  return (mapId) =>
+    wholeMaps.includes(mapId)
+      ? fullCounting(options)
+      : quickCounting({ lines, playing, atOnce });
 }
 
 /**
@@ -566,7 +572,7 @@ async function measureMap({
   characters,
   takenBefore,
 }) {
-  const counting = openCounting();
+  const counting = openCounting(mapId);
   const practiceIn = practices[archetype];
   const candidates = candidatesOf({ before, practices });
   const stocked = counting.stocked({ mapId, archetype, wall });
@@ -681,7 +687,7 @@ async function withOpenerOf({
     measure(opener, archetype),
     takenBefore(opener, archetype),
   ]);
-  const counting = openCounting();
+  const counting = openCounting(mapId);
   const openerLeavesOutOre = leavesOutOre(MAPS[opener]);
   const withoutOre = openerLeavesOutOre || leavesOutOre(MAPS[mapId]);
   const openerPlayedWithOre =
@@ -839,7 +845,10 @@ function measuredByOthers(wanted) {
  * Without `quick` the measurement is the full one, which counts every program on every map to the last
  * seed; with it, the quick one, whose best program of each map, its row, `maps` and `comparisons` are
  * those of the full one (D-980). `quick` holds `count`, as `withThreads` gives it, and `keyOf`, as
- * `takeFingerprint` gives it, taken after the overlays are laid; and, each only where the caller has it,
+ * `takeFingerprint` gives it, taken after the overlays are laid; `namedWhole`, set for a full
+ * measurement narrowed to `mapIds`, which counts those maps as the full one does, by `runProgram` and
+ * `runStocks`, and every other map as the quick one does, taking and saving no saved result, so
+ * `read` and `write` are passed over (D-980); and, each only where the caller has it,
  * `read` and `write` as `openLines` takes them, `write` being given a record once the map or the
  * comparison that asked for its line is done, and again when a later one added to it, so that writes of
  * one file may overlap where `write` is asynchronous; and `lastBest`, the best program of each map last
@@ -890,9 +899,13 @@ export async function measureProgression({
     holderProgramIds,
   });
   const labels = programLabels(REFERENCE_PROGRAMS);
-  const lines = quick && openLines(quick);
+  const narrowed = quick?.namedWhole === true;
+  const lines =
+    quick &&
+    openLines(narrowed ? { keyOf: quick.keyOf, count: quick.count } : quick);
   const openCounting = countingBy({
     lines,
+    wholeMaps: narrowed ? mapIds : [],
     lastBest: quick?.lastBest,
     mapIds,
     programIds,

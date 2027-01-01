@@ -8,16 +8,16 @@
 // (D-982). It stands apart so that `balance/progression.mjs` and `balance/progression-refusals.mjs`
 // share one definition and neither imports the other.
 
-import { CREATED_ARCHETYPE } from "../dist/browser/sim/data/archetypes.js";
+import {
+  ARCHETYPES,
+  CREATED_ARCHETYPE,
+} from "../dist/browser/sim/data/archetypes.js";
 import { MAPS } from "../dist/browser/sim/data/maps.js";
 import {
   REFERENCE_PROGRAM_ARCHETYPES,
   REFERENCE_PROGRAM_MAPS,
 } from "../tests/sim/reference-programs.mjs";
 import { archetypeOf } from "./engine.mjs";
-
-// The archetype whose maps, where it alone measures them, give nothing to another one (D-982).
-const COOK = "cook";
 
 /** The archetype the reference program `programId` is written for, the mage where the file names none. */
 export function archetypeOfProgram(programId) {
@@ -70,15 +70,16 @@ export function mapsBefore(ladder, mapId) {
  * - `takenBefore(mapId, archetype)`: what the measurement of a map with `archetype` takes from the
  *   maps before it: `sources`, the measurements its candidates and suppliers come from, in the order of
  *   the maps, each map with `archetype` where that one measures it and else with the archetype of its
- *   data, a map the mage does not measure being none for the mage, and a map measured with the cook
- *   alone none for any other (D-982); and `practices`, by
+ *   data, a map the mage does not measure being none for the mage, and a map that gives nothing to
+ *   `archetype` none for it (`gives`); and `practices`, by
  *   archetype, for that one and each of the sources, the measurements whose first solvings give a
  *   character of it its practice, those with that archetype alone (D-438);
  * - `needed(mapIds)`: the measurements the maps of `mapIds` need, each with the archetype of its data,
  *   those of the maps that open them with the same one, and every one they take from, in the order of
  *   the maps;
  * - `gives(mapId, archetype)`: whether the map gives anything to a measurement with `archetype`, which
- *   one measured with the cook alone does only to the cook's (D-982);
+ *   one measured with a single archetype whose data mark `ownMapsFeedNoOther` does only to that one's,
+ *   as the cook's do (D-982);
  * - `beside(mapId)`: the other archetypes the map is measured with, but one for which some map it needs
  *   has no program that counts there, as where the caller names a part of the programs.
  */
@@ -92,8 +93,14 @@ export function charactersOf({ ladder, programIds }) {
         .map(archetypeOfProgram),
     ]),
   ];
-  const gives = (mapId, archetype) =>
-    archetype === COOK || !measuring(mapId).every((each) => each === COOK);
+  const gives = (mapId, archetype) => {
+    const [only, ...others] = measuring(mapId);
+    return (
+      others.length > 0 ||
+      only === archetype ||
+      !ARCHETYPES[only].ownMapsFeedNoOther
+    );
+  };
   const takenBefore = (mapId, archetype) => {
     const earlier = mapsBefore(ladder, mapId);
     const measuredWith = (each) =>
