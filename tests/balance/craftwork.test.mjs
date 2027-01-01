@@ -112,7 +112,7 @@ test("the lantern is the work of the mage alone", () => {
 
 // Catches the cook left out of the measurement of its map, or measured on a map whose data and whose
 // opened maps do not ask for it.
-test("the cook is measured on Las — rozstaje, on Las — wykrot and on the maps that open them, and on no other", () => {
+test("the cook is measured on Las — rozstaje, Las — wykrot, Zbocze — chata, Pustkowie — rozbity wóz and the maps that open them, and on no other", () => {
   const ladder = Object.keys(MAPS);
   const characters = charactersOf({
     ladder,
@@ -127,7 +127,14 @@ test("the cook is measured on Las — rozstaje, on Las — wykrot and on the map
     measured
       .filter(({ archetype }) => archetype === COOK)
       .map(({ mapId }) => mapId),
-    ["forestDeep", "forestPack", "forestCrossroads", "forestUprooted"],
+    [
+      "forestDeep",
+      "forestPack",
+      "forestCrossroads",
+      "slopeHut",
+      "wastelandWreck",
+      "forestUprooted",
+    ],
   );
 });
 
@@ -135,7 +142,12 @@ test("the cook is measured on Las — rozstaje, on Las — wykrot and on the map
 // decision: D-982 "A map measured with the cook alone is neither a candidate map nor a supplier for a map measured with another archetype, that of the craftsman included."
 test("the mage and the craftsman take the same from the maps before with and without the maps of the cook", () => {
   const ladder = Object.keys(MAPS);
-  const ofCook = ["forestCrossroads", "forestUprooted"];
+  const ofCook = [
+    "forestCrossroads",
+    "slopeHut",
+    "wastelandWreck",
+    "forestUprooted",
+  ];
   const without = ladder.filter((id) => !ofCook.includes(id));
   const programIds = Object.keys(REFERENCE_PROGRAMS);
   const standing = charactersOf({ ladder, programIds });
@@ -174,6 +186,8 @@ test("the lantern stands for the cook on the maps it is measured on, the mage me
     "forestDeep",
     "forestPack",
     "forestCrossroads",
+    "slopeHut",
+    "wastelandWreck",
     "forestUprooted",
   ])
     assert.equal(existsOnMap("lantern", mapId, COOK), true, mapId);
