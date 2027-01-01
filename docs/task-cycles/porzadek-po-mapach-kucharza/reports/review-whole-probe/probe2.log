@@ -1,0 +1,18 @@
+heavy: start after 0 s
+border {"seed":3,"m":109,"a":{"q":-4,"r":1},"b":{"q":-5,"r":2},"x":"forest","y":"wasteland"} [
+  '{"ok":true,"state":{"programs":[{"id":1,"name":"Program","kind":"map","program":'
+]
+﹣ race (1474.5958ms) # SKIP
+before ← Ala |  | Podróż |  | Minuta 109 (pauza) |  | Las · 4 kafelki od obozu |  | ▶︎ Wznów | 1× | 2× | Restart | Zakończ | Wędruj | TERAZ | Wędruj | reguła 1.1 · zostało 1 z 5 min | POTEM | Wędruj | regu 1
+sizes 64380 64380 64380 64380 64380 64380 64638 64638 64638 64638 64638 64635 64630 64630 64630 64623 64623 64623 64623 64725 64725 76764 84796 92820 96790 98588 101323 103589 104802 104864 105845 105706 105956 107216 107254 107118 106047 105036 103375 102069 100951 99802 98886 96429 94722 89942 86206 76066 60085 50928 50901 50484 50484 50484 50484 50484 50484 50890 50890 50890
+after ← Ala |  | Podróż |  | Minuta 112 |  | Pustkowie · 5 kafelków od obozu |  | ❚❚ Pauza | 1× | 2× | Restart | Zakończ | Wędruj | TERAZ | Wędruj | reguła 1.1 · zostało 3 z 5 min | POTEM | Wędruj | reguł
+✔ journey step (42821.8106ms)
+﹣ held clock (0.2274ms) # SKIP
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 45500.7624

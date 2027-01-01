@@ -1,0 +1,5 @@
+# Findings of the review of the whole change (reviewed head 3d52b1402)
+
+## Minor, within the task
+
+1. `foundations/decisions.md`, D-1352, against `balance/craftwork.mjs:195` (`winsCarcass`). Within the task. The binding sentence of D-1352 says without exception that a stock run of a candidate measured with the cook, on a map whose creature leaves the carcass, brings it out. After this change the instrument does not do so on a map that suppresses the dressing, and a new test holds that. The code is what the task asks for and follows D-120; the entry, which the task says stays as it is, is silent on the exception. Why it matters: a reader of D-1352 alone would take the new behaviour for a fault. No map of today's data suppresses the dressing, so nothing differs now. A half-sentence "where the map does not suppress the dressing (D-120)" would close it; it is an edit of a decision the task keeps, so leaving it is defensible. Evidence: the two texts; `tests/balance/meat-stock.test.mjs`, "on a map that suppresses the dressing, the cook's runs bring out no carcass".
