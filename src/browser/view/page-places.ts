@@ -172,7 +172,10 @@ export type PagePlacesOptions = {
 export type PagePlaces = {
   /** The header with the bar and the row of the failure, for the page to append to its root. */
   header: HTMLElement;
-  /** The block that holds the page's sentences and the waiting screen or the game, to append after the header. */
+  /**
+   * The block that holds the waiting screen, or the row of a journey that waits and the game, with the page's
+   * sentences over either, to append after the header.
+   */
   main: HTMLElement;
   /** The row of the failure, drawn and hidden at the start, for the page to show at an error (D-323, D-407). */
   failureRow: FailureRow;
@@ -271,7 +274,7 @@ export function createPagePlaces(options: PagePlacesOptions): PagePlaces {
       case "card":
         return [sentences.element];
       case "game":
-        return [sentences.element, next.view.element];
+        return [bar.sign, sentences.element, next.view.element];
     }
   }
 

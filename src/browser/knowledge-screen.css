@@ -226,7 +226,10 @@
 
 .knowledge-card-beside {
   position: sticky;
-  top: calc(var(--knowledge-bar-height) + var(--space-m));
+  top: calc(
+    var(--journey-sign-cover, 0px) + var(--knowledge-bar-height) +
+      var(--space-m)
+  );
   min-width: 0;
   overflow-wrap: break-word;
 }

@@ -1258,3 +1258,36 @@ test("a later step whose page still loads its fonts scrolls once they stand", as
     assert.deepEqual(scrolls, [{ top: 80 }]);
   });
 });
+
+// Catches a step that does not see the row of a waiting journey that sticks to the top of the window
+// (D-1472): its scroll would leave the element it lights up under the row.
+test("a step scrolls its element from under the row of a waiting journey that sticks over it", async () => {
+  await withPage(async ({ document, window }) => {
+    setPage(window, { width: 360, height: 640, scrollY: 1000 });
+    pageHeight(window, 3000);
+    const scrolls = recordScrolls(window);
+    const sign = document.createElement("div");
+    sign.className = "journey-sign";
+    const element = document.createElement("div");
+    document.body.append(sign, element);
+    measured(sign, { left: 0, top: 0, right: 360, bottom: 48 });
+    measured(element, { left: 8, top: 10, right: 352, bottom: 85 });
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    await inAct(() =>
+      root.render(
+        createElement(ReactTutorialStep, {
+          element,
+          later: true,
+          heading: "Podpowiedź",
+          title: "Pomarańczowy pasek",
+          text: TEXT,
+          main: { label: "Rozumiem", onClick: () => {} },
+        }),
+      ),
+    );
+    assert.deepEqual(scrolls, [{ top: 1000 - 38 }]);
+    await inAct(() => root.unmount());
+  });
+});

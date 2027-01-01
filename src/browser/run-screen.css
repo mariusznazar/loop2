@@ -476,6 +476,11 @@
     z-index: 3;
     margin-left: auto;
   }
+
+  /* A closed „⋯” scrolls under the row of a journey that waits, as the rest of the header does. */
+  :root:has(.journey-sign) .run-header .more-menu:not(:has(.more-menu-block)) {
+    z-index: auto;
+  }
 }
 
 /*
