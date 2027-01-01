@@ -15,6 +15,7 @@ import {
 } from "./page-setup.mjs";
 import { test } from "node:test";
 import { createGameView } from "../../dist/browser/view/game-view.js";
+import { LANDS } from "../../dist/browser/sim/data/lands.js";
 import { send } from "../../dist/browser/sim/game.js";
 import { createProgram } from "../../dist/browser/sim/programs.js";
 import { atCamp, setOff, T, tripProgram } from "../sim/journey-fixture.mjs";
@@ -96,7 +97,7 @@ test("the page holds „← Mapy”, the picture of the three lands with the tit
     );
     assert.equal(all(screen, ".journey-land-picture").length, 3);
     assert.equal(text(screen, ".journey-page-lands h3"), "Krainy");
-    assert.deepEqual(texts(screen, ".journey-page-lands li"), [
+    assert.deepEqual(texts(screen, ".journey-page-lands li > p:first-child"), [
       "Las — 0 do −9 °C, patyki i jedzenie",
       "Pustkowie — −13 do −22 °C, prawie nic",
       "Martwa strefa — 37 °C, magia nie działa",
@@ -276,4 +277,51 @@ test("after the player leaves Mapy and its pages, the switch and the card of a j
     await follow(address, "#/mapy");
     assert.deepEqual(pickedInSwitch(root), ["Cała drużyna"]);
   });
+});
+
+// Catches a land whose line does not name who attacks there from the nearest on, a land with nobody that
+// still has a line, and a page without the sentence on the distance.
+test("each land says who attacks in it and from how far, and below the list the page says what the distance does", async () => {
+  // decision: D-1470 "Under each land the page says who attacks there and from what distance, and under the list that the farther from the camp, the stronger the opponents are and the more often they attack."
+  const linesOf = (screen) =>
+    all(screen, ".journey-page-lands li").map(
+      (item) => item.querySelector(".journey-page-opponents")?.textContent,
+    );
+  await onJourneyPage(open(), ({ screen }) => {
+    assert.deepEqual(linesOf(screen), [
+      "napada lis, od 10 kafelków wilk, od 25 kafelków niedźwiedź",
+      "napada wilk, od 20 kafelków niedźwiedź",
+      "napada wilk",
+    ]);
+    assert.equal(
+      text(screen, ".journey-page-lands ul + p"),
+      "Im dalej od obozu, tym przeciwnicy są silniejsi i napadają częściej.",
+    );
+  });
+  const { forest, wasteland } = LANDS;
+  const [held, emptied] = [forest.attackers, wasteland.attackers];
+  const attacker = (id, fromTile) => ({
+    id,
+    fromTile,
+    chancePerMinute: 0.01,
+    cooldownMinutes: 120,
+  });
+  forest.attackers = [
+    attacker("bear", 21),
+    attacker("wolf", 1),
+    attacker("fox", 21),
+  ];
+  wasteland.attackers = [];
+  try {
+    await onJourneyPage(open(), ({ screen }) => {
+      assert.deepEqual(linesOf(screen), [
+        "napada od 1 kafelka wilk, od 21 kafelków niedźwiedź, od 21 kafelków lis",
+        undefined,
+        "napada wilk",
+      ]);
+    });
+  } finally {
+    forest.attackers = held;
+    wasteland.attackers = emptied;
+  }
 });

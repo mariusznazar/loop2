@@ -629,3 +629,14 @@ test("a throw of a weapon taken from the backpack names it twice, and a throw ne
     text,
   );
 });
+
+test("the line of a fight on a journey reads the health and the defence of the distance it began at", () => {
+  // decision: D-1512 "In a journey the health of the creature that the record of an encounter reads (D-147) is that of the distance from the camp where the fight began."
+  const text = mageText({
+    ...creature,
+    creatureId: "bear",
+    tilesToCamp: 25,
+    result: null,
+  });
+  assert.match(text, /^Napada niedźwiedź \(99\/99\)\./);
+});

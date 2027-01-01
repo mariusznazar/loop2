@@ -1,5 +1,6 @@
+import type { CreatureId } from "./creatures.js";
 import type { LandscapeKind } from "./landscape-words.js";
-import type { MapDef, RegionName } from "./map-defs.js";
+import type { MapAttackerDef, MapDef, RegionName } from "./map-defs.js";
 import type { MapId } from "./maps.js";
 import type { ResourceId } from "./resources.js";
 import type { SkillId } from "./skills.js";
@@ -17,6 +18,16 @@ export type LandResourceDef = {
   renewMinutes: Bound;
 };
 
+/**
+ * An opponent of a land on a journey (D-1161): the numbers of an attacker of a map, which here are
+ * those before the distance from the camp adds to them (D-1162), and the distance from the camp, in
+ * tiles, from which it attacks. No game map is bound by them.
+ */
+export type LandAttackerDef = MapAttackerDef & {
+  id: CreatureId;
+  fromTile: number;
+};
+
 export type LandDef = {
   /** The name the player reads. */
   name: string;
@@ -30,7 +41,12 @@ export type LandDef = {
   resources: readonly LandResourceDef[];
   /** The character skills the land suppresses, as a map's data list them (D-120). */
   suppresses: readonly SkillId[];
+  /** Who attacks in the land on a journey; the order is part of the draw. */
+  attackers: readonly LandAttackerDef[];
 };
+
+/** The quiet of every opponent of a journey before the distance from the camp shortens it. */
+const JOURNEY_QUIET_MINUTES = 120;
 
 /**
  * The lands of a journey. The bounds are the spread of the numbers of the game maps of each land, so
@@ -61,6 +77,26 @@ export const LANDS = {
       { id: "herb", chance: [0.4, 0.4], stock: [6, 6], renewMinutes: [60, 60] },
     ],
     suppresses: [],
+    attackers: [
+      {
+        id: "fox",
+        fromTile: 0,
+        chancePerMinute: 0.01,
+        cooldownMinutes: JOURNEY_QUIET_MINUTES,
+      },
+      {
+        id: "wolf",
+        fromTile: 10,
+        chancePerMinute: 0.01,
+        cooldownMinutes: JOURNEY_QUIET_MINUTES,
+      },
+      {
+        id: "bear",
+        fromTile: 25,
+        chancePerMinute: 0.005,
+        cooldownMinutes: JOURNEY_QUIET_MINUTES,
+      },
+    ],
   },
   wasteland: {
     name: "Pustkowie",
@@ -76,6 +112,20 @@ export const LANDS = {
       },
     ],
     suppresses: [],
+    attackers: [
+      {
+        id: "wolf",
+        fromTile: 0,
+        chancePerMinute: 0.01,
+        cooldownMinutes: JOURNEY_QUIET_MINUTES,
+      },
+      {
+        id: "bear",
+        fromTile: 20,
+        chancePerMinute: 0.005,
+        cooldownMinutes: JOURNEY_QUIET_MINUTES,
+      },
+    ],
   },
   deadZone: {
     name: "Martwa strefa",
@@ -114,6 +164,14 @@ export const LANDS = {
       "frostSpell",
       "enchanting",
     ],
+    attackers: [
+      {
+        id: "wolf",
+        fromTile: 0,
+        chancePerMinute: 0.01,
+        cooldownMinutes: JOURNEY_QUIET_MINUTES,
+      },
+    ],
   },
 } as const satisfies Record<string, LandDef>;
 
@@ -146,6 +204,18 @@ export const JOURNEY = {
   openedBy: "forestDeep",
   /** Game minutes to enter a tile, in every land. */
   stepMinutes: 5,
+  /** Game minutes the quiet before an attack is shorter for each tile from the camp. */
+  quietShorterPerTile: 2,
+  /**
+   * The shortest quiet the distance from the camp leads to; a flight by „Podmuch” halves it below this
+   * too (D-142).
+   */
+  shortestQuietMinutes: 40,
+  /**
+   * Percent of its number on a map that the health, each blow and the counterattack of an opponent grow
+   * by for each tile from the camp (D-1162).
+   */
+  opponentGrowthPercent: 2,
   /** Tiles across a patch of a land, between the centres of two patches that touch. */
   patchWidth: 8,
   /**
@@ -169,6 +239,9 @@ export const JOURNEY = {
 } as const satisfies {
   openedBy: MapId;
   stepMinutes: number;
+  quietShorterPerTile: number;
+  shortestQuietMinutes: number;
+  opponentGrowthPercent: number;
   patchWidth: number;
   patchStray: number;
   strayScale: number;

@@ -10,7 +10,6 @@ import {
   revealedTile,
   revealJourneyTile,
 } from "../../dist/browser/sim/journey-world.js";
-import { attackPossibleWithin } from "../../dist/browser/sim/attack-cooldown.js";
 import { judgeProgram } from "../../dist/browser/sim/program.js";
 import {
   aboutToEnter,
@@ -192,12 +191,4 @@ test("„Idź — ognisko” leads to the nearest campfire of the journey, and t
   const lit = withJourney(setOff(atCamp(program)), { campfires: [fire] });
   const { current } = advanceJourney(lit, 1).state.journey;
   assert.deepEqual(current.stepTo, { q: 0, r: 1 });
-});
-
-test("on a journey „Czas do możliwej napaści” is that of a map without attacks", () => {
-  const { journey } = setOff(atCamp(tripProgram({}, always(IDLE))));
-  assert.equal(attackPossibleWithin(journey, 999), false);
-  const quietMap = { ...journey, mapId: "forestEdge", tiles: [] };
-  delete quietMap.world;
-  assert.equal(attackPossibleWithin(quietMap, 999), false);
 });

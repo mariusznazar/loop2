@@ -121,3 +121,22 @@ test("in the minutes of a fight the world area puts the row right under the body
     assert.equal(calm.textContent.includes("Wytrzymałość"), false);
   });
 });
+
+test("in a journey the bar of health is full at the health of the distance the fight began at", async () => {
+  // decision: D-1264 "In a journey the health of the creature and the maximum of its bar are those of the distance from the camp where the fight began (D-1162)."
+  await withPage(async ({ document }) => {
+    const container = await draw(
+      document,
+      createElement(OpponentRow, {
+        strength: {
+          creatureId: "wolf",
+          tilesToCamp: 20,
+          character: { health: 90, stamina: 100 },
+          creature: { health: 17, stamina: 30 },
+        },
+      }),
+    );
+    // 24 × 1.4 = 33.6, up to 34, and 17 is half of it.
+    assert.deepEqual(valuesOf(container)[0], ["Zdrowie", "17", "0.5"]);
+  });
+});

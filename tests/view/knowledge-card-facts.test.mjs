@@ -182,7 +182,8 @@ test("a creature shows the open maps it attacks on as Skąd and its loot as Łup
     facts: [
       {
         name: "Skąd",
-        value: "Las — wataha, Zbocze, Las — jar, Las — wataha II, Las — wykrot",
+        value:
+          "Las — wataha, Zbocze, Las — jar, Las — wataha II, Las — wykrot, w podróży: Las, Pustkowie, Martwa strefa",
       },
       {
         name: "Łup",
@@ -199,7 +200,12 @@ test("a creature with no loot shows no Łup and no closing sentence", () => {
   assert.deepEqual(
     creatureFacts("fox", ["forestEdge", "forest", "forestDeep", "forestPack"]),
     {
-      facts: [{ name: "Skąd", value: "Las — głębiej, Las — głębiej II" }],
+      facts: [
+        {
+          name: "Skąd",
+          value: "Las — głębiej, Las — głębiej II, w podróży: Las",
+        },
+      ],
       closingSentence: false,
     },
   );
@@ -241,4 +247,24 @@ test("no fact of any action or creature breaks a number from its unit with an or
     ...Object.keys(CREATURES).flatMap((id) => creatureFacts(id, []).facts),
   ].map((fact) => fact.value);
   for (const value of values) assert.doesNotMatch(value, /\d /u, value);
+});
+
+// Catches a creature card that leaves out the lands of a journey it attacks in, names them before the
+// journeys are open, or joins them to the maps without a comma.
+test("with the journeys open, Skąd names after the maps the lands of a journey the creature attacks in", () => {
+  // decision: D-1513 "On the screen Wiedza „Skąd” of a creature names after the maps (D-416) the lands of a journey in which it attacks, once the journeys are open."
+  const from = (id, solved) =>
+    creatureFacts(id, solved).facts.find(({ name }) => name === "Skąd")?.value;
+  const open = ["forestEdge", "forest", "forestDeep", "forestPack"];
+  assert.equal(
+    from("wolf", open),
+    "Las — wataha, Zbocze, Las — jar, Las — wataha II, Las — wykrot, w podróży: Las, Pustkowie, Martwa strefa",
+  );
+  assert.equal(
+    from("fox", open),
+    "Las — głębiej, Las — głębiej II, w podróży: Las",
+  );
+  // No open map has the bear here, and the journeys are open.
+  assert.equal(from("bear", ["forestDeep"]), "w podróży: Las, Pustkowie");
+  assert.equal(from("bear", ["forestEdge", "forest"]), undefined);
 });

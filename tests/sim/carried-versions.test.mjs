@@ -1,15 +1,15 @@
-// The carried versions: one full document each of versions 24 to 51 carried into a new game,
+// The carried versions: one full document each of versions 24 to 52 carried into a new game,
 // what stayed of each and what was named as lost, the identifiers of the version 24 document found in
 // today's data, and the numbers at their edge and the former names made up beside it (D-206, D-213,
 // D-549). The documents of versions 24 to 29 stand in `carried-documents.mjs`, and those of
-// versions 30 to 51 in `carried-document-30.mjs`, `carried-document-31.mjs`,
+// versions 30 to 52 in `carried-document-30.mjs`, `carried-document-31.mjs`,
 // `carried-document-32.mjs`, `carried-document-33.mjs`, `carried-document-34.mjs`,
 // `carried-document-35.mjs`, `carried-document-36.mjs`, `carried-document-37.mjs`,
 // `carried-document-38.mjs`, `carried-document-39.mjs`, `carried-document-40.mjs`,
 // `carried-document-41.mjs`, `carried-document-42.mjs`, `carried-document-43.mjs`,
 // `carried-document-44.mjs`, `carried-document-45.mjs`, `carried-document-46.mjs`,
 // `carried-document-47.mjs`, `carried-document-48.mjs`, `carried-document-49.mjs`,
-// `carried-document-50.mjs` and `carried-document-51.mjs`.
+// `carried-document-50.mjs`, `carried-document-51.mjs` and `carried-document-52.mjs`.
 // invariant: save-version
 // invariant: saved-game-reader
 import assert from "node:assert/strict";
@@ -50,6 +50,7 @@ import { DOCUMENT_OF_48 } from "./carried-document-48.mjs";
 import { DOCUMENT_OF_49 } from "./carried-document-49.mjs";
 import { DOCUMENT_OF_50 } from "./carried-document-50.mjs";
 import { DOCUMENT_OF_51 } from "./carried-document-51.mjs";
+import { DOCUMENT_OF_52 } from "./carried-document-52.mjs";
 import { DOCUMENT_OF_30 } from "./carried-document-30.mjs";
 import { DOCUMENT_OF_31 } from "./carried-document-31.mjs";
 import { DOCUMENT_OF_32 } from "./carried-document-32.mjs";
@@ -1431,9 +1432,9 @@ test("the document of version 49 is carried with its programs, its functions and
   assert.deepEqual(state.loops, {});
 });
 
-for (const older of [DOCUMENT_OF_50, DOCUMENT_OF_51]) {
+for (const older of [DOCUMENT_OF_50, DOCUMENT_OF_51, DOCUMENT_OF_52]) {
   const { version, game } = older;
-  test(`the document of version ${version} is carried with its programs, its functions and the things of each „Idź” as they stood, its map run and its journey ended and the pace of journeys „1×”, and the strict load refuses it as of another version`, () => {
+  test(`the document of version ${version} is carried with its programs, its functions and the things of each „Idź” as they stood, its map run and its journey ended and its pace of journeys as it stood, and the strict load refuses it as of another version`, () => {
     // invariant: save-version
     // invariant: saved-game-reader
     // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
@@ -1446,7 +1447,7 @@ for (const older of [DOCUMENT_OF_50, DOCUMENT_OF_51]) {
     const { state, report } = carried(older);
     assert.equal(report.rescued, false);
     assert.deepEqual(report.lost, []);
-    // Both versions are written without the branch since taken out of the data, so no tree is emptied.
+    // These versions are written without the branch since taken out of the data, so no tree is emptied.
     assert.deepEqual(report.emptiedTrees, []);
     assert.equal(report.fightChanged, false);
     assert.deepEqual(characterNames(state), ["Ala", "Ola", "Ewa", "Ula"]);
@@ -1474,7 +1475,8 @@ for (const older of [DOCUMENT_OF_50, DOCUMENT_OF_51]) {
     // Its copy had no unsaved change, so the list keeps no program of it.
     assert.equal(report.keptJourneyProgram, null);
     assert.equal("journey" in state, false);
-    assert.equal(state.journeyPace, 1);
+    // A document of before the pace of journeys enters with „1×”.
+    assert.equal(state.journeyPace, game.journeyPace ?? 1);
     assert.deepEqual(state.loops, {});
   });
 }
