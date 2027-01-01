@@ -9716,7 +9716,7 @@ its encounter resolve, whether or not the backpack had room for what the attack 
 
 An attack of any creature, which names no creature, is a kind of revealing event too.
 
-An action that no event reveals yet has none there either and is marked so, and the Understanding of a new game does not hold it.
+An action or a condition that no event reveals and the journeys teach has none there either: it stands on the list of what the journeys teach, and the Understanding of a new game does not hold it.
 
 One thing may be revealed by more than one such event, and the first of them that happens reveals it.
 
@@ -9754,9 +9754,9 @@ maps, items, creatures, character skills and their numbers, not what reveals a t
 this decision the chain of revelations would have no place in the foundation, and each change would
 choose anew between the data files, as in the predecessor game, loop, whose data give each action, item and condition a field naming the event that reveals it, and the simulation's code. The place
 decides whether the discoveries added later, such as those of combat and of lighting a fire, are
-added by a change of data alone. An archetype is met at a place, so what reveals it stands with the map that holds the place. A thing may answer needs that the game shows in either order, as the condition on health answers both the bandage and an attack, so it names each of its events.
+added by a change of data alone. An archetype is met at a place, so what reveals it stands with the map that holds the place. A thing may answer needs that the game shows in either order, as the condition on health answers both the bandage and an attack, so it names each of its events. What the journeys teach and no event reveals has nothing to name in its data, so the one list that teaches it also keeps it out of a new game.
 *Rejected:* the whole chain of revelations in a table of its own, apart from the actions, items, conditions and creatures — a thing would be defined in one place and revealed in another; the chain written into
-the simulation's code — each later discovery would take a change of code; what was weighed for the place of what reveals an archetype is unknown; for the kind of event of an attack of any creature, the ways weighed stand in D-143; one event alone for the condition on health, the first gathered moss — one attacked before gathering moss fights without it — or the first bandage made or an attack — the condition comes only after the bandage is made; for an action that no event reveals yet, what was weighed is unknown.
+the simulation's code — each later discovery would take a change of code; what was weighed for the place of what reveals an archetype is unknown; for the kind of event of an attack of any creature, the ways weighed stand in D-143; one event alone for the condition on health, the first gathered moss — one attacked before gathering moss fights without it — or the first bandage made or an attack — the condition comes only after the bandage is made; for an action or a condition that no event reveals and the journeys teach, a mark in its row of the data beside the list of what the journeys teach — one entry would stand in two places, and one added to the list alone would be held by a new game.
 
 ### D-312 — How does the band of a discovery name the program rule the game wrote?
 

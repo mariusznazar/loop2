@@ -42,7 +42,7 @@ export type ConditionDef = {
   defaultItem?: ItemId;
   /**
    * The events that reveal the condition, the first that happens revealing it (D-128); absent for a
-   * condition known from the start of a new game.
+   * condition known from the start of a new game, and for one the journeys teach (`journey-opening.ts`).
    */
   revealedBy?: RevealedBy;
 };

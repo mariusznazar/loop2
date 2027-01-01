@@ -156,6 +156,7 @@ test("the solving that opens the journeys announces what a list of them names", 
 });
 
 test("what a list of the journeys names and no event reveals waits for the journeys", () => {
+  // decision: D-128 "An action or a condition that no event reveals and the journeys teach has none there either: it stands on the list of what the journeys teach, and the Understanding of a new game does not hold it."
   // „Eksploruj” and „Zawsze” have no revealing event, so the list alone can hold them back.
   const lessons = {
     actions: ["walkToCamp", "explore"],
