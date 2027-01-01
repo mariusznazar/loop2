@@ -85,6 +85,7 @@ const revealed = (state) => ({
 for (const each of CASES) {
   test(`the end window of „${each.map}” names those fed in its longest stretch`, () =>
     laid(each.id, () => {
+      // decision: D-135 "It keeps the longest stretch of game minutes in a row in which those fed on the map stayed fed too (D-369), and where the map asks for that (D-136) the window shows it under the longest streak against what the map asks, with a bar in the same form, whether the map was solved or not."
       const run = { ...sent().run, fedStreak: 0, longestFedStreak: 60 };
       assert.equal(longestFedLine(run, MAPS.forest).text, each.longest);
     }));
@@ -92,6 +93,7 @@ for (const each of CASES) {
   // Breaks: a warning that names the wanderers on every map, or the streak alone.
   test(`the editing of a rule in the copy on „${each.map}” warns of the time of those fed there`, () =>
     laid(each.id, () =>
+      // decision: D-302 "The rule panel of the copy a map run carries out reads „Zmiana zeruje passę tego przejścia.”, or, on a map whose condition asks for pieces made there (D-136), „Zmiana zeruje passę i licznik zamówienia.”, or, on a map whose condition asks for pieces extracted there, „Zmiana zeruje passę i licznik wydobycia.”, or, on a map whose condition asks that those fed there stay fed (D-136), „Zmiana zeruje passę i czas najedzonych wędrowców.” or „Zmiana zeruje passę i czas najedzonych rysiów.”, naming those on the map, and it says nothing of the firing counts."
       withPage(async ({ root }) => {
         const state = sent();
         const panel = createProgramPanel({}, "run", undefined, null);
@@ -107,6 +109,7 @@ for (const each of CASES) {
 
   test(`the drawing of „${each.map}” shows the icon of those fed there`, () =>
     laid(each.id, () => {
+      // decision: D-19 "From the entry on the drawing shows the icon of those fed on the map, which follows who they are, on their tile (D-1090) too, also where that tile is not revealed, with none of the tile's resources."
       const markup = renderToStaticMarkup(
         createElement(TerrainDrawing, {
           state: sent(),
@@ -124,6 +127,7 @@ for (const each of CASES) {
 
   test(`the list of revealed tiles of „${each.map}” names those fed there`, () =>
     laid(each.id, () => {
+      // decision: D-19 "The row of that tile in the list of revealed tiles names them, as „wędrowcy” or „rysie”."
       const rows = tileList(revealed(sent())).rows.filter((row) => row.fed);
       assert.deepEqual(
         rows.map((row) => row.fed),
