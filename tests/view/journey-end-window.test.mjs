@@ -288,6 +288,7 @@ function returnedWith(fields) {
 }
 
 test("after a return the record says „nowy rekord powrotu” only above the threshold of practice, and the line of the practice follows the loot", async () => {
+  // decision: D-1533 "The window at the end of a journey tells of a new record, compared with the records the character had before that journey, and after a return also what practice the journey paid or why it paid none."
   // decision: D-368 "The window stands at the end of a journey too, and says after a return and after a death how far from the camp the character went, and after a death also where it died."
   await withPage(async ({ document }) => {
     const cases = [
@@ -337,6 +338,7 @@ test("after a return the record says „nowy rekord powrotu” only above the th
 });
 
 test("after a death the record says „nowy rekord” only above the farthest from before the journey, and no line of the practice follows", async () => {
+  // decision: D-1533 "The window at the end of a journey tells of a new record, compared with the records the character had before that journey, and after a return also what practice the journey paid or why it paid none."
   await withPage(async ({ document }) => {
     const cases = [
       ["above", { farthestBefore: 20, farthest: 21 }, " · nowy rekord"],

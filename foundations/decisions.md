@@ -5295,9 +5295,8 @@ A character whose earning loop waits for the things of its list „Zabierz” (D
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-244 · derives from D-245 · derives from D-1004 · narrows D-39 · narrows D-274 · derives from D-179 · narrows D-280 · narrows D-330 · narrows D-520
-- **Verification:** No invariant checks this. `tests/view/journey-records-card.test.mjs` checks the line of the records of journeys on the card of Siedziba: absent while „Najdalej” is 0, both records once it is above 0, and its place under the state and „Zatrzymaj” of an earning loop. No test checks where the button of the header card stands in either layout. An agent compares a change with the rest:
-  - complies: the card on Siedziba of a character that has been 31 tiles from the camp giving both records in one line
-  - violates: a line of two zeros on the card of a new character; the records in the header card of the screen Postać
+- **Verification:** No invariant and no test checks where the button of the header card stands in either
+  layout, that the screen Postać gives no records of journeys, or that after a stop of its earning loop the line says what the character does at the camp.
 - **Origin:** none
 
 *Rationale:* the screen did not say what a character at the camp or in a manual map run does, only what one in an earning loop does, and the predecessor game, loop, shows that under the facts of the character. The line always stands in the header card, beside the name and the archetype, so the player finds it in one place whatever the character does, and it says the state in one line, in the words the game already uses for a map run and an earning loop. The way back to a map run is „Wróć do przejścia” on the menu bar (D-280), and a character is sent from the screen Mapy (D-53), so the header card takes no button for either, while the card on Siedziba of the character of a manual map run leads back to it with „Podejrzyj wyprawę”, so that each card on Siedziba holds the action of its state; at a character at the camp, the one that can be sent, the card holds the main button to the catalogue of maps, on the screen Postać and on Siedziba, since „Wybierz mapę” as a link on the screen Postać merged with everything around it and a new player did not find the way, so the player who looks at such a character finds the way to a map where the character is; the words of the earning loop stay those of D-244. The card on Siedziba shows the same line, so the player sees what each character does at a glance, a character in a manual map run included, as loop's tile says it under the name. At the camp the line says besides what the character does or why its work stops, since the player looks there to see what to bring: food, fuel or room in the chest. Accepted with it: in a map run and in an earning loop the line does not say which action the character carries out now; with several characters at the camp each card repeats „W obozie” and holds its own main button, so Siedziba then holds several main buttons; „Podejrzyj wyprawę” is a second way back to a map run beside „Wróć do przejścia”. The card of a character on a map run, in an earning loop or a manual map run, takes the green frame and the green dot of loop's tile, since the character is active now, so that a character away from the camp shows on the screen by its colour at a glance; that frame speaks of the map run, not of the text in the card, so it is no frame at a text either, and it identifies a state of the card, as the frame of a discovery's plaque identifies what the plaque shows, so it takes the threshold of 3:1 of a part of a graphic against what it touches; the card has no background of its own, so it touches `panel` and, under the pointer, `highlight`, on both of which `positive` already keeps the 4.5:1 of its text, so the frame adds no pair to check. The dot belongs to the line of what the character does and goes with it, so it stands before that line in the header card of the screen Postać as on the card on Siedziba, as the mockups of both screens draw it. Accepted with it: the colour repeats what the line of what the character does says beside it, and in an earning loop the green frame stands beside the red „Zatrzymaj”. A character whose earning loop waits works at the camp, so it takes the look of one there and says what it does, while it still has its loop, which „Zatrzymaj” stops and which keeps it from being sent; a button to the maps would lead it nowhere. The records of journeys show on the card once the character has been farther than the camp; accepted with it: the player sees no numbers before sending someone.
@@ -6235,7 +6234,9 @@ The styleguide of the browser view, `guidelines/styleguide-browser-view.md`, hol
 - **Scope:** browser-view · agent-workflow
 - **Based on:** none
 - **Relations:** none
-- **Verification:** No invariant checks this. `tests/quality/test_styleguide_length.py` checks that the styleguide holds its limit of characters and names this decision when it does not. No test checks that only a change of this decision raises the limit, only when no repeated text is left to remove, or that no rule is moved out of the repository to meet it. An agent compares a change with the rest:
+- **Verification:** No invariant and no test checks that only a change of this decision raises the
+  limit, only when no repeated text is left to remove, and that no rule is moved out of the
+  repository to meet it. An agent compares a change with that part:
   - complies: a change that makes room for a new requirement by removing text the styleguide repeats
   - violates: the limit its test holds raised with this decision unchanged; rules of the styleguide moved into a note outside the repository to make room
 - **Origin:** none
@@ -7338,9 +7339,7 @@ The used uses return one at a time on one clock: a death that uses up a use of a
 - **Based on:** none
 - **Relations:** derives from D-179 · narrows D-189 · derives from D-438
 - **Verification:** invariants: trip-run-end · resurrection-renewal · death-settled-once ·
-  catch-up-death-moment · catch-up-state. The tests `tests/sim/journey-practice.test.mjs` (a death that takes all the practice of a character zeroes „Najdalej z powrotem” alone) and `tests/sim/saved-game-records.test.mjs` („Najdalej” stays after a death) check parts of what a death does to the records of journeys. An agent compares a change with the rest:
-  - complies: a death in an earning loop with no use of the resurrection left setting „Najdalej z powrotem” to 0 and keeping „Najdalej”
-  - violates: a death that takes all practice leaving „Najdalej z powrotem” as it was
+  catch-up-death-moment · catch-up-state.
 - **Origin:** none
 
 *Rationale:* Items carried are at risk on the attempt; items left with the team survive it. Without a cost death means nothing, and dying in the earning loop becomes the norm. The stake holds on every map run — in the earning loop as on a manual try at a hard map — so a night can be lost. Rebuilding goes through work: a new character sent to a solved map grows practice as a side effect, and better programs and a fuller chest shorten it each time. The resurrection is a valve with a few uses, paid back in real time and by a new map solved: a failed try at a wall costs the player what was carried in and, at worst, a wait of hours before the next protected try, and the progression never needs the player's absence (D-438). At a wall where each try succeeds with a share of 25% and every failed try ends in death, 3 uses let the wall fall within one sitting on the uses alone in 58% of sittings, and a full stock returns 12 hours after the first death when one use returns every 4 hours; that is a calculation, and both numbers are lines of the balance data, to be corrected when the walls are measured. The resurrection is numbers of the account and no item; restoring a use by making an item is a later direction, not built. A death in a manual map run of a solved map costs as any other, and the discoveries of that map run enter the Understanding as in any map run the player starts. A use of the resurrection does not save the map run: the map run ends in death as it did, the character loses what it carried and the map run pays nothing; a use of the resurrection guards against what death takes „also” — all practice, every rank bought and the rise of the generation number — and is used up in doing so. The practice gathered at an earning loop is lost with the rest when a death with no use left stops it. The resurrection is the account's, one for all the characters, so a new character made for one risky try does not escape the stake of death that the resurrection weighs: the death of any character with practice takes a use from every character until it returns. A character with no practice has nothing for a resurrection to guard, so its death uses none up and takes it nothing more; otherwise the first death of a new character, which is near certain on the first map, would take a use from the whole team until it returned, would give that character the generation number of a death that cost it nothing and would stop its earning loop. The practice gathered at the earning loop counts as the character's practice, since a death with no use left takes it, so a new character that has gathered practice at its earning loop is guarded. The use returned at a first completion comes for a success, not ahead of each map, which is why it is not the rejected resurrection per map: each map returns a use at most once, and a full stock gains nothing from it. The clock of the other used uses runs on at a completion, so a player who saw the next use due in some hours sees it still, with one use more. Accepted with it: each new map gives the account one use for its next try; the characters of a team no longer weigh a resurrection one by one, and the death of one takes a use from the others; a judging of a program on twelve fixed seeds of a map (D-439) shows at no cost where the program loses before the earning loop, but it covers its twelve seeds alone, so an earning loop on other seeds may still cost the character all its practice when none of its uses is left. A judging can help assess the risk on the seeds it checks, but no result of it promises that a program is safe on every seed. The reset is a penalty while a character that dies with no use left comes back with the same archetype, and that is enough, because without it death costs nothing; a later direction, not built, is a death that brings a character of other predispositions, the reset then being a new run and no penalty for the same one. The gear is no part of what the character carried (D-183), and it is taken by a death only when no use of the resurrection is left, so a death that the resurrection covers costs the character none of what it wears, wields and has at hand, and the gear is lost by the same deaths as the practice. The death of a character with no practice yet takes its gear as well when no use is left, so that a new character cannot be sent with a good piece at no risk, though it takes nothing else besides what it carried. Accepted with it: a new character, whom the exception of this decision keeps from losing its progress, loses what the player put on it.
@@ -8862,9 +8861,14 @@ A character on a journey gets a branch rank bought at any moment of the journey,
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-191 · derives from D-179 · derives from D-1160
-- **Verification:** No invariant and no test checks no purchase in the map-run view. An agent compares a change with that part:
-  - complies: the screen of a map run holding no „Kup”
-  - violates: a „Kup” beside the program of a map run
+- **Verification:** No invariant and no test checks no purchase in the map-run view, that a rank
+  bought for a travelling character after its journey has ended acts from its next start, or that a
+  manual map run going on closes the purchases of a travelling character. An agent compares a change
+  with those parts:
+  - complies: the screen of a map run holding no „Kup”; „Kup” refused to a travelling character while
+    a manual map run goes on
+  - violates: a „Kup” beside the program of a map run; a rank bought after a journey has ended
+    changing the skills that the ended journey holds
 - **Origin:** none
 
 *Rationale:* Purchases belong beside the character's skills, and a map run keeps the skills with which it starts; in the predecessor game's test a purchase touched neither the map run nor the program. Accepted with it: a small change of the rule of buying, so that points can be spent while a character earns. A player who goes from a map run that waits, or has ended, to its character in one click (D-280) spends there the points of practice, those the map run paid at its completion among them, and the map run keeps the skills of its start, so the purchase changes nothing in it; „Restart” repeats the attempt it replaces with the same skills. While a manual map run goes on the player stands on its screen, since leaving it pauses it (D-283) and a loaded one comes back paused (D-212), so the refusal while it goes on shows on no screen Postać. Accepted with it: a player who buys a rank in the wait and presses „Restart” does not see the rank act, which the sentence at „Umiejętności” says (D-287). A character whose earning loop waits is in no map run, so no skills of a start hold there. A journey goes on out of sight and meets what the player did not foresee, so a rank bought on the way acts at once and the player can answer what the character met; accepted with it: it pays to keep points for a hard place instead of spending them before setting off.
@@ -9040,9 +9044,7 @@ While a journey of the character goes on, paused or not, the game takes back non
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-200 · derives from D-493 · derives from D-179
-- **Verification:** No invariant checks this. `tests/sim/journey-purchases.test.mjs` checks that a take-back is refused while the journey goes on, paused or not, and taken after its end; `tests/view/journey-skills-tab.test.mjs` checks „Cofnij” inactive while it goes on. An agent compares a change with the rest:
-  - complies: „Cofnij” inactive at the character of a paused journey and active again once the journey has ended
-  - violates: a rank taken back while the journey of its character goes on
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The points of a skill buy less than its whole tree, so a character specialises, and a pick that cannot be undone would make a wrong choice final. Taking back one rank works as the purchase does, in the other direction, and corrects one choice without rebuilding the tree. Taking back costs nothing, so the player tries layouts of branches freely; where play shows that a choice of a branch weighs nothing, a price comes in later. A character whose earning loop waits is in no map run, so nothing keeps the rank.
@@ -13726,9 +13728,7 @@ The switch also picks whose records of journeys the strip „Podróż” shows (
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-54 · derives from D-325 · derives from D-489 · derives from D-1470
-- **Verification:** No invariant checks this. `tests/view/journey-strip.test.mjs` checks that the strip gives the records of the character the switch picks, with „Cała drużyna” the farthest, and of equal records the first of the team. An agent compares a change with the rest:
-  - complies: a pick of the second character changing the records the strip says to its own
-  - violates: the strip saying the records of one character whatever the switch picks
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a player who leads a second character wants to know where it can still gain practice (D-489), which the maps of the whole team do not tell, so without the switch the player opens the maps one by one, the more tiresome the more characters the team has. One character picked at a time shows what it completed beside what only somebody else did. Accepted with it: the screen does not say who completed a map, and a player who leads mostly the second character picks it again at each entry to the screen.
@@ -13951,11 +13951,12 @@ While the game state holds a journey, one that has ended included, the screen Po
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-55 · derives from D-200 · derives from D-453 · derives from D-492
-- **Verification:** No invariant checks this. `tests/view/journey-skills-tab.test.mjs` checks „Kup” on a journey that goes on, „Cofnij” inactive with its sentence while it goes on, and no sentence after the journey; `tests/sim/journey-purchases.test.mjs` checks the take-back refused on a going journey. An agent compares a change with the rest:
+- **Verification:** No invariant and no test checks what Siedziba keeps active, or what the screen
+  Postać keeps active besides „Kup”. An agent compares a change with that part:
   - complies: while a map run of Las waits in a pause, „Załóż” on Siedziba creating a character and
-    „Zatrzymaj” on the screen Postać stopping another character's earning loop; the tab „Umiejętności” of the character of a journey that has ended holding no sentence of the journey
+    „Zatrzymaj” on the screen Postać stopping another character's earning loop
   - violates: Siedziba or the screen Postać blocking an act the simulation allows, such as „Załóż”
-    or „Zatrzymaj”, while a manual map run waits or has ended; the tab „Umiejętności” saying during a journey that a rank bought acts from the next one
+    or „Zatrzymaj”, while a manual map run waits or has ended
 - **Origin:** none
 
 *Rationale:* one sentence, true both while the map run waits and after its end, says why the buttons
@@ -14506,7 +14507,7 @@ The window stands at the end of a journey too, and says after a return and after
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-62 · derives from D-132 · narrows D-40
-- **Verification:** No invariant checks this. `tests/browser/end-window.test.mjs` checks that with many maps opened every button stands in sight in both layouts, and that on a low screen the frame still holds a line of the report and every button. No test checks the menu bar and the row of warnings staying above the window, or the place of the sections. An agent compares a change with the rest:
+- **Verification:** No invariant and no test checks the menu bar and the row of warnings staying above the window, the place of the sections, or the middle part scrolling while the buttons stay fixed. An agent compares a change with that part:
   - complies: after a completion of Las the menu bar and the row of warnings standing above the window; the sections of why under the line „Do skrzynki: …”; with many rules that never fired the sections scrolling while „Restart”, „Zakończ” and „Otwarte: Las — głębiej →” stay fixed at the bottom of the window
   - violates: the window covering the menu bar; a section of why standing above the line of what the end gave or cost; the buttons scrolling away with the sections
 - **Origin:** none
@@ -17893,9 +17894,7 @@ The page of a journey says, in a section of its own above the lands, both record
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-53 · derives from D-325 · derives from D-329 · derives from D-1471 · derives from D-1161 · derives from D-1530 · derives from D-1531
-- **Verification:** No invariant checks this. `tests/view/journey-strip.test.mjs` checks the records on the strip; `tests/view/journey-page.test.mjs` checks both records of the character picked in the card, that the section follows that pick, and that no section stands with no pick. An agent compares a change with the rest:
-  - complies: the strip with „Cała drużyna” picked giving the records of the character that has been farthest; the page saying of a new character two distances of 0
-  - violates: a strip with records of 0 in place of the names of the lands; the sentence on practice standing in the card „Wyślij w podróż”
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* A character goes on a journey from the screen it goes to a map from. The strip and the page say the records where the player chooses whom to send, and the page names the opponents before the player sets off, so that a program can be prepared for them. Accepted with it: with the whole team picked, the records of the other characters do not show; three lines and a sentence more, and the player knows of the bear before it meets one. Before the journeys open no strip stands, and the cost accepted is that nothing tells the player that journeys exist.
@@ -18110,11 +18109,12 @@ A journey going on when a saved game state is carried to a new version (D-206) e
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-183 · derives from D-190 · derives from D-206 · derives from D-402 · derives from D-1160
-- **Verification:** invariants: journey-practice. No invariant and no test checks that a step onto the
-  tile of the camp ends a journey well with its loot in the chest, or what „Zakończ” and „Restart” cost.
-  An agent compares a change with that part:
-  - complies: a step onto the tile of the camp on the way elsewhere ending the journey with its loot in the chest
-  - violates: a journey ended by „Zakończ” away from the camp bringing its loot to the chest
+- **Verification:** invariants: journey-practice. No invariant and no test checks that a step onto
+  the tile of the camp by an action other than „Idź” ends a journey well. An agent compares a change
+  with that part:
+  - complies: a „Wędruj” that steps onto the tile of the camp ending the journey with its loot in the
+    chest
+  - violates: a journey going on after „Wędruj” has taken the character onto the tile of the camp
 - **Origin:** none
 
 *Rationale:* A return pays only for ground farther than the character has come back from, so practice from a journey asks the character to go on farther and come home, and a walk over ground already walked and left pays none.
@@ -18131,9 +18131,7 @@ Both records stay with the character when its saved game state is carried to a n
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-190 · derives from D-206 · derives from D-402 · derives from D-1166
-- **Verification:** No invariant checks this decision. The tests `tests/sim/saved-game-records.test.mjs` (a new character at 0 and 0; „Najdalej” rising at once and staying after „Zakończ”, „Restart” and a death; the load refusing records out of their order), `tests/sim/reset-scope.test.mjs` (a reset of „Mapy” closes a journey and leaves „Najdalej” as it rose) and `tests/view/journey-records-card.test.mjs` (both records on the card of Siedziba) check parts of it. An agent compares a change with the rest:
-  - complies: a journey ended in death 30 tiles from the camp leaving „Najdalej” 30 and „Najdalej z powrotem” as it was; a reset of „Mapy” alone leaving both records
-  - violates: „Najdalej” raised only at a return or a death; a reset of „Mapy” alone setting the records to zero
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The records tell the player how far each character has been and from how far it came back, and the second sets what a journey pays (D-1530). Accepted with a reset of „Mapy”: the maps then pay practice from the start again, while a journey pays only beyond the threshold that stands.
@@ -18146,9 +18144,10 @@ The player may change the program during a journey, and the change alters neithe
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-164 · derives from D-1530 · derives from D-1531
-- **Verification:** No invariant checks this decision. The test `tests/sim/journey-practice.test.mjs` (a change of the program on the way changes neither the records nor the practice) checks part of it. An agent compares a change with the rest:
-  - complies: a program saved in the middle of a journey leaving its gathered practice and loot as they were
-  - violates: a switch of the program during a journey that empties what the journey has gathered
+- **Verification:** No invariant and no test checks that a change of the program during a journey
+  leaves its loot as it was. An agent compares a change with that part:
+  - complies: a program saved in the middle of a journey leaving what the backpack holds
+  - violates: a switch of the program during a journey that empties the backpack
 - **Origin:** none
 
 *Rationale:* A player who watches a journey mends a known mistake and uses a discovery at once, at no cost to what the journey has brought so far.
@@ -18161,9 +18160,7 @@ The window at the end of a journey tells of a new record, compared with the reco
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-368 · derives from D-1530 · derives from D-1531
-- **Verification:** No invariant checks this decision. `tests/view/journey-end-window.test.mjs` checks the record of a return against the threshold of practice, the record of a death against the farthest from before the journey, and that a death that took all practice shows no line of practice. An agent compares a change with the rest:
-  - complies: after a return from farther than „Najdalej z powrotem” stood at the start, the window telling of a new record of return; after a near return, the window saying why no practice was paid
-  - violates: the window comparing the journey with the records it has itself raised; a line of practice after a death
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The player reads at the end whether the character went farther than before and why the journey paid what it paid. Accepted with it: the window after a map run says nothing of practice, so the two windows differ.

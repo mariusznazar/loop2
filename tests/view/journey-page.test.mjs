@@ -302,6 +302,7 @@ const ownSection = (screen) => screen.querySelector(".journey-page-own");
 // Catches a page that lacks the section of the picked character, its two records, or the sentence on what gives
 // practice, and one that says a record of 0 as nothing.
 test("the page says both records of the character picked in the card, and beyond what distance practice comes", async () => {
+  // decision: D-1531 "The player sees both at the character in Siedziba and where it is sent on a journey."
   // decision: D-1470 "The page of a journey says, in a section of its own above the lands, both records of the character picked in the card and beyond which distance from the camp what it does earns practice (D-1530)."
   const state = withRecords(open(), { Ala: [31, 18], Ola: [5, 2] });
   await onJourneyPage(state, ({ screen }) => {

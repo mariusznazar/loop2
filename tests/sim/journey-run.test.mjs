@@ -74,6 +74,7 @@ const landOf = ({ journey }) =>
   journeyTile(journey.seed, journey.character.at).land;
 
 test("a program leads the character from the camp over the border of two lands and back, and its loot goes to the chest", (t) => {
+  // decision: D-1530 "A journey ends well only when the character walks back to the camp, any step onto the tile of the camp ending it, and each such return brings its loot to the chest."
   nobodyAttacks(t);
   // decision: D-71 "On a journey the return to the camp is checked in place of completion, so a death of cold or hunger in that game minute is a death."
   // decision: D-1010 "After a journey that ended with the return to the camp, „Zakończ” brings the character back with the satiety and nature energy at the end of the journey."
@@ -497,6 +498,7 @@ test("the program of the start becomes the character's map program", () => {
 });
 
 test("„Zakończ” in the middle loses the backpack and the practice, uses no resurrection and brings the gear back", () => {
+  // decision: D-1530 "„Zakończ” and „Restart” cost what they cost on a game map (D-183)."
   // decision: D-183 "When „Zakończ” or „Restart” ends a map run before completion, or „Zatrzymaj” stops an earning loop in the middle of a map run, that map run's carried items — brought in, gathered or left by a beaten attack — are lost."
   const program = tripProgram(
     {

@@ -144,6 +144,7 @@ test("the first count takes the form of „kafelek” the journey screen gives i
 // Catches a card that gives the line to a character whose records stand at zero while another character
 // has been out, and a card that shows nothing of a character that has been farther than the camp (D-447).
 test("the card of a character that has been farther than the camp carries the line, and the card of one that has not carries none", async () => {
+  // decision: D-1531 "The player sees both at the character in Siedziba and where it is sent on a journey."
   // decision: D-447 "Once „Najdalej” exceeds 0, the card on Siedziba gives both journey records in one line, and Postać neither."
   await withPage(async (page) => {
     const state = withCharacter(teamOf(2), 1, {

@@ -105,6 +105,7 @@ test("a new character has 0 and 0, and a journey started by it binds 0 and 0", (
 });
 
 test("„Najdalej” of the character follows the journey at once, and stays after „Zakończ”", () => {
+  // decision: D-1531 "Each character keeps two distances from the camp, each the fewest steps between a tile and the camp and never the steps the character made"
   // decision: D-1531 "„Najdalej” rises as the character goes and stays after every end of a journey"
   let state = setOff(atCamp(WANDERING));
   let farthestStood = 0;
@@ -150,6 +151,7 @@ test("a journey binds the records of its start, keeps them, and a record above i
 });
 
 test("„Najdalej” stays after „Restart”, and the new journey binds it", () => {
+  // decision: D-1531 "„Najdalej” rises as the character goes and stays after every end of a journey, also after „Zakończ”, „Restart” and a reset that keeps the character."
   const going = passed(setOff(atCamp(WANDERING)), 60);
   const reached = going.journey.farthest;
   assert.ok(reached > 0, "precondition: the journey went out");
@@ -161,6 +163,7 @@ test("„Najdalej” stays after „Restart”, and the new journey binds it", (
 });
 
 test("„Najdalej” stays after a death, and the saved game keeps it", () => {
+  // decision: D-1531 "Each character keeps two distances from the camp, each the fewest steps between a tile and the camp and never the steps the character made"
   // decision: D-1531 "„Najdalej” rises as the character goes and stays after every end of a journey"
   const { last } = toItsEnd(setOff(practised(atCamp(WANDERING))));
   assert.ok(last.journey.death, "precondition: the journey ends in a death");

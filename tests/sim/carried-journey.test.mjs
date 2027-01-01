@@ -465,6 +465,7 @@ for (const [document, records] of [
   [WITH_JOURNEY, { farthest: 9, farthestReturn: 5 }],
 ])
   test(`a journey of version ${document.version} that goes on pays its practice and raises both records`, () => {
+    // decision: D-1531 "Each character keeps two distances from the camp, each the fewest steps between a tile and the camp and never the steps the character made"
     const answer = carriedOf(document);
     const before = document.game.team.characters.find(({ id }) => id === ULA);
     assert.deepEqual(practiceOf(ulaOf(answer)), {

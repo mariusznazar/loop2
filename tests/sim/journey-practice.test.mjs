@@ -264,6 +264,7 @@ test("the next journey takes its threshold from the record the return raised, �
 });
 
 test("a change of the program on the way changes neither the records nor the practice", () => {
+  // decision: D-1532 "The player may change the program during a journey, and the change alters neither the records nor the practice nor the loot of the journey."
   const midway = walked(setOff(game(AWAY)), 0, (j) => j.minute < 60);
   const { journey } = midway.state;
   const other = { ...journey.copy, program: tripProgram({}, always(WANDER)) };
@@ -328,6 +329,7 @@ const DEATHS = {
 
 for (const [name, dies] of Object.entries(DEATHS))
   test(`a death of a ${name} that takes all practice zeroes „Najdalej z powrotem” alone`, () => {
+    // decision: D-1531 "A death that takes all the practice of the character sets „Najdalej z powrotem” to zero and leaves „Najdalej”."
     // decision: D-190 "A death that takes all the practice of the character also sets its „Najdalej z powrotem” to zero and leaves its „Najdalej” (D-1531)."
     const trained = changed(practised(atCamp(AWAY)), RECORDS);
     const lost = dies(noneLeft(trained));
