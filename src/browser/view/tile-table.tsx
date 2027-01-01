@@ -1,15 +1,17 @@
 /**
  * The table of revealed tiles in React (D-19, D-70, D-125, D-311, D-385): a column per resource of
- * the map, a row per revealed tile with its stock, and a last cell with the name of those fed when they
- * stand on the tile, then the state of the furnace, the campfire and the burning items standing on it. It stands in the area with the tabs
+ * the map, on a journey of every land, a row per revealed tile with its stock, and a last cell with
+ * the name of those fed when they stand on the tile, then the state of the furnace, the campfire and
+ * the burning items standing on it. It stands in the area with the tabs
  * of the screen of a map run, away from the drawing, and shares the hovered tile with it: a hovered
  * row reports its tile's key through `onHover` and the row of the hovered tile is marked. The
  * hovered tile's key is the screen's, not the table's. It imports the pure `tileList` and builds no
  * element after the pattern of a DOM module (D-265). Nothing runs when the module is imported.
  */
-import { Fragment } from "react";
+import { Fragment, memo } from "react";
+import { sameData } from "../sim/program-lookup.js";
 import type { GameState } from "../sim/types.js";
-import { tileKey, tileList } from "./tile-list.js";
+import { tileKey, tileList, type TileListRow } from "./tile-list.js";
 import { GameIcon } from "./controls/react-game-icon.js";
 
 /** What the screen gives the table; every render gives it whole. */
@@ -27,6 +29,37 @@ export type TileTableProps = {
  * so a cell too wide for its area breaks at the separator and never inside a text.
  */
 const SEPARATOR = " · ";
+
+/**
+ * The row of one revealed tile. Rendered anew only where what it shows changed, so that the long table
+ * of a journey keeps up with its game minutes.
+ */
+const TableRow = memo(function TableRow({
+  row,
+  marked,
+}: {
+  row: TileListRow;
+  marked: boolean;
+}) {
+  return (
+    <tr data-tile={tileKey(row)} className={marked ? "hovered" : undefined}>
+      <th scope="row">{row.label}</th>
+      {row.cells.map((value, index) => (
+        <td key={index}>{value}</td>
+      ))}
+      <td className="tile-fire">
+        {[...(row.fed === null ? [] : [row.fed]), ...row.fire].map(
+          (text, index) => (
+            <Fragment key={index}>
+              {index === 0 ? null : SEPARATOR}
+              <span className="tile-fire-text">{text}</span>
+            </Fragment>
+          ),
+        )}
+      </td>
+    </tr>
+  );
+}, sameData);
 
 /** The table; the listeners sit on the table, so they do not depend on its rows. */
 export function TileTable({ state, hovered, onHover }: TileTableProps) {
@@ -59,28 +92,7 @@ export function TileTable({ state, hovered, onHover }: TileTableProps) {
       <tbody>
         {list.rows.map((row) => {
           const key = tileKey(row);
-          return (
-            <tr
-              key={key}
-              data-tile={key}
-              className={key === hovered ? "hovered" : undefined}
-            >
-              <th scope="row">{row.label}</th>
-              {row.cells.map((value, index) => (
-                <td key={list.columns[index].resource}>{value}</td>
-              ))}
-              <td className="tile-fire">
-                {[...(row.fed === null ? [] : [row.fed]), ...row.fire].map(
-                  (text, index) => (
-                    <Fragment key={index}>
-                      {index === 0 ? null : SEPARATOR}
-                      <span className="tile-fire-text">{text}</span>
-                    </Fragment>
-                  ),
-                )}
-              </td>
-            </tr>
-          );
+          return <TableRow key={key} row={row} marked={key === hovered} />;
         })}
       </tbody>
     </table>

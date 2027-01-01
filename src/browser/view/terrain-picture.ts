@@ -2,12 +2,15 @@ import { ARCHETYPES } from "../sim/data/archetypes.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { FED_GROUP } from "../sim/data/fed-people.js";
 import { FURNACE } from "../sim/data/furnace.js";
-import { MAPS } from "../sim/data/maps.js";
+import type { LandId } from "../sim/data/lands.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import type { ResourceId } from "../sim/data/resources.js";
 import { fedTile } from "../sim/fed.js";
 import { hexCenter, hexCorners, sameHex } from "../sim/hex.js";
-import type { GameState } from "../sim/types.js";
+import { CAMP } from "../sim/journey-tiles.js";
+import { shownRun } from "../sim/outing.js";
+import type { GameState, Hex, ShownRun } from "../sim/types.js";
+import { resourceOrder, seenTiles, type SeenTile } from "./tile-list.js";
 
 /** Where an icon is drawn. */
 export type PictureIconPlace = {
@@ -31,11 +34,14 @@ export type PictureTile = {
   /** SVG polygon points. */
   points: string;
   revealed: boolean;
+  /** The land of a revealed tile of a journey, whose colour it takes (D-41). */
+  land?: LandId;
   icons: PictureIcon[];
   /**
    * The icon of the campfire standing on the tile, or null: its own icon while the campfire burns
    * and the extinguished campfire's while it has no minutes left, never lit included, and never
-   * its minutes (D-19, D-70); it is never dimmed (D-41).
+   * its minutes (D-19, D-70); it is never dimmed (D-41). On the tile of the camp of a journey it is
+   * the one large campfire that marks the camp.
    */
   campfire: PictureIconPlace | null;
   /**
@@ -62,9 +68,15 @@ export type PictureTile = {
 export type TerrainPicture = {
   width: number;
   height: number;
-  /** Shift added to hex coordinates so the whole drawing starts at 0,0. */
+  /** Shift added to hex coordinates so the whole drawing starts at 0,0; none on a journey. */
   offsetX: number;
   offsetY: number;
+  /**
+   * Where the drawing of a journey starts, since its tiles stand around the camp and do not move as
+   * the world grows; absent on a map, which starts at 0,0.
+   */
+  left?: number;
+  top?: number;
   tiles: PictureTile[];
 };
 
@@ -104,103 +116,203 @@ export function iconPlaces(
   });
 }
 
+/** What stands on a tile besides its resources, each by its icon, and the outline around it. */
+type Standing = {
+  campfire: string | null;
+  archetype: string | null;
+  furnace: string | null;
+  fed: string | null;
+  outline: PictureTile["outline"];
+};
+
+function standingOn(
+  run: ShownRun,
+  fedAt: Hex | null,
+  tile: SeenTile,
+): Standing {
+  // A campfire stands only on a revealed tile (D-72).
+  const campfire = tile.revealed
+    ? run.campfires.find((c) => sameHex(c.at, tile.at))
+    : undefined;
+  // The figure of an archetype stands on a revealed tile only while the map run carries it (D-543).
+  const figure =
+    tile.revealed && run.figure !== null && sameHex(run.figure.at, tile.at)
+      ? run.figure
+      : null;
+  return {
+    campfire:
+      campfire === undefined
+        ? null
+        : campfire.minutesLeft > 0
+          ? CAMPFIRE.icon
+          : CAMPFIRE.extinguished.icon,
+    archetype: figure === null ? null : ARCHETYPES[figure.archetype].icon,
+    // The furnace is seen from the entry, so its tile need not be revealed (D-993).
+    furnace:
+      run.furnace !== null && sameHex(run.furnace.at, tile.at)
+        ? FURNACE.icon
+        : null,
+    // Those fed stand on their tile from the entry too, as the furnace does (D-19, D-1090).
+    fed: fedAt !== null && sameHex(fedAt, tile.at) ? FED_GROUP.icon : null,
+    outline: sameHex(tile.at, run.character.at)
+      ? "character"
+      : run.current?.stepTo && sameHex(tile.at, run.current.stepTo)
+        ? "stepTarget"
+        : null,
+  };
+}
+
+/** The tile with its icons in their places around the centre cx, cy. */
+function pictureTile(
+  tile: SeenTile,
+  standing: Standing,
+  resources: readonly ResourceId[],
+  size: number,
+  cx: number,
+  cy: number,
+): PictureTile {
+  const points = hexCorners(size)
+    .map((k) => `${cx + k.x},${cy + k.y}`)
+    .join(" ");
+  const present = tile.revealed
+    ? resources.filter((id) => Object.hasOwn(tile.stock, id))
+    : [];
+  // The icons that follow those of the resources, in this order; an absent one takes no place.
+  const others = [
+    standing.campfire,
+    standing.archetype,
+    standing.furnace,
+    standing.fed,
+  ];
+  const count = present.length + others.filter((icon) => icon !== null).length;
+  // The square the icons of a tile share, see `ICON_SQUARE`.
+  const places = iconPlaces(count, cx, cy, size * ICON_SQUARE);
+  const icons = present.map((resource, i): PictureIcon => ({
+    resource,
+    icon: RESOURCES[resource].icon,
+    ...places[i],
+    dimmed: tile.stock[resource] === 0,
+  }));
+  let next = present.length;
+  const [campfire, archetype, furnace, fed] = others.map((icon) =>
+    icon === null ? null : { icon, ...places[next++] },
+  );
+  return {
+    col: tile.col,
+    row: tile.row,
+    points,
+    revealed: tile.revealed,
+    ...(tile.land === undefined ? {} : { land: tile.land }),
+    icons,
+    campfire,
+    archetype,
+    furnace,
+    fed,
+    outline: standing.outline,
+  };
+}
+
 /**
- * The terrain of the map run as plain data for drawing; pure, no DOM, no number of stock or of the
+ * The tile of the camp: one large campfire in its middle, whatever burns there, and no resource, since
+ * none lies there (D-1167).
+ */
+function campTile(
+  tile: SeenTile,
+  standing: Standing,
+  size: number,
+  cx: number,
+  cy: number,
+): PictureTile {
+  const bare = { ...standing, campfire: null, archetype: null };
+  // Twice the square, so that the one place of it is as wide as the square itself.
+  const [place] = iconPlaces(1, cx, cy, 2 * size * ICON_SQUARE);
+  return {
+    ...pictureTile(tile, bare, [], size, cx, cy),
+    campfire: { icon: CAMPFIRE.icon, ...place },
+  };
+}
+
+/**
+ * The drawn tiles of a journey, each with what it was drawn from beside the tile itself, so that a game
+ * minute draws anew only the tiles it changed and a large world keeps up.
+ */
+const drawnOfJourney = new WeakMap<
+  SeenTile,
+  { from: string; drawn: PictureTile }
+>();
+
+/** The revealed tiles of a journey with the ring around them, placed around the camp. */
+function journeyPicture(
+  run: ShownRun,
+  tiles: readonly SeenTile[],
+  size: number,
+): TerrainPicture {
+  const resources = resourceOrder(run);
+  const corners = hexCorners(size);
+  let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+  const drawnTiles = tiles.map((tile) => {
+    const centre = hexCenter(tile.at, size);
+    for (const corner of corners) {
+      left = Math.min(left, centre.x + corner.x);
+      right = Math.max(right, centre.x + corner.x);
+      top = Math.min(top, centre.y + corner.y);
+      bottom = Math.max(bottom, centre.y + corner.y);
+    }
+    const standing = standingOn(run, null, tile);
+    const from = JSON.stringify([size, standing]);
+    const kept = drawnOfJourney.get(tile);
+    if (kept?.from === from) return kept.drawn;
+    const drawn =
+      tile.revealed && sameHex(tile.at, CAMP)
+        ? campTile(tile, standing, size, centre.x, centre.y)
+        : pictureTile(tile, standing, resources, size, centre.x, centre.y);
+    drawnOfJourney.set(tile, { from, drawn });
+    return drawn;
+  });
+  return {
+    width: right - left,
+    height: bottom - top,
+    offsetX: 0,
+    offsetY: 0,
+    left,
+    top,
+    tiles: drawnTiles,
+  };
+}
+
+/**
+ * The terrain of the run as plain data for drawing; pure, no DOM, no number of stock or of the
  * minutes of a campfire or the furnace. A burning stick is not drawn: it stands only in the list of revealed tiles.
  */
 export function terrainPicture(
   state: GameState,
   size = TILE_SIZE,
 ): TerrainPicture {
-  const run = state.run;
+  const run = shownRun(state);
   if (!run) return { width: 0, height: 0, offsetX: 0, offsetY: 0, tiles: [] };
+  const seen = seenTiles(run);
+  if ("world" in run) return journeyPicture(run, seen, size);
 
   const corners = hexCorners(size);
-  const centres = run.tiles.map((tile) => hexCenter(tile.at, size));
+  const centres = seen.map((tile) => hexCenter(tile.at, size));
   const xs = centres.flatMap((c) => corners.map((k) => c.x + k.x));
   const ys = centres.flatMap((c) => corners.map((k) => c.y + k.y));
   const offsetX = -Math.min(...xs);
   const offsetY = -Math.min(...ys);
 
   // Icons follow the order of the resources in the run's map data, as the tile list does.
-  const resourceOrder: ResourceId[] = MAPS[run.mapId].resources.map(
-    ({ id }) => id,
-  );
-  // The square the icons of a tile share, see `ICON_SQUARE`.
-  const iconBox = size * ICON_SQUARE;
+  const resources = resourceOrder(run);
   const fedAt = fedTile(run);
-  const tiles = run.tiles.map((tile, index): PictureTile => {
-    const centre = centres[index];
-    const cx = centre.x + offsetX;
-    const cy = centre.y + offsetY;
-    const points = corners.map((k) => `${cx + k.x},${cy + k.y}`).join(" ");
-    const present = tile.revealed
-      ? resourceOrder.filter((id) => Object.hasOwn(tile.stock, id))
-      : [];
-    // A campfire stands only on a revealed tile (D-72); its icon follows the resources' icons.
-    const campfireHere = tile.revealed
-      ? run.campfires.find((c) => sameHex(c.at, tile.at))
-      : undefined;
-    // The figure of an archetype stands on a revealed tile only while the map run carries it (D-543).
-    const figureHere =
-      tile.revealed && run.figure !== null && sameHex(run.figure.at, tile.at)
-        ? run.figure
-        : null;
-    // The furnace is seen from the entry, so its tile need not be revealed (D-993).
-    const furnaceHere =
-      run.furnace !== null && sameHex(run.furnace.at, tile.at);
-    // Those fed stand on their tile from the entry too, as the furnace does (D-19, D-1090).
-    const fedHere = fedAt !== null && sameHex(fedAt, tile.at);
-    const campfireSlot = present.length;
-    const figureSlot = campfireSlot + (campfireHere === undefined ? 0 : 1);
-    const furnaceSlot = figureSlot + (figureHere === null ? 0 : 1);
-    const fedSlot = furnaceSlot + (furnaceHere ? 1 : 0);
-    const places = iconPlaces(fedSlot + (fedHere ? 1 : 0), cx, cy, iconBox);
-    const icons = present.map((resource, i): PictureIcon => ({
-      resource,
-      icon: RESOURCES[resource].icon,
-      ...places[i],
-      dimmed: tile.stock[resource] === 0,
-    }));
-    const campfire =
-      campfireHere === undefined
-        ? null
-        : {
-            icon:
-              campfireHere.minutesLeft > 0
-                ? CAMPFIRE.icon
-                : CAMPFIRE.extinguished.icon,
-            ...places[campfireSlot],
-          };
-    const archetype =
-      figureHere === null
-        ? null
-        : {
-            icon: ARCHETYPES[figureHere.archetype].icon,
-            ...places[figureSlot],
-          };
-    const furnace = furnaceHere
-      ? { icon: FURNACE.icon, ...places[furnaceSlot] }
-      : null;
-    const fed = fedHere ? { icon: FED_GROUP.icon, ...places[fedSlot] } : null;
-    const outline = sameHex(tile.at, run.character.at)
-      ? "character"
-      : run.current?.stepTo && sameHex(tile.at, run.current.stepTo)
-        ? "stepTarget"
-        : null;
-    return {
-      col: tile.col,
-      row: tile.row,
-      points,
-      revealed: tile.revealed,
-      icons,
-      campfire,
-      archetype,
-      furnace,
-      fed,
-      outline,
-    };
-  });
+  const tiles = seen.map((tile, index) =>
+    pictureTile(
+      tile,
+      standingOn(run, fedAt, tile),
+      resources,
+      size,
+      centres[index].x + offsetX,
+      centres[index].y + offsetY,
+    ),
+  );
 
   return {
     width: Math.max(...xs) + offsetX,

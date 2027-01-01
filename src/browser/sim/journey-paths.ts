@@ -8,7 +8,7 @@ import type { Hex } from "./types.js";
 export type JourneyWay = { tile: Hex; minutes: number; next: Hex };
 
 /** The six tiles beside a tile, as steps from it, in the order that settles ties: row, then column. */
-const BESIDE: readonly Hex[] = [
+export const BESIDE: readonly Hex[] = [
   { q: 0, r: -1 },
   { q: 1, r: -1 },
   { q: -1, r: 0 },

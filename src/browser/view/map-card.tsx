@@ -2,7 +2,8 @@
  * The card „Rysunek mapy” of the goods of the world: the drawing of the game map, the line of the
  * marked tile under it and, in the computer layout, „Powiększ” in the row of the heading, which opens
  * the same two large in a window in the middle of the screen (D-1100). The marked tile is the
- * screen's, so the two drawings, their lines and the table of revealed tiles mark one tile. Whether
+ * screen's, so the two drawings, their lines and the table of revealed tiles mark one tile. Under each
+ * drawing of a journey stands the legend of the colours of its lands. Whether
  * the window stands is a state of this card; the screen tells it through its `ref` that the player
  * has left, and the card closes the window itself where the phone layout or the end-of-run window
  * leaves it no place. Nothing runs when the module is imported.
@@ -15,10 +16,12 @@ import {
   type Ref,
   type RefObject,
 } from "react";
+import { LANDS } from "../sim/data/lands.js";
+import { shownRun } from "../sim/outing.js";
 import { ReactButton } from "./controls/react-button.js";
 import { OverScreen } from "./over-screen.js";
 import { TerrainDrawing } from "./terrain-drawing.js";
-import { tileLine } from "./tile-list.js";
+import { JOURNEY_LANDS, tileLine } from "./tile-list.js";
 import type { GameState } from "../sim/types.js";
 
 const CAPTION = "Rysunek mapy";
@@ -38,6 +41,22 @@ type MapViewProps = {
   onHover: (key: string | null) => void;
   onTap: (key: string | null) => void;
 };
+
+/** The legend of the colours of the lands under a drawing of a journey; nothing under that of a map. */
+function LandLegend({ state }: { state: GameState }) {
+  const run = shownRun(state);
+  if (run === null || !("world" in run)) return null;
+  return (
+    <ul className="land-legend">
+      {JOURNEY_LANDS.map((land) => (
+        <li key={land}>
+          <span className={`land-swatch land-${land}`} aria-hidden="true" />
+          {LANDS[land].name}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /**
  * The window of the large map. A drawing taken off the page under the cursor sends no pointerleave,
@@ -84,6 +103,7 @@ function MapWindow({
           onTap={onTap}
         />
       </div>
+      <LandLegend state={state} />
       {/* The line keeps its room while empty, so the drawing keeps its size under the cursor. */}
       <p className="tile-line">{line}</p>
     </OverScreen>
@@ -152,6 +172,7 @@ export function MapCard({
           onTap={onTap}
         />
       </div>
+      <LandLegend state={state} />
       {line === null ? null : <p className="tile-line">{line}</p>}
       {open ? (
         <MapWindow
