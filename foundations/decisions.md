@@ -4197,10 +4197,12 @@ The game also saves the game state right after a hint of the tutorial (D-482) co
 
 The open game also saves every 5 real minutes where the work at the camp (D-1004) changed the game state. It saves too right after a reading of the clock or a catch-up in which an earning loop set off after waiting for the things of its list „Zabierz” (D-179), with one save for that result.
 
+The game saves in a journey at the same moments as in a manual map run, its return, the character's death and every 30 real seconds while it passes among them.
+
 - **Scope:** browser-view
 - **Based on:** visibilitychange-hidden-last-event · fetch-keepalive-body-quota
 - **Relations:** derives from D-482 · derives from D-1004 · derives from D-179
-- **Verification:** No invariant and no test checks that a reading of the open game that ended map
+- **Verification:** No invariant and no test checks the moments of saving in a journey. No invariant and no test checks that a reading of the open game that ended map
   runs of several earning loops brings one save, or that nothing waits for the last save at the closing
   of a tab. An agent compares a change with that part:
   - complies: a reading of the clock whose result ended map runs of two earning loops followed by
@@ -4247,7 +4249,7 @@ map run passes instead of every 30 real seconds — the same as every 30 real se
 16× a request every less than 2 real seconds, up to 16 saves of about 9.8 KB each, about 157 KB
 together, in each half real minute at 16×, which is 480 game minutes, measured as D-208 measures a save, by the product's own
 measurement, whose record is not open to a reader of the repository, while closing the tab takes at
-most 30 game minutes at every pace; for the saves after a carrying, a restore and a reset of a part and for the game standing still, what was weighed is unknown; for the save every 5 real minutes of the work at the camp, no cost to the product known; for the save as an earning loop sets off after waiting, what was weighed is unknown.
+most 30 game minutes at every pace; for the saves after a carrying, a restore and a reset of a part and for the game standing still, what was weighed is unknown; for the save every 5 real minutes of the work at the camp, no cost to the product known; for the save as an earning loop sets off after waiting, what was weighed is unknown; for the saves of a journey, what was weighed is unknown.
 
 ### D-208 — What does the player see of saving the game state?
 
@@ -4666,17 +4668,19 @@ The first beaten attack of a creature is such an event too: a thing held that th
 
 A carried character holds every skill its archetype teaches today, one its document lacks with practice 0, and a skill its archetype no longer teaches is lost and named (D-96).
 
+It adds the action „Idź — obóz” too where the carried game has the map „Las — głębiej” solved (D-118).
+
 - **Scope:** simulation
 - **Based on:** none
-- **Relations:** derives from D-128 · derives from D-206 · narrows D-118 · narrows D-195
-- **Verification:** invariants: understanding-order. No invariant and no test checks what carrying adds for an archetype with an event of its own. An agent compares a change with that part:
+- **Relations:** derives from D-128 · derives from D-206 · narrows D-118 · narrows D-195 · derives from D-118
+- **Verification:** invariants: understanding-order. No invariant and no test checks that carrying adds „Idź — obóz”. No invariant and no test checks what carrying adds for an archetype with an event of its own. An agent compares a change with that part:
   - complies: a carried game that holds neither an archetype that the data add with an event of its
     own nor a character of it getting no such archetype
   - violates: such an archetype given to a carried game that holds neither it nor a character of it
 - **Origin:** none
 
 *Rationale:* the event that reveals a new entry may lie behind the player for good, so without this a saved game state from before the entry would never get it. Only what follows from the discovery itself is added, so that the game tells the player nothing it cannot know the player met. A carried character is the proof that the player knows its archetype and the trees it practised. An action that only the crafting of one named item reveals is no guess but the proof of that crafting. Accepted with it: whoever later changes what reveals such an action has to settle whether it still proves the crafting. A thing that only the beating of one creature reveals is the proof of that beating in the same way, so a player who beat a wolf before the carcasses came gets them at the load.
-*Rejected:* nothing added — a saved game state from before a new tree would never get it; for what follows from a carried character and for an archetype with an event of its own, what was weighed is unknown; for an attack of any creature, what was weighed is unknown; for the crafting that a held action proves, nothing proved, the player getting „Zaklnij płomykiem” only with the next weapon crafted — less code, but a player that already has a weapon does not see its enchanting until the craftsman makes another; for an entry that more than one event reveals, what was weighed is unknown; for the beating that a held thing proves, what was weighed is unknown.
+*Rejected:* nothing added — a saved game state from before a new tree would never get it; for what follows from a carried character and for an archetype with an event of its own, what was weighed is unknown; for an attack of any creature, what was weighed is unknown; for the crafting that a held action proves, nothing proved, the player getting „Zaklnij płomykiem” only with the next weapon crafted — less code, but a player that already has a weapon does not see its enchanting until the craftsman makes another; for an entry that more than one event reveals, what was weighed is unknown; for the beating that a held thing proves, what was weighed is unknown; for „Idź — obóz”, what was weighed is unknown.
 
 ### D-549 — Where does the name of an element that left the game's data stay?
 
@@ -4971,10 +4975,12 @@ apart from these, and after them the page opens Siedziba.
 
 The address `#/programy/funkcja/{n}` names the screen Programy with the function of the number {n} (D-165) open, and with no such function it opens `#/programy`.
 
+`#/mapy/podroz` names the page of a journey, and `#/postac/{n}/podroz` the screen of the journey of the character of the number {n}.
+
 - **Scope:** browser-view
 - **Based on:** uri-fragment-in-requests
 - **Relations:** derives from D-280
-- **Verification:** invariants: page-address-fragment.
+- **Verification:** invariants: page-address-fragment. No invariant and no test checks the two addresses of a journey.
 - **Origin:** none
 
 *Rationale:* the server hands out files, so a screen reached by the fragment survives a refresh, and
@@ -4993,7 +4999,7 @@ character has its own map run; a screen „Nie ma takiego miejsca” — the bac
 „Zakończ”; `#/mapy` for the address of a map that is not on the list, reading „the nearest one” as
 the screen Mapy, as `#/programy/{n}` with no program opens `#/programy` and as loop goes back to the
 list of maps for a map it does not know — the player would stay by the maps, but the address of a
-map would become a case of its own, apart from „any other”, which opens Siedziba; for the sentences on functions, what was weighed is unknown.
+map would become a case of its own, apart from „any other”, which opens Siedziba; for the sentences on functions, what was weighed is unknown; for the addresses of a journey, what was weighed is unknown.
 
 ### D-282 — What do the screens leave room for from the start?
 
@@ -5485,16 +5491,18 @@ The background `plate-function` means that what stands on it is a use of a funct
 
 In the browser view `character` means that here is the character and here it is going, the target of its current move told from its place by shape, a thin dashed line in place of a thick solid one, never by colour; `tile-hidden` means a place not yet known, `tile-revealed` a place known, whose icons say what lies there, and `tile-edge` the border between tiles of either kind. `link-highlight` means that this tile and this row of the list of revealed tiles are the same place, `depleted` that what was here is gone, and `focus` that here is where the player is, using the game by keyboard.
 
+On the drawing of the map of a journey a place known takes the colour of its land in place of that of `tile-revealed`, the colour the scene gives that land, with a role for each land.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: design-token-contrast. No invariant and no test checks what line or colour the stylesheet gives the outlines, the line around a marked tile and the tiles, or what `tile-edge` and `focus` mean. An agent compares a change with that part:
+- **Verification:** invariants: design-token-contrast. No invariant and no test checks the colour a known tile of a journey takes. No invariant and no test checks what line or colour the stylesheet gives the outlines, the line around a marked tile and the tiles, or what `tile-edge` and `focus` mean. An agent compares a change with that part:
   - complies: the target of the current move drawn as a thin dashed line in `character`; the line around a hovered revealed tile drawn in `link-highlight`, the tile's own colour unchanged
   - violates: the target of the current move drawn in a colour of its own; a hovered tile filled with another colour
 - **Origin:** none
 
 *Rationale:* The character's place and the target of its current move are one figure, the character and where it goes, so one role carries both, with one meaning, and the drawing tells them apart by shape. The tiles keep the grid of loop: unknown tiles dark and empty, known ones lighter with the icons of their resources, an icon dimmed at a stock of zero. Known tiles are grey with light icons, which keeps the outline of the character readable on them. A dimmed icon has no contrast threshold, because the number zero stands in the list beside the tile, and the ring of the focus differs from the frame of a chosen button.
-*Rejected:* a colour of its own for the target of the current move — a second colour for one figure; light known tiles with dark icons — the outline of the character would have a contrast of 1.1:1 against them.
+*Rejected:* a colour of its own for the target of the current move — a second colour for one figure; light known tiles with dark icons — the outline of the character would have a contrast of 1.1:1 against them; for the colours of the lands, what was weighed is unknown.
 
 ### D-42 — Which accessibility requirements does the browser view keep?
 
@@ -5508,6 +5516,8 @@ Each fill of the bar of the button of a cell of the body row (D-44), `positive`,
 
 The name of a variable of a function, in `text-strong`, has a contrast ratio of at least 4.5:1 on `variable-field`, and the underline `variable-place` has at least 3:1 against `page`, `panel` and `highlight` (D-1208).
 
+Each role of a land on the drawing of a journey (D-41) has a contrast ratio of at least 3:1 against `tile-hidden` too.
+
 - **Scope:** browser-view
 - **Based on:** wcag-text-contrast · wcag-non-text-contrast · wcag-three-flashes · wcag-focus-visible
 - **Relations:** none
@@ -5517,7 +5527,7 @@ The name of a variable of a function, in `text-strong`, has a contrast ratio of 
 - **Origin:** none
 
 *Rationale:* No law or contract binds the accessibility of loop2's user interface; basic accessibility is the product's own choice where it adds little work, and it stays cheap when kept from the start. Four criteria are taken for now, and it is not known when the rest will be taken up. The contrast check knows nothing of the size of the text on a pair, so it holds every pair to the threshold of normal text, and disabled text falls under the criterion's exception for an inactive component. The dark bar of a program rule says that nothing is going on, so it is held to no threshold, while the green and the amber bar keep the threshold of the text roles they share a colour with. A scene scaled up passes the area below which flashing is allowed, and the setting for reduced motion does not answer that, so the criterion on flashing is kept as its own. The fills of the bar of the button of a cell of the body row are parts of a graphic that shows a value, so each takes the threshold of 3:1 against its track, as the bars the game already has do. The accent stands as text and as lines, frames and fills on the same three backgrounds, so the threshold of text on them holds all its uses with one pair each, and the dark text of the main button stands on the amber fill as text stands on a background, as it does on the fill `selected` of the button in force of a switch of joined buttons, so it keeps the same threshold there. What lies dimmed under a step of a first visit or under a window cannot be used while it stands, as an inactive part of the interface, which the criterion of text contrast exempts; under a step of a later moment the dimmed screen stays in use, which that exception does not reach, and this is accepted, since such a step stands only until its button or the end of its moment. A label on a picture keeps the criterion too, but the pixels under it change with the picture, so the eye in the game judges it where the check of tokens cannot. The switch of a setting takes the colours its mockup draws (D-40), and with them this reading of 1.4.11, its ratios computed by the formula of WCAG 2.2 from the values of the roles it takes, which are the colours of its mockup but for `control-border`, lighter than the mockup's frame for this decision: its frame, in `control-border` while it is off, at 3.42:1 against `panel`, shows that here is a control, and its knob against its track, at 3.26:1 while it is off, and the fill of its track, at 8.48:1 against `panel` while it is on, show whether it is on, so the track of a switch that is off, at 2.36:1 against `panel`, needs no threshold of its own, while the knob against it is what shows the state and keeps 3:1 as a pair of its own. While it is on, its frame stands in `selected`, which keeps no threshold, and the switch is shown as a control by its track filled with `accent` as well, which keeps 4.5:1 on `panel` and `highlight` as a fill, so its frame while it is on adds no pair to check. A bracket of a condition carries text on its background of its own as the other backgrounds carry it, so the text roles keep their threshold there, and the frame of a bracket says there, as `control-border` says elsewhere, that something can be clicked, so it keeps 3:1 against what it touches: the background of the bracket; `highlight`, under a control in the bracket under the pointer and outside the bracket's edge; and `panel`, under a pick that takes it. The underline alone says what can be made a variable, so it keeps the threshold of what is no text, and the name on its field is text as any other.
-*Rejected:* the whole of WCAG 2.2 at level AA — about fifty requirements, more than the product takes on for now; for the switch of a setting, the strict reading of 1.4.11, every part that shows its state at 3:1, which asks for its track while it is off in `control-border` and its knob while it is off in `text` — a lighter track and knob than the mockup draws, so less than the mockup gives; a pair of its own for the knob of a switch that is on in the test of contrast — `on-accent` already keeps 4.5:1 on `accent`, so the pair would check nothing more; for the pairs of `variable-field` and `variable-place`, what was weighed is unknown.
+*Rejected:* the whole of WCAG 2.2 at level AA — about fifty requirements, more than the product takes on for now; for the switch of a setting, the strict reading of 1.4.11, every part that shows its state at 3:1, which asks for its track while it is off in `control-border` and its knob while it is off in `text` — a lighter track and knob than the mockup draws, so less than the mockup gives; a pair of its own for the knob of a switch that is on in the test of contrast — `on-accent` already keeps 4.5:1 on `accent`, so the pair would check nothing more; for the pairs of `variable-field` and `variable-place`, what was weighed is unknown; for the contrast of the colours of the lands, what was weighed is unknown.
 
 ### D-43 — What counts in the browser view as a value written in place of a design token?
 
@@ -5799,10 +5809,12 @@ condition under a padlock in `text-label` (D-149) and every other label in light
 The label „da wprawę” (D-1014) is such a short label too, standing under the name of a map on the
 strip with the same dark shadow, in `accent` in place of light text.
 
+The page of a journey has a picture of the three lands at its top, as the strip „Podróż” of the screen Mapy has one, and the picture of a character stands on its tile in the card „Wyślij w podróż” too. The label „Las · Pustkowie · Martwa strefa” on that strip and, at the lower edge of the picture of that page, „Podróż” and „Świat bez końca, za każdym razem nowy” are such short labels too, each with the same dark shadow on a darkened part of the picture.
+
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-96
-- **Verification:** invariants: loop2-container-sprites. No invariant and no test checks the login card,
+- **Relations:** derives from D-96 · derives from D-1470
+- **Verification:** invariants: loop2-container-sprites. No invariant and no test checks the pictures of the strip and of the page of a journey, their labels or the picture on the tile of the card of a journey. No invariant and no test checks the login card,
   text laid over a picture from outside it, the pictures of a character in the header card of Postać,
   on its card on Siedziba and on its tile in the card „Wyślij na wyprawę”, the pictures of Mapy with
   the labels on them, the picture of a window of the tutorial or the screens with no picture, beyond
@@ -6463,10 +6475,12 @@ the pace anew for each attempt.
 
 The player picks the pace with one switch of five joined buttons „1×”, „2×”, „4×”, „8×” and „16×” right after „Pauza” in the header of the screen of a map run, in the computer layout and in the phone layout, and the button of the pace in force stands in `selected`, as the value chosen in a setting (D-40).
 
+A journey has in that place a switch of its own with the two buttons „1×” and „2×”, and the game keeps the pace picked there in the saved game state.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-21 · derives from D-44 · derives from D-40
-- **Verification:** tests: the five buttons „1×”, „2×”, „4×”, „8×” and „16×” standing in that order right after „Pauza” in the header of the screen of a map run, a click on one asking for its pace, and the button of the pace in force pressed; the five buttons joined in one switch whose frame is the buttons' own, in the computer layout and in the phone layout, and the button of the pace in force filled with `selected` under its text in `on-accent`, no other button filled with it. For the shared control the switch is made with, an agent compares a change with the part no test holds:
+- **Verification:** No invariant and no test checks the switch of the pace of a journey or where its pace is kept. For the shared control the switch is made with, an agent compares a change with the part no test holds:
   - complies: the switch of the pace made with the shared switch of joined buttons
   - violates: a pace switch that creates and styles `<button>` elements of its own, though it looks the same
 - **Origin:** none
@@ -6477,7 +6491,7 @@ minutes and at 16× 30 real seconds. Accepted with it: at 16× the screen jumps 
 each refresh, which comes every 200 ms; the paces 2×, 4× and 8× are not taken from the predecessor
 game, loop; and the time of a hidden browser tab counts, so at 16× a player who leaves the tab for
 30 seconds lets 480 game minutes of a map run of Las, the whole of the shortest one that solves it, pass unseen.
-*Rejected:* five buttons standing apart beside „Pauza”, the pace in force a button selected in its group — five controls in a header that already holds many, which read as five acts rather than one setting; a pace control standing apart from „Pauza”, or one built from a control of its own.
+*Rejected:* five buttons standing apart beside „Pauza”, the pace in force a button selected in its group — five controls in a header that already holds many, which read as five acts rather than one setting; a pace control standing apart from „Pauza”, or one built from a control of its own; each journey starting at „1×” — the player clicks „2×” every time.
 
 ### D-131 — Which changes of the program a map run carries out reset its solving progress?
 
@@ -9331,10 +9345,12 @@ The condition „Zawsze”, the action „Eksploruj” and the archetype of the 
 discovered in play, each by the need, action, item, encounter or revealed tile that reveals it, by the first entry onto a map with a furnace (D-998) or with somebody to feed (D-1093), or by the completion of a map that gives a recipe (D-1006). When something is
 discovered, game time stops by itself. The one exception is the carrying of a saved game state (D-206), which adds to the Understanding, outside play and with no stop of game time, what D-548 gives.
 
+The action „Idź — obóz” enters it too by the completion of „Las — głębiej”, which opens the journeys (D-1471), and whoever has that map solved holds the action after the load of an older saved game state and keeps it through a reset of „Odkrycia” alone.
+
 - **Scope:** simulation, browser-view
 - **Based on:** none
-- **Relations:** derives from D-1006
-- **Verification:** invariants: player-map-run-pace · minute-span-split. No invariant and no test checks that a load of a saved game state of the current version adds no discovery. An agent compares a change with that part:
+- **Relations:** derives from D-1006 · derives from D-1471 · narrows D-402
+- **Verification:** invariants: player-map-run-pace · minute-span-split. No invariant and no test checks when „Idź — obóz” is known. No invariant and no test checks that a load of a saved game state of the current version adds no discovery. An agent compares a change with that part:
   - complies: a save of the current version loaded with the Understanding it holds
   - violates: a load of a saved game state of the current version adding a discovery to its Understanding
 - **Origin:** none
@@ -9358,7 +9374,7 @@ give away what the player has not met yet. The list of what is known passes thro
 of the Understanding. Exploration reveals what lies on the tile where the character stands, not on
 the whole map, and a chill reveals „Wędruj”. A furnace is seen from the entry (D-993), so the entry is what reveals it.
 *Rejected:* the full list open from the start — discovery goes, and the tuning screen starts
-overwhelming; for the exception of a carried game, the ways weighed stand in D-548; for the entry onto a map with a furnace among what reveals, what was weighed is unknown; for the completion that gives a recipe among what reveals, what was weighed is unknown.
+overwhelming; for the exception of a carried game, the ways weighed stand in D-548; for the entry onto a map with a furnace among what reveals, what was weighed is unknown; for the completion that gives a recipe among what reveals, what was weighed is unknown; for „Idź — obóz”, discovering it on the first journey — the first program could not return.
 
 ### D-119 — Whose is the knowledge of the world, and what may a character use of it?
 
@@ -10453,14 +10469,16 @@ A function added to a program during a map run enters at the version saved at th
 
 A variable added to a function and a value changed in a use during a map run belong to such a change of the copy. „Zapisz w programie” gives the uses in other programs the initial value of each variable it adds to the function, or what takes its place there (D-1204).
 
+A journey carries out a copy as a manual map run does, and a map run and a journey that stand at once each carry a copy of their own, which the player changes on its screen apart from the other.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: saved-program-edit · copy-save. No invariant and no test checks that a switch drops a change of a function made in a map run.
+- **Verification:** invariants: saved-program-edit · copy-save. No invariant and no test checks that the copies of a map run and of a journey are changed apart. No invariant and no test checks that a switch drops a change of a function made in a map run.
 - **Origin:** none
 
 *Rationale:* a saved program serves every character. A program carried out live would reset the streaks of characters in an earning loop and move them in the middle of a map run at every fix; locking a program that has copies would close exactly the programs in use, since copies live for hours. Programs are the player's work, not the character's, so a character's death does not touch them. A fix made in the copy during a map run zeroes the streak of that character alone. A fix made after a death and tried by a restart on the same seed is the basic rhythm of tuning a program, so a restart keeps the copy with its unsaved fix; a switch to another program lets the player try another program on the same seed without ending the map run.
-*Rejected:* programs held by the character — a saved program has to serve all characters; one program carried out live without a copy; locking the editing of a program that has copies; a restart taking a fresh copy of the program — a fix made in the copy after a death is lost, or has to be saved into the program before every try on the same seed; a restart refused while the copy holds unsaved changes — one more step before every restart with a fix; another program only by ending the map run — another program cannot be tried on the same seed; a change of a function in a map run acting everywhere at once — a failed try spoils other programs, and „Porzuć zmiany” does not undo it; the fix of a function the program no longer uses saved into the function — the save of this program changes other programs through a function it no longer uses; for when a function added in a map run or saved outside it takes effect, what was weighed is unknown; for variables and values, what was weighed is unknown.
+*Rejected:* programs held by the character — a saved program has to serve all characters; one program carried out live without a copy; locking the editing of a program that has copies; a restart taking a fresh copy of the program — a fix made in the copy after a death is lost, or has to be saved into the program before every try on the same seed; a restart refused while the copy holds unsaved changes — one more step before every restart with a fix; another program only by ending the map run — another program cannot be tried on the same seed; a change of a function in a map run acting everywhere at once — a failed try spoils other programs, and „Porzuć zmiany” does not undo it; the fix of a function the program no longer uses saved into the function — the save of this program changes other programs through a function it no longer uses; for when a function added in a map run or saved outside it takes effect, what was weighed is unknown; for variables and values, what was weighed is unknown; the program of a journey open for reading alone while a map run of another character waits — the player sees a mistake in the program and cannot mend it.
 
 ### D-165 — How does the game state tell one program from another?
 
@@ -10578,10 +10596,12 @@ While the editing of a rule or a rule group stands in place of the list of rules
 
 A change of a function made in a map run is an unsaved change of the program, which „Porzuć zmiany” undoes (D-164), and a function changed only on Programy stays shared after „Zapisz jako nowy program”, in its new version.
 
+The screen of a journey shows the copy of the journey as the screen of a map run shows that of a map run.
+
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-164 · derives from D-39 · derives from D-288
-- **Verification:** invariants: copy-save. No invariant and no test checks the role of the line „Niezapisane
+- **Relations:** derives from D-164 · derives from D-39 · derives from D-288 · derives from D-1473
+- **Verification:** invariants: copy-save. No invariant and no test checks how the screen of a journey shows its copy. No invariant and no test checks the role of the line „Niezapisane
   zmiany.” or a text of the game that the tests do not reach. An agent compares a change with that
   part:
   - complies: „Niezapisane zmiany.” drawn in the colour of the role `warning`; a new entry of the
@@ -10592,7 +10612,7 @@ A change of a function made in a map run is an unsaved change of the program, wh
 - **Origin:** none
 
 *Rationale:* the player sees during a map run what the map run carries out and whether it holds work not yet saved, and the buttons act where there is something to save or to discard. After a save as a new program the copy belongs to the program that holds its content, so the next save and the next discard refer to that program. The copy is a mechanism the player does not need to know of: to the player the program the character plays is the program picked, and „kopia” beside it leaves a new player asking what a copy is and what it serves. While the editing of a rule stands, only „ — niezapisane zmiany” at the program on the list of programs tells of the unsaved changes (D-166), and „Zapisz w programie” stands again once „Gotowe” brings back the list, so the editing begins right under the header of the program, as its mockup draws it.
-*Rejected:* the three buttons active whatever the copy holds — a save or a discard that does nothing; the copy kept with its former program after a save as a new program — the next save would overwrite the program the player kept apart; the line and the three buttons standing over the editing of a rule, with the line „sprawdzany od góry …” and the legend of the colours — „Zapisz w programie” at hand, but the editing begins several lines lower, at a page area 360 px wide under the line, the buttons, the sentence and the legend, and the column of the program looks other than its mockup draws; the line and the three buttons alone over the editing, the sentence and the legend going with the list — „Zapisz w programie” in the editing, but a bar its mockup does not draw there; at „Zapisz jako nowy program” a copy „(2)” with the old version of a function changed only on Programy — every fix on Programy multiplies copies.
+*Rejected:* the three buttons active whatever the copy holds — a save or a discard that does nothing; the copy kept with its former program after a save as a new program — the next save would overwrite the program the player kept apart; the line and the three buttons standing over the editing of a rule, with the line „sprawdzany od góry …” and the legend of the colours — „Zapisz w programie” at hand, but the editing begins several lines lower, at a page area 360 px wide under the line, the buttons, the sentence and the legend, and the column of the program looks other than its mockup draws; the line and the three buttons alone over the editing, the sentence and the legend going with the list — „Zapisz w programie” in the editing, but a bar its mockup does not draw there; at „Zapisz jako nowy program” a copy „(2)” with the old version of a function changed only on Programy — every fix on Programy multiplies copies; for the panel of a journey, what was weighed is unknown.
 
 ### D-172 — How does the game announce a save of the copy over a program that changed?
 
@@ -10600,17 +10620,19 @@ While the program the copy belongs to holds changes made since the copy was take
 
 While a function the copy uses holds a saved change that the copy lacks, a line like this one names the function, and it says that a save will replace that change only where the function was changed in the map run too.
 
+In a journey these lines say „w tej podróży” where on a map run they say „w tym przejściu”.
+
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-164 · derives from D-39
-- **Verification:** No invariant and no test checks where the line stands and its role. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks the words of these lines in a journey. No invariant and no test checks where the line stands and its role. An agent compares a change with that part:
   - complies: the line standing beside „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć
     zmiany”, in the colour of the role `warning`
   - violates: the line standing away from the save buttons, or drawn in the colour of plain text
 - **Origin:** none
 
 *Rationale:* the player can edit a program during a map run, so a save of the copy can replace changes the copy lacks; the line says so before the save, and the save stays one click, as D-164 announces such a save and blocks none. An edit of a saved program during a map run touches neither the copy nor the streak nor the counters. The line names what the save replaces, which holds after „Restart” and after a switch as well, and stands in the role `warning`, which means that something will not be carried out or is not saved. Where the copy holds no unsaved changes „Zapisz w programie” is inactive, so the line says only what the copy lacks and promises no save, which the player who changed the program alone still learns. Accepted with it: a longer text, which does not say when the program changed.
-*Rejected:* a window asking to confirm the save — one more click at every such save; a message after the save — the changes are gone before the player reads it; the line „Program {nazwa} zmienił się od startu przejścia — zapis w programie zastąpi te zmiany.” — after „Restart” and after a switch it would name the wrong moment; the sentence with „— zapis w programie je zastąpi.” only where the copy holds unsaved changes and no line otherwise — one condition and no new text, but the player who changed the program alone does not learn that the copy lacks the change; the sentence with its promise of a save kept at every moment, its cost accepted in this decision — one sentence, but the player reads the announcement of a save beside an inactive button; for the sentences on functions, what was weighed is unknown.
+*Rejected:* a window asking to confirm the save — one more click at every such save; a message after the save — the changes are gone before the player reads it; the line „Program {nazwa} zmienił się od startu przejścia — zapis w programie zastąpi te zmiany.” — after „Restart” and after a switch it would name the wrong moment; the sentence with „— zapis w programie je zastąpi.” only where the copy holds unsaved changes and no line otherwise — one condition and no new text, but the player who changed the program alone does not learn that the copy lacks the change; the sentence with its promise of a save kept at every moment, its cost accepted in this decision — one sentence, but the player reads the announcement of a save beside an inactive button; for the sentences on functions, what was weighed is unknown; for the words of a journey, what was weighed is unknown.
 
 ### D-173 — What can the player do with the copy after a map run ends?
 
@@ -12920,10 +12942,12 @@ A folded row of a rule with a function none of whose rules can start names the r
 
 The reason of „Idź” with several things names them all: „nie znasz miejsca, gdzie leżą patyk i jagoda” and „patyk i jagoda leżą już tutaj”.
 
+In a journey a text of the game that says „na tej mapie”, „wyprawa” or „przejście” on a map says „w tej krainie”, „w odkrytym świecie” or „podróż” in their place, so the reason of a suppressed skill reads „wygaszone w tej krainie”.
+
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-120 · derives from D-308 · derives from D-289
-- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the place of combat in the order of the reasons, the reasons „robi to {archetyp}” and „wygaszone na tej mapie” of an action, or that the archetype is named before the player has met it. An agent compares a change with that part:
+- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the words of the texts of a journey. No invariant and no test checks the place of combat in the order of the reasons, the reasons „robi to {archetyp}” and „wygaszone na tej mapie” of an action, or that the archetype is named before the player has met it. An agent compares a change with that part:
   - complies: „Uderz — Patyk” outside combat with no stick reading „tylko w walce”; „Zbierz — Mech”
     on a tile with no moss in the minutes of an attack reading „trwa walka”
   - violates: „brakuje 1 × patyk” beside „Uderz — Patyk” outside combat; „tu nie leży mech” beside
@@ -12940,7 +12964,7 @@ reasons of a rule outside the repertoire are those of loop as well, so a discove
 suppressed skill reads as suppressed, never as undiscovered. An action the archetype does not teach is discovered too, so the rule says who does it, and since no branch of the character opens it, that reason stands before the one of the branch. An element that does not work in this version is the one cause no play removes, so its reason stands before the others and tells the player to change the rule. The reason names the archetype before the player has met it, as the greyed cell of the pick does (D-289), so the two never differ. A thing that does not fit is a mistake to mend, whatever else the function does, so its reason stays in sight; accepted with it: an amber sentence stands beside a green bar too. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. The reason of „Idź” with several things names each of them, since no place with all of them is known even where a place with one of them is; accepted with it: the reason is longer. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
 *Rejected:* the reasons written by the author of the work itself and judged only when the work is
 merged; a table with corrections of chosen rows; for the reason „wygaszone na tej mapie” and the order
-of the reasons of a rule outside the repertoire, unknown; for an action the archetype does not teach: the reason „jeszcze nieodkryte: {name}”, as before — untrue to a player who has discovered the action; for the reason of an element that does not work in this version: the same reason with no name — the author of a change writes nothing, but the player does not know what stood there; for an archetype the Understanding does not hold yet: a reason that does not name it — a rule and the pick of the same action would say two things; for the condition of a branch, the ways weighed stand in D-772; the amber bar alone, with no reason — the player has to unfold to learn it; for „{rzecz} tu nie pasuje” on the folded row, only when nothing in the function can start — the mistake shows only after an unfolding or in the sentence „Używają jej: …”.
+of the reasons of a rule outside the repertoire, unknown; for an action the archetype does not teach: the reason „jeszcze nieodkryte: {name}”, as before — untrue to a player who has discovered the action; for the reason of an element that does not work in this version: the same reason with no name — the author of a change writes nothing, but the player does not know what stood there; for an archetype the Understanding does not hold yet: a reason that does not name it — a rule and the pick of the same action would say two things; for the condition of a branch, the ways weighed stand in D-772; the amber bar alone, with no reason — the player has to unfold to learn it; for „{rzecz} tu nie pasuje” on the folded row, only when nothing in the function can start — the mistake shows only after an unfolding or in the sentence „Używają jej: …”; for the words of a journey, what was weighed is unknown.
 
 ### D-350 — How does the editing of a rule meet the folding of the rule group of its rule?
 
@@ -13112,10 +13136,12 @@ What the screen Mapy shows of maps and characters, and what Siedziba shows and i
 The player sends a character to a game map from the card „Wyślij na wyprawę” of the page of that map on the screen Mapy (D-329), and „Zakończ” returns to the
 screen Postać of that character. „Otwarte: {mapa} →” of the end-of-run window (D-368), which stands after a completion of a map that opens another, leads to the page of the map it opened on the screen Mapy.
 
+„Otwarte: podróż →” of that window leads to the page of a journey.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** none
+- **Verification:** No invariant and no test checks where „Otwarte: podróż →” leads.
 - **Origin:** none
 
 *Rationale:* a character goes out from the page that says what the map asks, where the
@@ -13129,7 +13155,7 @@ of the opened map only at the first completion that really opens it — at later
 player goes through „Zakończ”, Postać and Mapy; a link to the page of the opened map that ends no
 map run — the map run stands and waits for „Restart” or „Zakończ”, so „Wejdź jako {imię} →” on the page of the new
 map is inactive (D-55) and the player has to go back and end the map run; no button, the sentence
-„Otwarto: Las — głębiej” alone — the way to the new map is „Zakończ” and then Mapy.
+„Otwarto: Las — głębiej” alone — the way to the new map is „Zakończ” and then Mapy; for the way to the journeys from that window, no button, the player noticing the strip of the screen Mapy alone — easy to miss.
 
 ### D-325 — What does the screen Mapy show?
 
@@ -13462,14 +13488,16 @@ In the computer layout the card „Wyślij na wyprawę” of the page of a map (
 
 The tile of a character that takes no pick in the card „Wyślij na wyprawę” of the page of a map (D-329) stands dimmed by its roles, with no opacity: its texts and its frame stand in `text-disabled` and the picture of its character darkened. Its line of where the character is holds, before „ · wskrzeszenia {u} z {c}” (D-217), the words of the state of D-447 and D-244 cut down to the map, with no minute and no numbers of the earning loop: „Przejście: {mapa}” while the manual map run of its character goes on or waits in a pause, „Przejście: {mapa} · postać zginęła” or „Przejście: {mapa} · mapa rozwiązana” once that map run has ended and waits for „Restart” or „Zakończ”, and „Pętla: {mapa}” while the character is in an earning loop, with „ · czeka na komplet” after it while that earning loop waits for the things of its list „Zabierz” (D-179), {mapa} being the name of the map from the game's data.
 
+A character on a journey takes no pick either, and its line holds „Podróż: {kraina}”, followed by „ · postać zginęła” or „ · postać wróciła” once the journey has ended.
+
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-329 · derives from D-217 · derives from D-244 · derives from D-447 · derives from D-179
-- **Verification:** none
+- **Relations:** derives from D-329 · derives from D-217 · derives from D-244 · derives from D-447 · derives from D-179 · derives from D-1472
+- **Verification:** No invariant and no test checks the tile of a character on a journey.
 - **Origin:** none
 
 *Rationale:* the tile keeps the thresholds of D-42 with no exception: `text-disabled` has none as text and a picture none, while an opacity of the whole tile would take its line in `text-secondary` below 4.5:1. One state of a character bears one name in the whole game, „Przejście: …” or „Pętla: …”, as on Siedziba and on the screen Postać (D-447), cut down to the map, since the minute and the numbers of an earning loop stand on the card and the screen of the character (D-244); and the ending of a manual map run says on the tile why the character does not go. Accepted with it: the tile differs from the mockup of the screen, its texts grey in place of a whole faded tile and the words of the game in place of the mockup's „Na wyprawie: {mapa}”; the line is longer and may break in the phone layout. A character whose earning loop waits still has its loop, so its tile stays dimmed and says why the character does not go.
-*Rejected:* the tile dimmed by an opacity of the whole tile, as the mockup of the screen draws it — its line in `text-secondary` falls below the 4.5:1 of D-42; the mockup's words, „Na wyprawie: {mapa}” in a manual map run and „W pętli: {mapa}” in an earning loop — one state of a character bears two names, one on Siedziba and another on the tile alone; „Na wyprawie: {mapa}” in a manual map run and „Pętla: {mapa}” in an earning loop — two dimmed tiles side by side speak in two patterns; the whole lines of D-447 and D-244, with the minute and the numbers of the earning loop — in the column of the card the line of an earning loop breaks over two or three lines and changes with each game minute, and D-244 keeps the line of the tile apart from the line of the card of the character, which shows those numbers already; the line of a manual map run that has ended the same as while it goes on — the tile does not say why the character does not go, though it died or the map is solved; the line of a tile that takes no pick with no „wskrzeszenia {u} z {c}”, as the mockup of the screen draws it — no cost to the product known; for the words of a waiting earning loop, what was weighed is unknown.
+*Rejected:* the tile dimmed by an opacity of the whole tile, as the mockup of the screen draws it — its line in `text-secondary` falls below the 4.5:1 of D-42; the mockup's words, „Na wyprawie: {mapa}” in a manual map run and „W pętli: {mapa}” in an earning loop — one state of a character bears two names, one on Siedziba and another on the tile alone; „Na wyprawie: {mapa}” in a manual map run and „Pętla: {mapa}” in an earning loop — two dimmed tiles side by side speak in two patterns; the whole lines of D-447 and D-244, with the minute and the numbers of the earning loop — in the column of the card the line of an earning loop breaks over two or three lines and changes with each game minute, and D-244 keeps the line of the tile apart from the line of the card of the character, which shows those numbers already; the line of a manual map run that has ended the same as while it goes on — the tile does not say why the character does not go, though it died or the map is solved; the line of a tile that takes no pick with no „wskrzeszenia {u} z {c}”, as the mockup of the screen draws it — no cost to the product known; for the words of a waiting earning loop, what was weighed is unknown; for the tile of a character on a journey, what was weighed is unknown.
 
 ### D-506 — Does the page of a map judge a program for a character in an earning loop or in the manual map run?
 
@@ -13688,19 +13716,19 @@ why the character did what it did, and they would not be seen at once; for the f
 
 Leaving the screen of a manual map run pauses it as „Pauza” does.
 
+Leaving the screen of a journey pauses it the same way.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-21
-- **Verification:** tests: leaving the screen of a manual map run that goes on, by a change of
-  address, the browser's forward button included, pausing it as „Pauza” does, its game minute
-  standing while real time passes, also while the question „Zapisać, odrzucić, wrócić?” stands.
+- **Verification:** No invariant and no test checks that leaving the screen of a journey pauses it.
 - **Origin:** none
 
 *Rationale:* an earning loop goes on as D-250 gives. The player fast-forwards a map run in order to
 watch the program act, so a map run does not pass on a screen the player has left, and an earning
 loop passes apart from it. The pause the game already has does it, so leaving a screen adds no state
 of its own.
-*Rejected:* none considered
+*Rejected:* none considered; for a journey, what was weighed is unknown.
 
 ### D-284 — Does a return to the screen of a manual map run resume it?
 
@@ -13746,10 +13774,12 @@ At the character of that map run the tiles of its gear cannot be selected, and u
 
 The name of a tab is the heading of the section that stands in it, and no section heading stands inside the tab, so the sentence that stands under the heading „Wyposażenie” stands at the top of the tab „Wyposażenie”, right under its name, and that of „Umiejętności” at the top of the tab „Umiejętności”.
 
+While the game state holds a journey, one that has ended included, the screen Postać of its character says „Podróż jest niezakończona. Wyposażenie zmienisz po jej zakończeniu.” in the tab „Wyposażenie”, and „Podróż jest niezakończona. Kupiony stopień działa, a cofnięty przestaje działać od następnej podróży albo przejścia tej postaci, także w pętli; „Restart” zaczyna bez tych zmian.” in the tab „Umiejętności”.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-55 · derives from D-200 · derives from D-453 · derives from D-492
-- **Verification:** No invariant and no test checks what Siedziba keeps active, or what the screen
+- **Verification:** No invariant and no test checks the sentences of a journey on the screen Postać. No invariant and no test checks what Siedziba keeps active, or what the screen
   Postać keeps active besides „Kup”. An agent compares a change with that part:
   - complies: while a map run of Las waits in a pause, „Załóż” on Siedziba creating a character and
     „Zatrzymaj” on the screen Postać stopping another character's earning loop
@@ -13789,7 +13819,7 @@ rule wrong at most characters; the sentence in the tab „Umiejętności” spea
 player who takes back a rank in the wait and presses „Restart” sees it still acting with no word of
 explanation; where no character is picked because the manual map run keeps its character from a
 pick, „Wejdź jako {imię} →” named after that character, the sentence under it — the button names a
-character whose tile stands dimmed and that cannot be sent.
+character whose tile stands dimmed and that cannot be sent; for the words of a journey, what was weighed is unknown.
 
 ### D-311 — How is the screen of a map run laid out?
 
@@ -14300,16 +14330,18 @@ The minutes of „Idź — obóz” join „W drodze” too.
 
 What the window says of those fed on the map and of a recipe the completion brought, D-135 gives.
 
+The window stands at the end of a journey too, and says after a return and after a death how far from the camp the character went, and after a death also where it died. After the solving of „Las — głębiej” that opens the journeys, „Otwarte: podróż →” is the first of its buttons of what next.
+
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-62 · derives from D-132 · narrows D-40
-- **Verification:** No invariant and no test checks the menu bar and the row of warnings staying above the window, the place of the sections, or the middle part scrolling while the buttons stay fixed. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks what the window says at the end of a journey or its button „Otwarte: podróż →”. No invariant and no test checks the menu bar and the row of warnings staying above the window, the place of the sections, or the middle part scrolling while the buttons stay fixed. An agent compares a change with that part:
   - complies: after a completion of Las the menu bar and the row of warnings standing above the window; the sections of why under the line „Do skrzynki: …”; with many rules that never fired the sections scrolling while „Restart”, „Zakończ” and „Otwarte: Las — głębiej →” stay fixed at the bottom of the window
   - violates: the window covering the menu bar; a section of why standing above the line of what the end gave or cost; the buttons scrolling away with the sections
 - **Origin:** none
 
 *Rationale:* a lost map run teaches only when the game says why it was lost — without it the player guesses, in the stretch from the fifth to the thirtieth minute of play that a review of the game found the hardest — and a solved map reads as a win when its reward comes first. One line of the end, below „Teraz” and „Potem” in the world area, does not say how near the map run came to the map's condition, what happened in the last minutes, which rules did not fire or where the time went. The player's main complaint is that the player does not know why rules did not fire, and the window names the rules that never did. The sections, their rows and the buttons come from the end of the old Loop, the model of this window: there the end was a window over the whole screen with the header, with a title of the cause, a bar of the longest streak, a sentence accounting for the map run, the sections „Ostatnie minuty”, „Nie zadziałały ani razu”, „Na co poszedł czas” and „Wyprawa i teren”, buttons fixed at the bottom, „Otwarte: {mapa} →” after a win, and „✕” that closed the window and uncovered the program with its final counters. The old Loop's „Ostatnie minuty” took the last four entries of its journal, ending with the death, and it had no section for a fight. „Czeka” stands for waiting because it is the word the game uses for waiting in „Teraz” and in the chronicle, and there is no line „odłożyła” because the line „Do skrzynki” says the same (D-185). The end holds much to read, and a window gives it room, at the cost of hiding the screen it covers. A window over the screen puts the end where nothing that stood there before has to move, and the menu bar with the row of warnings stays above it, so a failed save (D-208) and a broken game (D-323) are seen while it stands. Its buttons stand fixed because they are the way on: in the old Loop the end stood under an open rule editor, so after a death with a rule open it started more than half way down the window and its buttons fell under the lower edge. „Restart” and „Zakończ” stand in the window and in the header as before, and the window covers the header, so one set of them shows at a time. „✕” with the button of the header let the player read the scene and the program with its counters that the window explains; the window opens again at every entry, so the explanation is not lost by leaving or by a reload. After a load everything but „Ostatnie minuty” comes back from the game state (D-212). The pieces of the bar „Na co poszedł czas” stand in `text`, a role of the kind text, though they are no text, as the fill of an unmet requirement in the header does (D-133), so that their colour is a use of the roles this window makes and not a departure from D-40. Accepted with it: the window hides the scene while it stands; it does not cover the whole page as the end of the old Loop does; a few new fields of the state of the map run and a bump of the version of the save (D-369); in „Ostatnie minuty” an attack does not stand among the other entries, though its paragraph gives the game minute of the attack; and after a load that section does not stand at all, since the chronicle then holds only that paragraph (D-339). The title names the character that died by the word of its archetype, in the words of „Teraz” (D-334), so the player reads who died. On a phone the many „Otwarte: {mapa} →” of a map such as Zbocze would take the room of the report, so they scroll apart and „Restart” and „Zakończ” stay in sight; accepted with it: a second scroll in the window.
-*Rejected:* one line above the terrain and the buttons „Restart” and „Zakończ” — a defeat teaches nothing and a win opens with „Do skrzynki nic nie trafiło”; the end at the top of the program column, above the band of a discovery, with its own scrolling — the program moves down by the height of the end, the rules that did not fire are read above the program, not beside it, and in one column the end stands under the whole world, in a place D-311 rejects; the same place from the width at which the screen has two columns and above the world in one column — in a narrow window the scene and the effect of a solving stand under the end, and the layout has one more place; in the left column under „Teraz” and „Potem” — in a low window only the top of the end shows and the buttons fall under the lower edge, and the body row, the backpack, the drawing of the map and the tabs move down, close to the place D-311 rejects; a third tab „Koniec” in the area under the world — in a low window it stands under the lower edge, it changes what D-311 rejects, and the chronicle hides behind the tab when the player reads what happened; the end in the place of the scene — it hides the scene, in which the solving is shown; the window covering the menu bar too — to go to another screen the player must first close the window, and neither a failed save (D-208) nor a broken game (D-323) is seen while it stands; „Restart” and „Zakończ” only in the end and none in the header after it — the buttons change their place at the moment of the end; the same buttons in both places at once, the header and a second set at the bottom of the end — two „Restart” and two „Zakończ” on one screen, and more to build and check; only the header's buttons, with the end offering only the way to the opened map — „Otwarte: …” stands apart from „Restart” and „Zakończ”, so the player looks for the ways on in two places; a table with exceptions of the rows of loop's end, with other wording in them — each changed row is new wording; the paragraph of the last encounter counted among the entries of „Ostatnie minuty” and in a section of its own as well — the same paragraph twice in the window; the paragraph in „Ostatnie minuty” where it is among the last entries and in a section of its own only where it is not — two cases to build and check, the section sometimes there and sometimes not; the pieces of „Na co poszedł czas” in `text` with no sentence of a decision on them — a review that compares the window with D-40 may take their colour for a fault; the same sentence in a decision of its own on that bar — no cost to the product known; for the words of a death: „Postać” for every archetype, as „Postać zamarzła” — it does not say who died where the game has two archetypes, and the mage loses its own words; „Mag …” for every archetype — the scene shows a craftsman and the text calls it a mage, which is untrue; for many „Otwarte: {mapa} →” on a phone: the buttons in two columns — no cost to the product known; all of them in sight, as in the computer layout — after a completion of Zbocze they leave the report too low to read; for the place of „Idź — wędrowcy” in „Na co poszedł czas”, what was weighed is unknown; for the place of „Idź — obóz” in „Na co poszedł czas”, what was weighed is unknown.
+*Rejected:* one line above the terrain and the buttons „Restart” and „Zakończ” — a defeat teaches nothing and a win opens with „Do skrzynki nic nie trafiło”; the end at the top of the program column, above the band of a discovery, with its own scrolling — the program moves down by the height of the end, the rules that did not fire are read above the program, not beside it, and in one column the end stands under the whole world, in a place D-311 rejects; the same place from the width at which the screen has two columns and above the world in one column — in a narrow window the scene and the effect of a solving stand under the end, and the layout has one more place; in the left column under „Teraz” and „Potem” — in a low window only the top of the end shows and the buttons fall under the lower edge, and the body row, the backpack, the drawing of the map and the tabs move down, close to the place D-311 rejects; a third tab „Koniec” in the area under the world — in a low window it stands under the lower edge, it changes what D-311 rejects, and the chronicle hides behind the tab when the player reads what happened; the end in the place of the scene — it hides the scene, in which the solving is shown; the window covering the menu bar too — to go to another screen the player must first close the window, and neither a failed save (D-208) nor a broken game (D-323) is seen while it stands; „Restart” and „Zakończ” only in the end and none in the header after it — the buttons change their place at the moment of the end; the same buttons in both places at once, the header and a second set at the bottom of the end — two „Restart” and two „Zakończ” on one screen, and more to build and check; only the header's buttons, with the end offering only the way to the opened map — „Otwarte: …” stands apart from „Restart” and „Zakończ”, so the player looks for the ways on in two places; a table with exceptions of the rows of loop's end, with other wording in them — each changed row is new wording; the paragraph of the last encounter counted among the entries of „Ostatnie minuty” and in a section of its own as well — the same paragraph twice in the window; the paragraph in „Ostatnie minuty” where it is among the last entries and in a section of its own only where it is not — two cases to build and check, the section sometimes there and sometimes not; the pieces of „Na co poszedł czas” in `text` with no sentence of a decision on them — a review that compares the window with D-40 may take their colour for a fault; the same sentence in a decision of its own on that bar — no cost to the product known; for the words of a death: „Postać” for every archetype, as „Postać zamarzła” — it does not say who died where the game has two archetypes, and the mage loses its own words; „Mag …” for every archetype — the scene shows a craftsman and the text calls it a mage, which is untrue; for many „Otwarte: {mapa} →” on a phone: the buttons in two columns — no cost to the product known; all of them in sight, as in the computer layout — after a completion of Zbocze they leave the report too low to read; for the place of „Idź — wędrowcy” in „Na co poszedł czas”, what was weighed is unknown; for the place of „Idź — obóz” in „Na co poszedł czas”, what was weighed is unknown; for the window of a journey, no line of how far the character went — after a return the player does not know whether the character went farther than before; no button to the journeys in the window after the solving that opens them, the strip of the screen Mapy alone telling of them — easy to miss.
 
 ### D-369 — What does a manual map run keep of itself for the end-of-run window, and how does a load read it?
 
@@ -14636,13 +14668,12 @@ discoveries, the character's actions, combat, the player's changes of the progra
 of the streak with its cause. The player filters it by these kinds in the area with the tabs under
 the world on the screen.
 
+A journey keeps a chronicle of its own of what happened in it, apart from that of a map run.
+
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** tests: the entries of a manual map run's discoveries, of the character's
-  actions, of combat, of the player's changes of the copy and of each loss of the streak with its
-  cause, each with its game minute; the filters by these kinds in the area with the tabs, which
-  holds the chronicle, and no chronicle in the world area.
+- **Verification:** No invariant and no test checks the chronicle of a journey.
 - **Origin:** none
 
 *Rationale:* a line of discoveries that goes at „Wznów” and a streak that falls without a word leave
@@ -14654,7 +14685,7 @@ log to go back to. Loop already kept a chronicle with filters by kind, for the d
 actions, combat and the player's changes, and this chronicle takes it as its model; a loss of the
 streak, which loop did not note, is what this chronicle adds. Accepted with it: texts to write for the events, and events of the
 changes of the program to add; where the chronicle lives had to be settled, which D-339 did.
-*Rejected:* a line of discoveries with no record — the player cannot go back to what was found.
+*Rejected:* a line of discoveries with no record — the player cannot go back to what was found; for a journey, a summary with one line for each stretch in a land; a full trace of each act in the saved game.
 
 ### D-339 — Where does the chronicle of a map run live, and what of it stands after a load?
 
@@ -14666,14 +14697,12 @@ encounter, composed from the facts the saved game state already holds and standi
 minute of the attack as D-147 gives, and every other entry of the chronicle from before the load is
 lost.
 
+The chronicle of a journey lives and stands after a load as that of a map run does.
+
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-338
-- **Verification:** tests: the chronicle whole after the player leaves the screen of the map run
-  for Siedziba and comes back; after a load, the chronicle holding the paragraph of the last
-  encounter alone, at the game minute of the attack, nothing where the loaded map run had no
-  attack, and no entry for a wait under way at the load. For the chronicle kept out of the game
-  state and the save, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** No invariant and no test checks where the chronicle of a journey lives or what of it stands after a load. For the chronicle kept out of the game state and the save, an agent compares a change with the part no invariant and no test holds:
   - complies: the saved game state holding no entry of the chronicle, and the chronicle bringing
     no new version of the save
   - violates: an entry of the chronicle written into the game state or the save
@@ -14702,7 +14731,7 @@ the version of the save rises, so saved game states with the player's programs a
 64 KiB (D-207), while the game already accepts that with several earning loops a save can stand at
 that limit (D-208); with it, a limit of entries at which the oldest go would leave the chronicle
 without part of what happened in the map run, against D-338, and raising the server's limit
-changes D-104 and D-207 and is work in the account and save server.
+changes D-104 and D-207 and is work in the account and save server; for the chronicle of a journey, what was weighed is unknown.
 
 ### D-340 — Which actions of the character give an entry of the chronicle, and how does it read?
 
@@ -14899,10 +14928,12 @@ entries of a death and of „Ognisko wygasło” in `text`.
 
 A portion given to one of those fed on the map (D-1091) stands there too, in `text`, as „Starzec zjadł zupę jagodową”, and a dish it replaces writes no entry. One of them who gets hungry gives one entry at each fall below the threshold of hunger (D-1090), as „Dziewczynka jest głodna”, which stands in `danger` with the losses of the streak and not in „Świat”.
 
+A return of a journey to the camp gives there too the entry „Postać wróciła do obozu”, in the words of „Teraz”.
+
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-338 · derives from D-334 · derives from D-132 · derives from D-39 · derives from D-1023 · derives from D-1090 · derives from D-1091
-- **Verification:** No invariant and no test checks that a dish a portion replaces writes no entry. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks the entry of a return. No invariant and no test checks that a dish a portion replaces writes no entry. An agent compares a change with that part:
   - complies: a soup given to „Starzec” under a working brew writing „Starzec zjadł zupę jagodową” alone
   - violates: an entry that the brew of „Starzec” stopped working
 - **Origin:** none
@@ -14920,7 +14951,7 @@ its own hypothesis, not as something the game said; the entry of a death in `dan
 two red entries in one game minute at a death of cold, and a death that has already happened read
 as what D-39 calls something that may be lost; the words of loop, „Postać zamarzła.”, „Postać
 zagłodziła się.”, „Postać zginęła w walce.”, „Program utrzymał się bez ciebie — mapa rozwiązana.”
-— two wordings of one thing on one screen, „Teraz” reading „Mag zamarzł” in the same game minute; for the words of a death: „Postać” for every archetype, as „Postać zamarzła” — it does not say who died where the game has two archetypes, and the mage loses its own words; „Mag …” for every archetype — the scene shows a craftsman and the text calls it a mage, which is untrue; for „Piec wygasł”, what was weighed is unknown; for the entry of a replaced dish, what was weighed is unknown; for the names of those fed: first names given by the human — the player has to remember who is who; for the entries of a portion given and of a hunger, what was weighed is unknown.
+— two wordings of one thing on one screen, „Teraz” reading „Mag zamarzł” in the same game minute; for the words of a death: „Postać” for every archetype, as „Postać zamarzła” — it does not say who died where the game has two archetypes, and the mage loses its own words; „Mag …” for every archetype — the scene shows a craftsman and the text calls it a mage, which is untrue; for „Piec wygasł”, what was weighed is unknown; for the entry of a replaced dish, what was weighed is unknown; for the names of those fed: first names given by the human — the player has to remember who is who; for the entries of a portion given and of a hunger, what was weighed is unknown; for the entry of a return, what was weighed is unknown.
 
 ### D-345 — What does the entry of a discovery say in the chronicle?
 
@@ -17405,7 +17436,7 @@ In the phone layout, a bar of tabs that sticks to the top of the window and stan
 
 ## Journeys
 
-The world of a journey, its lands and what its tiles hold.
+The world of a journey, its lands and what its tiles hold, and what the player sees of a journey.
 
 ### D-1160 — What world does a journey go through?
 
@@ -17620,6 +17651,106 @@ Where „Mapy” or „Postacie” is ticked and a journey goes on, the window s
 
 *Rationale:* Each field takes of the journey what it takes of a manual map run, so the player learns one rule for both. The window speaks of a journey only where there is one, so a player who knows no journeys yet reads nothing new, and the lines that explain the fields stay as they were.
 *Rejected:* the sentences added only with the screen of the journey — less to build at once; no other cost to the product known.
+
+### D-1470 — From where does the player send a character on a journey, and what does the card leave out?
+
+Once the journeys are open (D-1471), the strip „Podróż” with the pictures of the three lands stands above the regions of the screen Mapy and leads to the page of a journey with the card „Wyślij w podróż”, and while there is a journey, to its screen.
+
+The card holds no judging of a program, no earning loop, no line of the practice and no list of the rules the character will not carry out.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-53 · derives from D-325 · derives from D-329 · derives from D-1471
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
+  change with it:
+  - complies: the strip above the regions leading to the screen of a journey that goes on
+  - violates: the card of a journey with „Puść w pętlę” under its main button
+- **Origin:** none
+
+*Rationale:* A character goes on a journey from the screen it goes to a map from. Before the journeys open no strip stands, and the cost accepted is that nothing tells the player that journeys exist.
+*Rejected:* a dimmed strip with a padlock before the journeys open — it takes the top of the screen of a new player and pushes the first map lower, on a phone by about 230 pixels; a character sent on a journey from its card on Siedziba — no cost to the product known; for what the card leaves out, what was weighed is unknown.
+
+### D-1471 — When can a character go on a journey, and which lands stand in it?
+
+A character can go on a journey once the map „Las — głębiej” is solved, and every land stands in the world from the first journey, a land whose map the player has not solved included. The character may take along all that its backpack holds, and the trip plan works as on a game map.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-1161 · derives from D-180
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
+  change with it:
+  - complies: a character going on a journey into a world with Martwa strefa while the player has solved no map of that land
+  - violates: a journey of a team that has not solved „Las — głębiej”
+- **Origin:** none
+
+*Rationale:* By then the player knows fire, food and combat, and a land not known yet is a discovery of the world. Accepted with it: the first entry into Martwa strefa may well end in death.
+*Rejected:* a land that comes only once its map is solved — the discovery of the unknown goes, and Martwa strefa would come after the sixth map; a Martwa strefa in which dressings cannot be used — a new rule its map does not have; journeys from the start of the game — a new player has neither a program nor things and loses uses of the resurrection.
+
+### D-1472 — How does the player get back to a journey, and what does the line of its character say?
+
+Outside the screen of a journey the menu bar holds a link of the journey's own to that screen, beside the link to a map run (D-280).
+
+The line that says what a character does (D-447) names, for a character on a journey, the land it is in and the minute of the journey.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** narrows D-447 · derives from D-280
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
+  change with it:
+  - complies: the screen of a map run holding the link to the journey of another character
+  - violates: one link of the menu bar that leads to the journey while it hides the link to the map run
+- **Origin:** none
+
+*Rationale:* Each of the two things that stand has its own way back, and the link to a map run stays as the player knows it. Accepted with it: on a phone two more rows while both stand.
+*Rejected:* one link, to the journey — the link to the map run that the player is used to goes.
+
+### D-1473 — How is the screen of a journey laid out?
+
+The screen of a journey is laid out as the screen of a map run (D-311), and in the place of the bar of the solving condition stand the land of the character's tile and the distance of that tile from the camp.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** narrows D-311 · derives from D-1166
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
+  change with it:
+  - complies: the header of the screen of a journey naming the land and the distance from the camp after the minute
+  - violates: a screen of a journey with the program under the world in a window 1280 px wide
+- **Origin:** none
+
+*Rationale:* The player watches a journey as it watches a map run, and a journey has no solving condition but a distance that grows.
+*Rejected:* unknown
+
+### D-1474 — Which screen opens after signing in when the saved game state holds a journey?
+
+Where D-96 leads after signing in, and after a reload at an address with no fragment, to Siedziba or to a manual map run, a saved game state that holds a journey and no manual map run leads to the screen of the journey.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** narrows D-96
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
+  change with it:
+  - complies: a sign-in with a map run and a journey saved opening the map run
+  - violates: a sign-in with a journey alone saved opening Siedziba
+- **Origin:** none
+
+*Rationale:* A journey comes back on its own screen as a map run does, and a map run keeps the first place. Accepted with it: the player may forget a journey that stands.
+*Rejected:* the journey opening ahead of the map run — it changes what the player is used to.
+
+### D-1475 — Which rules of a journey does the program editor mark as not going to fire?
+
+In a journey the program editor marks a program rule that surely will not start as it does in a map run (D-305), but for two reasons alone: the conditions of the rule and of its rule group can never hold together, or a rule „Wędruj” above it always wins.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** narrows D-305
+- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
+  change with it:
+  - complies: a rule of a journey under conditions that cannot hold together showing the mark
+  - violates: a rule of a journey marked because it asks for more sticks than the character can gather
+- **Origin:** none
+
+*Rationale:* Both reasons follow from the program alone. In a world without bounds something more can almost always be gathered, so a mark on the count of things would often be wrong. Accepted with it: a mistake in that count the player has to notice on its own.
+*Rejected:* no mark at all in a journey — a program with conditions that exclude each other looks good there; all three reasons — the mark on the count of things would often be wrong.
 
 ## Withdrawn identifiers
 
