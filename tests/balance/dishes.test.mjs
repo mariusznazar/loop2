@@ -203,21 +203,42 @@ function dishesIn(...values) {
   return DISHES.filter((dish) => named.includes(dish));
 }
 
-test("beside the cook's programs only one written for Las — młodnik and one for Zbocze — hala hold a dish, and they alone ask the stock for one", () => {
+// The dishes each reference program holds in its trip plan, its gear or its rules; every other holds none.
+const DISHES_HELD = {
+  forestDeepSoup: ["berrySoup"],
+  forestPackCook: ["berrySoup"],
+  forestCrossroadsSoups: ["berrySoup"],
+  forestUprootedMeat: ["berrySoup"],
+  slopeHutTwoDishes: ["berrySoup", "mushroomsWithBerries"],
+  wastelandWreckPemmican: ["pemmican"],
+  forestSaplingsSoups: ["berrySoup"],
+  slopeAlpSoups: ["berrySoup"],
+};
+// The dishes each asks the stock for, which are on its list „Zabierz”; every other asks for none.
+const DISHES_ASKED = {
+  wastelandWreckPemmican: ["pemmican"],
+  forestSaplingsSoups: ["berrySoup"],
+  slopeAlpSoups: ["berrySoup"],
+};
+
+test("beside the cook's programs only one written for Las — młodnik and one for Zbocze — hala hold a dish, and with the cook's one for Pustkowie — rozbity wóz they alone ask the stock for one", () => {
   // Catches a dish in the trip plan, the gear or the rules of another program, and a program that lost
   // its dish.
   const takesSoups = ["forestSaplingsSoups", "slopeAlpSoups"];
   for (const [id, each] of Object.entries(REFERENCE_PROGRAMS)) {
-    const holds =
-      REFERENCE_PROGRAM_ARCHETYPES[id] === COOK || takesSoups.includes(id);
-    assert.deepEqual(
-      dishesIn(each, needsOf(id)),
-      holds ? ["berrySoup"] : [],
+    assert.equal(
+      Object.hasOwn(DISHES_HELD, id),
+      REFERENCE_PROGRAM_ARCHETYPES[id] === COOK || takesSoups.includes(id),
       id,
     );
     assert.deepEqual(
-      dishesIn(each.tripPlan.take, needsOf(id)),
-      takesSoups.includes(id) ? ["berrySoup"] : [],
+      dishesIn(each, needsOf(id)).sort(),
+      DISHES_HELD[id] ?? [],
+      id,
+    );
+    assert.deepEqual(
+      dishesIn(each.tripPlan.take, needsOf(id)).sort(),
+      DISHES_ASKED[id] ?? [],
       id,
     );
   }
