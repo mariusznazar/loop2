@@ -61,6 +61,11 @@ test("a map belongs to a land by its kind of place, or else by its region", () =
   assert.equal(landOf("slopeRidge3"), undefined);
 });
 
+test("the map a land is shown as on a journey is one of the land's own maps", () => {
+  for (const [land, { shownAs }] of Object.entries(LANDS))
+    assert.equal(landOfMap(MAPS[shownAs]), land);
+});
+
 /** The words by which the player reads the lands of the journeys, those of D-1161. */
 const LAND_WORDS = {
   forest: "Las",
