@@ -19,7 +19,10 @@ export type JourneyWorld = {
 /** A journey's world as a value of JSON; whatever it leaves out, the seed makes again (D-1168). */
 export type SavedJourneyWorld = {
   seed: number;
-  /** q and r of every revealed tile, one tile after another. */
+  /**
+   * For every revealed tile, in the order of the revealing, how far its q and r lie from those of the tile
+   * before it, and of the first from the camp: such steps take about half the room of the places.
+   */
   revealed: number[];
   /** For each tile that misses a piece: q, r and the pieces missing of each resource lying on it. */
   missing: number[][];
@@ -44,7 +47,10 @@ export function revealJourneyTile(world: JourneyWorld, at: Hex): JourneyWorld {
   };
 }
 
-/** A revealed tile with the pieces that are on it now; a resource with none left stays on it. */
+/**
+ * A revealed tile with the pieces that are on it now; a resource with none left stays on it, and one that
+ * misses more pieces than it was made with, as a saved game state may say (D-213), has none.
+ */
 export function revealedTile(
   world: JourneyWorld,
   at: Hex,
@@ -57,7 +63,7 @@ export function revealedTile(
     ...made,
     resources: made.resources.map((resource) => ({
       ...resource,
-      stock: resource.stock - (pieces?.[resource.id] ?? 0),
+      stock: Math.max(0, resource.stock - (pieces?.[resource.id] ?? 0)),
     })),
   };
 }
@@ -118,9 +124,13 @@ export function journeyWorldMinute(
 }
 
 export function saveJourneyWorld(world: JourneyWorld): SavedJourneyWorld {
+  const revealed = [...world.revealed.values()];
   return {
     seed: world.seed,
-    revealed: [...world.revealed.values()].flatMap(({ q, r }) => [q, r]),
+    revealed: revealed.flatMap(({ q, r }, i) => {
+      const before = revealed[i - 1] ?? CAMP;
+      return [q - before.q, r - before.r];
+    }),
     missing: [...world.missing.values()].map(({ at, pieces }) => [
       at.q,
       at.r,
@@ -129,11 +139,12 @@ export function saveJourneyWorld(world: JourneyWorld): SavedJourneyWorld {
   };
 }
 
-/** The world a saved form of this program holds; a form from elsewhere is not checked here. */
+/** The world a saved form holds; the load checks a form from elsewhere first (`saved-game.ts`). */
 export function readJourneyWorld(saved: SavedJourneyWorld): JourneyWorld {
   const revealed = new Map<string, Hex>();
+  let at: Hex = CAMP;
   for (let i = 0; i < saved.revealed.length; i += 2) {
-    const at = { q: saved.revealed[i], r: saved.revealed[i + 1] };
+    at = { q: at.q + saved.revealed[i], r: at.r + saved.revealed[i + 1] };
     revealed.set(placeKey(at), at);
   }
   const missing = new Map<string, MissingTile>();

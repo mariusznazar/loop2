@@ -725,13 +725,13 @@ build of the document, and a document whose fields disagree so is refused. The o
 is the refusal of a game state in which the game cannot go on, today only the Understanding without „Zawsze” or „Eksploruj” and the Understanding without any archetype, and a further such refusal takes a change of this
 decision.
 
-One agreement of fields reads the data of the game, that of the reaction of a creature with the action it follows: the document is refused so where the data name that action neither as one a creature defends against nor as one that takes the defence of a creature, also where a later change of the data took the action out.
+One agreement of fields reads the data of the game, that of the reaction of a creature with the action it follows: the document is refused so where the data name that action neither as one a creature defends against nor as one that takes the defence of a creature, also where a later change of the data took the action out. A second is that of the pieces missing from a tile of a journey's world with the resources the seed puts there (D-1168): the document is refused where it counts pieces of a resource that does not lie on the tile, and loads where it counts more than the tile was made with.
 
 A document of the current version that the load refuses goes, unless D-206 discards it whole, to the reader of D-206, which puts what it understands into a new game and names what was lost, and the page writes one line to the console with the fact, the version and the kind of the refusal and nothing of the document. The load stays as strict as above and is the last gate of every game the reader makes: a refusal there is an error of the reader's code, not of the document. The load calls nothing of the reader, and the reader checks single values with the checks of the load and holds no copy of them.
 
 - **Scope:** simulation, browser-view, agent-workflow
 - **Based on:** none
-- **Relations:** derives from D-28 · derives from D-04 · derives from D-206
+- **Relations:** derives from D-28 · derives from D-04 · derives from D-206 · derives from D-1168
 - **Verification:** invariants: save-version · saved-game-reader. No invariant and no test checks the exemplar, its kind guidelines, the load standing inside the simulation, or that a further refusal of a well-formed game state takes a change of this decision. An agent compares a change with that part:
   - complies: saved-game guidelines identify the first implementation as exemplar and draw the
     kind's boundary with simulation modules as the content-data guidelines draw theirs
@@ -761,7 +761,7 @@ document or one a fault of the game wrote. The one on the reaction of a creature
 because a list of those actions held by the load beside them has to follow every action a creature
 or a branch gains, and where it does not the game refuses rounds it wrote itself. Accepted with it:
 a change of the data that takes such an action out refuses a saved game state whose last fight holds
-a reaction after it, which then goes to the reader of D-206. The Understanding without „Zawsze” or „Eksploruj” leaves a game in which the character never explores, and the rule the game writes at the first chill (D-123) would stand as „jeszcze nieodkryte: Eksploruj”, so its refusal stays, named narrowly,
+a reaction after it, which then goes to the reader of D-206. The one on a journey's tile reads the data because the saved form names no resource of the tile, only how many pieces of each are missing, in the order the seed gives; so a change of what the seed puts on the tiles refuses a saved journey made before it unless it raises the version. The Understanding without „Zawsze” or „Eksploruj” leaves a game in which the character never explores, and the rule the game writes at the first chill (D-123) would stand as „jeszcze nieodkryte: Eksploruj”, so its refusal stays, named narrowly,
 so that a further exception is a decision and not the judgement of the author of a change. The Understanding without any archetype leaves a game in which the player can create no character, so it is refused for the same reason and in the same sentence; one that holds an archetype other than the mage can be played on and loads. Accepted with it: the exception covers a saved game state the game itself never makes, and in a game that knows the craftsman alone no mage can be created. A damaged document of the current version would otherwise cost the player the whole game while most of it can be read, and the line in the console keeps a fault of the game that wrote it from vanishing without a trace.
 *Rejected:* the load in the browser view, which then replaces the game state itself — the breach of
 D-04; a lenient load that fills missing keys — every check of the load would have two meanings, and that it repairs nothing could no longer be read from the code; an error of the code answered as a refusal, as it was, with a line in the
@@ -776,7 +776,7 @@ rules comes back as a second copy of what the simulation knows, with no test kee
 does not hold with hundreds of maps and items; the refusal of the Understanding without „Zawsze”
 and „Eksploruj” dropped — the save loads, the character never explores, and the player gets no explanation of why; the load adding „Eksploruj” to such an Understanding — nothing is lost, but the state it loads differs from the one saved, and that exception from the load that repairs nothing stays for every later change; the agreement of fields of one document dropped as rules of the game — the
 load is shorter by a few checks, but a document at odds with itself enters the game, and no test
-of a state above the limits covers it; the Understanding without any archetype loaded as it stands — the player finds no archetype to create a character of and is stuck, and the screen gets a sentence for a saved game state the game never makes; every Understanding without the mage refused — it discards a game that can be played on; the mage always free to create, whatever the Understanding holds — every place that asks the Understanding for its archetypes has to count the mage as known; the reader kept for older versions alone — a damaged saved game state of the current version is still lost whole; the actions a creature's reaction may follow listed in the load beside the data of the game — a new action that a creature answers has the game refuse the rounds it wrote until the list gains it too.
+of a state above the limits covers it; the Understanding without any archetype loaded as it stands — the player finds no archetype to create a character of and is stuck, and the screen gets a sentence for a saved game state the game never makes; every Understanding without the mage refused — it discards a game that can be played on; the mage always free to create, whatever the Understanding holds — every place that asks the Understanding for its archetypes has to count the mage as known; the reader kept for older versions alone — a damaged saved game state of the current version is still lost whole; the actions a creature's reaction may follow listed in the load beside the data of the game — a new action that a creature answers has the game refuse the rounds it wrote until the list gains it too; for the pieces missing from a tile of a journey, what was weighed is unknown.
 
 ### D-351 — How does loop2 keep the imports of its parts within the dependencies its part map allows?
 
@@ -4255,21 +4255,15 @@ A save of the game state that succeeds shows nothing. When one fails, the header
 
 A save whose code throws before its request leaves, and a save whose client's promise is rejected, count as a failed save for the line, the sentence and the retries above, and the error itself goes on to D-323. A save refused for another revision counts as a failed save too when the game does not know the outcome of an earlier one and cannot fetch the server's saved game state to compare (D-209), except where the answer to that fetch is that there is no session, and so does a save on whose answer the saving code throws, its error going on to D-323. The game's own save found on the server ends neither the sentence nor the rhythm of the retries, which last until the current game state is saved.
 
+While the saved game state holds a journey, one that ended and waits for „Zakończ” included, the sentence of a save refused as too large reads „Nie udało się zapisać postępu: stan gry jest za duży. Zakończ podróż, zatrzymaj pętle albo usuń niepotrzebne programy.”.
+
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** none
-- **Verification:** tests: a successful save leaving the line under the menu bar empty, also after a
-  failure or a conflict; a failed save showing „Nie udało się zapisać postępu. Gra spróbuje
-  ponownie.” in `warning` on that line, under the bar and outside the menu „Konto”, and after a
-  failed save before a logout the sentence D-97 gives there; the retries after 5, 10 and 20 real
-  seconds and then every 30, each with the game state of its moment, a moment of saving sending at
-  once, until a save succeeds and the sentence goes; a save refused as too large not retried but
-  tried again at the next moment of saving, its sentence on that line until a save succeeds, also before a logout; a save whose code throws before
-  its request leaves, or whose client's promise is rejected, showing the sentence of a failed save,
-  retried after the first wait of that rhythm, 5 real seconds, sendable again after it, and its
-  error left unhandled for D-323; a refusal followed by a failed fetch of the server's save, and an
-  error in the comparison, showing that sentence and retried in that rhythm; the sentence and the
-  rhythm lasting past the game's own save found on the server, until the current state is saved. An agent compares a change with the part no test holds:
+- **Relations:** derives from D-1160
+- **Verification:** No invariant and no test checks that a successful save changes nothing elsewhere on the
+  screen, the role `warning` of the sentence of a save refused as too large, or that no limit stands on
+  the number of earning loops or on a save beside those of D-104 and D-207. An agent compares a change
+  with that part:
   - complies: a successful save that changes nothing elsewhere on the screen; the sentence of a save
     refused as too large in `warning`; any number of earning loops started, the limits of a save
     staying 64 KiB in the browser and on the server; a save after a carrying, a restore or a reset of a part of the game that fails showing the sentence of a failed save and being retried
@@ -4279,8 +4273,8 @@ A save whose code throws before its request leaves, and a save whose client's pr
     of a save for a game state with many earning loops; the game before a restore put back on the screen because the save of the restored game failed
 - **Origin:** none
 
-*Rationale:* the player is told only when the progress is not being saved, at the cost of not seeing when it was saved last. A retry that slows down to every 30 real seconds keeps a long outage from costing a request every few seconds per tab. A refusal the game cannot yet explain leaves the state unsaved like a lost connection, so the player reads the same and plays on. A save refused as too large fails again until the game state shrinks, so the game waits for a change instead of retrying. Accepted with it: with several earning loops saving stops until the player stops one of them — measured as the bytes in UTF-8 that the game sends to the server, in a game that already knew everything, so that no discovery was made in it, the headquarters with one character came to 3 202 bytes and a map run of Las at game minute 300 to a median of 9 838 bytes, of „Las — głębiej” to a median of 12 402, each with the copy of the program and its basis, and counted directly, under 64 KiB (65 536 bytes) 12 earning loops fit on Las (13 come to 67 272 bytes) and 9 on „Las — głębiej” (10 come to 66 675 bytes), with one program shared by the earning loops, no manual map run and an empty report of absence; the progress since the last successful save is lost at a logout or at the closing of a tab; the player can shrink the game state only by stopping earning loops and by deleting programs („Usuń” of D-167, the last program staying), because the player can currently remove no character, no part of the Understanding and no solved map, so that a player whose game state grows beyond what those two ways reach stays without saving until the limit changes; and the header line has one state more.
-*Rejected:* the game taken off the screen with „Spróbuj ponownie” when the server's save cannot be fetched to compare — on a connection that keeps breaking the progress is still taken back; a lasting line „Zapisano o 12:31” in `text-secondary` — it would change every 30 real seconds while a map run passes, and add text to the header; nothing shown, a failed save included — the player plays on believing the progress saved, and loses it when the tab closes; the too-large refusal counted as a failed save — endless retries, the promise „Gra spróbuje ponownie.” that would not be kept, and a „Wyloguj” that would not work, so that a player at a shared computer stays signed in; a limit of N earning loops at once — the scope lets a team hold any number of characters, so this would be a rule it does not have, and a new number to settle; a slimmer save of earning loops — more work, a more complex load and no guarantee of reaching the threshold; a higher limit — the browser sends no more than 64 KiB when a tab closes, so the last save would be lost; the exception of the saving code before its request leaves only lifting the block of saving, with no sentence of a failed save and no retries — the least code, but the player does not know that the last save did not go, and the state goes only at „Wyloguj” or when the page becomes hidden.
+*Rationale:* the player is told only when the progress is not being saved, at the cost of not seeing when it was saved last. A retry that slows down to every 30 real seconds keeps a long outage from costing a request every few seconds per tab. A refusal the game cannot yet explain leaves the state unsaved like a lost connection, so the player reads the same and plays on. A save refused as too large fails again until the game state shrinks, so the game waits for a change instead of retrying. Accepted with it: with several earning loops saving stops until the player stops one of them — measured as the bytes in UTF-8 that the game sends to the server, in a game that already knew everything, so that no discovery was made in it, the headquarters with one character came to 3 202 bytes and a map run of Las at game minute 300 to a median of 9 838 bytes, of „Las — głębiej” to a median of 12 402, each with the copy of the program and its basis, and counted directly, under 64 KiB (65 536 bytes) 12 earning loops fit on Las (13 come to 67 272 bytes) and 9 on „Las — głębiej” (10 come to 66 675 bytes), with one program shared by the earning loops, no manual map run and an empty report of absence; the progress since the last successful save is lost at a logout or at the closing of a tab; the player can shrink the game state only by stopping earning loops by ending a journey and by deleting programs („Usuń” of D-167, the last program staying), because the player can currently remove no character, no part of the Understanding and no solved map, so that a player whose game state grows beyond what those two ways reach stays without saving until the limit changes; and the header line has one state more.
+*Rejected:* the sentence that names the journey added only with the screen of the journey — less to build at once, but the scope of the game asks for it together with the journey in the saved game state; the game taken off the screen with „Spróbuj ponownie” when the server's save cannot be fetched to compare — on a connection that keeps breaking the progress is still taken back; a lasting line „Zapisano o 12:31” in `text-secondary` — it would change every 30 real seconds while a map run passes, and add text to the header; nothing shown, a failed save included — the player plays on believing the progress saved, and loses it when the tab closes; the too-large refusal counted as a failed save — endless retries, the promise „Gra spróbuje ponownie.” that would not be kept, and a „Wyloguj” that would not work, so that a player at a shared computer stays signed in; a limit of N earning loops at once — the scope lets a team hold any number of characters, so this would be a rule it does not have, and a new number to settle; a slimmer save of earning loops — more work, a more complex load and no guarantee of reaching the threshold; a higher limit — the browser sends no more than 64 KiB when a tab closes, so the last save would be lost; the exception of the saving code before its request leaves only lifting the block of saving, with no sentence of a failed save and no retries — the least code, but the player does not know that the last save did not go, and the state goes only at „Wyloguj” or when the page becomes hidden.
 
 ### D-209 — Which browser's save of the game state does the server accept?
 
@@ -4449,7 +4443,7 @@ path of code and a new decision about the browser's storage; the game staying on
 going on, with a sentence in `warning` and a button „Zaloguj się ponownie” that opens the form —
 further progress is unsaved too, and a new layout of the screen with the form beside the game.
 
-### D-212 — How does a manual map run come back from a loaded saved game state?
+### D-212 — How do a manual map run and a journey come back from a loaded saved game state?
 
 A manual map run of a loaded saved game state that goes on comes back at the game minute of the
 save, paused, with the pace of the save, and the player resumes it with „Wznów”; one that ended in a
@@ -4459,19 +4453,15 @@ completion or in the character's death comes back with its screen after its end,
 holds the entries (D-339), and the screen the page opens on is the one D-96 gives. No time that passed between the save and the load advances it, the
 computing of time away included.
 
+A journey of a loaded saved game state comes back in the same way: one that goes on stands paused at the game minute of the save until the player resumes it with „Wznów”, and one that ended comes back as it ended, with nothing of its end given or taken a second time. No time that passed between the save and the load moves it.
+
 - **Scope:** simulation, browser-view
 - **Based on:** none
-- **Relations:** none
-- **Verification:** invariants: death-settled-once. tests: a loaded map run that went on coming
-  back at its game minute, paused, at its pace and with its carried real time, standing with
-  „Wznów” on its screen, also after a conflict and after a sign-in with the kept state; an ended
-  one coming back as it ended, with its record whole, on its screen with „Restart” and „Zakończ”
-  and with the end-of-run window open again, its longest streak and its lines of what the end gave
-  or cost read from the loaded state, and with no „Ostatnie minuty”; the screen opened after a
-  sign-in or a reload with a manual map run in the save being the one D-96 gives; the catch-up
-  leaving a manual map run and its pause as they stand. For the copy of an ended map run open to
-  editing after a load, and for real time between the save and the load outside the catch-up, an
-  agent compares a change with the part no test holds:
+- **Relations:** derives from D-1160
+- **Verification:** invariants: death-settled-once. No invariant and no test checks that
+  the copy of an ended map run is open to editing after a load, or that the real time between the save
+  and the load, outside the computing of time away, leaves a map run as it stood. An agent compares a
+  change with that part:
   - complies: a map run saved on the screen after a death loading with its copy open to editing,
     its unsaved changes kept; a map run of Las saved at game minute 212 at 8× loading an hour later
     at game minute 212
@@ -4490,6 +4480,7 @@ from what the game state holds; the chronicle lives in the memory of the page (D
 it knows does not come back. Accepted with it: the computing of time away begins only after the
 load, and the pause has to hold one map run alone — it was then one field of the whole game state,
 and had it stopped the earning loops of other characters, `catch-up-state` would be false for them;
+until a journey has a sign on every screen, the player may not notice that it stands after a load;
 after a load „Ostatnie minuty” show what the chronicle has, which is usually nothing, and then the
 section does not stand.
 *Rejected:* the game state keeping the last entries before the end as well, so that the whole window
@@ -4509,7 +4500,8 @@ earning loop after 8 hours; loading that closes an ended map run as „Zakończ�
 landing in the headquarters — changes of D-62, D-132 and D-173, code closing the map run at loading,
 and after each reload following a death or a completion the loss of the copy's unsaved changes
 without the line „Niezapisane zmiany.” that warns before „Zakończ”, and of „Restart” on the same
-seed.
+seed; a journey that moves on by itself after a load — no click, but its character may die before the
+player finds its screen, and the game does otherwise than with a map run.
 
 ### D-386 — Which game states does the load of a saved game state admit?
 
@@ -4637,11 +4629,11 @@ The tree of a skill of a carried character (D-206) comes back empty, its points 
 *Rationale:* a purchase stays where it still can be held, so that the player does not buy the same branches again without need. A tree goes back whole, since the branches of one tree share its points and the player bought them as one choice. The points follow from the practice and the ranks bought, so an emptied tree gives them back by itself.
 *Rejected:* every tree emptied after any change of it, a number alone included, with a fingerprint of the tree in the saved game state — each tuning of the numbers makes the player buy the tree anew, and versions 24 and 25 need an exception.
 
-### D-546 — What becomes of the map run and the loops of a game that is carried or reset?
+### D-546 — What becomes of the map run, the journey and the loops of a game that is carried or reset?
 
 The manual map run and the earning loops of a carried game (D-206) end: every character gets its gear back as at the end of a map run, the contents of each backpack go to the chest as far as it has room, whatever the trip plan and the map's exit cap give, and each loop pays the practice waiting in it, that of its map run going on included, while the practice of a manual map run going on and the loops' time since the last save are lost. A manual map run that had already ended in a completion or a death gives nothing back a second time, and a completion or a death not yet settled is settled first, at the moment of the carrying. „Mapy” of a reset (D-402) closes the map run and the loops in the same way.
 
-The chest takes first the gear that finds no place on a character, then the backpack of the manual map run, then those of the loops in the order of the characters; what does not fit is lost and named, and a chest over its capacity takes nothing and loses nothing (D-386). An outing of a character that was itself lost gives its gear and its backpack to the chest and pays no practice, and an outing whose own data cannot be read gives what can be read of it and ends. A manual map run whose end cannot be read is the exception: it gives nothing back, since it may have ended, and what it held that no character wears is named as lost.
+The chest takes first the gear that finds no place on a character, then the backpack of the manual map run, then that of a journey, then those of the loops in the order of the characters; what does not fit is lost and named, and a chest over its capacity takes nothing and loses nothing (D-386). An outing of a character that was itself lost gives its gear and its backpack to the chest and pays no practice, and an outing whose own data cannot be read gives what can be read of it and ends. A manual map run whose end cannot be read is the exception: it gives nothing back, since it may have ended, and what it held that no character wears is named as lost.
 
 Where the copy of the closed manual map run holds unsaved changes by the game's own measure (D-171, D-168), the game keeps it as a new program at the end of the list, named as D-169 gives, at the content revision 0; its program stays untouched, it is assigned to no character, and the notice or the sentence above the game names it. A reset with „Mapy” or „Postacie” keeps such a copy too, unless „Programy” goes with it, which takes the copy with the programs, and the window of the reset says which of the two happens where there are unsaved changes. A copy that cannot be read is lost and named (D-96).
 
@@ -4649,16 +4641,18 @@ A program so kept brings with it, as new functions, those the map run changed an
 
 An earning loop that waits for the things of its list „Zabierz” (D-179) has no map run: its closing pays the practice waiting in it and gives back no gear and no backpack.
 
+A journey that goes on ends at the carrying as a safe return to the camp, with no practice paid and no use of the resurrection taken: the character keeps its gear of the journey and the whole backpack goes to the chest, and „Mapy” of a reset closes a journey as it closes the manual map run. What this decision says of a manual map run that ended, of its death not yet settled, of its copy and of an outing of a lost character holds for a journey too. A journey whose end cannot be read gives nothing back either, its character stays at the camp as it set off, and the notice names the things it held that no character wears, and „Podróż”, as lost.
+
 - **Scope:** simulation, browser-view
 - **Based on:** none
-- **Relations:** derives from D-206 · derives from D-402 · narrows D-164 · narrows D-189 · derives from D-179
+- **Relations:** derives from D-206 · derives from D-402 · narrows D-164 · narrows D-189 · derives from D-179 · derives from D-1160
 - **Verification:** invariants: trip-run-end. No invariant and no test checks the keeping of the unsaved changes of a map run that ended in a death. An agent compares a change with that part:
   - complies: a map run that ended in a death, its unsaved changes kept as „Las nocą (z wyprawy)”
   - violates: those changes dropped with no word
 - **Origin:** none
 
-*Rationale:* a map run of an older version cannot go on under rules it did not start with, and a loop whose program holds a rule that no longer works could kill its character while nobody looks, so both end. What the player took from the chest or gathered comes back as far as it fits, and waiting practice is paid, because the player did not choose this end. Unsettled ends are settled, so a carrying spares no death its price and takes no first completion its reward. Unsaved changes of a copy are the player's work and are kept beside the program, not over it, since the player may have meant to drop them. Accepted with it: loot of an unfinished map run reaches the chest, against what every other end gives (D-189), and a copy reaches the list of programs with no act of the player (D-164). A waiting earning loop has taken nothing from the chest, so there is nothing to give back.
-*Rejected:* the map run and the loops ended as „Zakończ” and „Zatrzymaj” end them, the contents of the backpack lost — the player loses things taken from the chest; the loops starting again by themselves and catching up the time away — a program with a rule that does not work could kill the character without the player knowing, and it costs more code and tests; the unsaved changes lost, with a sentence that says so — the work put into the program is gone; the unsaved changes written over the program they came from — the player loses the former content, though the changes may have been meant to be dropped; for the order of the room in the chest, for a death not yet settled, for an outing that cannot be read and for „Mapy” closing outings in the same way, what was weighed is unknown; for an earning loop that waits and for the functions a kept program brings, what was weighed is unknown.
+*Rationale:* a map run of an older version cannot go on under rules it did not start with, and a loop whose program holds a rule that no longer works could kill its character while nobody looks, so both end. What the player took from the chest or gathered comes back as far as it fits, and waiting practice is paid, because the player did not choose this end. Unsettled ends are settled, so a carrying spares no death its price and takes no first completion its reward. Unsaved changes of a copy are the player's work and are kept beside the program, not over it, since the player may have meant to drop them. Accepted with it: loot of an unfinished map run reaches the chest, against what every other end gives (D-189), and a copy reaches the list of programs with no act of the player (D-164). Loot of a long journey may go for want of room that the small things of a map run took, accepted so that the order of the map runs stays as it was. A waiting earning loop has taken nothing from the chest, so there is nothing to give back.
+*Rejected:* the map run and the loops ended as „Zakończ” and „Zatrzymaj” end them, the contents of the backpack lost — the player loses things taken from the chest; the loops starting again by themselves and catching up the time away — a program with a rule that does not work could kill the character without the player knowing, and it costs more code and tests; the unsaved changes lost, with a sentence that says so — the work put into the program is gone; the unsaved changes written over the program they came from — the player loses the former content, though the changes may have been meant to be dropped; the backpack of a journey before that of the manual map run — the loot of the journey is the safest, but the rule for map runs changes; for a journey whose end cannot be read, no cost to the product known; for the order of the room in the chest among the other outings, for a death not yet settled, for an outing that cannot be read and for „Mapy” closing outings in the same way, what was weighed is unknown; for an earning loop that waits and for the functions a kept program brings, what was weighed is unknown.
 
 ### D-548 — What does the carrying of a saved game state add to what the player and a character know?
 
@@ -7511,7 +7505,7 @@ A character comes back from a manual map run that is closed as completed, by „
 
 Of an earning loop only the map runs completed since the character last left the camp count here, so a character that waited there for the things of its list „Zabierz” (D-179) and has completed none since comes back with what it last left the camp with. „Zatrzymaj” while the earning loop waits changes neither the satiety, nor the nature energy, nor the action under way.
 
-After a journey that ended with the return to the camp, „Zakończ” brings the character back with the satiety and nature energy at the end of the journey. After a death on a journey, or „Zakończ” before its end, the character comes back with those it left the camp with.
+After a journey that ended with the return to the camp, „Zakończ” brings the character back with the satiety and nature energy at the end of the journey. After a death on a journey, or „Zakończ” before its end, the character comes back with those it left the camp with. A carried game ends a journey that goes on as such a return, while a reset leaves the character with those it left the camp with unless the journey had returned.
 
 - **Scope:** simulation
 - **Based on:** none
@@ -7519,8 +7513,8 @@ After a journey that ended with the return to the camp, „Zakończ” brings th
 - **Verification:** none
 - **Origin:** none
 
-*Rationale:* what a map run costs in food and nature energy is paid at the camp, so a trip to a map is no meal. A map run that was not completed leaves the character as it set out. Counting from the last leaving of the camp keeps a death from being a free meal, and a character stopped while it waits is at the camp already, so nothing of it changes.
-*Rejected:* every character coming back with full satiety — a free meal; for a game carried from a saved game state with no camp, what was weighed is unknown; for a character that has already waited once, the end of its last completed map run even from before the wait — a death would at times be a free meal; for „Zatrzymaj” while the earning loop waits, the state at the end of the last completed map run — the satiety would jump at the click; for the end of a journey, what was weighed is unknown.
+*Rationale:* what a map run costs in food and nature energy is paid at the camp, so a trip to a map is no meal. A map run that was not completed leaves the character as it set out. Counting from the last leaving of the camp keeps a death from being a free meal. A journey that a new version of the game ends, ends through no act of the player, so it counts as a return; a reset is the player's act and is no way to save a dying character. A character stopped while it waits is at the camp already, so nothing of it changes.
+*Rejected:* every character coming back with full satiety — a free meal; for a game carried from a saved game state with no camp, what was weighed is unknown; for a character that has already waited once, the end of its last completed map run even from before the wait — a death would at times be a free meal; for „Zatrzymaj” while the earning loop waits, the state at the end of the last completed map run — the satiety would jump at the click; for the end of a journey at the camp, what was weighed is unknown; for a journey that a carried game or a reset ends, no cost to the product known.
 
 ## Gathering, campfire and backpack
 
@@ -10546,7 +10540,7 @@ The program of a new game is named „Program”, and a new program „Program 2
 
 In the name field of a program, on Programy and on the screen of a map run, Enter saves the name as „Zapisz” does, and a name the rule refuses is refused by Enter as by „Zapisz”.
 
-A program kept from the copy of a map run that the game closes (D-546) is named „{name} (z wyprawy)”, {name} being the name of the copy's program or the name that program had when it was deleted, and, where that name is taken, the whole name, a space and „(n)” as above. Where a carried program or such a copy has no name the game can read, the name of a new program stands in for it.
+A program kept from the copy of a map run that the game closes (D-546) is named „{name} (z wyprawy)”, {name} being the name of the copy's program or the name that program had when it was deleted, and, where that name is taken, the whole name, a space and „(n)” as above. One kept from the copy of a journey is named by the same rule with „(z podróży)” in place of „(z wyprawy)”. Where a carried program or such a copy has no name the game can read, the name of a new program stands in for it.
 
 The game takes for a function no name another function bears, by the same rules as among programs.
 
@@ -10556,8 +10550,8 @@ The game takes for a function no name another function bears, by the same rules 
 - **Verification:** none
 - **Origin:** none
 
-*Rationale:* the player tells programs apart by their names on the select lists of the program panel and of the page of a map, and two names that differ in letter case alone read there as one. A carried program is not lost for a taken name, so the names stay unique and no program goes. The name „{name} (z wyprawy)” says where the unsaved changes of a closed map run went. A program „Kopiuj” makes takes its name by the same rule, so the game keeps one rule for a name already taken, and the word „kopia” names no program. A player who types a name and presses Enter expects it saved, as in the field of a new character (D-52) and in the name of a rule group, so nothing is left to happen on the button alone. Accepted with it: a program „Kopiuj” makes from „Las (2)” reads „Las (2) (2)”.
-*Rejected:* for the name of a new camp program, no cost to the product known; names that may repeat, as characters' names may (D-52) — two positions of one select list would read the same; a limit to a name's length, which loop has — nothing in the game asks for one; a program „Kopiuj” makes named „{nazwa} — kopia” — a new rule of names, and the second such program needs a number all the same; for the name of a carried program and of one kept from a copy, what was weighed is unknown; for the sentences on functions, what was weighed is unknown.
+*Rationale:* the player tells programs apart by their names on the select lists of the program panel and of the page of a map, and two names that differ in letter case alone read there as one. A carried program is not lost for a taken name, so the names stay unique and no program goes. The name „{name} (z wyprawy)” says where the unsaved changes of a closed map run went, and „(z podróży)” tells the program of a journey from that of a map run where both are kept at once. Accepted with it: a second such ending in the game. A program „Kopiuj” makes takes its name by the same rule, so the game keeps one rule for a name already taken, and the word „kopia” names no program. A player who types a name and presses Enter expects it saved, as in the field of a new character (D-52) and in the name of a rule group, so nothing is left to happen on the button alone. Accepted with it: a program „Kopiuj” makes from „Las (2)” reads „Las (2) (2)”.
+*Rejected:* for the name of a new camp program, no cost to the product known; names that may repeat, as characters' names may (D-52) — two positions of one select list would read the same; a limit to a name's length, which loop has — nothing in the game asks for one; a program „Kopiuj” makes named „{nazwa} — kopia” — a new rule of names, and the second such program needs a number all the same; for the name of a carried program and of one kept from a copy, what was weighed is unknown; for the sentences on functions, what was weighed is unknown; „(z wyprawy)” for a program kept from a journey too — nothing new, but the player does not tell apart two programs kept at once.
 
 ### D-170 — Which programs are assigned to a character, and where does the player assign them?
 
@@ -17598,6 +17592,34 @@ An editing that closes with the rule or the group as it was as it opened marks n
 
 *Rationale:* The list comes back with the rows it had, so a new or a changed rule looks like any other, and after a deletion nothing says where the rule stood. A mark that comes only with a real change tells the player that the editing left something behind. A frame inside the edge covers neither the background that says the rule wins nor the bar of its state, as the line of a pair of rules set apart does (D-811).
 *Rejected:* an amber background of the row — for a second it covers the background that says the rule wins; at an opacity of 20 % the grey text on it has a contrast of 3.9:1 where 4.5:1 is required, and at 12 % it hardly parts from the panel, 1.24:1; the background a row has under the pointer — hardly seen, 1.13:1, and not told from a row the pointer stands on; after a deletion, a frame on the row that moved into the place — it looks as if the player had changed the rule beside it; a mark after every change, an undone one too, and only on the row the player comes back from — it shows a change that is not there and hides a change of the original of a copy.
+
+### D-1450 — What does the notice above a carried game say of a journey?
+
+Where a journey went on, the notice of D-96 holds „Podróż zakończyła się bezpiecznym powrotem do obozu.”, right after the place of „Trwające wyprawy i pętle zostały zakończone.”, which stands only where a map run or an earning loop went on. The program kept from the copy of a journey (D-546) has a sentence of its own, „Niezapisane zmiany z podróży zapisano jako program „{name}”.”, after that of the program kept from a map run.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** narrows D-96 · derives from D-546 · derives from D-1160
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* A player who left a journey going reads that the character came home and is not lost, and that no map run ended. Two kept programs stand in two sentences, so each says where its changes come from. A save from before the journeys, or one whose journey had ended, gives no such sentence, since nothing of a journey ended at the carrying.
+*Rejected:* the sentences added only with the screen of the journey — less to build at once; no other cost to the product known.
+
+### D-1451 — What does a reset do with a journey, and what does it say of it?
+
+„Mapy” of a reset (D-402) closes a journey as D-546 gives, „Postacie” takes it with its character and backpack, and „Skrzynka” and „Programy” alone leave it going on, after „Programy” with its own copy of the program. „Wszystko” gives a new game with no journey.
+
+Where „Mapy” or „Postacie” is ticked and a journey goes on, the window says „Trwająca podróż się zakończy.”, and of the unsaved changes of its copy, one that ended included, it says what it says of those of a map run, with „podróży” in place of „wyprawy”. The sentence above the game after the reset names the program kept from a journey, „Poprzednia gra czeka jako poprzedni zapis, a niezapisane zmiany z podróży zapisano jako program „{name}”.”, and where one is kept from a map run too, both: „Poprzednia gra czeka jako poprzedni zapis, a niezapisane zmiany zapisano jako programy „{name}” i „{name}”.”, that of the map run first.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-402 · derives from D-546 · derives from D-1160
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* Each field takes of the journey what it takes of a manual map run, so the player learns one rule for both. The window speaks of a journey only where there is one, so a player who knows no journeys yet reads nothing new, and the lines that explain the fields stay as they were.
+*Rejected:* the sentences added only with the screen of the journey — less to build at once; no other cost to the product known.
 
 ## Withdrawn identifiers
 

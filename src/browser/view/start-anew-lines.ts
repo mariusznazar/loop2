@@ -4,7 +4,10 @@
  * the confirmation what will vanish. Pure functions and constants: nothing here draws, so the window
  * may import them (D-265). The scope itself comes from `sim/reset-scope.ts`, not from this file.
  */
+import { copyDiffers, copyHasUnsavedChanges } from "../sim/programs.js";
 import type { ResetScope } from "../sim/reset-scope.js";
+import { mapRunEnded } from "../sim/run-end.js";
+import type { GameState } from "../sim/types.js";
 
 /** The label of the shortcut that ticks every field (D-402). */
 export const WHOLE_LABEL = "Wszystko";
@@ -64,32 +67,51 @@ export const START_ANEW_TITLE = "Zacznij od nowa";
 /** The plain button that closes the window without a reset (D-402). */
 export const START_ANEW_BACK = "Wróć";
 
+/** What the window says of the outings that „Mapy” and „Postacie” close. */
+export type OutingsAtReset = {
+  /** Whether the copy of the manual map run has unsaved changes. */
+  copyUnsaved: boolean;
+  /** Whether a journey goes on, in a pause too; one that ended waits for „Zakończ”. */
+  journeyGoesOn: boolean;
+  /** Whether the copy of the journey, going on or ended, has unsaved changes. */
+  journeyUnsaved: boolean;
+};
+
+export function outingsAtReset(state: GameState): OutingsAtReset {
+  const { journey, programs } = state;
+  return {
+    copyUnsaved: copyHasUnsavedChanges(state),
+    journeyGoesOn: journey !== undefined && !mapRunEnded(journey),
+    journeyUnsaved:
+      journey !== undefined && copyDiffers(programs, journey.copy),
+  };
+}
+
 /**
  * The sentences the window says before the confirmation, in the order the player reads them:
- * what goes, and what is kept or lost with the run's copy. `copyUnsaved` is whether the copy of the
- * run has unsaved changes (D-402, spec „What counts as unsaved”); with no such changes only the
- * sentences that do not depend on them stand.
+ * what goes, and what is kept or lost with the copies of the map run and of the journey (D-402). With no
+ * journey and no unsaved changes only the sentences that do not depend on them stand.
  */
 export function startAnewConsequences(
   scope: ResetScope,
-  copyUnsaved: boolean,
+  { copyUnsaved, journeyGoesOn, journeyUnsaved }: OutingsAtReset,
 ): string[] {
   const lines = [
     "Obecna gra trafi na miejsce poprzedniego zapisu i da się ją z niego przywrócić. Poprzedni zapis w tym miejscu zostanie zastąpiony.",
   ];
+  const outingsEnd = scope.maps || scope.characters;
+  if (journeyGoesOn && outingsEnd) lines.push("Trwająca podróż się zakończy.");
   if (scope.maps && scope.chest) {
     lines.push("Plecaki przepadną.");
   } else if (scope.maps && !scope.characters) {
     // With „Postacie” the backpacks go with the characters, and nothing is put into the chest.
     lines.push("Co nie zmieści się w skrzynce, przepadnie.");
   }
-  if (copyUnsaved && !scope.programs && (scope.maps || scope.characters)) {
-    lines.push(
-      "Niezapisane zmiany z wyprawy zostaną zachowane jako osobny program.",
-    );
-  }
-  if (copyUnsaved && scope.programs && (scope.maps || scope.characters)) {
-    lines.push("Niezapisane zmiany z wyprawy przepadną razem z programami.");
-  }
+  if (!outingsEnd) return lines;
+  const happens = scope.programs
+    ? "przepadną razem z programami"
+    : "zostaną zachowane jako osobny program";
+  if (copyUnsaved) lines.push(`Niezapisane zmiany z wyprawy ${happens}.`);
+  if (journeyUnsaved) lines.push(`Niezapisane zmiany z podróży ${happens}.`);
   return lines;
 }

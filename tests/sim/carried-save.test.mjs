@@ -174,6 +174,8 @@ test("the full document of the current version, carried, keeps the characters an
     programsPassedOver: [],
     passedOverWords: { mageWord: "mag", makerWord: "rzemieślnik" },
     keptProgram: "Program 2 (z wyprawy)",
+    journeyReturned: false,
+    keptJourneyProgram: null,
     fightChanged: false,
   });
 });
@@ -192,7 +194,7 @@ test("the report says that the fight changed only for a document older than the 
     // A list nobody can read proves no creature.
     assert.equal(fightChanged(version, 5), false, `version ${version}, unread`);
   }
-  for (const version of [47, 48, 49])
+  for (const version of [47, 48, 49, 50])
     assert.equal(fightChanged(version, ["wolf"]), false, `version ${version}`);
 });
 
@@ -591,7 +593,7 @@ test("a death not settled spends the last use and gives the gear back, and with 
 });
 
 test("what finds no room in the chest is named with its count, a piece taken off standing before a backpack", () => {
-  // decision: D-546 "The chest takes first the gear that finds no place on a character, then the backpack of the manual map run, then those of the loops in the order of the characters"
+  // decision: D-546 "The chest takes first the gear that finds no place on a character, then the backpack of the manual map run, then that of a journey, then those of the loops in the order of the characters"
   const { state, report } = fromLoop((game) => {
     game.team.chest.pieces = { berry: 58 };
     game.loops[1].run.character.gear.belt = "bandage";

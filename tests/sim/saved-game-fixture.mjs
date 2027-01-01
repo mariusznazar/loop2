@@ -73,22 +73,241 @@ export const SEEN = {
   creatures: 0,
 };
 
+/** The program of `JOURNEY`, that of the first program of its list. */
+const PROGRAM_OF_JOURNEY = {
+  groups: [
+    {
+      id: 1,
+      name: "Program",
+      condition: { kind: "always" },
+      rules: [
+        { id: 1, condition: { kind: "always" }, action: { kind: "explore" } },
+      ],
+    },
+  ],
+  nextGroupId: 2,
+  nextRuleId: 2,
+  tripPlan: { take: [], bring: [] },
+};
+
+/** The world of `JOURNEY` in its saved form, by what the seed 77 puts on these tiles. */
+const JOURNEY_WORLD = {
+  seed: 77,
+  // The camp, (1, 0), (2, -1) and (3, -1), each as the step from the one before.
+  revealed: [0, 0, 1, 0, 1, -1, 1, 0],
+  missing: [
+    // stick, berry and fiber
+    [1, 0, 3, 0, 1],
+    // stick, berry, fiber and herb
+    [2, -1, 0, 8, 0, 2],
+  ],
+};
+
+/**
+ * The journey of `WITH_JOURNEY`, of its fourth character, going on and paused, with its copy unchanged. It has
+ * no fight, no furnace, nobody to feed and no figure, as no journey has one yet.
+ */
+export const JOURNEY = {
+  world: JOURNEY_WORLD,
+  practice: { exploration: 4, cooking: 2 },
+  seed: 77,
+  minute: 96,
+  character: {
+    skills: {
+      exploration: { practice: 0, ranks: {} },
+      smallItemGathering: { practice: 0, ranks: {} },
+      campfireCrafting: { practice: 0, ranks: {} },
+      eating: { practice: 0, ranks: {} },
+      oneHandedCombat: { practice: 0, ranks: {} },
+      kicking: { practice: 0, ranks: {} },
+      dodging: { practice: 0, ranks: {} },
+      tending: { practice: 0, ranks: {} },
+      cooking: { practice: 40, ranks: { quickCooking: 1 } },
+      dressing: {
+        practice: 10,
+        ranks: { quickDressing: 1, carefulCutting: 1 },
+      },
+    },
+    id: 4,
+    at: { q: 2, r: -1 },
+    traits: { carryingCapacity: 15 },
+    backpack: {
+      stick: 0,
+      berry: 0,
+      moss: 0,
+      fiber: 4,
+      bandage: 2,
+      driedBerry: 0,
+      mushroom: 0,
+      firewood: 0,
+      torch: 0,
+      herb: 2,
+      poultice: 0,
+      wolfHide: 0,
+      wolfFang: 0,
+      bearFur: 0,
+      wolfCarcass: 0,
+      bearCarcass: 0,
+      meat: 0,
+      driedMeat: 0,
+      stoneKnife: 0,
+      spear: 0,
+      fangKnife: 0,
+      sword: 0,
+      fiberCap: 0,
+      fiberTunic: 0,
+      fiberLeggings: 0,
+      leatherTunic: 0,
+      furTunic: 0,
+      hideShield: 0,
+      breastplate: 0,
+      berrySoup: 0,
+      mossBrew: 0,
+      mushroomsWithBerries: 0,
+      stone: 0,
+      rope: 0,
+      club: 0,
+      stoneHatchet: 1,
+      flint: 0,
+      ore: 0,
+      pickaxe: 0,
+      ironPickaxe: 0,
+      whetstone: 0,
+      hideCarrier: 0,
+      lantern: 0,
+    },
+    backpackPieces: [
+      {
+        kind: "stoneHatchet",
+        numbers: { shortening: 4, uses: 30 },
+        wear: 1,
+        madeHere: true,
+      },
+    ],
+    gear: {
+      mainHand: "stick",
+      secondHand: null,
+      head: "fiberCap",
+      torso: null,
+      legs: null,
+      pocket1: "bandage",
+      pocket2: null,
+      pocket3: null,
+      back: null,
+    },
+    gearPieces: {
+      mainHand: null,
+      secondHand: null,
+      head: {
+        kind: "fiberCap",
+        numbers: { insulation: 8, minutes: 455 },
+        wear: 31,
+        madeHere: true,
+      },
+      torso: null,
+      legs: null,
+      pocket1: null,
+      pocket2: null,
+      pocket3: null,
+      back: null,
+    },
+    wear: { stick: 5 },
+  },
+  madeHereCounts: { bandage: 1 },
+  body: { temperature: 35.9, satiety: 52.25, health: 91.5 },
+  natureEnergy: 12.5,
+  hasNatureEnergy: true,
+  figure: null,
+  wrap: { kind: "lasting", blowsLeft: 2 },
+  warmMeal: { minutesLeft: 11 },
+  dish: { item: "berrySoup", minutesLeft: 33 },
+  campfires: [
+    {
+      at: { q: 1, r: 0 },
+      minutesLeft: 27,
+      emberMinutesLeft: 0,
+      embersUsed: true,
+    },
+  ],
+  burningItems: [{ item: "stick", at: { q: 2, r: -1 }, minutesLeft: 3 }],
+  furnace: null,
+  fed: null,
+  fedStreak: 0,
+  current: {
+    activity: { kind: "rule", ruleId: 1, action: { kind: "explore" } },
+    startMinute: 90,
+    endMinute: 110,
+    stepTo: null,
+  },
+  activeCombat: null,
+  lastCombat: null,
+  attackRandom: 77001,
+  attackCooldownStart: 0,
+  wanderRandom: 77002,
+  gatherRandom: 77003,
+  pieceRandom: 77004,
+  flintRandom: 77005,
+  extractionRandom: 77006,
+  cookingRandom: 77007,
+  dressingRandom: 77008,
+  streak: 15,
+  defeatedAttacks: 0,
+  death: null,
+  completion: null,
+  longestStreak: 61,
+  longestFedStreak: 0,
+  minutesByAction: {
+    ...Object.fromEntries(
+      Object.keys(MINUTES_BY_ACTION).map((kind) => [kind, 0]),
+    ),
+    explore: 46,
+    walkTo: 20,
+    gather: 20,
+    craftCampfire: 10,
+  },
+  enteredWith: [{ item: "bandage", count: 1 }],
+  copy: {
+    program: PROGRAM_OF_JOURNEY,
+    programId: 1,
+    deletedName: null,
+    base: structuredClone(PROGRAM_OF_JOURNEY),
+  },
+  bringPlan: [
+    { item: "fiber", count: 6 },
+    { item: "herb", count: 2 },
+  ],
+  deposited: null,
+  deathSettlement: null,
+  ruleCounts: { 1: 7 },
+  paused: true,
+  discovery: {
+    trees: ["dressing"],
+    actions: ["explore"],
+    conditions: ["always"],
+    items: ["herb"],
+    creatures: ["wolf"],
+    archetypes: ["cook"],
+  },
+  realMsCarry: 212.5,
+};
+
 /**
  * The document of the current version, with every optional branch the game state has, so that a test of
- * the load changes a place that is there: a manual map run, two earning loops and a report, one of
+ * the load changes a place that is there: a manual map run, a journey, an earning loop and a report, one of
  * whose loops waited, with the switch „Czekaj na komplet”; a camp program, the two assignments of a
  * character and the camp with its cooking, working dish and embers; the lantern with its action and
  * uses, the stop for lack of nature energy, the archetypes that left their first tool, the dishes, the
  * generators of the cooking and of the dressing and a program that cooks; the player's functions, two
  * uses of one, those in the copy of a map run and its base, with the counts and a fault of their rules, their variables of
  * both kinds, the marks of those and the values of the uses, a gone thing among them. The furnace of a
- * map run and those fed with their counts stand empty here and are filled in `saved-game-documents.mjs`.
- * No saved game state of version 49 exists on any server yet, so this document and `HEADQUARTERS` are
+ * map run and those fed with their counts stand empty here and are filled in `saved-game-documents.mjs`. It holds
+ * no journey: `WITH_JOURNEY` does.
+ * No saved game state of version 50 exists on any server yet, so this document and `HEADQUARTERS` are
  * rewritten without another raise while the version takes its new fields
  * (`guidelines/coding-saved-game.md`).
  */
 export const DOCUMENT = {
-  version: 49,
+  version: 50,
   game: {
     programs: [
       {
@@ -2580,12 +2799,21 @@ export const DOCUMENT = {
 };
 
 /**
+ * `DOCUMENT` beside a journey that goes on. The journey stands in a document of its own, since its loaded
+ * world has another form than its saved one, so that a loaded state equals the document's game only without it.
+ */
+export const WITH_JOURNEY = {
+  ...DOCUMENT,
+  game: { ...DOCUMENT.game, journey: JOURNEY },
+};
+
+/**
  * The document of the current version with no manual map run: Ala in an earning loop whose map run is
  * in a combat going on, its Understanding of 2 actions and 2 conditions seen to the length of its
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 49,
+  version: 50,
   game: {
     programs: [
       {

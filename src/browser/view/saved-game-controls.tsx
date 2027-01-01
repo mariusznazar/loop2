@@ -11,7 +11,7 @@ import type { KeyboardEvent } from "react";
 import type { ResetScope } from "../sim/reset-scope.js";
 import { ReactButton } from "./controls/react-button.js";
 import { ReactFormWarning } from "./controls/react-text-field.js";
-import { START_ANEW_TITLE } from "./start-anew-lines.js";
+import { START_ANEW_TITLE, type OutingsAtReset } from "./start-anew-lines.js";
 import { StartAnewWindow } from "./start-anew-window.js";
 
 /**
@@ -19,10 +19,9 @@ import { StartAnewWindow } from "./start-anew-window.js";
  * waiting for the server, whether its window stands open, whether the run's copy has unsaved changes
  * that the window says, and the sentence of a failed reset under it.
  */
-export type ResetView = {
+export type ResetView = OutingsAtReset & {
   control: "rest" | "waiting";
   windowOpen: boolean;
-  copyUnsaved: boolean;
   /** The sentence of a failed reset, in `warning` beside the control; null where there is none. */
   line: string | null;
 };
@@ -189,6 +188,8 @@ export function SavedGameControls({
       {reset === null || !reset.windowOpen ? null : (
         <StartAnewWindow
           copyUnsaved={reset.copyUnsaved}
+          journeyGoesOn={reset.journeyGoesOn}
+          journeyUnsaved={reset.journeyUnsaved}
           onConfirm={confirmReset}
           onBack={withdrawReset}
         />

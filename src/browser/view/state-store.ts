@@ -29,6 +29,8 @@ import {
 /** The current game state as a saved document, with the revision the saver last saw. */
 export type KeptGame = {
   readonly document: SavedGame;
+  /** The same game state, stamped as the document is, whose world of a journey the simulation reads. */
+  readonly state: GameState;
   readonly revision: number;
   /**
    * Whether the saver's mark of the first save after a refused load is still pending (D-206), so a
@@ -355,8 +357,10 @@ export function createStateStore(options: StateStoreOptions): StateStore {
     catchUp: () => clock.catchUp(),
     keep(): KeptGame {
       clock.flush();
+      const stamped = withSaveTime(state, clock.saveTime());
       return {
-        document: savedGame(withSaveTime(state, clock.saveTime())),
+        document: savedGame(stamped),
+        state: stamped,
         revision: saver.revision(),
         afterRefusedLoad: saver.marked(),
         unansweredSaves: saver.unansweredSaves(),

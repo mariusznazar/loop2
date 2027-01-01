@@ -220,18 +220,14 @@ function resetPart(
   { owner, present }: HeldGame,
   scope: ResetScope,
 ): void {
-  const { state, keptName, lost } = resetByScope(
-    present.document.game,
-    scope,
-    Date.now(),
-  );
-  const loss = partResetLoss(lost);
+  const reset = resetByScope(present.state, scope, Date.now());
+  const loss = partResetLoss(reset.lost);
   showReset(
     page,
     owner,
-    partResetSentence(keptName),
+    partResetSentence(reset),
     {
-      state,
+      state: reset.state,
       revision: present.revision,
       notice: loss === null ? null : { role: "carried", sentences: [loss] },
       afterRefusedLoad: true,

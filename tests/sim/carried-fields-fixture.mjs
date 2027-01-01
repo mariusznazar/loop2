@@ -15,8 +15,8 @@ import {
   watchedCarrying,
   withoutPlaces,
 } from "./carried-reading.mjs";
-import { DOCUMENTS } from "./saved-game-documents.mjs";
-import { placesIn } from "./saved-game-fixture.mjs";
+import { DOCUMENTS, JOURNEY_DOCUMENTS } from "./saved-game-documents.mjs";
+import { placesIn, WITH_JOURNEY } from "./saved-game-fixture.mjs";
 
 /** The objects whose keys are identifiers, numbers of characters or of variables or slots: each entry is one `*`. */
 const TABLES =
@@ -52,6 +52,12 @@ function changesWithout(document, path, whole) {
   return !isDeepStrictEqual(answer, whole);
 }
 
+/** The places of `document` to take out: with a journey those of the journey, since another document has the others. */
+const placesToTakeOut = (document) =>
+  placesIn(document).filter(
+    ([, part]) => document.game.journey === undefined || part === "journey",
+  );
+
 /**
  * What taking out each place of each document does, by the field it stands for: whether some place
  * of it changes the outcome of the carrying, and whether some place holds a value that is not empty.
@@ -62,7 +68,7 @@ export function observed(documents) {
   const fields = new Map();
   for (const document of documents) {
     const { answer, looksAt } = watchedCarrying(document);
-    for (const path of placesIn(document)) {
+    for (const path of placesToTakeOut(document)) {
       const holder = holderOf(document, path);
       const changes = changesWithout(document, path, answer);
       const name = fieldOf(document, path);
@@ -96,7 +102,7 @@ const branches = (reason, ...names) =>
 
 /** The branches a row may stand for whole, of which the reader opens nothing. */
 export const BRANCH_ALLOWED =
-  /^game\.(awayReport|stoppedLoops|ruleCounts|ruleFaults|camp\.(report|characters\.\*\.(current|stop))|(loops\.\*\.)?run\.(tiles|figure|campfires|burningItems|furnace|fed|current|activeCombat|lastCombat|minutesByAction))$/;
+  /^game\.(awayReport|stoppedLoops|ruleCounts|ruleFaults|camp\.(report|characters\.\*\.(current|stop))|(loops\.\*\.run|run|journey)\.(tiles|world|figure|campfires|burningItems|furnace|fed|current|activeCombat|lastCombat|minutesByAction|ruleCounts))$/;
 
 const RUN_LOST = "the map run ends, and nothing of its course goes on";
 const BY_TEAM = "the team holds it for the character, and is what is carried";
@@ -364,11 +370,48 @@ export const SKIPPED = [
   ),
 ];
 
+/** Why a field of a journey is skipped where no map run holds one. */
+const JOURNEY_LOST = "the journey ends, and nothing of its course goes on";
+
+/**
+ * The fields of a journey that are skipped: those its state shares with the manual map run for the same
+ * reasons, and its own. A journey holds no mark of a map, and its completion settles itself.
+ */
+const SKIPPED_OF_JOURNEY = [
+  ...SKIPPED.filter(
+    ({ name }) =>
+      name.startsWith("game.run.") &&
+      !/^game\.run\.(tiles|mapId|pausedForTutorial|characterCompletedMap|completionSettlement|wrap\.minutesLeft)/.test(
+        name,
+      ),
+  ).map((row) => ({
+    ...row,
+    name: row.name.replace("game.run.", "game.journey."),
+  })),
+  ...branches(JOURNEY_LOST, "game.journey.world", "game.journey.ruleCounts"),
+  ...skip(
+    JOURNEY_LOST,
+    "game.journey.wrap.blowsLeft",
+    "game.journey.paused",
+    "game.journey.realMsCarry",
+    ...SKIPPED.map(({ name }) => name)
+      .filter((name) => name.startsWith("game.discovery"))
+      .map((name) => name.replace("game.", "game.journey.")),
+  ),
+];
+SKIPPED.push(...SKIPPED_OF_JOURNEY);
+
 /** The fields that no saved game of the current version can hold a value in (D-241). */
 const EMPTY_IN_EVERY_SAVE = [
   // A loop's run that ended does not load; the reader pays no practice for one all the same.
   "game.loops.*.run.death",
   "game.loops.*.run.completion",
+  // A journey has no figure, no furnace and nobody to feed, and meets no creature.
+  "game.journey.figure",
+  "game.journey.furnace",
+  "game.journey.fed",
+  "game.journey.activeCombat",
+  "game.journey.lastCombat",
 ];
 
 /** The row of `rows` that lists the field `name`, itself or by the branch it stands in. */
@@ -396,8 +439,11 @@ export function faults(fields, skipped) {
   return found;
 }
 
-/** The full documents of the current version. */
+/** The full documents of the current version without a journey, which the older versions read too. */
 export const made = Object.values(DOCUMENTS);
+
+/** Those with a journey, which the current version alone holds. */
+export const withJourneys = [WITH_JOURNEY, ...Object.values(JOURNEY_DOCUMENTS)];
 
 /** The oldest version whose fields are checked; the reader carries versions 24 and 25 too (D-206). */
 export const FIRST_CHECKED = 26;

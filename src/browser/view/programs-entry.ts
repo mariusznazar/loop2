@@ -7,7 +7,6 @@
  * module is imported.
  */
 import {
-  copyHasUnsavedChanges,
   copyProgram,
   createProgram,
   deleteProgram,
@@ -29,6 +28,7 @@ import { createProgramReset, type ResetState } from "./programs-reset.js";
 import { createProgramRestore, type RestoreState } from "./programs-restore.js";
 import { resolveScreen, screenAddress } from "./screen-address.js";
 import type { Screen, ScreenEntry } from "./screen-registry.js";
+import { outingsAtReset, type OutingsAtReset } from "./start-anew-lines.js";
 import type { StateStore } from "./state-store.js";
 
 export type ProgramsEntryOptions = {
@@ -75,7 +75,7 @@ export function createProgramsEntry(
         chosenFunction: FunctionId | null;
         reset: ResetState;
         restore: RestoreState;
-        copyUnsaved: boolean;
+        outings: OutingsAtReset;
         offersCamp: boolean;
       } | null = null;
 
@@ -141,7 +141,7 @@ export function createProgramsEntry(
         } else panel.showFunction(chosenFunction);
         const resetState = reset.state();
         const restoreState = restore.state();
-        const copyUnsaved = copyHasUnsavedChanges(state);
+        const outings = outingsAtReset(state);
         const offersCamp = knowsCampAction(state.understanding);
         if (
           drawn?.programs === state.programs &&
@@ -150,7 +150,9 @@ export function createProgramsEntry(
           drawn.chosenFunction === chosenFunction &&
           drawn.reset === resetState &&
           drawn.restore === restoreState &&
-          drawn.copyUnsaved === copyUnsaved &&
+          drawn.outings.copyUnsaved === outings.copyUnsaved &&
+          drawn.outings.journeyGoesOn === outings.journeyGoesOn &&
+          drawn.outings.journeyUnsaved === outings.journeyUnsaved &&
           drawn.offersCamp === offersCamp
         )
           return;
@@ -161,7 +163,7 @@ export function createProgramsEntry(
           chosenFunction,
           reset: resetState,
           restore: restoreState,
-          copyUnsaved,
+          outings,
           offersCamp,
         };
         list.update({
@@ -170,7 +172,7 @@ export function createProgramsEntry(
           functions: state.functions,
           chosenFunction,
           offersCamp,
-          reset: reset.view(copyUnsaved, restoreState.waiting),
+          reset: reset.view(outings, restoreState.waiting),
           restore: restore.view(resetState.waiting),
         });
       }
@@ -242,7 +244,7 @@ export function createProgramsEntry(
           programs: store.get().programs,
           chosenId: null,
           reset: reset.view(
-            copyHasUnsavedChanges(store.get()),
+            outingsAtReset(store.get()),
             restore.state().waiting,
           ),
           restore: restore.view(reset.state().waiting),

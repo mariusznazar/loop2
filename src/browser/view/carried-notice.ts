@@ -9,12 +9,13 @@ const NEW_VERSION =
   "Gra ma nową wersję. Twoje postacie, skrzynka i programy zostały.";
 const RESCUED = "Zapis był uszkodzony. Gra wczytała z niego to, co się dało.";
 const OUTINGS_ENDED = "Trwające wyprawy i pętle zostały zakończone.";
+const JOURNEY_RETURNED = "Podróż zakończyła się bezpiecznym powrotem do obozu.";
 /** What changed in the fight and what answers it (D-1244); the condition is named as the game names it. */
 const FIGHT_CHANGED = `Czynności w walce zużywają siły, a część zwierząt broni się przed bronią: odpowiada na to warunek „${CONDITIONS.opponentPrepares.label}”.`;
 
-/** A kept copy of a manual map run has no words of its own in the decision; these are the wording of this notice. */
-const KEPT_PROGRAM = (name: string) =>
-  `Niezapisane zmiany z wyprawy zapisano jako program „${name}”.`;
+/** The sentence of a kept copy, by the outing it was the copy of. */
+const KEPT_PROGRAM = (outing: "wyprawy" | "podróży", name: string) =>
+  `Niezapisane zmiany z ${outing} zapisano jako program „${name}”.`;
 
 /**
  * The last sentence of a save from before version 27: the maker makes and mends, the mage passes over
@@ -69,6 +70,7 @@ export function lostSentence(lost: readonly CarryingLoss[]): string | null {
 export function carriedNotice(report: CarryingReport): string[] {
   const sentences = [report.rescued ? RESCUED : NEW_VERSION];
   if (report.outingEnded) sentences.push(OUTINGS_ENDED);
+  if (report.journeyReturned) sentences.push(JOURNEY_RETURNED);
   if (report.emptiedTrees.length > 0)
     sentences.push(
       `Drzewa z oddanymi punktami: ${report.emptiedTrees
@@ -84,7 +86,9 @@ export function carriedNotice(report: CarryingReport): string[] {
       `Programy z elementami, które nie działają w tej wersji: ${report.programsWithGone.join(", ")}.`,
     );
   if (report.keptProgram !== null)
-    sentences.push(KEPT_PROGRAM(report.keptProgram));
+    sentences.push(KEPT_PROGRAM("wyprawy", report.keptProgram));
+  if (report.keptJourneyProgram !== null)
+    sentences.push(KEPT_PROGRAM("podróży", report.keptJourneyProgram));
   if (report.fightChanged) sentences.push(FIGHT_CHANGED);
   if (report.programsPassedOver.length > 0)
     sentences.push(
