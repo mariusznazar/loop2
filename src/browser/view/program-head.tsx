@@ -3,13 +3,14 @@
  * with the switch of the character, the list's actions, among them the button „▶ Jak {imię} wybiera” of
  * the animation of the pick (D-518), the question „Zapisać, odrzucić, wrócić?” while it stands, the
  * copy's section with its save buttons and the name field, over the editor; on the screen Programy the
- * sentence about a waiting map run and the name of the saved program shown, or the head of a function
- * opened there. The name field is shared with the list of programs. The components hold no state and ask
+ * sentences about a waiting map run and a journey and the name of the saved program shown, or the head
+ * of a function opened there. The name field is shared with the list of programs. The components hold no state and ask
  * for every change through their props. Nothing runs when the module is imported.
  */
 import type { ReactNode, RefObject } from "react";
 import { HINTS, NAME_PLACE, type HintElement } from "../sim/data/hints.js";
 import { MAPS } from "../sim/data/maps.js";
+import { mapRun, shownRun } from "../sim/outing.js";
 import {
   copyHasUnsavedChanges,
   isLastMapProgram,
@@ -134,7 +135,7 @@ export const NAME_MESSAGES: Record<ProgramNameRefusal, string> = {
  * map run, so none stands here (D-991). Pure.
  */
 function programListOptions(state: GameState): SelectOption[] {
-  const run = state.run;
+  const run = shownRun(state);
   const mark = copyHasUnsavedChanges(state) ? UNSAVED_MARK : "";
   return [
     ...(run ? [[COPY_VALUE, copyProgramName(state) + mark] as const] : []),
@@ -144,9 +145,24 @@ function programListOptions(state: GameState): SelectOption[] {
   ];
 }
 
-/** The sentence above the editor of Programy while the game state holds a map run (D-166). */
-function runNoteText(run: NonNullable<GameState["run"]>): string {
-  return `Zmiany tutaj nie dotykają przejścia na mapie ${MAPS[run.mapId].name}.`;
+/**
+ * The sentences above the editor of Programy which say that a change there does not reach what goes on:
+ * one for a map run (D-166) and one for a journey, both where the game state holds both.
+ */
+function OutingNotes({ state }: { state: GameState }) {
+  const run = mapRun(state);
+  return (
+    <>
+      {run === null ? null : (
+        <p className="program-run-note">
+          {`Zmiany tutaj nie dotykają przejścia na mapie ${MAPS[run.mapId].name}.`}
+        </p>
+      )}
+      {state.journey === undefined ? null : (
+        <p className="program-run-note">Zmiany tutaj nie dotykają podróży.</p>
+      )}
+    </>
+  );
 }
 
 /**
@@ -172,7 +188,7 @@ function EndQuestionSlot({
  * name of the character of the map run in the nominative (D-518, D-530). Pure.
  */
 function pickButtonText(state: GameState): string {
-  const id = state.run?.character.id;
+  const id = shownRun(state)?.character.id;
   const name = state.team.characters.find((each) => each.id === id)?.name;
   return HINTS.pickAnimation.playButton.replaceAll(NAME_PLACE, name ?? "");
 }
@@ -235,7 +251,7 @@ export function RunHead({
   onNameChange,
   descriptions,
 }: RunHeadProps) {
-  const run = state.run;
+  const run = shownRun(state);
   const owner =
     copyShown && run
       ? programById(state.programs, run.copy.programId)
@@ -354,7 +370,7 @@ export function RunHead({
             ) : null}
             {lacks && owner ? (
               <p className="copy-line">
-                {copyLacksSentence(owner.name, unsaved)}
+                {copyLacksSentence(run, owner.name, unsaved)}
               </p>
             ) : null}
             <FunctionSaveLines
@@ -381,9 +397,9 @@ export function RunHead({
 }
 
 /**
- * The head of the screen Programy: above the name of the saved program the sentence about a waiting map
- * run, when the game state holds one and the program is a map program; no sentence stands above a camp
- * program (D-166). It holds no state.
+ * The head of the screen Programy: above the name of the saved program the sentences about a waiting map
+ * run and a journey, when the game state holds them and the program is a map program; no sentence stands
+ * above a camp program (D-166). It holds no state.
  */
 export function ProgramsHead({
   state,
@@ -395,15 +411,13 @@ export function ProgramsHead({
   /** The setting of the switch „Objaśnienia” of the header; left out, the header draws none (D-486). */
   descriptions?: DescriptionsSetting;
 }) {
-  const run = state.run;
   const saved =
     shown.kind === "saved"
       ? (programById(state.programs, shown.programId) ?? state.programs[0])
       : state.programs[0];
-  const note = saved.kind === "camp" || run === null ? null : runNoteText(run);
   return (
     <>
-      {note === null ? null : <p className="program-run-note">{note}</p>}
+      {saved.kind === "camp" ? null : <OutingNotes state={state} />}
       <h2 className="program-title">{saved.name}</h2>
       <DescriptionsSwitch descriptions={descriptions} />
     </>
@@ -417,8 +431,8 @@ export const FUNCTION_NAME_MESSAGES: Record<ProgramNameRefusal, string> = {
 };
 
 /**
- * The head of a function opened on Programy (D-1148): the sentence about a waiting map run above a map
- * function, as above a map program (D-166), its name with „obóz” for a camp function (D-1146), „Zmień
+ * The head of a function opened on Programy (D-1148): the sentences about a waiting map run and a journey
+ * above a map function, as above a map program (D-166), its name with „obóz” for a camp function (D-1146), „Zmień
  * nazwę” and „Usuń”, the switch „Objaśnienia”, why „Usuń” stands off (D-1144), the name field where it
  * is open, the list of its variables and who uses the function. It holds no state.
  */
@@ -450,12 +464,9 @@ export function FunctionHead({
   descriptions: DescriptionsSetting | undefined;
 }) {
   const camp = held.kind === "camp";
-  const run = state.run;
   return (
     <>
-      {camp || run === null ? null : (
-        <p className="program-run-note">{runNoteText(run)}</p>
-      )}
+      {camp ? null : <OutingNotes state={state} />}
       <h2 className="program-title">{held.name}</h2>
       {camp ? <p className="function-kind">obóz</p> : null}
       <div className="program-actions">
