@@ -114,12 +114,7 @@ export type ConditionGroupId = keyof typeof CONDITION_GROUPS;
  * the player picks, a kind of a creature's move, a land of the journeys, or nothing.
  */
 export type ConditionTarget =
-  | "resource"
-  | "item"
-  | "gear"
-  | "move"
-  | "land"
-  | "none";
+  "resource" | "item" | "gear" | "move" | "land" | "none";
 
 export type ConnectiveDef = {
   /** The label of its half of the switch of a list of conditions. */

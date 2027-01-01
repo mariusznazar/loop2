@@ -2,7 +2,7 @@ import { JOURNEY, LANDS, type Bound, type LandId } from "./data/lands.js";
 import type { ResourceId } from "./data/resources.js";
 import { hexDistance } from "./hex.js";
 import { nextRandom } from "./random.js";
-import type { Hex, JourneyRun, OutingRun } from "./types.js";
+import type { Hex, OutingRun } from "./types.js";
 
 /** The patch of a land that holds a tile, by its place in the lattice of the patches; the camp's is 0, 0. */
 export type Patch = { a: number; b: number };
@@ -216,7 +216,7 @@ export function journeyStanding({
 /** A journey's run with the tile it stands on counted into the farthest it has been; a map run as it is. */
 export function reached<Run extends OutingRun>(run: Run): Run {
   if (!("world" in run)) return run;
-  const { farthest, character } = run as JourneyRun;
+  const { farthest, character } = run;
   const distance = tilesToCamp(character.at);
   return distance > farthest ? { ...run, farthest: distance } : run;
 }

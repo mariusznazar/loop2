@@ -140,6 +140,9 @@ const CONDITION_KINDS = [
   "attackPossibleWithin",
   "furnaceLeftBelow",
   "awayFromFurnace",
+  "campDistanceBelow",
+  "farthestBelow",
+  "inLand",
 ];
 const ACTION_KINDS = [
   "explore",
@@ -227,6 +230,12 @@ const VALID = programWithRules([
   rule({ kind: "awayFromCampfire" }, { kind: "wander" }),
   rule({ kind: "furnaceLeftBelow", value: 20 }, { kind: "wander" }),
   rule({ kind: "awayFromFurnace" }, { kind: "wander" }),
+  rule(
+    { kind: "campDistanceBelow", value: 10 },
+    { kind: "wander", away: true },
+  ),
+  rule({ kind: "farthestBelow", value: 12 }, { kind: "wander" }),
+  rule({ kind: "inLand", land: "forest" }, { kind: "wander" }),
   rule(ALWAYS, { kind: "gather", resource: "moss" }),
   rule(ALWAYS, { kind: "patrol", resource: "berry" }),
   rule(ALWAYS, { kind: "chip", resource: "ore" }),

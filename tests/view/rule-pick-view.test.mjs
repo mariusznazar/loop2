@@ -300,6 +300,9 @@ test("a click on the row of a condition unfolds under it the names of the four g
         "Ognisko tutaj",
         "Czas palenia pieca",
         "Piec tutaj",
+        "Odległość od obozu",
+        "Najdalej w tej podróży",
+        "Jestem w",
       ],
       ["Kiedy spełniony", "Liczba", "Cel warunku"],
     ],
@@ -426,6 +429,9 @@ test("a click on the name of a group shows its cells and changes no rule, and a 
       "Ognisko tutaj",
       "Czas palenia pieca",
       "Piec tutaj",
+      "Odległość od obozu",
+      "Najdalej w tej podróży",
+      "Jestem w",
     ]);
     assert.equal(shown.commits.length, 0, "a name of a group changes no rule");
     assert.deepEqual(conditionOf(shown), STICKS_BELOW_8);

@@ -5,17 +5,20 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { LANDS, landOfMap } from "../../dist/browser/sim/data/lands.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
-import { advanceMinutes, send, setProgram } from "../../dist/browser/sim/game.js";
+import {
+  advanceMinutes,
+  send,
+} from "../../dist/browser/sim/game.js";
 import {
   advanceJourney,
   setJourneyPaused,
 } from "../../dist/browser/sim/journey.js";
-import { journeyTile, tilesToCamp } from "../../dist/browser/sim/journey-tiles.js";
-import { withJourneyLessons } from "../../dist/browser/sim/journey-opening.js";
 import {
-  newJourneyWorld,
-  revealJourneyTile,
-} from "../../dist/browser/sim/journey-world.js";
+  journeyTile,
+  tilesToCamp,
+} from "../../dist/browser/sim/journey-tiles.js";
+import { withJourneyLessons } from "../../dist/browser/sim/journey-opening.js";
+import { revealJourneyTile } from "../../dist/browser/sim/journey-world.js";
 import { checkProgram } from "../../dist/browser/sim/program-check.js";
 import { ruleConditionFault } from "../../dist/browser/sim/rule-conditions.js";
 import {
@@ -69,8 +72,7 @@ test("„Dalej od obozu” makes every step of a journey one tile farther from t
 
 /** A run by hand on the map `mapId` with the program of `rules`. */
 function onMap(mapId, ...rules) {
-  let state = setProgram(newKnowingGame(), programFromRules(...rules)).state;
-  state = completedByAll({
+  const state = completedByAll({
     ...atCamp(programFromRules(...rules)),
     solvedMaps: Object.keys(MAPS),
   });
@@ -187,13 +189,17 @@ const all = (...parts) => ({ connective: "all", parts });
 
 test("two lands required at once contradict, and one land twice does not", () => {
   // decision: D-1577 "Two „Jestem w” (D-1576) that name different lands and must hold at once can never hold together (D-305)"
-  const both = fault(all(inLand("forest"), inLand("forest"), inLand("wasteland")));
+  const both = fault(
+    all(inLand("forest"), inLand("forest"), inLand("wasteland")),
+  );
   assert.deepEqual(
     both.lands.map((each) => each.condition.land),
     ["forest", "wasteland"],
   );
   assert.deepEqual(
-    fault(inLand("wasteland"), inLand("forest")).lands.map((each) => each.place),
+    fault(inLand("wasteland"), inLand("forest")).lands.map(
+      (each) => each.place,
+    ),
     ["group", "rule"],
   );
   assert.equal(fault(all(inLand("forest"), inLand("forest"))), null);

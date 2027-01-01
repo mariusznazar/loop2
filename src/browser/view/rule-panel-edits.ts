@@ -158,13 +158,7 @@ export function changedProgram(
           row,
         );
       if (kind === "inLand")
-        return withConditionLand(
-          program,
-          groupId,
-          index,
-          value as LandId,
-          row,
-        );
+        return withConditionLand(program, groupId, index, value as LandId, row);
       if (kind === "opponentPrepares")
         return withConditionMove(
           program,
