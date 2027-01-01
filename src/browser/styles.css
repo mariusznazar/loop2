@@ -126,6 +126,52 @@ header .failure-line {
   background: var(--highlight);
 }
 
+/*
+ * The row of a journey that waits for the player (D-1472), under the bar: its one link, an item of the
+ * bar in the role of what waits, on `page`, so that what scrolls under it does not show through. It stays
+ * at the top of the window while the page scrolls; its host takes no box, so that the row sticks for as
+ * long as the page is. Its layer is over what the screens draw in their flow and under what the player
+ * opens over them, which stands later in the page. What else sticks to the top of the window stands under
+ * it by `--journey-sign-cover`, and so does what the browser scrolls to. Its height is the touch target,
+ * which its link holds on a phone, in both layouts.
+ */
+.journey-sign-host {
+  display: contents;
+}
+
+.journey-sign {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  height: var(--touch-target-min);
+  background: var(--page);
+  color: var(--text);
+}
+
+.journey-sign > .menu-bar-item.discovery {
+  color: var(--discovery);
+}
+
+.journey-sign > .menu-bar-item.positive {
+  color: var(--positive);
+}
+
+.journey-sign > .menu-bar-item.danger {
+  color: var(--danger);
+}
+
+:root:has(.journey-sign) {
+  --journey-sign-cover: var(--touch-target-min);
+  scroll-padding-top: var(--journey-sign-cover);
+}
+
+/* The open menu „Konto” hangs over the row, which gives up its layer while the menu stands. */
+:root:has(.account-menu-block) .journey-sign {
+  z-index: auto;
+}
+
 /* „Konto” at the right edge of the bar, with the open menu hanging under it. */
 .account-menu {
   position: relative;
@@ -346,6 +392,11 @@ header .failure-line {
 
   .menu-bar-way-back {
     flex-basis: 100%;
+  }
+
+  /* The link stands in the middle, as each way back in its row of the bar does. */
+  .journey-sign {
+    justify-content: center;
   }
 }
 
@@ -671,7 +722,7 @@ a.button {
 .tab-bar {
   --tab-bar-surface: var(--page);
   position: sticky;
-  top: 0;
+  top: var(--journey-sign-cover, 0px);
   background: var(--tab-bar-surface);
   border-bottom: var(--frame-width) solid var(--divider);
 }

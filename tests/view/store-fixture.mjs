@@ -15,7 +15,8 @@ export async function turns() {
 /**
  * Runs `body` with a store built on `state`. The save requests stand in `sent`, each answered as saved
  * at once, and the results the store took in `taken`. `pass` moves the real time and fires the timers
- * due, a reading every 200 ms among them.
+ * due, a reading every 200 ms among them; `gap` lets `ms` go by with no timer, as in a browser tab that is
+ * not visible, and then one reading come.
  */
 export async function onStore(state, body) {
   await withPage(async () => {
@@ -51,8 +52,12 @@ export async function onStore(state, body) {
         await turns();
       }
     };
+    const gap = async (ms) => {
+      elapsed += ms - 200;
+      await pass(200);
+    };
     try {
-      await body({ store, sent, taken, pass });
+      await body({ store, sent, taken, pass, gap });
     } finally {
       store.dispose();
       mock.timers.reset();

@@ -4361,7 +4361,8 @@ test("the stylesheets keep the bar at the top of the window on the surface it st
   ]) {
     await withStyledBar(props, ({ frame, scroller, tab, read }) => {
       assert.equal(read(frame, "position"), "sticky");
-      assert.ok(["0", "0px"].includes(read(frame, "top")), "at the top");
+      // At the top edge of the window while no journey waits; under the row of one that does (D-1472).
+      assert.equal(read(frame, "top"), "var(--journey-sign-cover, 0px)");
       assert.equal(read(frame, "background"), "var(--tab-bar-surface)");
       assert.equal(read(frame, "--tab-bar-surface"), surface);
       assert.equal(

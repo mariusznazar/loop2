@@ -27,16 +27,17 @@ import {
 import { turnAdvanced } from "./fight-time.js";
 
 /**
- * Access to the one game state the app holds; `apply` replaces it with a simulation result. `fight` is
+ * Access to the one game state the app holds; `apply` replaces it with a simulation result. `then`,
+ * given by a reading alone, makes one more result from the state held after the first, and the two are
+ * one reading: whatever follows a reading, such as a save, follows both. `fight` is
  * the store's one value of the fight under way; the clock keeps its own for a holder without one.
- * `journey` says whether the screen of the journey shows, with the journey's own fight; a holder without
- * it passes the map run alone.
+ * `journeyFight` is that of the journey; a holder without it passes no journey.
  */
 export type GameStore = {
   get(): GameState;
-  apply(result: GameResult): void;
+  apply(result: GameResult, then?: (state: GameState) => GameResult): void;
   readonly fight?: FightBox;
-  readonly journey?: { shows(): boolean; readonly fight: FightBox };
+  readonly journeyFight?: FightBox;
 };
 
 /** An outing as real time passes it: the map run, or the journey beside it. */
@@ -108,11 +109,11 @@ function passOuting(
 
 export type Clock = {
   /**
-   * Makes a reading now: passes the real time elapsed since the clock's previous reading to the
-   * simulation, then the whole minutes of the camp and the earning loops since the loop clock
-   * (D-242), and settles a death and a first completion of the manual run at the real date read, and
-   * hands the store one result of all of it. While the screen of the journey shows, the journey stands
-   * in the place of the manual run here, so no result holds minutes of both.
+   * Makes a reading now: passes the whole minutes of the camp and the earning loops since the loop
+   * clock (D-242), then the real time elapsed since the clock's previous reading to the manual run,
+   * settles its death and its first completion at the real date read, and hands the store one result
+   * of all of it. The journey, passed by the same real time and settled after them, is a result of its
+   * own, since an event does not say which of the two it belongs to.
    */
   flush(): void;
   /**
@@ -257,14 +258,15 @@ function passCatchUp(options: CatchUpOptions): () => void {
  * for the moment `settleDeath` settles a death at, `settleCompletion` settles the return of a use of
  * the team's resurrection by a first completion of a map at, and for the camp and the earning loops.
  * While the turns of a fight need more time than it has left, the map run passes slower (D-830), and
- * the camp and the earning loops go by the real clock as before. While the screen of the journey shows,
- * the journey passes in the place of the map run, at its own pace, and at no other time (D-283).
+ * the camp and the earning loops go by the real clock as before. The journey passes beside the map run,
+ * at its own pace, whatever screen shows.
  * The clock holds the loop clock, a date up to which the whole minutes of both have been passed
- * (D-242); a reading passes the manual run, then the camp and the earning loops, which take the
- * team's uses of the resurrection at the minutes' own moments, none after the reading, and then
- * settles the manual run at the reading, and takes the loop clock's new
+ * (D-242); a reading passes the camp and the earning loops, which take the
+ * team's uses of the resurrection at the minutes' own moments, none after the reading, then the manual
+ * run, which it settles at the reading, and last the journey, so what two of them could both take goes
+ * to the earlier one; it takes the loop clock's new
  * value before it hands the store the result, as a moment of saving inside `apply` reads the clock again and would
- * otherwise pass the same minutes twice. The store gets one result of each reading, the events of
+ * otherwise pass the same minutes twice. The store gets the events of
  * the passing of time with the state settled, so it never holds a death unsettled, and
  * an unchanged game gives it the very state it holds. Time elapsed while the tab is hidden counts
  * too, since it is measured, not counted in ticks; a date that jumps changes no pace. After each
@@ -294,16 +296,17 @@ export function startClock(
     pass: passRealTime,
   };
   const journey: PassingOuting = {
-    fight: store.journey?.fight ?? { kept: null },
+    fight: store.journeyFight ?? { kept: null },
     see: (state) => journeyShown(state)!,
     pass: passJourneyTime,
   };
-  const passShown = (onJourney: boolean, elapsed: number): GameResult => {
-    const state = store.get();
-    if (!onJourney) return passOuting(mapRun, state, elapsed);
-    return state.journey
-      ? passOuting(journey, state, elapsed)
-      : { state, events: [] };
+  const passJourney = (state: GameState, elapsed: number): GameResult => {
+    if (!state.journey) return { state, events: [] };
+    const passed = passOuting(journey, state, elapsed);
+    return {
+      state: settleJourneyDeath(passed.state, moment).state,
+      events: passed.events,
+    };
   };
   const reads = (): boolean => running && !catchingUp && !stands();
   const flush = (): void => {
@@ -312,20 +315,19 @@ export function startClock(
     const elapsed = now - previous;
     previous = now;
     moment = Date.now();
-    const onJourney = store.journey?.shows() === true;
-    const passed = passShown(onJourney, elapsed);
-    const loops = passLoops(passed.state, loopClock, moment);
+    const loops = passLoops(store.get(), loopClock, moment);
     loopClock = loops.clockMs;
     // The earning loops' ends lie at the minutes' own moments, none after the reading, so they take the
     // team's uses of the resurrection before the manual run's death and completion, settled at the reading.
-    // The return of a journey is settled in its own minute and brings back no use.
-    const settled = onJourney
-      ? settleJourneyDeath(loops.state, moment).state
-      : settleCompletion(settleDeath(loops.state, moment).state, moment).state;
-    store.apply({
-      state: settled,
-      events: [...passed.events, ...loops.events],
-    });
+    const passed = passOuting(mapRun, loops.state, elapsed);
+    const died = settleDeath(passed.state, moment).state;
+    store.apply(
+      {
+        state: settleCompletion(died, moment).state,
+        events: [...loops.events, ...passed.events],
+      },
+      store.journeyFight && ((state) => passJourney(state, elapsed)),
+    );
     onReading();
   };
   const interval = setInterval(flush, TICK_MS);

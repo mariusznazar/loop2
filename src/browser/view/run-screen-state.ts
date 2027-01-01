@@ -83,6 +83,12 @@ export type RunScreenState = {
   /** Ends the animation of the pick and takes its marks off; nothing where none plays (D-518). */
   stopPick(): void;
   /**
+   * Whether the pause the outing stands in was made by the question or by the animation of the pick, and
+   * not by the player or a discovery. It stays so after either is closed, until the outing goes on, ends
+   * or starts again, or the player leaves the screen.
+   */
+  holdsOuting(): boolean;
+  /**
    * A result the store took. Where it ended the manual map run the window opens, and waits for the
    * scene's effect where the player is on the screen, the events carry one and the system's setting
    * leaves effects in; where no ended map run stands, the wait ends. The question goes where the copy
@@ -172,6 +178,14 @@ export function createRunScreenState(
   /** The play of the pick standing, and the number the last play asked for had. */
   let pick: PickPlaying | null = null;
   let rounds = 0;
+  /** Whether the question or the animation made the pause in force. */
+  let holds = false;
+
+  /** Whether the outing goes on now, which the question and the animation are about to pause. */
+  function goesOn(): boolean {
+    const { run, paused } = game.get();
+    return run !== null && !mapRunEnded(run) && !paused;
+  }
 
   /** Closes the question without telling the listeners; the public methods do that after it. */
   function closeQuestionNow(): boolean {
@@ -222,6 +236,7 @@ export function createRunScreenState(
       return settled(() => {
         const rows = game.halted() ? null : readPick(game.get());
         if (rows === null) return false;
+        holds ||= goesOn();
         rounds += 1;
         pick = { round: rounds, rows };
         return true;
@@ -232,9 +247,11 @@ export function createRunScreenState(
         pick = null;
       });
     },
+    holdsOuting: () => holds,
     taken({ endedRun, endedJourney, result }) {
       settled(() => {
         const state = game.get();
+        if (state.run === null || !state.paused) holds = false;
         const { events } = result;
         // A map run that starts or ends takes the play with it, whatever ended it (D-518).
         if (
@@ -269,15 +286,18 @@ export function createRunScreenState(
         closeQuestionNow();
         effectPending = false;
         pick = null;
+        holds = false;
         onScreen = false;
       });
     },
     ask(opens) {
       return settled(() => {
-        const { run, paused } = game.get();
+        const { run } = game.get();
         if (run === null || game.halted() || question !== null) return null;
         // A map run that goes on stops as „Pauza” stops it; „Wróć” sets it going again.
-        question = { resume: !mapRunEnded(run) && !paused, opens };
+        const resume = goesOn();
+        holds ||= resume;
+        question = { resume, opens };
         // The window covers the program panel, where the question stands, so it closes and stays closed
         // after „Wróć” (D-173, D-311).
         windowOpen = false;

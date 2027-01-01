@@ -123,13 +123,37 @@ compose a state with that map in `solvedMaps` (section "Compose a game state").
    regions. It leads to `#/mapy/podroz`. In the card „Wyślij w podróż” pick the character and its
    program and click „Wyrusz jako <name> →”; in the phone layout the bar at the bottom holds
    „Wyrusz →” too. One journey goes on at a time.
-2. **Watch.** The screen is `#/postac/<number>/podroz`. A journey starts running, with no tutorial
-   pause. The header gives the minute and the land with the distance from the camp, such as
-   „Las · 4 kafelki od obozu”. The switch holds „1×” and „2×”. The journey passes on its screen only:
-   leaving it pauses, a discovery pauses, and a loaded game comes back paused, each time with „Wznów”.
-   The way back from another screen is „Wróć do podróży · …” in the menu bar, or „Wróć do podróży →”
-   on the strip.
-3. **Watch the border of two lands.** When the header names another land, the picture passes into the
+2. **Watch.** The screen is `#/postac/<number>/podroz`. A journey starts running. Where the tutorial has
+   not yet shown its step „Jak <name> wybiera regułę”, that step comes at once for a program of two
+   rules or more and holds the journey in „(pauza)” until „Wznów” or until you leave the screen. The
+   header gives the minute and the land with the distance from the camp, such as „Las · 4 kafelki od
+   obozu”. The switch holds „1×” and „2×”. The journey goes on off its screen too: on every other screen
+   of the open game, beside a map run of another character, and while the tab is hidden. Neither leaving
+   its screen nor coming back changes whether it goes. It stops under „Pauza” and at a discovery of its
+   own, and a loaded game brings it back paused, each time until „Wznów”; on its screen the question
+   „Zapisać, odrzucić, wrócić?” and the play of „Jak <name> wybiera” hold it too, until the player
+   leaves the screen or, for the play, presses „Wznów”. A pause, a discovery or an end of the map run
+   does not stop it, nor the other way round. So to look at a fixed minute of a journey from another
+   screen, press „Pauza” before you leave.
+3. **Read its sign.** On every screen but its own, the journey's link is its sign and leads to its
+   screen: an item of the menu bar while the journey goes or stands under „Pauza”, and a row of its own
+   under the bar once it waits for the player. The strip on Mapy holds „Wróć do podróży →” besides.
+
+   | The journey | The sign says |
+   |---|---|
+   | goes on | „Wróć do podróży · Las · minuta 213”, with the land and the minute |
+   | stands under „Pauza” or after a load | the same with „(pauza)” at its end |
+   | made a discovery | „Podróż: nowe odkrycie →” |
+   | ended with the return | „Podróż: postać wróciła →” |
+   | ended with a death | „Podróż: postać zginęła →” |
+
+   The last three are the row, `.journey-sign`, each with a colour of its own, in both layouts. The row
+   stays at the top edge of the window when the page is scrolled, and what else sticks there, such as
+   the bar of tabs on a phone, stands under it. These three signs stand until „Wznów”, „Restart” or
+   „Zakończ” is pressed on the screen of the journey; looking in there does not clear them. A discovery
+   in the minute of the end shows the end. Coming to the screen after it shows the band of the discovery
+   with „Wznów”, or the window „Koniec podróży”.
+4. **Watch the border of two lands.** When the header names another land, the picture passes into the
    landscape of that land over 1.5 s (D-1490), at 1× and at 2× alike. To get there at once, compose a
    state whose journey stands one minute before such a step, on a seed and at a tile where two lands
    meet: `journeyTile` of `src/browser/sim/journey-tiles.ts` gives the land of a tile. To look at it
@@ -141,7 +165,7 @@ compose a state with that map in `solvedMaps` (section "Compose a game state").
    command while its clock stands.
    „Pauza” half way holds the passage. The landscape stands at once, with no passage, after a load, a
    return to the screen or to the tab, and under reduced motion.
-4. **Bring it to an end.** The character returns when a rule with „Idź — obóz” leads it onto the camp
+5. **Bring it to an end.** The character returns when a rule with „Idź — obóz” leads it onto the camp
    tile, or it dies. A program of „Wędruj” alone is a short way to a death, by cold. For a return, send
    it with a program that wanders, and once the header names another land, pick in the panel a program
    with „Idź — obóz” and click „Przełącz postać na ten program”. Either way the window
