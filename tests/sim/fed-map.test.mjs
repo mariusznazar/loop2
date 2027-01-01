@@ -105,13 +105,14 @@ test("Las — rozstaje feeds the old man and the girl on its middle tile and ask
   });
 });
 
-test("Las — rozstaje stands right after Zbocze III and before the maps that ask for work done on them", () => {
+test("Las — rozstaje stands right after Zbocze III and before Zbocze — chata", () => {
   // decision: D-466 "Las — rozstaje, which Las — głębiej opens, stands right after Zbocze III, the last of the line of rungs that grows from Zbocze, the map Las — głębiej opened before it, and before Las — polana."
+  // decision: D-1351 "In the order of the game maps' data „Zbocze — chata” stands right after „Las — rozstaje”"
   precondition();
   const ids = Object.keys(MAPS);
   const at = ids.indexOf("forestCrossroads");
   assert.equal(ids[at - 1], "slope3");
-  assert.equal(ids[at + 1], "forestGlade");
+  assert.equal(ids[at + 1], "slopeHut");
 });
 
 test("Las — rozstaje keeps out everything of the data that can be eaten, the carcasses and the meat", () => {
@@ -205,7 +206,8 @@ test("a map run on every other map starts from the same seed and tiles as withou
     others.map((mapId) => {
       const game = createCharacter(newKnowingGame(), "Ala").state;
       const { run } = send(
-        { ...game, solvedMaps: [...others] },
+        // Las — rozstaje counts as solved both times, so that the map it opens is open.
+        { ...game, solvedMaps: [...others, "forestCrossroads"] },
         { mapId, characterId: 1 },
         S,
       ).state;

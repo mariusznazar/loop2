@@ -57,8 +57,10 @@ test("a map belongs to a land by its kind of place, or else by its region", () =
   assert.equal(landOf("forestClearcut"), "forest");
   assert.equal(landOf("wasteland"), "wasteland");
   assert.equal(landOf("wastelandDen2"), "wasteland");
+  assert.equal(landOf("wastelandWreck"), "wasteland");
   assert.equal(landOf("slope"), undefined);
   assert.equal(landOf("slopeRidge3"), undefined);
+  assert.equal(landOf("slopeHut"), undefined);
 });
 
 /** The words by which the player reads the lands of the journeys, those of D-1161. */
