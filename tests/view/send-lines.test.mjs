@@ -8,6 +8,7 @@ import {
   send,
   setPaused,
 } from "../../dist/browser/sim/game.js";
+import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import {
   cannotMakeSentence,
@@ -251,6 +252,26 @@ test("a mage and a craftsman are warned that they dress no animal and cannot sol
 // Catches a warning for a cook who has not yet bought the branch that opens „Opraw”.
 test("a cook is not warned of the map of the lynxes, with no branch bought", () => {
   assert.equal(cannotMakeSentence("cook", "forestUprooted"), null);
+});
+
+// Catches a card that names whom to warn instead of asking what the character can do.
+test("the warning of the dressing moves with what an archetype can do, its name unchanged", () => {
+  // decision: D-1331 "The warning follows what the character can do and not the name of its archetype"
+  const mage = ARCHETYPES.elementalMage.predispositions;
+  const cook = ARCHETYPES.cook.predispositions;
+  const dressingAt = cook.indexOf("dressing");
+  mage.push("dressing");
+  cook.splice(dressingAt, 1);
+  try {
+    assert.equal(cannotMakeSentence("elementalMage", "forestUprooted"), null);
+    assert.equal(
+      cannotMakeSentence("cook", "forestUprooted"),
+      "Kucharz nie oprawia zwierząt, więc tej mapy nie rozwiąże.",
+    );
+  } finally {
+    mage.pop();
+    cook.splice(dressingAt, 0, "dressing");
+  }
 });
 
 // Catches a warning of the dressing on a map whose fed eat other food, or that has no one to feed.
