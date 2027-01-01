@@ -2,3 +2,73 @@
  * The strip „Podróż” of the screen Mapy, above the lands in the tab „Krainy”: its heading, the
  * pictures of the lands of a journey and the button that leads to a journey.
  */
+
+.journey-strip {
+  margin-bottom: var(--map-region-gap);
+}
+
+.journey-strip-words {
+  color: var(--text-secondary);
+  font-size: var(--font-size-detail);
+}
+
+/*
+ * The pictures of the three lands side by side in one thin frame, a third each, with the short labels on their
+ * darkened lower part (D-272); the page of a journey draws it at its top too.
+ */
+.journey-lands {
+  position: relative;
+  overflow: hidden;
+  border: var(--frame-width) solid var(--divider);
+  border-radius: var(--radius-block);
+}
+
+.journey-lands-pictures {
+  display: flex;
+}
+
+.journey-land-picture {
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--map-hero-height);
+  background-repeat: repeat-x;
+  background-position: left center;
+  image-rendering: pixelated;
+}
+
+.journey-lands-labels {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: var(--space-l) var(--card-padding);
+  background-image: linear-gradient(
+    transparent,
+    var(--map-hero-shade) var(--map-hero-shade-stop)
+  );
+}
+
+.journey-strip-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-m);
+}
+
+.journey-strip-lands {
+  color: var(--map-hero-name-colour);
+  font-weight: var(--font-weight-emphasis);
+  text-shadow: var(--map-node-label-shadow);
+}
+
+/* The phone layout sets the button under the label, across the strip. */
+@media (width < 1280px) {
+  .journey-lands-labels {
+    padding-inline: var(--card-padding-phone);
+  }
+
+  .journey-strip-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

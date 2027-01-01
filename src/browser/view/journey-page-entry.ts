@@ -1,17 +1,73 @@
 /**
  * The entry of the page of a journey in the registry of screens (D-281; `#/mapy/podroz`): built on
- * entering it and taken down on leaving. The page draws its heading alone. Nothing here runs when
- * the module is imported.
+ * entering it and taken down on leaving. Nothing here runs when the module is imported.
  */
-import { headingScreen } from "./journey-entry.js";
+import { pickProgram } from "../sim/programs.js";
+import { createJourneyPage } from "./journey-page.js";
 import type { ScreenEntry } from "./screen-registry.js";
+import type { StateStore } from "./state-store.js";
+
+export type JourneyPageEntryOptions = {
+  readonly store: Pick<StateStore, "get" | "moment" | "act" | "startJourney">;
+};
 
 /** Makes the entry of the page of a journey. */
-export function createJourneyPageEntry(): ScreenEntry {
+export function createJourneyPageEntry({
+  store,
+}: JourneyPageEntryOptions): ScreenEntry {
   return {
     kinds: ["journeyPage"],
     lives: "while-shown",
     key: () => "journeyPage",
-    build: () => headingScreen("journey-page-screen"),
+    build(port) {
+      let acting = false;
+      const props = () => ({ state: store.get(), nowMs: store.moment() });
+      // The page is not drawn while its own act runs, whose reading of the clock would draw it
+      // before the state holds what the click stands for.
+      function draw(): void {
+        if (!acting) page.update(props());
+      }
+      function pageAct(body: () => void): void {
+        acting = true;
+        try {
+          body();
+        } finally {
+          acting = false;
+        }
+        draw();
+      }
+      const page = createJourneyPage({
+        controls: {
+          pick(characterId, programId) {
+            pageAct(() =>
+              store.act((take) =>
+                take(pickProgram(store.get(), characterId, programId)),
+              ),
+            );
+          },
+          // „Wyrusz” leads to the screen of the journey, with a new entry of the history (D-281).
+          setOff(characterId, programId) {
+            pageAct(() => {
+              if (store.get().journey) return;
+              store.startJourney({ characterId, programId });
+              const started = store.get().journey;
+              if (started === undefined) return;
+              port.show(
+                { kind: "journey", characterId: started.character.id },
+                "go",
+              );
+              port.focusShown();
+            });
+          },
+        },
+        props: props(),
+      });
+      return {
+        element: page.element,
+        drawResult: draw,
+        drawReading: draw,
+        dispose: () => page.dispose(),
+      };
+    },
   };
 }

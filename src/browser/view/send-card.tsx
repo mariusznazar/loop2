@@ -167,7 +167,7 @@ function Tile({
   character: Character;
   picked: boolean;
   onPick: (characterId: CharacterId) => void;
-  itemRef: (element: HTMLLIElement | null) => void;
+  itemRef?: (element: HTMLLIElement | null) => void;
 }) {
   return (
     <li className="send-card-tile" ref={itemRef}>
@@ -194,6 +194,82 @@ function Tile({
         }}
       />
     </li>
+  );
+}
+
+/**
+ * The tiles of the team, or the sentence that says there is no character; the card of a journey draws them too.
+ */
+export function CharacterTiles({
+  state,
+  nowMs,
+  picked,
+  onPick,
+  tileRef,
+}: {
+  state: GameState;
+  nowMs: number;
+  picked: CharacterId | null;
+  onPick: (characterId: CharacterId) => void;
+  /** The ref of the tile of a character, where the screen gives a tile the focus; left out where it never does. */
+  tileRef?: SendCardProps["tileRef"];
+}) {
+  const empty = emptyTeamSentence(state);
+  if (empty !== null) return <p className="send-card-empty">{empty}</p>;
+  return (
+    <ul className="send-card-tiles">
+      {state.team.characters.map((listed) => (
+        <Tile
+          key={listed.id}
+          state={state}
+          nowMs={nowMs}
+          character={listed}
+          picked={listed.id === picked}
+          onPick={onPick}
+          itemRef={tileRef?.(listed.id)}
+        />
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * The list „Program” of `character`, showing the program a send takes (D-170), with the hint over it and what
+ * stands beside it; the card of a journey draws it with neither.
+ */
+export function ProgramPick({
+  state,
+  character,
+  onPickProgram,
+  hint,
+  beside,
+}: {
+  state: GameState;
+  character: Character;
+  onPickProgram: (characterId: CharacterId, programId: ProgramId) => void;
+  hint?: ReactNode;
+  beside?: ReactNode;
+}) {
+  const positions = programPositions(
+    state.programs,
+    rowProgram(state, character.id),
+  );
+  return (
+    <div className="send-card-program">
+      {hint}
+      <span className="send-card-program-label">Program</span>
+      <div className="send-card-program-pick">
+        <ReactSelectList
+          label={`Program: ${character.name}`}
+          options={positions.options}
+          value={positions.value}
+          onChange={(event) =>
+            onPickProgram(character.id, Number(event.target.value))
+          }
+        />
+        {beside}
+      </div>
+    </div>
   );
 }
 
@@ -240,7 +316,6 @@ function PickedLines({
   const { state, mapId, hint } = props;
   const map = MAPS[mapId];
   const program = rowProgram(state, character.id);
-  const positions = programPositions(state.programs, program);
   const plan = program.program.tripPlan;
   const height = backpackCap(character, suppressedOn(mapId));
   const unmakeable = cannotMakeSentence(character.archetypeId, mapId);
@@ -252,21 +327,13 @@ function PickedLines({
   const mark = markOfRecord(state, triple, props.readRecord(triple));
   return (
     <>
-      <div className="send-card-program">
-        {hint}
-        <span className="send-card-program-label">Program</span>
-        <div className="send-card-program-pick">
-          <ReactSelectList
-            label={`Program: ${character.name}`}
-            options={positions.options}
-            value={positions.value}
-            onChange={(event) =>
-              props.onPickProgram(character.id, Number(event.target.value))
-            }
-          />
-          {mark === null ? null : <JudgingMarkLine mark={mark} />}
-        </div>
-      </div>
+      <ProgramPick
+        state={state}
+        character={character}
+        onPickProgram={props.onPickProgram}
+        hint={hint}
+        beside={mark === null ? null : <JudgingMarkLine mark={mark} />}
+      />
       {short ? null : (
         <p className="send-card-enters">
           {entersLine(plan, state.team.chest, height, map)}
@@ -422,7 +489,6 @@ export function SendCard(props: SendCardProps) {
     picked === null
       ? undefined
       : characters.find((listed) => listed.id === picked);
-  const empty = emptyTeamSentence(state);
   const missingId = useId();
   // What the chest is short of the whole set is counted at each draw, for the card's sentences alike.
   const set =
@@ -447,23 +513,13 @@ export function SendCard(props: SendCardProps) {
       >
         Wyślij na wyprawę
       </h3>
-      {empty !== null ? (
-        <p className="send-card-empty">{empty}</p>
-      ) : (
-        <ul className="send-card-tiles">
-          {characters.map((listed) => (
-            <Tile
-              key={listed.id}
-              state={state}
-              nowMs={props.nowMs}
-              character={listed}
-              picked={listed.id === picked}
-              onPick={props.onPickCharacter}
-              itemRef={props.tileRef(listed.id)}
-            />
-          ))}
-        </ul>
-      )}
+      <CharacterTiles
+        state={state}
+        nowMs={props.nowMs}
+        picked={picked}
+        onPick={props.onPickCharacter}
+        tileRef={props.tileRef}
+      />
       {character === undefined ? null : (
         <PickedLines
           props={props}

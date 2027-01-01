@@ -24,6 +24,8 @@ export type LandDef = {
   maps: { kind: LandscapeKind } | { region: RegionName };
   /** Degrees Celsius. */
   temperature: Bound;
+  /** What the land gives, in the words of the page of a journey. */
+  gives: string;
   /** Order is part of the draw: reordering changes every world of every seed. */
   resources: readonly LandResourceDef[];
   /** The character skills the land suppresses, as a map's data list them (D-120). */
@@ -39,6 +41,7 @@ export const LANDS = {
     name: "Las",
     maps: { region: "Las" },
     temperature: [0, -9],
+    gives: "patyki i jedzenie",
     resources: [
       { id: "stick", chance: [1, 0.5], stock: [12, 8], renewMinutes: [30, 40] },
       { id: "berry", chance: [1, 0.4], stock: [8, 6], renewMinutes: [40, 50] },
@@ -63,6 +66,7 @@ export const LANDS = {
     name: "Pustkowie",
     maps: { region: "Pustkowie" },
     temperature: [-13, -22],
+    gives: "prawie nic",
     resources: [
       {
         id: "berry",
@@ -77,6 +81,7 @@ export const LANDS = {
     name: "Martwa strefa",
     maps: { kind: "deadZone" },
     temperature: [37, 37],
+    gives: "magia nie działa",
     resources: [
       {
         id: "stick",

@@ -1,6 +1,7 @@
 /**
  * The screen Mapy (D-325, D-331, D-282; `#/mapy` and `#/mapy/{map}`): under `#/mapy` the catalog of
- * the maps (`map-catalog.tsx`), under `#/mapy/{map}` the page of the map the address names
+ * the maps (`map-catalog.tsx`), with the strip „Podróż” (`journey-strip.tsx`, D-1470) over the regions
+ * once the journeys are open, under `#/mapy/{map}` the page of the map the address names
  * (`map-page.tsx`) with the card „Wyślij na wyprawę” (`send-card.tsx`, D-329), in place of the
  * catalog. A map the list does not hold draws no page, and the catalog stands in its place. With a
  * page, the bar of the phone (`maps-phone-bar.tsx`, D-329) stands after the screen, so the
@@ -36,6 +37,7 @@ import { MapPage } from "./map-page.js";
 import { MapsPhoneBar } from "./maps-phone-bar.js";
 import { useCardPick } from "./card-pick.js";
 import { sendMaps } from "./map-lines.js";
+import { JourneyStrip } from "./journey-strip.js";
 import { MapCatalog, type CatalogTab } from "./map-catalog.js";
 import { StripPlacesContext, useStripPlaces } from "./region-strips.js";
 import { screenAddress } from "./screen-address.js";
@@ -372,6 +374,12 @@ function MapsView({
             onTab={setTab}
             onQuery={setQuery}
             recordOf={(forMap) => props.readMapRecord(forMap)}
+            overRegions={
+              <JourneyStrip
+                solvedMaps={state.solvedMaps}
+                journey={state.journey}
+              />
+            }
             who={{
               characters: state.team.characters,
               viewerId: shownViewer,

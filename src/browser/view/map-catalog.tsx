@@ -65,6 +65,8 @@ export type MapCatalogProps = {
    * the catalog is the team's and draws no switch.
    */
   who?: MapsWhoProps;
+  /** What stands over the regions of the tab „Krainy”, which neither the search nor the switch changes. */
+  overRegions?: ReactNode;
 };
 
 /**
@@ -300,6 +302,7 @@ export function MapCatalog({
   onQuery,
   recordOf,
   who,
+  overRegions,
 }: MapCatalogProps) {
   const layout = useStripLayout();
   const viewer =
@@ -325,13 +328,16 @@ export function MapCatalog({
       {who === undefined ? null : <MapsWho {...who} />}
       <div className="maps-catalog-body">
         {tab === "krainy" ? (
-          <RegionStrips
-            solvedMaps={solvedMaps}
-            archetypes={archetypes}
-            layout={layout}
-            query={query}
-            viewer={viewer}
-          />
+          <>
+            {overRegions}
+            <RegionStrips
+              solvedMaps={solvedMaps}
+              archetypes={archetypes}
+              layout={layout}
+              query={query}
+              viewer={viewer}
+            />
+          </>
         ) : (
           <ListTab
             solvedMaps={solvedMaps}
