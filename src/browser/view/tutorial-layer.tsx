@@ -3,7 +3,8 @@
  * and gone with it, which draws the one hint the tracker of the hints says stands (`tutorial-tracker.ts`) with the
  * shared step or the shared window (`controls/react-tutorial-step.tsx`, `controls/react-tutorial-window.tsx`). The
  * words of a hint stand in the game's data; the layer writes them with the name of the character the screen speaks
- * of in place of `{imię}`, the nominative alone (D-530), and keeps the roles of their parts.
+ * of in place of `{imię}`, the nominative alone (D-530), and keeps the roles of their parts. On the screen of a
+ * journey a hint that says „w tym przejściu” says „w tej podróży”.
  *
  * A screen marks what a hint needs on the page with attributes, which `TUTORIAL_MARKS` names: `data-tutorial` on
  * the element a step lights up, with the element's name from the data, a space between two names where one header
@@ -110,7 +111,10 @@ export const TUTORIAL_EVENTS = {
 } as const;
 
 /** What the layer needs of the game: its state, its acts and the tracker of its hints. */
-export type TutorialLayerGame = Pick<StateStore, "get" | "act" | "hints">;
+export type TutorialLayerGame = Pick<
+  StateStore,
+  "get" | "act" | "hints" | "outing"
+>;
 
 export type TutorialLayerOptions = {
   readonly game: TutorialLayerGame;
@@ -554,9 +558,14 @@ function speaksOfName(title: string, part: StepPart | WindowPart): boolean {
   );
 }
 
+/** The words by which a hint of the data speaks of the map run, and those it says on a journey. */
+const OF_MAP_RUN = "w tym przejściu";
+const OF_JOURNEY = "w tej podróży";
+
 /**
- * The hint of `standing` as it is drawn, with its words written with `name`; null where its element or
- * window mark is not on the screen, or it speaks of a character and none is known.
+ * The hint of `standing` as it is drawn, with its words written with `name` and, on the screen of a journey
+ * (`journey`), speaking of it; null where its element or window mark is not on the screen, or it speaks of a
+ * character and none is known.
  */
 function drawingOf(
   standing: StandingHint,
@@ -565,6 +574,7 @@ function drawingOf(
   counter: StepCounter | null,
   act: (act: HintAct) => void,
   state: GameState,
+  journey: boolean,
 ): Drawing | null {
   const def: HintDef = HINTS[standing.id];
   const made = partOf(standing, def, found, counter, state);
@@ -572,8 +582,10 @@ function drawingOf(
   const { common, part } = made;
   if (name === null && speaksOfName(common.title, part)) return null;
   // The place of the name in a word of the hint is replaced by the name, in the title and in each part.
-  const named = (value: string): string =>
-    value.replaceAll(NAME_PLACE, name ?? "");
+  const named = (value: string): string => {
+    const words = journey ? value.replaceAll(OF_MAP_RUN, OF_JOURNEY) : value;
+    return words.replaceAll(NAME_PLACE, name ?? "");
+  };
   const write = (text: HintText): HintText =>
     text.map((each) => ({ ...each, text: named(each.text) }));
   const head: Common = {
@@ -698,7 +710,7 @@ function LayerView({ options, marks, moves }: ViewProps) {
       game.act((take) => take(writeFirstRule(game.get())));
     else if (button === "resume")
       game.act((take) => take(setPaused(game.get(), false)));
-    else if (button === "showAgain") playPickHeld(game, options.pick);
+    else if (button === "showAgain") playPickHeld(game.outing(), options.pick);
     else if (button === "understood" && HINTS[id].kind === "animation")
       // The map run stays in its pause until „Wznów”; only the marks go (D-518).
       options.pick.stopPick();
@@ -718,6 +730,7 @@ function LayerView({ options, marks, moves }: ViewProps) {
           standing.step === undefined ? null : hints.stepCounter(),
           (button) => carryOut(standing.id, button),
           game.get(),
+          options.screen()?.kind === "journey",
         );
   const drawingKey = drawing?.key;
   const reach = useMemo(
@@ -754,7 +767,7 @@ function LayerView({ options, marks, moves }: ViewProps) {
     // The play redraws the screens, which React does not allow while it commits this layer: it starts right after.
     let standing = true;
     queueMicrotask(() => {
-      if (standing) playPickHeld(game, options.pick);
+      if (standing) playPickHeld(game.outing(), options.pick);
     });
     return () => {
       standing = false;
