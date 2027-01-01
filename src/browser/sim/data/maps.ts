@@ -405,7 +405,7 @@ export const ROWS = {
       { id: "moss", density: 0.4, stock: 6 },
       { id: "fiber", density: 0.4, stock: 6 },
     ],
-    attackers: [{ id: "wolf", chancePerMinute: 0.018, cooldownMinutes: 40 }],
+    attackers: [{ id: "wolf", chancePerMinute: 0.03, cooldownMinutes: 40 }],
     solving: { streak: 780, defeatedAttacks: 6 },
     solvingText:
       "780 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz sześć pokonanych napaści wilka",
@@ -424,7 +424,7 @@ export const ROWS = {
     time: "morning",
     weather: "blizzard",
     ambientTemperature: -9,
-    attackers: [{ id: "wolf", chancePerMinute: 0.018, cooldownMinutes: 38 }],
+    attackers: [{ id: "wolf", chancePerMinute: 0.027, cooldownMinutes: 38 }],
     solving: { streak: 840, defeatedAttacks: 7 },
     solvingText:
       "840 minut bez utraty zdrowia od zimna i głodu i bez zmiany programu oraz siedem pokonanych napaści wilka",
