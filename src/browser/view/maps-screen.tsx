@@ -383,6 +383,8 @@ function MapsView({
               <JourneyStrip
                 solvedMaps={state.solvedMaps}
                 journey={state.journey}
+                characters={state.team.characters}
+                viewerId={shownViewer}
               />
             }
             who={{

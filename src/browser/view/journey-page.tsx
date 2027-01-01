@@ -9,10 +9,16 @@ import { useLayoutEffect } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { JOURNEY_LANDS, LANDS, landTemperatures } from "../sim/data/lands.js";
-import type { CharacterId, GameState, ProgramId } from "../sim/types.js";
+import type {
+  Character,
+  CharacterId,
+  GameState,
+  ProgramId,
+} from "../sim/types.js";
 import { useCardPick, useViewer, type ViewerMemory } from "./card-pick.js";
 import { JourneyCard, JourneyPhoneBar } from "./journey-card.js";
 import { LandsPicture } from "./journey-strip.js";
+import { fromCampText } from "./journey-words.js";
 import { screenAddress } from "./screen-address.js";
 
 export type JourneyPageProps = {
@@ -28,6 +34,37 @@ export type JourneyPageControls = {
   /** The player sets the picked character off. */
   setOff(characterId: CharacterId, programId: ProgramId): void;
 };
+
+/** The sentence on what gives practice: beyond the distance of the record „Najdalej z powrotem” (D-1530). */
+function practiceSentence(character: Character): string {
+  return character.farthestReturn === 0
+    ? `Wprawę daje wszystko, co ${character.name} zrobi poza obozem, jeśli wróci.`
+    : `Wprawę daje tylko to, co ${character.name} zrobi dalej niż ${fromCampText(character.farthestReturn)}, jeśli wróci.`;
+}
+
+/** The section „{imię} w podróży” (D-1470): both records of the character picked in the card. */
+function OwnRecords({ character }: { character: Character }) {
+  return (
+    <section className="card map-page-part journey-page-own">
+      <h3 className="map-page-part-name section-heading">
+        {`${character.name} w podróży`}
+      </h3>
+      <dl className="map-page-table">
+        <div className="map-page-row">
+          <dt className="map-page-label">najdalej</dt>
+          <dd className="map-page-value">{fromCampText(character.farthest)}</dd>
+        </div>
+        <div className="map-page-row">
+          <dt className="map-page-label">najdalej z powrotem</dt>
+          <dd className="map-page-value">
+            {fromCampText(character.farthestReturn)}
+          </dd>
+        </div>
+      </dl>
+      <p className="journey-page-own-sentence">{practiceSentence(character)}</p>
+    </section>
+  );
+}
 
 /** „Krainy”: a line of each land with its temperatures and what it gives. */
 function Lands() {
@@ -64,6 +101,9 @@ function JourneyPageView({
   useLayoutEffect(() => {
     document.documentElement.scrollTop = 0;
   }, []);
+  const pickedCharacter = state.team.characters.find(
+    (character) => character.id === picked,
+  );
   const card = {
     state,
     picked,
@@ -87,6 +127,9 @@ function JourneyPageView({
           </LandsPicture>
           <div className="map-page-columns card-stack">
             <div className="map-page-main card-stack">
+              {pickedCharacter === undefined ? null : (
+                <OwnRecords character={pickedCharacter} />
+              )}
               <Lands />
             </div>
             <div className="map-page-side">

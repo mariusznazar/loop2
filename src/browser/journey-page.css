@@ -1,6 +1,6 @@
 /*
- * The page of a journey, opened from the screen Mapy: the picture of the lands, the section „Krainy”
- * and the card that sends a character on a journey.
+ * The page of a journey, opened from the screen Mapy: the picture of the lands, the section „{imię} w podróży”
+ * of the character picked in the card, the section „Krainy” and the card that sends a character on a journey.
  */
 
 /* „← Mapy” holds its own margins, as over the page of a map, so the screen adds no gap under it. */
@@ -23,6 +23,12 @@
 
 .journey-page-lands strong {
   color: var(--text-strong);
+}
+
+/* The sentence under the records of the picked character, in `text-secondary`. */
+.journey-page-own-sentence {
+  margin: var(--space-m) 0 0;
+  color: var(--text-secondary);
 }
 
 /* The phone layout sets the card first and draws the picture as low as that of the page of a map. */
