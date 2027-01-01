@@ -55,9 +55,6 @@ import type {
   TripPlan,
 } from "./types.js";
 
-/** What of a character a journey sets off with: its own, or for a „Restart” that of the journey before. */
-type Traveller = Pick<RunCharacter, "traits" | "skills">;
-
 function requireJourney(state: GameState, name: string): GameJourney {
   if (!state.journey) throw new Error(`${name}: there is no journey`);
   return state.journey;
@@ -105,7 +102,7 @@ export function startJourney(
       `startJourney: no map program ${String(programId)} on the list`,
     );
   const copy = unchangedCopy(chosen.id, chosen.program, state.functions);
-  const setOff = departed(state, character, character, copy, realMs);
+  const setOff = departed(state, character, copy, realMs);
   if (setOff === null) return { state, events: [] };
   const stoppedLoops = { ...state.stoppedLoops };
   delete stoppedLoops[characterId];
@@ -121,18 +118,19 @@ export function startJourney(
 }
 
 /**
- * The state with a new journey of `character` at minute 0, its things taken out of the chest, or null
- * where the program of `copy` waits for its whole set and the chest is short of it (D-179). A journey has
- * no cap and no list of things kept out, so the chest and the backpack alone cut „Zabierz”.
+ * The state with a new journey of `character` at minute 0, with the traits and skills it holds now, its
+ * things taken out of the chest, or null where the program of `copy` waits for its whole set and the chest
+ * is short of it (D-179). A journey has no cap and no list of things kept out, so the chest and the
+ * backpack alone cut „Zabierz”.
  */
 function departed(
   state: GameState,
   character: Character,
-  { traits, skills }: Traveller,
   copy: ProgramCopy,
   realMs: number,
 ): GameResult | null {
   const { team } = state;
+  const { traits, skills } = character;
   const { tripPlan } = copy.program;
   const seed = mixSeed(state.lastSeed, realMs);
   const { suppressed, height, missing } = measuredAtCamp(
@@ -213,18 +211,16 @@ function measuredAtCamp(
 }
 
 /**
- * Whom a „Restart” of the journey sets off: its character once the journey stops, and the traits and
- * skills it takes, those of the journey or, after a death that took everything, those the character
- * was left with (D-200).
+ * Whom a „Restart” of the journey sets off: its character once the journey stops, with the traits and
+ * skills the character of the team holds at that moment, the ranks bought on the way and the practice paid
+ * included, and after a death that took everything, what the character was left with (D-200).
  */
 function restartOf(state: GameState, journey: GameJourney) {
   const team = teamAtJourneyStop(state, journey);
   const character = team.characters.find(
     ({ id }) => id === journey.character.id,
   )!;
-  const lost = journey.deathSettlement?.kind === "progressLost";
-  const traveller: Traveller = lost ? character : journey.character;
-  return { team, character, traveller };
+  return { team, character };
 }
 
 /**
@@ -233,8 +229,8 @@ function restartOf(state: GameState, journey: GameJourney) {
  * of the journey that stands answers for the new one.
  */
 export function journeyRestartShortage(state: GameState, journey: GameJourney) {
-  const { character, traveller } = restartOf(state, journey);
-  const { traits, skills } = traveller;
+  const { character } = restartOf(state, journey);
+  const { traits, skills } = character;
   return measuredAtCamp(
     { traits, skills, gear: character.gear },
     journey.world.seed,
@@ -265,17 +261,16 @@ function teamAtJourneyStop(state: GameState, journey: GameJourney): Team {
 
 /**
  * Ends the journey, going on or ended, and sets its character off from the camp anew in a new world, with
- * the copy of its program as it stands, unsaved changes included, and the skills of the journey it
- * replaces or, after a death that took everything, those the character was left with (D-200). Where the
- * program waits for its whole set and the chest is short of it, returns the very state it got (D-179).
+ * the copy of its program as it stands, unsaved changes included, and the traits and skills the character
+ * holds at that moment (D-200). Where the program waits for its whole set and the chest is short of it,
+ * returns the very state it got (D-179).
  */
 export function restartJourney(state: GameState, realMs: number): GameResult {
   const journey = requireJourney(state, "restartJourney");
-  const { team, character, traveller } = restartOf(state, journey);
+  const { team, character } = restartOf(state, journey);
   const setOff = departed(
     { ...withoutJourney(state), team },
     character,
-    traveller,
     journey.copy,
     realMs,
   );

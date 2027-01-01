@@ -214,7 +214,7 @@ test("a program that never turns back leads to a death, which costs what a death
   const [ala] = lost.team.characters;
   assert.ok(Object.values(ala.skills).every(({ practice }) => practice === 0));
   assert.deepEqual(ala.gear, newGear());
-  // „Restart” then sets off with what the death left, not with the skills of the journey.
+  // „Restart” then sets off with what the death left, not with the skills the journey set off with.
   const again = restartJourney(lost, T + 10).state.journey;
   assert.deepEqual(again.character.skills, ala.skills);
 });
@@ -532,10 +532,10 @@ test("„Zakończ” in the middle loses the backpack and the practice, uses no 
   assert.equal(again.journey.character.backpack.stick, 0);
 });
 
-test("„Restart” keeps the copy of the program with its unsaved changes and the skills of the journey, also after the return", () => {
-  // decision: D-200 "„Restart” of a journey takes the skills of the journey it replaces, or, after a death that took the character's practice and ranks, those the character was left with."
+test("„Restart” keeps the copy of the program with its unsaved changes and takes the skills the character holds, also after the return", () => {
+  // decision: D-200 "„Restart” of a journey takes the skills the character has at that moment, the ranks bought on the way included."
   const gone = setOff(practised(atCamp(THERE_AND_BACK)));
-  const { copy, character } = gone.journey;
+  const { copy } = gone.journey;
   const changed = tripProgram({}, always(WANDER));
   const edited = withJourney(aboutToEnter(gone, 1, { q: 1, r: 0 }, CAMP), {
     copy: { ...copy, program: changed },
@@ -561,7 +561,11 @@ test("„Restart” keeps the copy of the program with its unsaved changes and t
   };
   const again = restartJourney(trained, T + 1).state;
   assert.deepEqual(again.journey.copy.program, changed);
-  assert.deepEqual(again.journey.character.skills, character.skills);
+  assert.deepEqual(
+    again.journey.character.skills,
+    trained.team.characters[0].skills,
+    "the skills of the team, the ranks bought on the way and the practice paid included",
+  );
   assert.equal(again.journey.completion, null);
 });
 
