@@ -14685,7 +14685,7 @@ log to go back to. Loop already kept a chronicle with filters by kind, for the d
 actions, combat and the player's changes, and this chronicle takes it as its model; a loss of the
 streak, which loop did not note, is what this chronicle adds. Accepted with it: texts to write for the events, and events of the
 changes of the program to add; where the chronicle lives had to be settled, which D-339 did.
-*Rejected:* a line of discoveries with no record — the player cannot go back to what was found; for a journey, a summary with one line for each stretch in a land; a full trace of each act in the saved game.
+*Rejected:* a line of discoveries with no record — the player cannot go back to what was found; for a journey, a summary with one line for each stretch in a land — no cost to the product known; a full trace of each act in the saved game — no cost to the product known.
 
 ### D-339 — Where does the chronicle of a map run live, and what of it stands after a load?
 
