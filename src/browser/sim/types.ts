@@ -25,6 +25,9 @@ export type Practice = Partial<Record<SkillId, number>>;
 /** A multiplier of the game minutes per real second that the player picks, from the data. */
 export type Pace = (typeof BALANCE.paces)[number];
 
+/** The paces of a journey, which has its own switch (D-130). */
+export type JourneyPace = (typeof BALANCE.journeyPaces)[number];
+
 /** Axial hex coordinates. */
 export type Hex = { q: number; r: number };
 
@@ -942,6 +945,16 @@ export type RunRecord = Pick<
 export type GameJourney = JourneyRun &
   RunRecord &
   Pick<GameMapRun, "copy" | "bringPlan" | "deposited" | "deathSettlement"> & {
+    /**
+     * The largest distance from the camp, in tiles of the hex grid, of a tile the character stood on in
+     * this journey; 0 at the start.
+     */
+    farthest: number;
+    /**
+     * The faults of the rules of this journey, apart from those of the map run (D-1475). Its `outing` is
+     * always null: the marks of a journey go with it, and no map names them.
+     */
+    ruleFaults: RuleFaults;
     /** Starts per rule of the copy in this journey. */
     ruleCounts: Record<RuleId, number>;
     paused: boolean;
@@ -1159,10 +1172,15 @@ export type GameState = {
    */
   solvedMaps: MapId[];
   /**
-   * The pace the player picked, 1 in a new game; only `setPace` changes it, so it stays through
-   * pausing, restarting, ending and sending.
+   * The pace the player picked for the maps, 1 in a new game; only `setPace` changes it, so it stays
+   * through pausing, restarting, ending and sending.
    */
   pace: Pace;
+  /**
+   * The pace the player picked for journeys (D-130), 1 in a new game; only `setJourneyPace` changes
+   * it, so it stays from one journey to the next.
+   */
+  journeyPace: JourneyPace;
   /**
    * What the last game minute of a discovery revealed, set together with the pause that minute
    * leaves, and null once the player moves on (resume, restart, end, send); null in a new game.
@@ -1200,7 +1218,7 @@ export type GameState = {
    * introduces the archetype says so, also after a load (D-541, D-1019).
    */
   toolsLeftBy: ArchetypeId[];
-  /** The faults of rules this game holds; none in a new game. */
+  /** The faults of rules this game holds beside a journey's own; none in a new game. */
   ruleFaults: RuleFaults;
   /** The camp; nothing left, nobody's entry and no line in a new game. */
   camp: Camp;

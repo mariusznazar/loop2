@@ -5,6 +5,8 @@
 import { leftCamp, returnedToCamp } from "./camp-state.js";
 import { backpackCap } from "./character.js";
 import { ARCHETYPES } from "./data/archetypes.js";
+import { BALANCE } from "./data/balance.js";
+import { noFaults, startedFaults } from "./fault-marks.js";
 import { unchangedCopy } from "./function-copy.js";
 import {
   countStarts,
@@ -42,6 +44,7 @@ import type {
   CharacterId,
   GameJourney,
   GameState,
+  JourneyPace,
   ProgramCopy,
   ProgramId,
   RunCharacter,
@@ -166,19 +169,27 @@ function departed(
     deposited: null,
     deathSettlement: null,
     ruleCounts: countStarts(zeroCounts(carriedOut)!, started.events),
+    ruleFaults: noFaults(),
+    farthest: 0,
     paused: false,
     discovery: null,
     realMsCarry: 0,
   };
   return {
-    state: {
+    state: withStartedFaults({
       ...state,
       lastSeed: seed,
       team: { ...team, chest: taken.chest, chestPieces: taken.chestPieces },
       journey,
-    },
+    }),
     events: [{ kind: "journeyStarted", seed }, ...started.events],
   };
+}
+
+/** `state` with the faults its journey begins with at minute 0, as a map run begins with its own. */
+function withStartedFaults(state: GameState): GameState {
+  const { ruleFaults } = startedFaults(journeyShown(state)!);
+  return { ...state, journey: { ...state.journey!, ruleFaults } };
 }
 
 /**
@@ -254,7 +265,22 @@ export function setJourneyPaused(
   };
 }
 
-/** Passes real time to the journey at the pace of the game, as `passRealTime` does to a map run. */
+/**
+ * Sets the pace of journeys, with or without one going on, and nothing else, as `setPace` does for the
+ * maps. Throws on a pace outside the data's list.
+ */
+export function setJourneyPace(
+  state: GameState,
+  pace: JourneyPace,
+): GameResult {
+  if (!(BALANCE.journeyPaces as readonly unknown[]).includes(pace))
+    throw new Error(
+      `setJourneyPace: ${String(pace)} is not a pace of a journey of the data`,
+    );
+  return { state: { ...state, journeyPace: pace }, events: [] };
+}
+
+/** Passes real time to the journey at its own pace, as `passRealTime` does to a map run. */
 export function passJourneyTime(state: GameState, realMs: number): GameResult {
   const { journey } = state;
   if (
@@ -265,7 +291,7 @@ export function passJourneyTime(state: GameState, realMs: number): GameResult {
   )
     return { state, events: [] };
   const { minutes, realMsCarry } = minutesOfRealTime(
-    { realMsCarry: journey.realMsCarry, pace: state.pace },
+    { realMsCarry: journey.realMsCarry, pace: state.journeyPace },
     realMs,
   );
   const result = advanceJourney(
@@ -306,6 +332,8 @@ export function advanceJourney(
     ...span.record,
     copy: span.copy,
     ruleCounts: ruleCounts!,
+    ruleFaults: span.state.ruleFaults,
+    farthest: Math.max(journey.farthest, span.farthest),
     ...(span.revealed && {
       discovery: span.revealed,
       paused: !mapRunEnded(span.run),
