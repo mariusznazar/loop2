@@ -1,27 +1,53 @@
-// What opens the journeys (D-1471), and the action „Idź — obóz” the player learns with it (D-118): the
-// one answer for the game minute, the reset and whoever else asks whether the journeys are open.
+// What opens the journeys (D-1471), and what the player learns with them (D-118): the one answer for
+// the game minute, the load of an older saved game, the reset and whoever else asks whether the journeys
+// are open.
 import { JOURNEY } from "./data/lands.js";
 import type { MapId } from "./data/maps.js";
 import type { Understanding } from "./types.js";
 
-/** The action that leads the character of a journey home, which comes with the journeys (D-118). */
-export const WAY_TO_CAMP: Understanding["actions"][number] = "walkToCamp";
+/** The actions and the conditions of a program that the player learns with the journeys. */
+export type JourneyLessons = Pick<Understanding, "actions" | "conditions">;
+
+/**
+ * What the journeys teach: „Idź — obóz”, which leads the character of a journey home (D-118). An entry
+ * added here is learned and announced as this one is.
+ */
+export const JOURNEY_LESSONS: Readonly<JourneyLessons> = {
+  actions: ["walkToCamp"],
+  conditions: [],
+};
+
+/** Whether the solving of the map `mapId` is what opens the journeys (D-1471). */
+export function opensJourneys(mapId: MapId): boolean {
+  return mapId === JOURNEY.openedBy;
+}
 
 /** Whether the journeys are open in a game whose solved maps are `solvedMaps` (D-1471). */
 export function journeysOpen(solvedMaps: readonly MapId[]): boolean {
-  return solvedMaps.includes(JOURNEY.openedBy);
+  return solvedMaps.some(opensJourneys);
 }
 
 /**
- * `understanding` with „Idź — obóz” where `solvedMaps` open the journeys, so that whoever holds the
- * opening map solved knows the way home (D-118); the very `understanding` where nothing is to add.
+ * `understanding` with what the journeys teach where `solvedMaps` open them, so that whoever holds the
+ * opening map solved knows it (D-118); the very `understanding` where nothing is to add.
  */
-export function withWayToCamp(
+export function withJourneyLessons(
   understanding: Understanding,
   solvedMaps: readonly MapId[],
+  lessons: Readonly<JourneyLessons> = JOURNEY_LESSONS,
 ): Understanding {
-  return !journeysOpen(solvedMaps) ||
-    understanding.actions.includes(WAY_TO_CAMP)
+  if (!journeysOpen(solvedMaps)) return understanding;
+  const actions = lessons.actions.filter(
+    (kind) => !understanding.actions.includes(kind),
+  );
+  const conditions = lessons.conditions.filter(
+    (kind) => !understanding.conditions.includes(kind),
+  );
+  return actions.length === 0 && conditions.length === 0
     ? understanding
-    : { ...understanding, actions: [...understanding.actions, WAY_TO_CAMP] };
+    : {
+        ...understanding,
+        actions: [...understanding.actions, ...actions],
+        conditions: [...understanding.conditions, ...conditions],
+      };
 }

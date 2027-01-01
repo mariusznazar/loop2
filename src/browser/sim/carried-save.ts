@@ -48,7 +48,7 @@ import {
 import { formerIdentifier, type FormerSource } from "./former-names-lookup.js";
 import type { FunctionList } from "./function-copy.js";
 import { newGame, withSaveTime } from "./game.js";
-import { withWayToCamp } from "./journey-opening.js";
+import { withJourneyLessons } from "./journey-opening.js";
 import { keepCopy, type KeptCopy, type KeptFrom } from "./kept-copy.js";
 import { freeName, mapProgramById } from "./programs.js";
 import { programById } from "./program-lookup.js";
@@ -320,7 +320,7 @@ function discovered(
 /**
  * The Understanding of the carried game (D-548): what the document holds, the archetype of each
  * carried character and the tree of each skill it practised or bought ranks in, what follows from them,
- * and „Idź — obóz” where `solvedMaps` open the journeys (D-118); and what the player saw of it on
+ * and what the journeys teach where `solvedMaps` open them (D-118); and what the player saw of it on
  * Wiedza, everything the carrying added counting as not seen.
  */
 function understood(
@@ -349,7 +349,7 @@ function understood(
     base.understanding,
   );
   return {
-    understanding: withWayToCamp(completed, solvedMaps),
+    understanding: withJourneyLessons(completed, solvedMaps),
     knowledgeSeen,
   };
 }

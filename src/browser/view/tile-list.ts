@@ -1,7 +1,7 @@
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { FURNACE } from "../sim/data/furnace.js";
 import { ITEMS } from "../sim/data/items.js";
-import { JOURNEY, LANDS, type LandId } from "../sim/data/lands.js";
+import { JOURNEY_LANDS, LANDS, type LandId } from "../sim/data/lands.js";
 import { MAPS } from "../sim/data/maps.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import type { ResourceId } from "../sim/data/resources.js";
@@ -158,12 +158,6 @@ export function seenTiles(run: ShownRun): readonly SeenTile[] {
   const { at } = run.character;
   return revealedOrInRing(run.world, at) ? tiles : [...tiles, hiddenTile(at)];
 }
-
-/** The lands of a journey in the order the player reads them, the camp's first. */
-export const JOURNEY_LANDS: readonly LandId[] = [
-  JOURNEY.startingLand,
-  ...JOURNEY.otherLands,
-];
 
 /**
  * The resources a tile of the run may hold, in the order the drawing and the list give them: those of
