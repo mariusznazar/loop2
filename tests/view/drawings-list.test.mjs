@@ -869,6 +869,101 @@ test("each group of those fed stands under its name, the wanderers with their lo
   ]);
 });
 
+/**
+ * The game's data with two groups of those fed that no data hold: „wydry” with a dam of two states and
+ * „lisy” with no background, each with one of those fed left of the log of the wanderers.
+ */
+function withInventedGroups() {
+  const one = (file, x) => ({
+    picture: sheet(file, 20, 20, 2),
+    place: { x, y: 136 },
+  });
+  const person = (name, group) => ({
+    name,
+    gender: "feminine",
+    hungry: "głodna",
+    group,
+  });
+  const { fed, names } = GAME_DRAWINGS;
+  return {
+    ...GAME_DRAWINGS,
+    fed: {
+      ...fed,
+      backgrounds: {
+        ...fed.backgrounds,
+        otters: [
+          {
+            picture: sheet("dam.png", 60, 100, 2),
+            place: { x: 100, y: 136 },
+            frames: { fed: 0, hungry: 1 },
+          },
+        ],
+        foxes: [],
+      },
+      people: {
+        ...fed.people,
+        otter: one("fed-otter.png", 170),
+        vixen: one("fed-vixen.png", 100),
+      },
+    },
+    names: {
+      ...names,
+      fedGroups: {
+        ...names.fedGroups,
+        otters: { name: "wydry" },
+        foxes: { name: "lisy" },
+      },
+      fedPeople: {
+        ...names.fedPeople,
+        otter: person("Wydra", "otters"),
+        vixen: person("Lisica", "foxes"),
+      },
+      fedBackgrounds: {
+        ...names.fedBackgrounds,
+        "dam.png": {
+          name: "tama",
+          states: { fed: "cała", hungry: "pęknięta" },
+        },
+      },
+    },
+  };
+}
+
+test("a background of two states of an invented group has a row for each state, and the crop of a group goes round what it shows", () => {
+  // decision: D-600 "The page shows everything the game's data give the scene to draw"
+  const list = drawingsList(withInventedGroups(), []);
+  const otters = groupOf(list, "things", "otters");
+  assert.deepEqual(
+    otters.rows.map((row) => {
+      const [{ drawing, loads }] = row.cells;
+      const [{ frame, x, y }] = drawing.clip.images[0].sprites;
+      return [row.label, loads.map(({ href }) => href), frame, x, y];
+    }),
+    [
+      ["tama, cała", ["/sprites/dam.png"], 0, 100, 136],
+      ["tama, pęknięta", ["/sprites/dam.png"], 1, 100, 136],
+      ["Wydra, najedzona", ["/sprites/fed-otter.png"], 0, 170, 136],
+      ["Wydra, głodna", ["/sprites/fed-otter.png"], 1, 170, 136],
+    ],
+  );
+  // Round the dam, whose middle is column 130, up to 8 pixels over its 100 rows.
+  assert.deepEqual(otters.crop, { x: 50, y: 28, width: 160, height: 124 });
+  // Without a background round those fed alone, whose middle is column 110.
+  assert.deepEqual(groupOf(list, "things", "foxes").crop, {
+    x: 30,
+    y: 48,
+    width: 160,
+    height: 104,
+  });
+  for (const group of ["wanderers", "lynxes"])
+    assert.deepEqual(groupOf(list, "things", group).crop, {
+      x: 134,
+      y: 48,
+      width: 160,
+      height: 104,
+    });
+});
+
 test("every picture the scene loads is on the list", () => {
   // decision: D-600 "The page shows everything the game's data give the scene to draw"
   const shown = new Set(

@@ -13,7 +13,7 @@ import {
 } from "../sim/data/creature-movements.js";
 import { CREATURES, MOVE_KINDS } from "../sim/data/creatures.js";
 import { FED_GROUPS, FED_PEOPLE } from "../sim/data/fed-people.js";
-import type { FedPersonDef } from "../sim/data/fed-people.js";
+import type { FedGroupId, FedPersonDef } from "../sim/data/fed-people.js";
 import {
   DEFENCE_SIGNS,
   EFFECT_SIGNS,
@@ -41,6 +41,7 @@ import {
   SCENE_PROPS,
 } from "../sim/data/scene.js";
 import type {
+  SceneFedBackground,
   SceneLayerColumns,
   SceneLowFlame,
   ScenePicture,
@@ -106,6 +107,12 @@ type Sheets = Readonly<Record<string, ScenePicture>>;
 type FigureMotions = Readonly<Record<string, ScenePicture | SceneLayerColumns>>;
 type Named = Readonly<Record<string, { name: string }>>;
 
+/** The words of a background of those fed, and of its states where it has two. */
+type FedBackgroundWords = {
+  name: string;
+  states?: Readonly<{ fed: string; hungry: string }>;
+};
+
 /** The data the scene draws from and the names it gives what it draws. */
 export type DrawingsData = Omit<MovementRowsData, "names"> &
   Omit<ClipData, "names" | "things"> & {
@@ -116,8 +123,10 @@ export type DrawingsData = Omit<MovementRowsData, "names"> &
     fire: Pick<SceneSpot, "picture" | "place"> & { low: SceneLowFlame };
     furnace: Pick<SceneSpot, "picture" | "place">;
     fed: {
-      /** The log, which stands with those of the group it names alone. */
-      log: Pick<SceneSpot, "picture" | "place"> & { group: string };
+      /** The background pictures of each group, which stand behind it. */
+      backgrounds: Readonly<
+        Partial<Record<string, readonly SceneFedBackground[]>>
+      >;
       people: Readonly<Record<string, Pick<SceneSpot, "picture" | "place">>>;
       frames: { fed: number; hungry: number };
     };
@@ -144,6 +153,8 @@ export type DrawingsData = Omit<MovementRowsData, "names"> &
       campfire: { name: string; extinguished: { name: string } };
       furnace: { name: string };
       fedGroups: Named;
+      /** By the file of the background picture. */
+      fedBackgrounds: Readonly<Record<string, FedBackgroundWords>>;
       fedPeople: Readonly<
         Record<
           string,
@@ -152,6 +163,21 @@ export type DrawingsData = Omit<MovementRowsData, "names"> &
       >;
     };
   };
+
+type FedBackground = (typeof SCENE_FED.backgrounds)[FedGroupId][number];
+
+/** A word for every background of the data, and for both states of one that has them. */
+const FED_BACKGROUND_WORDS: {
+  [
+    Background in FedBackground as Background["picture"]["file"]
+  ]: Background extends {
+    frames: object;
+  }
+    ? Required<FedBackgroundWords>
+    : { name: string };
+} = {
+  "fed-log.png": { name: "pień" },
+};
 
 export const GAME_DRAWINGS: DrawingsData = {
   characters: SCENE_MAGES,
@@ -182,6 +208,7 @@ export const GAME_DRAWINGS: DrawingsData = {
     campfire: CAMPFIRE,
     furnace: FURNACE,
     fedGroups: FED_GROUPS,
+    fedBackgrounds: FED_BACKGROUND_WORDS,
     fedPeople: FED_PEOPLE,
   },
 };
@@ -277,7 +304,6 @@ const ANNOUNCED_LABELS: Readonly<Record<string, string>> = {
 const FLAME_LABELS = { full: "pełny płomień", low: "mały płomień" };
 /** The frames of the furnace's picture, in the order the file holds them. */
 const FURNACE_LABELS = ["zimny", "płonie"];
-const LOG_LABEL = "pień";
 /** The word for one of those fed who is not hungry; the data hold only the word of hunger. */
 const FED_WORDS = {
   masculine: "najedzony",
@@ -636,25 +662,56 @@ function furnaceGroup({ furnace, names }: DrawingsData): DrawingGroup {
   return thingGroup("furnace", names.furnace.name, middle, rows);
 }
 
-/** A group of those fed: its log where it has one, then each of its own fed and hungry. */
+/** A row for a background of those fed, or one for each of its two states. */
+function backgroundRows(
+  background: SceneFedBackground,
+  { name, states }: FedBackgroundWords,
+): DrawingRow[] {
+  const { picture, frames } = background;
+  if (frames === undefined || states === undefined)
+    return [frameRow(picture.file, name, background, 0)];
+  return (["fed", "hungry"] as const).map((state) =>
+    frameRow(
+      `${picture.file}-${state}`,
+      `${name}, ${states[state]}`,
+      background,
+      frames[state],
+    ),
+  );
+}
+
+/** A group of those fed: its background pictures, then each of its own fed and hungry. */
 function fedGroup(group: string, { fed, names }: DrawingsData): DrawingGroup {
-  const { log, people, frames } = fed;
+  const backgrounds = fed.backgrounds[group] ?? [];
+  const people = Object.entries(fed.people).filter(
+    ([id]) => names.fedPeople[id].group === group,
+  );
   const rows = [
-    ...(log.group === group ? [frameRow("log", LOG_LABEL, log, 0)] : []),
-    ...Object.entries(people).flatMap(([id, spot]) => {
-      const person = names.fedPeople[id];
-      if (person.group !== group) return [];
-      const { name, gender, hungry } = person;
+    ...backgrounds.flatMap((background) =>
+      backgroundRows(background, names.fedBackgrounds[background.picture.file]),
+    ),
+    ...people.flatMap(([id, spot]) => {
+      const { name, gender, hungry } = names.fedPeople[id];
       const word = FED_WORDS[gender as keyof typeof FED_WORDS];
       return [
-        frameRow(`${id}-fed`, `${name}, ${word}`, spot, frames.fed),
-        frameRow(`${id}-hungry`, `${name}, ${hungry}`, spot, frames.hungry),
+        frameRow(`${id}-fed`, `${name}, ${word}`, spot, fed.frames.fed),
+        frameRow(`${id}-hungry`, `${name}, ${hungry}`, spot, fed.frames.hungry),
       ];
     }),
   ];
-  // All those fed share the place of the log, so every group is cropped round its middle.
-  const middle = log.place.x + log.picture.width / 2;
-  return thingGroup(group, names.fedGroups[group].name, middle, rows);
+  // Cropped round the background pictures, before which those fed stand; without one, round them.
+  const anchors =
+    backgrounds.length > 0 ? backgrounds : people.map(([, spot]) => spot);
+  const left = Math.min(...anchors.map(({ place }) => place.x));
+  const right = Math.max(
+    ...anchors.map(({ picture, place }) => place.x + picture.width),
+  );
+  return thingGroup(
+    group,
+    names.fedGroups[group].name,
+    (left + right) / 2,
+    rows,
+  );
 }
 
 function dustGroup(
