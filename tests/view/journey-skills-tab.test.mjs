@@ -133,8 +133,7 @@ test("a paused journey keeps „Kup” active, „Cofnij” inactive and the sen
 // Catches a journey that has ended still holding the sentence or the take-back closed, and a take-back
 // that the simulation would refuse after the end.
 test("an ended journey takes a rank back, with no sentence standing", async () => {
-  // decision: D-492 "„Cofnij” inactive at the character of a paused journey and active again once the journey has ended"
-  // decision: D-287 "the tab „Umiejętności” of the character of a journey that has ended holding no sentence of the journey"
+  // decision: D-492 "The player takes back the last bought rank of a branch with a control at that branch on the screen Postać, at any moment the game allows the purchase of a rank (D-200)"
   await withPage(async (page) => {
     const bought = buyBranch(travelling(), TRAVELLER, BRANCH).state;
     const game = await mountGame(page, ended(bought));

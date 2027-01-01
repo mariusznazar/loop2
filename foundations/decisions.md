@@ -5293,9 +5293,7 @@ A character whose earning loop waits for the things of its list „Zabierz” (D
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-244 · derives from D-245 · derives from D-1004 · narrows D-39 · narrows D-274 · derives from D-179 · narrows D-280 · narrows D-330 · narrows D-520
-- **Verification:** No invariant and no test checks where the button of the header card stands in either
-  layout, that after a stop of its earning loop the line says what the character does at the camp, or
-  the line of the records of journeys. An agent compares a change with that part:
+- **Verification:** No invariant checks this. `tests/view/journey-records-card.test.mjs` checks the line of the records of journeys on the card of Siedziba: absent while „Najdalej” is 0, both records once it is above 0, and its place under the state and „Zatrzymaj” of an earning loop. No test checks where the button of the header card stands in either layout. An agent compares a change with the rest:
   - complies: the card on Siedziba of a character that has been 31 tiles from the camp giving both records in one line
   - violates: a line of two zeros on the card of a new character; the records in the header card of the screen Postać
 - **Origin:** none
@@ -6235,9 +6233,7 @@ The styleguide of the browser view, `guidelines/styleguide-browser-view.md`, hol
 - **Scope:** browser-view · agent-workflow
 - **Based on:** none
 - **Relations:** none
-- **Verification:** No invariant and no test checks that only a change of this decision raises the
-  limit, only when no repeated text is left to remove, and that no rule is moved out of the
-  repository to meet it. An agent compares a change with that part:
+- **Verification:** No invariant checks this. `tests/quality/test_styleguide_length.py` checks that the styleguide holds its limit of characters and names this decision when it does not. No test checks that only a change of this decision raises the limit, only when no repeated text is left to remove, or that no rule is moved out of the repository to meet it. An agent compares a change with the rest:
   - complies: a change that makes room for a new requirement by removing text the styleguide repeats
   - violates: the limit its test holds raised with this decision unchanged; rules of the styleguide moved into a note outside the repository to make room
 - **Origin:** none
@@ -7340,7 +7336,7 @@ The used uses return one at a time on one clock: a death that uses up a use of a
 - **Based on:** none
 - **Relations:** derives from D-179 · narrows D-189 · derives from D-438
 - **Verification:** invariants: trip-run-end · resurrection-renewal · death-settled-once ·
-  catch-up-death-moment · catch-up-state. No invariant and no test checks what a death does to the records of journeys. An agent compares a change with that part:
+  catch-up-death-moment · catch-up-state. The tests `tests/sim/journey-practice.test.mjs` (a death that takes all the practice of a character zeroes „Najdalej z powrotem” alone) and `tests/sim/saved-game-records.test.mjs` („Najdalej” stays after a death) check parts of what a death does to the records of journeys. An agent compares a change with the rest:
   - complies: a death in an earning loop with no use of the resurrection left setting „Najdalej z powrotem” to 0 and keeping „Najdalej”
   - violates: a death that takes all practice leaving „Najdalej z powrotem” as it was
 - **Origin:** none
@@ -8864,7 +8860,7 @@ A character on a journey gets a branch rank bought at any moment of the journey,
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-191 · derives from D-179 · derives from D-1160
-- **Verification:** No invariant and no test checks no purchase in the map-run view, or a purchase on a journey that goes on. An agent compares a change with that part:
+- **Verification:** No invariant checks this. The tests `tests/sim/journey-purchases.test.mjs` (a rank bought in a going journey acts from its next minute, paused too; a manual map run going on refuses a purchase) and `tests/view/journey-skills-tab.test.mjs` („Kup” on a journey going on) check parts of it. An agent compares a change with the rest:
   - complies: the screen of a map run holding no „Kup”; a rank bought while a journey goes on unpaused acting from the next minute of that journey
   - violates: a „Kup” beside the program of a map run; a purchase refused at the character of a journey because the journey is not paused
 - **Origin:** none
@@ -8881,7 +8877,7 @@ The screen of a journey says, until an action has counted, from what distance fr
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-194 · derives from D-489 · derives from D-1530
-- **Verification:** No invariant and no test checks the line staying after a completion until „Restart” or „Zakończ”, or the line of the screen of a journey. An agent compares a change with that part:
+- **Verification:** No invariant checks this. `tests/view/journey-practice-line.test.mjs` checks that the line of the practice of a journey stays after a return and after a death, and that a journey with no practice yet says its threshold. An agent compares a change with the rest:
   - complies: the same positive practice line standing after a completion until „Zakończ”; the screen of a journey listing only the practice of actions done farther than the threshold
   - violates: hiding the line immediately on completion; the screen of a journey listing all the practice gathered, that of actions near the camp included
 - **Origin:** none
@@ -9041,7 +9037,7 @@ While a journey of the character goes on, paused or not, the game takes back non
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-200 · derives from D-493 · derives from D-179
-- **Verification:** No invariant and no test checks the refusal of a take-back during a journey. An agent compares a change with that part:
+- **Verification:** No invariant checks this. `tests/sim/journey-purchases.test.mjs` checks that a take-back is refused while the journey goes on, paused or not, and taken after its end; `tests/view/journey-skills-tab.test.mjs` checks „Cofnij” inactive while it goes on. An agent compares a change with the rest:
   - complies: „Cofnij” inactive at the character of a paused journey and active again once the journey has ended
   - violates: a rank taken back while the journey of its character goes on
 - **Origin:** none
@@ -13676,7 +13672,7 @@ The switch also picks whose records of journeys the strip „Podróż” shows (
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-54 · derives from D-325 · derives from D-489 · derives from D-1470
-- **Verification:** No invariant and no test checks that the switch picks the records of the strip. An agent compares a change with that part:
+- **Verification:** No invariant checks this. `tests/view/journey-strip.test.mjs` checks that the strip gives the records of the character the switch picks, with „Cała drużyna” the farthest, and of equal records the first of the team. An agent compares a change with the rest:
   - complies: a pick of the second character changing the records the strip says to its own
   - violates: the strip saying the records of one character whatever the switch picks
 - **Origin:** none
@@ -13901,8 +13897,7 @@ While the game state holds a journey, one that has ended included, the screen Po
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-55 · derives from D-200 · derives from D-453 · derives from D-492
-- **Verification:** No invariant and no test checks what Siedziba keeps active, or what the screen
-  Postać keeps active besides „Kup”, or the sentence of the tab „Umiejętności” at the character of a journey. An agent compares a change with that part:
+- **Verification:** No invariant checks this. `tests/view/journey-skills-tab.test.mjs` checks „Kup” on a journey that goes on, „Cofnij” inactive with its sentence while it goes on, and no sentence after the journey; `tests/sim/journey-purchases.test.mjs` checks the take-back refused on a going journey. An agent compares a change with the rest:
   - complies: while a map run of Las waits in a pause, „Załóż” on Siedziba creating a character and
     „Zatrzymaj” on the screen Postać stopping another character's earning loop; the tab „Umiejętności” of the character of a journey that has ended holding no sentence of the journey
   - violates: Siedziba or the screen Postać blocking an act the simulation allows, such as „Załóż”
@@ -14457,7 +14452,7 @@ The window stands at the end of a journey too, and says after a return and after
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-62 · derives from D-132 · narrows D-40
-- **Verification:** No invariant and no test checks the menu bar and the row of warnings staying above the window, the place of the sections, or the middle part scrolling while the buttons stay fixed. An agent compares a change with that part:
+- **Verification:** No invariant checks this. `tests/browser/end-window.test.mjs` checks that with many maps opened every button stands in sight in both layouts, and that on a low screen the frame still holds a line of the report and every button. No test checks the menu bar and the row of warnings staying above the window, or the place of the sections. An agent compares a change with the rest:
   - complies: after a completion of Las the menu bar and the row of warnings standing above the window; the sections of why under the line „Do skrzynki: …”; with many rules that never fired the sections scrolling while „Restart”, „Zakończ” and „Otwarte: Las — głębiej →” stay fixed at the bottom of the window
   - violates: the window covering the menu bar; a section of why standing above the line of what the end gave or cost; the buttons scrolling away with the sections
 - **Origin:** none
@@ -17844,7 +17839,7 @@ The page of a journey says, in a section of its own above the lands, both record
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-53 · derives from D-325 · derives from D-329 · derives from D-1471 · derives from D-1161 · derives from D-1530 · derives from D-1531
-- **Verification:** No invariant and no test checks the records on the strip or the section of the character on the page. An agent compares a change with that part:
+- **Verification:** No invariant checks this. `tests/view/journey-strip.test.mjs` checks the records on the strip; `tests/view/journey-page.test.mjs` checks both records of the character picked in the card, that the section follows that pick, and that no section stands with no pick. An agent compares a change with the rest:
   - complies: the strip with „Cała drużyna” picked giving the records of the character that has been farthest; the page saying of a new character two distances of 0
   - violates: a strip with records of 0 in place of the names of the lands; the sentence on practice standing in the card „Wyślij w podróż”
 - **Origin:** none
@@ -18061,7 +18056,7 @@ A journey going on when a saved game state is carried to a new version (D-206) e
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-183 · derives from D-190 · derives from D-206 · derives from D-402 · derives from D-1160
-- **Verification:** invariants: journey-practice. No invariant and no test checks the loot of a return, what a death, „Zakończ” or „Restart” costs, or the records at a carrying or a reset. An agent compares a change with that part:
+- **Verification:** invariants: journey-practice. The tests `tests/sim/journey-practice.test.mjs` (the practice of a return and its threshold, a death, „Zakończ” and „Restart” before the return, a change of the program), `tests/sim/carried-journey.test.mjs` (a journey going on at a carrying ends as a return) and `tests/sim/reset-scope.test.mjs` (a reset of „Mapy” closes a journey with no practice and no record of a return) check parts of it. An agent compares a change with the rest:
   - complies: a step onto the tile of the camp on the way elsewhere ending the journey with its loot in the chest
   - violates: a journey ended by „Zakończ” away from the camp bringing its loot to the chest
 - **Origin:** none
@@ -18080,7 +18075,7 @@ Both records stay with the character when its saved game state is carried to a n
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-190 · derives from D-206 · derives from D-402 · derives from D-1166
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
+- **Verification:** No invariant checks this decision. The tests `tests/sim/saved-game-records.test.mjs` (a new character at 0 and 0; „Najdalej” rising at once and staying after „Zakończ”, „Restart” and a death; the load refusing records out of their order), `tests/sim/reset-scope.test.mjs` (a reset of „Mapy” closes a journey and leaves „Najdalej” as it rose) and `tests/view/journey-records-card.test.mjs` (both records on the card of Siedziba) check parts of it. An agent compares a change with the rest:
   - complies: a journey ended in death 30 tiles from the camp leaving „Najdalej” 30 and „Najdalej z powrotem” as it was; a reset of „Mapy” alone leaving both records
   - violates: „Najdalej” raised only at a return or a death; a reset of „Mapy” alone setting the records to zero
 - **Origin:** none
@@ -18095,7 +18090,7 @@ The player may change the program during a journey, and the change alters neithe
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-164 · derives from D-1530 · derives from D-1531
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
+- **Verification:** No invariant checks this decision. The test `tests/sim/journey-practice.test.mjs` (a change of the program on the way changes neither the records nor the practice) checks part of it. An agent compares a change with the rest:
   - complies: a program saved in the middle of a journey leaving its gathered practice and loot as they were
   - violates: a switch of the program during a journey that empties what the journey has gathered
 - **Origin:** none
@@ -18110,7 +18105,7 @@ The window at the end of a journey tells of a new record, compared with the reco
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-368 · derives from D-1530 · derives from D-1531
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
+- **Verification:** No invariant checks this decision. `tests/view/journey-end-window.test.mjs` checks the record of a return against the threshold of practice, the record of a death against the farthest from before the journey, and that a death that took all practice shows no line of practice. An agent compares a change with the rest:
   - complies: after a return from farther than „Najdalej z powrotem” stood at the start, the window telling of a new record of return; after a near return, the window saying why no practice was paid
   - violates: the window comparing the journey with the records it has itself raised; a line of practice after a death
 - **Origin:** none
