@@ -52,14 +52,18 @@ function changesWithout(document, path, whole) {
   return !isDeepStrictEqual(answer, whole);
 }
 
+/** The places of the journey of `document`. */
+const journeyPlacesIn = (document) =>
+  placesIn(document).filter(([, part]) => part === "journey");
+
 /**
  * The places of `document` to take out: with a journey those of the journey, since another document has
  * the others.
  */
 const placesToTakeOut = (document) =>
-  placesIn(document).filter(
-    ([, part]) => document.game.journey === undefined || part === "journey",
-  );
+  document.game.journey === undefined
+    ? placesIn(document)
+    : journeyPlacesIn(document);
 
 /**
  * What taking out each place of each document does, by the field it stands for: whether some place
@@ -498,23 +502,6 @@ const fieldsOf = (documents) =>
     ),
   );
 
-/**
- * Fails where the reader treats a field of a journey otherwise under one of `versions` than under the
- * first of them, naming the fields. The documents with a journey are carried in no group, so this holds
- * what `checkFieldsOfVersion` takes of them for an older version.
- */
-export function checkJourneyIsReadAlike([first, ...others]) {
-  for (const document of withJourneys)
-    for (const version of others)
-      assert.deepEqual(
-        fieldsReadOtherwise(document, first, version).filter((name) =>
-          name.startsWith("game.journey."),
-        ),
-        [],
-        `version ${version} against version ${first}`,
-      );
-}
-
 /** The fields of `documents` of which some place, taken out, changes the outcome; none may throw. */
 function changingFields(documents) {
   const changing = new Set();
@@ -592,26 +579,127 @@ function readUnder(version, document) {
 }
 
 /**
- * The fields of `document` that the reader treats otherwise under `version` than under `first`: those
- * whose absence throws, or changes the outcome, under one of the two alone. Where the whole document
- * is read alike, a field whose absence gives two different games counts too.
+ * What the absence of the place `path` of `document` does under each of `versions`, each of which reads
+ * the whole document as `whole` says. Where the versions read it alike, that is the answer itself;
+ * where they do not, only whether the answer is a throw, another one or the one of the whole document.
  */
-function fieldsReadOtherwise(document, first, version) {
-  const whole = [first, version].map((each) => readUnder(each, document));
-  const wholeAlike = isDeepStrictEqual(...whole);
-  const names = placesIn(document)
-    .filter((path) => {
-      const { copy } = withoutPlaces(document, [path]);
-      const effects = [first, version].map((each, at) => {
-        const answer = readUnder(each, copy);
-        return wholeAlike || answer === THROWS
-          ? answer
-          : isDeepStrictEqual(answer, whole[at]);
-      });
-      return !isDeepStrictEqual(...effects);
-    })
+function effectsWithout(document, path, versions, whole, wholeAlike) {
+  const { copy } = withoutPlaces(document, [path]);
+  return versions.map((version) => {
+    const answer = readUnder(version, copy);
+    return wholeAlike || answer === THROWS
+      ? answer
+      : isDeepStrictEqual(answer, whole.get(version));
+  });
+}
+
+/**
+ * The fields of `paths`, places of `document`, that the reader treats otherwise under `version` than
+ * under `first`: those whose absence throws, or changes the outcome, under one of the two alone. Where
+ * the whole document is read alike, a field whose absence gives two different games counts too.
+ */
+function fieldsReadOtherwise(document, first, version, paths) {
+  const versions = [first, version];
+  const whole = new Map(
+    versions.map((each) => [each, readUnder(each, document)]),
+  );
+  const wholeAlike = isDeepStrictEqual(...whole.values());
+  const names = paths
+    .filter(
+      (path) =>
+        !isDeepStrictEqual(
+          ...effectsWithout(document, path, versions, whole, wholeAlike),
+        ),
+    )
     .map((path) => fieldOf(document, path));
   return [...new Set(names)];
+}
+
+/**
+ * The versions of `others` under which the reader treats some place of the journey of `document`
+ * otherwise than under `first`. A version that reads the whole document otherwise is asked without each
+ * place of the journey. One that reads it alike is asked without one place of each field alone, and
+ * without the other places many at a time, as in `carriesWithoutEach`: what stays unseen is a difference
+ * at one of those other places that the absence of another field, taken out beside it, prevents.
+ */
+function versionsReadingJourneyOtherwise(document, first, others) {
+  const versions = [first, ...others];
+  const whole = new Map(
+    versions.map((each) => [each, readUnder(each, document)]),
+  );
+  const isAlike = (version) =>
+    isDeepStrictEqual(whole.get(version), whole.get(first));
+  const alike = others.filter(isAlike);
+  const unlike = others.filter((version) => !isAlike(version));
+  // A version may look at a place no other looks at, so each is watched.
+  const watched = versions.map((version) =>
+    watchedCarrying({ ...document, version }),
+  );
+  const nameOf = (path) => fieldOf(document, path);
+  const places = journeyPlacesIn(document).filter((path) =>
+    watched.some(({ looksAt }) =>
+      looksAt(holderOf(document, path), path.at(-1)),
+    ),
+  );
+  const found = new Set();
+  const ask = (path, asked, wholeAlike) => {
+    if (asked.length === 0) return;
+    const [expected, ...effects] = effectsWithout(
+      document,
+      path,
+      [first, ...asked],
+      whole,
+      wholeAlike,
+    );
+    for (const [at, effect] of effects.entries())
+      if (!isDeepStrictEqual(effect, expected)) found.add(asked[at]);
+  };
+  const named = new Set();
+  const later = [];
+  for (const path of places) {
+    ask(path, unlike, false);
+    if (named.has(nameOf(path))) later.push(path);
+    else ask(path, alike, true);
+    named.add(nameOf(path));
+  }
+  // A version found already needs no second proof, and a throw of it would stop the walk below.
+  if (found.size > 0 || alike.length === 0) return found;
+  for (const { document: without } of carriesWithoutEach(
+    { ...document, version: first },
+    later,
+    nameOf,
+  )) {
+    const expected = readUnder(first, without);
+    for (const version of alike)
+      if (!isDeepStrictEqual(readUnder(version, without), expected))
+        found.add(version);
+  }
+  return found;
+}
+
+/**
+ * Fails where the reader treats a field of a journey otherwise under one of `versions` than under the
+ * first of them, naming the version and the fields. The documents with a journey are carried in no
+ * group, so this holds what `checkFieldsOfVersion` takes of them for an older version.
+ */
+export function checkJourneyIsReadAlike([first, ...others]) {
+  for (const document of withJourneys) {
+    const found = versionsReadingJourneyOtherwise(document, first, others);
+    for (const version of others)
+      if (found.has(version)) {
+        const names = fieldsReadOtherwise(
+          document,
+          first,
+          version,
+          journeyPlacesIn(document),
+        );
+        assert.fail(
+          `version ${version} against version ${first}: ` +
+            (names.join(", ") ||
+              "without several fields of the journey at once"),
+        );
+      }
+  }
 }
 
 /**
@@ -638,7 +726,12 @@ export function checkGroupIsReadAlike([first, ...others]) {
     for (const version of others)
       for (const { document: held, taken, answer } of asked) {
         if (isDeepStrictEqual(readUnder(version, held), answer)) continue;
-        const names = fieldsReadOtherwise(document, first, version);
+        const names = fieldsReadOtherwise(
+          document,
+          first,
+          version,
+          placesIn(document),
+        );
         assert.fail(
           `version ${version} is read otherwise than version ${first} of its group: ` +
             (names.length > 0
