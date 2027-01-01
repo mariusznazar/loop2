@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
 import { BALANCE } from "../../dist/browser/sim/data/balance.js";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { stepMinute } from "../../dist/browser/sim/run.js";
 import {
@@ -104,10 +105,17 @@ const named = (text, before) =>
 test("the explanation of health names the numbers a game minute gives, the dish's own apart", () => {
   // decision: D-1027 "The explanation of health keeps the rate of the return it gives without the dish and adds the sentence „Polewka ziołowa działa jeszcze przez {n} min i dodaje do tego powrotu 0,2 na minutę.”, its number following the game's data."
   const kept = BALANCE.body.healthRegain;
+  const { effect } = ITEMS[BROTH.item].dish;
+  const { percent } = effect;
   try {
-    // The number of the data as it is, and another one put in its place.
-    for (const regain of [kept, 0.1]) {
+    // The numbers of the data as they are, and other ones put in the place of each in turn.
+    for (const [regain, hastened] of [
+      [kept, percent],
+      [0.1, percent],
+      [kept, 200],
+    ]) {
       BALANCE.body.healthRegain = regain;
+      effect.percent = hastened;
       for (const count of [0, 2]) {
         const skills = {
           tending: { practice: 0, ranks: { quickHealing: count } },
@@ -123,6 +131,7 @@ test("the explanation of health names the numbers a game minute gives, the dish'
     }
   } finally {
     BALANCE.body.healthRegain = kept;
+    effect.percent = percent;
   }
 });
 
