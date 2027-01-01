@@ -63,6 +63,11 @@ PROBE_IMPORTS_PICTURE = (
     'import picture from "../../assets/sprite-variants/things/dust/proba-1/picture.png";\n'
     "export const invariantCheckDrawingsPicture = picture;\n"
 )
+# The defect of Node.js that the build goes around: a call of process.exit that never returns.
+EXIT_NEVER_ENDS = (
+    "process.exit = () => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0);\n"
+)
+STOPPED_BUILD_TIMEOUT = 120  # seconds; a stopped build takes some ten
 
 
 def chunk(kind, data):
@@ -245,6 +250,17 @@ class DrawingsPageBuild(unittest.TestCase):
         copy = self.fresh_copy()
         write_text(copy, PROBE_MODULE, PROBE_IMPORTS_VALUE)
         self.assert_build_refused_naming(copy, "drawings/drawings-list.js")
+
+    def test_a_stopped_build_ends_where_process_exit_never_does(self):
+        # In Node.js 24 a call of process.exit now and then never ends the process, so the build may
+        # not need it. Here no call of it ends the process.
+        copy = self.fresh_copy()
+        write_text(copy, PROBE_MODULE, PROBE_IMPORTS_VALUE)
+        write_text(copy, "exit-never-ends.mjs", EXIT_NEVER_ENDS)
+        command = ["node", "--import", "./exit-never-ends.mjs", "scripts/build.mjs"]
+        code, output = support.run(command, copy.path, timeout=STOPPED_BUILD_TIMEOUT)
+        self.assertEqual(code, 1, output[-2000:])
+        self.assertIn("drawings/drawings-list.js", output)
 
     def test_game_code_importing_only_a_type_of_the_page_stops_the_build_by_its_name(self):
         # invariant: application-build-drawings
