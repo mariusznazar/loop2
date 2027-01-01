@@ -205,8 +205,9 @@ On a journey tap a tile that stands in sight in the frame: for another one Playw
 the frame to it, which counts as the player moving the world.
 
 **Move the world of a journey.** A swipe is a row of touch events of the browser's protocol. This one
-moves the finger 100 px left and 100 px up and answers with the place of the frame before and after;
-the frame glides on a little after the finger leaves it. A swipe nearly along one axis moves the
+moves the finger 100 px left and 100 px up and answers with where the camp stands from the corner of
+the frame, before and after; read no `scrollLeft`, which the frame sets anew once it rests. The world
+glides on a little after the finger leaves it, and stops where nothing is left to show. A swipe nearly along one axis moves the
 frame along that axis alone, as on a phone:
 
 ```sh
@@ -214,7 +215,11 @@ cat > .playwright-cli/swipe.js <<'EOF'
 async (page) => {
   const [right, down] = [-100, -100];
   const frame = page.locator(".journey-world-frame");
-  const place = () => frame.evaluate((el) => [el.scrollLeft, el.scrollTop]);
+  const place = () =>
+    frame.evaluate((el) => {
+      const [camp, box] = [el.querySelector(".journey-world-camp"), el].map((each) => each.getBoundingClientRect());
+      return [camp.left - box.left, camp.top - box.top].map(Math.round);
+    });
   const box = await frame.boundingBox();
   const at = (part) => [{ x: box.x + box.width / 2 + right * part, y: box.y + box.height / 2 + down * part }];
   const before = await place();
