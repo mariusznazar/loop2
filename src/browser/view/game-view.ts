@@ -1,4 +1,5 @@
 import type { AccountClient, AccountRole } from "../account-api.js";
+import type { GameEvent } from "../sim/run.js";
 import type { ResetScope } from "../sim/reset-scope.js";
 import type { GameState } from "../sim/types.js";
 import { createAccountsEntry } from "./accounts-entry.js";
@@ -20,12 +21,17 @@ import { lastingStorageOf, openJudgingCache } from "./judging-cache.js";
 import { createKnowledgeEntry } from "./knowledge-entry.js";
 import { createMapsEntry } from "./maps-entry.js";
 import { readResetToken } from "./password-reset.js";
-import { createFolding } from "./program-panel.js";
+import {
+  createFolding,
+  forgetCopyFolds,
+  startsNewCopy,
+} from "./program-panel.js";
 import { createProgramPanelActs } from "./program-panel-acts.js";
 import { createProgramsEntry } from "./programs-entry.js";
 import { createRunEntry, type PageScene } from "./run-entry.js";
 import { noScene } from "./run-screen.js";
 import { createRunScreenState } from "./run-screen-state.js";
+import { createSceneTurns } from "./scene-turns.js";
 import { createScreenRegistry, type ScreenPlace } from "./screen-registry.js";
 import {
   readScreenAddress,
@@ -199,6 +205,14 @@ function landing(state: GameState): Screen {
     : { kind: "journey", characterId: state.journey.character.id };
 }
 
+/** Whether the events set a journey off with a new copy; a „Restart” carries on the one that stands. */
+function journeySetsOff(events: readonly GameEvent[]): boolean {
+  return (
+    startsNewCopy(events) &&
+    events.some(({ kind }) => kind === "journeyStarted")
+  );
+}
+
 /** Whether the system's setting asks for less motion, which leaves the scene's effects out (D-317). */
 function prefersReducedMotion(): boolean {
   return (
@@ -209,16 +223,16 @@ function prefersReducedMotion(): boolean {
 
 /**
  * Builds the game from the state it starts from and starts its clock and its saver, composing the
- * store (`state-store.ts`), the state of the screen Przejście (`run-screen-state.ts`) and the
- * registry (`screen-registry.ts`), which draws the screens from the state and from the real moment
- * of the clock's latest reading, which the times to the next resurrection need and the state never
- * holds. The screens are the entries of the table below; a new screen is one more line of it.
+ * store (`state-store.ts`), the states of the screen Przejście and of that of a journey
+ * (`run-screen-state.ts`) and the registry (`screen-registry.ts`), which draws the screens from the
+ * state and from the real moment of the clock's latest reading, which the times to the next
+ * resurrection need and the state never holds. The screens are the entries of the table below; a new screen is one more line of it.
  *
  * The view shows one screen at a time, the one the address names (D-280, D-281). The first screen
  * is the entry's (D-96, D-212, D-225, D-1474); the view writes its fragment into the address with no new
  * entry of the history, and replaces a fragment that names no existing screen the same way. The
  * address's listener reloads the page where the fragment of an emailed link appears (D-352). The
- * two program panels are two, so the program each shows stays its own. The clock catches up the
+ * program panels of the screens are apart, so the program each shows stays its own. The clock catches up the
  * earning loops and the camp of a loaded state as the last step of building (D-247), and a catch-up
  * longer than half a second goes on after it, under the notice `catching-up.tsx` (D-240). Nothing here runs when the
  * module is imported.
@@ -236,7 +250,7 @@ export function createGameView(options: GameViewOptions): GameView {
   const element = document.createElement("div");
   element.className = "game-view";
 
-  // After each result the memories of the screen Przejście and the chronicle take it, then the
+  // After each result the memories of the screens of a map run and of a journey take it, then the
   // screens draw (D-04, D-339); after each reading of the clock the screens rewrite what real time
   // changes. Neither runs before the registry stands: no act and no reading happens before the
   // clock's first tick or the catch-up.
@@ -252,9 +266,14 @@ export function createGameView(options: GameViewOptions): GameView {
     onOutdated: () => options.onOutdated(),
     onSignedOut: () => options.onSignedOut(),
     onTaken(taken) {
-      screenState.taken(taken);
-      chronicle.record(taken.result, taken.before, taken.copyAct);
-      registry.drawResult(taken.result.events);
+      for (const memory of [screenState, journeyScreenState])
+        memory.taken(taken);
+      for (const memory of [chronicle, journeyChronicle])
+        memory.record(taken.result, taken.before, taken.copyAct);
+      // A journey sets off before its screen stands, so no panel hears of its new copy.
+      const { events } = taken.result;
+      if (journeySetsOff(events)) forgetCopyFolds(folding, store.journey.get());
+      registry.drawResult(events);
     },
     onReading: () => registry.drawReading(),
     onCatchingUp(noticeStands) {
@@ -273,21 +292,29 @@ export function createGameView(options: GameViewOptions): GameView {
     game: store,
     reducedMotion: prefersReducedMotion,
   });
+  // The screen of a journey is taken down on leaving, so what it remembers stands here too.
+  const journeyScreenState = createRunScreenState({
+    game: store.journey,
+    outing: "journey",
+    reducedMotion: prefersReducedMotion,
+  });
   // The folding of rule groups is one memory of the page, which both program panels read and change;
-  // it is not part of the game state, so a reload forgets it (D-295). The chronicle of the map run is
-  // one memory of the page too, made from the state the game is built from and recording every
-  // result the store takes; it is not part of the game state or the save (D-339).
+  // it is not part of the game state, so a reload forgets it (D-295). The chronicles of the map run and
+  // of the journey are memories of the page too, each made from the state the game is built from
+  // and given every result the store takes; neither is part of the game state or the save (D-339).
   const folding = createFolding();
   const chronicle = createChronicle(options.state);
   // The pick of the switch of Mapy, which the page of a journey ticks in its card (D-1470).
   const viewer = createViewerMemory();
+  const journeyChronicle = createChronicle(options.state, "journey");
   // The one reach of the browser's storage, which two memories read: the cache of the judgings the
   // browser remembers for this account and this game, which the game's moment names (D-441), and the
   // setting of the switch „Objaśnienia” in the header of the program, one for the browser, which both
   // program panels read (D-486).
   // Opening the cache removes what D-441 says.
   const storage = lastingStorageOf(window);
-  const acts = createProgramPanelActs(store, openDescriptionsSetting(storage));
+  const descriptions = openDescriptionsSetting(storage);
+  const acts = createProgramPanelActs(store, descriptions);
   const judgingCache = openJudgingCache({
     accountId: options.accountId,
     state: options.state,
@@ -320,15 +347,22 @@ export function createGameView(options: GameViewOptions): GameView {
 
   // The screen the registry shows now; none before it has shown its first.
   let shown: Screen | null = null;
+  /** The state of the screen whose panel plays the pick for the tutorial. */
+  const shownScreenState = () =>
+    shown?.kind === "journey" ? journeyScreenState : screenState;
   // The layer of the tutorial is a root of React of its own over the page, which draws the hint the
   // tracker says stands (D-482, D-407); it goes with the game.
   const tutorial = createTutorialLayer({
     game: store,
-    pick: screenState,
+    pick: {
+      playPick: () => shownScreenState().playPick(),
+      stopPick: () => shownScreenState().stopPick(),
+    },
     gameElement: element,
     screen: () => shown,
   });
 
+  const turns = createSceneTurns(scene.host);
   // The table of screens, in the order they stand in the document.
   const registry = createScreenRegistry({
     element,
@@ -342,7 +376,7 @@ export function createGameView(options: GameViewOptions): GameView {
         folding,
         chronicle,
         gameElement: element,
-        scene,
+        scene: { ...scene, host: turns.ofMapRun },
       }),
       createCharacterEntry({ store }),
       createMapsEntry({ store, judgingCache, viewer }),
@@ -352,7 +386,16 @@ export function createGameView(options: GameViewOptions): GameView {
         onSignedOut: () => options.onSignedOut(),
       }),
       createJourneyPageEntry({ store, viewer }),
-      createJourneyEntry(),
+      createJourneyEntry({
+        store: store.journey,
+        screenState: journeyScreenState,
+        acts: createProgramPanelActs(store, descriptions, store.journey),
+        folding,
+        chronicle: journeyChronicle,
+        gameElement: element,
+        scene,
+        turns,
+      }),
     ],
     first: firstScreen(),
     address,
@@ -388,6 +431,7 @@ export function createGameView(options: GameViewOptions): GameView {
 
   registry.start();
   screenState.built();
+  journeyScreenState.built();
   // The catch-up is the last step of building, so every place of loading goes the same way (D-212).
   store.catchUp();
 

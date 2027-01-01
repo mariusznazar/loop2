@@ -232,6 +232,16 @@ function usesKey(key: string): string {
   return `uses:${key}`;
 }
 
+/**
+ * Unfolds every rule group and folds every function of the copy of the run `state` shows, as a new copy
+ * stands: the folds of the copy before it do not pass to it (D-294).
+ */
+export function forgetCopyFolds(folding: Folding, state: GameState): void {
+  const copy = foldingKey(state, { kind: "copy" });
+  folding.set(copy, []);
+  folding.set(usesKey(copy), []);
+}
+
 /** The reading of a panel given no question of „Zakończ”: it holds none, and never changes. */
 const NO_QUESTION: RunScreenReading = {
   subscribe: () => () => undefined,
@@ -327,7 +337,7 @@ export function shownContent(
  * carries on the copy of the one it replaces, its events naming that one's end (D-164, D-294). A switch of the
  * character starts a new copy too, but it has no event of its own; the panel knows it from its act.
  */
-function startsNewCopy(events: readonly GameEvent[]): boolean {
+export function startsNewCopy(events: readonly GameEvent[]): boolean {
   return (
     events.some(
       ({ kind }) => kind === "mapRunStarted" || kind === "journeyStarted",
@@ -728,13 +738,9 @@ export function createProgramPanel(
     update(next: GameState, events: readonly GameEvent[]): void {
       const previous = state;
       state = next;
-      // A new copy has every rule group unfolded and every function folded: the folds of the copy before
-      // it do not pass to it (D-294). The panel of Programy keeps its folds, which are of saved programs.
-      if (mode === "run" && (switching || startsNewCopy(events))) {
-        const copy = foldingKey(next, { kind: "copy" });
-        folding.set(copy, []);
-        folding.set(usesKey(copy), []);
-      }
+      // The panel of Programy keeps its folds, which are of saved programs.
+      if (mode === "run" && (switching || startsNewCopy(events)))
+        forgetCopyFolds(folding, next);
       shown =
         mode === "run"
           ? nextShown(shown, previous, next, events)

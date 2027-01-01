@@ -1,3 +1,25 @@
 /*
  * The screen of a journey: what it draws differently from the screen of a map run.
  */
+
+/*
+ * The land and the way from the camp, in the place of the bar of the solving condition after the clock
+ * (D-1473). They take the space the clock gives up, so the buttons stay at the right edge.
+ */
+.run-header-place {
+  margin: 0;
+  margin-right: auto;
+  color: var(--text);
+}
+
+.run-header-clock:has(+ .run-header-place) {
+  margin-right: 0;
+}
+
+/* The phone layout (D-396): the line stands across the header, as the bar of the solving condition does. */
+@media (width < 1280px) {
+  .run-header-place {
+    flex: 1 1 100%;
+    margin-right: 0;
+  }
+}
