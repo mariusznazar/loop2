@@ -15,7 +15,10 @@ import {
   tilesToCamp,
 } from "../../dist/browser/sim/journey-tiles.js";
 import { withJourneyLessons } from "../../dist/browser/sim/journey-opening.js";
-import { revealJourneyTile } from "../../dist/browser/sim/journey-world.js";
+import {
+  newJourneyWorld,
+  revealJourneyTile,
+} from "../../dist/browser/sim/journey-world.js";
 import { checkProgram } from "../../dist/browser/sim/program-check.js";
 import { ruleConditionFault } from "../../dist/browser/sim/rule-conditions.js";
 import {
@@ -30,6 +33,7 @@ import {
   rule,
   setOff,
   tripProgram,
+  withJourney,
 } from "./journey-fixture.mjs";
 import { programFromRules } from "./program-fixture.mjs";
 import { completedByAll, newKnowingGame } from "./understanding-fixture.mjs";
@@ -184,6 +188,46 @@ test("each condition of a journey decides a minute from the condition of a group
     assert.equal(starts(met), "explore", met.kind);
     assert.equal(starts(unmet), "wander", unmet.kind);
   }
+});
+
+test("the conditions of a journey decide a rule of a fight", () => {
+  // decision: D-1578 "It reads the fewest steps from the character's tile to the camp (D-1166), and where there is no camp neither direction holds."
+  // decision: D-1579 "„Najdalej w tej podróży” compares with its number the largest distance from the camp the character has reached in the journey under way"
+  const at = { q: 9, r: 0 };
+  const { land } = journeyTile(SEED, at);
+  const other = Object.keys(LANDS).find((each) => each !== land);
+  const KICK = { kind: "kick" };
+  /** The rule that kicks in the first turn of the fight of an attack on `at`, `farthest` tiles having been reached. */
+  const kicking = (condition, farthest) => {
+    const start = setOff(
+      atCamp(tripProgram({}, rule(condition, KICK), always(KICK))),
+    );
+    let state = withJourney(start, {
+      seed: SEED,
+      world: newJourneyWorld(SEED),
+      character: { ...start.journey.character, at },
+      farthest,
+      // Past the quiet of the start, at a draw of the attack stream (0.0075) that every land attacks at.
+      minute: 120,
+      attackRandom: 35,
+    });
+    do state = oneMinute(state);
+    while (state.journey.activeCombat && !state.journey.death);
+    return state.journey.lastCombat.result.exchanges[0].characterAction.ruleId;
+  };
+  for (const [condition, farthest, ruleId] of [
+    [{ kind: "campDistanceBelow", value: 10 }, 12, 1],
+    [{ kind: "campDistanceBelow", value: 9 }, 12, 2],
+    [{ kind: "farthestBelow", value: 13 }, 12, 1],
+    [{ kind: "farthestBelow", value: 12 }, 12, 2],
+    [inLand(land), 12, 1],
+    [inLand(other), 12, 2],
+  ])
+    assert.equal(
+      kicking(condition, farthest),
+      ruleId,
+      JSON.stringify([condition, farthest]),
+    );
 });
 
 test("„Jestem w” is met on the land of the journey's tile and on a map of that land", () => {

@@ -269,16 +269,18 @@ test("the next journey takes its threshold from the record the return raised, �
 test("a change of the program on the way changes neither the records, the practice nor the loot", (t) => {
   // decision: D-1532 "The player may change the program during a journey, and the change alters neither the records nor the practice nor the loot of the journey."
   nobodyAttacks(t);
-  const start = setOff(game(THERE_AND_BACK), OVER_THE_BORDER);
+  const start = setOff(game(THERE_AND_BACK, 2), OVER_THE_BORDER);
   const carried = ({ character }) =>
     Object.values(character.backpack).some((count) => count > 0);
   const midway = walked(
     start,
-    0,
+    2,
     (journey) => !carried(journey) || !Object.keys(journey.practice).length,
   ).state;
   assert.ok(carried(midway.journey), "precondition: loot");
   assert.ok(Object.keys(midway.journey.practice).length, "precondition");
+  assert.ok(ala(midway).farthest > 0, "precondition: „Najdalej”");
+  assert.ok(ala(midway).farthestReturn > 0, "precondition: „z powrotem”");
 
   const kept = ({ team, journey }) => ({
     characters: team.characters,

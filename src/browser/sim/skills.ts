@@ -7,6 +7,7 @@ import {
   type PieceKind,
   type PieceNumberName,
 } from "./data/items.js";
+import { journeyGoesOn } from "./loop-state.js";
 import { mapRunEnded } from "./run-end.js";
 import { toolShortening, type ToolGear } from "./tools.js";
 import {
@@ -389,8 +390,6 @@ export function takeBackOpen(
   state: GameState,
   characterId: CharacterId,
 ): boolean {
-  const { journey } = state;
-  if (journey?.character.id === characterId && !mapRunEnded(journey))
-    return false;
+  if (journeyGoesOn(state, characterId)) return false;
   return purchaseOpen(state);
 }

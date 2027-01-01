@@ -27,7 +27,7 @@ import { fromCampText } from "./journey-words.js";
 import { JourneyWorldFrame } from "./journey-world-frame.js";
 import { OverScreen } from "./over-screen.js";
 import { TerrainDrawing } from "./terrain-drawing.js";
-import { tileLine } from "./tile-list.js";
+import { longestTileLine, tileLine } from "./tile-list.js";
 import type { GameJourney, GameState } from "../sim/types.js";
 
 const CAPTION = "Rysunek mapy";
@@ -236,7 +236,15 @@ export function MapCard({
           {journey === null ? null : <FromCamp journey={journey} />}
         </>
       )}
-      {line === null ? null : <p className="tile-line">{line}</p>}
+      {/* The stylesheet keeps the room of the longest line in the computer layout alone. */}
+      {line === null ? null : (
+        <p
+          className="tile-line"
+          data-longest={phone ? undefined : longestTileLine(state)}
+        >
+          <span>{line}</span>
+        </p>
+      )}
       {open ? (
         <MapWindow
           state={state}

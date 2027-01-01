@@ -9809,7 +9809,7 @@ choose anew between the data files, as in the predecessor game, loop, whose data
 decides whether the discoveries added later, such as those of combat and of lighting a fire, are
 added by a change of data alone. An archetype is met at a place, so what reveals it stands with the map that holds the place. A thing may answer needs that the game shows in either order, as the condition on health answers both the bandage and an attack, so it names each of its events. What the journeys teach and no event reveals has nothing to name in its data, so the one list that teaches it also keeps it out of a new game.
 *Rejected:* the whole chain of revelations in a table of its own, apart from the actions, items, conditions and creatures — a thing would be defined in one place and revealed in another; the chain written into
-the simulation's code — each later discovery would take a change of code; what was weighed for the place of what reveals an archetype is unknown; for the kind of event of an attack of any creature, the ways weighed stand in D-143; one event alone for the condition on health, the first gathered moss — one attacked before gathering moss fights without it — or the first bandage made or an attack — the condition comes only after the bandage is made; for an action or a condition that no event reveals and the journeys teach, a mark in its row of the data beside the list of what the journeys teach — one entry would stand in two places, and one added to the list alone would be held by a new game.
+the simulation's code — each later discovery would take a change of code; what was weighed for the place of what reveals an archetype is unknown; for the kind of event of an attack of any creature, the ways weighed stand in D-143; one event alone for the condition on health, the first gathered moss — one attacked before gathering moss fights without it — or the first bandage made or an attack — the condition comes only after the bandage is made; for an action or a condition that no event reveals and the journeys teach, what was weighed is unknown.
 
 ### D-312 — How does the band of a discovery name the program rule the game wrote?
 
@@ -17978,14 +17978,16 @@ The small drawing shows all tiles up to 3 steps from the character, with the cha
 
 The drawing of the whole discovered world holds the revealed tiles, one ring of unrevealed tiles around them and the tile the character is on, however far from those. That tile stays unrevealed, and the drawing is as large as holds every tile it draws, that of the camp among them.
 
+The outline of the arrow to the camp takes the colour of the role `tile-hidden` for contrast, and there that colour does not mean a place not yet known.
+
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-1166 · derives from D-396 · derives from D-1420
-- **Verification:** none
+- **Relations:** derives from D-1166 · derives from D-396 · derives from D-1420 · narrows D-41
+- **Verification:** No invariant and no test checks the colour of the outline of the arrow to the camp.
 - **Origin:** none
 
 *Rationale:* Tens of tiles from the camp a drawing of the whole world shows neither what lies beside the character nor the way back, so the player has both at every moment in the small drawing and the whole journey on demand. Nearer than that the campfire of the camp is in sight, and the arrow would say nothing more. A way leads over unrevealed tiles, so a character may stand far past the ring, and a player who watches the journey is to see where it is. Accepted with it: the icons of the small drawing are small; the farther the character, the smaller the tiles of the whole world in the window.
-*Rejected:* the small drawing up to 2 steps from the character, 19 tiles — larger icons, but little is seen, and the player reaches for „Powiększ” more often; for what the whole world holds, what was weighed is unknown.
+*Rejected:* the small drawing up to 2 steps from the character, 19 tiles — larger icons, but little is seen, and the player reaches for „Powiększ” more often; for what the whole world holds and for the colour of the outline of the arrow to the camp, what was weighed is unknown.
 
 ### D-1490 — What landscape does the scene show on a journey?
 
@@ -18108,12 +18110,7 @@ A journey going on when a saved game state is carried to a new version (D-206) e
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-183 · derives from D-190 · derives from D-206 · derives from D-402 · derives from D-1160
-- **Verification:** invariants: journey-practice. No invariant and no test checks that a step onto
-  the tile of the camp by an action other than „Idź” ends a journey well. An agent compares a change
-  with that part:
-  - complies: a „Wędruj” that steps onto the tile of the camp ending the journey with its loot in the
-    chest
-  - violates: a journey going on after „Wędruj” has taken the character onto the tile of the camp
+- **Verification:** invariants: journey-practice.
 - **Origin:** none
 
 *Rationale:* A return pays only for ground farther than the character has come back from, so practice from a journey asks the character to go on farther and come home, and a walk over ground already walked and left pays none.

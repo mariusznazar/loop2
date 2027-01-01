@@ -34,7 +34,7 @@ import { namesInRow } from "../sim/element-words.js";
 import { namedResources } from "../sim/walk-things.js";
 import { revealedTile } from "../sim/journey-world.js";
 import { namesItem } from "./item-target-pick.js";
-import { namesResource } from "./rule-sentence.js";
+import { AWAY_TARGET, namesResource } from "./rule-sentence.js";
 import { goalOf } from "./scene-actions.js";
 import type { MageGoal } from "./scene-actions.js";
 import { creatureOf, drawnCreature } from "./scene-fight.js";
@@ -159,10 +159,13 @@ function metOf(
 /**
  * The words of an action over the mage's head: its name and, after „ · ”, its targets in small letters,
  * from the parts the sentence of a rule's row joins as „Idź — Patyk i Jagoda”; the name alone where the action
- * has no target. An action whose name in the data carries its target, „Idź — ognisko”, stands by it.
+ * has no target. An action whose name in the data carries its target, „Idź — ognisko”, stands by it, and
+ * of the directions of „Wędruj” only the one away from the camp is said, as in the row of a rule.
  */
 function badgeWords(action: Action): string {
   const label = ACTIONS[action.kind].label;
+  if (action.kind === "wander" && action.away)
+    return `${label} · ${AWAY_TARGET}`;
   if (namesResource(action))
     return `${label} · ${namesInRow(
       namedResources(action).map((id) =>

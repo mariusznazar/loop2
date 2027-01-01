@@ -251,7 +251,7 @@ export function markedMenuItem(screen: Screen): MenuItem | null {
 }
 
 /** The minute the clock of a run shows: that of its end once it has ended. */
-function clockMinute(run: OutingRun): number {
+export function clockMinute(run: OutingRun): number {
   return run.death?.minute ?? run.completion?.minute ?? run.minute;
 }
 

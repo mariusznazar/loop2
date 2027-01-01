@@ -9,7 +9,11 @@ import {
   send,
   setProgram,
 } from "../../dist/browser/sim/game.js";
-import { tileLine, tileList } from "../../dist/browser/view/tile-list.js";
+import {
+  longestTileLine,
+  tileLine,
+  tileList,
+} from "../../dist/browser/view/tile-list.js";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import {
   newKnowingGame,
@@ -283,4 +287,18 @@ test("the line of a tile with a burning campfire gives its stock and nothing of 
     tileLine(state, "1,1"),
     "(1, 1): patyk 4 · jagoda — · mech — · włókno —",
   );
+});
+
+// Catches a room that goes by the tiles known, so that it grows on the way, that leaves out a resource
+// of the map, or that counts on one digit where a stock of two stands. Of the map „Las” the sticks
+// alone are made up to 12 on a tile; the other stocks have one digit, which „—” is wider than.
+test("the longest line of a map gives every resource, two digits where the data give them and „—” elsewhere", () => {
+  assert.equal(
+    longestTileLine(sent()),
+    "(0, 0): patyk 12 · jagoda — · mech — · włókno —",
+  );
+});
+
+test("without a map run there is no longest line", () => {
+  assert.equal(longestTileLine(newGame()), null);
 });

@@ -97,6 +97,9 @@ export function namesResource(action: Action): action is ResourceAction {
   return takesResource(action.kind);
 }
 
+/** The target „Wędruj” names in the direction away from the camp, in small letters. */
+export const AWAY_TARGET = WANDER_DIRECTIONS.away.label.toLocaleLowerCase("pl");
+
 /** The target a condition names, in the player's words; none for a condition that names nothing. */
 function targetPiece(condition: Condition): ConditionPieces["target"] {
   if ("resource" in condition)
@@ -224,10 +227,7 @@ export function actionSentence(action: RuleAction): string {
   const label = ACTIONS[action.kind].label;
   // „Gdziekolwiek” is written by the name of the action alone, and the other direction after it.
   if (action.kind === "wander" && action.away)
-    return actionName({
-      label,
-      target: WANDER_DIRECTIONS.away.label.toLocaleLowerCase("pl"),
-    });
+    return actionName({ label, target: AWAY_TARGET });
   if (namesResource(action))
     return actionName({
       label,

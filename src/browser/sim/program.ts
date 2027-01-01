@@ -84,7 +84,7 @@ import {
 import { extractionRefusal } from "./extraction.js";
 import { fightStrengthRefusal, shortOfStrength } from "./fight-resources.js";
 import { feedRefusal, lowestFedSatiety, walkToFedRefusal } from "./fed.js";
-import { tilesToCamp } from "./journey-tiles.js";
+import { campDistance, farthestWithHere } from "./journey-tiles.js";
 import { landHere, skillsHere, suppressedHere } from "./surroundings.js";
 import type {
   Action,
@@ -254,17 +254,15 @@ function kindHolds(
       return furnaceHere(run) === undefined;
     case "attackPossibleWithin":
       return attackPossibleWithin(run, condition.value);
-    case "campDistanceBelow":
+    case "campDistanceBelow": {
       // A game map has no camp to be away from, so neither direction holds there (D-376).
-      return "world" in run
-        ? tilesToCamp(run.character.at) < condition.value
-        : null;
-    case "farthestBelow":
-      // The tile stood on now counts too, which the journey records after the minute.
-      return "world" in run
-        ? Math.max(run.farthest, tilesToCamp(run.character.at)) <
-            condition.value
-        : null;
+      const distance = campDistance(run);
+      return distance === null ? null : distance < condition.value;
+    }
+    case "farthestBelow": {
+      const farthest = farthestWithHere(run);
+      return farthest === null ? null : farthest < condition.value;
+    }
     case "inLand":
       return landHere(run) === condition.land;
     case "dishBelow":

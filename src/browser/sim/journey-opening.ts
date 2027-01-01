@@ -1,9 +1,10 @@
 // What opens the journeys (D-1471), and what the player learns with them (D-118): the one answer for
 // the game minute, the load of an older saved game, the reset and whoever else asks whether the journeys
 // are open.
+import { ACTIONS, type ActionDef } from "./data/actions.js";
 import { JOURNEY } from "./data/lands.js";
 import type { MapId } from "./data/maps.js";
-import type { Understanding } from "./types.js";
+import type { Action, Understanding } from "./types.js";
 
 /** The actions and the conditions of a program that the player learns with the journeys. */
 export type JourneyLessons = Pick<Understanding, "actions" | "conditions">;
@@ -18,6 +19,22 @@ export const JOURNEY_LESSONS: Readonly<JourneyLessons> = {
   actions: ["wander", "walkToCamp"],
   conditions: ["campDistanceBelow", "farthestBelow", "inLand"],
 };
+
+/**
+ * What the journeys add to actions a player may have known before them, where they are what brought the
+ * discovery of `actions`, and nothing else otherwise: the direction „Dalej od obozu” of „Wędruj” (D-118),
+ * which is no discovery of its own. The journeys alone bring an action of theirs that no event reveals.
+ */
+export function journeyAdditions(
+  actions: Understanding["actions"],
+): readonly Action[] {
+  const brought = actions.some(
+    (kind) =>
+      JOURNEY_LESSONS.actions.includes(kind) &&
+      (ACTIONS[kind] as ActionDef).revealedBy === undefined,
+  );
+  return brought ? [{ kind: "wander", away: true }] : [];
+}
 
 /** Whether the solving of the map `mapId` is what opens the journeys (D-1471). */
 export function opensJourneys(mapId: MapId): boolean {

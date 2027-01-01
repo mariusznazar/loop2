@@ -5,6 +5,7 @@ import { ITEMS } from "../sim/data/items.js";
 import { SKILLS } from "../sim/data/skills.js";
 import type { GameState, Pace, ShownRun, Understanding } from "../sim/types.js";
 import { mapRunEnded } from "../sim/run-end.js";
+import { journeyAdditions } from "../sim/journey-opening.js";
 import { isRecipe } from "../sim/map-recipe.js";
 import { shownRun } from "../sim/outing.js";
 import { DISCOVERABLE_ITEMS } from "../sim/understanding.js";
@@ -102,20 +103,17 @@ function discoveredCreatureName(
 }
 
 /**
- * The names of the discovered actions. With „Idź — obóz”, which the journeys alone bring into a
- * discovery, comes the whole of „Wędruj” (D-118), so its new direction is named, to a player who knew
- * the action too.
+ * The names of the discovered actions. What the journeys add to an action is named with it, in the
+ * order of the data, to a player who knew the action too.
  */
 function discoveredActions(actions: Understanding["actions"]): string[] {
-  if (!actions.includes("walkToCamp"))
-    return actions.map((kind) => ACTIONS[kind].label);
-  return (Object.keys(ACTIONS) as Understanding["actions"])
-    .filter((kind) => kind === "wander" || actions.includes(kind))
-    .map((kind) =>
-      kind === "wander"
-        ? actionSentence({ kind, away: true })
-        : ACTIONS[kind].label,
-    );
+  const added = journeyAdditions(actions);
+  if (added.length === 0) return actions.map((kind) => ACTIONS[kind].label);
+  return (Object.keys(ACTIONS) as Understanding["actions"]).flatMap((kind) => {
+    const more = added.find((action) => action.kind === kind);
+    if (more) return [actionSentence(more)];
+    return actions.includes(kind) ? [ACTIONS[kind].label] : [];
+  });
 }
 
 /**
