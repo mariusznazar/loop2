@@ -58,7 +58,7 @@ names a map of another archetype, with a sentence that names the map.
   opens), `wastelandDen2` (Pustkowie — legowisko II), `wasteland2` and `wasteland3` (Pustkowie II and
   III), `slope` (Zbocze, which Las — głębiej opens),
   `slopeRidge` (Zbocze — grań, which Zbocze opens), `slopeRidge2` and `slopeRidge3` (Zbocze — grań II
-  and III), `slope2` and `slope3` (Zbocze II and III), `forestCrossroads` (Las — rozstaje, the map of
+  and III), `slope2` and `slope3` (Zbocze II and III), `forestCrossroads` (Las — rozstaje, the first map of
   the cook, which Las — głębiej opens), the four order maps of the craftsman, each
   opened by Zbocze and each followed by its rung: `forestGlade` and `forestGlade2` (Las — polana and
   II), `slopeScree` and `slopeScree2` (Zbocze — rumowisko and II), `slopePass` and `slopePass2`
