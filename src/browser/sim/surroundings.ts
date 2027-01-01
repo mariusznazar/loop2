@@ -2,7 +2,7 @@
 // skills suppressed there. The one point that answers it for a run going on, so that the rules of the
 // run and its screen hold for the tile of a journey as for a game map. Nothing here is remembered: a
 // character that has moved is asked about where it stands then.
-import { LANDS } from "./data/lands.js";
+import { LANDS, landOfMap, type LandId } from "./data/lands.js";
 import type { MapDef } from "./data/map-defs.js";
 import { MAPS, type MapId } from "./data/maps.js";
 import type { SkillId } from "./data/skills.js";
@@ -10,6 +10,7 @@ import { journeyStanding } from "./journey-tiles.js";
 import type { JourneyWorld } from "./journey-world.js";
 import { skillsWithout } from "./skills.js";
 import type { CharacterSkills, Hex, RunCharacter } from "./types.js";
+import type { Refuse } from "./variable-check.js";
 
 /** What a place does to the character on it. The data of a game map are the surroundings of its every tile. */
 export type Surroundings = Pick<MapDef, "ambientTemperature" | "suppresses">;
@@ -21,6 +22,18 @@ export type Surroundings = Pick<MapDef, "ambientTemperature" | "suppresses">;
 export type Standing =
   | { mapId: MapId }
   | { world: Pick<JourneyWorld, "seed">; character: { at: Hex } };
+
+/** The land where a character stands: that of its tile on a journey, else that of its game map, if any. */
+export function landHere(at: Standing): LandId | undefined {
+  return "world" in at ? journeyStanding(at).land : landOfMap(MAPS[at.mapId]);
+}
+
+/** A land of the journeys that a program names, as the condition „Jestem w” does. */
+export function checkLand(value: unknown, refuse: Refuse): LandId {
+  if (typeof value !== "string" || !Object.hasOwn(LANDS, value))
+    refuse("program: not a land of the journeys");
+  return value as LandId;
+}
 
 /** One list for every map that suppresses none, so that two answers for one place are the same value. */
 const NONE: readonly SkillId[] = [];

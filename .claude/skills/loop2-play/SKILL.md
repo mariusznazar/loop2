@@ -130,11 +130,15 @@ compose a state with that map in `solvedMaps` (section "Compose a game state").
    The way back from another screen is „Wróć do podróży · …” in the menu bar, or „Wróć do podróży →”
    on the strip.
 3. **Bring it to an end.** The character returns when a rule with „Idź — obóz” leads it onto the camp
-   tile, or it dies. A program of „Wędruj” alone is a short way to a death, by cold. For a return, send
-   it with a program that wanders, and once the header names another land, pick in the panel a program
-   with „Idź — obóz” and click „Przełącz postać na ten program”. Either way the window
-   „Koniec podróży” opens, with „Restart” and „Zakończ”. „Zakończ” in the header ends a journey that
-   is still going on, and its backpack is lost.
+   tile, or it dies. A program of „Wędruj” alone is a short way to a death, by cold. One program goes
+   out and returns with no change on the way: first the rule „Najdalej w tej podróży co najmniej 12”
+   → „Idź — obóz”, then „Zawsze” → „Wędruj — dalej od obozu”. The farthest distance from the camp
+   never falls in a journey, so the first rule, once met, stays met, and the character turns back at
+   the twelfth tile. Turning back is no state of a journey: a first rule that the way back ends, such
+   as „Odległość od obozu co najmniej 12”, sends the character out again, and it circles there.
+   Either way of ending opens the window „Koniec
+   podróży”, with „Restart” and „Zakończ”. „Zakończ” in the header ends a journey that is still going
+   on, and its backpack is lost.
 
 „Wędruj” reveals no tile; „Eksploruj” reveals the tile the character stands on. The drawing shows
 the revealed tiles, one ring around them and the tile the character is on, however far from those.

@@ -111,9 +111,15 @@ export type ConditionGroupId = keyof typeof CONDITION_GROUPS;
 
 /**
  * What a condition points at: a resource of the map, an item of the backpack, a place of the gear
- * the player picks, a kind of a creature's move, or nothing.
+ * the player picks, a kind of a creature's move, a land of the journeys, or nothing.
  */
-export type ConditionTarget = "resource" | "item" | "gear" | "move" | "none";
+export type ConditionTarget =
+  | "resource"
+  | "item"
+  | "gear"
+  | "move"
+  | "land"
+  | "none";
 
 export type ConnectiveDef = {
   /** The label of its half of the switch of a list of conditions. */
@@ -137,7 +143,8 @@ export type ConnectiveId = keyof typeof CONNECTIVES;
  * The closed list of conditions. „Tu leży” names a resource of the map, „Zapas” an item of the
  * backpack, „Miejsce wyposażenia” a place of the gear; the conditions on the campfire and on the
  * furnace name none — the simulation reads the nearest campfire or the one on the character's tile,
- * and the one furnace of the map. „Przeciwnik szykuje” names a kind of a creature's move.
+ * and the one furnace of the map. „Przeciwnik szykuje” names a kind of a creature's move, and
+ * „Jestem w” a land.
  */
 export const CONDITIONS = {
   always: {
@@ -397,6 +404,42 @@ export const CONDITIONS = {
     description: "Sprawdza, czy piec stoi na kafelku postaci.",
     place: 7,
     revealedBy: { kind: "furnaceEntered" },
+  },
+  campDistanceBelow: {
+    label: "Odległość od obozu",
+    directions: BELOW,
+    suggests: { plain: opens("move"), opposite: opens("move") },
+    group: "terrain",
+    target: "none",
+    description:
+      "Porównuje z liczbą, ile kafelków dzieli w podróży postać od obozu; na mapie nigdy nie jest spełniony.",
+    place: 8,
+    defaultValue: 10,
+    min: 0,
+    max: 200,
+    step: 1,
+  },
+  farthestBelow: {
+    label: "Najdalej w tej podróży",
+    directions: BELOW,
+    suggests: { plain: opens("move"), opposite: opens("move") },
+    group: "terrain",
+    target: "none",
+    description:
+      "Porównuje z liczbą, jak daleko od obozu postać doszła w tej podróży; na mapie nigdy nie jest spełniony.",
+    place: 9,
+    defaultValue: 10,
+    min: 0,
+    max: 200,
+    step: 1,
+  },
+  inLand: {
+    label: "Jestem w",
+    group: "terrain",
+    target: "land",
+    description:
+      "Sprawdza, czy postać jest w wybranej krainie; zna tylko trzy krainy podróży, bez Zbocza.",
+    place: 10,
   },
   emptyPlace: {
     label: "Miejsce wyposażenia",

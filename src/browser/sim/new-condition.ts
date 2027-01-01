@@ -5,6 +5,7 @@
 import { conditionTarget } from "./action-targets.js";
 import { CONDITIONS, type ConditionDef } from "./data/conditions.js";
 import { MOVE_KINDS } from "./data/creatures.js";
+import { JOURNEY } from "./data/lands.js";
 import type { ItemId } from "./data/items.js";
 import type { ResourceId } from "./data/resources.js";
 import { fittedPlaces } from "./gear-places.js";
@@ -33,6 +34,7 @@ true satisfies Exclude<
   | "item"
   | "place"
   | "move"
+  | "land"
   | "opposite"
   | "thingVariable"
   | "numberVariable"
@@ -44,7 +46,8 @@ true satisfies Exclude<
  * A new condition of `kind`, made from what the data say it points at and whether it takes a number:
  * a number starts at the data's default, a resource is the first of `resources`, an item the one the
  * data name as the kind's default where `items` holds it, otherwise the first of `items`, a place
- * of the gear the first some item fits (D-459) and a kind of a move the first of the data. Null where
+ * of the gear the first some item fits (D-459), a kind of a move the first of the data and a land the
+ * one a journey starts in. Null where
  * there is nothing to name, and where the data give no number to a kind that points at a resource or
  * an item.
  */
@@ -59,6 +62,8 @@ export function newCondition(
       return (value === undefined ? { kind } : { kind, value }) as Condition;
     case "move":
       return { kind, move: Object.keys(MOVE_KINDS)[0] } as Condition;
+    case "land":
+      return { kind, land: JOURNEY.startingLand } as Condition;
     case "gear": {
       const place = fittedPlaces()[0];
       return place === undefined ? null : ({ kind, place } as Condition);

@@ -10,6 +10,7 @@ import { CAMPFIRE } from "../sim/data/campfire.js";
 import { CONDITIONS, type ConditionDef } from "../sim/data/conditions.js";
 import { GEAR_PLACES, type GearPlace } from "../sim/data/gear.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
+import { LANDS } from "../sim/data/lands.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import { addsBy } from "../sim/action-kinds.js";
 import { numberText, targetName } from "../sim/element-words.js";
@@ -120,6 +121,12 @@ function neverBoth(plain: Condition, opposite: Condition): string {
   const low = "value" in plain ? numberText(plain.value) : "";
   const high = "value" in opposite ? numberText(opposite.value) : "";
   switch (plain.kind) {
+    case "inLand": {
+      const [one, other] = [plain, opposite].map(
+        (each) => LANDS[(each as typeof plain).land].name,
+      );
+      return `Postać nie może być naraz w dwóch krainach: ${one} i ${other}.`;
+    }
     case "itemBelow":
       return `Zapas ${ITEMS[plain.item].plural.many} nie może być naraz poniżej ${low} i co najmniej ${high}.`;
     case "hereBelow": {
@@ -157,10 +164,11 @@ function splitStockSentence(
 }
 
 /** A contradiction: a condition and its opposite, each named with the place it is written in. */
-function contradictionSentence({
-  plain,
-  opposite,
-}: Extract<RuleFault, { kind: "contradictory" }>): string {
+function contradictionSentence(
+  fault: Extract<RuleFault, { kind: "contradictory" }>,
+): string {
+  const [plain, opposite] =
+    "lands" in fault ? fault.lands : [fault.plain, fault.opposite];
   if (plain.place === opposite.place) {
     const sentence = neverBoth(plain.condition, opposite.condition);
     if (plain.place === "rule") return `${NEVER} ${sentence}`;

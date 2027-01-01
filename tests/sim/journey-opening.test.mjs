@@ -160,7 +160,7 @@ test("what a list of the journeys names and no event reveals waits for the journ
   // „Eksploruj” and „Zawsze” have no revealing event, so the list alone can hold them back.
   const lessons = {
     actions: ["walkToCamp", "explore"],
-    conditions: ["always"],
+    conditions: ["always", "campDistanceBelow", "farthestBelow", "inLand"],
   };
   const start = newUnderstanding(lessons);
   assert.deepEqual(start.actions, []);
@@ -171,7 +171,7 @@ test("what a list of the journeys names and no event reveals waits for the journ
     withRecipe(solving, {}, start, null, lessons).revealed,
     completeRevelation({
       actions: ["explore", "walkToCamp"],
-      conditions: ["always"],
+      conditions: ["always", "campDistanceBelow", "farthestBelow", "inLand"],
     }),
   );
 });

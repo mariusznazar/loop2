@@ -121,6 +121,9 @@ const REGISTER = {
     "awayFromFurnace",
     "dishBelow",
     "opponentPrepares",
+    "campDistanceBelow",
+    "farthestBelow",
+    "inLand",
   ],
   connectives: ["all", "any"],
   gearPlaces: [

@@ -10,6 +10,7 @@ import type { ActionId } from "../sim/data/actions.js";
 import type { MoveKind } from "../sim/data/creatures.js";
 import type { GearPlace } from "../sim/data/gear.js";
 import type { ItemId } from "../sim/data/items.js";
+import type { LandId } from "../sim/data/lands.js";
 import { isWalkTo } from "../sim/walk-things.js";
 import type { MapDef } from "../sim/data/map-defs.js";
 import { MAPS } from "../sim/data/maps.js";
@@ -40,6 +41,7 @@ import {
   withConditionDirection,
   withConditionItem,
   withConditionKind,
+  withConditionLand,
   withConditionMove,
   withConditionPlace,
   withConditionResource,
@@ -63,6 +65,7 @@ import {
   withActionKind,
   withActionResource,
   withWalkThing,
+  withWanderDirection,
 } from "./program-editor.js";
 import type { TutorialTracker } from "./tutorial-tracker.js";
 
@@ -154,6 +157,14 @@ export function changedProgram(
           value as GearPlace,
           row,
         );
+      if (kind === "inLand")
+        return withConditionLand(
+          program,
+          groupId,
+          index,
+          value as LandId,
+          row,
+        );
       if (kind === "opponentPrepares")
         return withConditionMove(
           program,
@@ -185,6 +196,8 @@ export function changedProgram(
           );
     case "actionTarget":
       if (index === null) return null;
+      if (action !== null && "kind" in action && action.kind === "wander")
+        return withWanderDirection(program, groupId, index, value === "away");
       if (action !== null && "kind" in action && isWalkTo(action))
         return withWalkThing(program, groupId, index, nth, value as ResourceId);
       // An item verb takes an item of its own targets, any other verb a resource.

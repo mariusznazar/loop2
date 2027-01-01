@@ -4672,6 +4672,8 @@ A carried character holds every skill its archetype teaches today, one its docum
 
 It adds the action „Idź — obóz” too where the carried game has the map „Las — głębiej” solved (D-118).
 
+Where that map is solved it adds „Wędruj” and the conditions „Odległość od obozu”, „Najdalej w tej podróży” and „Jestem w” as well.
+
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-128 · derives from D-206 · narrows D-118 · narrows D-195 · derives from D-118
@@ -4682,7 +4684,7 @@ It adds the action „Idź — obóz” too where the carried game has the map �
 - **Origin:** none
 
 *Rationale:* the event that reveals a new entry may lie behind the player for good, so without this a saved game state from before the entry would never get it. Only what follows from the discovery itself is added, so that the game tells the player nothing it cannot know the player met. A carried character is the proof that the player knows its archetype and the trees it practised. An action that only the crafting of one named item reveals is no guess but the proof of that crafting. Accepted with it: whoever later changes what reveals such an action has to settle whether it still proves the crafting. A thing that only the beating of one creature reveals is the proof of that beating in the same way, so a player who beat a wolf before the carcasses came gets them at the load.
-*Rejected:* nothing added — a saved game state from before a new tree would never get it; for what follows from a carried character and for an archetype with an event of its own, what was weighed is unknown; for an attack of any creature, what was weighed is unknown; for the crafting that a held action proves, nothing proved, the player getting „Zaklnij płomykiem” only with the next weapon crafted — less code, but a player that already has a weapon does not see its enchanting until the craftsman makes another; for an entry that more than one event reveals, what was weighed is unknown; for the beating that a held thing proves, what was weighed is unknown; for „Idź — obóz”, what was weighed is unknown.
+*Rejected:* nothing added — a saved game state from before a new tree would never get it; for what follows from a carried character and for an archetype with an event of its own, what was weighed is unknown; for an attack of any creature, what was weighed is unknown; for the crafting that a held action proves, nothing proved, the player getting „Zaklnij płomykiem” only with the next weapon crafted — less code, but a player that already has a weapon does not see its enchanting until the craftsman makes another; for an entry that more than one event reveals, what was weighed is unknown; for the beating that a held thing proves, what was weighed is unknown; for „Idź — obóz”, what was weighed is unknown; for „Wędruj” and the conditions of a journey, what was weighed is unknown.
 
 ### D-549 — Where does the name of an element that left the game's data stay?
 
@@ -9377,6 +9379,8 @@ discovered, game time stops by itself. The one exception is the carrying of a sa
 
 The action „Idź — obóz” enters it too by the completion of „Las — głębiej”, which opens the journeys (D-1471), and whoever has that map solved holds the action after the load of an older saved game state and keeps it through a reset of „Odkrycia” alone.
 
+The whole of „Wędruj” and the conditions „Odległość od obozu”, „Najdalej w tej podróży” and „Jestem w” enter and stay as „Idź — obóz” does. A load of an older saved game state and a reset of „Odkrycia” give them with no announcement.
+
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-1006 · derives from D-1471 · narrows D-402
@@ -9404,7 +9408,7 @@ give away what the player has not met yet. The list of what is known passes thro
 of the Understanding. Exploration reveals what lies on the tile where the character stands, not on
 the whole map, and a chill reveals „Wędruj”. A furnace is seen from the entry (D-993), so the entry is what reveals it.
 *Rejected:* the full list open from the start — discovery goes, and the tuning screen starts
-overwhelming; for the exception of a carried game, the ways weighed stand in D-548; for the entry onto a map with a furnace among what reveals, what was weighed is unknown; for the completion that gives a recipe among what reveals, what was weighed is unknown; for „Idź — obóz”, discovering it on the first journey — the first program could not return.
+overwhelming; for the exception of a carried game, the ways weighed stand in D-548; for the entry onto a map with a furnace among what reveals, what was weighed is unknown; for the completion that gives a recipe among what reveals, what was weighed is unknown; for „Idź — obóz”, discovering it on the first journey — the first program could not return; for the direction of „Wędruj” and the conditions of a journey, what was weighed is unknown; for the load that gives them with no announcement, one sentence over the game after the new version is loaded — it is seen once and concerns only the players of today.
 
 ### D-119 — Whose is the knowledge of the world, and what may a character use of it?
 
@@ -10275,14 +10279,16 @@ act all the same and one with „którykolwiek” does, cheap to undo.
 
 „Wędruj” takes the character onto a neighbouring tile of the map: onto one of the neighbours not yet revealed where the character's tile has any, and onto any neighbour otherwise. Choosing the tile takes one draw of the generator of wandering (D-22). „Wędruj” can be carried out while the character's tile has a neighbour on the map, and finding that out draws nothing.
 
+With „Dalej od obozu” (D-443) a character on a journey steps onto a neighbouring tile farther from the camp, and among those onto one not yet revealed where there is one, drawing among equals as above. On a game map, which has no camp, it goes as „Gdziekolwiek” does.
+
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-22 · derives from D-25
-- **Verification:** tests: „Wędruj” going onto the one neighbour not yet revealed whatever the draw gives and onto one of the neighbours where all are revealed, every move ending on a neighbour; starting „Wędruj” moving the generator of wandering by one draw, each start one draw on; „Wędruj” possible with a neighbour on the map and not without, and the check and the pick leaving the generator where it stood.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* „Wędruj” is the move with no target, and the design of the game has it go in a random direction, onto a tile not yet revealed where it can. The old loop game's tests hold the same preference, the choice of any neighbour when all are revealed, „Wędruj” being possible while the tile has a neighbour, and a check of that which leaves the generator alone; the one draw for a choice of step is of the design of the game as well. Accepted with it: which neighbour a draw picks, by what formula, and the order in which the candidates are taken are left to the code, so a change of the picking that keeps the rules above is no change of this decision.
-*Rejected:* unknown
+*Rejected:* for the first three sentences, unknown; for „Dalej od obozu”, what was weighed is unknown.
 
 ### D-376 — What numbers does a condition on the body, the backpack, the campfire, the furnace, the tile and the next attack accept?
 
@@ -10354,16 +10360,18 @@ Those fed on a map are no item of the data either, so „Idź — podopieczni”
 
 The camp a journey starts from is no item of the data either, so „Idź — obóz” keeps a kind of its own.
 
+A rule with „Wędruj” names no thing and says where it goes, „Gdziekolwiek” or „Dalej od obozu” (D-375), which step 2 of its pick asks for under „Dokąd wędrować?” once the journeys are open (D-1471). The rule, the chronicle and „Teraz” write the first as „Wędruj” alone and the second as „Wędruj — dalej od obozu”.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-18 · derives from D-26
+- **Relations:** derives from D-18 · derives from D-26 · derives from D-375
 - **Verification:** No invariant and no test checks that no former kind of action is translated, the kinds and the targets of the actions of a furnace, or that an item laid with the property of a food becomes a target of „Nakarm”. An agent compares a change with that part:
   - complies: a former kind of action of a version before 24 translated nowhere, no saved game state that holds one being read (D-206); an item laid with the property of a fuel becoming a target of „Dołóż do pieca”; an item laid with the property of a food becoming a target of „Nakarm”
   - violates: a table that translates „Uderz — patyk” kept for the reader of saved game states; the sword named in the code as the target of „Przekuj”; the foods named in the code as the targets of „Nakarm”
 - **Origin:** none
 
 *Rationale:* With every pair of an action and an item a kind of action of its own, each new item costs a new kind of action in several files of code and of tests. The campfire stands on a tile and is made and fed there; no row of the items describes it, so no property of an item could make it a target.
-*Rejected:* the present model, a kind of action for each pair of an action and an item — about eight new kinds for the items this rule comes with, each in several files of code and of tests; a trial with no direction settled — the agent does not know what it aims at; the campfire a target like any other — it would need a row among the items, though it is none; for the actions of a furnace, what was weighed is unknown; for „Idź — wędrowcy” and „Nakarm”, what was weighed is unknown; for the things the lists of those fed name, what was weighed is unknown; for „Idź — obóz”, what was weighed is unknown.
+*Rejected:* the present model, a kind of action for each pair of an action and an item — about eight new kinds for the items this rule comes with, each in several files of code and of tests; a trial with no direction settled — the agent does not know what it aims at; the campfire a target like any other — it would need a row among the items, though it is none; for the actions of a furnace, what was weighed is unknown; for „Idź — wędrowcy” and „Nakarm”, what was weighed is unknown; for the things the lists of those fed name, what was weighed is unknown; for „Idź — obóz”, what was weighed is unknown; for the direction of „Wędruj”, always writing „Wędruj — gdziekolwiek” — every old rule grows longer, on a phone and in the chronicle too.
 
 ### D-491 — How does a program rule join several conditions?
 
@@ -10495,6 +10503,32 @@ The saved game state holds all the things of „Idź”, and an „Idź” from 
 
 *Rationale:* „Idź” leads to a place the character already knows, so several things only make the choice of the place finer. Accepted with it: a place with several things that is not known yet is still looked for by „Eksploruj” and „Wędruj”. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
 *Rejected:* several things at „Wyczuj” too — the spell grows stronger, and its cost in nature energy has to be settled anew.
+
+### D-1578 — What numbers does the condition „Odległość od obozu” accept?
+
+„Odległość od obozu” takes a number from 0 to 200 in steps of 1, with 10 at first and with no unit, in the directions „poniżej” and „co najmniej” (D-376). It reads the fewest steps from the character's tile to the camp (D-1166), and where there is no camp neither direction holds.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-376 · derives from D-1166 · derives from D-1575
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* The longest journey the game plans for reaches under two hundred tiles out and back, so a higher number would name a distance no character reaches. A unit would ask for the word „kafelek” to change its form with the number.
+*Rejected:* unknown.
+
+### D-1579 — What does the condition „Najdalej w tej podróży” compare?
+
+„Najdalej w tej podróży” compares with its number the largest distance from the camp the character has reached in the journey under way, so that once met in the direction „co najmniej” it stays met on the way back. In its numbers, its directions, its lack of a unit and its standing on no game map it is as „Odległość od obozu” (D-1578).
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-1578 · derives from D-1575
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* Turning back is no state of a journey, so a program that turns at a distance from the camp circles about that distance; a condition on the farthest distance stays met and brings the character home. It costs one more condition on the list.
+*Rejected:* no such condition — the return has to rest on something else, such as a supply of sticks, and the player does not learn why the character circles.
 
 ## Programs: ownership, names and the copy
 
@@ -12717,6 +12751,8 @@ Besides these the pick of an action holds the group „Funkcje” with the playe
 
 „Przeciwnik szykuje” stands right after „Zdrowie przeciwnika” in Inne. „Wytrzymałość” stands right after „Energia natury” in Ciało.
 
+„Odległość od obozu”, „Najdalej w tej podróży” and „Jestem w” stand in this order right after „Piec tutaj” at the end of Teren.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-288
@@ -12735,7 +12771,7 @@ names of conditions wrap into two lines. Both „Skrzesaj” stand after „Zapa
 React a new control as well, though one needed anyway for programs and the trip plan; a list of
 conditions of its own, as in loop — a second control and a second keyboard handling; „Wytwórz”
 and „Opatrz” together in a new group „Wytwarzanie i leczenie” — the same fifth group and the same
-two „Wytwórz”; a sixth group „Wyposażenie” for „Załóż” — a group of one action; „Napraw” in the group of the strike, beside it — no cost to the product known; all the spells, Płomyk too, in „Czary” — „Zapal — ognisko” and „Zapal” would leave „Ogień”; for the places of both „Skrzesaj”, of „Naostrz” and of „Załataj”, what was weighed is unknown; for the places of „Żar” and „Szron”, what was weighed is unknown; for the places of „Rozbierz — ognisko”, „Rzuć”, „Przywołaj”, „Wielka odnowa” and „Napaść możliwa za mniej niż”, what was weighed is unknown; for the places of the four actions „Zaklnij”, what was weighed is unknown; for the place of „Odłup” and „Rozłup”, what was weighed is unknown; for the group of „Zjedz”, „Opatrz” and „Załóż”, „Żywność i leczenie” with „Zjedz” and „Opatrz” beside „Walka” — clothes against the cold are then put on from „Walka” too — and „Ciało” with „Zjedz”, „Opatrz” and „Załóż” beside „Walka” — the word „żywność” is gone; for the places of the actions and the conditions of a furnace, what was weighed is unknown; for the place of „Rozpal latarenką — ognisko”, what was weighed is unknown; for the places of the two cookings and of „Działanie potrawy”, what was weighed is unknown; for the places of „Idź — wędrowcy”, of „Nakarm” and of „Sytość wędrowców”, what was weighed is unknown; for the sentences on functions, what was weighed is unknown; for the place of „Wytrzymałość”, what was weighed is unknown; for the place of „Opraw”, what was weighed is unknown; for the place of „Idź — obóz”, what was weighed is unknown.
+two „Wytwórz”; a sixth group „Wyposażenie” for „Załóż” — a group of one action; „Napraw” in the group of the strike, beside it — no cost to the product known; all the spells, Płomyk too, in „Czary” — „Zapal — ognisko” and „Zapal” would leave „Ogień”; for the places of both „Skrzesaj”, of „Naostrz” and of „Załataj”, what was weighed is unknown; for the places of „Żar” and „Szron”, what was weighed is unknown; for the places of „Rozbierz — ognisko”, „Rzuć”, „Przywołaj”, „Wielka odnowa” and „Napaść możliwa za mniej niż”, what was weighed is unknown; for the places of the four actions „Zaklnij”, what was weighed is unknown; for the place of „Odłup” and „Rozłup”, what was weighed is unknown; for the group of „Zjedz”, „Opatrz” and „Załóż”, „Żywność i leczenie” with „Zjedz” and „Opatrz” beside „Walka” — clothes against the cold are then put on from „Walka” too — and „Ciało” with „Zjedz”, „Opatrz” and „Załóż” beside „Walka” — the word „żywność” is gone; for the places of the actions and the conditions of a furnace, what was weighed is unknown; for the place of „Rozpal latarenką — ognisko”, what was weighed is unknown; for the places of the two cookings and of „Działanie potrawy”, what was weighed is unknown; for the places of „Idź — wędrowcy”, of „Nakarm” and of „Sytość wędrowców”, what was weighed is unknown; for the sentences on functions, what was weighed is unknown; for the place of „Wytrzymałość”, what was weighed is unknown; for the place of „Opraw”, what was weighed is unknown; for the place of „Idź — obóz”, what was weighed is unknown; for the place of the conditions of a journey, what was weighed is unknown.
 
 ### D-291 — Which icon stands for an action?
 
@@ -13080,6 +13116,8 @@ A variable picked for a thing of a condition in a rule of a function (D-1203) is
 
 „Sytość podopiecznych” below a number opens the group „Żywność” of the pick of an action, and „co najmniej” a number suggests nothing.
 
+„Odległość od obozu” and „Najdalej w tej podróży” open the group „Ruch” of the pick of an action in either direction, and „Jestem w” suggests nothing.
+
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-124 · derives from D-306
@@ -13090,7 +13128,7 @@ A variable picked for a thing of a condition in a rule of a function (D-1203) is
 - **Origin:** none
 
 *Rationale:* most conditions ask of a thing or of a need that a few actions answer, so the game takes the player to those actions, and in a new rule the action standing there is one nobody chose, so nothing of the player's is lost. Once the player has picked an action it is the player's, and no condition changes it. Accepted with it: during a map run the rule acts at once, before the player has finished it, as „Eksploruj” acted before; in a copied rule a change of the thing in the condition leaves the action as it was. A dish that stops working, or runs out, is answered by eating or cooking, and both stand in „Żywność”. The hunger of those fed is answered by feeding or by cooking, which stand in „Żywność” too.
-*Rejected:* the game opening the group alone and writing no action — two clicks more in each rule on a stock; a suggestion at each change of a condition, in old rules too — the game overwrites an action the player picked; for the thing that stays after the deletion of its condition, what was weighed is unknown; for what the dishes suggest, what was weighed is unknown; for what „Sytość wędrowców” suggests, what was weighed is unknown; for a variable in a condition, what was weighed is unknown.
+*Rejected:* the game opening the group alone and writing no action — two clicks more in each rule on a stock; a suggestion at each change of a condition, in old rules too — the game overwrites an action the player picked; for the thing that stays after the deletion of its condition, what was weighed is unknown; for what the dishes suggest, what was weighed is unknown; for what „Sytość wędrowców” suggests, what was weighed is unknown; for a variable in a condition, what was weighed is unknown; for what the conditions of a journey suggest, what was weighed is unknown.
 
 ### D-989 — Which actions may a condition write into a rule by itself?
 
@@ -13173,6 +13211,19 @@ A thing that stands in another field of the same „Idź” stands greyed on the
 
 *Rationale:* the fields show every chosen thing at once, whatever part of the list stands in sight, and a thing is changed by one click. Accepted with it: a row more at every „Idź”, and a second thing takes two clicks. The reason „już na liście” tells why a thing that lies on the map cannot be clicked, and it is truer at that field than the reasons of the map; only what no act of the player opens stands before it. The list under the fields changes the marked one alone, so the player has to see at once which it is; the mockup the author of the game chose frames it in `accent`. Accepted with it: a frame in `accent` at a field, beside the frames of `selected` at the cells of the list.
 *Rejected:* the things ticked on the list itself, a second click taking the pick back — to change one thing for another takes two clicks in place of one, and on a long list in groups the chosen things do not all stand in sight; for the order of the reason „już na liście” among the others and for the empty field, what was weighed is unknown.
+
+### D-1577 — Does a program rule that names two lands at once carry the mark of a rule that will not start?
+
+Two „Jestem w” (D-1576) that name different lands and must hold at once can never hold together (D-305), so the rule carries the mark, on a journey and on a game map alike, while that a condition of a journey holds on no game map gives no mark. The explanation says „Ta reguła nigdy nie ruszy. Postać nie może być naraz w dwóch krainach: Las i Pustkowie.”, naming the first pair of lands that exclude each other, and where one of them stands in the condition of the group and the other in the rule, it says what it says of a group and a rule that contradict.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-305 · derives from D-1576
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* Without the mark the player has to find out alone why the rule stays silent. A condition that does not work on a map is no fault of a program that is written for a journey.
+*Rejected:* no mark — the player must notice alone why the rule stays silent.
 
 ## Screen Mapy and Siedziba
 
@@ -17816,6 +17867,38 @@ The drawing of the map of a journey holds the revealed tiles, one ring of unreve
 
 *Rationale:* A way leads over unrevealed tiles, so a character may stand far past the ring, and a player who watches the journey is to see where it is. Accepted with it: the farther the character, the smaller the tiles of the drawing.
 *Rejected:* unknown
+
+### D-1575 — By what does a program steer a journey?
+
+A character moves on a journey by the actions it has on a game map, with two additions: „Idź” takes the camp as its target, and a rule with „Wędruj” says whether it goes anywhere or farther from the camp. The conditions „Odległość od obozu”, the fewest steps from the character's tile to the camp compared with a number, „Najdalej w tej podróży”, the largest such distance reached in the journey compared with a number, and „Jestem w: [kraina]” stand in a program rule and in a rule group. Turning back is no state of a journey, so a character that went toward the camp may go out again.
+
+On a game map „Idź” to the camp is not feasible, „Wędruj” farther from the camp goes anywhere, „Odległość od obozu” and „Najdalej w tej podróży” are never met, and „Jestem w: [kraina]” is met on a map of that land. Every game map of a land of the journeys names that land to the player by the word this condition uses.
+
+The player gets these actions and conditions at the solving of „Las — głębiej”, which opens the journeys, and where that map is already solved, at the load of the game.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-375 · derives from D-118 · derives from D-1161 · derives from D-1471
+- **Verification:** No invariant and no test checks that no state of a journey records a turn back, nor that every game map of a land of the journeys names that land to the player. An agent compares a change with that part:
+  - complies: a character that walked toward the camp going out again once its rules say so; a map of Pustkowie shown to the player under the word „Pustkowie”
+  - violates: a mark in the journey that keeps a character walking home once it turned; a map of a land shown under another name than its land
+- **Origin:** none
+
+*Rationale:* A journey is steered by the same kind of program as a game map, so the player learns no second way of writing it; the distance from the camp and the land are what a program on a journey can tell apart that a program on a map cannot. Turning back left as a state would be a second thing the player has to read besides the rules.
+*Rejected:* unknown
+
+### D-1576 — Does „Jestem w” have an opposite direction?
+
+„Jestem w” names one land of the journeys (D-1161) and has no opposite direction.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-1575
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* A switch would add one more element to the editor and a word to the programs of the players that is costly to take away later; leaving out one land takes one more line of a program instead, which grows with every further land.
+*Rejected:* a switch „jestem” and „nie jestem” — one more element in the editor, „nie jestem w Lesie” met on the maps of Zbocze too, and taking it away later costly, since the word enters the programs of the players.
 
 ## Withdrawn identifiers
 

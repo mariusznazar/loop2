@@ -94,6 +94,9 @@ test("the conditions stand in four named groups, in the order of the data", () =
     "awayFromCampfire",
     "furnaceLeftBelow",
     "awayFromFurnace",
+    "campDistanceBelow",
+    "farthestBelow",
+    "inLand",
   ]);
   assert.deepEqual(valuesOf(groups, "other"), [
     "always",

@@ -7,6 +7,7 @@ import type { BlowKind, CreatureId, MoveKind } from "./data/creatures.js";
 import type { GearPlace, GearSlot } from "./data/gear.js";
 import type { HintId } from "./data/hints.js";
 import type { CountedWeaponId, ItemId } from "./data/items.js";
+import type { LandId } from "./data/lands.js";
 import type { MapId } from "./data/maps.js";
 import type { ResourceId } from "./data/resources.js";
 import type { Traits } from "./data/traits.js";
@@ -89,6 +90,12 @@ export type Condition = Markable<
   | ({ kind: "dishBelow"; value: number } & Reversible)
   /** „Czas do możliwej napaści”: „poniżej” holds while fewer minutes are left to the first possible attack (D-376). */
   | ({ kind: "attackPossibleWithin"; value: number } & Reversible)
+  /** „Odległość od obozu”: compares the steps from the tile of a journey to the camp (D-376, D-1166). */
+  | ({ kind: "campDistanceBelow"; value: number } & Reversible)
+  /** „Najdalej w tej podróży”: compares the farthest the journey has been from the camp. */
+  | ({ kind: "farthestBelow"; value: number } & Reversible)
+  /** „Jestem w”: the land of the tile of a journey, or of the game map; one direction. */
+  | { kind: "inLand"; land: LandId }
 >;
 
 /**
@@ -128,7 +135,8 @@ export type WalkThing = { resource: ResourceId; thingVariable?: VariableId };
 
 export type Action = Markable<
   | { kind: "explore" }
-  | { kind: "wander" }
+  /** „Wędruj”; with `away`, „Dalej od obozu”, which on a game map goes as one without it (D-375). */
+  | { kind: "wander"; away?: true }
   /** `besides` holds the second and the third thing, and stands only where there is one (`walk-things.ts`). */
   | { kind: "walkTo"; resource: ResourceId; besides?: readonly WalkThing[] }
   | { kind: "walkToCampfire" }
@@ -839,7 +847,16 @@ export type RunBody = {
 export type MapRun = MapGround & RunBody;
 
 /** A run that crosses the unbounded world of a journey in place of a game map. */
-export type JourneyRun = JourneyGround & RunBody;
+export type JourneyRun = JourneyGround & RunBody & JourneyReach;
+
+/** How far a journey has been from the camp, which a map run does not count. */
+export type JourneyReach = {
+  /**
+   * The largest distance from the camp, in tiles of the hex grid, of a tile the character stood on in
+   * this journey; 0 at the start.
+   */
+  farthest: number;
+};
 
 /** A run of either kind, for the rules that hold on a game map and on a journey alike. */
 export type OutingRun = MapRun | JourneyRun;
@@ -945,11 +962,6 @@ export type RunRecord = Pick<
 export type GameJourney = JourneyRun &
   RunRecord &
   Pick<GameMapRun, "copy" | "bringPlan" | "deposited" | "deathSettlement"> & {
-    /**
-     * The largest distance from the camp, in tiles of the hex grid, of a tile the character stood on in
-     * this journey; 0 at the start.
-     */
-    farthest: number;
     /**
      * The faults of the rules of this journey, apart from those of the map run (D-1475). Its `outing` is
      * always null: the marks of a journey go with it, and no map names them.
