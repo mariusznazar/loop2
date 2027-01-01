@@ -115,6 +115,7 @@ test("the drawn page holds the count of those fed and the reward, solved or not"
 });
 
 test("the page of „Las — wykrot” and its bar of the goal name the lynxes", () => {
+  // decision: D-1093 "The action and the condition name all those fed by one word, „podopieczni”, the same on every map, while the words written for one map, as on its page, its goal and its drawing, name those who are on it, as „rysie” or „wędrowcy”."
   // decision: D-1094 "The page of a map with those fed (D-1090) says how many there are to feed, as „Do nakarmienia: 2 wędrowców” or „Do nakarmienia: 2 rysie”, and its section „Teren” (D-327) names them as it names a furnace (D-1000), as „wędrowcy — widać od wejścia” or „rysie — widać od wejścia”, in the words of those who are on the map."
   // decision: D-133 "Where the condition asks that those fed on the map stay fed (D-136), a bar named after those on the map, „Najedzeni wędrowcy” or „Najedzone rysie”, stands right after the streak, its numbers in the form of those of the streak."
   const map = MAPS.forestUprooted;

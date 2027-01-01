@@ -180,7 +180,7 @@ fedTest(
   LYNXES,
 );
 
-for (const item of ["berry", "berrySoup", "mushroomsWithBerries"]) {
+for (const item of ["berry", "berrySoup", "mushroomsWithBerries", "stew"]) {
   fedTest(
     `the lynxes do not eat ${item}, with a portion of it or without`,
     () => {
@@ -207,6 +207,7 @@ fedTest("the wanderers do not eat raw meat", () => {
 fedTest(
   "away from the lynxes their absence is named before what they eat",
   () => {
+    // decision: D-380 "At „Nakarm” „nie ma tu podopiecznych” stands before „tego tu nie jedzą”, and both stand before the lack of the portion."
     for (const items of [{}, { berry: 1 }])
       assert.equal(
         actionRefusal(sent(IDLE, items), feed("berry")),

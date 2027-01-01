@@ -5301,9 +5301,9 @@ While a dish works on the character at the camp (D-1023), the line of D-447 that
 - **Based on:** none
 - **Relations:** derives from D-447 · derives from D-1023
 - **Verification:** No invariant and no test checks that the line of a character on a screen names a
-  working dish, or that „gulasz” gives satiety alone at the camp. An agent compares a change with that part:
-  - complies: the card on Siedziba and the header card of the screen Postać showing the working soup at the end of the line of D-447; „gulasz” eaten at the camp giving its satiety and changing no work there
-  - violates: a screen that writes what a character with a working soup does at the camp and leaves the soup out; „gulasz” eaten at the camp adding to what a making brings
+  working dish. An agent compares a change with that part:
+  - complies: the card on Siedziba and the header card of the screen Postać showing the working soup at the end of the line of D-447
+  - violates: a screen that writes what a character with a working soup does at the camp and leaves the soup out
 - **Origin:** none
 
 *Rationale:* A rule on „Działanie potrawy” reacts at the camp to a number, so the player sees it at the character. Accepted with it: a longer line on a phone. The place of the dish is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -6934,9 +6934,9 @@ Las — wykrot, which Las — wataha opens, stands right after Las — wataha II
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-465
-- **Verification:** No invariant and no test checks the place of a map or a rung that a later change adds, or that of Las — wykrot. An agent compares a change with that part:
-  - complies: a new map that Las — głębiej opens standing after Las — rozstaje, the last map that Las — głębiej opens, and before Las — polana; a new map that Las — głębiej IV opens standing after Las — wyręb, which Las — głębiej IV opens too, and after Las — wyręb II, the line of rungs that grows from Las — wyręb, and before Pustkowie; Las — wykrot standing between Las — wataha III and Las — naganka
-  - violates: a rung put right after the map that opens it, before a map that map already opened; a new map put at the end of the maps of its region while the map that opens it stands earlier; Las — wykrot put between Las — wataha and Las — głębiej II
+- **Verification:** No invariant and no test checks the place of a map or a rung that a later change adds. An agent compares a change with that part:
+  - complies: a new map that Las — głębiej opens standing after Las — rozstaje, the last map that Las — głębiej opens, and before Las — polana; a new map that Las — głębiej IV opens standing after Las — wyręb, which Las — głębiej IV opens too, and after Las — wyręb II, the line of rungs that grows from Las — wyręb, and before Pustkowie
+  - violates: a rung put right after the map that opens it, before a map that map already opened; a new map put at the end of the maps of its region while the map that opens it stands earlier
 - **Origin:** none
 
 *Rationale:* after a completion of Las — głębiej the strip of Las in the tab „Krainy” and the end-of-run window show Las — wataha first and Las — głębiej II after it, and after a completion of the wolf pack the strip shows the rung in progress before the lair. Accepted with it: the rule is longer than putting a map at the end, since whoever adds a map looks for the last map its opener opens and for the end of that map's line of rungs; every way puts some map far from the map that opens it, here the lair, with the line of rungs between it and the wolf pack in „Postęp”, and each rung added to that line widens the gap; a line of rungs that the wolf pack opened would stand after the maps the pack opens. The identifiers of the maps and the saved games do not change with their order. Accepted with the place of Zbocze — hala: Zbocze opens many maps already, and this is one more. The places of Las — młodnik and of Zbocze — hala are answers of the agent that advises the author of the game, given in his name, which he has not confirmed. Las — wataha III opens two maps, so whoever is stuck on one can try the other; accepted with it: the first of the five is seen only after the whole line of Las — wataha, and a map of Zbocze opens after a map of Las. Which of the five opens which is such an answer of that agent too.
@@ -7047,9 +7047,7 @@ The solving of „Las — wataha” opens „Las — wykrot”, the cook's secon
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-1090
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: „Las — wykrot” opened by the solving of „Las — wataha”, its goal a streak and those fed staying fed
-  - violates: „Las — rozstaje” named as its opener; a number of attacks beaten added to its goal
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* Without wolves there is no meat, so a number of attacks beaten would say the same as the fed staying fed. Accepted with it: a mage may have solved „Las — wataha”, so the cook can come with no practice in combat, and a player can reach the map without the cook's first one; where the first wolf comes too late, the count starts again through no fault of the player. These are answers of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -7889,9 +7887,9 @@ The minutes of a working dish pass in the step of the body, as those of a warm m
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-71 · derives from D-144
-- **Verification:** No invariant and no test checks that no dish is the best for everything, each being better than the others in a context of its own, or what „gulasz” is cooked of and does. An agent compares a change with that part:
-  - complies: a new dish that slows hunger for longer than the soup and gives less satiety, so that each of the two is the better one somewhere; „gulasz” cooked of 2 meat and 1 mushroom raising the damage of „Uderz” by 4
-  - violates: a new dish with more satiety than the soup, a stronger and longer slowing of hunger and the same ingredients; „gulasz” raising the damage of a spell
+- **Verification:** No invariant and no test checks that no dish is the best for everything, each being better than the others in a context of its own. An agent compares a change with that part:
+  - complies: a new dish that slows hunger for longer than the soup and gives less satiety, so that each of the two is the better one somewhere
+  - violates: a new dish with more satiety than the soup, a stronger and longer slowing of hunger and the same ingredients
 - **Origin:** none
 
 *Rationale:* A dish is worth most on a map that leaves no time to gather berries over and over, since it gives that time back for other work. Cooking is an area of play of its own only while there is something to choose, and dishes of the same effect from other ingredients let the player cook from what the characters brought. With one dish working, the player picks which one the character needs now; accepted with it: eating the second too early wastes the first, so the game shows it. The soup gives by a reckoning about 104 satiety, eaten and saved, against 75 of the dried berry from the same 3 berries, which fire and 15 minutes of cooking pay for, and the part eaten above 50 satiety is lost. Berries and moss lie on the maps before the meeting of the cook, so the first dishes use them. The gain of „gulasz” is one a branch of skills already gives, and what is new is that a dish gives it. Accepted with it: the wolf struck with the club or the sword still falls to 2 strikes, the mage gains little, and no mushroom grows on „Las — wykrot”, so it is cooked at the camp or on another map. „Grzyby z jagodami” gives the spells back sooner, a use neither of the first two has, and since nature energy comes back at the camp, a dish that did nothing for it there would be hard to explain. Accepted with it: it gives the cook and the craftsman nothing but satiety, and the mage's work at the camp gets more productive, which nobody has measured. Its satiety and its work at the camp are an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -7983,9 +7981,9 @@ A dish works on one of those fed as on a character (D-1023): the last one given 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-443 · derives from D-1023 · derives from D-1090 · derives from D-1310
-- **Verification:** No invariant and no test checks that no branch of the character adds to the portion, or what those fed eat. An agent compares a change with that part:
-  - complies: a character with a rank of a branch that makes its food give more, the one it feeds gaining what the data give the food; a lynx given dried meat gaining 50 satiety
-  - violates: the ranks of a branch of the character added to the portion; a lynx gaining satiety from „gulasz”
+- **Verification:** No invariant and no test checks that no branch of the character adds to the portion. An agent compares a change with that part:
+  - complies: a character with a rank of a branch that makes its food give more, the one it feeds gaining what the data give the food
+  - violates: the ranks of a branch of the character added to the portion
 - **Origin:** none
 
 *Rationale:* One action and one number are enough for a program to keep any number of people fed, and the player learns no second rule for how a dish works. Animals that eat meat alone make the cook hunt and dress carcasses. Accepted with it: drying gives the lynxes nothing and serves the cook alone. Accepted with it: the player cannot give the soup to one and the berries to another on purpose. The choice of whom the portion goes to and the work of a dish on them are an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -8118,9 +8116,9 @@ While „gulasz” works (D-1023), „Uderz” deals 4 more damage with every we
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-140 · derives from D-443 · derives from D-451 · derives from D-456 · derives from D-457 · derives from D-458 · derives from D-471 · derives from D-774 · derives from D-996 · derives from D-1023 · derives from D-1240 · derives from D-1260 · derives from D-1261
-- **Verification:** No invariant and no test checks the strike of the stone knife, the spear and the fang knife in a fight and their breaking, the breaking of the sword, the end of an encounter, that the bought branch alone opens „Ucisk” while „Opatrz” stays out of combat, or what a working „gulasz” adds. An agent compares a change with that part:
-  - complies: „Uderz — Włócznia” dealing the damage of the spear piece in the main hand; „Uderz — Włócznia” after „gulasz” dealing 4 more
-  - violates: „Iskra” asking for a target; „Ucisk” carried out by a character that has not bought its branch; „Kopnij” dealing 4 more after „gulasz”
+- **Verification:** No invariant and no test checks the strike of the stone knife, the spear and the fang knife in a fight and their breaking, the breaking of the sword, the end of an encounter, or that the bought branch alone opens „Ucisk” while „Opatrz” stays out of combat. An agent compares a change with that part:
+  - complies: „Uderz — Włócznia” dealing the damage of the spear piece in the main hand
+  - violates: „Iskra” asking for a target; „Ucisk” carried out by a character that has not bought its branch
 - **Origin:** none
 
 *Rationale:* A held weapon, a fallback kick and a dodge give a program different responses; a dodge that may fail and costs what an attack also costs asks the program to choose which blows to dodge, and its practice grows with each success (D-193). A shield takes a fixed number from a blow, so the player reads its gain from the number of the piece. The strike takes its weapon from the hand of the gear, which is where the character wields it (D-451), and from the backpack only to fill an empty hand, so that without a rule of a program putting something into the hand the strike takes the stick itself (D-457). The strike is one verb whose targets are the weapons of the data, so each further weapon is a row of data and not a kind of action of its own (D-443); with another weapon in the hand it is not carried out and names that weapon, so the swap of a weapon is a rule of the player's program, „Załóż — Tłuk”, and one rule does one thing in a turn. Accepted with it: the player writes the rule of the swap from the stick to the club by hand. The damage of a strike is the damage of the piece in the hand, since the numbers of a weapon kept piece by piece are the piece's (D-471), and the stick, counted in pieces, deals the number of its kind. The 12 damage of the club in the data is the predecessor game's preliminary number, the centre from which the damage of a piece is drawn (D-472), and no requirement of the game beyond the order of difficulty and the solving of the maps (D-449). The numbers of the actions and of the ranks of their branches are those of the predecessor game, loop, taken as the requirement, except the ranks of the two combat branches „Mocniejszy cios” and „Cięższy kop”, which D-379 sets. „Ucisk — {rzecz}” is a dressing of its own that a turn of combat can hold, so the player writes a rule of combat for it with a threshold other than that of a rule outside combat, and „Opatrz”, whose ten minutes a fight does not give, stays outside combat (D-140, D-145). It takes its piece from a pocket, where the gear keeps what the character has at hand (D-456), refilled from the backpack as the strike refills the hand (D-457), and it gives back the health of „Opatrz” with the same item, so that the healing of an item stands in one place. Accepted with it: the player writes two rules for one bandage, one for the pocket in combat and one for the backpack outside it; a bandage in a turn gives back as much health as several bites of the wolf take, so a character with a stock of bandages outlasts almost every fight with the wolf; the balance of loop was measured in a different game, so this one can come out easier or harder; later tuning is a change of data and tests. „Iskra” deals 12 damage, as much as the club of the data deals, since the creature does not defend against it and the mage pays nature energy that does not come back in a fight (D-1260); the number is a start for tuning. The numbers of the spells of combat are preliminary, as those of the predecessor game's design are.  „Kontra” works with no shield alone, so that the player chooses between the shield and the counter. A dish raises the damage of „Uderz” as a branch does, by a fixed number, which asks for no rounding, as the strength of weapons grows by fixed numbers too.
@@ -9934,9 +9932,10 @@ The action and the condition name all those fed by one word, „podopieczni”, 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-118 · derives from D-121 · derives from D-1090
-- **Verification:** No invariant and no test checks that the words written for one map name those who are on it. An agent compares a change with that part:
-  - complies: „Las — wykrot” reading „Do nakarmienia: 2 rysie” while the action reads „Idź — podopieczni” there too
-  - violates: an action „Idź — rysie” of its own; „Las — wykrot” calling its lynxes „wędrowcy”
+- **Verification:** No invariant and no test checks that the action and the condition read the same on every map.
+  An agent compares a change with that part:
+  - complies: „Las — wykrot” reading „Idź — podopieczni” as „Las — rozstaje” does
+  - violates: an action „Idź — rysie” of its own
 - **Origin:** none
 
 *Rationale:* Those fed are seen from the entry (D-1090), so what it takes to go there and feed them comes with the entry, as with a furnace (D-998). Accepted with the one word: it is longer and less concrete.
@@ -10318,9 +10317,7 @@ At „Nakarm” „nie ma tu podopiecznych” stands before „tego tu nie jedz�
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-308 · derives from D-310 · derives from D-458 · derives from D-145 · derives from D-560 · derives from D-561 · derives from D-792 · derives from D-953 · derives from D-954 · derives from D-994 · derives from D-995 · derives from D-1091
-- **Verification:** No invariant and no test checks the place of „tego tu nie jedzą”. An agent compares a change with that part:
-  - complies: a berry at the lynxes refused with „tego tu nie jedzą” also with no berry in the backpack
-  - violates: „brakuje 1 × jagoda” named for a berry at the lynxes
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a reason about the state of things stands before one about a lack in the backpack, so „zdrowie pełne” stands before „brakuje …” as „ognisko już płonie” stands before it. Accepted with it: a player with no bandage learns of it only after losing some health, since at full health there is nothing to dress anyway. The strike with another weapon in the main hand names that weapon, a state of the hand, since the strike swaps no weapon (D-144). „Napraw — {rzecz}” names the hand first, then the wear, so the player reads how many blows are lacking in the piece the hand holds, the wear being the piece's (D-471), and the lack of the rope last, as the reasons of the state of things stand before a lack. „Załóż” names a state of a slot before the lack in the backpack, as healing names full health before it. The reasons of the spells name states of things too, a lasting Otulina, a radius with nothing left to reveal and a piece that needs no renewal, so they stand with the reasons of the world and the backpack and before the lack of nature energy (D-310). „Ucisk” with no pocket empty or holding its thing, while the thing lies in the backpack, names the full pockets, a true reason and the one „Załóż” gives, where a lack would speak of a thing the character carries; with one hatchet at the belt, full pockets are the player's own doing with what it put there. Accepted with it: dressing in combat is then lost, and no rule of a program keeps one pocket free, since „Miejsce wyposażenia puste — Kieszeń” holds with any pocket empty (D-459) and „Zapas” counts no piece of the gear (D-455). „Załóż” refuses a further piece of an item of a pocket kept piece by piece as already put on also where every pocket is taken, since what the rule would put on is at the belt already. „Naostrz” and „Załataj” give wear back as „Napraw” does, so they name their reasons in its order, and the flint stands in „Skrzesaj” in place of the nature energy of „Zapal”, so its lack stands in the same place. At a furnace the player reads first what is wrong with the fire, which decides whether the work can be done at all, and then what the backpack lacks. The lantern stands in its lighting where the flint stands in „Skrzesaj”, so its lack stands in the same place. At „Nakarm” the player reads first that nobody is there to be fed, which decides whether the portion matters at all.
@@ -11494,7 +11491,7 @@ Of all food, carcasses and meat, only dishes go from the chest into a map run on
 - **Relations:** derives from D-187 · derives from D-448 · derives from D-1023
 - **Verification:** No invariant and no test checks a map other than Las — młodnik and Zbocze — hala that asks for a dish, or that the row of a map names no food by hand. An agent compares a change with that part:
   - complies: a third map that asks for a dish keeping out the berry, the dried berry, the mushroom, the carcasses, meat and dried meat, and letting the soup in
-  - violates: a third such map that lets the dried berry in; raw meat let in because nobody eats it; a new food that is no dish written by hand into the row of one such map
+  - violates: a third such map that lets the dried berry in; raw meat let in because no character eats it; a new food that is no dish written by hand into the row of one such map
 - **Origin:** none
 
 *Rationale:* Such a map is to be the one where the work of the cook pays, and a dried berry fills almost as a soup does, so with it in the backpack the player has no need of a dish. The map itself still gives berries, so it can be solved without a dish, as a wall has to be (D-448). Accepted with it: a ban given from above. Dried meat fills as other simple food does, and a carcass or raw meat gives it on the spot, so all of them stay out. A list worked out from the data takes in each later food that is no dish by itself. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed, the carcass and the meat included.
@@ -12790,9 +12787,7 @@ The rule panel of the copy a map run carries out reads „Zmiana zeruje passę t
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-131 · derives from D-136
-- **Verification:** No invariant and no test checks which sentence the panel holds. An agent compares a change with that part:
-  - complies: the panel on „Las — wykrot” reading „Zmiana zeruje passę i czas najedzonych rysiów.”
-  - violates: the panel there naming „wędrowców”
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a change of the copy's rules sets the streak to zero (D-131), so the panel says so
@@ -13673,9 +13668,7 @@ The page of a map with those fed (D-1090) says how many there are to feed, as �
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-327 · derives from D-1000 · derives from D-1006 · derives from D-1090
-- **Verification:** No invariant and no test checks the number and the names of those fed on the page. An agent compares a change with that part:
-  - complies: the page of „Las — wykrot” reading „rysie — widać od wejścia”
-  - violates: the page of „Las — wykrot” reading „Do nakarmienia: 2 wędrowców”
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The player reads on the page what a map asks and what it gives before sending a character, and a promise of what the player already has would mislead. Accepted with it: a little more code and more tests. The word „poznany” is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -13688,9 +13681,10 @@ The card „Wyślij na wyprawę” (D-327) warns in `warning` where those fed on
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-327 · derives from D-1091 · derives from D-1313
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: „Mag nie oprawia zwierząt, więc tej mapy nie rozwiąże.” on the card of „Las — wykrot”, the mage still sent
-  - violates: a send to „Las — wykrot” refused to a mage
+- **Verification:** No invariant and no test checks that the warning follows what the character can do and not
+  the name of its archetype, or that sending stays allowed. An agent compares a change with that part:
+  - complies: a warning worked out from whether the character could ever dress a carcass, the mage still sent to „Las — wykrot”
+  - violates: the code of the card naming the mage as the one to warn; a send to „Las — wykrot” refused to a mage
 - **Origin:** none
 
 *Rationale:* The player would otherwise learn it only on the map, after some hours of game. Accepted with it: one more case in the warnings of the card. That the card warns is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
@@ -13716,9 +13710,9 @@ From the entry on the drawing shows the icon of those fed on the map, which foll
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-993 · derives from D-1090
-- **Verification:** invariants: terrain-drawing-numbers. No invariant and no test checks hovering and a tap as a real browser delivers them, what the player does on the drawing other than a click, or the icon and the name of those fed. An agent compares a change with that part:
-  - complies: in a browser, hovering a tile marks its row in the list of revealed tiles, and hovering that row marks the tile, while the tab „Teren” of the area under the world on the screen of a map run is picked (D-311); in a browser with touch at a page area 360 px wide, a tap with a finger on a revealed tile marking its row in that list and the line under the drawing giving its numbers, and a tap elsewhere taking the mark off; the head of a lynx on the middle tile of „Las — wykrot”, its row naming „rysie”
-  - violates: a double click or a drag on a tile that sends the character there or changes the program; a tap on a tile in a browser with touch that leaves its row unmarked, or a mark that stays after a tap elsewhere; the icon of the wanderers on the tile of the lynxes
+- **Verification:** invariants: terrain-drawing-numbers. No invariant and no test checks hovering and a tap as a real browser delivers them, or what the player does on the drawing other than a click. An agent compares a change with that part:
+  - complies: in a browser, hovering a tile marks its row in the list of revealed tiles, and hovering that row marks the tile, while the tab „Teren” of the area under the world on the screen of a map run is picked (D-311); in a browser with touch at a page area 360 px wide, a tap with a finger on a revealed tile marking its row in that list and the line under the drawing giving its numbers, and a tap elsewhere taking the mark off
+  - violates: a double click or a drag on a tile that sends the character there or changes the program; a tap on a tile in a browser with touch that leaves its row unmarked, or a mark that stays after a tap elsewhere
 - **Origin:** none
 
 *Rationale:* the player writes the condition that fewer than N of a resource lie on the
@@ -14611,9 +14605,7 @@ While a dish works in a map run (D-1023), a second line stands under the note of
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-337 · derives from D-1023 · derives from D-450
-- **Verification:** No invariant and no test checks the line of „gulasz” or what the explanation of health says of it. An agent compares a change with that part:
-  - complies: „gulasz 180 min” under health after the stew is eaten, the explanation of health saying that „Uderz” deals 4 more damage
-  - violates: the stew shown under satiety; an explanation saying that all blows are stronger
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* The player sees beside each value the dish that slows it and how long it still does, and keeps the minutes until hunger or cold. That the dish is shown so, with the condition „Działanie potrawy” (D-376), is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. A dish stands at the value it acts on, so the new one stands at nature energy.

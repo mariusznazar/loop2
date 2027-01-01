@@ -43,6 +43,8 @@ const precondition = () =>
 
 test("Las — wykrot feeds a lynx and its kitten on its middle tile and asks for 360 minutes of streak and of them fed, with no number of wolves", () => {
   // decision: D-24 "A map's data may hold those who are fed on it, with their one tile (D-1090), and the dish whose recipe the map gives (D-1006)."
+  // decision: D-1330 "The solving of „Las — wataha” opens „Las — wykrot”, the cook's second map, and not that of „Las — rozstaje”, the cook's first."
+  // decision: D-1330 "The goal of „Las — wykrot” asks for a streak and for those fed to stay fed (D-136) and names no number of attacks beaten, since the meat that feeds them comes from the wolves."
   // decision: D-1090 "Those fed are people or animals, and one set of rules holds for both: „Las — wykrot”, the cook's second map, feeds a lynx and its kitten by the rules of the wanderers of „Las — rozstaje”."
   precondition();
   // Where its things stand is judged by eye and held by no number.
