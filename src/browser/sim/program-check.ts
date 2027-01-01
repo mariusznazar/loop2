@@ -79,8 +79,8 @@ function shown(value: unknown): string {
  * (D-990).
  */
 export function allowedResources(run: OutingRun | null): ReadonlySet<string> {
-  const maps: MapDef[] =
-    run && !("world" in run) ? [MAPS[run.mapId]] : Object.values(MAPS);
+  const onMap = run && !("world" in run) ? run : null;
+  const maps: MapDef[] = onMap ? [MAPS[onMap.mapId]] : Object.values(MAPS);
   return new Set(
     maps.flatMap((map) => map.resources.map((resource) => resource.id)),
   );
