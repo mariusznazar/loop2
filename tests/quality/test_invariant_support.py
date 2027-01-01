@@ -200,6 +200,25 @@ class ServerResources(unittest.TestCase):
         process.wait(timeout=10)
 
 
+class CommandOverItsTime(unittest.TestCase):
+    def test_the_failure_shows_what_the_command_wrote_and_what_still_ran(self):
+        # The command waits for a child of its own, as npm waits for the build.
+        child = "import time; print('child wrote', flush=True); time.sleep(60)"
+        parent = (
+            "import subprocess, sys; print('parent wrote', flush=True); "
+            f'subprocess.run([sys.executable, "-c", {child!r}])'
+        )
+        with self.assertRaises(AssertionError) as caught:
+            support.run([sys.executable, "-c", parent], support.ROOT, timeout=5)
+        message = str(caught.exception)
+        self.assertIn("did not end within 5 s", message)
+        self.assertIn("parent wrote", message)
+        self.assertIn("child wrote", message)
+        if os.name != "nt":
+            running = message.partition("processes still running:")[2].partition("output until")[0]
+            self.assertIn("-c import time;", running, "the child stands in the list")
+
+
 class WindowsProcessCleanup(unittest.TestCase):
     def test_exit_zero_descendant_query_error_rejects_partial_stdout(self):
         answer = subprocess.CompletedProcess(
