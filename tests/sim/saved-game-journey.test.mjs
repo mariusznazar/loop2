@@ -294,7 +294,6 @@ const REFUSED_WORLDS = {
   "a tile with no piece missing": (world) =>
     world.missing[0].splice(2, 3, 0, 0, 0),
   "a tile with no place": (world) => world.missing.push([1]),
-  "the seed of another world": (world) => (world.seed += 1),
   "a key more": (world) => (world.tiles = []),
 };
 
@@ -309,6 +308,8 @@ for (const [name, change] of Object.entries(REFUSED_WORLDS))
 const REFUSED_JOURNEYS = {
   "minutes by action that do not sum to its minute": (journey) =>
     (journey.minutesByAction.explore -= 1),
+  // The seed of the journey and not of the world, whose resources the missing pieces agree with.
+  "a seed that is not that of its world": (journey) => (journey.seed += 1),
   "a furnace": (journey) =>
     (journey.furnace = {
       at: { q: 1, r: 0 },
