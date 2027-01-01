@@ -289,6 +289,11 @@ const ALLOWED_REPEATS = [
     meanings: ["action feedCampfire", "action feedFurnace"],
     reason: "the same adding of fuel, to another fire",
   },
+  {
+    meanings: ["those fed wanderers", "those fed traders"],
+    reason:
+      "the same people on the road: the human chose the present picture of them for both groups",
+  },
 ];
 
 /** The drawings reserved for planned things, by name: the text grids beside the skill's list. */
