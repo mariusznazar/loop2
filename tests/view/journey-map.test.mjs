@@ -316,6 +316,24 @@ test("on a computer the card shows the surroundings and „Powiększ” the whol
   });
 });
 
+// Catches a card of the computer that keeps room for the line of the tiles known alone, so that it grows
+// on the way, and a card of the phone that keeps any. The longest line holds every resource of every
+// land, though the tiles revealed here lie in few of them.
+test("the card of a computer keeps the room of the longest line of a journey of any land, and the phone none", async () => {
+  const longest =
+    "(-99, -99): patyk 12 · jagoda — · mech — · włókno — · grzyb — · zioło —";
+  for (const [card, kept] of [
+    [{}, longest],
+    [PHONE, null],
+  ])
+    await onCard(journey({ q: 1, r: 0 }), card, async ({ main }) => {
+      assert.equal(
+        main.querySelector(".tile-line").getAttribute("data-longest"),
+        kept,
+      );
+    });
+});
+
 // Catches a line around a tile the small drawing does not hold, a line of a tile that forgets its
 // numbers, and a hidden tile of the surroundings whose label the line does not give.
 test("a tile marked outside the surroundings has its numbers in the line and no outline", async () => {

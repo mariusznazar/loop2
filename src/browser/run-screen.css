@@ -1631,6 +1631,30 @@
 }
 
 /*
+ * The card of the computer layout keeps under the drawing the room of the longest line of the map or
+ * the journey, which it lays unseen in the same place as the line shown, so that the card keeps its
+ * height and the table under it stays put while the cursor goes over the tiles.
+ */
+.tile-line[data-longest] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tile-line[data-longest] > span,
+.tile-line[data-longest]::after {
+  grid-area: 1 / 1;
+}
+
+.tile-line[data-longest] > span {
+  align-self: start;
+}
+
+.tile-line[data-longest]::after {
+  content: attr(data-longest);
+  visibility: hidden;
+}
+
+/*
  * The window of the large map (D-1100) in the middle of the screen, in the look of „Autorzy grafiki”
  * (credits.css). Its sides follow the window of the browser, none fixed: the drawing takes all the room
  * between the heading and the line of a tile and keeps its proportions in it, so no map scrolls. The

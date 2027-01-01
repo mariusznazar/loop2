@@ -231,6 +231,16 @@ function fedHereOn(run: ShownRun, tile: SeenTile): string | null {
     : null;
 }
 
+/** The line of a tile that gives stock: its label and each resource with its cell. */
+const stockLine = (
+  label: string,
+  resources: readonly ResourceId[],
+  cells: readonly string[],
+): string =>
+  `${label}: ${resources
+    .map((resource, index) => `${RESOURCES[resource].name} ${cells[index]}`)
+    .join(SEPARATOR)}`;
+
 /** The row of a revealed tile, its cells in the order of `resources`. */
 function rowOf(
   run: ShownRun,
@@ -294,10 +304,46 @@ export function tileLine(
   if (!tile.revealed) return tileLabel(tile);
   const resources = resourceOrder(run);
   const row = rowOf(run, resources, tile);
-  const stock = resources.map(
-    (resource, index) => `${RESOURCES[resource].name} ${row.cells[index]}`,
+  return stockLine(row.label, resources, row.cells);
+}
+
+/** The label the room of the line counts on for a journey, which has no edge: two digits on each side. */
+const FAR_LABEL = tileLabel({ col: -99, row: -99 });
+
+/** The largest stock the data of the map, or of any land, gives a tile of the run of a resource. */
+function mostOf(run: ShownRun, resource: ResourceId): number {
+  const made: readonly { id: ResourceId; stock: number | readonly number[] }[] =
+    "world" in run
+      ? JOURNEY_LANDS.flatMap((land) => [...LANDS[land].resources])
+      : MAPS[run.mapId].resources;
+  return Math.max(
+    ...made.filter(({ id }) => id === resource).flatMap(({ stock }) => stock),
   );
-  return `${row.label}: ${stock.join(SEPARATOR)}`;
+}
+
+/**
+ * A line no line of a tile of the run is longer than, which the card of the computer layout keeps room
+ * for, so that marking another tile moves nothing under it. It goes by the data and not by the tiles
+ * known, so the room stays the same all the way. A cell is the wider of the largest stock and „—”,
+ * which is wider than one digit and narrower than two. Null without a run. Pure.
+ */
+export function longestTileLine(state: GameState): string | null {
+  const run = shownRun(state);
+  if (!run) return null;
+  const resources = resourceOrder(run);
+  const label =
+    "world" in run
+      ? FAR_LABEL
+      : run.tiles
+          .map(tileLabel)
+          .reduce((longest, next) =>
+            next.length > longest.length ? next : longest,
+          );
+  const cells = resources.map((resource) => {
+    const most = mostOf(run, resource);
+    return most < 10 ? ABSENT : String(most);
+  });
+  return stockLine(label, resources, cells);
 }
 
 /** The key that ties a tile of the drawing to its row in the list: „col,row”. */
