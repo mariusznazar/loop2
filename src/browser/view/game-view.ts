@@ -348,7 +348,7 @@ export function createGameView(options: GameViewOptions): GameView {
         client: options.client,
         onSignedOut: () => options.onSignedOut(),
       }),
-      createJourneyPageEntry(),
+      createJourneyPageEntry({ store }),
       createJourneyEntry(),
     ],
     first: firstScreen(),

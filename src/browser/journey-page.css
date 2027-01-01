@@ -2,3 +2,36 @@
  * The page of a journey, opened from the screen Mapy: the picture of the lands, the section „Krainy”
  * and the card that sends a character on a journey.
  */
+
+/* „← Mapy” holds its own margins, as over the page of a map, so the screen adds no gap under it. */
+.screen.journey-page-screen {
+  row-gap: 0;
+}
+
+.journey-page {
+  display: grid;
+}
+
+.journey-page-lands ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journey-page-lands strong {
+  color: var(--text-strong);
+}
+
+/* The phone layout sets the card first and draws the picture as low as that of the page of a map. */
+@media (width < 1280px) {
+  .journey-page .map-page-side {
+    order: -1;
+  }
+
+  .journey-page .journey-land-picture {
+    height: var(--map-hero-height-phone);
+  }
+}
