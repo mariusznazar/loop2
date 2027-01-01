@@ -97,6 +97,8 @@ uniform vec3 hue;
 uniform float hueOpacity;
 uniform vec3 chill;
 uniform float chillOpacity;
+// How much of this picture covers the one drawn before it.
+uniform float cover;
 
 // The level is named, as the pictures have only one: a read that picks its own inside the loop of the blur
 // makes Direct3D warn in the console (X3595).
@@ -164,7 +166,7 @@ vec3 starred( const in vec3 written ) {
 
 void main() {
   vec3 written = hued( starred( writtenOf( blurred() ) ) );
-  gl_FragColor = vec4( layered( written, chill, chillOpacity ), 1.0 );
+  gl_FragColor = vec4( layered( written, chill, chillOpacity ), cover );
 }`;
 
 /** The browser gives no picture the finish can work on, so nothing of the scene can be drawn. */
@@ -178,12 +180,16 @@ class StageFinishError extends Error {
 export type StageFinish = {
   /** Fits the finish to the canvas; asked for after each change of its size and each regain of its context. */
   fit: () => void;
-  /** Draws the scene on the canvas as the finish leaves it; `view` is the part of the scene seen. */
+  /**
+   * Draws the scene on the canvas as the finish leaves it; `view` is the part of the scene seen. With an
+   * `opacity` under 1 it is laid over the picture that stands on the canvas.
+   */
   draw: (
     scene: Scene,
     camera: Camera,
     strengths: SceneShown["strengths"],
     view?: ViewRect,
+    opacity?: number,
   ) => void;
   /** Gives back all that is held of the graphics card. */
   release: () => void;
@@ -265,6 +271,7 @@ export function createFinish(
     hueOpacity: { value: 0 },
     chill: { value: writtenColour(chill.colour) },
     chillOpacity: { value: 0 },
+    cover: { value: 1 },
   };
   const brightStep = stepOf(BRIGHT, { picture: uniforms.picture });
   const acrossStep = stepOf(SPREAD, {
@@ -301,7 +308,7 @@ export function createFinish(
           throw new StageFinishError();
       }
     },
-    draw(scene, camera, strengths, view = USUAL_VIEW) {
+    draw(scene, camera, strengths, view = USUAL_VIEW, opacity = 1) {
       uniforms.seenLines.value.set(view.y, view.height);
       // The gold takes the place of the warmth, so a completion looks the same after any streak.
       const solved = strengths.gold > 0;
@@ -315,7 +322,12 @@ export function createFinish(
       take(brightStep, bright);
       take(acrossStep, across);
       take(downStep, glow);
+      const laidOver = opacity < 1;
+      uniforms.cover.value = opacity;
+      finishStep.transparent = laidOver;
+      renderer.autoClear = !laidOver;
       take(finishStep, null);
+      renderer.autoClear = true;
     },
     release() {
       for (const each of pictures) each.dispose();

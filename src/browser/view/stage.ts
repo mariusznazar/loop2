@@ -11,6 +11,7 @@ import type { SceneKind, SceneLayout } from "../sim/data/scene-landscape.js";
 import { USUAL_VIEW, type ViewRect } from "./scene-closer-view.js";
 import type { SceneLook } from "./scene-look.js";
 import type { SceneShown } from "./scene-timeline.js";
+import { opacitiesOf } from "./scene-passage.js";
 import { createStageCamera, frameCamera } from "./stage-camera.js";
 import { createFinish } from "./stage-finish.js";
 import { addLandscape } from "./stage-landscape.js";
@@ -38,12 +39,15 @@ export type StagePictures = ReadonlyMap<string, HTMLImageElement>;
 /** The landscape the stage draws: the layout of one map and the kind of place it is of. */
 export type StageLandscape = { kind: SceneKind; layout: SceneLayout };
 
-export type StageParts = {
+/** A landscape with the look of its light and its weather. */
+export type StagePlace = { landscape: StageLandscape; look: SceneLook };
+
+export type StageParts = StagePlace & {
   canvas: HTMLCanvasElement;
   context: WebGL2RenderingContext;
   pictures: StagePictures;
-  look: SceneLook;
-  landscape: StageLandscape;
+  /** The further places the picture can pass into, as on a journey those of the other lands (D-1490). */
+  others?: readonly StagePlace[];
   /** The context is lost: nothing can be drawn until `onRegained`. */
   onLost: () => void;
   /** The context is back and the stage draws again; the canvas is empty until the next `draw`. */
@@ -55,9 +59,16 @@ export type StageParts = {
 export type Stage = {
   /**
    * Draws one instant, as a picture that stands until the next call: the rectangle `view` of the scene on
-   * the whole canvas, and the whole frame without one.
+   * the whole canvas, and the whole frame without one. `shares` says how much of the picture each place
+   * makes, the one the stage is opened with first and then its `others`; they make 1 together, and
+   * without them the first stands alone.
    */
-  draw: (shown: SceneShown, size: StageSize, view?: ViewRect) => void;
+  draw: (
+    shown: SceneShown,
+    size: StageSize,
+    view?: ViewRect,
+    shares?: readonly number[],
+  ) => void;
   /** Gives back all the stage holds of the graphics card; it neither draws nor reports after it. */
   release: () => void;
 };
@@ -101,6 +112,49 @@ function watchShaders(
   };
 }
 
+/**
+ * One place with everything that stands in it, a scene of its own. The things are in each of them at the
+ * same pixels, so where two places are laid one over the other the things stay sharp and only the light on
+ * them passes with the landscape (D-1490).
+ */
+function standPlace({
+  pictures,
+  look,
+  landscape,
+}: Pick<StageParts, "pictures"> & StagePlace) {
+  const scene = new Scene();
+  const weather = addWeather(scene, look);
+  const { bend } = weather;
+  const releaseStars = addStars(scene, look);
+  const releaseLandscape = addLandscape(scene, {
+    pictures,
+    look,
+    landscape,
+    bend,
+  });
+  const things = addThings(scene, { pictures, look });
+  const light = addLight(scene, { look, landscape });
+  return {
+    scene,
+    look,
+    show: (shown: SceneShown, pixel: number, view: ViewRect) => {
+      things.show(shown, pixel, view);
+      weather.show(shown, pixel, view);
+      light.show(shown);
+    },
+    release() {
+      releaseStars();
+      releaseLandscape();
+      things.release();
+      weather.release();
+      light.release();
+    },
+  };
+}
+
+/** The share of each place where none are given: the first alone. */
+const FIRST_ALONE: readonly number[] = [1];
+
 export const openStage: StageOpener = (parts) => {
   const { canvas, context, onLost, onRegained, onFailed } = parts;
   if (context.isContextLost()) {
@@ -109,21 +163,23 @@ export const openStage: StageOpener = (parts) => {
     return null;
   }
   // Made before the renderer: where a picture is missing, nothing is held yet on the graphics card.
-  const scene = new Scene();
-  const weather = addWeather(scene, parts.look);
-  const { bend } = weather;
-  const releaseStars = addStars(scene, parts.look);
-  const releaseLandscape = addLandscape(scene, { ...parts, bend });
-  const things = addThings(scene, parts);
-  const light = addLight(scene, parts);
+  const { pictures, others = [] } = parts;
+  const stood = [parts, ...others].map(({ look, landscape }) =>
+    standPlace({ pictures, look, landscape }),
+  );
   const camera = createStageCamera();
   dropLogs();
   const renderer = new WebGLRenderer({ canvas, context });
   drawShadows(renderer);
   watchShaders(renderer, onFailed);
-  const finish = createFinish(renderer, parts.look);
+  const places = stood.map((place) => ({
+    ...place,
+    finish: createFinish(renderer, place.look),
+  }));
   const overlay = createOverlay(renderer, parts.look);
   let drawnSize: StageSize | null = null;
+  /** Whether every place has been drawn since the context came. */
+  let allDrawn = false;
 
   /** Fits the canvas to the pixels of the screen; a change of its size empties it. */
   function fit(size: StageSize): void {
@@ -138,12 +194,13 @@ export const openStage: StageOpener = (parts) => {
     renderer.setPixelRatio(density);
     // The stylesheet gives the canvas its size in the page.
     renderer.setSize(width, height, false);
-    finish.fit();
+    for (const { finish } of places) finish.fit();
   }
 
   /** Everything on the graphics card is made anew, so the finish is asked again whether it can work. */
   function regained(): void {
     drawnSize = null;
+    allDrawn = false;
     onRegained();
   }
 
@@ -152,25 +209,38 @@ export const openStage: StageOpener = (parts) => {
   canvas.addEventListener("webglcontextrestored", regained);
 
   return {
-    draw(shown, size, view = USUAL_VIEW) {
+    draw(shown, size, view = USUAL_VIEW, shares = FIRST_ALONE) {
       fit(size);
       const pixel = canvas.width / SCENE.width;
       frameCamera(camera, view);
-      things.show(shown, pixel, view);
-      weather.show(shown, pixel, view);
-      light.show(shown);
-      finish.draw(scene, camera, shown.strengths, view);
+      const drawPlace = (
+        { scene, finish, show }: (typeof places)[number],
+        opacity: number,
+      ) => {
+        show(shown, pixel, view);
+        finish.draw(scene, camera, shown.strengths, view, opacity);
+      };
+      const opacities = opacitiesOf(shares);
+      // The first drawing of a place compiles its shaders and sends its pictures, which would hold up the
+      // passage at the border, so all are drawn with the first picture, which then covers them.
+      if (!allDrawn)
+        places.forEach((place, index) => {
+          if (opacities[index] == null) drawPlace(place, 1);
+        });
+      allDrawn = true;
+      places.forEach((place, index) => {
+        const opacity = opacities[index];
+        if (opacity != null) drawPlace(place, opacity);
+      });
       overlay.draw(shown);
     },
     release() {
       canvas.removeEventListener("webglcontextlost", onLost);
       canvas.removeEventListener("webglcontextrestored", regained);
-      releaseStars();
-      releaseLandscape();
-      things.release();
-      weather.release();
-      light.release();
-      finish.release();
+      for (const place of places) {
+        place.release();
+        place.finish.release();
+      }
       overlay.release();
       // The next stage may open on this canvas and context, so the context is put back as it was given
       // and is not lost on purpose.

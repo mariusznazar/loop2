@@ -2,9 +2,9 @@
  * The scene's host: the one object of the page that owns the canvas of the scene, its pictures, its
  * memory and its loop of frames, a memory of the page that game views built one after another share
  * (D-407, D-532). It decides when a frame is drawn (D-555) and at what times; what the frame holds
- * comes from `scene-timeline.ts` and the drawing from a stage, opened for the map of the scene, the
- * run's own or on a journey that of the land of the tile (`sceneMapOf`): another map takes its place
- * with a new stage on the same context (D-550). It also knows why the scene
+ * comes from `scene-timeline.ts` and the drawing from a stage, opened for the maps the scene may show in
+ * the run, its own or on a journey those of every land (`sceneMapsOf`): a run with other maps gets a new
+ * stage on the same context (D-550). It also knows why the scene
  * cannot be drawn (D-551) and tells the screen when the effect of a moment is over. All it takes from the
  * browser comes in as arguments, so its life is checked without one.
  */
@@ -12,15 +12,16 @@ import { MAPS } from "../sim/data/maps.js";
 import type { MapId } from "../sim/data/maps.js";
 import { shownRun } from "../sim/outing.js";
 import type { GameEvent } from "../sim/run.js";
-import type { GameState } from "../sim/types.js";
+import type { GameState, ShownRun } from "../sim/types.js";
 import { errorWords } from "./last-resort.js";
-import { mapLandscape, mapLook, sceneMapOf } from "./map-landscape.js";
+import { mapLandscape, mapLook, sceneMapsOf } from "./map-landscape.js";
 import type { LandscapeTables } from "./map-landscape.js";
 import type { SceneHour, SceneLook } from "./scene-look.js";
 import type { MomentShown } from "./scene-memory.js";
 import { endEffectBegins } from "./scene-moments.js";
 import { createScenePictures } from "./scene-pictures.js";
 import { createReadings } from "./scene-readings.js";
+import type { SceneSeen } from "./scene-readings.js";
 import type { SceneShown } from "./scene-timeline.js";
 import { STAGE_CONTEXT } from "./stage.js";
 import type { Stage, StageLandscape, StageOpener, StageSize } from "./stage.js";
@@ -226,8 +227,14 @@ function createGuard(failed: (error: unknown) => void) {
   };
 }
 
+/** A map the scene may show, with its landscape. */
+type SceneMap = { id: MapId; landscape: StageLandscape };
+
+const sameMaps = (one: readonly SceneMap[], ids: readonly MapId[]) =>
+  one.length === ids.length && one.every(({ id }, index) => id === ids[index]);
+
 /**
- * The canvas, the pictures, the map of the scene and the stage for it, and the causes for which the
+ * The canvas, the pictures, the maps of the scene and the stage for them, and the causes for which the
  * stage cannot draw.
  */
 function createDrawing(
@@ -237,33 +244,40 @@ function createDrawing(
 ) {
   let canvas: HTMLCanvasElement | null = null;
   let context: WebGL2RenderingContext | null = null;
-  /** The map of the scene with its landscape; null before the first run read. */
-  let map: { id: MapId; landscape: StageLandscape } | null = null;
+  /** The maps the scene may show in the run last read; none before the first. */
+  let maps: readonly SceneMap[] = [];
   let stage: Stage | null = null;
-  /** The map the stage was opened for. */
-  let stageMap: MapId | null = null;
+  /** The maps the stage was opened for. */
+  let stageMaps: readonly SceneMap[] = [];
   /** Each cause that holds with the name of its error, the first one first. */
   const causes = new Map<NotDrawnCause, string>();
 
   const hold = (cause: NotDrawnCause, kind = "none") => {
     causes.set(cause, kind);
   };
+  const shows = (kind: StageLandscape["kind"]) =>
+    maps.some(({ landscape }) => landscape.kind === kind);
   const set = createScenePictures<HTMLImageElement>({
     loadPicture: deps.loadPicture,
     later: deps.later,
     // What ends for a kind the player has left is kept by the loader and changes nothing here.
     onLoaded(kind) {
-      if (kind === map?.landscape.kind) changed();
+      if (shows(kind)) changed();
     },
     onFailed(kind) {
-      if (kind !== map?.landscape.kind) return;
+      if (!shows(kind)) return;
       hold("pictures-missing");
       changed();
     },
   });
-  /** Asks for the pictures the map of the scene still lacks. */
+  /** Asks for the pictures the maps of the scene still lack, so that none is fetched at a border. */
   const load = () => {
-    if (map !== null) set.load(map.landscape.kind);
+    for (const { landscape } of maps) set.load(landscape.kind);
+  };
+  /** The pictures of every map of the scene; null until the last of them has come. */
+  const picturesOfMaps = () => {
+    const sets = maps.map(({ landscape }) => set.of(landscape.kind));
+    return sets.includes(null) ? null : (sets[0] ?? null);
   };
 
   function release(): void {
@@ -304,16 +318,25 @@ function createDrawing(
   return {
     canvas: () => canvas,
     load,
-    /** Takes the map of the scene; true where it is another than before. */
-    follow(id: MapId): boolean {
-      if (id === map?.id) return false;
-      map = { id, landscape: mapLandscape(MAPS[id], deps.landscapes) };
-      // Those that failed were for the map before; this one asks for its own.
+    /** Takes the maps of the run; true where they are others than before. */
+    follow(run: ShownRun): boolean {
+      const ids = sceneMapsOf(run);
+      if (sameMaps(maps, ids)) return false;
+      maps = ids.map((id) => ({
+        id,
+        landscape: mapLandscape(MAPS[id], deps.landscapes),
+      }));
+      // Those that failed were for the run before; this one asks for its own.
       causes.delete("pictures-missing");
       return true;
     },
     /** The stage while it can draw. */
     stage: () => (causes.size === 0 ? stage : null),
+    /** How much of the picture each place of the stage makes, in the order it was given them. */
+    sharesOf: (landscapes: SceneSeen["landscapes"]) =>
+      stageMaps.map(
+        ({ id }) => landscapes.find(({ map }) => map === id)?.share ?? 0,
+      ),
     has: (cause: NotDrawnCause) => causes.has(cause),
     condition(): SceneCondition {
       if (causes.size > 0) return "not-drawn";
@@ -334,20 +357,24 @@ function createDrawing(
       if (context === null) hold("webgl-unavailable");
       load();
     },
-    /** Gives up a stage of another map and opens that of this one once all it draws with is there. */
+    /** Gives up a stage of other maps and opens that of these once all it draws with is there. */
     open() {
-      if (stage !== null && stageMap !== map?.id) release();
+      if (stage !== null && stageMaps !== maps) release();
       if (stage !== null || causes.size > 0) return;
-      if (!canvas || !context || !map) return;
-      const pictures = set.of(map.landscape.kind);
+      if (!canvas || !context) return;
+      const pictures = picturesOfMaps();
       if (!pictures) return;
-      const { id, landscape } = map;
-      const parts = { canvas, context, pictures, landscape };
-      stageMap = id;
+      const parts = { canvas, context, pictures };
+      stageMaps = maps;
       const opened = guard.run(() => {
+        const [first, ...others] = maps.map(({ id, landscape }) => ({
+          landscape,
+          look: deps.readLook(MAPS[id]),
+        }));
         stage = deps.openStage({
           ...parts,
-          look: deps.readLook(MAPS[id]),
+          ...first,
+          others,
           onLost: lost,
           onRegained: regained,
           onFailed: guard.report,
@@ -455,7 +482,8 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
     if (size.width === 0 || size.height === 0) return false;
     const drawn = guard.run(() => {
       const shown = readings.shown();
-      if (shown !== null) stage.draw(shown, size, shown.view);
+      if (shown !== null)
+        stage.draw(shown, size, shown.view, drawing.sharesOf(shown.landscapes));
       return shown;
     });
     if (drawn === null || drawn.value === null) return false;
@@ -467,10 +495,10 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
 
   /** Draws one frame, and goes on frame by frame only while something moves in sight (D-555). */
   function draw(): void {
-    // Props change in sight only (D-1012). The first reading after a hidden tab may bring time that
-    // passed there.
+    // Props and the landscape change in sight only (D-1012, D-1490). The first reading after a hidden tab
+    // may bring time that passed there.
     if (!sight.clear() || drawing.stage() === null)
-      guard.run(() => readings.settleProps(!deps.tabInFront.value()));
+      guard.run(() => readings.settleUnseen(!deps.tabInFront.value()));
     if (drawInstant()) frames.ask();
     else frames.stop();
   }
@@ -528,11 +556,11 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
     return taken?.value === true;
   }
 
-  /** Takes the map of the scene of `state`, where it holds a run; null where that fails. */
-  function followMap(state: GameState): { value: boolean } | null {
+  /** Takes the maps of the scene of `state`, where it holds a run; null where that fails. */
+  function followMaps(state: GameState): { value: boolean } | null {
     return guard.run(() => {
       const run = shownRun(state);
-      return run !== null && drawing.follow(sceneMapOf(run));
+      return run !== null && drawing.follow(run);
     });
   }
 
@@ -540,8 +568,8 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
   function tryAgain(): void {
     const failed = drawing.has("scene-error");
     drawing.retry();
-    // A run read while a fault of the scene held may be of another map.
-    if (latest !== null) followMap(latest.state);
+    // A run read while a fault of the scene held may be of other maps.
+    if (latest !== null) followMaps(latest.state);
     drawing.prepare();
     if (failed && latest !== null) take(latest.state, latest.events);
     conditionChanged();
@@ -600,7 +628,7 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
         if (fresh && endEffectBegins(events)) ends.tell();
         return;
       }
-      const moved = followMap(state);
+      const moved = followMaps(state);
       // Entering a map asks for its pictures; off the screen the next entry does.
       if (moved?.value && sight.entered()) drawing.load();
       if (moved === null || !take(state, events)) return;

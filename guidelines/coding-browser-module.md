@@ -105,11 +105,13 @@ Czytaj również ogólne wytyczne kodowania.
 | `src/browser/view/scene-fight.ts` | copy | — |
 | `src/browser/view/scene-figure.ts` | copy | — |
 | `src/browser/view/scene-gathering.ts` | copy | — |
+| `src/browser/view/scene-going.ts` | copy | — |
 | `src/browser/view/scene-host.ts` | copy | — |
 | `src/browser/view/scene-look.ts` | copy | — |
 | `src/browser/view/scene-memory.ts` | copy | — |
 | `src/browser/view/scene-moments.ts` | copy | — |
 | `src/browser/view/scene-movement.ts` | copy | — |
+| `src/browser/view/scene-passage.ts` | copy | — |
 | `src/browser/view/scene-picture.ts` | copy | — |
 | `src/browser/view/scene-pictures.ts` | copy | — |
 | `src/browser/view/scene-readings.ts` | copy | — |

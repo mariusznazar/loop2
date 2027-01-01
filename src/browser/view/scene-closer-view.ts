@@ -5,6 +5,7 @@
  * imported.
  */
 import { SCENE } from "../sim/data/scene.js";
+import { easedShare, goneAt, type Going } from "./scene-going.js";
 import type { SceneTimes } from "./scene-memory.js";
 import type { ScenePoint, SceneStanding } from "./scene-sprite.js";
 
@@ -39,14 +40,7 @@ export type ViewReading = {
 };
 
 /** The view between two readings: its move, and how much of it had passed at the last one. */
-export type CloserView = {
-  from: ViewRect;
-  to: ViewRect;
-  /** The milliseconds of the move that had passed at `times`. */
-  gone: number;
-  standing: SceneStanding;
-  times: SceneTimes;
-};
+export type CloserView = Going & { from: ViewRect; to: ViewRect };
 
 /** The closer rectangle round a middle, inside the scene, its lower edge on the scene's. */
 function closerAt(middle: number): ViewRect {
@@ -56,20 +50,9 @@ function closerAt(middle: number): ViewRect {
   return { x, y: SCENE.height - height, width, height };
 }
 
-/**
- * How much of the move has passed at the times. It runs on the scene time while time goes, stands in
- * the player's pause and runs on the time of the moment at a stop, by the standing since the reading.
- */
-function goneAt(view: CloserView, times: SceneTimes): number {
-  if (view.standing === "paused") return view.gone;
-  const clock = view.standing === "going" ? "scene" : "moment";
-  return Math.min(view.gone + times[clock] - view.times[clock], MOVE_MS);
-}
-
-/** The rectangle the move shows when so much of it has passed, starting and ending slowly. */
+/** The rectangle the move shows when so much of it has passed. */
 function along({ from, to }: CloserView, gone: number): ViewRect {
-  const share = gone / MOVE_MS;
-  const eased = share * share * (3 - 2 * share);
+  const eased = easedShare(gone, MOVE_MS);
   const between = (a: number, b: number) => a + (b - a) * eased;
   return {
     x: between(from.x, to.x),
@@ -91,7 +74,7 @@ export function viewRead(
     middle !== null && (standing === "going" || standing === "paused");
   const to = close ? closerAt(middle) : USUAL_VIEW;
   if (before === null) return { from: to, to, gone: MOVE_MS, standing, times };
-  const gone = goneAt(before, times);
+  const gone = goneAt(before, times, MOVE_MS);
   if (to.x === before.to.x && to.width === before.to.width)
     return { ...before, gone, standing, times };
   return { from: along(before, gone), to, gone: 0, standing, times };
@@ -111,7 +94,7 @@ export function viewSeen(
   instant: SceneTimes & { reducedMotion: boolean },
 ): ViewRect {
   if (instant.reducedMotion) return USUAL_VIEW;
-  return along(view, goneAt(view, instant));
+  return along(view, goneAt(view, instant, MOVE_MS));
 }
 
 /** Where a place of the scene lies in the frame that shows the rectangle. */
