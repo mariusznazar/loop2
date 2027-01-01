@@ -8,7 +8,7 @@ import { RESOURCES } from "../sim/data/resources.js";
 import type { ResourceId } from "../sim/data/resources.js";
 import { fedTile } from "../sim/fed.js";
 import { sameHex, tileLabel } from "../sim/hex.js";
-import { comesBefore } from "../sim/journey-paths.js";
+import { BESIDE, comesBefore } from "../sim/journey-paths.js";
 import { revealedTile, type JourneyWorld } from "../sim/journey-world.js";
 import { shownRun } from "../sim/outing.js";
 import type { GameState, Hex, ShownRun } from "../sim/types.js";
@@ -64,16 +64,6 @@ export type SeenTile = {
   /** The land of a revealed tile of a journey. */
   land?: LandId;
 };
-
-/** The steps from a tile to the six beside it. */
-const BESIDE: readonly Hex[] = [
-  { q: 0, r: -1 },
-  { q: 1, r: -1 },
-  { q: -1, r: 0 },
-  { q: 1, r: 0 },
-  { q: -1, r: 1 },
-  { q: 0, r: 1 },
-];
 
 /** A place of a journey with its offset column and row, counted from the camp at (0, 0). */
 const placed = (at: Hex) => ({
