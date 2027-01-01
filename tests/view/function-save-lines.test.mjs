@@ -186,7 +186,7 @@ test("the window „Zacznij od nowa” says that „Programy” takes the functi
   // decision: D-1150 "„Programy” of „Zacznij od nowa” (D-402) removes the functions with the programs, the window says so, and the map run and the earning loops go on with their copies"
   assert.equal(
     START_ANEW_FIELDS.find(({ key }) => key === "programs").explanation,
-    "Zostaje jeden pusty program na start, a funkcje znikają razem z programami. Trwająca wyprawa i pętle idą dalej ze swoją kopią programu i funkcji.",
+    "Zostaje jeden pusty program na start, a funkcje znikają razem z programami. Trwająca wyprawa, podróż i pętle idą dalej ze swoją kopią programu i funkcji.",
   );
 });
 
