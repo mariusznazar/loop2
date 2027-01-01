@@ -172,9 +172,11 @@ test("the animation of the pick holds the journey in its pause, not the map run 
       },
     },
   );
-  await onJourneyLayer(twoRules, "programList", async ({ store }) => {
+  await onJourneyLayer(twoRules, "programList", async ({ store, document }) => {
     assert.equal(store.hints.standing()?.id, "pickAnimation", "precondition");
     assert.equal(store.get().journey.paused, true);
     assert.equal(store.get().paused, false);
+    // The hint speaks of the character of the journey, Ala, not of Ola of the map run.
+    assert.match(document.body.textContent, /Jak Ala wybiera/u);
   });
 });

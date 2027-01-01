@@ -318,12 +318,15 @@ function watchMarks(
 }
 
 /**
- * The name of the character the screen speaks of: that of the screen Postać or of the map run, else of the map run
- * going on.
+ * The name of the character the screen speaks of: that of the screen Postać, of the map run or of the journey, else
+ * of the map run going on.
  */
 function characterName(state: GameState, screen: Screen | null): string | null {
   const id =
-    screen !== null && (screen.kind === "character" || screen.kind === "run")
+    screen !== null &&
+    (screen.kind === "character" ||
+      screen.kind === "run" ||
+      screen.kind === "journey")
       ? screen.characterId
       : state.run?.character.id;
   if (id === undefined) return null;
