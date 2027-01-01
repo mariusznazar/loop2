@@ -14,10 +14,11 @@ repository of loop2: no script, no frame, no snapshot, no screenshot. The perman
 browser stand apart, in `tests/browser/`, and `npm test` runs them (D-75, D-88, D-405). They hold
 the measure of every screen and of the login card in both layouts, the tabs while a screen scrolls,
 a rule dragged to another group, a copied rule group in sight under the tabs of the phone layout, the
-focus after a change of the address, a save whose answer was lost, and the window „Autorzy grafiki”
-scrolled, its „✕” on no text of its list. You still look at what no test of them sees: whether the
-changed screen looks right and reads well, its other states, the motion, and every act of the player
-outside that list. Passed tests are no look at the screen. A defect you mend that only a browser shows gets a scenario there
+focus after a change of the address, a save whose answer was lost, the card with the drawing of the
+map of a journey keeping its height, and the table under it its place, as other tiles are marked in
+the computer layout, and the window „Autorzy grafiki” scrolled, its „✕” on no text of its list. You
+still look at what no test of them sees: whether the changed screen looks right and reads well, its
+other states, the motion, and every act of the player outside that list. Passed tests are no look at the screen. A defect you mend that only a browser shows gets a scenario there
 (`guidelines/testing.md`, the recipe of the level browser test). A screenshot you
 show the human goes to the public repository `github.com/mariusznazar/screenshots` and reaches the
 description of the request as an image (section "Show a screenshot to the human"); the rest of its
