@@ -131,6 +131,7 @@ test("the actions stand in seven named groups, in the order of the data", () => 
       ["spells", "Czary"],
     ],
   );
+  // decision: D-290 "„Idź — obóz” stands right after „Idź — podopieczni” in Ruch."
   assert.deepEqual(valuesOf(groups, "move"), [
     "explore",
     "wander",
