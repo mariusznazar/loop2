@@ -15,6 +15,7 @@ import { DOCUMENT_OF_50 } from "./carried-document-50.mjs";
 import { DOCUMENT_OF_51 } from "./carried-document-51.mjs";
 import { DOCUMENT_OF_52 } from "./carried-document-52.mjs";
 import { DOCUMENT_OF_53 } from "./carried-document-53.mjs";
+import { DOCUMENT_OF_55 } from "./carried-document-55.mjs";
 import { DOCUMENT, WITH_JOURNEY } from "./saved-game-fixture.mjs";
 
 /** The real moment of the carrying, after the save of every document here. */
@@ -348,7 +349,7 @@ test("a carried game of version 52 on or the current one keeps the pace of journ
     "precondition: the pace of a new game is another one",
   );
   assert.equal(carriedOf(WITH_JOURNEY).state.journeyPace, 2);
-  for (const paced of [DOCUMENT_OF_52, DOCUMENT_OF_53])
+  for (const paced of [DOCUMENT_OF_52, DOCUMENT_OF_53, DOCUMENT_OF_55])
     assert.equal(carriedOf(paced).state.journeyPace, 2, `${paced.version}`);
   for (const older of [DOCUMENT_OF_49, DOCUMENT_OF_50, DOCUMENT_OF_51])
     assert.equal(carriedOf(older).state.journeyPace, 1, `${older.version}`);
@@ -367,6 +368,7 @@ for (const document of [
   DOCUMENT_OF_51,
   DOCUMENT_OF_52,
   DOCUMENT_OF_53,
+  DOCUMENT_OF_55,
 ])
   test(`a journey of version ${document.version} that goes on ends as one of the current version does`, () => {
     const older = carriedOf(document);
@@ -392,6 +394,7 @@ test("a carried game with „Las — głębiej” solved knows „Idź — obóz
     DOCUMENT_OF_51,
     DOCUMENT_OF_52,
     DOCUMENT_OF_53,
+    DOCUMENT_OF_55,
     WITH_JOURNEY,
   ]) {
     const without = carriedOf(document);
@@ -412,4 +415,38 @@ test("a carried game with „Las — głębiej” solved knows „Idź — obóz
     game.understanding.actions.unshift("walkToCamp");
   });
   assert.equal(knows(held), 1);
+});
+
+// invariant: saved-game-reader
+// decision: D-548 "Where that map is solved it adds „Wędruj” and the conditions „Odległość od obozu”, „Najdalej w tej podróży” and „Jestem w” as well."
+// decision: D-118 "A load of an older saved game state and a reset of „Odkrycia” give them with no announcement."
+// decision: D-1575 "The player gets these actions and conditions at the solving of „Las — głębiej”, which opens the journeys, and where that map is already solved, at the load of the game."
+test("a carried game with „Las — głębiej” solved knows „Wędruj” and the three conditions of a journey, with no announcement", () => {
+  const conditions = ["campDistanceBelow", "farthestBelow", "inLand"];
+  const without = (game) => {
+    const held = game.understanding;
+    held.actions = held.actions.filter((kind) => kind !== "wander");
+    held.conditions = held.conditions.filter((id) => !conditions.includes(id));
+  };
+  const known = ({ state }) =>
+    ["wander", ...conditions].filter(
+      (id) =>
+        state.understanding.actions.includes(id) ||
+        state.understanding.conditions.includes(id),
+    );
+  for (const document of [DOCUMENT_OF_52, DOCUMENT_OF_55, WITH_JOURNEY]) {
+    const unsolved = carriedOf(document, without);
+    assert.deepEqual(known(unsolved), [], `${document.version}`);
+    const solved = carriedOf(document, (game) => {
+      without(game);
+      game.solvedMaps.push("forestDeep");
+    });
+    assert.deepEqual(known(solved), ["wander", ...conditions]);
+    assert.equal(solved.state.discovery, null);
+    for (const list of ["actions", "conditions"])
+      assert.equal(
+        solved.state.knowledgeSeen[list],
+        unsolved.state.knowledgeSeen[list],
+      );
+  }
 });

@@ -66,7 +66,7 @@ import { mapRun } from "./outing.js";
 import { programById } from "./program-lookup.js";
 import { withRecipe } from "./map-recipe.js";
 import { mixSeed } from "./random.js";
-import { tilesToCamp } from "./journey-tiles.js";
+import { reached } from "./journey-tiles.js";
 import { isOnJourney } from "./loop-state.js";
 import { mapRunEnded } from "./run-end.js";
 import { nextRecord, recordOf, startRecord } from "./run-record.js";
@@ -764,8 +764,6 @@ export type Span<Run extends OutingRun = MapRun> = {
   events: GameEvent[];
   /** Of the last fight resolved in the span. */
   fought: Fought;
-  /** The largest distance from the camp a journey was at after a minute of the span; 0 for a map run. */
-  farthest: number;
 };
 
 /** A run as the state of the game holds it, with what its minutes read and count beside it. */
@@ -806,7 +804,6 @@ export function passMinutes<Run extends OutingRun>(
   let program = programNow();
   let revealed: Understanding | null = null;
   let faults = faultSearch(state, start, carriedOut());
-  let farthest = 0;
   for (let minute = 0; minute < minutes; minute += 1) {
     const stepped = minuteBeforePick(run, map);
     events.push(...stepped.events);
@@ -866,9 +863,8 @@ export function passMinutes<Run extends OutingRun>(
     events.push(...ending);
     record = nextRecord(record, run, finished.run);
     run = finished.run;
-    // Read after every minute, so that a span does not skip a tile the character stood on.
-    if ("world" in run)
-      farthest = Math.max(farthest, tilesToCamp(run.character.at));
+    // Counted after every minute, so that the picks of a span read the tiles it has stood on.
+    run = reached(run);
     if (revealed) {
       const left = withFirstTools(
         current,
@@ -899,7 +895,6 @@ export function passMinutes<Run extends OutingRun>(
     revealed,
     events,
     fought,
-    farthest,
   };
 }
 

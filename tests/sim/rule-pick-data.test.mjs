@@ -50,6 +50,10 @@ test("each condition names the group of the pick it stands in", () => {
     dishBelow: "body",
     // D-290 places the condition „Czas do możliwej napaści” in „Inne”, last of that group.
     attackPossibleWithin: "other",
+    // D-290 places the three conditions of a journey at the end of „Teren”.
+    campDistanceBelow: "terrain",
+    farthestBelow: "terrain",
+    inLand: "terrain",
   });
 });
 
@@ -76,6 +80,9 @@ test("each condition names what it points at: a resource, an item, a place of th
     emptyPlace: "gear",
     dishBelow: "none",
     attackPossibleWithin: "none",
+    campDistanceBelow: "none",
+    farthestBelow: "none",
+    inLand: "land",
   };
   assert.deepEqual(fieldOf(CONDITIONS, "target"), expected);
   for (const [id, target] of Object.entries(expected)) {

@@ -300,6 +300,9 @@ test("a click on the row of a condition unfolds under it the names of the four g
         "Ognisko tutaj",
         "Czas palenia pieca",
         "Piec tutaj",
+        "Odległość od obozu",
+        "Najdalej w tej podróży",
+        "Jestem w",
       ],
       ["Kiedy spełniony", "Liczba", "Cel warunku"],
     ],
@@ -426,6 +429,9 @@ test("a click on the name of a group shows its cells and changes no rule, and a 
       "Ognisko tutaj",
       "Czas palenia pieca",
       "Piec tutaj",
+      "Odległość od obozu",
+      "Najdalej w tej podróży",
+      "Jestem w",
     ]);
     assert.equal(shown.commits.length, 0, "a name of a group changes no rule");
     assert.deepEqual(conditionOf(shown), STICKS_BELOW_8);
@@ -1184,5 +1190,49 @@ test("a click on the row of a rule opens its editing with no pick open", async (
     assert.ok(game.root.querySelector(".rule-panel"), "the editing opened");
     assert.equal(conditionOpen(game.root), null, "with no pick open");
     assert.equal(gridOf(game.root, "Czynność"), null);
+  });
+});
+
+const journeysOpened = () => ({
+  ...newKnowingGame(),
+  solvedMaps: ["forestDeep"],
+});
+
+test("a pick of a land writes it into the condition „Jestem w” of the rule", async () => {
+  // decision: D-306 "Each pick changes the rule at once"
+  await withPage(async (page) => {
+    const shown = await mountPanel(
+      page,
+      programWith({ kind: "inLand", land: "forest" }, EXPLORE),
+      undefined,
+      { state: journeysOpened() },
+    );
+    await press(rowsOf(page.root)[0]);
+    await press(cellNamed(conditionOpen(page.root), "Pustkowie"));
+    assert.deepEqual(conditionOf(shown), {
+      kind: "inLand",
+      land: "wasteland",
+    });
+  });
+});
+
+test("a pick of a direction of „Wędruj” changes the rule, and the field of the action reads it", async () => {
+  // decision: D-443 "A rule with „Wędruj” names no thing and says where it goes"
+  // decision: D-443 "The rule, the chronicle and „Teraz” write the first as „Wędruj” alone and the second as „Wędruj — dalej od obozu”."
+  await withPage(async (page) => {
+    const shown = await mountPanel(
+      page,
+      programWith(ALWAYS, { kind: "wander" }),
+      undefined,
+      { state: journeysOpened() },
+    );
+    const field = () => actionRowOf(page.root).textContent;
+    await openAction(page);
+    await press(cellNamed(panelOf(page.root), "Dalej od obozu"));
+    assert.deepEqual(actionOf(shown), { kind: "wander", away: true });
+    assert.match(field(), /Wędruj — dalej od obozu/);
+    await press(cellNamed(panelOf(page.root), "Gdziekolwiek"));
+    assert.deepEqual(actionOf(shown), { kind: "wander" });
+    assert.doesNotMatch(field(), /dalej od obozu/);
   });
 });

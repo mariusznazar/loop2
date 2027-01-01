@@ -104,7 +104,7 @@ tej pętli jest `null` (D-241),
 razem z `nextFunctionId` w grze, `journey` w grze, czyli podróż, `functions` razem z `baseFunctions` w kopii przebiegu,
 `variables` razem z `nextVariableId` w funkcji, `values` w użyciu funkcji i znaki
 `thingVariable` i `numberVariable` w regułach funkcji, niżej, `besides` w „Idź”, czyli
-dalsze rzeczy tej czynności, D-1230), tylko własne klucze, liczby
+dalsze rzeczy tej czynności, D-1230, i `away` w „Wędruj”, czyli „Dalej od obozu”, o wartości `true`, D-375), tylko własne klucze, liczby
 o zakresie swojego typu, identyfikatory z danych, odwołania, za którymi idzie
 symulacja, brak luk w listach i liczba egzemplarzy równa egzemplarzom w
 miejscach, w których stoją. Do budowy dokumentu należy też zgodność pól tego

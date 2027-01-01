@@ -11,6 +11,7 @@ import { DISCOVERABLE_ITEMS } from "../sim/understanding.js";
 import type { SolvingRequirement } from "../sim/solving.js";
 import { archetypeWords } from "./archetype-words.js";
 import { capitalized } from "./capitalized.js";
+import { actionSentence } from "./rule-sentence.js";
 
 const PAUSED_SUFFIX = " (pauza)";
 
@@ -101,6 +102,23 @@ function discoveredCreatureName(
 }
 
 /**
+ * The names of the discovered actions. With „Idź — obóz”, which the journeys alone bring into a
+ * discovery, comes the whole of „Wędruj” (D-118), so its new direction is named, to a player who knew
+ * the action too.
+ */
+function discoveredActions(actions: Understanding["actions"]): string[] {
+  if (!actions.includes("walkToCamp"))
+    return actions.map((kind) => ACTIONS[kind].label);
+  return (Object.keys(ACTIONS) as Understanding["actions"])
+    .filter((kind) => kind === "wander" || actions.includes(kind))
+    .map((kind) =>
+      kind === "wander"
+        ? actionSentence({ kind, away: true })
+        : ACTIONS[kind].label,
+    );
+}
+
+/**
  * The text of the band of a discovery for what a game minute revealed: „Odkryto: ” and the labels
  * of the actions and the names of the items, the campfire's and the furnace's included, then „Poznano: ” and the words
  * of the archetypes met (D-122, D-345), then „ W regułach można teraz sprawdzić: ” and the
@@ -112,7 +130,7 @@ function discoveredCreatureName(
 export function discoveryText(discovery: Understanding): string {
   const recipes = discovery.items.filter(isRecipe);
   const found = [
-    ...discovery.actions.map((kind) => ACTIONS[kind].label),
+    ...discoveredActions(discovery.actions),
     ...discovery.items.filter((id) => !isRecipe(id)).map(discoveredItemName),
     ...discovery.creatures.map(discoveredCreatureName),
     ...discovery.trees.map((id) => `drzewo umiejętności ${SKILLS[id].name}`),

@@ -195,6 +195,7 @@ export function newJourneyRun(
   return pickActivity(
     {
       world: newJourneyWorld(seed),
+      farthest: 0,
       ...startingRunBody(seed, characterId, CAMP, options),
     },
     program,

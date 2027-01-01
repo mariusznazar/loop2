@@ -868,6 +868,9 @@ test("every program the editor builds passes setProgram, before sending and duri
     "awayFromCampfire",
     "furnaceLeftBelow",
     "awayFromFurnace",
+    "campDistanceBelow",
+    "farthestBelow",
+    "inLand",
     "emptyPlace",
     "dishBelow",
     "attackPossibleWithin",
@@ -1271,6 +1274,7 @@ test("the actions of the pick stand in seven named groups, in the order of D-290
 });
 
 test("the conditions of the pick stand in four named groups, in the order of D-290", () => {
+  // decision: D-290 "„Odległość od obozu”, „Najdalej w tej podróży” and „Jestem w” stand in this order right after „Piec tutaj” at the end of Teren."
   // decision: D-290 "The pick of a condition sets the conditions in four named groups: Ciało — Temperatura, Sytość, Zdrowie, Energia natury, Miejsce wyposażenia; Plecak — Zapas, Wolne miejsca w plecaku; Teren — Tu leży, Czas palenia ogniska, Ognisko tutaj; and Inne — Zawsze, Zdrowie przeciwnika."
   // decision: D-290 "„Ugotuj” and „Ugotuj w garnku” stand in this order right after „Zjedz” in Żywność, and the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało."
   // decision: D-376 "Every character has „Działanie potrawy”: 0 to 480 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1023), 0 where none works."
@@ -1303,6 +1307,9 @@ test("the conditions of the pick stand in four named groups, in the order of D-2
           "Ognisko tutaj",
           "Czas palenia pieca",
           "Piec tutaj",
+          "Odległość od obozu",
+          "Najdalej w tej podróży",
+          "Jestem w",
         ],
       ],
       [

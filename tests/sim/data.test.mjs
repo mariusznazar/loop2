@@ -1429,6 +1429,9 @@ test("each action names its group and each condition its group in the pick", () 
     awayFromCampfire: "terrain",
     furnaceLeftBelow: "terrain",
     awayFromFurnace: "terrain",
+    campDistanceBelow: "terrain",
+    farthestBelow: "terrain",
+    inLand: "terrain",
     emptyPlace: "body",
     // D-290 places the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało.
     dishBelow: "body",
@@ -1484,6 +1487,9 @@ test("each condition carries its name, the words of its two directions and its g
     ],
     furnaceLeftBelow: ["Czas palenia pieca", "terrain", ...below],
     awayFromFurnace: ["Piec tutaj", "terrain", "nie ma", "jest", "opposite"],
+    campDistanceBelow: ["Odległość od obozu", "terrain", ...below],
+    farthestBelow: ["Najdalej w tej podróży", "terrain", ...below],
+    inLand: ["Jestem w", "terrain"],
     opponentHealthBelow: ["Zdrowie przeciwnika", "other", ...below],
     opponentPrepares: ["Przeciwnik szykuje", "other"],
     attackPossibleWithin: ["Czas do możliwej napaści", "other", ...below],
@@ -1542,6 +1548,10 @@ test("each condition suggests the action it writes or the group it opens in each
     awayFromCampfire: { plain: "fire", opposite: "fire" },
     furnaceLeftBelow: { plain: "fire" },
     awayFromFurnace: { plain: "fire", opposite: "fire" },
+    // D-988: „Odległość od obozu” opens „Ruch” in either direction, and „Jestem w” suggests nothing.
+    campDistanceBelow: { plain: "move", opposite: "move" },
+    farthestBelow: { plain: "move", opposite: "move" },
+    inLand: undefined,
     emptyPlace: { plain: "combat" },
     // D-988: „Działanie potrawy” below a number opens „Żywność”, and „co najmniej” suggests nothing.
     dishBelow: { plain: "food" },
@@ -1604,6 +1614,17 @@ test("each condition that takes a number carries its unit, save „Wolne miejsca
       // Free places of the backpack are a bare count: „Wolne miejsca w plecaku poniżej 1”.
       if (id === "backpackRoomBelow") {
         assert.equal("unit" in condition, false, `${id} has a unit`);
+        continue;
+      }
+      // decision: D-1578 "„Odległość od obozu” takes a number from 0 to 200 in steps of 1, with 10 at first and with no unit"
+      // decision: D-1579 "In its numbers, its directions, its lack of a unit and its standing on no game map it is as „Odległość od obozu” (D-1578)."
+      if (id === "campDistanceBelow" || id === "farthestBelow") {
+        assert.equal("unit" in condition, false, `${id} has a unit`);
+        assert.deepEqual(
+          numberFields.map((field) => condition[field]),
+          [10, 0, 200, 1],
+          id,
+        );
         continue;
       }
       assert.equal(
@@ -3303,8 +3324,10 @@ test("every action and condition stands in exactly one row, „Zdrowie” in two
     if (id === "explore" || id === "walkToCamp") continue;
     assert.equal(revealing(action).length, 1, `action ${id}`);
   }
+  // The conditions of a journey come with the journeys too, as „Idź — obóz” does (D-118).
+  const ofJourneys = ["campDistanceBelow", "farthestBelow", "inLand"];
   for (const [id, condition] of Object.entries(CONDITIONS)) {
-    if (id === "always") continue;
+    if (id === "always" || ofJourneys.includes(id)) continue;
     // D-143: the gathered moss or the first attack brings „Zdrowie”.
     const rows = id === "healthBelow" ? 2 : 1;
     assert.equal(revealing(condition).length, rows, `condition ${id}`);
@@ -3326,7 +3349,9 @@ test("every action and condition stands in exactly one row, „Zdrowie” in two
   assert.deepEqual(
     [...tableConditions].sort(),
     [
-      ...Object.keys(CONDITIONS).filter((id) => id !== "always"),
+      ...Object.keys(CONDITIONS).filter(
+        (id) => id !== "always" && !ofJourneys.includes(id),
+      ),
       "healthBelow",
     ].sort(),
   );

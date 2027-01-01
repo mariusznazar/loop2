@@ -53,6 +53,8 @@ import {
   checkWalk,
 } from "./variable-check.js";
 import { namedResources } from "./walk-things.js";
+import { checkWander } from "./wander.js";
+import { checkLand } from "./surroundings.js";
 
 /**
  * The program check's refusal of a value outside the closed lists, told apart from a fault of the
@@ -369,6 +371,8 @@ function checkKind(
     case "healthBelow":
     case "opponentHealthBelow":
     case "attackPossibleWithin":
+    case "campDistanceBelow":
+    case "farthestBelow":
       return {
         kind,
         value: reading.number(kind, value.value),
@@ -381,6 +385,8 @@ function checkKind(
       return { kind: "emptyPlace", place: reading.place(value.place) };
     case "opponentPrepares":
       return { kind: "opponentPrepares", move: checkMoveKind(value.move) };
+    case "inLand":
+      return { kind: "inLand", land: checkLand(value.land, refuse) };
     default:
       throw new ProgramCheckError(
         `program: condition kind ${shown(kind satisfies never)} is not on the closed list`,
@@ -528,7 +534,7 @@ export function checkAction(
     case "explore":
       return { kind: "explore" };
     case "wander":
-      return { kind: "wander" };
+      return checkWander(value, refuse);
     case "walkTo":
       return checkWalk(
         value,

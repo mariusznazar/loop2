@@ -9,12 +9,14 @@ import type { Understanding } from "./types.js";
 export type JourneyLessons = Pick<Understanding, "actions" | "conditions">;
 
 /**
- * What the journeys teach: „Idź — obóz”, which leads the character of a journey home (D-118). An entry
- * added here is held by no new game, and is learned and announced as this one is.
+ * What the journeys teach (D-118): „Idź — obóz”, which leads the character of a journey home, the
+ * whole of „Wędruj” with its directions, and the conditions that read where a journey stands and has been. An
+ * entry added here is held by no new game before its own event, and is learned and announced as these
+ * are.
  */
 export const JOURNEY_LESSONS: Readonly<JourneyLessons> = {
-  actions: ["walkToCamp"],
-  conditions: [],
+  actions: ["wander", "walkToCamp"],
+  conditions: ["campDistanceBelow", "farthestBelow", "inLand"],
 };
 
 /** Whether the solving of the map `mapId` is what opens the journeys (D-1471). */

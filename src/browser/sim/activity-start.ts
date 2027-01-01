@@ -2,7 +2,7 @@ import { movesCharacter, type MoveAction } from "./action-kinds.js";
 import { BALANCE } from "./data/balance.js";
 import { campfiresStarted } from "./cooking.js";
 import { stepToCamp } from "./camp-walk.js";
-import { groundTile, tilesBeside } from "./ground.js";
+import { groundTile } from "./ground.js";
 import { chooseActivity } from "./program.js";
 import { nextRandom } from "./random.js";
 import { actionMinutes, actionTarget, dataMinutes } from "./skills.js";
@@ -14,6 +14,7 @@ import {
   walkTarget,
 } from "./walk-targets.js";
 import { namedResources } from "./walk-things.js";
+import { wanderCandidates } from "./wander.js";
 import type {
   Activity,
   CurrentActivity,
@@ -49,9 +50,7 @@ function stepOnto(run: StartingRun, next: Hex): Step {
 function stepOf(run: StartingRun, action: MoveAction): Step {
   switch (action.kind) {
     case "wander": {
-      const around = tilesBeside(run, run.character.at);
-      const unrevealed = around.filter((tile) => !tile.revealed);
-      const candidates = unrevealed.length > 0 ? unrevealed : around;
+      const candidates = wanderCandidates(run, action.away === true);
       const draw = nextRandom(run.wanderRandom);
       const target = candidates[Math.floor(draw.value * candidates.length)];
       return { ...stepOnto(run, target.at), wanderRandom: draw.state };

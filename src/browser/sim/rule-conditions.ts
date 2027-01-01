@@ -34,6 +34,8 @@ export type RuleConditionFault =
       /** The side in the opposite direction. */
       opposite: PlacedCondition;
     }
+  /** Two „Jestem w” with different lands, in the order of reading. */
+  | { kind: "contradictory"; lands: [PlacedCondition, PlacedCondition] }
   | { kind: "covered"; by: RuleId };
 
 /** The most alternatives a condition is read as; past it there is no answer. */
@@ -63,6 +65,8 @@ const LOWEST_READ: Record<BelowKind, number | null> = {
   healthBelow: 0,
   opponentHealthBelow: 0,
   attackPossibleWithin: 0,
+  campDistanceBelow: 0,
+  farthestBelow: 0,
 };
 
 function isBelow(condition: Condition): condition is BelowCondition {
@@ -129,9 +133,11 @@ export function conditionAlternatives(
 type Contradiction = Extract<RuleConditionFault, { kind: "contradictory" }>;
 
 /** The order in which pairs are named: within the group, within the rule, then one from each. */
-function pairRank({ plain, opposite }: Contradiction): number {
-  if (plain.place !== opposite.place) return 2;
-  return plain.place === "group" ? 0 : 1;
+function pairRank(pair: Contradiction): number {
+  const [one, other] =
+    "lands" in pair ? pair.lands : [pair.plain, pair.opposite];
+  if (one.place !== other.place) return 2;
+  return one.place === "group" ? 0 : 1;
 }
 
 /** What a condition points at; undefined for a kind that points at nothing. */
@@ -139,6 +145,7 @@ function pointedAt(condition: Condition): string | undefined {
   if ("resource" in condition) return condition.resource;
   if ("item" in condition) return condition.item;
   if ("move" in condition) return condition.move;
+  if ("land" in condition) return condition.land;
   return "place" in condition ? condition.place : undefined;
 }
 
@@ -152,6 +159,24 @@ function exclude(plain: Condition, opposite: Condition): boolean {
   if (!readsSame(plain, opposite)) return false;
   if (!("value" in plain && "value" in opposite)) return true;
   return opposite.value >= plain.value;
+}
+
+/** The pairs of an alternative that name two lands, which no character stands in at once. */
+function landPairs(alternative: ConditionAlternative): Contradiction[] {
+  const named = alternative.flatMap((each) =>
+    each.condition.kind === "inLand"
+      ? [{ placed: each, land: each.condition.land }]
+      : [],
+  );
+  return named.flatMap((one, index) =>
+    named
+      .slice(index + 1)
+      .filter((other) => other.land !== one.land)
+      .map((other) => ({
+        kind: "contradictory" as const,
+        lands: [one.placed, other.placed] as [PlacedCondition, PlacedCondition],
+      })),
+  );
 }
 
 /** The pair of an alternative that no value fulfils, the first by `pairRank`; null where none. */
@@ -169,7 +194,9 @@ export function contradictionIn(
         opposite,
       }));
   });
-  const [first] = pairs.sort((one, other) => pairRank(one) - pairRank(other));
+  const [first] = [...pairs, ...landPairs(alternative)].sort(
+    (one, other) => pairRank(one) - pairRank(other),
+  );
   return first ?? null;
 }
 
