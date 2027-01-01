@@ -227,6 +227,8 @@ test("a blow of a fight counts by the same rule", () => {
       creatureId: "wolf",
       attackMinute: minute,
       resolveMinute: minute + 1,
+      // The tile the character fights on, `at` below.
+      tilesToCamp: 2,
     };
     return advanceJourney(
       withJourney(gone, {

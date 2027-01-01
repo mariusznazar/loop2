@@ -1195,7 +1195,6 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Okno „Autorzy grafiki” ma nagłówek „Autorzy grafiki” i listę rozwiniętą bez drugiego zwijania; przy otwarciu fokus bierze okno, po zamknięciu odnośnik „Autorzy grafiki”. Powód: okno pokazuje całą sekcję (D-27).
 - Linia podróży na karcie postaci, „Podróże: najdalej 31 kafelków, z powrotem 18”, stoi pod wszystkim, co karta mówi o bieżącym zajęciu postaci, z „Zatrzymaj” włącznie, a nad raportem i przyciskiem na dole; przy „Najdalej” równym 0 nie stoi. Powód: rekordy mówią o postaci, nie o jej zajęciu, więc stoją po nim (D-447, D-1531).
 
-
 ### The screen Postać
 
 - **Decision:** D-445 · D-446 · D-170 · D-447 · D-454 · D-456 · D-461 · D-462 · D-467 · D-471 · D-474 · D-481 · D-58 · D-144 · D-199 · D-200 · D-492 · D-494 · D-496 · D-513 · D-217 · D-218 · D-244 · D-245 · D-287 · D-280 · D-281 · D-282 · D-276 · D-272 · D-288 · D-289 · D-291 · D-389 · D-39 · D-40 · D-42 · D-43 · D-44 · D-47 · D-396 · D-274 · D-499 · D-500
@@ -1231,10 +1230,9 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Wiersz drzewa: kolumny `36px minmax(160px, 1.4fr) auto minmax(120px, 1fr) auto auto`, odstęp 14 px, 12 px nad i pod, linia `divider` pod nim; zwijak, nazwa w `text-strong`, „+{n} pkt czeka w pętli” w `text` drobnym, nie w `positive`, „poziom {p}” w `text-secondary`, pasek, „{wprawa} / {próg}” albo „najwyższy” w `text-secondary` drobnym, „{k} pkt” w `text-strong` tylko przy punktach; w telefonie `36px 1fr auto`, pasek pod nazwą na dwie ostatnie kolumny. Powód: „czeka w pętli” to treść, nie stan, który działa (D-39).
 - Gałęzie stoją pod wierszem drzewa 38 px od lewej (telefon bez wcięcia), kafelki rzędu w kolumnach równej szerokości, wspólnych dla rzędów, i równej wysokości. Kafelek to blok w linii `divider`, nie kontrolka: nazwa `text-strong`, kropki „●” i „○” w `text` czytane „stopnie {r} z {m}”, opis `text-secondary`, „teraz {w} → po kupnie {w}” w `text` (pełna gałąź: samo „teraz”), przy kupionej „Drugiej skórze” „Dłuższa otulina” i „Trwała otulina” mają w miejscu „teraz → po kupnie” zdanie „Nic nie dodaje przy „Drugiej skórze”” (D-199), „cena {c}” `text-secondary`, póki jest stopień, na dole „Kup” i „Cofnij”; słowa łamią się w kafelku. Powód: kafelek niesie dwa przyciski, sam nie jest klikany.
 - Rząd poza poziomem drzewa: „od poziomu {n}” w `text-secondary`, przerywane ramki, nazwa i kropki w `text-disabled`, opis, „teraz → po kupnie” i cena w `text-secondary`. Powód: `text-disabled` nie ma kontrastu do czytania (D-42), a gracz widzi, co otworzy poziom (D-494).
-- Gdy „Kup” albo „Cofnij” z fokusem samo się wyłącza, fokus przechodzi na drugi przycisk kafelka. Powód: reguła Focus does not fall to the page.
+- Gdy „Kup” albo „Cofnij” z fokusem samo się wyłącza, fokus przechodzi na drugi przycisk kafelka, a gdy i ten jest nieaktywny, jak „Cofnij” w trwającej podróży po wydaniu ostatniego punktu, na zwijak drzewa, w którym stoi kafelek. Powód: reguła Focus does not fall to the page.
 - Na ekranie Postać rekordów podróży nie ma, ani w karcie nagłówka, ani w wyposażeniu. Powód: rekordy stoją tam, gdzie postać się wysyła (D-447).
 - Zdanie w zakładce „Umiejętności” trwającej podróży, „Postać jest w podróży. Kupiony stopień działa od razu, a cofnąć go można dopiero po podróży.”, stoi nad drzewami i znika po jej końcu; „Kup” działa przez całą podróż, „Cofnij” jest wtedy nieaktywne. Powód: gracz musi wiedzieć, czemu „Cofnij” stoi nieaktywne (D-287, D-492).
-
 
 ### The screen Mapy
 
@@ -1287,7 +1285,6 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Przytrzymanie karty w oknie, zanik pasa, „jeszcze {n} →” i pasek telefonu sprawdza agent w przeglądarce, nie test. Powód: jsdom nie stosuje układu.
 - Pas „Podróż” nad krainami w miejscu napisu „Las · Pustkowie · Martwa strefa” pokazuje przy wybranej postaci „{imię} · najdalej {n} kafelków · najdalej z powrotem {n}”; przy „Cała drużyna” albo bez przełącznika postać z największym „Najdalej”, przy równych pierwsza w drużynie; przy „Najdalej” równym 0 zostaje napis z krainami. Powód: przełącznik wybiera, czyje rekordy pas pokazuje, a przycisk pasa działa jak dotąd (D-1013, D-1470).
 - Strona podróży ma nad „Krainami” sekcję „{imię} w podróży” o postaci wybranej w karcie „Wyślij w podróż”: wiersze „najdalej” i „najdalej z powrotem”, każdy z liczbą „18 kafelków od obozu”, także 0, a pod nimi zdanie „Wprawę daje tylko to, co {imię} zrobi dalej niż 18 kafelków od obozu, jeśli wróci.”, a przy progu 0 „Wprawę daje wszystko, co {imię} zrobi poza obozem, jeśli wróci.”. Bez wybranej postaci sekcji nie ma; w telefonie stoi pod kartą wysyłania, nad „Krainami”. Powód: liczby mówią, gdzie stoi próg, a zdanie, co z niego wypłaci powrót (D-1470, D-1530).
-
 
 ### The screen Programy
 

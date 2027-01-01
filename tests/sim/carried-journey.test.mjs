@@ -101,7 +101,7 @@ function unsaved(journey) {
 const BACKPACK = { fiber: 4, herb: 2, bandage: 2, stoneHatchet: 1 };
 
 // invariant: saved-game-reader
-// decision: D-546 "A journey that goes on ends at the carrying as a safe return to the camp, with both records raised, its practice paid, the camp tile's too if saved before the records, and no use of the resurrection taken"
+// decision: D-546 "A journey that goes on ends at the carrying as a safe return to the camp, with records raised (D-1530), its practice paid, the camp tile's too if saved before the records, and no use of the resurrection taken"
 // decision: D-1010 "A carried game ends a journey that goes on as such a return, while a reset leaves the character with those it left the camp with unless the journey had returned."
 test("a journey that goes on ends as a safe return: its gear stays on, its whole backpack is in the chest whatever „Wynieś” says, and the camp takes its satiety and energy", () => {
   const answer = carriedAlone();
@@ -125,7 +125,7 @@ test("a journey that goes on ends as a safe return: its gear stays on, its whole
 });
 
 // invariant: death-settled-once
-// decision: D-546 "A journey that goes on ends at the carrying as a safe return to the camp, with both records raised, its practice paid, the camp tile's too if saved before the records, and no use of the resurrection taken"
+// decision: D-546 "A journey that goes on ends at the carrying as a safe return to the camp, with records raised (D-1530), its practice paid, the camp tile's too if saved before the records, and no use of the resurrection taken"
 test("a carried journey takes no use of the resurrection, and its practice is paid to its character", () => {
   const answer = carriedAlone();
   const { characters, resurrectionUsesSpent } = WITH_JOURNEY.game.team;
@@ -395,7 +395,7 @@ test("a carried game of version 52 on or the current one keeps the pace of journ
 });
 
 // invariant: saved-game-reader
-// decision: D-546 "A journey that goes on ends at the carrying as a safe return to the camp, with both records raised, its practice paid, the camp tile's too if saved before the records, and no use of the resurrection taken"
+// decision: D-546 "A journey that goes on ends at the carrying as a safe return to the camp, with records raised (D-1530), its practice paid, the camp tile's too if saved before the records, and no use of the resurrection taken"
 for (const document of [
   DOCUMENT_OF_50,
   DOCUMENT_OF_51,
@@ -456,6 +456,7 @@ test("a carried game with „Las — głębiej” solved knows „Idź — obóz
 // before 52 holds no distance of its journey, so its records stay at 0.
 // invariant: saved-game-reader
 // decision: D-1530 "A journey going on when a saved game state is carried to a new version (D-206) ends as if the character had returned: with its loot, its practice and both its records."
+// decision: D-1530 "A journey whose saved game state holds no distance of it raises no record."
 for (const [document, records] of [
   [DOCUMENT_OF_50, { farthest: 0, farthestReturn: 0 }],
   [DOCUMENT_OF_51, { farthest: 0, farthestReturn: 0 }],
@@ -527,6 +528,27 @@ test("a death nobody settled with no use left zeroes the practice and „Najdale
   assert.deepEqual(recordsOf(ulaOf(answer)), {
     farthest: 9,
     farthestReturn: 0,
+  });
+});
+
+// Catches the journey paid to the number its closing counts: a damaged document with the character
+// also on the manual run takes the number from the closing of the journey, not from the journey.
+// invariant: saved-game-reader
+// decision: D-1530 "A journey going on when a saved game state is carried to a new version (D-206) ends as if the character had returned: with its loot, its practice and both its records."
+test("a carried journey of a character also on the manual map run still pays it and raises its records", () => {
+  const { characters } = WITH_JOURNEY.game.team;
+  const answer = carried((_, game) => {
+    game.run.character.id = ULA;
+    Object.assign(game.team.characters[3], { farthest: 2, farthestReturn: 1 });
+  });
+  const before = characters.find(({ id }) => id === ULA);
+  assert.equal(
+    ulaOf(answer).skills.exploration.practice,
+    before.skills.exploration.practice + 4,
+  );
+  assert.deepEqual(recordsOf(ulaOf(answer)), {
+    farthest: 5,
+    farthestReturn: 5,
   });
 });
 
@@ -602,7 +624,7 @@ test("a rank stays bought where the practice a carried journey pays reaches its 
 });
 
 // invariant: saved-game-reader
-// decision: D-546 "A journey that goes on ends at the carrying as a safe return to the camp, with both records raised, its practice paid, the camp tile's too if saved before the records, and no use of the resurrection taken"
+// decision: D-546 "A journey that goes on ends at the carrying as a safe return to the camp, with records raised (D-1530), its practice paid, the camp tile's too if saved before the records, and no use of the resurrection taken"
 test("practice of a carried journey in a skill gone from the data is named as lost with its character", () => {
   const { report } = carriedAlone((journey) => {
     journey.practice = { toolmaking: 3 };

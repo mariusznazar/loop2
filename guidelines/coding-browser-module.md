@@ -347,8 +347,13 @@ przez `onPutOn` i `onTakeOff` (D-461), a przypisanie programu na mapę i program
 w obozie przez `onPickProgram` i `onPickCampProgram` (D-170), a wpis zamienia je na działania magazynu
 stanu (`state-store.ts`): kupno i cofnięcie przez `actWithoutCatchUp`, który nie dolicza
 czasu, zatrzymanie i przypisanie programu przez `act`, który przed działaniem
-czyta zegar. Przyciski „Kup” i „Cofnij” idą za tym, kiedy
-symulacja przyjmuje kupno (`purchaseOpen` z `skills.ts`): gdy trwa przejście ręczne, oba są wyłączone; „Kup” idzie za `purchaseOpen`, a „Cofnij” za `takeBackOpen` z `skills.ts` (D-492): przy postaci w podróży, która trwa, także w pauzie, „Kup” działa, „Cofnij” jest wyłączone i ekran pisze, że kupiony stopień działa od razu, a cofnąć go można dopiero po podróży; po jej końcu tego zdania nie ma i „Cofnij” działa jak dotąd. Przy postaci przejścia, które czeka albo się skończyło, ekran pisze, od kiedy kupiony stopień działa, a cofnięty przestaje działać. Poza tym „Kup” jest wyłączony, gdy brak punktów,
+czyta zegar. „Kup” idzie za tym, kiedy symulacja przyjmuje
+kupno (`purchaseOpen` z `skills.ts`), a „Cofnij” za tym, kiedy przyjmuje cofnięcie (`takeBackOpen`
+z `skills.ts`, D-492): gdy trwa przejście ręczne, oba są wyłączone. Przy postaci w podróży, która
+trwa, także w pauzie, „Kup” działa, „Cofnij” jest wyłączone i ekran pisze, że kupiony stopień działa
+od razu, a cofnąć go można dopiero po podróży; po jej końcu tego zdania nie ma i „Cofnij” działa jak
+dotąd. Przy postaci przejścia, które czeka albo się skończyło, ekran pisze, od kiedy kupiony stopień
+działa, a cofnięty przestaje działać. Poza tym „Kup” jest wyłączony, gdy brak punktów,
 gałąź jest pełna albo poziom drzewa nie sięga jej rzędu (D-494), a „Cofnij” przy gałęzi bez
 kupionego stopnia. Funkcje układające tekst, `loopLine` z `team-lines.ts`
 i `branchTiers` z `character-skills.ts` (rzędy gałęzi drzewa ze słowami ich kafelków,

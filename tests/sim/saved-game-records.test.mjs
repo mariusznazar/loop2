@@ -125,7 +125,8 @@ test("„Najdalej” of the character follows the journey at once, and stays aft
   savesAndLoads(ended, "after „Zakończ”");
 });
 
-test("a span of many minutes raises „Najdalej” to the farthest of the journey", () => {
+test("a span of many minutes raises „Najdalej” to the farthest of the journey", (t) => {
+  nobodyAttacks(t);
   let state = setOff(atCamp(WANDERING));
   for (let span = 0; span < 10; span += 1) {
     state = advanceJourney(setJourneyPaused(state, false).state, 60).state;

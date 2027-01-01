@@ -4645,7 +4645,7 @@ A program so kept brings with it, as new functions, those the map run changed an
 
 An earning loop that waits for the things of its list „Zabierz” (D-179) has no map run: its closing pays the practice waiting in it and gives back no gear and no backpack.
 
-A journey that goes on ends at the carrying as a safe return to the camp, with both records raised, its practice paid, the camp tile's too if saved before the records, and no use of the resurrection taken: the character keeps its gear of the journey and the whole backpack goes to the chest, and „Mapy” of a reset closes a journey as it closes the manual map run. What this decision says of a manual map run that ended, of its death not yet settled, of its copy and of an outing of a lost character holds for a journey too. A journey whose end cannot be read gives nothing back either, its character stays at the camp as it set off, and the notice names the things it held that no character wears, and „Podróż”, as lost.
+A journey that goes on ends at the carrying as a safe return to the camp, with records raised (D-1530), its practice paid, the camp tile's too if saved before the records, and no use of the resurrection taken: the character keeps its gear of the journey and the whole backpack goes to the chest, and „Mapy” of a reset closes a journey as it closes the manual map run. What this decision says of a manual map run that ended, of its death not yet settled, of its copy and of an outing of a lost character holds for a journey too. A journey whose end cannot be read gives nothing back either, its character stays at the camp as it set off, and the notice names the things it held that no character wears, and „Podróż”, as lost.
 
 - **Scope:** simulation, browser-view
 - **Based on:** none
@@ -8862,9 +8862,9 @@ A character on a journey gets a branch rank bought at any moment of the journey,
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-191 · derives from D-179 · derives from D-1160
-- **Verification:** No invariant checks this. The tests `tests/sim/journey-purchases.test.mjs` (a rank bought in a going journey acts from its next minute, paused too; a manual map run going on refuses a purchase) and `tests/view/journey-skills-tab.test.mjs` („Kup” on a journey going on) check parts of it. An agent compares a change with the rest:
-  - complies: the screen of a map run holding no „Kup”; a rank bought while a journey goes on unpaused acting from the next minute of that journey
-  - violates: a „Kup” beside the program of a map run; a purchase refused at the character of a journey because the journey is not paused
+- **Verification:** No invariant and no test checks no purchase in the map-run view. An agent compares a change with that part:
+  - complies: the screen of a map run holding no „Kup”
+  - violates: a „Kup” beside the program of a map run
 - **Origin:** none
 
 *Rationale:* Purchases belong beside the character's skills, and a map run keeps the skills with which it starts; in the predecessor game's test a purchase touched neither the map run nor the program. Accepted with it: a small change of the rule of buying, so that points can be spent while a character earns. A player who goes from a map run that waits, or has ended, to its character in one click (D-280) spends there the points of practice, those the map run paid at its completion among them, and the map run keeps the skills of its start, so the purchase changes nothing in it; „Restart” repeats the attempt it replaces with the same skills. While a manual map run goes on the player stands on its screen, since leaving it pauses it (D-283) and a loaded one comes back paused (D-212), so the refusal while it goes on shows on no screen Postać. Accepted with it: a player who buys a rank in the wait and presses „Restart” does not see the rank act, which the sentence at „Umiejętności” says (D-287). A character whose earning loop waits is in no map run, so no skills of a start hold there. A journey goes on out of sight and meets what the player did not foresee, so a rank bought on the way acts at once and the player can answer what the character met; accepted with it: it pays to keep points for a hard place instead of spending them before setting off.
@@ -8879,9 +8879,10 @@ The screen of a journey says, until an action has counted, from what distance fr
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-194 · derives from D-489 · derives from D-1530
-- **Verification:** No invariant checks this. `tests/view/journey-practice-line.test.mjs` checks that the line of the practice of a journey stays after a return and after a death, and that a journey with no practice yet says its threshold. An agent compares a change with the rest:
-  - complies: the same positive practice line standing after a completion until „Zakończ”; the screen of a journey listing only the practice of actions done farther than the threshold
-  - violates: hiding the line immediately on completion; the screen of a journey listing all the practice gathered, that of actions near the camp included
+- **Verification:** No invariant and no test checks the line of the practice of a map run staying
+  after a completion until „Restart” or „Zakończ”. An agent compares a change with that part:
+  - complies: the same positive practice line standing after a completion until „Zakończ”
+  - violates: hiding the line immediately on completion
 - **Origin:** none
 
 *Rationale:* The player can see what the run grows and what it gathered before its end. The screens after a death and after a completion stand on the state of the minute of the end (D-62, D-132) and show the state that explains it (D-173), so the line stays in the wording of the last minute. Accepted with it: another line on the screen of a map run; the line of a map run does not itself distinguish paid practice from practice lost on death, and shows after a death practice the character will not get, and after a completion does not say outright that the practice entered the character, or that a „Zakończ” before completion loses it. A manual run of a map its character has completed pays no practice and says so in the line above (D-215), so its line of practice says what that practice is and that it does not enter the character, in the words of the tab „Umiejętności” of the screen Postać, rather than read as a gain beside a sentence that denies it; it stands in `text-secondary`, as that sentence does, since it explains and pays nothing.
@@ -18104,12 +18105,14 @@ A journey ends well only when the character walks back to the camp, any step ont
 
 A death on a journey costs what a death on a game map costs (D-190), a use of the resurrection included. „Zakończ” and „Restart” cost what they cost on a game map (D-183).
 
-A journey going on when a saved game state is carried to a new version (D-206) ends as if the character had returned: with its loot, its practice and both its records. A reset (D-402) closes a journey as it closes a manual map run, with no practice and no record of a return.
+A journey going on when a saved game state is carried to a new version (D-206) ends as if the character had returned: with its loot, its practice and both its records. A journey whose saved game state holds no distance of it raises no record. A reset (D-402) closes a journey as it closes a manual map run, with no practice and no record of a return.
 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-183 · derives from D-190 · derives from D-206 · derives from D-402 · derives from D-1160
-- **Verification:** invariants: journey-practice. The tests `tests/sim/journey-practice.test.mjs` (the practice of a return and its threshold, a death, „Zakończ” and „Restart” before the return, a change of the program), `tests/sim/carried-journey.test.mjs` (a journey going on at a carrying ends as a return) and `tests/sim/reset-scope.test.mjs` (a reset of „Mapy” closes a journey with no practice and no record of a return) check parts of it. An agent compares a change with the rest:
+- **Verification:** invariants: journey-practice. No invariant and no test checks that a step onto the
+  tile of the camp ends a journey well with its loot in the chest, or what „Zakończ” and „Restart” cost.
+  An agent compares a change with that part:
   - complies: a step onto the tile of the camp on the way elsewhere ending the journey with its loot in the chest
   - violates: a journey ended by „Zakończ” away from the camp bringing its loot to the chest
 - **Origin:** none

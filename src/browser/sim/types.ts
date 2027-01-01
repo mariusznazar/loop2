@@ -968,7 +968,6 @@ export type GameJourney = JourneyRun &
   RunRecord &
   Pick<GameMapRun, "copy" | "bringPlan" | "deposited" | "deathSettlement"> & {
     /**
-    /**
      * The „Najdalej z powrotem” of the character at the start, the threshold of practice of this
      * journey; bound there, since a death may set the record of the character to 0 later.
      */

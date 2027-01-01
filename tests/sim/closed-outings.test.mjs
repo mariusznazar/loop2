@@ -300,8 +300,8 @@ test("the backpack of a journey enters the chest after that of the manual map ru
   assert.deepEqual(closed.lost, { stone: 1, fiber: 2 });
 });
 
-// decision: D-546 "A journey that goes on ends at the carrying as a safe return to the camp, with both records raised, its practice paid, the camp tile's too if saved before the records, and no use of the resurrection taken"
-test("a journey that goes on gives its gear back, its whole backpack whatever „Wynieś” says, and no practice", () => {
+// decision: D-1530 "A reset (D-402) closes a journey as it closes a manual map run, with no practice and no record of a return."
+test("at a reset a journey that goes on gives its gear back, its whole backpack whatever „Wynieś” says, and no practice", () => {
   const state = onJourney(
     team(),
     1,

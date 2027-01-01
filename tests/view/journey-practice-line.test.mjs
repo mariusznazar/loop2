@@ -79,6 +79,7 @@ const THRESHOLD = "Wprawa dopiero dalej niż 18 kafelków od obozu.";
 const PAID = "Wprawa w tej podróży: Eksploracja +3";
 
 test("a journey with a threshold of 18 and no practice yet says the threshold in the secondary role", async () => {
+  // decision: D-201 "The screen of a journey says, until an action has counted, from what distance from the camp practice counts, saying nothing of it where that distance is 0, and from then on lists, as „Wprawa w tej podróży: {umiejętność} +{n} · …”, only the practice the return pays (D-1530)."
   await withPage(async ({ document }) => {
     const container = await draw(
       document,
@@ -91,6 +92,7 @@ test("a journey with a threshold of 18 and no practice yet says the threshold in
 });
 
 test("a journey with a threshold of 0 and no practice shows no line of the practice", async () => {
+  // decision: D-201 "The screen of a journey says, until an action has counted, from what distance from the camp practice counts, saying nothing of it where that distance is 0, and from then on lists, as „Wprawa w tej podróży: {umiejętność} +{n} · …”, only the practice the return pays (D-1530)."
   await withPage(async ({ document }) => {
     const container = await draw(
       document,
@@ -101,6 +103,7 @@ test("a journey with a threshold of 0 and no practice shows no line of the pract
 });
 
 test("a journey holding practice names it in the role text, in place of the threshold", async () => {
+  // decision: D-201 "The screen of a journey says, until an action has counted, from what distance from the camp practice counts, saying nothing of it where that distance is 0, and from then on lists, as „Wprawa w tej podróży: {umiejętność} +{n} · …”, only the practice the return pays (D-1530)."
   await withPage(async ({ document }) => {
     const container = await draw(
       document,

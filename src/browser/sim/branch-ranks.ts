@@ -77,10 +77,11 @@ export function buyBranch(
       ),
     },
   };
-  if (!journeyGoing(state, characterId))
-    return { state: rejudgedAfterBranch(bought), events: [] };
+  // The marks beside the rules of the map run are judged anew for a travelling character too.
+  const rejudged = rejudgedAfterBranch(bought);
+  if (!journeyGoing(state, characterId)) return { state: rejudged, events: [] };
   return {
-    state: inJourney(bought, (shown) => ({
+    state: inJourney(rejudged, (shown) => ({
       state: rejudgedFaults({
         ...shown,
         run: runWithSkills(shown.run!, skills),

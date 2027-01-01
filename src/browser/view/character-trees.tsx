@@ -57,7 +57,8 @@ export type CharacterTreesProps = {
  * stops it; „Cofnij” stays inactive at a branch with
  * no bought rank and where the take-back is closed, a journey that goes on included (D-199, D-492). A
  * button that held the focus and disables itself by its own act hands the focus to the other button of
- * the tile.
+ * the tile, and where that one is disabled too, as „Cofnij” on a journey going on, to the collapser of
+ * the tree.
  */
 function BranchTile({
   card,
@@ -86,7 +87,14 @@ function BranchTile({
   ) => {
     const held = pressed.ownerDocument.activeElement === pressed;
     send();
-    if (held && pressed.disabled) other.current?.focus();
+    if (!held || !pressed.disabled) return;
+    const next =
+      other.current?.disabled === false
+        ? other.current
+        : pressed
+            .closest(".character-screen-tree")
+            ?.querySelector<HTMLButtonElement>(".character-tree-row button");
+    next?.focus();
   };
   return (
     <div className="character-screen-branch">
