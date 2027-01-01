@@ -35,6 +35,14 @@ export type SceneSpot = {
 export type SceneFedPlace = Pick<SceneSpot, "picture" | "place">;
 
 /**
+ * A background picture of a group of those fed. One with two states names its frame for no one of the
+ * group hungry and its frame for any of them hungry; one without them has the first frame alone.
+ */
+export type SceneFedBackground = SceneFedPlace & {
+  frames?: { fed: number; hungry: number };
+};
+
+/**
  * A prop and the way the gathering mage faces at it: the side of the mage on which the prop lies, as
  * the mage stands at its place. The places are given by the envelope of columns 20 to 44 of the frame,
  * 25 pixels wide, which holds the mage and the craftsman standing: at the sticks (frame 42) it spans 62
@@ -303,22 +311,25 @@ export const SCENE_FURNACE = {
   mageFaces: "right",
 } as const satisfies SceneSpot & ScenePropPlace;
 
+/** The log the wanderers sit on. */
+const FED_LOG = {
+  picture: { file: "fed-log.png", width: 45, height: 10, frames: 1 },
+  place: { x: 192, y: SCENE.groundLine },
+} as const satisfies SceneFedBackground;
+
 /**
- * Those fed on a map (D-1090), the game's own drawings: the wanderers' log and each of those fed, a
- * picture of two frames, one for fed and one for hungry, which `frames` numbers. The log, which belongs
- * to the group it names, is drawn first, and the wanderers sit on it; the lynxes take columns among
- * those of the wanderers. All the pictures reach down to the same line, so that they stay laid on one another as drawn; the
+ * Those fed on a map (D-1090), the game's own drawings: each of those fed, a picture of two frames, one
+ * for fed and one for hungry, which `frames` numbers, and the background pictures of each group, which
+ * stand behind it in the order of its list. `log` names the wanderers' log once more, for the readers
+ * that do not take the list. The lynxes take columns among those of the wanderers. All the pictures reach down to the same line, so that they stay laid on one another as drawn; the
  * transparent rows under the log and the old man are part of that. A campfire and the props of the
  * resources their map holds may stand on their tile with them, so they take columns that none of those
  * takes (D-1097); they lie over the places of the herb and of the mushroom, so a map of those fed holds
  * neither. The character stands to their left and faces them.
  */
 export const SCENE_FED = {
-  log: {
-    group: "wanderers",
-    picture: { file: "fed-log.png", width: 45, height: 10, frames: 1 },
-    place: { x: 192, y: SCENE.groundLine },
-  },
+  backgrounds: { wanderers: [FED_LOG], lynxes: [] },
+  log: { group: "wanderers", ...FED_LOG },
   people: {
     oldMan: {
       picture: { file: "fed-old-man.png", width: 21, height: 34, frames: 2 },
@@ -346,6 +357,7 @@ export const SCENE_FED = {
   mageAt: 144,
   mageFaces: "right",
 } as const satisfies ScenePropPlace & {
+  backgrounds: Record<FedGroupId, readonly SceneFedBackground[]>;
   log: SceneFedPlace & { group: FedGroupId };
   people: Record<FedPersonId, SceneFedPlace>;
   frames: { fed: number; hungry: number };
