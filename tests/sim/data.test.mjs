@@ -1617,8 +1617,14 @@ test("each condition that takes a number carries its unit, save „Wolne miejsca
         continue;
       }
       // decision: D-1578 "„Odległość od obozu” takes a number from 0 to 200 in steps of 1, with 10 at first and with no unit"
+      // decision: D-1579 "In its numbers, its directions, its lack of a unit and its standing on no game map it is as „Odległość od obozu” (D-1578)."
       if (id === "campDistanceBelow" || id === "farthestBelow") {
         assert.equal("unit" in condition, false, `${id} has a unit`);
+        assert.deepEqual(
+          numberFields.map((field) => condition[field]),
+          [10, 0, 200, 1],
+          id,
+        );
         continue;
       }
       assert.equal(

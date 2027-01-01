@@ -405,3 +405,36 @@ test("a carried game with „Las — głębiej” solved knows „Idź — obóz
   });
   assert.equal(knows(held), 1);
 });
+
+// invariant: saved-game-reader
+// decision: D-548 "Where that map is solved it adds „Wędruj” and the conditions „Odległość od obozu”, „Najdalej w tej podróży” and „Jestem w” as well."
+// decision: D-118 "A load of an older saved game state and a reset of „Odkrycia” give them with no announcement."
+test("a carried game with „Las — głębiej” solved knows „Wędruj” and the three conditions of a journey, with no announcement", () => {
+  const conditions = ["campDistanceBelow", "farthestBelow", "inLand"];
+  const without = (game) => {
+    const held = game.understanding;
+    held.actions = held.actions.filter((kind) => kind !== "wander");
+    held.conditions = held.conditions.filter((id) => !conditions.includes(id));
+  };
+  const known = ({ state }) =>
+    ["wander", ...conditions].filter(
+      (id) =>
+        state.understanding.actions.includes(id) ||
+        state.understanding.conditions.includes(id),
+    );
+  for (const document of [DOCUMENT_OF_52, WITH_JOURNEY]) {
+    const unsolved = carriedOf(document, without);
+    assert.deepEqual(known(unsolved), [], `${document.version}`);
+    const solved = carriedOf(document, (game) => {
+      without(game);
+      game.solvedMaps.push("forestDeep");
+    });
+    assert.deepEqual(known(solved), ["wander", ...conditions]);
+    assert.equal(solved.state.discovery, null);
+    for (const list of ["actions", "conditions"])
+      assert.equal(
+        solved.state.knowledgeSeen[list],
+        unsolved.state.knowledgeSeen[list],
+      );
+  }
+});

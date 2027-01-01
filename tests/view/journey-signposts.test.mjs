@@ -1,4 +1,4 @@
-// What the player reads of the signposts of a journey: the picks of „Wędruj” and of the two
+// What the player reads of the signposts of a journey: the picks of „Wędruj” and of the three
 // conditions, the words of a rule, of the window of a discovery and of the sign at two lands.
 // Importing the module must not touch the DOM.
 import assert from "node:assert/strict";
@@ -37,6 +37,9 @@ test("step 2 of „Wędruj” asks where to wander once the journeys are open, a
   }
   const closed = actionTargetStep(newKnowingGame(), WANDER);
   assert.equal(closed.takesTarget, false);
+  // decision: D-443 "A rule that holds „Dalej od obozu” is asked it also where a reset closed the journeys, so that the player can turn it back."
+  const held = actionTargetStep(newKnowingGame(), AWAY);
+  assert.deepEqual(chosen(held.cells), ["away"]);
 });
 
 test("the rule writes „Gdziekolwiek” as „Wędruj” alone and the other direction after it", () => {
@@ -45,7 +48,7 @@ test("the rule writes „Gdziekolwiek” as „Wędruj” alone and the other di
   assert.equal(actionSentence(AWAY), "Wędruj — dalej od obozu");
 });
 
-test("the two conditions of a journey close the group „Teren” and read as the editor writes them", () => {
+test("the three conditions of a journey close the group „Teren” and read as the editor writes them", () => {
   // decision: D-290 "„Odległość od obozu”, „Najdalej w tej podróży” and „Jestem w” stand in this order right after „Piec tutaj” at the end of Teren."
   const groups = conditionPickGroups(opened(), { kind: "always" });
   const terrain = groups.find((group) => group.id === "terrain");
@@ -96,7 +99,7 @@ test("„Odległość od obozu” opens the actions of moving and „Jestem w”
   assert.equal(suggestedBy(opened(), { kind: "inLand", land: "forest" }), null);
 });
 
-test("the window of the solving names the new direction and both conditions", () => {
+test("the window of the solving names the new direction and the three conditions", () => {
   // decision: D-118 "The whole of „Wędruj” and the conditions „Odległość od obozu”, „Najdalej w tej podróży” and „Jestem w” enter and stay as „Idź — obóz” does."
   const sentence =
     "Odkryto: Wędruj — dalej od obozu, Idź — obóz. W regułach można teraz sprawdzić: Odległość od obozu, Najdalej w tej podróży, Jestem w.";

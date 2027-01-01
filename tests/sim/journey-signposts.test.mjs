@@ -1,5 +1,5 @@
 // The signposts of a program on a journey: „Wędruj — dalej od obozu”, the conditions „Odległość od
-// obozu” and „Jestem w”, what a game map makes of them, what the program check refuses, the sign at a
+// obozu”, „Najdalej w tej podróży” and „Jestem w”, what a game map makes of them, what the program check refuses, the sign at a
 // rule that names two lands, and what the journeys teach.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -91,9 +91,18 @@ test("„Dalej od obozu” draws of the farther tiles those not yet revealed, an
     wanderCandidates(seen, true).map((tile) => tile.at),
     farther.slice(1).map((tile) => tile.at),
   );
+  const all = farther.reduce(
+    (world, tile) => revealJourneyTile(world, tile.at),
+    state.world,
+  );
+  assert.deepEqual(
+    wanderCandidates({ ...state, world: all }, true).map((tile) => tile.at),
+    farther.map((tile) => tile.at),
+  );
 });
 
 test("on a game map „Dalej od obozu” gives the same run as „Gdziekolwiek”", () => {
+  // decision: D-1575 "On a game map „Idź” to the camp is not feasible, „Wędruj” farther from the camp goes anywhere"
   const passed = (action) => {
     const { run } = advanceMinutes(onMap("forest", always(action)), 60).state;
     const { at } = run.character;
@@ -118,6 +127,60 @@ test("„Odległość od obozu” compares the tiles to the camp, and on a map i
       advanceMinutes(state, 1).state.run.current.activity.action.kind,
       "wander",
     );
+  }
+});
+
+test("„Odległość od obozu” reads the tile the character stands on, „Najdalej w tej podróży” the farthest one", () => {
+  // decision: D-1578 "It reads the fewest steps from the character's tile to the camp (D-1166), and where there is no camp neither direction holds."
+  // decision: D-1579 "„Najdalej w tej podróży” compares with its number the largest distance from the camp the character has reached in the journey under way"
+  // The way back: the character was twelve tiles out and enters the ninth.
+  const startedOnTheWayBack = (condition) => {
+    const state = standingAt(
+      { q: 9, r: 0 },
+      rule(condition, EXPLORE),
+      always(WANDER),
+    );
+    const out = { ...state, journey: { ...state.journey, farthest: 12 } };
+    return oneMinute(out).journey.current.activity.action.kind === "explore";
+  };
+  const distance = { kind: "campDistanceBelow", value: 10 };
+  const farthest = { kind: "farthestBelow", value: 10 };
+  assert.equal(startedOnTheWayBack(distance), true);
+  assert.equal(startedOnTheWayBack({ ...distance, opposite: true }), false);
+  assert.equal(startedOnTheWayBack(farthest), false);
+  assert.equal(startedOnTheWayBack({ ...farthest, opposite: true }), true);
+});
+
+test("each condition of a journey decides a minute from the condition of a group", () => {
+  // decision: D-1575 "The conditions „Odległość od obozu”, the fewest steps from the character's tile to the camp compared with a number"
+  const at = { q: 9, r: 0 };
+  const { land } = journeyTile(SEED, at);
+  const other = Object.keys(LANDS).find((each) => each !== land);
+  const starts = (condition) => {
+    const program = tripProgram({}, always(EXPLORE), always(WANDER));
+    const [group] = program.groups;
+    const [first, second] = group.rules;
+    program.groups = [
+      { ...group, condition, rules: [first] },
+      { ...group, id: group.id + 1, name: "Reszta", rules: [second] },
+    ];
+    program.nextGroupId = group.id + 2;
+    const state = aboutToEnter(setOff(atCamp(program)), SEED, at, at);
+    return oneMinute(state).journey.current.activity.action.kind;
+  };
+  for (const [met, unmet] of [
+    [
+      { kind: "campDistanceBelow", value: 10 },
+      { kind: "campDistanceBelow", value: 9 },
+    ],
+    [
+      { kind: "farthestBelow", value: 10 },
+      { kind: "farthestBelow", value: 9 },
+    ],
+    [inLand(land), inLand(other)],
+  ]) {
+    assert.equal(starts(met), "explore", met.kind);
+    assert.equal(starts(unmet), "wander", unmet.kind);
   }
 });
 
@@ -165,7 +228,14 @@ test("the program check takes the new words and refuses what is none of them", (
       () => checkProgram(programFromRules(rule(condition, action)), null, null),
       { name: "Error" },
     );
-  for (const land of [undefined, "slope", "toString", "__proto__", 1])
+  for (const land of [
+    undefined,
+    "slope",
+    "toString",
+    "__proto__",
+    1,
+    ["forest"],
+  ])
     refused({ kind: "inLand", land });
   refused({ kind: "inLand", land: "forest", opposite: true });
   for (const value of [-1, 201, 1.5, "3", undefined])
@@ -191,6 +261,13 @@ test("two lands required at once contradict, and one land twice does not", () =>
   );
   assert.deepEqual(
     both.lands.map((each) => each.condition.land),
+    ["forest", "wasteland"],
+  );
+  // Of three lands that all exclude each other, the first two are named.
+  assert.deepEqual(
+    fault(
+      all(inLand("forest"), inLand("wasteland"), inLand("deadZone")),
+    ).lands.map((each) => each.condition.land),
     ["forest", "wasteland"],
   );
   assert.deepEqual(
@@ -219,8 +296,9 @@ test("two lands required at once contradict, and one land twice does not", () =>
   );
 });
 
-test("the journeys teach „Wędruj” and both conditions, after „Idź — obóz” is known or not", () => {
+test("the journeys teach „Wędruj” and the three conditions, after „Idź — obóz” is known or not", () => {
   // decision: D-118 "The whole of „Wędruj” and the conditions „Odległość od obozu”, „Najdalej w tej podróży” and „Jestem w” enter and stay as „Idź — obóz” does."
+  // decision: D-1575 "The player gets these actions and conditions at the solving of „Las — głębiej”, which opens the journeys"
   const learned = withJourneyLessons(newUnderstanding(), ["forestDeep"]);
   for (const action of ["wander", "walkToCamp"])
     assert.ok(learned.actions.includes(action), action);

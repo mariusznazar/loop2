@@ -10398,7 +10398,7 @@ Those fed on a map are no item of the data either, so „Idź — podopieczni”
 
 The camp a journey starts from is no item of the data either, so „Idź — obóz” keeps a kind of its own.
 
-A rule with „Wędruj” names no thing and says where it goes, „Gdziekolwiek” or „Dalej od obozu” (D-375), which step 2 of its pick asks for under „Dokąd wędrować?” once the journeys are open (D-1471). The rule, the chronicle and „Teraz” write the first as „Wędruj” alone and the second as „Wędruj — dalej od obozu”.
+A rule with „Wędruj” names no thing and says where it goes, „Gdziekolwiek” or „Dalej od obozu” (D-375), which step 2 of its pick asks for under „Dokąd wędrować?” once the journeys are open (D-1471). A rule that holds „Dalej od obozu” is asked it also where a reset closed the journeys, so that the player can turn it back. The rule, the chronicle and „Teraz” write the first as „Wędruj” alone and the second as „Wędruj — dalej od obozu”.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
@@ -18031,9 +18031,9 @@ The player gets these actions and conditions at the solving of „Las — głęb
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-375 · derives from D-118 · derives from D-1161 · derives from D-1471
-- **Verification:** No invariant and no test checks that no state of a journey records a turn back, nor that every game map of a land of the journeys names that land to the player. An agent compares a change with that part:
-  - complies: a character that walked toward the camp going out again once its rules say so; a map of Pustkowie shown to the player under the word „Pustkowie”
-  - violates: a mark in the journey that keeps a character walking home once it turned; a map of a land shown under another name than its land
+- **Verification:** No invariant and no test checks that no state of a journey records a turn back. An agent compares a change with that part:
+  - complies: a character that walked toward the camp going out again once its rules say so
+  - violates: a mark in the journey that keeps a character walking home once it turned
 - **Origin:** none
 
 *Rationale:* A journey is steered by the same kind of program as a game map, so the player learns no second way of writing it; the distance from the camp and the land are what a program on a journey can tell apart that a program on a map cannot. Turning back left as a state would be a second thing the player has to read besides the rules.
