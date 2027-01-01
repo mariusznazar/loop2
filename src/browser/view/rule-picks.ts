@@ -21,7 +21,6 @@ import {
 import { MOVE_KINDS, type MoveKind } from "../sim/data/creatures.js";
 import { GEAR_PLACES, type GearPlace } from "../sim/data/gear.js";
 import { ITEMS, type ItemId } from "../sim/data/items.js";
-import { MAPS } from "../sim/data/maps.js";
 import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
 import {
   conditionTarget,
@@ -30,6 +29,7 @@ import {
 } from "../sim/action-targets.js";
 import { actionPrice } from "../sim/action-price.js";
 import { isGonePart } from "../sim/gone-parts.js";
+import { shownRun } from "../sim/outing.js";
 import { isFunctionUse } from "../sim/program-functions.js";
 import { isWalkTo, walkThings } from "../sim/walk-things.js";
 import { fittedPlaces } from "../sim/gear-places.js";
@@ -42,6 +42,7 @@ import {
   cellTaughtElsewhere,
   editorRepertoire,
   knownRepertoire,
+  reachOf,
   SUPPRESSED_ON_MAP,
   suppressedAction,
   understoodRepertoire,
@@ -62,6 +63,7 @@ import type {
   GonePart,
   ProgramKind,
   RuleAction,
+  ShownRun,
 } from "../sim/types.js";
 
 import { targetName } from "../sim/element-words.js";
@@ -77,6 +79,7 @@ import {
   actionCellLabel,
   actionTime,
   offeredItems,
+  resourcesOfRun,
   targetableResources,
 } from "./program-editor.js";
 import { namesResource, takesResource } from "./rule-sentence.js";
@@ -88,7 +91,7 @@ type ConditionKind = Condition["kind"];
 export type RulePickCell<Value> = PickCell<Value> & {
   /** The time one carrying out takes, drawn beside the cell; null where none stands. */
   time: string | null;
-  /** The note under the cell's name of what the map run holds of its target; null where none stands. */
+  /** The note under the cell's name of what the run holds of its target; null where none stands. */
   note: string | null;
 };
 
@@ -110,6 +113,7 @@ export type TargetStep =
 
 const NO_TARGET_SENTENCE = "Ta czynność nie potrzebuje celu.";
 const ON_MAP_NOTE = "leży na tej mapie";
+const IN_WORLD_NOTE = "leży w odkrytym świecie";
 const NOT_IN_BACKPACK_NOTE = "brak w plecaku — reguła poczeka";
 
 /** Why a cell of the rule panel's pick stands greyed (D-289); each is one sentence for the player. */
@@ -118,9 +122,15 @@ export const PICK_REASONS = {
   branchWithoutRun: "wybierzesz w przejściu postaci, która ją kupiła",
   noTarget: "nie znasz jeszcze celu",
   notOnMap: "nie ma go na tej mapie",
+  notInWorld: "nie ma go w odkrytym świecie",
   onList: "już na liście",
   suppressedOnMap: SUPPRESSED_ON_MAP,
 } as const;
+
+/** The reason of a thing that does not lie where `run` goes: on its map, or in the revealed world. */
+export function absentReason(run: ShownRun): string {
+  return "world" in run ? PICK_REASONS.notInWorld : PICK_REASONS.notOnMap;
+}
 
 /**
  * Whether an action of `kind` takes its target from the backpack, so that the note under the target
@@ -140,9 +150,9 @@ export function takesTargetFromBackpack(kind: ActionKind): boolean {
 }
 
 /**
- * The note under a target of a map run (D-306): „leży na tej mapie” at a target the seeking actions
- * find on the map, „{n} w plecaku” or „brak w plecaku — reguła poczeka” at one taken from the
- * backpack. None outside a map run, at a target that may not be picked, and at any other action's.
+ * The note under a target in a run (D-306): „leży na tej mapie” at a target the seeking actions
+ * find on the map, in a journey „leży w odkrytym świecie” (D-310), „{n} w plecaku” or „brak w plecaku —
+ * reguła poczeka” at one taken from the backpack. None outside a run, at a target that may not be picked, and at any other action's.
  */
 function targetNote(
   state: GameState,
@@ -150,24 +160,26 @@ function targetNote(
   value: string,
   greyed: boolean,
 ): string | null {
-  if (state.run === null || greyed) return null;
-  if (takesResource(kind)) return ON_MAP_NOTE;
+  const run = shownRun(state);
+  if (run === null || greyed) return null;
+  if (takesResource(kind)) return "world" in run ? IN_WORLD_NOTE : ON_MAP_NOTE;
   if (!takesTargetFromBackpack(kind)) return null;
-  const pieces = state.run.character.backpack[value as ItemId];
+  const pieces = run.character.backpack[value as ItemId];
   return pieces > 0 ? `${pieces} w plecaku` : NOT_IN_BACKPACK_NOTE;
 }
 
 type KnownResource = { id: ResourceId; onMap: boolean };
 
-/** The resources the Understanding holds, in the data's order, each with whether the map of the map run holds it. */
+/** The resources the Understanding holds, in the data's order, each with whether it lies where the run goes. */
 function knownResources(state: GameState): KnownResource[] {
   const { items } = editorRepertoire(state);
-  const map = state.run ? MAPS[state.run.mapId] : undefined;
+  const run = shownRun(state);
+  const lying = run && resourcesOfRun(run);
   return (Object.keys(RESOURCES) as ResourceId[])
     .filter((id) => items.includes(id))
     .map((id) => ({
       id,
-      onMap: !map || map.resources.some((resource) => resource.id === id),
+      onMap: lying === null || lying.has(id),
     }));
 }
 
@@ -212,11 +224,16 @@ function conditionCells(
     });
 }
 
-/** The reason of a cell whose branch the character has not bought, in a map run or outside one. */
+/** The reason of a cell whose branch the character has not bought, in a run or outside one. */
 function branchReason(state: GameState): string {
-  return state.run
+  return shownRun(state)
     ? PICK_REASONS.branchNotBought
     : PICK_REASONS.branchWithoutRun;
+}
+
+/** The reason of a cell of a skill suppressed where the character stands, as a rule words it (D-310). */
+function suppressedReason(state: GameState): string {
+  return reachOf(state).suppressedReason ?? PICK_REASONS.suppressedOnMap;
 }
 
 /**
@@ -224,9 +241,9 @@ function branchReason(state: GameState): string {
  * bought, or else the skill of a bought one suppressed where the character stands (D-120).
  */
 function closedConditionReason(state: GameState, kind: ConditionKind): string {
-  const skills = state.run?.character.skills ?? {};
+  const skills = shownRun(state)?.character.skills ?? {};
   return branchConditionAvailable(skills, kind)
-    ? PICK_REASONS.suppressedOnMap
+    ? suppressedReason(state)
     : branchReason(state);
 }
 
@@ -243,10 +260,9 @@ function actionCells(
 ): PickCell<ActionKind>[] {
   const offered = editorRepertoire(state).actions;
   // Outside a map run the cells are the actions of every archetype the Understanding holds (D-196).
+  const run = shownRun(state);
   const known = (
-    state.run
-      ? knownRepertoire(state)
-      : understoodRepertoire(state.understanding)
+    run ? knownRepertoire(state) : understoodRepertoire(state.understanding)
   ).actions;
   const resources = knownResources(state);
   // A gone part and a use of a function hold no kind, so no cell is chosen (D-547).
@@ -256,7 +272,7 @@ function actionCells(
       (kind) =>
         known.includes(kind) ||
         kind === heldKind ||
-        (state.run !== null &&
+        (run !== null &&
           state.understanding.actions.includes(kind) &&
           archetypeCellReason(state, kind) !== null),
     )
@@ -276,7 +292,7 @@ function actionCells(
     });
 }
 
-/** Whether the map run holds a resource of `resources` that the action of `kind` may take. */
+/** Whether the run holds a resource of `resources` that the action of `kind` may take. */
 function namesOnMap(
   kind: ActionKind,
   resources: readonly KnownResource[],
@@ -308,7 +324,7 @@ function actionBranchBought(
   kind: ActionKind,
 ): boolean {
   if (programKind !== "camp")
-    return branchActionAvailable(state.run?.character.skills ?? {}, kind);
+    return branchActionAvailable(shownRun(state)?.character.skills ?? {}, kind);
   return (
     branchActionAvailable({}, kind) ||
     state.team.characters.some((character) =>
@@ -336,8 +352,8 @@ function ownCellReason(
     return PICK_REASONS.noTarget;
   if (takesItem(kind) && heldTargets(state, programKind, kind).length === 0)
     return PICK_REASONS.noTarget;
-  if (closed && suppressedAction(kind, suppressedHere(state.run)))
-    return PICK_REASONS.suppressedOnMap;
+  if (closed && suppressedAction(kind, suppressedHere(shownRun(state))))
+    return suppressedReason(state);
   return null;
 }
 
@@ -351,7 +367,7 @@ function archetypeCellReason(
   state: GameState,
   kind: ActionKind,
 ): string | null {
-  if (state.run === null) return null;
+  if (shownRun(state) === null) return null;
   return cellTaughtElsewhere(state, kind, actionProbes(kind));
 }
 
@@ -372,7 +388,7 @@ function actionProbes(kind: ActionKind): Action[] {
 
 /**
  * The pick of a resource: every resource the Understanding holds that the action of `kind` may take,
- * every one for a condition, those the map of the map run lacks greyed, and so those of `beside`, the
+ * every one for a condition, those that do not lie where the run goes greyed, and so those of `beside`, the
  * other things of the same „Idź” (D-289). `held` is undefined where none is picked yet.
  */
 function resourcePick(
@@ -381,6 +397,7 @@ function resourcePick(
   held: ResourceId | undefined,
   beside: readonly ResourceId[] = [],
 ): PickCell<ItemId>[] {
+  const run = shownRun(state);
   const resources = knownResources(state);
   const ids = resources.map((resource) => resource.id);
   const allowed = kind === null ? ids : targetableResources(kind, ids);
@@ -393,7 +410,7 @@ function resourcePick(
         kind === null
           ? null
           : archetypeReason(state, { kind, resource: id } as Action);
-      const lacked = found && !found.onMap ? PICK_REASONS.notOnMap : null;
+      const lacked = run && found && !found.onMap ? absentReason(run) : null;
       const reason =
         taught ?? (beside.includes(id) ? PICK_REASONS.onList : lacked);
       return {

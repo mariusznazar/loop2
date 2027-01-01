@@ -14,6 +14,7 @@ import { isWalkTo } from "../sim/walk-things.js";
 import { MAPS } from "../sim/data/maps.js";
 import type { ResourceId } from "../sim/data/resources.js";
 import { isGonePart } from "../sim/gone-parts.js";
+import { mapRun } from "../sim/outing.js";
 import { isFunctionUse, ownMark } from "../sim/program-functions.js";
 import { ruleSigns } from "../sim/run-readouts.js";
 import type {
@@ -23,12 +24,12 @@ import type {
   GameState,
   GonePart,
   GroupId,
-  MapRun,
   Program,
   ProgramFunction,
   ProgramKind,
   ProgramRule,
   RuleAction,
+  ShownRun,
   VariableId,
   VariableValue,
 } from "../sim/types.js";
@@ -242,8 +243,9 @@ export function editingReadings(
       ? held
       : ownMark(within.using, rule.condition, held);
   // What the map of the run asks for, whose count the note of its copy names (D-302).
-  const solving =
-    state.run === null ? undefined : MAPS[state.run.mapId].solving;
+  // A journey goes over no map, so nothing asks for a count there.
+  const run = mapRun(state);
+  const solving = run === null ? undefined : MAPS[run.mapId].solving;
   const functions = editedFunctions(state, copy, programKind, action, within);
   return { marks, solving, functions };
 }
@@ -382,7 +384,7 @@ export function usePickEdits({
   function chooseFunction(
     offered: readonly ProgramFunction[],
     id: FunctionId,
-    run: MapRun | null,
+    run: ShownRun | null,
   ): void {
     const used = offered.find((each) => each.id === id);
     if (target === null || target.index === null || used === undefined) return;
@@ -390,7 +392,8 @@ export function usePickEdits({
     suggestion.end(opened.openKey);
     const next = withFunctionUse(program, target.groupId, target.index, used, {
       items: state.understanding.items,
-      run,
+      // A journey goes over no map that would have to hold the first thing of a new use.
+      run: run !== null && "world" in run ? null : run,
     });
     if (next !== null) onCommit(next);
   }
