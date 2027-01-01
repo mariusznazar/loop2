@@ -63,7 +63,7 @@ export const RUN_RECORD = {
 
 /**
  * What the player saw of the Understanding of `DOCUMENT` (D-531), below the length of each of its lists,
- * which are 21 trees, 26 actions, 11 conditions, 9 items and 1 creature.
+ * which are 21 trees, 26 actions, 11 conditions, 11 items and 1 creature.
  */
 export const SEEN = {
   trees: 5,
@@ -165,6 +165,8 @@ export const JOURNEY = {
       mossBrew: 0,
       mushroomsWithBerries: 0,
       stew: 0,
+      pemmican: 0,
+      herbBroth: 0,
       stone: 0,
       rope: 0,
       club: 0,
@@ -309,12 +311,12 @@ export const JOURNEY = {
  * the copy of a map run and its base, with the counts and a fault of their rules, their variables of both
  * kinds, the marks of those and the values of the uses, a gone thing among them. The furnace of a map run
  * and those fed with their counts stand empty here and are filled in `saved-game-documents.mjs`. It holds
- * no journey: `WITH_JOURNEY` does. No saved game state of version 52 exists on any server yet, so this
+ * no journey: `WITH_JOURNEY` does. No saved game state of version 53 exists on any server yet, so this
  * document and `HEADQUARTERS` are rewritten without another raise while the version takes its new fields
  * (`guidelines/coding-saved-game.md`).
  */
 export const DOCUMENT = {
-  version: 52,
+  version: 53,
   game: {
     programs: [
       {
@@ -787,6 +789,8 @@ export const DOCUMENT = {
         "moss",
         "bandage",
         "stew",
+        "pemmican",
+        "herbBroth",
         "stone",
         "rope",
         "club",
@@ -1046,6 +1050,8 @@ export const DOCUMENT = {
           whetstone: 0,
           hideCarrier: 1,
           lantern: 1,
+          pemmican: 2,
+          herbBroth: 3,
           stew: 2,
         },
       },
@@ -1341,6 +1347,8 @@ export const DOCUMENT = {
           mossBrew: 0,
           mushroomsWithBerries: 0,
           stew: 0,
+          pemmican: 0,
+          herbBroth: 0,
           stone: 1,
           rope: 1,
           club: 1,
@@ -1658,7 +1666,7 @@ export const DOCUMENT = {
           },
           backpack: {
             stick: 2,
-            berry: 2,
+            berry: 0,
             moss: 1,
             fiber: 0,
             bandage: 1,
@@ -1690,6 +1698,8 @@ export const DOCUMENT = {
             mossBrew: 0,
             mushroomsWithBerries: 0,
             stew: 1,
+            pemmican: 1,
+            herbBroth: 1,
             stone: 1,
             rope: 1,
             club: 1,
@@ -2102,7 +2112,13 @@ export const DOCUMENT = {
     },
     lastSeed: 204219582,
     paused: true,
-    solvedMaps: ["forestEdge", "forest", "forestUprooted"],
+    solvedMaps: [
+      "forestEdge",
+      "forest",
+      "slopeHut",
+      "wastelandWreck",
+      "forestUprooted",
+    ],
     pace: 8,
     journeyPace: 2,
     discovery: {
@@ -2405,6 +2421,8 @@ export const DOCUMENT = {
               mossBrew: 0,
               mushroomsWithBerries: 0,
               stew: 0,
+              pemmican: 0,
+              herbBroth: 0,
               bandage: 0,
               stone: 0,
               rope: 1,
@@ -2662,6 +2680,8 @@ export const DOCUMENT = {
                 mossBrew: 0,
                 mushroomsWithBerries: 0,
                 stew: 0,
+                pemmican: 0,
+                herbBroth: 0,
                 bandage: 0,
                 stone: 0,
                 rope: 1,
@@ -2780,7 +2800,7 @@ export const DOCUMENT = {
           flintRandom: 3,
           cookingRandom: 10,
           dressingRandom: 13,
-          dish: null,
+          dish: { item: "pemmican", minutesLeft: 300 },
           current: null,
           stop: { kind: "hunger", cause: "noFood" },
         },
@@ -2837,7 +2857,7 @@ export const WITH_JOURNEY = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 52,
+  version: 53,
   game: {
     programs: [
       {
@@ -3197,6 +3217,8 @@ export const HEADQUARTERS = {
               mossBrew: 0,
               mushroomsWithBerries: 0,
               stew: 0,
+              pemmican: 0,
+              herbBroth: 0,
               bandage: 0,
               stone: 0,
               rope: 0,
