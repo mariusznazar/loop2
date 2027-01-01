@@ -136,8 +136,8 @@ compose a state with that map in `solvedMaps` (section "Compose a game state").
    „Koniec podróży” opens, with „Restart” and „Zakończ”. „Zakończ” in the header ends a journey that
    is still going on, and its backpack is lost.
 
-„Wędruj” reveals no tile, and the drawing shows only the revealed tiles with one ring around them;
-„Eksploruj” reveals the tile the character stands on.
+„Wędruj” reveals no tile; „Eksploruj” reveals the tile the character stands on. The drawing shows
+the revealed tiles, one ring around them and the tile the character is on, however far from those.
 
 ## Check the phone layout
 
