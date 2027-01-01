@@ -123,6 +123,17 @@ export function healthRegainOf(
 }
 
 /**
+ * How much of `healthRegainOf` the working `dish` gives: 0 for no dish and for one that hastens no
+ * return of health.
+ */
+export function healthRegainOfDish(
+  dish: WorkingDish | null,
+  added: number,
+): number {
+  return decimal(healthRegainOf(dish, added) - healthRegainOf(null, added));
+}
+
+/**
  * The body, or one of those fed (D-1091), after eating a piece that gives `satiety`: satiety rises, not
  * above the starting one.
  */

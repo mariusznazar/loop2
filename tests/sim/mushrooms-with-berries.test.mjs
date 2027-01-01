@@ -159,7 +159,7 @@ test("a character without nature energy gets the satiety alone, and the dish rep
 });
 
 test("„Działanie potrawy” reads the minutes of the new dish", () => {
-  // decision: D-376 "Every character has „Działanie potrawy”: 0 to 240 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1023), 0 where none works."
+  // decision: D-376 "Every character has „Działanie potrawy”: 0 to 480 game minutes in steps of 1, 1 at first, on the minutes left to the working dish (D-1023), 0 where none works."
   const run = runWith({ dish: working(180) });
   const below = (value) => conditionHolds(run, { kind: "dishBelow", value });
   assert.equal(below(181), true);

@@ -460,7 +460,7 @@ export const CONDITIONS = {
     unit: "min",
     defaultValue: 1,
     min: 0,
-    max: 240,
+    max: 480,
     step: 1,
   },
   attackPossibleWithin: {
