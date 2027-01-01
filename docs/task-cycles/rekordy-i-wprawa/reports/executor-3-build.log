@@ -1,6 +1,0 @@
-heavy: place 1 in line, 3 running, 12.5 GB free of 5 needed, head 01798811025445081200-16000
-heavy: start after 87 s
-
-> loop2@0.0.0 build
-> node scripts/build.mjs
-
