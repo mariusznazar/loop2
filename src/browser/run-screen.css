@@ -9,16 +9,16 @@
  */
 
 /*
- * The screen of a map run (D-311, D-282, D-280, D-349, D-396, D-515): under its header three areas of
- * their own and the goods of the world, in the document in the order world, program, goods, tabs, the
- * order the phone layout shows and a reader reads. In the computer layout, a window 1280 px wide or wider,
- * they stand in two columns by named grid areas: on the left the world, under it its goods and under them
- * the area with the tabs „Kronika” and „Teren”, and on the right the program, as tall as the three
- * together. In the phone layout, a narrower window, what they hold stands in one column in the order of
- * the document, by the blocks `@media (width < 1280px)` after these rules and at the end of this file. The
- * sizes are layout dimensions, which D-43 leaves out,
- * chosen from the scene's width and the content of at most 1344 px (D-280); the scene is drawn at 672
- * px wide in the computer layout (D-349).
+ * The screen of a map run or of a journey (D-1473, D-311, D-282, D-280, D-349, D-396, D-515): under its
+ * header three areas of their own and the goods of the world, in the document in the order world,
+ * program, goods, tabs, the order the phone layout shows and a reader reads. In the computer layout, a
+ * window 1280 px wide or wider, they stand in two columns by named grid areas: on the left the world,
+ * under it its goods and under them the area with the tabs „Kronika” and „Teren”, and on the right the
+ * program, as tall as the three together. In the phone layout, a narrower window, what they hold stands
+ * in one column in the order of the document, by the blocks `@media (width < 1280px)` after these rules
+ * and at the end of this file. The sizes are layout dimensions, which D-43 leaves out, chosen from the
+ * scene's width and the content of at most 1344 px (D-280); the scene is drawn at 672 px wide in the
+ * computer layout (D-349).
  *
  * In the computer layout the program and the area with the tabs are cards of a dense place (styles.css,
  * `.card`, `.dense-place`), and the gap between them, as between the world and its goods, is the gap of the
@@ -95,13 +95,14 @@
 }
 
 /*
- * The phone layout of the screen of a map run (D-396, D-515, D-311, D-282): one column of items, so the
- * three areas and the world area draw no box (`display: contents`). The column is the box the bar of
- * the tabs sticks in, which keeps it at the top of the window while the content of any tab scrolls under
- * it; a bar inside the area of the program would keep it for the program alone. Nothing here scrolls to
- * the side, so the table of revealed tiles fits its box and has no scroll of its own. The column shows its
- * items in the order of the document, which is the order the player reads, the content of every tab after
- * the bar, so no rule moves one by `order` and a screen reader and the keyboard follow what the eye sees.
+ * The phone layout of the screen of a map run or of a journey (D-396, D-515, D-311, D-282): one column
+ * of items, so the three areas and the world area draw no box (`display: contents`). The column is the
+ * box the bar of the tabs sticks in, which keeps it at the top of the window while the content of any
+ * tab scrolls under it; a bar inside the area of the program would keep it for the program alone.
+ * Nothing here scrolls to the side, so the table of revealed tiles fits its box and has no scroll of
+ * its own. The column shows its items in the order of the document, which is the order the player
+ * reads, the content of every tab after the bar, so no rule moves one by `order` and a screen reader
+ * and the keyboard follow what the eye sees.
  */
 @media (width < 1280px) {
   .run-screen-areas {
@@ -229,13 +230,13 @@
 }
 
 /*
- * The header of the screen of a map run (D-311): the character's name and the map's name, in
- * `text-strong` as names are (D-40), then the clock, the bar of the solving condition and the
- * buttons in their order. The clock stays in Geist Mono (D-46) and in `text` also after a death and
- * a completion, since the text of a completion is „Teraz”'s (D-132). The warnings of an entry, the
- * clipped plan and the list of items that do not go in, are the shared `trip-warning`. Between its
- * parts stands the narrower step `--space-xs`, so that in the computer layout the bars of three
- * requirements leave room for the buttons on their line while the clock reads „(pauza)”; a longer
+ * The header of the screen of a map run (D-311): the character's name and the map's name, or „Podróż”
+ * on a journey (D-1473), in `text-strong` as names are (D-40), then the clock, the bar of the solving
+ * condition and the buttons in their order. The clock stays in Geist Mono (D-46) and in `text` also
+ * after a death and a completion, since the text of a completion is „Teraz”'s (D-132). The warnings of
+ * an entry, the clipped plan and the list of items that do not go in, are the shared `trip-warning`.
+ * Between its parts stands the narrower step `--space-xs`, so that in the computer layout the bars of
+ * three requirements leave room for the buttons on their line while the clock reads „(pauza)”; a longer
  * name of the map or of the character still breaks the line (D-311).
  */
 .run-header {
@@ -478,9 +479,9 @@
 }
 
 /*
- * The band of a discovery above the program on the screen of a map run (D-122): its text in the role
- * `discovery` (D-39) with a bar at its left in the colour of that text (D-279), then the shared
- * button „Wznów”. The end-of-run window writes the same text in its own classes.
+ * The band of a discovery above the program on the screen of a map run or of a journey (D-122): its
+ * text in the role `discovery` (D-39) with a bar at its left in the colour of that text (D-279), then
+ * the shared button „Wznów”. The end-of-run window writes the same text in its own classes.
  */
 .discovery-band,
 .end-window-discovery {
@@ -1171,8 +1172,8 @@
  *   ends the marker (body-row-cells.tsx).
  * - While game time stands, the shake and the text stand where they reached and go on when it goes on:
  *   the row's `data-standing` is the scene's (`standingOf`), so one that is not `going` is the player's
- *   pause, a discovery, a death, a completion or the screen after the end of a map run. A marker that
- *   comes then stands at its first frame, the text whole and the cell not yet shaken.
+ *   pause, a discovery, a death, a completion or the screen after the end of a map run or a journey. A
+ *   marker that comes then stands at its first frame, the text whole and the cell not yet shaken.
  * - The text stands in the health cell's own box, at its lower right corner, under the bar, where the
  *   cell has room: in a row of four the cells of a pair take the height of the cells with a note, and
  *   in the phone layout that of the button beside it, which holds the touch target. It leaves the bar

@@ -273,6 +273,7 @@ test("leaving the screen pauses the journey as „Pauza” does, and coming back
 // Catches a loaded journey that runs before the player says so, and an ended one whose window does not
 // stand, or cannot be opened again once closed.
 test("after a load a journey that went on is paused and an ended one shows its window, which „Koniec podróży” opens again", async () => {
+  // decision: D-21 "It stands still under „Pauza”, and from a new discovery until the player goes on with „Wznów”."
   const held = setJourneyPaused(away(), true).state;
   await onGame(held, JOURNEY, async ({ game, pass, root }) => {
     await pass(3000);

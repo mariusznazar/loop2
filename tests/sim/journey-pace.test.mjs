@@ -33,6 +33,7 @@ const minutes = (state, realMs) =>
   passJourneyTime(state, realMs).state.journey.minute;
 
 test("a journey passes at its own pace, 1× in a new game, and never at the pace of the maps", () => {
+  // decision: D-21 "A journey the player starts passes at one game minute per real second times the pace of journeys, 1× or 2× (D-130)."
   assert.equal(newGame().journeyPace, 1);
   const gone = setPace(setOff(wandering()), 16).state;
   assert.equal(minutes(gone, 6000), 6);

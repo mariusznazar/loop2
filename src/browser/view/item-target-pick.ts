@@ -25,7 +25,10 @@ import { targetName } from "../sim/element-words.js";
 import { countedName, itemForms } from "./counted-name.js";
 import type { PickCell } from "./pick-cells.js";
 
-/** What the main hand of the character of the map run holds, which the price of an extraction names. */
+/**
+ * What the main hand of the character of the map run or the journey holds, which the price of an
+ * extraction names.
+ */
 export function mainHandOf(state: GameState): ItemId | null | undefined {
   return state.run?.character.gear[WIELDING_SLOT];
 }
@@ -76,8 +79,8 @@ export function knownTargets(state: GameState, kind: Action["kind"]): ItemId[] {
 
 /**
  * The time one making of a target takes, as the pick shows it beside the target's cell: the minutes
- * of the property of the target's row that the action's row names, during a map run as the
- * simulation gives them for the character of the map run, without the branches suppressed where it
+ * of the property of the target's row that the action's row names, during a map run or a journey
+ * as the simulation gives them for its character, without the branches suppressed where it
  * stands (D-120). Null for an action whose time is its own, which stands beside the action itself.
  */
 export function itemTargetTime(
@@ -99,8 +102,8 @@ export function itemTargetTime(
 /**
  * The pick of the target of an action that names an item: the targets the Understanding holds, in the
  * data's order, and the held target where it does not, greyed. Each cell is the item's name,
- * capitalised, with its price in brackets, as the action takes it, during a map run without the
- * branches suppressed where the character stands (D-120). Pure.
+ * capitalised, with its price in brackets, as the action takes it, during a map run or a journey
+ * without the branches suppressed where the character stands (D-120). Pure.
  */
 export function itemTargetPick(
   state: GameState,
@@ -127,9 +130,9 @@ export function itemTargetPick(
 }
 
 /**
- * The reason „robi to {archetyp}” of an action or of its target in a map run: the archetype of the
- * run's character does not learn it, while another archetype of the data does, met or not (D-289,
- * D-310). Null where the reason does not hold, and outside a map run, where the picks follow the
+ * The reason „robi to {archetyp}” of an action or of its target in a map run or a journey: the
+ * archetype of its character does not learn it, while another archetype of the data does, met or not
+ * (D-289, D-310). Null where the reason does not hold, and outside both, where the picks follow the
  * editor's offer.
  */
 export function archetypeReason(
@@ -143,8 +146,8 @@ export function archetypeReason(
 
 /**
  * Whether the target of an action with an item stands greyed in the rule panel's pick: the
- * Understanding does not hold it, or the archetype of the map run's character does not learn it
- * (D-289). Judged as the pick judges it, so `switchItems` writes what the pick shows open.
+ * Understanding does not hold it, or the archetype of the character of the map run or the journey does
+ * not learn it (D-289). Judged as the pick judges it, so `switchItems` writes what the pick shows open.
  */
 export function targetGreyed(state: GameState, action: ItemAction): boolean {
   return (

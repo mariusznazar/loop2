@@ -5497,7 +5497,7 @@ On the drawing of the map of a journey a place known takes the colour of its lan
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: design-token-contrast. No invariant and no test checks what line or colour the stylesheet gives the outlines, the line around a marked tile and the tiles, or what `tile-edge` and `focus` mean. An agent compares a change with that part:
+- **Verification:** invariants: design-token-contrast. No invariant and no test checks what line or colour the stylesheet gives the outlines, the line around a marked tile and the tiles, or what `tile-edge` and `focus` mean. No invariant and no test checks that the role of each land holds the colour the scene gives that land, or what value the role of Las holds. An agent compares a change with that part:
   - complies: the target of the current move drawn as a thin dashed line in `character`; the line around a hovered revealed tile drawn in `link-highlight`, the tile's own colour unchanged
   - violates: the target of the current move drawn in a colour of its own; a hovered tile filled with another colour
 - **Origin:** none
@@ -6269,9 +6269,11 @@ until „Wznów”.
 In a fight the clock of a map run may pass slower than one game minute per real second times the
 pace, as D-830 gives.
 
+A journey the player starts passes at one game minute per real second times the pace of journeys, 1× or 2× (D-130). It stands still under „Pauza”, and from a new discovery until the player goes on with „Wznów”. In a fight its clock may pass slower, as D-830 gives.
+
 - **Scope:** simulation, browser-view
 - **Based on:** none
-- **Relations:** none
+- **Relations:** derives from D-130
 - **Verification:** invariants: player-map-run-pace. No invariant and no test checks that a map run has no way to move other than its pace and its pause. An agent compares a change with that part:
   - complies: a map run at 16× passing sixteen game minutes, one after another, in one real second
   - violates: a control that takes a map run straight to its result or back to an earlier game minute
@@ -6295,7 +6297,7 @@ earlier game minute — the player would no longer watch the program act; pickin
 resuming the map run — the pace and the pause would stop being two acts; the switch of the pace shown
 inactive during a pause — the player could not set the pace before going on; one pace control for
 solving and for earning — the passivity of the earning loop goes, and with it its point, since the
-player could fast-forward a day and take the wage.
+player could fast-forward a day and take the wage; for the time of a journey, what was weighed is unknown.
 
 ### D-22 — Where does the simulation's randomness come from?
 
@@ -10147,10 +10149,12 @@ subject to the same reset on a change of a rule's content.
 
 A rule with a function shows as „Wykonano {n}×” the sum of the firings of the function's rules in that use, each use counting apart, and a change of the condition of that rule starts those counts from zero. So does a change of a value in that use that a rule of the function holds, for that use alone, while a change of the function after which its rules with the values of that use written in stay as they were, such as a variable added, named or deleted, leaves the counts of that use as they stand.
 
+The counts of a journey stand on its screen alone: they go with the journey at „Zakończ”, and the screen Programy shows none of them.
+
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-92 · derives from D-164
-- **Verification:** invariants: saved-program-edit · trip-plan-progress. No invariant and no test checks what a changed value of a variable that no rule of its function holds leaves, or the sum in the header of a rule group, that the rules of a saved program show no count, or which counts stand beside the rules of the copy's program after „Zakończ”. An agent compares a change with that part:
+- **Verification:** invariants: saved-program-edit · trip-plan-progress. No invariant and no test checks what a changed value of a variable that no rule of its function holds leaves, or the sum in the header of a rule group, that the rules of a saved program show no count, or which counts stand beside the rules of the copy's program after „Zakończ”, or where the counts of a journey stand. An agent compares a change with that part:
   - complies: a saved program on Programy showing no count beside its rules; such a value changed and nothing reset
   - violates: „Wykonano 0×” beside each rule of a saved program; the counts of a use set to zero by such a value
 - **Origin:** none
@@ -10177,7 +10181,7 @@ the counts at a completion — the player could not see which rules worked in th
 map; counts kept for every program — the copy is what fires, so a store for the other programs would
 hold nothing; counts beside every program's rules by the rule's identity alone — another program's
 rules would show numbers they did not earn; a preview of an earning loop with a map to watch, and
-with it the counts — a second kind of map run screen and a large piece of work; for the sum in each use apart and the zeroing at a change of the condition, what was weighed is unknown; for a value and a variable: every change zeroing, that of a name too — the player loses the counts for tidying that changed nothing.
+with it the counts — a second kind of map run screen and a large piece of work; for the sum in each use apart and the zeroing at a change of the condition, what was weighed is unknown; for a value and a variable: every change zeroing, that of a name too — the player loses the counts for tidying that changed nothing; for the counts of a journey, what was weighed is unknown.
 
 ### D-126 — What does the simulation do with a program rule outside the character's repertoire?
 
@@ -10470,16 +10474,16 @@ A function added to a program during a map run enters at the version saved at th
 
 A variable added to a function and a value changed in a use during a map run belong to such a change of the copy. „Zapisz w programie” gives the uses in other programs the initial value of each variable it adds to the function, or what takes its place there (D-1204).
 
-A journey carries out a copy as a manual map run does, and a map run and a journey that stand at once each carry a copy of their own, which the player changes on its screen apart from the other.
+A journey carries out a copy as a manual map run does, and a map run and a journey that stand at once each carry a copy of their own, which the player changes on its screen apart from the other. A change of the program during a journey takes nothing from what the journey has gathered.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: saved-program-edit · copy-save. No invariant and no test checks that a switch drops a change of a function made in a map run.
+- **Verification:** invariants: saved-program-edit · copy-save. No invariant and no test checks that a switch drops a change of a function made in a map run, or that a change of the program during a journey takes nothing from what the journey has gathered.
 - **Origin:** none
 
 *Rationale:* a saved program serves every character. A program carried out live would reset the streaks of characters in an earning loop and move them in the middle of a map run at every fix; locking a program that has copies would close exactly the programs in use, since copies live for hours. Programs are the player's work, not the character's, so a character's death does not touch them. A fix made in the copy during a map run zeroes the streak of that character alone. A fix made after a death and tried by a restart on the same seed is the basic rhythm of tuning a program, so a restart keeps the copy with its unsaved fix; a switch to another program lets the player try another program on the same seed without ending the map run.
-*Rejected:* programs held by the character — a saved program has to serve all characters; one program carried out live without a copy; locking the editing of a program that has copies; a restart taking a fresh copy of the program — a fix made in the copy after a death is lost, or has to be saved into the program before every try on the same seed; a restart refused while the copy holds unsaved changes — one more step before every restart with a fix; another program only by ending the map run — another program cannot be tried on the same seed; a change of a function in a map run acting everywhere at once — a failed try spoils other programs, and „Porzuć zmiany” does not undo it; the fix of a function the program no longer uses saved into the function — the save of this program changes other programs through a function it no longer uses; for when a function added in a map run or saved outside it takes effect, what was weighed is unknown; for variables and values, what was weighed is unknown; the program of a journey open for reading alone while a map run of another character waits — the player sees a mistake in the program and cannot mend it.
+*Rejected:* programs held by the character — a saved program has to serve all characters; one program carried out live without a copy; locking the editing of a program that has copies; a restart taking a fresh copy of the program — a fix made in the copy after a death is lost, or has to be saved into the program before every try on the same seed; a restart refused while the copy holds unsaved changes — one more step before every restart with a fix; another program only by ending the map run — another program cannot be tried on the same seed; a change of a function in a map run acting everywhere at once — a failed try spoils other programs, and „Porzuć zmiany” does not undo it; the fix of a function the program no longer uses saved into the function — the save of this program changes other programs through a function it no longer uses; for when a function added in a map run or saved outside it takes effect, what was weighed is unknown; for variables and values, what was weighed is unknown; the program of a journey open for reading alone while a map run of another character waits — the player sees a mistake in the program and cannot mend it; for what a change of the program takes from a journey, what was weighed is unknown.
 
 ### D-165 — How does the game state tell one program from another?
 
@@ -13332,11 +13336,7 @@ In `#/mapy/{map}`, {map} is the identifier of the map in the game's data as it s
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-281
-- **Verification:** tests: `#/mapy/forest` and `#/mapy/forestDeep` read as the screens of Las and
-  Las — głębiej and written back from them; an address with a hyphen, a capital letter or the
-  Polish name of a map in place of its identifier read as no screen; the rows of the list linking
-  to the identifiers the data gives; no TypeScript file of the view outside the game's data naming
-  a map by its identifier.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the view names no map by its identifier, since the invariant `content-identifiers` lets no code of the view outside the game's data name a map by it, so an address built from the data needs nothing in the code of the view and nothing new in the data. Accepted with it: an English word with a capital letter in an address that is otherwise Polish and in lower case.
@@ -13621,7 +13621,7 @@ The card „Wyślij w podróż” of the page of a journey (D-1470) picks the sa
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-54 · derives from D-1013 · narrows D-280 · narrows D-329 · narrows D-330
-- **Verification:** No invariant and no test checks which character the card of a journey picks where the one picked over the maps takes no pick.
+- **Verification:** No invariant and no test checks which character the card of a journey picks where the one picked over the maps takes no pick, or that a pick made in it leaves alone the pick the card of a map holds with „Cała drużyna” picked.
 - **Origin:** none
 
 *Rationale:* the player who looks at the maps of one character sends that character, so the card starts with it, and nothing else in the card changes. Accepted with it: a player who sends another character to several maps switches it at each of them or picks it over the maps, and the card does not keep what was picked in it on the map before.
@@ -17689,7 +17689,7 @@ A character can go on a journey once the map „Las — głębiej” is solved, 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-1161 · derives from D-180
-- **Verification:** none
+- **Verification:** No invariant and no test checks that every land stands in the world from the first journey, a land whose map the player has not solved included.
 - **Origin:** none
 
 *Rationale:* By then the player knows fire, food and combat, and a land not known yet is a discovery of the world. Accepted with it: the first entry into Martwa strefa may well end in death.
@@ -17717,7 +17717,7 @@ The screen of a journey is laid out as the screen of a map run (D-311), and in t
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** narrows D-311 · derives from D-1166
-- **Verification:** none
+- **Verification:** No invariant and no test checks that the rest of the screen stands as that of a map run does.
 - **Origin:** none
 
 *Rationale:* The player watches a journey as it watches a map run, and a journey has no solving condition but a distance that grows.
@@ -17740,14 +17740,16 @@ Where D-96 leads after signing in, and after a reload at an address with no frag
 
 In a journey the program editor marks a program rule that surely will not start as it does in a map run (D-305), but for two reasons alone: the conditions of the rule and of its rule group can never hold together, or a rule „Wędruj” above it always wins.
 
+The marks of a journey are kept with the journey, apart from those of a map run, and go with it at „Zakończ”. None of them stands on the screen Programy.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** narrows D-305
-- **Verification:** none
+- **Verification:** No invariant and no test checks that no mark of a journey stands on the screen Programy.
 - **Origin:** none
 
 *Rationale:* Both reasons follow from the program alone. In a world without bounds something more can almost always be gathered, so a mark on the count of things would often be wrong. Accepted with it: a mistake in that count the player has to notice on its own.
-*Rejected:* no mark at all in a journey — a program with conditions that exclude each other looks good there; all three reasons — the mark on the count of things would often be wrong.
+*Rejected:* no mark at all in a journey — a program with conditions that exclude each other looks good there; all three reasons — the mark on the count of things would often be wrong; the marks of a journey kept for the screen Programy after „Zakończ”, as those of a map run — two sets of marks for one program.
 
 ### D-1476 — What does the drawing of the map of a journey show?
 

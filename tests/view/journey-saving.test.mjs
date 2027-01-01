@@ -78,6 +78,7 @@ test("leaving the screen saves the pause of a journey that goes on, and nothing 
 });
 
 test("the reading that brings the return or the death saves it at once, and only that one", async () => {
+  // decision: D-207 "The game saves in a journey at the same moments as in a manual map run, its return, the character's death and every 30 real seconds while it passes among them."
   const dying = toItsEnd(setOff(waiting()));
   const ends = {
     completion: aboutToEnter(
@@ -102,6 +103,7 @@ test("the reading that brings the return or the death saves it at once, and only
 });
 
 test("a journey that passes is saved every 30 real seconds, and a paused one or one whose screen does not show is not", async () => {
+  // decision: D-207 "The game saves in a journey at the same moments as in a manual map run, its return, the character's death and every 30 real seconds while it passes among them."
   const state = setOff(waiting());
   await onStore(state, async ({ store, sent, pass }) => {
     store.journey.entered();

@@ -83,6 +83,7 @@ test("a journey marks no rule for a number of things to gather", () => {
 });
 
 test("the marks of a journey and of the map run of another character stay apart", () => {
+  // decision: D-1475 "The marks of a journey are kept with the journey, apart from those of a map run, and go with it at „Zakończ”."
   const sent = send(
     atCamp(CONTRADICTING),
     { mapId: "forest", characterId: 2, programId: 1 },
@@ -112,6 +113,7 @@ test("a change in a journey that takes the cause away takes the mark, and one th
 });
 
 test("the end of a journey brings the mark at once, and „Restart” begins anew", () => {
+  // decision: D-1475 "The marks of a journey are kept with the journey, apart from those of a map run, and go with it at „Zakończ”."
   const gone = setOff(atCamp(CONTRADICTING));
   const back = pass(aboutToEnter(gone, 1, { q: 1, r: 0 }, { q: 0, r: 0 }), 1);
   assert.ok(back.journey.completion, "precondition: the return");

@@ -100,6 +100,7 @@ test("a journey passes at its own pace, and the map run keeps its own", async ()
 });
 
 test("the turns of a fight slow a journey as they slow a map run", async () => {
+  // decision: D-21 "In a fight its clock may pass slower, as D-830 gives."
   const state = both(always({ kind: "kick" }));
   const fighting = withJourney(state, {
     activeCombat: { creatureId: "wolf", attackMinute: 0, resolveMinute: 5 },
