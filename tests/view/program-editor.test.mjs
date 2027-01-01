@@ -1179,7 +1179,7 @@ test("the actions of the pick stand in seven named groups, in the order of D-290
   // decision: D-1111 "The price of „Rozpal latarenką — ognisko” names after its sticks the use of the lantern"
   // decision: D-290 "„Idź — piec” stands right after „Idź — ognisko” in Ruch, „Rozpal — piec”, „Dołóż do pieca” and „Rozdmuchaj — piec” in this order right after „Zasil” in Ogień, „Przekuj” in Wytwarzanie, and the conditions „Czas palenia pieca” and „Piec tutaj” right after those of the campfire in Teren."
   // decision: D-290 "„Ugotuj” and „Ugotuj w garnku” stand in this order right after „Zjedz” in Żywność, and the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało."
-  // decision: D-290 "„Idź — wędrowcy” stands right after „Idź — piec” in Ruch, „Opraw” and „Nakarm” in this order right after „Ugotuj w garnku” in Żywność, and the condition „Sytość wędrowców” right after „Sytość” in Ciało."
+  // decision: D-290 "„Idź — podopieczni” stands right after „Idź — piec” in Ruch, „Opraw” and „Nakarm” in this order right after „Ugotuj w garnku” in Żywność, and the condition „Sytość podopiecznych” right after „Sytość” in Ciało."
   const sections = actionPickGroups(newKnowingGame(), EXPLORE);
   assert.deepEqual(
     sections.map((section) => [
@@ -1195,7 +1195,7 @@ test("the actions of the pick stand in seven named groups, in the order of D-290
           "Idź",
           "Idź — ognisko",
           "Idź — piec",
-          "Idź — wędrowcy",
+          "Idź — podopieczni",
           "Idź — obóz",
         ],
       ],
@@ -1286,7 +1286,7 @@ test("the conditions of the pick stand in four named groups, in the order of D-2
         [
           "Temperatura",
           "Sytość",
-          "Sytość wędrowców",
+          "Sytość podopiecznych",
           "Zdrowie",
           "Energia natury",
           "Wytrzymałość",
@@ -1509,6 +1509,7 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Zupa jagodowa", false, null],
         ["Gorący wywar z mchu", false, null],
         ["Grzyby z jagodami", false, null],
+        ["Gulasz", false, null],
         ["Szczapa", false, null],
         ["Pochodnia", false, null],
         ["Zioło", false, null],
@@ -2166,6 +2167,7 @@ test("the pick of the target of „Zjedz”, „Zasil” and „Zapal” names e
       ["Zupa jagodowa (1 zupa jagodowa)", false],
       ["Gorący wywar z mchu (1 gorący wywar z mchu)", false],
       ["Grzyby z jagodami (1 porcja grzybów z jagodami)", false],
+      ["Gulasz (1 gulasz)", false],
       ["Suszone mięso (1 suszone mięso)", false],
     ],
   );
@@ -2201,6 +2203,7 @@ test("the pick of the target of „Zjedz”, „Zasil” and „Zapal” names e
       ["Zupa jagodowa (1 zupa jagodowa)", false],
       ["Gorący wywar z mchu (1 gorący wywar z mchu)", false],
       ["Grzyby z jagodami (1 porcja grzybów z jagodami)", false],
+      ["Gulasz (1 gulasz)", false],
       ["Suszone mięso (1 suszone mięso)", false],
     ],
   );

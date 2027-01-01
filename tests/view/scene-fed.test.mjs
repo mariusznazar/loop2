@@ -1,13 +1,11 @@
-// Those fed on the running scene and on the drawings page: what the drawing holds of them, which of
+// Those fed on the running scene: what the drawing holds of them, which of
 // their two frames shows, where they and the character stand and how they lie among the other things.
 // Each scene case lays them on Las (forest), whose entrance
 // on column 1 and row 1 is the tile of the character. Every place, file and frame is written out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SCENE_PICTURES } from "../../dist/browser/view/scene-pictures.js";
 import { sceneDrawing } from "../../dist/browser/view/scene-picture.js";
 import { withLaidMap } from "../sim/laid-map.mjs";
-import { DRAWINGS_MODULES } from "./drawings-modules.mjs";
 import {
   characterOf,
   doing,
@@ -18,69 +16,23 @@ import {
   withRun,
 } from "./scene-timeline-fixture.mjs";
 
-const { drawingsList, GAME_DRAWINGS } = await import(
-  new URL("drawings/drawings-list.js", DRAWINGS_MODULES)
-);
-
 const HERE = { col: 1, row: 1 };
 const ELSEWHERE = { col: 3, row: 3 };
 
-/** Runs `run` with those fed laid on the tile of Las given. */
-const fedOn = (at, run) =>
-  withLaidMap("forest", { fed: { at, people: ["oldMan", "girl"] } }, run);
+/** Runs `run` with those fed laid on the tile of Las given, the wanderers unless others are named. */
+const fedOn = (at, run, people = ["oldMan", "girl"]) =>
+  withLaidMap("forest", { fed: { at, people } }, run);
 
-/** The state with the old man and the girl at these satieties. */
-const fed = (state, oldMan, girl) =>
+/** The state with those fed at these satieties, in the order of the map. */
+const fed = (state, ...satieties) =>
   withRun(state, {
-    fed: [
-      { satiety: oldMan, dish: null },
-      { satiety: girl, dish: null },
-    ],
+    fed: satieties.map((satiety) => ({ satiety, dish: null })),
   });
 
 const isFed = (thing) =>
   !("layers" in thing) && image(thing)[0].startsWith("fed-");
 
 const fedShown = (shown) => shown.things.filter(isFed).map(image);
-
-test("the drawings page lists the log and each of those fed, fed and hungry, at their places of the scene", () => {
-  // decision: D-600 "The page shows everything the game's data give the scene to draw"
-  const list = drawingsList(GAME_DRAWINGS, []);
-  const group = list.find((each) => each.identifier === "fed");
-  assert.equal(group?.label, "wędrowcy");
-  assert.equal(group.kind, "things");
-  assert.deepEqual(
-    group.rows.map((row) => {
-      const [{ drawing, loads }] = row.cells;
-      const [{ frame, x, y }] = drawing.clip.images[0].sprites;
-      return [row.label, loads.map(({ href }) => href), frame, x, y];
-    }),
-    [
-      ["pień", ["/sprites/fed-log.png"], 0, 192, 136],
-      ["Starzec, najedzony", ["/sprites/fed-old-man.png"], 0, 196, 136],
-      ["Starzec, głodny", ["/sprites/fed-old-man.png"], 1, 196, 136],
-      ["Dziewczynka, najedzona", ["/sprites/fed-girl.png"], 0, 220, 136],
-      ["Dziewczynka, głodna", ["/sprites/fed-girl.png"], 1, 220, 136],
-    ],
-  );
-});
-
-test("every picture the scene loads is on the drawings page", () => {
-  // decision: D-600 "The page shows everything the game's data give the scene to draw"
-  const listed = new Set(
-    drawingsList(GAME_DRAWINGS, []).flatMap((group) =>
-      group.rows.flatMap((row) =>
-        row.cells.flatMap((cell) => cell.loads.map((load) => load.href)),
-      ),
-    ),
-  );
-  assert.deepEqual(
-    SCENE_PICTURES.map(({ file }) => `/sprites/${file}`).filter(
-      (href) => !listed.has(href),
-    ),
-    [],
-  );
-});
 
 test("each of those fed shows its own picture for its own satiety, hungry below 30", () => {
   // decision: D-1097 "Each of them has a picture for fed and one for hungry, which stand in the game's data, and shows the one its own satiety gives, whatever the satiety of the others."
@@ -97,6 +49,22 @@ test("each of those fed shows its own picture for its own satiety, hungry below 
     assert.deepEqual(framesAt(80, 20), frames(0, 1));
     assert.deepEqual(framesAt(0, 29), frames(1, 1));
   });
+});
+
+test("the lynxes are drawn without the log, each in the picture its own satiety gives it", () => {
+  // decision: D-1097 "Each of them has a picture for fed and one for hungry, which stand in the game's data, and shows the one its own satiety gives, whatever the satiety of the others."
+  fedOn(HERE, () => {
+    const framesAt = (lynx, kitten) =>
+      fedShown(sceneOf(fed(sent(), lynx, kitten)).at(0));
+    const frames = (lynx, kitten) => [
+      ["fed-lynx.png", lynx],
+      ["fed-lynx-kitten.png", kitten],
+    ];
+    assert.deepEqual(framesAt(100, 30), frames(0, 0));
+    assert.deepEqual(framesAt(29, 80), frames(1, 0));
+    assert.deepEqual(framesAt(80, 20), frames(0, 1));
+    assert.deepEqual(framesAt(0, 29), frames(1, 1));
+  }, ["lynx", "lynxKitten"]);
 });
 
 test("under reduced motion those fed are the same still pictures", () => {
@@ -159,7 +127,7 @@ const BESIDE = { kind: "at", place: { x: 144, y: 136 }, faces: "right" };
 const FEED = { kind: "feed", item: "berry" };
 
 test("on their tile the character waits and feeds beside them, facing them, and works a prop at the prop", () => {
-  // decision: D-318 "With „Nakarm” it goes to those fed on the map, and with „Idź — wędrowcy” to the right edge of the scene."
+  // decision: D-318 "With „Nakarm” it goes to those fed on the map, and with „Idź — podopieczni” to the right edge of the scene."
   fedOn(HERE, () => {
     const goalOf = (state) => sceneDrawing(fed(state, 80, 80)).mage.goal;
     assert.deepEqual(goalOf(waiting()), BESIDE);

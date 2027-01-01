@@ -496,6 +496,11 @@ test("the names of the present data label the groups and their motions", () => {
     "Las — wataha III",
     "Las — naganka",
   ]);
+  assert.deepEqual(backgrounds("lair"), [
+    "Las — matecznik",
+    "Las — wykrot",
+    "Las — trzy niedźwiedzie",
+  ]);
   const fire = groupOf(list, "things", "campfire");
   assert.equal(fire.label, "ognisko");
   assert.deepEqual(
@@ -824,6 +829,41 @@ test("the furnace is on the list cold and burning, each a frame of its file at i
       ["płonie", ["/sprites/furnace.png"], 1, 283, 132, true],
     ],
   );
+});
+
+test("each group of those fed stands under its name, the wanderers with their log and the lynxes without one", () => {
+  // decision: D-600 "The page shows everything the game's data give the scene to draw"
+  const list = drawingsList(GAME_DRAWINGS, []);
+  const shown = (identifier) => {
+    const group = groupOf(list, "things", identifier);
+    return [
+      group.label,
+      group.rows.map((row) => {
+        const [{ drawing, loads }] = row.cells;
+        const [{ frame, x, y }] = drawing.clip.images[0].sprites;
+        return [row.label, loads.map(({ href }) => href), frame, x, y];
+      }),
+    ];
+  };
+  assert.deepEqual(shown("wanderers"), [
+    "wędrowcy",
+    [
+      ["pień", ["/sprites/fed-log.png"], 0, 192, 136],
+      ["Starzec, najedzony", ["/sprites/fed-old-man.png"], 0, 196, 136],
+      ["Starzec, głodny", ["/sprites/fed-old-man.png"], 1, 196, 136],
+      ["Dziewczynka, najedzona", ["/sprites/fed-girl.png"], 0, 220, 136],
+      ["Dziewczynka, głodna", ["/sprites/fed-girl.png"], 1, 220, 136],
+    ],
+  ]);
+  assert.deepEqual(shown("lynxes"), [
+    "rysie",
+    [
+      ["Rysica, najedzona", ["/sprites/fed-lynx.png"], 0, 210, 136],
+      ["Rysica, głodna", ["/sprites/fed-lynx.png"], 1, 210, 136],
+      ["Rysiątko, najedzone", ["/sprites/fed-lynx-kitten.png"], 0, 192, 136],
+      ["Rysiątko, głodne", ["/sprites/fed-lynx-kitten.png"], 1, 192, 136],
+    ],
+  ]);
 });
 
 test("every picture the scene loads is on the list", () => {

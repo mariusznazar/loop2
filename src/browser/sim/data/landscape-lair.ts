@@ -1,6 +1,6 @@
 /**
  * The lair: fallen trees and great root plates with a dark hollow under one of them, on snow and dark litter
- * before a tangle of storm-broken forest, and the layouts of its two maps (D-314, D-622).
+ * before a tangle of storm-broken forest, and the layouts of its maps (D-314, D-622).
  */
 import type { ScenePicture } from "./scene.js";
 import type { SceneKind, SceneLayout } from "./scene-landscape.js";
@@ -126,5 +126,55 @@ export const LAIR_LAYOUTS = {
     walls: [],
     groundEnd: null,
     plaques: { left: { x: 40, y: 50 }, right: { x: 309, y: 50 } },
+  },
+  /**
+   * The hollow right of the middle, behind the place where those fed on the map stand and above their
+   * heads, so its line lies farther than in the other layouts (D-622); the smaller root plate at the left
+   * edge, a fallen trunk between the two and a snapped one at the right edge.
+   */
+  lair3: {
+    kind: "lair",
+    strips: [{ picture: PICTURES.wall, x: 168, y: 80, mirrored: false }],
+    marks: [
+      {
+        picture: PICTURES.litterBroad,
+        x: 230,
+        near: 124,
+        far: 104,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.litterSmall,
+        x: 64,
+        near: 124,
+        far: 113,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.litterBroad,
+        x: 112,
+        near: 150,
+        far: 134,
+        mirrored: false,
+      },
+      {
+        picture: PICTURES.litterSmall,
+        x: 270,
+        near: 149,
+        far: 139,
+        mirrored: true,
+      },
+    ],
+    things: [
+      { picture: PICTURES.den, x: 227, y: 102, mirrored: false },
+      { picture: PICTURES.fallen, x: 120, y: 100, mirrored: false },
+      { picture: PICTURES.uprooted, x: 64, y: 111, mirrored: false },
+      { picture: PICTURES.snapped, x: 303, y: 110, mirrored: false },
+    ],
+    walls: [],
+    groundEnd: null,
+    // At so far a line the snow in the air would hide the root plate and its hollow whole.
+    mostFootHaze: 0.4,
+    plaques: { left: { x: 22, y: 64 }, right: { x: 218, y: 52 } },
   },
 } as const satisfies Record<string, SceneLayout>;

@@ -5,9 +5,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { carriedSave } from "../../dist/browser/sim/carried-save.js";
-import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
+import {
+  loadSavedGame,
+  SAVED_GAME_VERSION,
+  savedGame,
+} from "../../dist/browser/sim/saved-game.js";
 import { DOCUMENT_OF_49 } from "./carried-document-49.mjs";
 import { DOCUMENT_OF_50 } from "./carried-document-50.mjs";
+import { DOCUMENT_OF_51 } from "./carried-document-51.mjs";
 import { DOCUMENT, WITH_JOURNEY } from "./saved-game-fixture.mjs";
 
 /** The real moment of the carrying, after the save of every document here. */
@@ -341,7 +346,7 @@ test("a carried game of the current version keeps the pace of the journey it hol
     "precondition: the pace of a new game is another one",
   );
   assert.equal(carriedOf(WITH_JOURNEY).state.journeyPace, 2);
-  for (const older of [DOCUMENT_OF_49, DOCUMENT_OF_50])
+  for (const older of [DOCUMENT_OF_49, DOCUMENT_OF_50, DOCUMENT_OF_51])
     assert.equal(carriedOf(older).state.journeyPace, 1, `${older.version}`);
   for (const broken of [3, "2", null])
     assert.equal(
@@ -353,14 +358,15 @@ test("a carried game of the current version keeps the pace of the journey it hol
 
 // invariant: saved-game-reader
 // decision: D-546 "A journey that goes on ends at the carrying as a safe return to the camp, with no practice paid and no use of the resurrection taken"
-test("a journey of version 50 that goes on ends as one of the current version does", () => {
-  const older = carriedOf(DOCUMENT_OF_50);
-  const now = carriedOf(WITH_JOURNEY);
-  assert.equal(older.report.journeyReturned, true);
-  assert.equal("journey" in older.state, false);
-  assert.deepEqual(older.state.team, now.state.team);
-  assert.deepEqual(older.state.camp.characters, now.state.camp.characters);
-});
+for (const document of [DOCUMENT_OF_50, DOCUMENT_OF_51])
+  test(`a journey of version ${document.version} that goes on ends as one of the current version does`, () => {
+    const older = carriedOf(document);
+    const now = carriedOf({ ...document, version: SAVED_GAME_VERSION });
+    assert.equal(older.report.journeyReturned, true);
+    assert.equal("journey" in older.state, false);
+    assert.deepEqual(older.state.team, now.state.team);
+    assert.deepEqual(older.state.camp.characters, now.state.camp.characters);
+  });
 
 // invariant: saved-game-reader
 // decision: D-548 "It adds the action „Idź — obóz” too where the carried game has the map „Las — głębiej” solved (D-118)."
@@ -371,7 +377,12 @@ test("a carried game with „Las — głębiej” solved knows „Idź — obóz
   // A map a character completed counts as solved too.
   const completed = (game) =>
     game.team.characters[1].completedMaps.push("forestDeep");
-  for (const document of [DOCUMENT_OF_49, DOCUMENT_OF_50, WITH_JOURNEY]) {
+  for (const document of [
+    DOCUMENT_OF_49,
+    DOCUMENT_OF_50,
+    DOCUMENT_OF_51,
+    WITH_JOURNEY,
+  ]) {
     const without = carriedOf(document);
     assert.equal(knows(without), 0, `${document.version}`);
     for (const change of [solved, completed]) {

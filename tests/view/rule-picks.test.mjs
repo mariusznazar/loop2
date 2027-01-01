@@ -131,6 +131,7 @@ test("the actions stand in seven named groups, in the order of the data", () => 
       ["spells", "Czary"],
     ],
   );
+  // decision: D-290 "„Idź — obóz” stands right after „Idź — podopieczni” in Ruch."
   assert.deepEqual(valuesOf(groups, "move"), [
     "explore",
     "wander",
@@ -161,7 +162,7 @@ test("the actions stand in seven named groups, in the order of the data", () => 
     "dismantleCampfire",
   ]);
   // decision: D-290 "„Ugotuj” and „Ugotuj w garnku” stand in this order right after „Zjedz” in Żywność, and the condition „Działanie potrawy” right after „Miejsce wyposażenia” in Ciało."
-  // decision: D-290 "„Idź — wędrowcy” stands right after „Idź — piec” in Ruch, „Opraw” and „Nakarm” in this order right after „Ugotuj w garnku” in Żywność, and the condition „Sytość wędrowców” right after „Sytość” in Ciało."
+  // decision: D-290 "„Idź — podopieczni” stands right after „Idź — piec” in Ruch, „Opraw” and „Nakarm” in this order right after „Ugotuj w garnku” in Żywność, and the condition „Sytość podopiecznych” right after „Sytość” in Ciało."
   assert.deepEqual(valuesOf(groups, "food"), [
     "eat",
     "cookDish",
@@ -271,7 +272,7 @@ test("in a map run a target taken from the backpack is noted with the pieces hel
 
 test("in a map run a target of „Nakarm — {jedzenie}” taken from the backpack is noted with the pieces held", () => {
   // decision: D-306 "„Nakarm” and „Opraw” count as „Zjedz”."
-  // decision: D-1091 "„Nakarm — {jedzenie}” gives one portion of a thing that can be eaten, a dish included, from the backpack"
+  // decision: D-1091 "„Nakarm — {jedzenie}” gives one portion of a thing that those fed on the map (D-1090) eat, a dish or raw meat included where they eat it, from the backpack"
   // decision: D-306 "Of the actions that take a target, „Idź”, „Zbierz”, „Obchód”, „Odłup”, „Rozłup” and „Wyczuj” count as seeking theirs on the map and „Wyrzuć”, „Zapal”, „Skrzesaj”, „Zasil”, „Dołóż do pieca”, „Zjedz”, „Opatrz” and „Załóż” as taking theirs from the backpack"
   const fed = actionTargetStep(withBackpack(inForest(), { berry: 2 }), {
     kind: "feed",
@@ -533,8 +534,8 @@ test("a target of a striking action or a crafting action carries no note in a ma
   assert.equal(targetOf(craft, "rope").time, "10 min");
 });
 
-test("a condition freshly picked as „Sytość wędrowców” holds 50", () => {
-  // decision: D-1095 "„Sytość wędrowców” reads the lowest satiety among those fed on the map (D-1090) and takes the range, the step and the first number of „Sytość”, from 0 to 100 % in steps of 1 with 50 at first"
+test("a condition freshly picked as „Sytość podopiecznych” holds 50", () => {
+  // decision: D-1095 "„Sytość podopiecznych” reads the lowest satiety among those fed on the map (D-1090) and takes the range, the step and the first number of „Sytość”, from 0 to 100 % in steps of 1 with 50 at first"
   const program = withConditionKind(
     programFromRules({
       condition: { kind: "always" },

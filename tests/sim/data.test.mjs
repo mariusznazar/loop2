@@ -195,6 +195,7 @@ test("each map's data name its region, and the region stands in the list of regi
     forestRavine3: "Las",
     forestPack2: "Las",
     forestPack3: "Las",
+    forestUprooted: "Las",
     forestHunt: "Las",
     forestThreeBears: "Las",
     wastelandHush: "Pustkowie",
@@ -209,11 +210,12 @@ test("each map's data name its region, and the region stands in the list of regi
 test("the maps stand in the order D-466 gives, each map's opener standing before it", () => {
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-466 "A new map stands in the order of the game maps' data right after the last map that the map opening it already opens and after the line of rungs (D-465) that grows from that last map"
-  // decision: D-466 "The maps that one map opens stand in the order in which they were added, and the line of rungs that grows from a map stands after the maps that map opened before the line began and after their lines of rungs, so a line of rungs may stand apart from the map it grows from: the maps of Las stand as Skraj lasu, Las, Las — głębiej, Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Las — wyręb, Las — wyręb II, Las — rozstaje, Las — polana, Las — polana II, Las — młodnik, Las — wilczy trop, Las — wilczy trop II, Las — matecznik, Las — jar, Las — jar II, Las — jar III, Las — wataha II, Las — wataha III, Las — naganka, Las — trzy niedźwiedzie and Las — łowisko, the rungs of Las — głębiej standing after Las — wataha, which it opened before them, and those of Las — wataha after Las — jar, the last map that Las — wataha opens, and the maps behind it; and Zbocze, of the region „Zbocze”, which Las — głębiej opens, stands in the data after Pustkowie III and before Las — matecznik."
+  // decision: D-466 "The maps that one map opens stand in the order in which they were added, and the line of rungs that grows from a map stands after the maps that map opened before the line began and after their lines of rungs, so a line of rungs may stand apart from the map it grows from: the maps of Las stand as Skraj lasu, Las, Las — głębiej, Las — wataha, Las — głębiej II, Las — głębiej III, Las — głębiej IV, Las — wyręb, Las — wyręb II, Las — rozstaje, Las — polana, Las — polana II, Las — młodnik, Las — wilczy trop, Las — wilczy trop II, Las — matecznik, Las — jar, Las — jar II, Las — jar III, Las — wataha II, Las — wataha III, Las — wykrot, Las — naganka, Las — trzy niedźwiedzie and Las — łowisko, the rungs of Las — głębiej standing after Las — wataha, which it opened before them, and those of Las — wataha after Las — jar, the last map that Las — wataha opened before them, and the maps behind it; and Zbocze, of the region „Zbocze”, which Las — głębiej opens, stands in the data after Pustkowie III and before Las — matecznik."
   // decision: D-466 "Las — młodnik, which Las — polana opens, stands right after Las — polana II, the rung that Las — polana opened before it, and before Zbocze — rumowisko."
   // decision: D-466 "Zbocze — hala, which Zbocze opens, stands right after Zbocze — żleb II, the rung that grows from Zbocze — żleb, the last map that Zbocze opened before it, and before Zbocze — stary piec."
   // decision: D-466 "Las — naganka and Las — łowisko, which Las — wataha III opens, stand at the end of the data, each followed by the maps it opens: Las — naganka, Las — trzy niedźwiedzie, Pustkowie — głusza, Las — łowisko and Zbocze — zamieć."
   // decision: D-466 "Zbocze — stary piec, which Zbocze — żleb opens, stands after Zbocze — żleb II, the rung that Zbocze — żleb opened before it, right after Zbocze — hala, and before Las — matecznik."
+  // decision: D-466 "Las — wykrot, which Las — wataha opens, stands right after Las — wataha III, the line of rungs of Las — wataha II, the last map that Las — wataha opened before it, and before the maps that Las — wataha III opens."
   const ids = Object.keys(MAPS);
   assert.deepEqual(ids, [
     "forestEdge",
@@ -261,6 +263,7 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
     "forestRavine3",
     "forestPack2",
     "forestPack3",
+    "forestUprooted",
     "forestHunt",
     "forestThreeBears",
     "wastelandHush",
@@ -274,7 +277,7 @@ test("the maps stand in the order D-466 gives, each map's opener standing before
   }
 });
 
-test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań, its own line of rungs, the four order maps of the craftsman, Zbocze — hala, which opens nothing, and Zbocze — żleb, which opens its rung and Zbocze — stary piec, which opens Zbocze — długi stok and Zbocze — kuźnia pod granią, each of those four order maps opens its rung, and Las — polana also Las — młodnik, which opens nothing, each line of rungs growing by one rung after another, the wolf pack opens the lair, Las — jar and its own line of rungs, whose last opens Las — naganka and Las — łowisko, which open the last three maps, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its", () => {
+test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each rung opens the next, Las — wyręb opens its line of rungs, Las opens Pustkowie, which opens Pustkowie — legowisko and its own line of rungs, Zbocze opens Zbocze — grań, its own line of rungs, the four order maps of the craftsman, Zbocze — hala, which opens nothing, and Zbocze — żleb, which opens its rung and Zbocze — stary piec, which opens Zbocze — długi stok and Zbocze — kuźnia pod granią, each of those four order maps opens its rung, and Las — polana also Las — młodnik, which opens nothing, each line of rungs growing by one rung after another, the wolf pack opens the lair, Las — jar, Las — wykrot and its own line of rungs, whose last opens Las — naganka and Las — łowisko, which open the last three maps, and Las — jar opens Martwa strefa and its own line of rungs, as Martwa strefa opens its", () => {
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together — and a map opens when the map its data names as its opener is solved"
   // decision: D-464 "A rung stands in the game maps' data as a row of its own that names the map that opens it"
   const openedBy = (opener) =>
@@ -300,6 +303,7 @@ test("Las — głębiej opens the wolf pack, the first rung and Zbocze, each run
     "forestLair",
     "forestRavine",
     "forestPack2",
+    "forestUprooted",
   ]);
   assert.deepEqual(openedBy("forestPack2"), ["forestPack3"]);
   assert.deepEqual(openedBy("forestPack3"), ["forestHunt", "forestHides"]);
@@ -761,6 +765,7 @@ test("Las — rozstaje is a forest map that Las — głębiej opens, asks for th
     "mossBrew",
     "mushroom",
     "mushroomsWithBerries",
+    "stew",
     "wolfCarcass",
   ]);
   assert.equal(
@@ -1449,7 +1454,7 @@ test("each condition carries its name, the words of its two directions and its g
     always: ["Zawsze", "other"],
     temperatureBelow: ["Temperatura", "body", ...below],
     satietyBelow: ["Sytość", "body", ...below],
-    fedSatietyBelow: ["Sytość wędrowców", "body", ...below],
+    fedSatietyBelow: ["Sytość podopiecznych", "body", ...below],
     healthBelow: ["Zdrowie", "body", ...below],
     natureEnergyBelow: ["Energia natury", "body", ...below],
     staminaBelow: ["Wytrzymałość", "body", ...below],
@@ -1498,7 +1503,7 @@ test("each condition suggests the action it writes or the group it opens in each
     hereBelow: { plain: ["walkTo"], opposite: ["gather", "chip"] },
     temperatureBelow: { plain: "fire" },
     satietyBelow: { plain: "food" },
-    // D-988: „Sytość wędrowców” below a number opens „Żywność”, and „co najmniej” suggests nothing.
+    // D-988: „Sytość podopiecznych” below a number opens „Żywność”, and „co najmniej” suggests nothing.
     fedSatietyBelow: { plain: "food" },
     natureEnergyBelow: { opposite: "spells" },
     staminaBelow: undefined,
@@ -1714,6 +1719,7 @@ test("the items are the eight resources, the rope, the club, the bandage, the ca
     "berrySoup",
     "mossBrew",
     "mushroomsWithBerries",
+    "stew",
     "firewood",
     "torch",
     "herb",
@@ -2297,6 +2303,7 @@ test("every item of a resource takes its words from the resource, and every item
         "berrySoup",
         "mossBrew",
         "mushroomsWithBerries",
+        "stew",
         "firewood",
         "torch",
         "poultice",
@@ -2376,6 +2383,7 @@ test("every item carries the gender, the accusative and the instrumental of its 
       ],
       firewood: ["feminine", "szczapę", "szczapą"],
       torch: ["feminine", "pochodnię", "pochodnią"],
+      stew: ["masculine", "gulasz", "gulaszem"],
       poultice: ["masculine", "okład z ziół", "okładem z ziół"],
       wolfHide: ["feminine", "skórę wilka", "skórą wilka"],
       wolfFang: ["masculine", "kieł wilka", "kłem wilka"],
@@ -2887,7 +2895,7 @@ test("the tree of Eksploracja, whose first action is held from the start, is rev
 /** The rows of D-121, by the revealing event: what each reveals. */
 const ROWS = [
   {
-    // D-1093: the first game minute on a map with those fed brings „Idź — wędrowcy”, „Nakarm” and „Sytość wędrowców”.
+    // D-1093: the first game minute on a map with those fed brings „Idź — podopieczni”, „Nakarm” and „Sytość podopiecznych”.
     event: { kind: "fedEntered" },
     actions: ["walkToWanderers", "feed"],
     conditions: ["fedSatietyBelow"],
@@ -3320,6 +3328,7 @@ test("the campfire is revealed by the first gathered stick and has an identifier
     "berrySoup",
     "mossBrew",
     "mushroomsWithBerries",
+    "stew",
     "firewood",
     "torch",
     "herb",

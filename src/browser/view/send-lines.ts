@@ -3,6 +3,7 @@ import { BALANCE } from "../sim/data/balance.js";
 import { ITEMS } from "../sim/data/items.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { RESOURCES, type ResourceId } from "../sim/data/resources.js";
+import { couldEverFeed } from "../sim/fed.js";
 import { isOnJourney, mapOfLoop, runOfLoop } from "../sim/loop-state.js";
 import { mapRun } from "../sim/outing.js";
 import { resurrectionAt } from "../sim/resurrection.js";
@@ -165,9 +166,10 @@ export function runNote(state: GameState): RunNote | null {
 /**
  * The warning of a character of the archetype `archetype` that could never make a thing the order of
  * the map `mapId` asks for, „Mag nie robi toporków, więc tej mapy nie rozwiąże.”, or never extract
- * the material the map asks for, „Mag nie wydobywa rudy, więc tej mapy nie rozwiąże.”; null where it
- * could, and on a map that asks for neither (D-327). A kit is named by its own words, also where one
- * part alone is out of reach. Pure.
+ * the material the map asks for, „Mag nie wydobywa rudy, więc tej mapy nie rozwiąże.”, or never feed
+ * those fed on it, „Mag nie oprawia zwierząt, więc tej mapy nie rozwiąże.” (`couldEverFeed`); null where
+ * it could, and on a map that asks for none of these (D-327, D-1331). A kit is named by its own words,
+ * also where one part alone is out of reach. Pure.
  */
 export function cannotMakeSentence(
   archetype: ArchetypeId,
@@ -186,7 +188,10 @@ export function cannotMakeSentence(
   const lacked = madeHere?.items.find(
     ({ item }) => !couldEverMake(item, predispositions, mapId),
   );
-  if (lacked === undefined) return null;
+  if (lacked === undefined)
+    return couldEverFeed(archetype, mapId)
+      ? null
+      : sentence("oprawia zwierząt");
   const thing = madeHere?.kit?.many ?? ITEMS[lacked.item].plural.many;
   return sentence(`robi ${thing}`);
 }

@@ -4,7 +4,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
+import { FED_GROUPS } from "../../dist/browser/sim/data/fed-people.js";
+import { fromCarcass } from "../../dist/browser/sim/dressing.js";
 import {
+  couldEverFeed,
   lowestFedSatiety,
   standsOnFedTile,
 } from "../../dist/browser/sim/fed.js";
@@ -371,5 +375,45 @@ fedTest("an earning loop ends the same minute by minute and caught up", () => {
       assert.deepEqual(satieties(run), [satiety, satiety]);
       assert.equal(run.fedStreak, streak);
     }
+  }
+});
+
+// Catches a carcass asked for by one step of the chain of a thing only, not through what it is made of.
+test("a thing is had from a carcass where it is dressed from one or made of a thing that is", () => {
+  for (const item of ["meat", "driedMeat", "stew"])
+    assert.equal(fromCarcass(item), true, item);
+  for (const item of ["berry", "driedBerry", "berrySoup"])
+    assert.equal(fromCarcass(item), false, item);
+});
+
+// Catches a warning rule that names the wrong character, or that warns where other food feeds them.
+test("only a character who could never dress a carcass can never feed those who eat what comes from one", () => {
+  // decision: D-1331 "The warning follows what the character can do and not the name of its archetype"
+  assert.equal(couldEverFeed("elementalMage", "forestUprooted"), false);
+  assert.equal(couldEverFeed("craftsman", "forestUprooted"), false);
+  assert.equal(couldEverFeed("cook", "forestUprooted"), true);
+  // The wanderers eat what a character eats, and Las holds no one to feed.
+  assert.equal(couldEverFeed("elementalMage", "forestCrossroads"), true);
+  assert.equal(couldEverFeed("elementalMage", "forest"), true);
+  // One thing on a list that no carcass gives is enough to feed them.
+  const { eats } = FED_GROUPS.lynxes;
+  eats.berry = 50;
+  try {
+    assert.equal(couldEverFeed("elementalMage", "forestUprooted"), true);
+  } finally {
+    delete eats.berry;
+  }
+  // The answer moves with what an archetype can do, its name unchanged.
+  const mage = ARCHETYPES.elementalMage.predispositions;
+  const cook = ARCHETYPES.cook.predispositions;
+  const dressingAt = cook.indexOf("dressing");
+  mage.push("dressing");
+  cook.splice(dressingAt, 1);
+  try {
+    assert.equal(couldEverFeed("elementalMage", "forestUprooted"), true);
+    assert.equal(couldEverFeed("cook", "forestUprooted"), false);
+  } finally {
+    mage.pop();
+    cook.splice(dressingAt, 0, "dressing");
   }
 });

@@ -106,7 +106,7 @@ test("the soup is a counted food of 3 berries, with 50 satiety in 5 minutes and 
       food: { satiety: 50, minutes: 5 },
       dish: {
         of: [{ item: "berry", count: 3 }],
-        slows: { need: "satiety", percent: 50, minutes: 180 },
+        effect: { kind: "slows", need: "satiety", percent: 50, minutes: 180 },
         note: "zupa",
       },
       icon: "berry-soup",
@@ -143,7 +143,7 @@ test("the brew is a counted food of 3 pieces of moss, with 10 satiety in 5 minut
       food: { satiety: 10, minutes: 5 },
       dish: {
         of: [{ item: "moss", count: 3 }],
-        slows: { need: "cooling", percent: 25, minutes: 240 },
+        effect: { kind: "slows", need: "cooling", percent: 25, minutes: 240 },
         note: "wywar",
       },
       icon: "moss-brew",
@@ -154,7 +154,7 @@ test("the brew is a counted food of 3 pieces of moss, with 10 satiety in 5 minut
 
 test("a dish holds no number of its own beyond its food and its dish, so no branch of a cook changes it", () => {
   // decision: D-1025 "A dish is counted in pieces, each taking one place, and holds no numbers of its own, so the branches of the cook change the cooking and not the dish"
-  for (const id of ["berrySoup", "mossBrew", "mushroomsWithBerries"]) {
+  for (const id of ["berrySoup", "mossBrew", "mushroomsWithBerries", "stew"]) {
     assert.deepEqual(Object.keys(ITEMS[id]).sort(), [
       "accusative",
       "description",
@@ -209,11 +209,61 @@ test("the mushrooms with berries are a counted food of 2 mushrooms and 1 berry, 
           { item: "mushroom", count: 2 },
           { item: "berry", count: 1 },
         ],
-        hastens: { what: "natureEnergy", percent: 100, minutes: 180 },
+        effect: {
+          kind: "hastens",
+          what: "natureEnergy",
+          percent: 100,
+          minutes: 180,
+        },
         note: "grzyby",
       },
       icon: "mushrooms-with-berries",
       revealedBy: { kind: "recipeGiven", item: "mushroomsWithBerries" },
+    },
+  );
+});
+
+test("the stew is a counted food of 2 meat and 1 mushroom, with 60 satiety in 5 minutes and „Uderz” 4 stronger for 180 minutes", () => {
+  // decision: D-1023 "„Gulasz”, the first dish of meat, is cooked of 2 pieces of meat and 1 mushroom, gives 60 satiety and is eaten in 5 game minutes."
+  // decision: D-1025 "A dish is counted in pieces, each taking one place, and holds no numbers of its own"
+  // decision: D-1006 "The recipe of „gulasz” is the one that „Las — wykrot” gives, at its first completion by hand."
+  const row = ITEMS.stew;
+  assert.deepEqual(
+    {
+      name: row.name,
+      gender: row.gender,
+      accusative: row.accusative,
+      instrumental: row.instrumental,
+      group: row.group,
+      keeping: row.keeping,
+      food: row.food,
+      dish: row.dish,
+      icon: row.icon,
+      revealedBy: row.revealedBy,
+    },
+    {
+      name: "gulasz",
+      gender: "masculine",
+      accusative: "gulasz",
+      instrumental: "gulaszem",
+      group: "food",
+      keeping: "counted",
+      food: { satiety: 60, minutes: 5 },
+      dish: {
+        of: [
+          { item: "meat", count: 2 },
+          { item: "mushroom", count: 1 },
+        ],
+        effect: {
+          kind: "strengthens",
+          action: "strike",
+          damage: 4,
+          minutes: 180,
+        },
+        note: "gulasz",
+      },
+      icon: "stew",
+      revealedBy: { kind: "recipeGiven", item: "stew" },
     },
   );
 });
@@ -223,10 +273,12 @@ test("„Wytwórz” offers no dish: no dish has a recipe, and the targets of cr
   assert.equal(ITEMS.berrySoup.recipe, undefined);
   assert.equal(ITEMS.mossBrew.recipe, undefined);
   assert.equal(ITEMS.mushroomsWithBerries.recipe, undefined);
+  assert.equal(ITEMS.stew.recipe, undefined);
   const crafts = itemTargets("craft");
   assert.ok(!crafts.includes("berrySoup"));
   assert.ok(!crafts.includes("mossBrew"));
   assert.ok(!crafts.includes("mushroomsWithBerries"));
+  assert.ok(!crafts.includes("stew"));
 });
 
 test("„Zjedz” takes every dish as any food", () => {
@@ -236,4 +288,5 @@ test("„Zjedz” takes every dish as any food", () => {
   assert.ok(eats.includes("berrySoup"));
   assert.ok(eats.includes("mossBrew"));
   assert.ok(eats.includes("mushroomsWithBerries"));
+  assert.ok(eats.includes("stew"));
 });

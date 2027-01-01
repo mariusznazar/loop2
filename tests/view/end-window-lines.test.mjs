@@ -425,13 +425,14 @@ test("the way-on buttons after a completion of Las name the maps it opens, and n
       { mapId: "forestCrossroads", text: "Otwarte: Las — rozstaje →" },
     ],
   );
-  // Las — wataha opens Las — matecznik, Las — jar and then Las — wataha II, in the data's order (D-466).
+  // Las — wataha opens Las — matecznik, Las — jar, Las — wataha II and then Las — wykrot, in the data's order (D-466).
   assert.deepEqual(
     wayOnButtons(runOf({ mapId: "forestPack", completion: { minute: 540 } })),
     [
       { mapId: "forestLair", text: "Otwarte: Las — matecznik →" },
       { mapId: "forestRavine", text: "Otwarte: Las — jar →" },
       { mapId: "forestPack2", text: "Otwarte: Las — wataha II →" },
+      { mapId: "forestUprooted", text: "Otwarte: Las — wykrot →" },
     ],
   );
   assert.deepEqual(
@@ -518,6 +519,7 @@ test("the way-on buttons after a completion of Las name the maps it opens, and n
   for (const mapId of [
     "forestLair",
     "forestSaplings",
+    "forestUprooted",
     "deadZone3",
     "slopeGully2",
     "slopeAlp",

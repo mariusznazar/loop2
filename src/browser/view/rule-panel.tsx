@@ -578,7 +578,7 @@ function RuleEditing({
   if (open.ruleId !== null && rule === undefined) return null;
   if (making.choice !== null) return making.choice;
   const groupId = group.id;
-  const { marks, solving, functions } = editingReadings(
+  const { marks, map, functions } = editingReadings(
     state,
     copy,
     programKind,
@@ -702,7 +702,7 @@ function RuleEditing({
         ruleId={open.ruleId}
         // A journey has no streak for a change of its copy to take.
         copy={copy && journeyIn(state) === null}
-        solving={solving}
+        map={map}
         onCommit={onCommit}
         onCopied={onCopied}
         onDone={close}

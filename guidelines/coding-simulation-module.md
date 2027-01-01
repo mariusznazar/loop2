@@ -248,6 +248,12 @@ czar bez `natureEnergy` nic by nie kosztował. W miejscu z listy nie dopisuj ga�
 cichu. Lista stoi tylko tutaj: test niezmiennika `new-mechanic-entries` czyta ją
 stąd, więc nowe miejsce, które wymaga wpisu, dopisz do niej.
 
+Miejsce, które dla każdego rodzaju skutku potrawy ma coś odpowiedzieć, jak karta
+wiedzy albo wiersz działającej potrawy, bierze odpowiedzi przez `byDishEffect`
+z `src/browser/sim/cooking.ts`, bez gałęzi dla reszty rodzajów. Powód: nowy rodzaj
+bez odpowiedzi nie przechodzi wtedy kompilacji, a przy warunku `if` na rodzaju
+potrawa działałaby po cichu, o czym gra by nie mówiła.
+
 ## Examples
 
 ### Stan i zdarzenia

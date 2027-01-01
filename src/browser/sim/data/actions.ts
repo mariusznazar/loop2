@@ -79,11 +79,13 @@ export type ActionDef = {
   addsToBackpack: BackpackSource;
   /**
    * Present for an action that takes an item as its target: the property of the items' rows that
-   * gives it its targets, so the targets are the items whose row holds it. Absent for an action
-   * that takes no item.
+   * gives it its targets, so the targets are the items whose row holds it, and those `fedLists`
+   * adds. Absent for an action that takes no item.
    */
   itemTargets?: {
     property: TargetProperty;
+    /** Where present, what stands on the list of food of a group of those fed is a target too (D-1091). */
+    fedLists?: true;
     /** Where present, narrows the targets to the items kept piece by piece (D-469). */
     keptPieceByPiece?: true;
   };
@@ -287,15 +289,15 @@ export const ACTIONS = {
     description: "Idzie do pieca na mapie.",
   },
   walkToWanderers: {
-    label: "Idź — wędrowcy",
+    label: "Idź — podopieczni",
     group: "move",
-    status: "Idzie do wędrowców",
+    status: "Idzie do podopiecznych",
     minutes: null,
     addsToBackpack: "none",
     revealedBy: { kind: "fedEntered" },
     icon: "walk-to-wanderers",
     plate: "move",
-    description: "Idzie do wędrowców na mapie.",
+    description: "Idzie do podopiecznych na mapie.",
   },
   walkToCamp: {
     label: "Idź — obóz",
@@ -565,8 +567,8 @@ export const ACTIONS = {
     description:
       "Dzieli tuszę na mięso; tuszę trzeba najpierw wpisać na listę „Wynieś”.",
   },
-  // „Nakarm” takes the targets of the items that are food, the dishes among them, and uses up a piece
-  // of its target (D-1091).
+  // „Nakarm” takes the targets of the items that are food, the dishes among them, and of what a group of
+  // those fed lists as its food, and uses up a piece of its target (D-1091).
   feed: {
     label: "Nakarm",
     question: "Czym nakarmić?",
@@ -574,12 +576,12 @@ export const ACTIONS = {
     status: "Karmi",
     minutes: 5,
     addsToBackpack: "none",
-    itemTargets: { property: "food" },
+    itemTargets: { property: "food", fedLists: true },
     revealedBy: { kind: "fedEntered" },
     icon: "feed",
     plate: "fire",
     description:
-      "Podaje porcję jedzenia temu z wędrowców, kto ma najniższą sytość.",
+      "Podaje porcję jedzenia temu z podopiecznych, kto ma najniższą sytość.",
   },
   // „Uderz” takes the targets of the items that hold a weapon property, and in a turn of combat strikes
   // with the piece of its target that the main hand holds, for the damage that property gives.

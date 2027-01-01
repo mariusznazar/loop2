@@ -2,6 +2,7 @@ import { campfireHere } from "../sim/branch-actions.js";
 import { ACTIONS } from "../sim/data/actions.js";
 import type { ArchetypeId } from "../sim/data/archetypes.js";
 import { BALANCE } from "../sim/data/balance.js";
+import { FED_PEOPLE } from "../sim/data/fed-people.js";
 import { ARCHETYPE_FIGURES } from "../sim/data/figures.js";
 import type { Figure } from "../sim/data/figures.js";
 import { ITEMS } from "../sim/data/items.js";
@@ -91,8 +92,8 @@ export type SceneDrawing = {
    */
   furnace: (ScenePlacedSprite & { burning: boolean }) | null;
   /**
-   * Those fed on the map while the character stands on their tile, the log first, each with the frame
-   * its own satiety gives it; empty elsewhere and on a map without them (D-1097).
+   * Those fed on the map while the character stands on their tile, each with the frame its own satiety
+   * gives it, after the log where their group has it; empty elsewhere and on a map without them (D-1097).
    */
   fed: (ScenePlacedSprite & { frame: number })[];
   /**
@@ -262,14 +263,18 @@ function furnaceOf(
   return { ...placedOf(SCENE_FURNACE), burning: furnace.minutesLeft > 0 };
 }
 
-/** The log and those fed on the character's tile, fed or hungry by the satiety each holds (D-1097). */
+/**
+ * Those fed on the character's tile, fed or hungry by the satiety each holds (D-1097), with the log
+ * before them where the data give it to their group.
+ */
 function fedOf(run: ShownRun): (ScenePlacedSprite & { frame: number })[] {
   // Those fed are data of a map.
   if ("world" in run || run.fed === null || !standsOnFedTile(run)) return [];
   const { people } = MAPS[run.mapId].fed!;
   const { log, frames } = SCENE_FED;
+  const sitsOnLog = FED_PEOPLE[people[0]].group === log.group;
   return [
-    { ...placedOf(log), frame: 0 },
+    ...(sitsOnLog ? [{ ...placedOf(log), frame: 0 }] : []),
     ...run.fed.map((person, index) => ({
       ...placedOf(SCENE_FED.people[people[index]]),
       frame: isHungry(person) ? frames.hungry : frames.fed,

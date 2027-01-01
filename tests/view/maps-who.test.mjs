@@ -167,7 +167,7 @@ test("with a character picked a map only somebody else solved says so on its str
       other.querySelector(".region-practice").textContent,
       "da wprawę",
     );
-    assert.equal(texts(page.root, ".region-count")[0], "Kuba: 1 z 24");
+    assert.equal(texts(page.root, ".region-count")[0], "Kuba: 1 z 25");
 
     await inAct(() => press(tabNamed(page.root, "Co daje")));
     assert.equal(rowState("forest").textContent, "○");
@@ -446,7 +446,7 @@ test("with a character picked the bar of a region and the counter of a region in
     const tabs = () => texts(page.root, ".maps-catalog-tabs button");
     const counter = () =>
       page.root.querySelector(".maps-catalog-counter").textContent;
-    // Las holds twenty-four maps: two solved by the team, one of them completed by Kuba.
+    // Las holds twenty-five maps: two solved by the team, one of them completed by Kuba.
     assert.equal(bar(), 8);
     const teamTabs = tabs();
     await inAct(() => press(tabNamed(page.root, "Co daje")));
@@ -460,7 +460,7 @@ test("with a character picked the bar of a region and the counter of a region in
     await inAct(() => press(tabNamed(page.root, "Postęp")));
     assert.equal(
       texts(page.root, ".maps-catalog-region-count")[0],
-      "· Kuba: 1 z 24",
+      "· Kuba: 1 z 25",
     );
   });
 });

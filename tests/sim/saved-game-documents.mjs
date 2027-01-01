@@ -97,6 +97,7 @@ function goingOn(game) {
   game.discovery.items = ["moss"];
   game.discovery.creatures = ["wolf"];
   const { character } = game.run;
+  character.backpack.stew = 1;
   character.gear.torso = "leatherTunic";
   character.gearPieces.torso = {
     kind: "leatherTunic",

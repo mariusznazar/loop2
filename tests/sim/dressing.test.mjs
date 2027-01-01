@@ -80,7 +80,7 @@ function dressed(run, item) {
 }
 
 test("„Opraw” is a food action of 20 minutes between „Ugotuj w garnku” and „Nakarm”, whose targets are the two carcasses", () => {
-  // decision: D-290 "„Idź — wędrowcy” stands right after „Idź — piec” in Ruch, „Opraw” and „Nakarm” in this order right after „Ugotuj w garnku” in Żywność, and the condition „Sytość wędrowców” right after „Sytość” in Ciało."
+  // decision: D-290 "„Idź — podopieczni” stands right after „Idź — piec” in Ruch, „Opraw” and „Nakarm” in this order right after „Ugotuj w garnku” in Żywność, and the condition „Sytość podopiecznych” right after „Sytość” in Ciało."
   const { label, group, minutes, icon, plate } = ACTIONS.dress;
   assert.deepEqual(
     { label, group, minutes, icon, plate },

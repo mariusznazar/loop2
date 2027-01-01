@@ -22,7 +22,7 @@ const NOW = 1_760_000_100_000;
 /** A copy of `source` as the current version writes it: the fields the version adds, at their empty values. */
 function current(source) {
   const document = structuredClone(source);
-  document.version = 51;
+  document.version = 52;
   const { run, loops, camp } = document.game;
   for (const mapRun of [run, ...Object.values(loops).map((loop) => loop.run)]) {
     if (mapRun === null) continue;
@@ -50,7 +50,7 @@ function current(source) {
   return document;
 }
 
-/** A backpack counts every item of the data, the three dishes among them, here at none. */
+/** A backpack counts every item of the data, the dishes among them, here at none. */
 function withDishesInBackpacks(value) {
   if (typeof value !== "object" || value === null) return;
   for (const [key, held] of Object.entries(value)) {
@@ -59,6 +59,7 @@ function withDishesInBackpacks(value) {
       held.berrySoup ??= 0;
       held.mossBrew ??= 0;
       held.mushroomsWithBerries ??= 0;
+      held.stew ??= 0;
     }
   }
 }
@@ -114,12 +115,13 @@ const WRONG_DISHES = [
 const WRONG_STREAMS = [-1, 0.5, 0x100000000, "1", null];
 
 for (const [place, source, pick] of PLACES) {
-  test(`a dish of any of the three and any whole minutes from 1, or none, loads and saves in ${place}`, () => {
+  test(`a dish of any kind and any whole minutes from 1, or none, loads and saves in ${place}`, () => {
     for (const dish of [
       null,
       { item: "berrySoup", minutesLeft: 1 },
       { item: "mossBrew", minutesLeft: 240 },
       { item: "mushroomsWithBerries", minutesLeft: 90 },
+      { item: "stew", minutesLeft: 180 },
       // Longer than the data let a dish last: the load compares it with no data (D-386).
       { item: "berrySoup", minutesLeft: 100_000 },
     ]) {

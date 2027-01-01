@@ -1,12 +1,11 @@
 import { CAMPFIRE } from "../sim/data/campfire.js";
-import { FED_GROUP } from "../sim/data/fed-people.js";
 import { FURNACE } from "../sim/data/furnace.js";
 import { ITEMS } from "../sim/data/items.js";
 import { JOURNEY, LANDS, type LandId } from "../sim/data/lands.js";
 import { MAPS } from "../sim/data/maps.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import type { ResourceId } from "../sim/data/resources.js";
-import { fedTile } from "../sim/fed.js";
+import { fedGroupOf, fedTile } from "../sim/fed.js";
 import { sameHex, tileLabel } from "../sim/hex.js";
 import { BESIDE, comesBefore } from "../sim/journey-paths.js";
 import { revealedTile, type JourneyWorld } from "../sim/journey-world.js";
@@ -42,8 +41,9 @@ export type TileListRow = {
    */
   fire: string[];
   /**
-   * „wędrowcy” when those fed on the map stand on this tile, else null: the row is of a revealed tile, so
-   * the name shows only once the tile is revealed (D-19, D-1090).
+   * The name of the group of those fed on the map, „wędrowcy” or „rysie”, when they stand on this
+   * tile, else null: the row is of a revealed tile, so the name shows only once the tile is revealed
+   * (D-19, D-1090).
    */
   fed: string | null;
 };
@@ -207,8 +207,12 @@ function fireOn(run: ShownRun, tile: SeenTile): string[] {
 
 /** The name of those fed where they stand on `tile`, or null. */
 function fedHereOn(run: ShownRun, tile: SeenTile): string | null {
+  // Those fed are data of a map.
+  if ("world" in run) return null;
   const at = fedTile(run);
-  return at !== null && sameHex(at, tile.at) ? FED_GROUP.name : null;
+  return at !== null && sameHex(at, tile.at)
+    ? fedGroupOf(MAPS[run.mapId])!.name
+    : null;
 }
 
 /** The row of a revealed tile, its cells in the order of `resources`. */

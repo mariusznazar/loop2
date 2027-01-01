@@ -1,6 +1,8 @@
+import type { FedGroupDef } from "./data/fed-people.js";
 import type { MadeHereDef, MapDef } from "./data/map-defs.js";
 import type { MapRun } from "./types.js";
 import type { ItemId, MadeHereKind } from "./data/items.js";
+import { fedGroupOf } from "./fed.js";
 import { countMadeHere } from "./made-here.js";
 
 /** The solving requirements of a map, in the order the condition is written (D-133). */
@@ -34,10 +36,12 @@ export type MadeHerePart = {
 /**
  * One requirement of a map's solving condition, with the map run's count of it. The requirement of
  * pieces in the backpack and the one of pieces extracted here name their item; the one of pieces made
- * here, one for the whole order map, holds its parts and its kit.
+ * here, one for the whole order map, holds its parts and its kit; the one of those fed holds their group,
+ * whose words differ from map to map.
  */
 export type SolvingRequirement =
-  | ({ kind: "streak" | "fedStreak" | "defeatedAttacks" } & RequirementCount)
+  | ({ kind: "streak" | "defeatedAttacks" } & RequirementCount)
+  | ({ kind: "fedStreak"; group: FedGroupDef } & RequirementCount)
   | ({
       kind: "backpackItem" | "extractedHere";
       item: ItemId;
@@ -99,6 +103,7 @@ export function solvingRequirements(
   if (fedStreak !== undefined)
     requirements.push({
       kind: "fedStreak",
+      group: fedGroupOf(map)!,
       count: run.fedStreak,
       required: fedStreak,
       met: run.fedStreak >= fedStreak,

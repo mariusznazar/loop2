@@ -44,6 +44,7 @@ export const LANDSCAPE_LAYOUTS = [
   "clearcut2",
   "lair1",
   "lair2",
+  "lair3",
   "ravine1",
   "ravine2",
   "ravine3",

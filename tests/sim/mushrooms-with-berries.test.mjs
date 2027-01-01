@@ -58,7 +58,12 @@ test("„grzyby z jagodami” is a dish of 2 mushrooms and 1 berry that doubles 
       { item: "mushroom", count: 2 },
       { item: "berry", count: 1 },
     ],
-    hastens: { what: "natureEnergy", percent: 100, minutes: 180 },
+    effect: {
+      kind: "hastens",
+      what: "natureEnergy",
+      percent: 100,
+      minutes: 180,
+    },
     note: "grzyby",
   });
 });

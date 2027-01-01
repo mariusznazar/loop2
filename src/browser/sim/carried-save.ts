@@ -646,7 +646,7 @@ function carriedGame(
     nextCharacterId: team.nextCharacterId,
     solvedMaps: maps.maps,
     pace: carriedPace(field("pace"), BALANCE.paces, base.pace),
-    // A version before 51 holds no pace of theirs (D-130).
+    // A version before 52 holds no pace of theirs (D-130).
     journeyPace: carriedPace(
       field("journeyPace"),
       BALANCE.journeyPaces,

@@ -112,7 +112,7 @@ test("the lantern is the work of the mage alone", () => {
 
 // Catches the cook left out of the measurement of its map, or measured on a map whose data and whose
 // opened maps do not ask for it.
-test("the cook is measured on Las — rozstaje and on the map that opens it, and on no other", () => {
+test("the cook is measured on Las — rozstaje, on Las — wykrot and on the maps that open them, and on no other", () => {
   const ladder = Object.keys(MAPS);
   const characters = charactersOf({
     ladder,
@@ -127,15 +127,16 @@ test("the cook is measured on Las — rozstaje and on the map that opens it, and
     measured
       .filter(({ archetype }) => archetype === COOK)
       .map(({ mapId }) => mapId),
-    ["forestDeep", "forestCrossroads"],
+    ["forestDeep", "forestPack", "forestCrossroads", "forestUprooted"],
   );
 });
 
-// Catches the craftsman or the mage fed by the map of the cook: its stock, or the practice of the cook.
+// Catches the craftsman or the mage fed by a map of the cook: its stock, or the practice of the cook.
 // decision: D-982 "A map measured with the cook alone is neither a candidate map nor a supplier for a map measured with another archetype, that of the craftsman included."
-test("the mage and the craftsman take the same from the maps before with and without the map of the cook", () => {
+test("the mage and the craftsman take the same from the maps before with and without the maps of the cook", () => {
   const ladder = Object.keys(MAPS);
-  const without = ladder.filter((id) => id !== "forestCrossroads");
+  const ofCook = ["forestCrossroads", "forestUprooted"];
+  const without = ladder.filter((id) => !ofCook.includes(id));
   const programIds = Object.keys(REFERENCE_PROGRAMS);
   const standing = charactersOf({ ladder, programIds });
   const gone = charactersOf({ ladder: without, programIds });
@@ -148,21 +149,33 @@ test("the mage and the craftsman take the same from the maps before with and wit
       );
 });
 
-test("the cook takes the practice of Las — głębiej from its own measurement there", () => {
+// Catches a map that the cook is measured on beside the mage left out of his practice, or run by the mage
+// where its stock is brought out.
+// decision: D-982 "A candidate or a supplier measured with the archetype of the measured map's character runs with a character of that archetype and the best program for it, and any other with the archetype it is measured with."
+test("the cook takes the practice and the stock of Las — głębiej and Las — wataha from its own measurements there", () => {
   const { sources, practices } = charactersOf({
     ladder: Object.keys(MAPS),
     programIds: Object.keys(REFERENCE_PROGRAMS),
   }).takenBefore("forestCrossroads", COOK);
-  assert.deepEqual(practices[COOK], [{ mapId: "forestDeep", archetype: COOK }]);
+  const own = [
+    { mapId: "forestDeep", archetype: COOK },
+    { mapId: "forestPack", archetype: COOK },
+  ];
+  assert.deepEqual(practices[COOK], own);
   assert.deepEqual(
-    sources.filter(({ mapId }) => mapId === "forestDeep"),
-    [{ mapId: "forestDeep", archetype: COOK }],
+    sources.filter(({ mapId }) => ["forestDeep", "forestPack"].includes(mapId)),
+    own,
   );
 });
 
 // Catches the instrument refusing the lantern because no map of the data meets the mage.
 test("the lantern stands for the cook on the maps it is measured on, the mage meeting no map", () => {
-  for (const mapId of ["forestDeep", "forestCrossroads"])
+  for (const mapId of [
+    "forestDeep",
+    "forestPack",
+    "forestCrossroads",
+    "forestUprooted",
+  ])
     assert.equal(existsOnMap("lantern", mapId, COOK), true, mapId);
 });
 

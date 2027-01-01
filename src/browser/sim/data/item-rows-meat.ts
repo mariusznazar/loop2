@@ -1,7 +1,7 @@
 /**
  * The rows of the carcasses, the meat and the dried meat, in the place `items.ts` spreads them into the
  * items' data. They stand apart from the other rows for the size of one file (D-425), and `items.ts`
- * alone reads them: it checks them as it checks its own rows. Nobody eats raw meat, and there is one
+ * alone reads them: it checks them as it checks its own rows. No character eats raw meat, and there is one
  * kind of it for every animal (D-1310, D-1311).
  */
 

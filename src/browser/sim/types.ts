@@ -64,7 +64,7 @@ export type Condition = Markable<
   | ({ kind: "hereBelow"; resource: ResourceId; value: number } & Reversible)
   | ({ kind: "temperatureBelow"; value: number } & Reversible)
   | ({ kind: "satietyBelow"; value: number } & Reversible)
-  /** „Sytość wędrowców”: compares the lowest satiety of those fed on the map (D-1095). */
+  /** „Sytość podopiecznych”: compares the lowest satiety of those fed on the map (D-1095). */
   | ({ kind: "fedSatietyBelow"; value: number } & Reversible)
   | ({ kind: "natureEnergyBelow"; value: number } & Reversible)
   /** „Wytrzymałość”: compares the character's stamina in a turn of a fight (D-151). */

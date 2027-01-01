@@ -1,7 +1,7 @@
 import type { ArchetypeId } from "./archetypes.js";
 import { BALANCE } from "./balance.js";
 import type { CreatureId } from "./creatures.js";
-import type { FedPersonId } from "./fed-people.js";
+import type { FedGroupId, FedPersonId } from "./fed-people.js";
 import type { ResourceId } from "./resources.js";
 
 /** A picture in assets/sprites/: its file, the size of one frame and the frames it holds. */
@@ -304,9 +304,10 @@ export const SCENE_FURNACE = {
 } as const satisfies SceneSpot & ScenePropPlace;
 
 /**
- * Those fed on a map (D-1090), the game's own drawings: a log and, sitting on it, the two of them, each a
- * picture of two frames, one for fed and one for hungry, which `frames` numbers. The log is drawn first.
- * All three pictures reach down to the same line, so that they stay laid on one another as drawn; the
+ * Those fed on a map (D-1090), the game's own drawings: the wanderers' log and each of those fed, a
+ * picture of two frames, one for fed and one for hungry, which `frames` numbers. The log, which belongs
+ * to the group it names, is drawn first, and the wanderers sit on it; the lynxes take columns among
+ * those of the wanderers. All the pictures reach down to the same line, so that they stay laid on one another as drawn; the
  * transparent rows under the log and the old man are part of that. A campfire and the props of the
  * resources their map holds may stand on their tile with them, so they take columns that none of those
  * takes (D-1097); they lie over the places of the herb and of the mushroom, so a map of those fed holds
@@ -314,6 +315,7 @@ export const SCENE_FURNACE = {
  */
 export const SCENE_FED = {
   log: {
+    group: "wanderers",
     picture: { file: "fed-log.png", width: 45, height: 10, frames: 1 },
     place: { x: 192, y: SCENE.groundLine },
   },
@@ -326,12 +328,25 @@ export const SCENE_FED = {
       picture: { file: "fed-girl.png", width: 21, height: 28, frames: 2 },
       place: { x: 220, y: SCENE.groundLine },
     },
+    lynx: {
+      picture: { file: "fed-lynx.png", width: 27, height: 28, frames: 2 },
+      place: { x: 210, y: SCENE.groundLine },
+    },
+    lynxKitten: {
+      picture: {
+        file: "fed-lynx-kitten.png",
+        width: 16,
+        height: 17,
+        frames: 2,
+      },
+      place: { x: 192, y: SCENE.groundLine },
+    },
   },
   frames: { fed: 0, hungry: 1 },
   mageAt: 144,
   mageFaces: "right",
 } as const satisfies ScenePropPlace & {
-  log: SceneFedPlace;
+  log: SceneFedPlace & { group: FedGroupId };
   people: Record<FedPersonId, SceneFedPlace>;
   frames: { fed: number; hungry: number };
 };

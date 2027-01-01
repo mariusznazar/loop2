@@ -19,7 +19,7 @@ import {
 } from "../../dist/browser/sim/journey.js";
 import { journeyTile } from "../../dist/browser/sim/journey-tiles.js";
 import { isRevealed } from "../../dist/browser/sim/journey-world.js";
-import { judgeProgram } from "../../dist/browser/sim/program.js";
+import { actionRefusal, judgeProgram } from "../../dist/browser/sim/program.js";
 import { suppressedHere } from "../../dist/browser/sim/surroundings.js";
 import {
   characterReach,
@@ -596,6 +596,31 @@ test("„Wędruj” goes to a tile not yet revealed beside it, and nobody attack
       );
     }
   }
+});
+
+// Catches a feeding or a walk to those fed that looks for the map of a journey, which has none.
+test("a journey has nobody to feed: „Nakarm”, raw meat too, and „Idź — podopieczni” say so", () => {
+  // decision: D-380 "At „Nakarm” „nie ma tu podopiecznych” stands before „tego tu nie jedzą”, and both stand before the lack of the portion."
+  const { journey } = setOff(
+    atCamp(
+      tripProgram(
+        { take: [{ item: "meat", count: 1 }] },
+        always({ kind: "explore" }),
+      ),
+      { meat: 1 },
+    ),
+  );
+  assert.equal(journey.character.backpack.meat, 1, "precondition");
+  for (const action of [
+    { kind: "feed", item: "meat" },
+    { kind: "feed", item: "stew" },
+    { kind: "walkToWanderers" },
+  ])
+    assert.equal(
+      actionRefusal(journey, action),
+      "nie ma tu podopiecznych",
+      JSON.stringify(action),
+    );
 });
 
 test("the changing of the saved program by setProgram leaves the copy of the journey", () => {

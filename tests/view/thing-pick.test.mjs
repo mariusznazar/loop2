@@ -173,6 +173,7 @@ test("a click on the name of a kind shows its things and changes no rule", async
           "Zupa jagodowa",
           "Gorący wywar z mchu",
           "Grzyby z jagodami",
+          "Gulasz",
           "Suszone mięso",
         ],
       ],

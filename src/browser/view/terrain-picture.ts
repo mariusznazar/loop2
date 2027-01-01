@@ -1,11 +1,11 @@
 import { ARCHETYPES } from "../sim/data/archetypes.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
-import { FED_GROUP } from "../sim/data/fed-people.js";
 import { FURNACE } from "../sim/data/furnace.js";
 import type { LandId } from "../sim/data/lands.js";
+import { MAPS } from "../sim/data/maps.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import type { ResourceId } from "../sim/data/resources.js";
-import { fedTile } from "../sim/fed.js";
+import { fedGroupOf, fedTile } from "../sim/fed.js";
 import { hexCenter, hexCorners, sameHex } from "../sim/hex.js";
 import { CAMP } from "../sim/journey-tiles.js";
 import { shownRun } from "../sim/outing.js";
@@ -57,7 +57,7 @@ export type PictureTile = {
    */
   furnace: PictureIconPlace | null;
   /**
-   * The icon of those fed on the map, the wanderers, on their tile, or null. It stands there also where
+   * The icon of the group of those fed on the map, on their tile, or null. It stands there also where
    * the tile is not revealed, since the player sees them from the entry (D-19, D-1090), and it is the
    * same whatever their satiety.
    */
@@ -153,7 +153,11 @@ function standingOn(
         ? FURNACE.icon
         : null,
     // Those fed stand on their tile from the entry too, as the furnace does (D-19, D-1090).
-    fed: fedAt !== null && sameHex(fedAt, tile.at) ? FED_GROUP.icon : null,
+    // They are data of a map, so a journey has none.
+    fed:
+      !("world" in run) && fedAt !== null && sameHex(fedAt, tile.at)
+        ? fedGroupOf(MAPS[run.mapId])!.icon
+        : null,
     outline: sameHex(tile.at, run.character.at)
       ? "character"
       : run.current?.stepTo && sameHex(tile.at, run.current.stepTo)

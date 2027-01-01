@@ -31,26 +31,35 @@ export type NumberRule = NumberDraw | "fixed";
 export type DishNeed = "satiety" | "cooling";
 
 /**
- * The one effect of a dish (D-1023), for the game minutes it works: it slows a need by `percent`, or it
- * hastens the return of nature energy by `percent`, so 100 doubles it (D-377). A dish holds one of the two.
+ * The actions to whose blow the game adds the damage of a working dish: the strike, the throw and the
+ * kick. A spell and „Kontra” ask no dish, so a dish that names one would add nothing (D-1023).
  */
-type DishEffect =
-  | {
-      slows: { need: DishNeed; percent: number; minutes: number };
-      hastens?: never;
-    }
-  | {
-      hastens: { what: "natureEnergy"; percent: number; minutes: number };
-      slows?: never;
-    };
+export type StrengthenedAction = Extract<
+  ActionId,
+  "strike" | "throwWeapon" | "kick"
+>;
 
-/** The `dish` of a row, its pieces named by `Item`. */
-type Dish<Item> = DishEffect & {
+/**
+ * The one effect of a dish (D-1023), by the name of its kind, with the game minutes it works: it slows
+ * a need by `percent`, it hastens the return of nature energy by `percent`, so 100 doubles it (D-377),
+ * or it adds `damage` to each blow of one action of combat (D-144).
+ */
+export type DishEffect<Verb = StrengthenedAction> = {
+  minutes: number;
+} & (
+  | { kind: "slows"; need: DishNeed; percent: number }
+  | { kind: "hastens"; what: "natureEnergy"; percent: number }
+  | { kind: "strengthens"; action: Verb; damage: number }
+);
+
+/** The `dish` of a row, its pieces named by `Item` and the action it strengthens by `Verb`. */
+type Dish<Item, Verb> = {
   /**
    * The pieces one cooking of one portion takes, at least one entry, in the order of the reasons for
    * lacking them.
    */
   of: readonly { item: Item; count: number }[];
+  effect: DishEffect<Verb>;
   /** The short word of the note that names the dish. */
   note: string;
 };
@@ -136,7 +145,7 @@ export type ItemDef = {
    * works, and the short word of its note. `dish` stands beside `recipe` and is not one, so „Wytwórz”
    * does not offer a dish (D-1025).
    */
-  dish?: Dish<ItemId>;
+  dish?: Dish<ItemId, StrengthenedAction>;
   /**
    * Present for a material taken by extraction alone, its mark (D-953): the game minutes one attempt
    * takes, the chance that it hits, the uses it takes from the pickaxe, the pieces „Rozłup” brings and
@@ -319,11 +328,11 @@ export type ItemDef = {
  * repair with a piece, gives „Napraw” its targets (D-145), and `sharpen`, the mark of a sharpening,
  * gives „Naostrz” its targets (D-561), and `patch`, the mark of a patching, gives „Załataj” its
  * targets (D-561), and `reforge` gives „Przekuj” its targets (D-995), and `dressing`, the mark of a
- * carcass, gives the dressing its targets. `food`, `fuel`
- * and `lightable` give „Zjedz”, „Zasil” and „Zapal” theirs (D-443), `fuel` „Dołóż do pieca” too, and `keeping`, the mark every row
- * carries (D-469), gives „Wyrzuć” every item (D-484). `enchantable`, the mark of a weapon that can be
- * enchanted, and `clothing` name the two lists of things an enchantment goes into (D-792), by which an
- * event of revelations.ts can name any of their items.
+ * carcass, gives the dressing its targets. `food`, `fuel` and `lightable` give „Zjedz”, „Zasil” and
+ * „Zapal” theirs (D-443), `fuel` „Dołóż do pieca” too, and `keeping`, the mark every row carries
+ * (D-469), gives „Wyrzuć” every item (D-484). `enchantable`, the mark of a weapon that can be
+ * enchanted, and `clothing` name the two lists of things an enchantment goes into (D-792), by which
+ * an event of revelations.ts can name any of their items.
  */
 export type TargetProperty =
   | "keeping"
@@ -403,7 +412,7 @@ type ItemRow = Omit<
   | "dish"
   | "dressing"
 > & {
-  dish?: Dish<string>;
+  dish?: Dish<string, string>;
   dressing?: { item: string; count: number };
   standsInFor?: string;
   reforge?: { returns: { item: string; count: number } };

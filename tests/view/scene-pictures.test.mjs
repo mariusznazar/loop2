@@ -36,6 +36,8 @@ const COMMON = [
   "fed-log",
   "fed-old-man",
   "fed-girl",
+  "fed-lynx",
+  "fed-lynx-kitten",
   "dust",
   "wolf-poses",
   "bear-poses",

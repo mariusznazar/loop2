@@ -5,13 +5,22 @@
 import { eatenBody, satietyAfterMinute, satietyFallOf } from "./body.js";
 import { shortOfOne, using } from "./character.js";
 import { dishEaten } from "./cooking.js";
+import type { ArchetypeId } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
-import { FED_GROUP, type FedPersonId } from "./data/fed-people.js";
-import { ITEMS, type ItemId } from "./data/items.js";
+import {
+  FED_GROUPS,
+  FED_PEOPLE,
+  FED_REASONS,
+  type FedGroupDef,
+  type FedPersonId,
+} from "./data/fed-people.js";
+import { ITEMS, type ItemDef, type ItemId } from "./data/items.js";
 import type { MapDef } from "./data/map-defs.js";
-import { MAPS } from "./data/maps.js";
+import { MAPS, type MapId } from "./data/maps.js";
+import { fromCarcass } from "./dressing.js";
 import { offsetToAxial, sameHex } from "./hex.js";
 import type { Action, FedState, Ground, Hex, MapRun } from "./types.js";
+import { couldEverDo } from "./understanding.js";
 import { dishMinute } from "./worn.js";
 
 /** One of those fed fell below the threshold of hunger in this game minute. */
@@ -104,12 +113,12 @@ export function standsOnFedTile(
   return tile !== null && sameHex(tile, run.character.at);
 }
 
-/** Why „Idź — wędrowcy” cannot start, in the words of the player; null where it can. */
+/** Why „Idź — podopieczni” cannot start, in the words of the player; null where it can. */
 export function walkToFedRefusal(
   run: Ground & Pick<MapRun, "fed" | "character">,
 ): string | null {
-  if (!run.fed) return FED_GROUP.absent;
-  return standsOnFedTile(run) ? FED_GROUP.atThem : null;
+  if (!run.fed) return FED_REASONS.absent;
+  return standsOnFedTile(run) ? FED_REASONS.atThem : null;
 }
 
 /** The lowest satiety among those fed; undefined on a map without them. */
@@ -119,13 +128,46 @@ export function lowestFedSatiety({
   return fed ? Math.min(...fed.map(({ satiety }) => satiety)) : undefined;
 }
 
+/** The group of those fed on `map`, one for all of them; null on a map without them. */
+export function fedGroupOf({ fed }: Pick<MapDef, "fed">): FedGroupDef | null {
+  return fed ? FED_GROUPS[FED_PEOPLE[fed.people[0]].group] : null;
+}
+
+/** The satiety a portion of `item` gives one of `group`; undefined where they do not eat it (D-1091). */
+export function portionSatiety(
+  { eats }: FedGroupDef,
+  item: ItemId,
+): number | undefined {
+  return eats === "asTheCharacter" ? ITEMS[item].food?.satiety : eats[item];
+}
+
+/**
+ * Whether a character of `archetype` could ever feed those fed on the map `mapId`: false only where
+ * they eat nothing but what comes from a carcass and it could never dress one there (D-1331). True on a
+ * map without them. A branch not yet bought counts as one it could buy, as `couldEverDo` looks at none.
+ */
+export function couldEverFeed(archetype: ArchetypeId, mapId: MapId): boolean {
+  const eats = fedGroupOf(MAPS[mapId])?.eats;
+  if (eats === undefined || eats === "asTheCharacter") return true;
+  if (!(Object.keys(eats) as ItemId[]).every(fromCarcass)) return true;
+  return (Object.keys(ITEMS) as ItemId[]).some((item) => {
+    const { dressing }: ItemDef = ITEMS[item];
+    return (
+      dressing !== undefined &&
+      couldEverDo({ kind: "dress", item }, archetype, mapId)
+    );
+  });
+}
+
 /** Why „Nakarm — {jedzenie}” cannot start, in the words of the player; null where it can. */
 export function feedRefusal(
   run: Ground & Pick<MapRun, "fed" | "character">,
   item: ItemId,
 ): string | null {
-  // Nobody there to be fed stands before the lack of the portion (D-380).
-  if (!standsOnFedTile(run)) return FED_GROUP.absent;
+  // Nobody there to be fed stands before what they eat, and both before the lack of the portion (D-380).
+  if ("world" in run || !standsOnFedTile(run)) return FED_REASONS.absent;
+  const group = fedGroupOf(MAPS[run.mapId])!;
+  if (portionSatiety(group, item) === undefined) return FED_REASONS.uneaten;
   return shortOfOne(run.character.backpack, item);
 }
 
@@ -136,12 +178,15 @@ function hungriestIndex(fed: FedState[]): number {
 }
 
 /**
- * Those fed after a portion of the food `item` goes to the one of the lowest satiety, at equal satiety
- * the first in the order of the data. A dish takes the place of the one that works on them. No branch
- * of the character adds to the portion (D-1091). The values passed are not changed.
+ * Those fed after a portion of `item`, which gives `satiety`, goes to the one of the lowest satiety, at
+ * equal satiety the first in the order of the data. A dish takes the place of the one that works on
+ * them. No branch of the character adds to the portion (D-1091). The values passed are not changed.
  */
-export function fedPortion(fed: FedState[], item: ItemId): FedState[] {
-  const { satiety } = ITEMS[item].food!;
+export function fedPortion(
+  fed: FedState[],
+  item: ItemId,
+  satiety: number,
+): FedState[] {
   const hungriest = hungriestIndex(fed);
   return fed.map((person, index) =>
     index === hungriest
@@ -171,18 +216,20 @@ function fedPortionEvent(
 
 /**
  * The run after „Nakarm — {jedzenie}” ends: a portion of `item` leaves the backpack and goes to those fed
- * (`fedPortion`). The run given is returned as it is where nobody is fed on the map or the backpack holds
- * no piece of `item` (D-1091). Inputs are not changed.
+ * (`fedPortion`). The run given is returned as it is where nobody is fed on the map, they do not eat
+ * `item` or the backpack holds no piece of it (D-1091). Inputs are not changed.
  */
-export function feedLanded<T extends Pick<MapRun, "character" | "fed">>(
-  state: T,
-  item: ItemId,
-): T {
-  if (!state.fed || state.character.backpack[item] < 1) return state;
+export function feedLanded<
+  T extends Ground & Pick<MapRun, "character" | "fed">,
+>(state: T, item: ItemId): T {
+  if ("world" in state || !state.fed || state.character.backpack[item] < 1)
+    return state;
+  const satiety = portionSatiety(fedGroupOf(MAPS[state.mapId])!, item);
+  if (satiety === undefined) return state;
   return {
     ...state,
     character: using(state.character, item, 1),
-    fed: fedPortion(state.fed, item),
+    fed: fedPortion(state.fed, item, satiety),
   };
 }
 

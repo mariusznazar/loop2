@@ -99,6 +99,24 @@ test("the explanation of satiety in a journey speaks of lands, not of maps", asy
 });
 
 // Catches a row of those fed that reads the data of a map a journey does not have.
+// Catches the line or the sentence of a dish that strengthens an action left to the run of a map.
+test("the stew works in a journey as on a map: its minutes stand under health and its explanation names „Uderz”", async () => {
+  await withPage(async ({ document }) => {
+    const dish = { item: "stew", minutesLeft: 140 };
+    const row = await rowOf(document, journeyAt(WASTELAND, { dish }));
+    const lines = [...row.querySelectorAll(".value-cell-dish")];
+    assert.deepEqual(
+      lines.map((line) => line.textContent),
+      ["gulasz\u00a0140\u00a0min"],
+    );
+    assert.match(lines[0].closest("button").textContent, /^Zdrowie/);
+    assert.match(
+      await explanationOf(row, "Zdrowie"),
+      /Gulasz działa jeszcze przez 140 min: „Uderz” zadaje 4 obrażenia więcej\.$/,
+    );
+  });
+});
+
 test("a journey has no row of those fed", async () => {
   await withPage(async ({ document }) => {
     const run = shownRun(journeyShown(journeyAt(WASTELAND)));

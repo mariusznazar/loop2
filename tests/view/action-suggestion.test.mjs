@@ -106,7 +106,7 @@ test("„Zapas” writes the gathering of a thing of the ground and otherwise op
         "bearCarcass",
         "meat",
       ],
-      food: ["berrySoup", "mossBrew", "mushroomsWithBerries"],
+      food: ["berrySoup", "mossBrew", "mushroomsWithBerries", "stew"],
     },
   );
   assert.deepEqual(
@@ -124,6 +124,7 @@ test("„Zapas” writes the gathering of a thing of the ground and otherwise op
         "berrySoup",
         "mossBrew",
         "mushroomsWithBerries",
+        "stew",
         "driedMeat",
       ],
       fire: ["stick", "firewood", "torch"],
@@ -178,8 +179,8 @@ test("„Działanie potrawy” below N opens „Żywność” and at least N sug
     );
 });
 
-test("„Sytość wędrowców” below N opens „Żywność” and at least N suggests nothing", () => {
-  // decision: D-988 "„Sytość wędrowców” below a number opens the group „Żywność” of the pick of an action, and „co najmniej” a number suggests nothing."
+test("„Sytość podopiecznych” below N opens „Żywność” and at least N suggests nothing", () => {
+  // decision: D-988 "„Sytość podopiecznych” below a number opens the group „Żywność” of the pick of an action, and „co najmniej” a number suggests nothing."
   assert.deepEqual(
     suggestedBy(knowing(), { kind: "fedSatietyBelow", value: 50 }),
     { open: "food" },
@@ -348,7 +349,7 @@ test("the pick of the action opens on the group the condition suggests, and a co
     await at.press("+ reguła");
     for (const [group, name, direction, opened] of [
       ["Ciało", "Sytość", "poniżej", "Żywność"],
-      ["Ciało", "Sytość wędrowców", "poniżej", "Żywność"],
+      ["Ciało", "Sytość podopiecznych", "poniżej", "Żywność"],
       ["Ciało", "Temperatura", "poniżej", "Ogień"],
       ["Ciało", "Zdrowie", "poniżej", "Walka"],
       ["Ciało", "Energia natury", "co najmniej", "Czary"],
