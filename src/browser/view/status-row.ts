@@ -4,9 +4,10 @@ import { CREATURES } from "../sim/data/creatures.js";
 import { FED_GROUP } from "../sim/data/fed-people.js";
 import { ITEMS } from "../sim/data/items.js";
 import { SKILLS } from "../sim/data/skills.js";
-import type { GameState, MapRun, Pace, Understanding } from "../sim/types.js";
+import type { GameState, Pace, ShownRun, Understanding } from "../sim/types.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import { isRecipe } from "../sim/map-recipe.js";
+import { shownRun } from "../sim/outing.js";
 import { DISCOVERABLE_ITEMS } from "../sim/understanding.js";
 import type { SolvingRequirement } from "../sim/solving.js";
 import { archetypeWords } from "./archetype-words.js";
@@ -21,7 +22,7 @@ const PAUSED_SUFFIX = " (pauza)";
  * The character's action, the cause of a death and the text of a completion are „Teraz”'s (D-334),
  * not the clock's. Pure.
  */
-export function clockText(run: MapRun, paused: boolean): string {
+export function clockText(run: ShownRun, paused: boolean): string {
   if (run.death) return `Minuta ${run.death.minute}`;
   if (run.completion) return `Minuta ${run.completion.minute}`;
   return `Minuta ${run.minute}${paused ? PAUSED_SUFFIX : ""}`;
@@ -79,7 +80,8 @@ export function requirementShare(requirement: SolvingRequirement): number {
  * (D-62). Pure.
  */
 export function pauseLabel(state: GameState): string | null {
-  if (state.run && mapRunEnded(state.run)) return null;
+  const run = shownRun(state);
+  if (run && mapRunEnded(run)) return null;
   return state.paused ? "Wznów" : "Pauza";
 }
 
