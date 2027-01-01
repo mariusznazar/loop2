@@ -25,7 +25,12 @@ import { ReactPickCell } from "./controls/react-pick-cell.js";
 import { ReactTextField } from "./controls/react-text-field.js";
 import { screenAddress } from "./screen-address.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
-import { generationLabel, loopLine, stoppedLoopLine } from "./team-lines.js";
+import {
+  generationLabel,
+  journeyRecordsLine,
+  loopLine,
+  stoppedLoopLine,
+} from "./team-lines.js";
 import { WaitingBlock } from "./waiting-block.js";
 import { GameIcon } from "./controls/react-game-icon.js";
 
@@ -217,6 +222,7 @@ export function TeamCard({
 }: CardProps) {
   const name = useRef<HTMLAnchorElement>(null);
   const generation = generationLabel(character.generation);
+  const records = journeyRecordsLine(character);
   const archetype = ARCHETYPES[character.archetypeId];
   return (
     <li
@@ -259,6 +265,9 @@ export function TeamCard({
         name={name}
         onStop={onStop}
       />
+      {records === null ? null : (
+        <p className="team-member-records">{records}</p>
+      )}
       <CardReport
         character={character}
         state={state}
