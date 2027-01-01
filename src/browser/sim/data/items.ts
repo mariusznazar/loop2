@@ -328,11 +328,11 @@ export type ItemDef = {
  * repair with a piece, gives „Napraw” its targets (D-145), and `sharpen`, the mark of a sharpening,
  * gives „Naostrz” its targets (D-561), and `patch`, the mark of a patching, gives „Załataj” its
  * targets (D-561), and `reforge` gives „Przekuj” its targets (D-995), and `dressing`, the mark of a
- * carcass, gives the dressing its targets. `food`, `fuel`
- * and `lightable` give „Zjedz”, „Zasil” and „Zapal” theirs (D-443), `fuel` „Dołóż do pieca” too, and `keeping`, the mark every row
- * carries (D-469), gives „Wyrzuć” every item (D-484). `enchantable`, the mark of a weapon that can be
- * enchanted, and `clothing` name the two lists of things an enchantment goes into (D-792), by which an
- * event of revelations.ts can name any of their items.
+ * carcass, gives the dressing its targets. `food`, `fuel` and `lightable` give „Zjedz”, „Zasil” and
+ * „Zapal” theirs (D-443), `fuel` „Dołóż do pieca” too, and `keeping`, the mark every row carries
+ * (D-469), gives „Wyrzuć” every item (D-484). `enchantable`, the mark of a weapon that can be
+ * enchanted, and `clothing` name the two lists of things an enchantment goes into (D-792), by which
+ * an event of revelations.ts can name any of their items.
  */
 export type TargetProperty =
   | "keeping"

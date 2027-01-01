@@ -79,8 +79,8 @@ export type ActionDef = {
   addsToBackpack: BackpackSource;
   /**
    * Present for an action that takes an item as its target: the property of the items' rows that
-   * gives it its targets, so the targets are the items whose row holds it. Absent for an action
-   * that takes no item.
+   * gives it its targets, so the targets are the items whose row holds it, and those `fedLists`
+   * adds. Absent for an action that takes no item.
    */
   itemTargets?: {
     property: TargetProperty;

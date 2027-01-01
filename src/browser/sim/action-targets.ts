@@ -41,9 +41,10 @@ function onFedList(item: ItemId): boolean {
 
 /**
  * The items a kind of action takes as its target: the items of the data, in the data's order, whose
- * row holds the property the action's row names, with those on a list of those fed where the row asks
- * it, narrowed to those kept piece by piece where the row asks that; none for a kind that takes no item. Read from the tables at each call, never kept from the
- * load, so a table the balance instrument lays over the data is read too.
+ * row holds the property the action's row names, with those on a list of those fed where the row
+ * asks it, narrowed to those kept piece by piece where the row asks that; none for a kind that takes
+ * no item. Read from the tables at each call, never kept from the load, so a table the balance
+ * instrument lays over the data is read too.
  */
 export function itemTargets(kind: Action["kind"]): ItemId[] {
   const targets = (ACTIONS[kind] as ActionDef).itemTargets;
