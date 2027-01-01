@@ -277,3 +277,99 @@ test("after the player leaves Mapy and its pages, the switch and the card of a j
     assert.deepEqual(pickedInSwitch(root), ["Cała drużyna"]);
   });
 });
+
+/** `state` with the records of the characters named, `[farthest, farthestReturn]` each, by name. */
+const withRecords = (state, records) => ({
+  ...state,
+  team: {
+    ...state.team,
+    characters: state.team.characters.map((character) =>
+      records[character.name] === undefined
+        ? character
+        : {
+            ...character,
+            farthest: records[character.name][0],
+            farthestReturn: records[character.name][1],
+          },
+    ),
+  },
+});
+
+/** The section „{imię} w podróży”, or null where the page has none. */
+const ownSection = (screen) => screen.querySelector(".journey-page-own");
+
+// Catches a page that lacks the section of the picked character, its two records, or the sentence on what gives
+// practice, and one that says a record of 0 as nothing.
+test("the page says both records of the character picked in the card, and beyond what distance practice comes", async () => {
+  // decision: D-1470 "The page of a journey says, in a section of its own above the lands, both records of the character picked in the card and beyond which distance from the camp what it does earns practice (D-1530)."
+  const state = withRecords(open(), { Ala: [31, 18], Ola: [5, 2] });
+  await onJourneyPage(state, ({ screen }) => {
+    const section = ownSection(screen);
+    assert.ok(section, "the section stands");
+    assert.equal(text(section, "h3"), "Ala w podróży");
+    assert.deepEqual(texts(section, ".map-page-label"), [
+      "najdalej",
+      "najdalej z powrotem",
+    ]);
+    assert.deepEqual(texts(section, ".map-page-value"), [
+      "31 kafelków od obozu",
+      "18 kafelków od obozu",
+    ]);
+    assert.equal(
+      text(section, ".journey-page-own-sentence"),
+      "Wprawę daje tylko to, co Ala zrobi dalej niż 18 kafelków od obozu, jeśli wróci.",
+    );
+    assert.ok(
+      section.compareDocumentPosition(
+        screen.querySelector(".journey-page-lands"),
+      ) & section.ownerDocument.defaultView.Node.DOCUMENT_POSITION_FOLLOWING,
+      "the section stands above „Krainy”",
+    );
+  });
+});
+
+// Catches a sentence that says of a distance 0 as a distance, and a section that drops a record at 0.
+test("a record of 0 stands as 0 and the sentence says what gives practice beyond the camp", async () => {
+  // decision: D-1470 "The page of a journey says, in a section of its own above the lands, both records of the character picked in the card and beyond which distance from the camp what it does earns practice (D-1530)."
+  await onJourneyPage(withRecords(open(), { Ala: [0, 0] }), ({ screen }) => {
+    const section = ownSection(screen);
+    assert.deepEqual(texts(section, ".map-page-value"), [
+      "0 kafelków od obozu",
+      "0 kafelków od obozu",
+    ]);
+    assert.equal(
+      text(section, ".journey-page-own-sentence"),
+      "Wprawę daje wszystko, co Ala zrobi poza obozem, jeśli wróci.",
+    );
+  });
+});
+
+// Catches a section that stays with one picked character, or one that shows the records of the first character
+// when the card picks another.
+test("the section follows the character picked in the card", async () => {
+  // decision: D-1470 "The page of a journey says, in a section of its own above the lands, both records of the character picked in the card and beyond which distance from the camp what it does earns practice (D-1530)."
+  const state = withRecords(open(), { Ala: [31, 18], Ola: [5, 2] });
+  await onJourneyPage(state, async ({ screen }) => {
+    assert.equal(text(ownSection(screen), "h3"), "Ala w podróży");
+    await press(tileOf(cardOf(screen), "Ola"));
+    assert.equal(text(ownSection(screen), "h3"), "Ola w podróży");
+    assert.deepEqual(texts(ownSection(screen), ".map-page-value"), [
+      "5 kafelków od obozu",
+      "2 kafelki od obozu",
+    ]);
+  });
+});
+
+// Catches a section that stands with no character picked in the card, where the page has none to say.
+test("with no character picked in the card no section stands", async () => {
+  // decision: D-1470 "The page of a journey says, in a section of its own above the lands, both records of the character picked in the card and beyond which distance from the camp what it does earns practice (D-1530)."
+  const away = setOff(open());
+  const alone = {
+    ...away,
+    team: { ...away.team, characters: [away.team.characters[0]] },
+  };
+  await onJourneyPage(alone, ({ screen }) => {
+    assert.ok(cardOf(screen), "the card stands");
+    assert.equal(ownSection(screen), null);
+  });
+});
