@@ -3,9 +3,10 @@
  * D-552): while the canvas of the scene's host shows the scene, the elements of the page over it,
  * which are the flying icon on its plaque, the plaques of a discovery and the badge over the
  * character's head; otherwise the still picture of the landscape of the kind of place, which on a
- * journey is that of the land of the character's tile, and under it, where the scene cannot be drawn, the sentence that says so. The component draws no part of the scene
- * itself: it hands the host the empty place and each reading of the game, and puts the page elements
- * where the host's last frame has them, as percentages of the frame, with no animation of their own.
+ * journey is that of the land of the character's tile, and under it, where the scene cannot be drawn,
+ * the sentence that says so. The component draws no part of the scene itself: it hands the host the
+ * empty place and each reading of the game, and puts the page elements where the host's last frame has
+ * them, as percentages of the frame, with no animation of their own.
  *
  * The scene is a picture: no element of it takes the keyboard or a click and it is hidden from
  * assistive technology (D-321), and no text stands on it but the words of the badge. The sentence
@@ -25,7 +26,7 @@ import { shownRun } from "../sim/outing.js";
 import type { GameEvent } from "../sim/run.js";
 import type { GameState } from "../sim/types.js";
 import type { SceneElements, SceneHost } from "./scene-host.js";
-import { startsRun } from "./scene-memory.js";
+import { startsRun } from "./scene-fight.js";
 import { sceneDrawing, standingOf } from "./scene-picture.js";
 import type { SceneBadge, SceneDrawing } from "./scene-picture.js";
 import { percent } from "./scene-sheet.js";
