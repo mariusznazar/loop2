@@ -131,8 +131,8 @@ export function landOfMap(
 export function landTemperatures(id: LandId): string {
   const [easy, hard] = LANDS[id].temperature;
   const written = (degrees: number) => String(degrees).replace("-", "−");
-  const from = written(easy);
-  return easy === hard ? `${from} °C` : `${from} do ${written(hard)} °C`;
+  const easier = written(easy);
+  return easy === hard ? `${easier} °C` : `${easier} do ${written(hard)} °C`;
 }
 
 /** The numbers of the world of a journey, and the map that opens the journeys. */

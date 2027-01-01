@@ -44,7 +44,7 @@ import {
   useState,
 } from "react";
 import { madeFunctionName } from "../sim/function-acts.js";
-import { mapRun } from "../sim/outing.js";
+import { journeyIn } from "../sim/outing.js";
 import type { FunctionContent } from "../sim/program-check.js";
 import type { MoveHint } from "./chronicle-entries.js";
 import type {
@@ -701,7 +701,7 @@ function RuleEditing({
         groupId={groupId}
         ruleId={open.ruleId}
         // A journey has no streak for a change of its copy to take.
-        copy={copy && mapRun(state) !== null}
+        copy={copy && journeyIn(state) === null}
         solving={solving}
         onCommit={onCommit}
         onCopied={onCopied}

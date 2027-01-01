@@ -816,7 +816,8 @@ async function wholeTableUses(root) {
 
 /**
  * The uses of the whole table that were judged: the two of the game read the set of the resources that
- * lie on any map, which every key holds; that of the stock is made by the caller of the chunks, whose
+ * lie on any map, which every key holds, the check of a program also for a journey, which goes over no
+ * map and which the instrument does not measure; that of the stock is made by the caller of the chunks, whose
  * answer goes into a start; those of the craftwork read the order of the maps, and the gift of a stone
  * what they lay, which the caller settles and hands on as the things that stand on the map and as the
  * chest of a start.
@@ -826,7 +827,7 @@ const JUDGED_USES = {
     "const onMaps = new Set(Object.values(MAPS).flatMap((map) => map.resources.map((each) => each.id)));",
   ],
   [`${SIM}/program-check.js`]: [
-    "const maps = run ? [oneOf(run.mapId]] : Object.values(MAPS);",
+    "const maps = onMap ? [oneOf(onMap.mapId]] : Object.values(MAPS);",
   ],
   "balance/craftwork.mjs": [
     "export function withinReachOfWork(item, mapId, maps = MAPS) {",
