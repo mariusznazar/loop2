@@ -3,6 +3,7 @@ import { isAtCamp, isOnJourney } from "../sim/loop-state.js";
 import { mapRun } from "../sim/outing.js";
 import type { CharacterId, GameState } from "../sim/types.js";
 import { campLine } from "./camp-lines.js";
+import { clockMinute } from "./screen-address.js";
 import { journeyEnding, journeyPlace } from "./team-lines.js";
 
 /**
@@ -33,15 +34,12 @@ export function statusLine(
   if (state.loops[characterId] !== undefined) return null;
   const { journey } = state;
   if (journey !== undefined && isOnJourney(state, characterId)) {
-    const minute =
-      journey.death?.minute ?? journey.completion?.minute ?? journey.minute;
-    return `${journeyPlace(journey)} · minuta ${minute}${journeyEnding(journey)}`;
+    return `${journeyPlace(journey)} · minuta ${clockMinute(journey)}${journeyEnding(journey)}`;
   }
   const run = mapRun(state);
   // Not in the camp, so the character is the map run's; the check narrows the type.
   if (run === null) return null;
-  const minute = run.death?.minute ?? run.completion?.minute ?? run.minute;
-  const line = `Przejście: ${MAPS[run.mapId].name} · minuta ${minute}`;
+  const line = `Przejście: ${MAPS[run.mapId].name} · minuta ${clockMinute(run)}`;
   if (run.death !== null) return `${line} · postać zginęła`;
   if (run.completion !== null) return `${line} · mapa rozwiązana`;
   return line;

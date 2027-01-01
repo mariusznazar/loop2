@@ -1,8 +1,8 @@
 import { BRANCHES, type BranchDef, type BranchId } from "./data/skills.js";
 import { rejudgedAfterBranch, rejudgedFaults } from "./fault-marks.js";
 import type { GameResult } from "./game.js";
+import { journeyGoesOn } from "./loop-state.js";
 import { inJourney } from "./outing.js";
-import { mapRunEnded } from "./run-end.js";
 import {
   branchRank,
   purchaseOpen,
@@ -16,12 +16,6 @@ import type {
   GameState,
   ShownRun,
 } from "./types.js";
-
-/** Whether the journey of the character goes on, paused or not (D-200). */
-function journeyGoing(state: GameState, characterId: CharacterId): boolean {
-  const { journey } = state;
-  return journey?.character.id === characterId && !mapRunEnded(journey);
-}
 
 /** The run of a journey shown with the skills it holds from now on. */
 function runWithSkills(run: ShownRun, skills: CharacterSkills): ShownRun {
@@ -79,7 +73,8 @@ export function buyBranch(
   };
   // The marks beside the rules of the map run are judged anew for a travelling character too.
   const rejudged = rejudgedAfterBranch(bought);
-  if (!journeyGoing(state, characterId)) return { state: rejudged, events: [] };
+  if (!journeyGoesOn(state, characterId))
+    return { state: rejudged, events: [] };
   return {
     state: inJourney(rejudged, (shown) => ({
       state: rejudgedFaults({

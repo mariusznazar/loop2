@@ -135,8 +135,9 @@ function teamPaid(team: Team, id: CharacterId, ...records: Practice[]): Team {
 
 /**
  * `team` once the carrying ended `journey` as a return of the character `id` (D-1530): both records
- * raised and the practice paid. The practice of a document has no bound, so unlike that of a return in
- * play its payment stops at the largest safe integer.
+ * raised and the practice paid. A journey whose document holds no distance of it raises no record. The
+ * practice of a document has no bound, so unlike that of a return in play its payment stops at the
+ * largest safe integer.
  */
 function teamCarriedHome(
   team: Team,
@@ -233,7 +234,8 @@ function deposited(team: Team, goods: readonly Goods[]): ClosedOutings {
  * team's order. An outing of a character the team does not list pays nothing and gives its gear and
  * backpack to the chest, so `given` must not hold the pieces that outing holds. `returned` is what tells
  * the carrying from a reset: the carrying names the character of a journey going on, which comes home
- * with its practice paid and both records raised, and a reset names none (D-1530).
+ * with its practice paid and both records raised, save that a journey with no distance saved raises
+ * none, and a reset names none (D-1530).
  */
 export function closedOutings(
   state: GameState,

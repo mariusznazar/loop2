@@ -26,7 +26,7 @@ import { shownRun } from "../sim/outing.js";
 import type { GameEvent } from "../sim/run.js";
 import type { GameState } from "../sim/types.js";
 import type { SceneElements, SceneHost } from "./scene-host.js";
-import { startsRun } from "./scene-fight.js";
+import { startsRun } from "./run-started.js";
 import { sceneDrawing, standingOf } from "./scene-picture.js";
 import type { SceneBadge, SceneDrawing } from "./scene-picture.js";
 import { percent } from "./scene-sheet.js";

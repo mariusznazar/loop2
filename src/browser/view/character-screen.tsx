@@ -43,7 +43,7 @@ import { waitingPractice } from "../sim/loop.js";
 import { runOfLoop } from "../sim/loop-state.js";
 import { mapRun } from "../sim/outing.js";
 import type { PieceChoice } from "../sim/gear.js";
-import { mapRunEnded } from "../sim/run-end.js";
+import { journeyGoesOn } from "../sim/loop-state.js";
 import { purchaseOpen, takeBackOpen } from "../sim/skills.js";
 import type { Character, CharacterId, GameState } from "../sim/types.js";
 import { CharacterGear, gearCounter } from "./character-gear.js";
@@ -331,10 +331,7 @@ function CharacterView({
   const loop = state.loops[characterId];
   const run = mapRun(state);
   // The journey of the character while it goes on, paused or not; once it has ended its sentence is gone (D-287).
-  const journeyGoes =
-    state.journey !== undefined &&
-    state.journey.character.id === characterId &&
-    !mapRunEnded(state.journey);
+  const journeyGoes = journeyGoesOn(state, characterId);
 
   // The tab „Umiejętności” stands from the first known tree; before it the gear is the one tab.
   const tabs: Tab<TabKey>[] = [

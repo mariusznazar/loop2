@@ -1,5 +1,7 @@
 // The rules of the records of journeys and of their practice (D-1530, D-1531): what a minute of a
-// journey adds to it, what the character's records take from it and what its return pays.
+// journey adds to it, what the character's records take from it and what its return pays. One rule of
+// them stands elsewhere: a death that takes the character's practice zeroes its „Najdalej z powrotem”,
+// which `teamAfterDeath` in `resurrection.ts` does with the rest of what that death takes.
 import { tilesToCamp } from "./journey-tiles.js";
 import { paidPractice } from "./skills.js";
 import type { Character, GameJourney, OutingRun, Team } from "./types.js";

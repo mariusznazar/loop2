@@ -31,12 +31,8 @@ import { fightTurns } from "./scene-fight-steps.js";
 import { flashesShown, planFight, planFightAnew } from "./scene-fight-plan.js";
 import type { FightPlan, FightRead, PlanMadeAt } from "./scene-fight-plan.js";
 import { momentBegins } from "./scene-moments.js";
-import {
-  creatureEffect,
-  creaturePlace,
-  lyingOf,
-  startsRun,
-} from "./scene-fight.js";
+import { startsRun } from "./run-started.js";
+import { creatureEffect, creaturePlace, lyingOf } from "./scene-fight.js";
 import type { CreaturePlace, SceneCreatureEffect } from "./scene-fight.js";
 import { GAME_MOVEMENTS, movementNow, WALK_MS } from "./scene-movement.js";
 import type { DoingKept, MovementData, Phase } from "./scene-movement.js";
