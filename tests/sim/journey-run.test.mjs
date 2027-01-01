@@ -134,7 +134,8 @@ test("a program leads the character from the camp over the border of two lands a
   assert.equal(ended.state.team.chest.pieces.moss, 4, "paid in once");
 });
 
-test("the chest takes of „Wynieś” what it has room for", () => {
+test("a step of „Wędruj” onto the camp tile ends the journey, and the chest takes of „Wynieś” what it has room for", () => {
+  // decision: D-1530 "A journey ends well only when the character walks back to the camp, any step onto the tile of the camp ending it, and each such return brings its loot to the chest."
   const full = atCamp(THERE_AND_BACK);
   const heap = setOff(full);
   const { character, minute } = heap.journey;
@@ -147,6 +148,11 @@ test("the chest takes of „Wynieś” what it has room for", () => {
   });
   const chest = { ...full.team.chest, pieces: { stick: 58 } };
   const crowded = { ...loaded, team: { ...loaded.team, chest } };
+  assert.equal(
+    crowded.journey.current.activity.action.kind,
+    "wander",
+    "precondition: the step is one of „Wędruj”",
+  );
   const { state } = advanceJourney(crowded, 1);
   assert.deepEqual(state.journey.completion, { minute: minute + 1 });
   // The chest has 60 places, so two pieces of the five fit.

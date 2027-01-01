@@ -184,6 +184,7 @@ test("the first attack of a creature is a discovery that stops the journey", () 
 });
 
 test("an attack interrupts the action, and the quiet is counted again from the end of the fight", () => {
+  // decision: D-142 "The quiet is counted as on a map, and an attack interrupts, reveals and gives way to the return to the camp as one on a map does to completion."
   let state = pass(before("forest", 0, 121, FIRST)).state;
   assert.ok(state.journey.activeCombat, "precondition: attacked");
   assert.equal(state.journey.current, null);
