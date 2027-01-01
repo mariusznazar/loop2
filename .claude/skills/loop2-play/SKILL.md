@@ -113,6 +113,32 @@ The way into a map run:
 4. After a reload the same map run comes back paused, with „(pauza)” in that line. Click „Wznów”.
    A map run also stops by itself at a discovery, again with „Wznów”.
 
+## Send a character on a journey
+
+The journeys open once the map „Las — głębiej” is solved. Until then the screen Mapy holds no strip
+„Podróż”, and the address of the page of a journey leads to Siedziba. To get there without playing,
+compose a state with that map in `solvedMaps` (section "Compose a game state").
+
+1. **Set off.** On Mapy, tab „Krainy”, click „Wyrusz w podróż →” on the strip „Podróż” over the
+   regions. It leads to `#/mapy/podroz`. In the card „Wyślij w podróż” pick the character and its
+   program and click „Wyrusz jako <name> →”; in the phone layout the bar at the bottom holds
+   „Wyrusz →” too. One journey goes on at a time.
+2. **Watch.** The screen is `#/postac/<number>/podroz`. A journey starts running, with no tutorial
+   pause. The header gives the minute and the land with the distance from the camp, such as
+   „Las · 4 kafelki od obozu”. The switch holds „1×” and „2×”. The journey passes on its screen only:
+   leaving it pauses, a discovery pauses, and a loaded game comes back paused, each time with „Wznów”.
+   The way back from another screen is „Wróć do podróży · …” in the menu bar, or „Wróć do podróży →”
+   on the strip.
+3. **Bring it to an end.** The character returns when a rule with „Idź — obóz” leads it onto the camp
+   tile, or it dies. A program of „Wędruj” alone is a short way to a death, by cold. For a return, send
+   it with a program that wanders, and once the header names another land, pick in the panel a program
+   with „Idź — obóz” and click „Przełącz postać na ten program”. Either way the window
+   „Koniec podróży” opens, with „Restart” and „Zakończ”. „Zakończ” in the header ends a journey that
+   is still going on, and its backpack is lost.
+
+„Wędruj” reveals no tile, and the drawing shows only the revealed tiles with one ring around them;
+„Eksploruj” reveals the tile the character stands on.
+
 ## Check the phone layout
 
 A window whose page area is narrower than 1280 px shows the phone layout, made for a phone held
