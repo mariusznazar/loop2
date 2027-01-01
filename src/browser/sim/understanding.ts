@@ -528,6 +528,8 @@ export type Reach = {
   taught: Repertoire;
   /** The character skills suppressed where the character is judged (D-120). */
   suppressed: readonly SkillId[];
+  /** The reason of such a skill where the character is judged elsewhere than on a map (D-310). */
+  suppressedReason?: typeof SUPPRESSED_IN_LAND;
 };
 
 /**
@@ -556,13 +558,18 @@ export function characterReach(
 
 /** The reach of the map run's character, or of the editor's offer outside a run (see `editorRepertoire`). */
 export function reachOf(state: GameState): Reach {
-  if (state.run)
-    return characterReach(
+  if (state.run) {
+    const reach = characterReach(
       state.understanding,
       runnerArchetype(state),
       state.run.character.skills,
       suppressedHere(state.run),
     );
+    // A journey stands in the place of the map run in the state its screen is shown (`outing.ts`).
+    return "world" in state.run
+      ? { ...reach, suppressedReason: SUPPRESSED_IN_LAND }
+      : reach;
+  }
   return {
     repertoire: editorRepertoire(state),
     known: understoodRepertoire(state.understanding),
@@ -576,6 +583,14 @@ export const BRANCH_NOT_BOUGHT = "gałąź niewykupiona";
 
 /** The reason a program rule shows for an action of a skill suppressed where the character stands (D-120). */
 export const SUPPRESSED_ON_MAP = "wygaszone na tej mapie";
+
+/** That reason on a journey, which is on no map (D-310). */
+export const SUPPRESSED_IN_LAND = "wygaszone w tej krainie";
+
+function suppressedOutside(reach: Reach): Outside {
+  const reason = reach.suppressedReason ?? SUPPRESSED_ON_MAP;
+  return { cause: "suppressed", reason };
+}
 
 /**
  * The name of what the knowledge lacks of an action, as the player sees it: its kind by its label, or
@@ -603,7 +618,8 @@ function undiscoveredActionPart(
  * does not fit the rule of the function, „{rzecz} tu nie pasuje”, a thing the Understanding does not
  * hold yet, „jeszcze nieodkryte: {name}”, an action the archetype of the character does not teach,
  * „robi to {archetyp}”, a branch the character did not buy, „gałąź niewykupiona”, and a skill
- * suppressed where the character stands, „wygaszone na tej mapie”.
+ * suppressed where the character stands, „wygaszone na tej mapie”, in a journey „wygaszone w tej
+ * krainie”.
  */
 const CAUSES = [
   "gone",
@@ -706,7 +722,7 @@ function outsideLeaf(
   const lacked = lackedByCondition(reach.known, part);
   if (lacked !== null) return undiscovered(lacked);
   return branchConditionAvailable(skills, part.kind)
-    ? { cause: "suppressed", reason: SUPPRESSED_ON_MAP }
+    ? suppressedOutside(reach)
     : { cause: "branch", reason: BRANCH_NOT_BOUGHT };
 }
 
@@ -765,7 +781,7 @@ function outsideAction(
     item === undefined
       ? suppressedAction(action.kind, reach.suppressed)
       : suppressedPair(reach.suppressed, action.kind, item);
-  if (suppressed) return { cause: "suppressed", reason: SUPPRESSED_ON_MAP };
+  if (suppressed) return suppressedOutside(reach);
   return undiscovered(undiscoveredActionPart(reach.known, action));
 }
 
