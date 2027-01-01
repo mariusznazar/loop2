@@ -5,7 +5,7 @@
  * the dressing ends, with the coming of the meat, so an attack that breaks it off costs nothing. Pure.
  */
 import { shortOfOne, using } from "./character.js";
-import { ITEMS, type ItemId } from "./data/items.js";
+import { ITEMS, type ItemDef, type ItemId } from "./data/items.js";
 import type { MapId } from "./data/maps.js";
 import { isGonePart } from "./gone-parts.js";
 import { leftOnMap } from "./map-loot.js";
@@ -24,6 +24,16 @@ import type {
 /** A carcass is what the data give something to dress into. */
 function isCarcass(item: ItemId): boolean {
   return "dressing" in ITEMS[item];
+}
+
+/** Whether the thing is had from a carcass alone: dressed from one, or made of a thing that is. */
+export function fromCarcass(id: ItemId): boolean {
+  const dressed = Object.values<ItemDef>(ITEMS).some(
+    ({ dressing }) => dressing?.item === id,
+  );
+  const { recipe, dish }: ItemDef = ITEMS[id];
+  const pieces = recipe?.uses ?? dish?.of ?? [];
+  return dressed || pieces.some(({ item }) => fromCarcass(item));
 }
 
 /**

@@ -5,6 +5,7 @@
 import { eatenBody, satietyAfterMinute, satietyFallOf } from "./body.js";
 import { shortOfOne, using } from "./character.js";
 import { dishEaten } from "./cooking.js";
+import type { ArchetypeId } from "./data/archetypes.js";
 import { BALANCE } from "./data/balance.js";
 import {
   FED_GROUPS,
@@ -13,11 +14,13 @@ import {
   type FedGroupDef,
   type FedPersonId,
 } from "./data/fed-people.js";
-import { ITEMS, type ItemId } from "./data/items.js";
+import { ITEMS, type ItemDef, type ItemId } from "./data/items.js";
 import type { MapDef } from "./data/map-defs.js";
-import { MAPS } from "./data/maps.js";
+import { MAPS, type MapId } from "./data/maps.js";
+import { fromCarcass } from "./dressing.js";
 import { offsetToAxial, sameHex } from "./hex.js";
 import type { Action, FedState, Ground, Hex, MapRun } from "./types.js";
+import { couldEverDo } from "./understanding.js";
 import { dishMinute } from "./worn.js";
 
 /** One of those fed fell below the threshold of hunger in this game minute. */
@@ -136,6 +139,24 @@ export function portionSatiety(
   item: ItemId,
 ): number | undefined {
   return eats === "asTheCharacter" ? ITEMS[item].food?.satiety : eats[item];
+}
+
+/**
+ * Whether a character of `archetype` could ever feed those fed on the map `mapId`: false only where
+ * they eat nothing but what comes from a carcass and it could never dress one there (D-1331). True on a
+ * map without them. A branch not yet bought counts as one it could buy, as `couldEverDo` looks at none.
+ */
+export function couldEverFeed(archetype: ArchetypeId, mapId: MapId): boolean {
+  const eats = fedGroupOf(MAPS[mapId])?.eats;
+  if (eats === undefined || eats === "asTheCharacter") return true;
+  if (!(Object.keys(eats) as ItemId[]).every(fromCarcass)) return true;
+  return (Object.keys(ITEMS) as ItemId[]).some((item) => {
+    const { dressing }: ItemDef = ITEMS[item];
+    return (
+      dressing !== undefined &&
+      couldEverDo({ kind: "dress", item }, archetype, mapId)
+    );
+  });
 }
 
 /** Why „Nakarm — {jedzenie}” cannot start, in the words of the player; null where it can. */

@@ -4,7 +4,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { fromCarcass } from "../../dist/browser/sim/dressing.js";
 import {
+  couldEverFeed,
   lowestFedSatiety,
   standsOnFedTile,
 } from "../../dist/browser/sim/fed.js";
@@ -372,4 +374,23 @@ fedTest("an earning loop ends the same minute by minute and caught up", () => {
       assert.equal(run.fedStreak, streak);
     }
   }
+});
+
+// Catches a carcass asked for by one step of the chain of a thing only, not through what it is made of.
+test("a thing is had from a carcass where it is dressed from one or made of a thing that is", () => {
+  for (const item of ["meat", "driedMeat", "stew"])
+    assert.equal(fromCarcass(item), true, item);
+  for (const item of ["berry", "driedBerry", "berrySoup"])
+    assert.equal(fromCarcass(item), false, item);
+});
+
+// Catches a warning rule that names the wrong character, or that warns where other food feeds them.
+test("only a character who could never dress a carcass can never feed those who eat what comes from one", () => {
+  // decision: D-1331 "The warning follows what the character can do and not the name of its archetype, and sending stays allowed."
+  assert.equal(couldEverFeed("elementalMage", "forestUprooted"), false);
+  assert.equal(couldEverFeed("craftsman", "forestUprooted"), false);
+  assert.equal(couldEverFeed("cook", "forestUprooted"), true);
+  // The wanderers eat what a character eats, and Las holds no one to feed.
+  assert.equal(couldEverFeed("elementalMage", "forestCrossroads"), true);
+  assert.equal(couldEverFeed("elementalMage", "forest"), true);
 });
