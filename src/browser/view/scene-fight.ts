@@ -1,8 +1,9 @@
 import type { CreatureId } from "../sim/data/creatures.js";
 import { SCENE_CREATURES, SCENE_FIGHT } from "../sim/data/scene.js";
 import type { SceneCreatureSheets } from "../sim/data/scene.js";
+import { shownRun } from "../sim/outing.js";
 import type { GameEvent } from "../sim/run.js";
-import type { GameMapRun, GameState } from "../sim/types.js";
+import type { GameState, ShownRun } from "../sim/types.js";
 import { spriteOf } from "./scene-sprite.js";
 import type { SceneSprite, SceneStanding } from "./scene-sprite.js";
 
@@ -31,7 +32,7 @@ const CREATURES: Record<CreatureId, SceneCreatureSheets> = SCENE_CREATURES;
  * Any other end of a combat leaves none.
  */
 export function creatureOf(
-  run: GameMapRun,
+  run: ShownRun,
 ): { id: CreatureId; key: string } | null {
   const { activeCombat, lastCombat } = run;
   if (activeCombat !== null)
@@ -53,7 +54,7 @@ export function creatureOf(
  * discovery or a completion in the very minute the fight ended with its defeat; null otherwise (D-316).
  */
 export function lyingOf(
-  run: GameMapRun | null,
+  run: ShownRun | null,
   standing: SceneStanding,
 ): CreatureId | null {
   if (standing !== "discovery" && standing !== "completed") return null;
@@ -152,8 +153,8 @@ export function creatureEffect(
   mageWidth: number,
   sceneWidth: number,
 ): SceneCreatureEffect | null {
-  const run = after.run;
-  const was = before.run;
+  const run = shownRun(after);
+  const was = shownRun(before);
   if (run === null || was === null) return null;
   if (events.some((e) => e.kind === "mapRunStarted")) return null;
   if (run.character.id !== was.character.id) return null;
