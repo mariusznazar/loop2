@@ -231,7 +231,7 @@ function prefersReducedMotion(): boolean {
  * is the entry's (D-96, D-212, D-225, D-1474); the view writes its fragment into the address with no new
  * entry of the history, and replaces a fragment that names no existing screen the same way. The
  * address's listener reloads the page where the fragment of an emailed link appears (D-352). The
- * two program panels are two, so the program each shows stays its own. The clock catches up the
+ * program panels of the screens are apart, so the program each shows stays its own. The clock catches up the
  * earning loops and the camp of a loaded state as the last step of building (D-247), and a catch-up
  * longer than half a second goes on after it, under the notice `catching-up.tsx` (D-240). Nothing here runs when the
  * module is imported.

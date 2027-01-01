@@ -1,7 +1,8 @@
 /**
- * The acts of the two program panels, the one of Programy and the one of Przejście (D-166, D-342):
- * what each panel asks for goes to the simulation through the store, which reads the clock first, so
- * that the act runs under the program it ran under. One object is made once and given to both panels,
+ * The acts of the program panels, that of Programy, that of Przejście and that of a journey (D-166,
+ * D-342): what each panel asks for goes to the simulation through the store, which reads the clock first,
+ * so that the act runs under the program it ran under. Programy and Przejście share one object of them,
+ * and the panel of a journey has one whose acts on the copy go to the journey (D-164), each
  * with the page's setting of the switch „Objaśnienia” of the editing of a rule (D-486). An act on the copy says what it was,
  * for the chronicle. Nothing here runs when the module is imported.
  */
