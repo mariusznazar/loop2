@@ -4,6 +4,7 @@
 // browser clock the case moves by hand. They prove what the store takes, when it reads the clock and
 // when it saves, never what a screen draws (D-88).
 import { assert, withPage } from "./page-document.mjs";
+import { savedGame } from "../../dist/browser/sim/saved-game.js";
 import { mock, test } from "node:test";
 import {
   advanceMinutes,
@@ -395,6 +396,9 @@ test("keep reads the clock first and gives the state as a document with the save
         "the document holds the clock's moment as its save time",
       );
       assert.equal(kept.document.game.run.minute, 1);
+      // The state beside the document, which a part of the page goes on with without a load.
+      assert.equal(kept.state.saveTimeMs, CLOCK_MS);
+      assert.deepEqual(kept.document, savedGame(kept.state));
     },
     { revision: 7 },
   );

@@ -8,6 +8,9 @@
 const RETRYING = "Nie udało się zapisać postępu. Gra spróbuje ponownie.";
 const TOO_LARGE =
   "Nie udało się zapisać postępu: stan gry jest za duży. Zatrzymaj pętle albo usuń niepotrzebne programy.";
+/** The same where the save holds a journey, ended or not, since „Zakończ” takes it out of the save. */
+const TOO_LARGE_WITH_JOURNEY =
+  "Nie udało się zapisać postępu: stan gry jest za duży. Zakończ podróż, zatrzymaj pętle albo usuń niepotrzebne programy.";
 const CONFLICT =
   "Gra została zapisana w innej przeglądarce. Wczytano ten zapis.";
 const OUTDATED = "Gra została zaktualizowana. Odśwież stronę.";
@@ -36,8 +39,8 @@ export type SaveFailures = {
   failing(): boolean;
   /** A save succeeded: the run of failures ends and the sentence goes. */
   saved(): void;
-  /** A save was refused as too large, which no retry changes. */
-  tooLarge(): void;
+  /** A save was refused as too large, which no retry changes; `withJourney` is whether it held a journey. */
+  tooLarge(withJourney: boolean): void;
   /** A save failed; `purpose` is what it was for, null for a save nobody waits for. */
   failed(purpose: SavePurpose | null): void;
   /** The server holds a newer version: its sentence stands for good (D-210). */
@@ -95,7 +98,8 @@ export function createSaveFailures(options: SaveFailuresOptions): SaveFailures {
     },
     failing: () => failures > 0,
     saved: () => endRun(null),
-    tooLarge: () => endRun(TOO_LARGE),
+    tooLarge: (withJourney) =>
+      endRun(withJourney ? TOO_LARGE_WITH_JOURNEY : TOO_LARGE),
     failed(purpose) {
       failures += 1;
       // A failed swap asks nobody to log out again, also after a logout that failed.

@@ -327,14 +327,13 @@ test("the deletion of the program of a journey leaves its copy with the name of 
   assert.deepEqual(copy.program, gone.journey.copy.program);
 });
 
-test("the saved document holds no journey, and the game it holds loads", () => {
+test("the saved document holds the journey beside the rest of the game, and the load gives both back with the journey paused", () => {
   // invariant: save-version
   const gone = withSaveTime(setOff(atCamp(WANDERER)), T);
-  const document = savedGame(gone);
-  assert.ok(!("journey" in document.game));
-  const loaded = loadSavedGame(structuredClone(document));
+  const loaded = loadSavedGame(JSON.parse(JSON.stringify(savedGame(gone))));
   assert.equal(loaded.ok, true);
-  const { journey, ...rest } = gone;
-  assert.ok(journey);
-  assert.deepEqual(loaded.state, JSON.parse(JSON.stringify(rest)));
+  const { journey, ...rest } = loaded.state;
+  const { journey: saved, ...without } = gone;
+  assert.deepEqual(journey, { ...saved, paused: true });
+  assert.deepEqual(rest, JSON.parse(JSON.stringify(without)));
 });

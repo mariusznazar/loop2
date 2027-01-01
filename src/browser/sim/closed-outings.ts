@@ -1,11 +1,12 @@
-// The closing of the outings of a carried or reset game (D-546): the manual map run and the earning
-// loops end with no act of the player, so what they hold comes back by rules of its own.
+// The closing of the outings of a carried or reset game (D-546): the manual map run, the journey and the
+// earning loops end with no act of the player, so what they hold comes back by rules of its own.
 import { addedUpTo } from "./carried-numbers.js";
 import { gearSlots } from "./character.js";
 import type { ItemId } from "./data/items.js";
 import type { SkillId } from "./data/skills.js";
 import { settleCompletion, settleDeath } from "./game.js";
 import { teamAtRunEnd } from "./gear.js";
+import { settleJourneyDeath } from "./journey.js";
 import type { Piece } from "./pieces.js";
 import { runOfLoop } from "./loop-state.js";
 import { mapRunEnded } from "./run-end.js";
@@ -100,6 +101,27 @@ function closeRun(closing: Closing, state: GameState, nowMs: number): void {
 }
 
 /**
+ * The journey, as the manual map run: one going on gives back what it holds, and an unsettled death is
+ * settled on the team so far. A return gave its loot and its gear in the minute it came.
+ */
+function closeJourney(closing: Closing, state: GameState, nowMs: number): void {
+  const { journey } = state;
+  if (!journey) return;
+  const { character } = journey;
+  if (!mapRunEnded(journey)) {
+    returnGear(closing, character);
+    closing.backpacks.push(backpackGoods(character));
+  } else if (journey.death && !journey.deathSettlement) {
+    if (listed(closing.team, character.id))
+      closing.team = settleJourneyDeath(
+        { ...state, team: closing.team },
+        nowMs,
+      ).state.team;
+    else returnGear(closing, character);
+  }
+}
+
+/**
  * The practice of the loop's character with that waiting at the loop and that of its run going on,
  * which a death pays nothing of and a waiting loop has none of; each sum stops at the largest safe integer.
  */
@@ -167,10 +189,10 @@ function deposited(team: Team, goods: readonly Goods[]): ClosedOutings {
 }
 
 /**
- * Ends the manual map run and the earning loops of `state` at the real moment `nowMs`. The caller
- * drops the run and the loops; the state given is not changed. Room in the chest goes first to
- * `given`, the gear that finds no place on a character, and to the gear of a slot the player changed
- * since a run started, then to the backpack of the manual run, then to those of the loops in the
+ * Ends the manual map run, the journey and the earning loops of `state` at the real moment `nowMs`. The
+ * caller drops them; the state given is not changed. Room in the chest goes first to `given`, the gear
+ * that finds no place on a character, and to the gear of a slot the player changed since a run started,
+ * then to the backpack of the manual run, then to that of the journey, then to those of the loops in the
  * team's order. An outing of a character the team does not list pays nothing and gives its gear and
  * backpack to the chest, so `given` must not hold the pieces that outing holds.
  */
@@ -181,6 +203,7 @@ export function closedOutings(
 ): ClosedOutings {
   const closing: Closing = { team: state.team, gear: [given], backpacks: [] };
   closeRun(closing, state, nowMs);
+  closeJourney(closing, state, nowMs);
   closeLoops(closing, state.loops);
   return deposited(closing.team, [...closing.gear, ...closing.backpacks]);
 }

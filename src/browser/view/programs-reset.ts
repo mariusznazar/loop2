@@ -7,6 +7,7 @@
  */
 import { effectiveScope, type ResetScope } from "../sim/reset-scope.js";
 import type { ResetView } from "./saved-game-controls.js";
+import type { OutingsAtReset } from "./start-anew-lines.js";
 import type { StateStore } from "./state-store.js";
 
 /** The reset control's state as the entry holds it (D-402): the window, waiting, and the sentence of a failure. */
@@ -30,12 +31,12 @@ export type ProgramReset = {
   /** The state of the control; a new object after each change. */
   readonly state: () => ResetState;
   /**
-   * The control as the list draws it, or none where the page gives no reset (D-402). `copyUnsaved`
-   * is whether the run's copy has unsaved changes, which the window says before its confirmation.
+   * The control as the list draws it, or none where the page gives no reset (D-402). `outings`
+   * is what the window says of the outings before its confirmation.
    * `restoreWaits` is whether the restore waits, which keeps this control disabled too (D-514).
    */
   readonly view: (
-    copyUnsaved: boolean,
+    outings: OutingsAtReset,
     restoreWaits: boolean,
   ) => ResetView | null;
   /** What the page shows of the reset after its answer: the control waits, or a sentence of failure stands. */
@@ -72,12 +73,15 @@ export function createProgramReset(options: ProgramResetOptions): ProgramReset {
     options.onChange();
   }
 
-  function view(copyUnsaved: boolean, restoreWaits: boolean): ResetView | null {
+  function view(
+    outings: OutingsAtReset,
+    restoreWaits: boolean,
+  ): ResetView | null {
     if (onReset === undefined) return null;
     return {
       control: state.waiting || restoreWaits ? "waiting" : "rest",
       windowOpen: state.open,
-      copyUnsaved,
+      ...outings,
       line: state.sentence,
     };
   }

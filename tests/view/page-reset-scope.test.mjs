@@ -6,6 +6,8 @@
 import { assert, inAct, press, settle, withPage } from "./page-document.mjs";
 import { mock, test } from "node:test";
 import { newGame, send, createCharacter } from "../../dist/browser/sim/game.js";
+import { startJourney } from "../../dist/browser/sim/journey.js";
+import { saveJourneyWorld } from "../../dist/browser/sim/journey-world.js";
 import { createProgram } from "../../dist/browser/sim/programs.js";
 import { createGameView } from "../../dist/browser/view/game-view.js";
 import { whenNotBusy } from "../../dist/browser/view/page-game-acts.js";
@@ -49,6 +51,21 @@ function orphanedRun() {
     run: {
       ...state.run,
       copy: { ...state.run.copy, programId: null, deletedName: "Las nocą" },
+    },
+  };
+}
+
+/** `state` with a character „Ola” on a journey whose copy outlived its program „Nad rzekę”. */
+function withJourney(state) {
+  const made = createCharacter(state, "Ola").state;
+  const { id } = made.team.characters.at(-1);
+  const gone = startJourney(made, { characterId: id }, CLOCK_MS).state;
+  const { journey } = gone;
+  return {
+    ...gone,
+    journey: {
+      ...journey,
+      copy: { ...journey.copy, programId: null, deletedName: "Nad rzekę" },
     },
   };
 }
@@ -277,10 +294,49 @@ test("a reset that keeps the copy of the closed map run as a program names that 
   });
 });
 
+// Catches the unsaved changes of a journey kept without a word, and a journey that outlives „Mapy”.
+// decision: D-1451 "The sentence above the game after the reset names the program kept from a journey"
+test("a reset that closes a journey names the program of its copy, alone and beside that of a map run", async () => {
+  const cases = [
+    [
+      withJourney(withEdgeSolved(newGame())),
+      "Poprzednia gra czeka jako poprzedni zapis, a niezapisane zmiany z podróży zapisano jako program „Nad rzekę (z podróży)”.",
+    ],
+    [
+      withJourney(orphanedRun()),
+      "Poprzednia gra czeka jako poprzedni zapis, a niezapisane zmiany zapisano jako programy „Las nocą (z wyprawy)” i „Nad rzekę (z podróży)”.",
+    ],
+  ];
+  for (const [state, sentence] of cases)
+    await onGame(state, async (page) => {
+      await page.reset({ ...NONE, maps: true });
+      await page.answer("saveGame", SAVED);
+      const [notice] = page.places.shown().notices;
+      assert.equal(notice.text, sentence);
+      assert.equal("journey" in page.shows[0].start.state, false);
+    });
+});
+
+// Catches a journey that the page loses or moves where the reset leaves it.
+// decision: D-1451 "„Mapy” of a reset (D-402) closes a journey as D-546 gives, „Postacie” takes it with its character and backpack, and „Skrzynka” and „Programy” alone leave it going on"
+test("a reset of „Skrzynka” leaves the journey with its world as it stood", async () => {
+  const state = withJourney(stocked());
+  await onGame(state, async (page) => {
+    await page.reset({ ...NONE, chest: true });
+    await page.answer("saveGame", SAVED);
+    const [{ start }] = page.shows;
+    assert.deepEqual(
+      saveJourneyWorld(start.state.journey.world),
+      saveJourneyWorld(state.journey.world),
+    );
+    assert.deepEqual(start.state.journey.copy, state.journey.copy);
+  });
+});
+
 // Catches a loss the reset computes and the player never reads.
 test("a reset of „Mapy” names what does not fit in the chest, apart from the sentence about the previous game", async () => {
   // decision: D-402 "That sentence names as well the program kept from the copy of a map run, and what did not fit in the chest is named in a notice of its own above the game, which stands as D-286 gives (D-546)."
-  // decision: D-546 "The chest takes first the gear that finds no place on a character, then the backpack of the manual map run, then those of the loops in the order of the characters; what does not fit is lost and named, and a chest over its capacity takes nothing and loses nothing (D-386)."
+  // decision: D-546 "The chest takes first the gear that finds no place on a character, then the backpack of the manual map run, then that of a journey, then those of the loops in the order of the characters; what does not fit is lost and named, and a chest over its capacity takes nothing and loses nothing (D-386)."
   const state = orphanedRun();
   const full = {
     ...state,

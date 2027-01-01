@@ -1143,8 +1143,8 @@ export type GameState = {
   /** null = no map run. */
   run: GameMapRun | null;
   /**
-   * The one journey of the game; absent without one. The saved document leaves it out for now
-   * (`savedGame`), so a game loaded holds none.
+   * The one journey of the game; absent without one. The saved document holds its world in a form of its
+   * own (`savedGame`, D-1168).
    */
   journey?: GameJourney;
   /** Seed of the latest send; INITIAL_SEED at start. */

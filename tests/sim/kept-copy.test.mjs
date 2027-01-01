@@ -28,7 +28,7 @@ test("a copy that differs from its base is kept at the end of the list as „Las
     deletedName: null,
     base: WANDERING,
   };
-  const kept = keepCopy(LIST, 3, copy);
+  const kept = keepCopy(LIST, 3, copy, "run");
   assert.equal(kept.name, "Las (z wyprawy)");
   assert.deepEqual(kept.programs, [
     ...LIST,
@@ -45,7 +45,7 @@ test("the copy kept leaves its source program on the list as it was", () => {
     deletedName: null,
     base: WANDERING,
   };
-  const kept = keepCopy(LIST, 3, copy);
+  const kept = keepCopy(LIST, 3, copy, "run");
   assert.deepEqual(kept.programs[1], saved(2, "Las", WANDERING));
   assert.deepEqual(LIST, [
     saved(1, "Program", WANDERING),
@@ -61,7 +61,7 @@ test("a copy equal to its base, with its program on the list, adds nothing", () 
     deletedName: null,
     base: WANDERING,
   };
-  const kept = keepCopy(LIST, 3, copy);
+  const kept = keepCopy(LIST, 3, copy, "run");
   assert.equal(kept.name, null);
   assert.deepEqual(kept.programs, LIST);
   assert.equal(kept.nextProgramId, 3);
@@ -75,7 +75,7 @@ test("a copy whose program was deleted is kept under the name that program had, 
     deletedName: "Las",
     base: EXPLORING,
   };
-  const kept = keepCopy([saved(1, "Program", WANDERING)], 2, copy);
+  const kept = keepCopy([saved(1, "Program", WANDERING)], 2, copy, "run");
   assert.equal(kept.name, "Las (z wyprawy)");
   assert.deepEqual(kept.programs, [
     saved(1, "Program", WANDERING),
@@ -93,7 +93,7 @@ test("a taken name is numbered with a space and „(n)” for the smallest free 
     deletedName: null,
     base: WANDERING,
   };
-  const kept = keepCopy(listed, 4, copy);
+  const kept = keepCopy(listed, 4, copy, "run");
   assert.equal(kept.name, "Las (z wyprawy) (2)");
   assert.deepEqual(
     kept.programs.at(-1),
@@ -110,10 +110,28 @@ test("a copy with no name the game can read takes the name of a new program in i
     deletedName: null,
     base: WANDERING,
   };
-  const kept = keepCopy([saved(1, "Program", WANDERING)], 2, copy);
+  const kept = keepCopy([saved(1, "Program", WANDERING)], 2, copy, "run");
   assert.equal(kept.name, "Program 2 (z wyprawy)");
   assert.deepEqual(
     kept.programs.at(-1),
     saved(2, "Program 2 (z wyprawy)", EXPLORING),
   );
+});
+
+// decision: D-169 "One kept from the copy of a journey is named by the same rule with „(z podróży)” in place of „(z wyprawy)”."
+test("the copy of a journey is kept as „Las (z podróży)”, and where that name is taken as „Las (z podróży) (2)”", () => {
+  const copy = {
+    program: EXPLORING,
+    programId: 2,
+    deletedName: null,
+    base: WANDERING,
+  };
+  const kept = keepCopy(LIST, 3, copy, "journey");
+  assert.equal(kept.name, "Las (z podróży)");
+  assert.deepEqual(
+    kept.programs.at(-1),
+    saved(3, "Las (z podróży)", EXPLORING),
+  );
+  const again = keepCopy(kept.programs, 4, copy, "journey");
+  assert.equal(again.name, "Las (z podróży) (2)");
 });

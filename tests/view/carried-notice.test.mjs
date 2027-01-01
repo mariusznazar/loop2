@@ -16,12 +16,14 @@ const FIGHT_CHANGED =
 const NOTHING = {
   rescued: false,
   outingEnded: false,
+  journeyReturned: false,
   emptiedTrees: [],
   lost: [],
   programsWithGone: [],
   programsPassedOver: [],
   passedOverWords: { mageWord: "mag", makerWord: "rzemieślnik" },
   keptProgram: null,
+  keptJourneyProgram: null,
   fightChanged: false,
 };
 
@@ -44,6 +46,22 @@ test("the outings and loops that ended get their sentence after the first one", 
     NEW_VERSION,
     "Trwające wyprawy i pętle zostały zakończone.",
   ]);
+});
+
+// decision: D-1450 "Where a journey went on, the notice of D-96 holds „Podróż zakończyła się bezpiecznym powrotem do obozu.”, right after the place of „Trwające wyprawy i pętle zostały zakończone.”, which stands only where a map run or an earning loop went on."
+// Catches a notice that says an outing ended where only a journey did, or that says nothing of a journey.
+test("a journey that returned gets its own sentence, alone or right after that of the map runs and loops", () => {
+  const returned = "Podróż zakończyła się bezpiecznym powrotem do obozu.";
+  assert.deepEqual(carriedNotice(reportWith({ journeyReturned: true })), [
+    NEW_VERSION,
+    returned,
+  ]);
+  assert.deepEqual(
+    carriedNotice(
+      reportWith({ rescued: true, outingEnded: true, journeyReturned: true }),
+    ),
+    [RESCUED, "Trwające wyprawy i pętle zostały zakończone.", returned],
+  );
 });
 
 // decision: D-96 "After it stand, in this order, only those sentences that are true:"
@@ -154,12 +172,34 @@ test("the program kept from the copy of a run is named in its own sentence", () 
   );
 });
 
+// decision: D-1450 "The program kept from the copy of a journey (D-546) has a sentence of its own"
+test("the program kept from the copy of a journey is named in a sentence of its own, after that of the run", () => {
+  const ofJourney =
+    "Niezapisane zmiany z podróży zapisano jako program „Nad rzekę (z podróży)”.";
+  const keptJourneyProgram = "Nad rzekę (z podróży)";
+  assert.deepEqual(carriedNotice(reportWith({ keptJourneyProgram })), [
+    NEW_VERSION,
+    ofJourney,
+  ]);
+  assert.deepEqual(
+    carriedNotice(
+      reportWith({ keptJourneyProgram, keptProgram: "Las (z wyprawy)" }),
+    ),
+    [
+      NEW_VERSION,
+      "Niezapisane zmiany z wyprawy zapisano jako program „Las (z wyprawy)”.",
+      ofJourney,
+    ],
+  );
+});
+
 // decision: D-96 "After it stand, in this order, only those sentences that are true:"
 test("a full notice gives its sentences in the order of D-96", () => {
   // decision: D-1244 "It is true for a player who knows a creature and whose game is older than the fight with announced moves, and it stands before the sentence of D-563."
   const report = {
     rescued: true,
     outingEnded: true,
+    journeyReturned: true,
     emptiedTrees: [
       {
         characterId: 1,
@@ -181,15 +221,18 @@ test("a full notice gives its sentences in the order of D-96", () => {
     programsPassedOver: ["Tłuk i sznur", "Naprawa"],
     passedOverWords: { mageWord: "mag", makerWord: "rzemieślnik" },
     keptProgram: "Las nocą (z wyprawy)",
+    keptJourneyProgram: "Las nocą (z podróży)",
     fightChanged: true,
   };
   assert.deepEqual(carriedNotice(report), [
     RESCUED,
     "Trwające wyprawy i pętle zostały zakończone.",
+    "Podróż zakończyła się bezpiecznym powrotem do obozu.",
     "Drzewa z oddanymi punktami: Zbieranie małych przedmiotów (Mag Jan).",
     "Przepadło: tłuk × 2, umiejętność Wytwarzanie prostych narzędzi (Mag Jan).",
     "Programy z elementami, które nie działają w tej wersji: Las nocą.",
     "Niezapisane zmiany z wyprawy zapisano jako program „Las nocą (z wyprawy)”.",
+    "Niezapisane zmiany z podróży zapisano jako program „Las nocą (z podróży)”.",
     FIGHT_CHANGED,
     "Broń, narzędzia i ubrania robi i naprawia teraz rzemieślnik. Mag pominie te reguły w programach: Tłuk i sznur, Naprawa.",
   ]);
