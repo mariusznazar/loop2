@@ -1,5 +1,6 @@
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { canSendMap } from "../sim/game.js";
+import { journeysOpen } from "../sim/journey-opening.js";
 import type {
   CharacterId,
   FunctionId,
@@ -17,6 +18,8 @@ export type Screen =
   | { readonly kind: "run"; readonly characterId: CharacterId }
   | { readonly kind: "maps" }
   | { readonly kind: "map"; readonly mapId: MapId }
+  | { readonly kind: "journeyPage" }
+  | { readonly kind: "journey"; readonly characterId: CharacterId }
   | { readonly kind: "knowledge" }
   | { readonly kind: "accounts" };
 
@@ -34,6 +37,8 @@ const KIND_NAMED = {
   run: true,
   maps: true,
   map: true,
+  journeyPage: true,
+  journey: true,
   knowledge: true,
   accounts: true,
 } as const satisfies Record<Screen["kind"], true>;
@@ -47,6 +52,7 @@ export type ReturnEntry = { readonly text: string; readonly address: string };
 
 const CHARACTER = /^#\/postac\/([1-9][0-9]*)$/;
 const CHARACTER_RUN = /^#\/postac\/([1-9][0-9]*)\/przejscie$/;
+const CHARACTER_JOURNEY = /^#\/postac\/([1-9][0-9]*)\/podroz$/;
 const PROGRAM = /^#\/programy\/([1-9][0-9]*)$/;
 const FUNCTION = /^#\/programy\/funkcja\/([1-9][0-9]*)$/;
 const MAP = /^#\/mapy\/(.+)$/;
@@ -74,6 +80,8 @@ export function readScreenAddress(hash: string): Screen | null {
   if (hash === "#/mapy") return { kind: "maps" };
   if (hash === "#/wiedza") return { kind: "knowledge" };
   if (hash === "#/konta") return { kind: "accounts" };
+  // Read before the address of a map, whose form it has.
+  if (hash === "#/mapy/podroz") return { kind: "journeyPage" };
   const map = MAP.exec(hash);
   if (map) {
     const id = mapId(map[1]);
@@ -83,6 +91,11 @@ export function readScreenAddress(hash: string): Screen | null {
   if (run) {
     const characterId = number(run[1]);
     return characterId === null ? null : { kind: "run", characterId };
+  }
+  const journey = CHARACTER_JOURNEY.exec(hash);
+  if (journey) {
+    const characterId = number(journey[1]);
+    return characterId === null ? null : { kind: "journey", characterId };
   }
   const character = CHARACTER.exec(hash);
   if (character) {
@@ -108,13 +121,21 @@ function hasCharacter(state: GameState, characterId: CharacterId): boolean {
   );
 }
 
+/** The screen Postać of the character, or Siedziba where the team holds none of that number. */
+function characterScreen(state: GameState, characterId: CharacterId): Screen {
+  return hasCharacter(state, characterId)
+    ? { kind: "character", characterId }
+    : { kind: "headquarters" };
+}
+
 /**
- * The existing screen nearest the named one (D-281): a map run screen with no map run of its
- * character gives that character's screen; a character screen or a map run screen of a number no
- * character carries gives Siedziba; a program screen of a number no program carries and a function screen of a number no
- * function of the list carries give Programy;
+ * The existing screen nearest the named one (D-281): the screen of a map run or of a journey with
+ * no such outing of its character gives that character's screen; it, or a character screen, of a
+ * number no character carries gives Siedziba; a program screen of a number no program carries and a
+ * function screen of a number no function of the list carries give Programy;
  * a map screen of a map off the list of open maps gives Siedziba, the list being the maps whose
- * opening map the game has solved (D-149); the list of accounts gives itself to an account with the
+ * opening map the game has solved (D-149); the page of a journey gives Siedziba until the journeys
+ * are open (D-1471); the list of accounts gives itself to an account with the
  * owner role and Siedziba to any other (D-281, D-410); no named screen gives Siedziba. Pure.
  */
 export function resolveScreen(
@@ -135,15 +156,18 @@ export function resolveScreen(
       return canSendMap(state.solvedMaps, named.mapId)
         ? named
         : { kind: "headquarters" };
+    case "journeyPage":
+      return journeysOpen(state.solvedMaps) ? named : { kind: "headquarters" };
     case "character":
-      return hasCharacter(state, named.characterId)
-        ? named
-        : { kind: "headquarters" };
+      return characterScreen(state, named.characterId);
     case "run":
-      if (state.run?.character.id === named.characterId) return named;
-      return hasCharacter(state, named.characterId)
-        ? { kind: "character", characterId: named.characterId }
-        : { kind: "headquarters" };
+      return state.run?.character.id === named.characterId
+        ? named
+        : characterScreen(state, named.characterId);
+    case "journey":
+      return state.journey?.character.id === named.characterId
+        ? named
+        : characterScreen(state, named.characterId);
     case "program":
       return state.programs.some((program) => program.id === named.programId)
         ? named
@@ -174,6 +198,10 @@ export function screenAddress(screen: Screen): string {
       return "#/mapy";
     case "map":
       return `#/mapy/${screen.mapId}`;
+    case "journeyPage":
+      return "#/mapy/podroz";
+    case "journey":
+      return `#/postac/${screen.characterId}/podroz`;
     case "knowledge":
       return "#/wiedza";
     case "accounts":
@@ -183,9 +211,9 @@ export function screenAddress(screen: Screen): string {
 
 /**
  * The item of the menu bar that marks a screen (D-277, D-280): Siedziba on Siedziba and on the
- * character's screen, Programy on the programs screen, on a program's and on a function's, Mapy on the maps screen
- * and on a map's, Wiedza on the screen Wiedza, and none on a map run's screen or on the list of
- * accounts (D-411). Pure.
+ * character's screen, Programy on the programs screen, on a program's and on a function's, Mapy on
+ * the maps screen, on a map's and on the page of a journey, Wiedza on the screen Wiedza, and none on
+ * the screen of a map run or of a journey, or on the list of accounts (D-411). Pure.
  */
 export function markedMenuItem(screen: Screen): MenuItem | null {
   switch (screen.kind) {
@@ -198,10 +226,12 @@ export function markedMenuItem(screen: Screen): MenuItem | null {
       return "programs";
     case "maps":
     case "map":
+    case "journeyPage":
       return "maps";
     case "knowledge":
       return "knowledge";
     case "run":
+    case "journey":
     case "accounts":
       return null;
   }

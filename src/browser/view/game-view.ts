@@ -13,6 +13,8 @@ import {
 import type { LogoutSave } from "./game-saver.js";
 import { createSaveRow } from "./header-rows.js";
 import { createHeadquartersEntry } from "./headquarters-entry.js";
+import { createJourneyEntry } from "./journey-entry.js";
+import { createJourneyPageEntry } from "./journey-page-entry.js";
 import { lastingStorageOf, openJudgingCache } from "./judging-cache.js";
 import { createKnowledgeEntry } from "./knowledge-entry.js";
 import { createMapsEntry } from "./maps-entry.js";
@@ -184,11 +186,16 @@ export type GameView = {
   dispose(): void;
 };
 
-/** The screen of the map run of `state`, or Siedziba where it holds none (D-96). */
+/**
+ * The screen of the map run of `state` (D-96), with none that of its journey (D-1474), with neither
+ * Siedziba.
+ */
 function landing(state: GameState): Screen {
-  return state.run === null
+  if (state.run !== null)
+    return { kind: "run", characterId: state.run.character.id };
+  return state.journey === undefined
     ? { kind: "headquarters" }
-    : { kind: "run", characterId: state.run.character.id };
+    : { kind: "journey", characterId: state.journey.character.id };
 }
 
 /** Whether the system's setting asks for less motion, which leaves the scene's effects out (D-317). */
@@ -207,7 +214,7 @@ function prefersReducedMotion(): boolean {
  * holds. The screens are the entries of the table below; a new screen is one more line of it.
  *
  * The view shows one screen at a time, the one the address names (D-280, D-281). The first screen
- * is the entry's (D-96, D-212, D-225); the view writes its fragment into the address with no new
+ * is the entry's (D-96, D-212, D-225, D-1474); the view writes its fragment into the address with no new
  * entry of the history, and replaces a fragment that names no existing screen the same way. The
  * address's listener reloads the page where the fragment of an emailed link appears (D-352). The
  * two program panels are two, so the program each shows stays its own. The clock catches up the
@@ -292,7 +299,7 @@ export function createGameView(options: GameViewOptions): GameView {
     onRestore: options.onRestore,
   });
 
-  /** The first screen, by how the page came to build the game (D-96, D-212, D-225, D-281). */
+  /** The first screen, by how the page came to build the game (D-96, D-212, D-225, D-281, D-1474). */
   function firstScreen(): Screen {
     switch (options.entry) {
       case "sign-in":
@@ -341,6 +348,8 @@ export function createGameView(options: GameViewOptions): GameView {
         client: options.client,
         onSignedOut: () => options.onSignedOut(),
       }),
+      createJourneyPageEntry(),
+      createJourneyEntry(),
     ],
     first: firstScreen(),
     address,
