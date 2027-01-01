@@ -159,6 +159,13 @@ const MAP_RESOURCES = {
     { id: "stick", stock: 8 },
     { id: "moss", stock: 6 },
   ],
+  slopeHut: [
+    { id: "stick", stock: 8 },
+    { id: "berry", stock: 4 },
+    { id: "mushroom", stock: 8 },
+    { id: "herb", stock: 5 },
+  ],
+  wastelandWreck: [{ id: "berry", stock: 6 }],
   forestGlade: [
     { id: "stick", stock: 8 },
     { id: "berry", stock: 6 },
@@ -352,6 +359,8 @@ const SOLVED_MAPS = [
   "slopeRidge",
   "slopeRidge2",
   "slope2",
+  "forestCrossroads",
+  "slopeHut",
   "forestGlade",
   "slopeScree",
   "slopePass",
