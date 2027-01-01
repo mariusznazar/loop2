@@ -217,7 +217,7 @@ as above, or let the simulation end it before you save the state.
 **Attacks and fights.** A journey is attacked by the opponents of the land of the tile the character
 stands on, from the distance from the camp that `attackers` of `LANDS` in
 `src/browser/sim/data/lands.ts` give them; the page of a journey names them under each land. The quiet
-before an attack is 120 game minutes at the camp, 2 fewer for each tile and never under 40, counted
+before an attack is 120 game minutes at the camp, 4 fewer for each tile and never under 5, counted
 from setting off and from the end of each fight, and each minute after it draws the chance. At 1× a
 game minute is a real second, so a fight near the camp takes two real minutes to come and then some.
 It is watched on the screen of the journey as a fight of a map is: the scene, the row of the creature

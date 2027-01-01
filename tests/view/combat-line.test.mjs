@@ -635,7 +635,7 @@ test("the line of a fight on a journey reads the health and the defence of the d
   // decision: D-1264 "The fight shows no words of that distance."
   const bear = { ...creature, creatureId: "bear", result: null };
   const text = mageText({ ...bear, tilesToCamp: 25 });
-  assert.match(text, /^Napada niedźwiedź \(99\/99\)\./);
+  assert.match(text, /^Napada niedźwiedź \(104\/104\)\./);
   // Nothing else differs from the line of the same fight on a map.
-  assert.equal(text, mageText(bear).replace("(66/66)", "(99/99)"));
+  assert.equal(text, mageText(bear).replace("(66/66)", "(104/104)"));
 });
