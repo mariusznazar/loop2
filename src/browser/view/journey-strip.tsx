@@ -3,14 +3,13 @@
  * the page of a journey holds too (D-272). Nothing runs when the module is imported.
  */
 import type { ReactNode } from "react";
-import { LANDS, type LandId } from "../sim/data/lands.js";
+import { JOURNEY_LANDS, LANDS, type LandId } from "../sim/data/lands.js";
 import type { RegionName } from "../sim/data/map-defs.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { journeysOpen } from "../sim/journey-opening.js";
 import type { GameState } from "../sim/types.js";
 import { regionPictureStyle } from "./region-strips.js";
 import { screenAddress } from "./screen-address.js";
-import { JOURNEY_LANDS } from "./tile-list.js";
 
 /** The region whose picture shows a land: that of the map the land is shown as. */
 const regionOfLand = (land: LandId): RegionName =>

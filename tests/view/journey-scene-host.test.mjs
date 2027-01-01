@@ -323,6 +323,35 @@ test("„Wznów” in the middle of a discovery's effect lets the passage run on
   assert.deepEqual(bench.shares(), WASTELAND_ALONE);
 });
 
+// No rule brings an attack on a journey yet, so the fight is put into the state here.
+test("a fight that begins in the middle of a passage brings the camera closer and leaves the passage to run on", async () => {
+  const bench = await crossing();
+  bench.frame(750);
+  const { minute } = bench.state.journey;
+  const combat = {
+    creatureId: "wolf",
+    attackMinute: minute,
+    resolveMinute: minute + 5,
+  };
+  const attacked = withJourney(bench.state, {
+    current: null,
+    activeCombat: combat,
+    lastCombat: { ...combat, result: null },
+  });
+  bench.host.read(journeyShown(attacked), [
+    { kind: "attacked", minute, creature: "wolf" },
+  ]);
+  assert.deepEqual(thousandths(bench.shares()), [500, 500, 0]);
+  assert.equal(bench.last().view.width, 336, "the camera starts where it was");
+  bench.frame(375);
+  assert.deepEqual(thousandths(bench.shares()), [156, 844, 0]);
+  bench.frame(375);
+  assert.deepEqual(bench.shares(), WASTELAND_ALONE);
+  assert.equal(bench.last().view.width, 262.5, "the camera has come closer");
+  assert.equal(bench.opened.length, 1);
+  assert.equal(bench.host.snapshot().condition, "drawn");
+});
+
 test("the landscape stands at once under reduced motion, after a start and where nobody saw the step", async () => {
   // decision: D-1490 "After a load, after a return to the screen and under reduced motion the landscape of the land stands at once."
   const { before, state, events } = overTheBorder(AT_BORDER, WASTELAND);

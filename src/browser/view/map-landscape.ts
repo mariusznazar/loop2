@@ -4,12 +4,12 @@
  * so it is shown as the map its data give the land of the character's tile (D-1490).
  * Pure; nothing runs when the module is imported.
  */
-import { LANDS } from "../sim/data/lands.js";
+import { JOURNEY_LANDS, LANDS } from "../sim/data/lands.js";
 import type { MapDef } from "../sim/data/map-defs.js";
 import type { MapId } from "../sim/data/maps.js";
 import type { ShownRun } from "../sim/types.js";
 import { SCENE_KINDS, SCENE_LAYOUTS } from "../sim/data/scene-landscape.js";
-import { journeyTile } from "../sim/journey-tiles.js";
+import { journeyStanding } from "../sim/journey-tiles.js";
 import { readSceneLook } from "./scene-look.js";
 import type { SceneHour, SceneLook, Styles } from "./scene-look.js";
 import type { StageLandscape } from "./stage.js";
@@ -30,8 +30,8 @@ export function mapLandscape(
 }
 
 /** The maps whose landscapes the lands of a journey are shown in. */
-const MAPS_OF_LANDS: readonly MapId[] = Object.values(LANDS).map(
-  ({ shownAs }) => shownAs,
+const MAPS_OF_LANDS: readonly MapId[] = JOURNEY_LANDS.map(
+  (land) => LANDS[land].shownAs,
 );
 
 /**
@@ -40,7 +40,7 @@ const MAPS_OF_LANDS: readonly MapId[] = Object.values(LANDS).map(
  */
 export function sceneMapOf(run: ShownRun): MapId {
   if (!("world" in run)) return run.mapId;
-  const { land } = journeyTile(run.world.seed, run.character.at);
+  const { land } = journeyStanding(run);
   return LANDS[land].shownAs;
 }
 

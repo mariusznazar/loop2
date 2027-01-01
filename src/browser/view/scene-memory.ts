@@ -15,10 +15,10 @@
  */
 import type { CreatureId } from "../sim/data/creatures.js";
 import { SCENE } from "../sim/data/scene.js";
-import { mapRun, shownRun } from "../sim/outing.js";
+import { shownRun } from "../sim/outing.js";
 import type { GameEvent } from "../sim/run.js";
 import type { EncounterTurns } from "../sim/run-readouts.js";
-import type { ActiveCombat, GameMapRun, GameState } from "../sim/types.js";
+import type { ActiveCombat, GameState, ShownRun } from "../sim/types.js";
 import { metFigure, metFigureLeaves } from "./scene-archetype.js";
 import type { MetFigureOut } from "./scene-archetype.js";
 import { sceneEffect } from "./scene-gathering.js";
@@ -31,7 +31,12 @@ import { fightTurns } from "./scene-fight-steps.js";
 import { flashesShown, planFight, planFightAnew } from "./scene-fight-plan.js";
 import type { FightPlan, FightRead, PlanMadeAt } from "./scene-fight-plan.js";
 import { momentBegins } from "./scene-moments.js";
-import { creatureEffect, creaturePlace, lyingOf } from "./scene-fight.js";
+import {
+  creatureEffect,
+  creaturePlace,
+  lyingOf,
+  startsRun,
+} from "./scene-fight.js";
 import type { CreaturePlace, SceneCreatureEffect } from "./scene-fight.js";
 import { GAME_MOVEMENTS, movementNow, WALK_MS } from "./scene-movement.js";
 import type { DoingKept, MovementData, Phase } from "./scene-movement.js";
@@ -192,13 +197,6 @@ function journeySeedOf(state: GameState, before: number | null): number | null {
   const run = shownRun(state);
   if (run === null) return before;
   return "world" in run ? run.world.seed : null;
-}
-
-/** Whether the events say that a map run or a journey has started, as „Restart” does too. */
-export function startsRun(events: readonly GameEvent[]): boolean {
-  return events.some(
-    ({ kind }) => kind === "mapRunStarted" || kind === "journeyStarted",
-  );
 }
 
 /**
@@ -560,13 +558,13 @@ function combatUnderWay({
   turns,
 }: Reading): ActiveCombat | null {
   if (drawing === null || turns.kind === "noEncounter") return null;
-  return mapRun(state)?.activeCombat ?? null;
+  return shownRun(state)?.activeCombat ?? null;
 }
 
 /** The fight under way as its plan takes it. */
 function fightRead(
   { state, turns, data, times }: Reading,
-  run: GameMapRun,
+  run: ShownRun,
   combat: ActiveCombat,
 ): FightRead {
   return {
@@ -583,7 +581,7 @@ function fightRead(
  */
 function planMadeAt(
   { drawing, events, fresh }: Reading,
-  run: GameMapRun,
+  run: ShownRun,
   combat: ActiveCombat,
 ): PlanMadeAt {
   if (drawing?.standing === "discovery" && run.minute === combat.attackMinute)
@@ -650,7 +648,7 @@ function alignedPlan(plan: FightPlan, times: ReadingTimes): FightPlan {
 function planAfter(
   { fight, pastPlan }: SceneMemory,
   reading: Reading,
-  run: GameMapRun,
+  run: ShownRun,
   combat: ActiveCombat,
 ): FightPlan {
   const now = reading.times.scene;
@@ -675,7 +673,7 @@ function planAfter(
  */
 function atEndOf(
   fight: FightKept,
-  { lastCombat, minute }: GameMapRun,
+  { lastCombat, minute }: ShownRun,
   standing: SceneStanding,
 ): boolean {
   return (
@@ -697,7 +695,7 @@ function fightAfter(
 ): FightKept | null {
   const { fight } = memory;
   const { state, drawing } = reading;
-  const run = mapRun(state);
+  const run = shownRun(state);
   if (run === null || drawing === null || shown === null) return null;
   const combat = combatUnderWay(reading);
   if (combat === null) {

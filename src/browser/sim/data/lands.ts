@@ -185,3 +185,9 @@ export const JOURNEY = {
   startingLand: LandId;
   otherLands: readonly [LandId, LandId];
 };
+
+/** The lands of a journey in the order the player reads them, the camp's first. */
+export const JOURNEY_LANDS: readonly LandId[] = [
+  JOURNEY.startingLand,
+  ...JOURNEY.otherLands,
+];

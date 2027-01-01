@@ -98,7 +98,6 @@ test("the explanation of satiety in a journey speaks of lands, not of maps", asy
   });
 });
 
-// Catches a row of those fed that reads the data of a map a journey does not have.
 // Catches the line or the sentence of a dish that strengthens an action left to the run of a map.
 test("the stew works in a journey as on a map: its minutes stand under health and its explanation names „Uderz”", async () => {
   await withPage(async ({ document }) => {
@@ -117,6 +116,7 @@ test("the stew works in a journey as on a map: its minutes stand under health an
   });
 });
 
+// Catches a row of those fed that reads the data of a map a journey does not have.
 test("a journey has no row of those fed", async () => {
   await withPage(async ({ document }) => {
     const run = shownRun(journeyShown(journeyAt(WASTELAND)));

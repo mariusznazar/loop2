@@ -192,3 +192,23 @@ export function journeyTile(seed: number, at: Hex): JourneyTile {
       .map(({ id, stock, renewMinutes }) => ({ id, stock, renewMinutes })),
   };
 }
+
+/** The tiles of the hex grid between a place of a journey and the camp. */
+export function tilesToCamp(at: Hex): number {
+  return hexDistance(at, CAMP);
+}
+
+/**
+ * Where the character of a journey stands: the land and the temperature of its tile and its way from
+ * the camp. The one answer for the rules, the reader of saved games and the screens.
+ */
+export function journeyStanding({
+  world,
+  character,
+}: {
+  world: { seed: number };
+  character: { at: Hex };
+}): { land: LandId; temperature: number; tilesToCamp: number } {
+  const { land, temperature } = journeyTile(world.seed, character.at);
+  return { land, temperature, tilesToCamp: tilesToCamp(character.at) };
+}
