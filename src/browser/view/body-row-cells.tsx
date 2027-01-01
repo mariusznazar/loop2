@@ -1,5 +1,5 @@
 /**
- * The body row of the screen of a map run (D-337, D-311, D-178, D-509, D-39, D-40, D-44): the values of
+ * The body row of the screen of a map run or a journey (D-337, D-311, D-178, D-509, D-39, D-40, D-44): the values of
  * the body (nature energy only where the character's archetype has it), each in a cell of its own — its name at the left and its number at the right, under them a
  * bar, or for temperature the scale with its marker, and under the bar the note of temperature and of
  * satiety. In the minutes of a fight health and nature energy are those of the turn shown, and a character
@@ -7,7 +7,8 @@
  * cells stand in two pairs, so that the phone layout sets the two pairs one under the other
  * (run-screen.css). A click on a cell opens the explanation of its value right under the cells and
  * above the cards of the backpack, and at most one stands open (D-450); that one state is the component's own
- * (D-407). It draws from the map run it is given, the map's data included. The world area draws it
+ * (D-407). It draws from the run it is given, with the data of its map or, on a journey, the land of
+ * the character's tile. The world area draws it
  * between „Potem” and the cards of the backpack and the drawing.
  *
  * The row moves by CSS alone (run-screen.css): a value below its threshold pulses, which goes on while
@@ -31,7 +32,7 @@ import type { HintElement } from "../sim/data/hints.js";
 import { MAPS } from "../sim/data/maps.js";
 import type { GameEvent } from "../sim/run.js";
 import { skillsHere, surroundingsHere } from "../sim/surroundings.js";
-import type { MapRun, Pace } from "../sim/types.js";
+import type { Pace, ShownRun } from "../sim/types.js";
 import { blowMarker } from "./body-blow.js";
 import type { CharacterStrength } from "./fight-strength.js";
 import type { SceneStanding } from "./scene-sprite.js";
@@ -51,10 +52,10 @@ import {
   type CellParts,
 } from "./controls/react-button.js";
 
-/** What the world area gives the body row: the map run on the screen, whatever its game minute. */
+/** What the world area gives the body row: the run on the screen, whatever its game minute. */
 export type BodyRowCellsProps = {
-  /** The map run whose body and character the row shows. */
-  run: MapRun;
+  /** The run whose body and character the row shows. */
+  run: ShownRun;
   /** The events of the simulation call that returned `run`, where a blow is read from (D-04). */
   events: readonly GameEvent[];
   /** The pace in force, which decides whether a blow shows (D-450). */
@@ -85,7 +86,7 @@ type BlowMemory = {
 function advanceBlow(
   memory: BlowMemory,
   events: readonly GameEvent[],
-  run: MapRun,
+  run: ShownRun,
   pace: Pace,
 ): BlowMemory {
   if (events === memory.seen) return memory;
@@ -296,7 +297,7 @@ export function BodyRowCells({
     setKept((now) =>
       now.shown?.serial === serial ? { ...now, shown: null } : now,
     );
-  const map = MAPS[run.mapId];
+  const map = "world" in run ? null : MAPS[run.mapId];
   const cells = bodyRowCells(run, map, fight);
   const focusKept = useFocusKept(cells);
   // The explanation of a cell that has left the row closes with it.
