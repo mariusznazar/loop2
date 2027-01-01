@@ -16389,13 +16389,13 @@ The list of items a map keeps out (D-187) holds for the entry alone, so the ingr
 
 ### D-1352 — How does the balance instrument bring out the meat that a program's list „Zabierz” asks for?
 
-Where the list that a stock is to bring out (D-477) asks for meat, itself or as an ingredient of a dish (D-1292), the meat counts as the carcasses of the one kind that gives the fewest pieces of it, by the numbers that the game's data give „Opraw”, rounded up, with no branch and no chance. A stock run of a candidate that is measured with the cook, and whose map has a creature that leaves such a carcass, brings that carcass out beside what the list „Wynieś” of its program names, and the instrument dresses the carcasses of the stock into meat before it cooks a dish. Save for the supplier of a fed attempt, a list that asks for no meat in either way is brought out as if this rule did not stand.
+Where the list that a stock is to bring out (D-477) asks for meat, itself or as an ingredient of a dish (D-1292), the meat counts as the carcasses of the one kind that gives the fewest pieces of it, by the numbers that the game's data give „Opraw”, rounded up, with no branch and no chance. A stock run of a candidate that is measured with the cook, and whose map has a creature that leaves such a carcass and does not suppress the dressing (D-120), brings that carcass out beside what the list „Wynieś” of its program names, and the instrument dresses the carcasses of the stock into meat before it cooks a dish. Save for the supplier of a fed attempt, a list that asks for no meat in either way is brought out as if this rule did not stand.
 
 The runs of the supplier of a fed attempt (D-477) bring such carcasses out by the same rule for the meat of the list, and beside them for the meat that the program of its candidate takes on its own list „Zabierz”, itself or as an ingredient of a dish, up to the fill target, whatever the list that the stock is to bring out asks for.
 
 - **Scope:** balance-tools
 - **Based on:** none
-- **Relations:** derives from D-438 · derives from D-477 · derives from D-480 · derives from D-1292 · derives from D-1311 · narrows D-952
+- **Relations:** derives from D-438 · derives from D-477 · derives from D-480 · derives from D-1292 · derives from D-1311 · derives from D-120 · narrows D-952
 - **Verification:** none
 - **Origin:** none
 

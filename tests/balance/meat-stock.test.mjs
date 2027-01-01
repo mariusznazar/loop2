@@ -80,7 +80,7 @@ test("a list with meat asks for carcasses, the meat of all its entries counted t
 // Catches meat left raw in the list, so that no run fills it, and a carcass crowding out the other things
 // of the list. The cook has the practice of a solved Las — głębiej, and a map of the mage supplies the
 // sticks and the berries his program takes, as in a measurement.
-// decision: D-1352 "A stock run of a candidate that is measured with the cook, and whose map has a creature that leaves such a carcass, brings that carcass out beside what the list „Wynieś” of its program names, and the instrument dresses the carcasses of the stock into meat before it cooks a dish."
+// decision: D-1352 "A stock run of a candidate that is measured with the cook, and whose map has a creature that leaves such a carcass and does not suppress the dressing (D-120), brings that carcass out beside what the list „Wynieś” of its program names, and the instrument dresses the carcasses of the stock into meat before it cooks a dish."
 test("a list with pemmican is filled whole by the cook's runs of a map with wolves, and the character starts with the pemmican", () => {
   const take = [
     { item: "pemmican", count: 2 },
@@ -146,6 +146,7 @@ test("a candidate with no creature that leaves a carcass, and one measured with 
 });
 
 // Catches the instrument counting on a carcass on a map where the game lets nobody dress it.
+// decision: D-1352 "A stock run of a candidate that is measured with the cook, and whose map has a creature that leaves such a carcass and does not suppress the dressing (D-120), brings that carcass out beside what the list „Wynieś” of its program names, and the instrument dresses the carcasses of the stock into meat before it cooks a dish."
 test("on a map that suppresses the dressing, the cook's runs bring out no carcass", () => {
   const take = rawListOf([{ item: "meat", count: 3 }]);
   const programOnPack = () =>
