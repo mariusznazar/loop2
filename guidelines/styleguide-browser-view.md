@@ -1062,7 +1062,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### Hints of the tutorial
 
-- **Decision:** D-482 · D-1019 · D-501 · D-518 · D-525 · D-526 · D-528 · D-529 · D-536 · D-1193 · D-40 · D-42 · D-43 · D-44 · D-265 · D-272 · D-288 · D-302 · D-311 · D-396 · D-499 · D-329
+- **Decision:** D-482 · D-1019 · D-501 · D-518 · D-525 · D-526 · D-528 · D-529 · D-536 · D-1193 · D-1551 · D-40 · D-42 · D-43 · D-44 · D-265 · D-272 · D-288 · D-302 · D-311 · D-396 · D-499 · D-329
 - **Invariant:** none
 - **Good:** Krok na `panel` w ramce `accent`, który stoi pod swoim elementem, a na telefonie późniejszej chwili najpierw przy dolnej krawędzi okna, i okno pośrodku pod paskiem menu, oba ze wspólnych kontrolek.
 - **Bad:** Ekran z własnym krokiem albo oknem; krok na pasku menu, na wierszu ostrzeżeń pod nim albo na zdaniu o stracie z „Zamknij”; krok, przez który strona przewija się w bok.

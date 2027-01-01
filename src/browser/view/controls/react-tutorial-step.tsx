@@ -34,7 +34,8 @@
  * has no place whole in it (`laterScroll`), or, on a phone, where the frame at the bottom would cover it, and then as
  * little as shows the element with its
  * frame, so the player does not have to look for the step: a scroll to the middle would take the header of the map
- * run, with „Pauza”, out of the window at a chill or a discovery.
+ * run, with „Pauza”, out of the window at a chill or a discovery. It scrolls again where the row of a journey that
+ * waits comes or leaves and takes the frame out of the window (D-1551).
  *
  * A step of a first visit or of the first map run is modal: a dialog named by its title, which takes the parts of the
  * page it is given out of reach, swallows Escape and takes the focus on its frame; a step of a later moment is a
@@ -638,6 +639,22 @@ function measuredStandingScroll(
   return later ? laterScroll(input) : standingScroll(input);
 }
 
+/** Scrolls the page for a step that comes to stand at `element`, by what `measuredStandingScroll` gives. */
+function scrollToStand(
+  ...step: Parameters<typeof measuredStandingScroll>
+): void {
+  const by = measuredStandingScroll(...step);
+  if (by !== 0) scrollPageForHint(window, by);
+}
+
+/** Whether `frame` stands at `spot` whole between the top and the bottom of the window. */
+function standsWhole(spot: Spot, frame: HTMLElement): boolean {
+  const { top } = spot.frame;
+  return (
+    !spot.waits && top >= 0 && top + frame.offsetHeight <= window.innerHeight
+  );
+}
+
 /** `zone` as the scroll of a step reads it: the row of a journey sticks only once the page reaches it. */
 function standingZone(zone: HTMLElement): StandingZone {
   const sticks = zone.matches(JOURNEY_SIGN);
@@ -775,10 +792,23 @@ export function ReactTutorialStep({
     const next = measuredSpot(element, here, keepClear, later);
     setSpot((now) => (now !== null && sameSpot(now, next) ? now : next));
   };
+  // The row of a journey that waits came or left, which moves the element with no scroll of the player: where that
+  // takes the frame out of the window, and its buttons with it, the step scrolls as when it came to stand (D-1551).
+  const signMoved = (): void => {
+    const here = frame.current;
+    if (here === null) return;
+    measure();
+    if (spot === null || !standsWhole(spot, here)) return;
+    if (standsWhole(measuredSpot(element, here, keepClear, later), here))
+      return;
+    scrollToStand(element, here, keepClear, later);
+  };
   const measureNow = useRef(measure);
+  const signMovedNow = useRef(signMoved);
   const keepClearNow = useRef(keepClear);
   useLayoutEffect(() => {
     measureNow.current = measure;
+    signMovedNow.current = signMoved;
     keepClearNow.current = keepClear;
     framedNow.current = onFramed;
     measure();
@@ -815,7 +845,7 @@ export function ReactTutorialStep({
     if (frame.current !== null) observer?.observe(frame.current);
     watchSentences(observer, document);
     const endSheets = watchSheets(document, again);
-    const endSign = watchJourneySign(document, again);
+    const endSign = watchJourneySign(document, () => signMovedNow.current());
     return () => {
       endSheets();
       endSign();
@@ -829,7 +859,8 @@ export function ReactTutorialStep({
   // off every zone kept clear, the element nearest to the middle of the window, or for a step of a later moment
   // only where too little of the element or no room for the frame stands in the window (`laterScroll`), and as
   // little as it can; a scroll of the player afterwards is the player's, and the step places its frame for it
-  // without scrolling again. A step that waits at an open sheet scrolls when it comes to stand (D-536).
+  // without scrolling again, save where the row of a journey that waits moves the frame (`signMoved`). A step that
+  // waits at an open sheet scrolls when it comes to stand (D-536).
   useEffect(() => {
     const here = frame.current;
     if (here === null || !framed) return;
@@ -841,13 +872,7 @@ export function ReactTutorialStep({
       if (gone) return;
       scrolledFor.current = { element, later };
       measureNow.current();
-      const by = measuredStandingScroll(
-        element,
-        here,
-        keepClearNow.current,
-        later,
-      );
-      if (by !== 0) scrollPageForHint(window, by);
+      scrollToStand(element, here, keepClearNow.current, later);
     });
     return () => {
       gone = true;

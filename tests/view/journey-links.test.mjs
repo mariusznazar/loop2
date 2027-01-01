@@ -512,11 +512,14 @@ test("the sign of a waiting journey stands through a visit to its screen until �
     death: { minute: 5, cause: "hunger" },
     deathSettlement: { kind: "noPractice" },
   };
+  const back = { completion: { minute: 5 }, deposited: [] };
   for (const [change, button, waits] of [
     [discovered, "Wznów", "discovery"],
     [discovered, "Restart", "discovery"],
     [dead, "Restart", "death"],
     [dead, "Zakończ", "death"],
+    [back, "Restart", "return"],
+    [back, "Zakończ", "return"],
   ])
     await onPage(async () => {
       const places = [];

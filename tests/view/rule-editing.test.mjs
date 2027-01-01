@@ -279,7 +279,8 @@ test("the editing of a rule opens with „← Program” and the breadcrumb „G
       (part) => declared(part, "position") === "sticky",
     );
     assert.ok(bar, "„← Program” stands in a part pinned by `position: sticky`");
-    assert.ok(["0", "0px"].includes(declared(bar, "top")), "pinned at the top");
+    // At the top edge of the window while no journey waits; under the row of one that does (D-1472).
+    assert.equal(declared(bar, "top"), "var(--journey-sign-cover, 0px)");
     assert.ok(bar.contains(crumb), "the breadcrumb stands in the same bar");
     assert.ok(
       editing.firstElementChild.contains(bar),

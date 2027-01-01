@@ -270,6 +270,16 @@ const TWO_RULES = tripProgram(
   always({ kind: "explore" }),
 );
 
+/** A discovery as the game keeps it, whose band the screen of the journey draws. */
+const FOUND = {
+  archetypes: [],
+  trees: [],
+  actions: [],
+  conditions: [],
+  items: ["stick"],
+  creatures: [],
+};
+
 /** Presses the button of the play of the pick on the screen of the journey. */
 const playPick = (page) =>
   press(
@@ -291,15 +301,20 @@ test("leaving under the question or the play of the pick sets going the journey 
       await page.press("Zakończ");
     },
   };
+  const starts = {
+    going: edited,
+    "paused by the player": setJourneyPaused(edited, true).state,
+    "at a discovery": withJourney(edited, { paused: true, discovery: FOUND }),
+  };
   for (const [name, act] of Object.entries(acts))
-    for (const stood of [false, true]) {
-      const state = setJourneyPaused(edited, stood).state;
+    for (const [start, state] of Object.entries(starts)) {
       await onGame(state, JOURNEY, async (page) => {
         await act(page);
         assert.equal((await page.game()).journey.paused, true, name);
         await follow(page.address, "#/");
         const { journey } = await page.game();
-        assert.equal(journey.paused, stood, name);
+        assert.equal(journey.paused, start !== "going", `${name}, ${start}`);
+        assert.deepEqual(journey.discovery, state.journey.discovery, name);
         assert.deepEqual(journey.copy, edited.journey.copy, name);
         await follow(page.address, JOURNEY);
         assert.equal(byClass(page.root, "end-question").length, 0, name);

@@ -365,7 +365,8 @@ Nowy ekran kopiuje ten wpis i dopisuje jeden wiersz w tabeli rejestru w `game-vi
 `createPagePlaces` z `page-places.ts`, wołana z `startApp` w `app.ts`, tworzy go
 i wkłada jego element (`bar.element`) do nagłówka jako pierwszy; linia zapisu (`saveLine`) stoi w nagłówku pod nim. Granicą jest
 `createMenuBar({ client, onLogout, onRestoreHints, props })`, która zwraca `element`,
-`update(props)` i `dispose()`; pasek nie ma `focus()`, bo strona nie otwiera go jak ekranu. Strona daje pasku konto albo `null` (wtedy stoi sama nazwa
+`sign`, `update(props)` i `dispose()`; `sign` jest miejscem wiersza podróży, która czeka (D-1472), i `createPagePlaces`
+wkłada je jako pierwsze do `main`. Pasek nie ma `focus()`, bo strona nie otwiera go jak ekranu. Strona daje pasku konto albo `null` (wtedy stoi sama nazwa
 gry), ekran, na którym jest gracz, powroty „Wróć do przejścia” i „Wróć do podróży” (D-1472)
 i stan wylogowania. Pozycję
 „Pokaż podpowiedzi od nowa” pasek rysuje sam i po kliknięciu wywołuje `onRestoreHints`, a strona
