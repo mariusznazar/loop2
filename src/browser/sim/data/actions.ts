@@ -106,8 +106,9 @@ export type ActionDef = {
    */
   revealedBy?: Revelation;
   /**
-   * Present for an action that no event reveals yet: no Understanding holds it, so no pick offers it
-   * and a rule with it is passed over (D-126).
+   * Present for an action that no revealing event of the data brings, so a new game does not hold it;
+   * the game gives „Idź — obóz” otherwise (`journey-opening.ts`). While the Understanding does not
+   * hold such an action, no pick offers it and a rule with it is passed over (D-126).
    */
   notRevealedYet?: true;
   /**
