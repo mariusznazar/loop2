@@ -241,7 +241,7 @@ const drawnOfJourney = new WeakMap<
   { from: string; drawn: PictureTile }
 >();
 
-/** The revealed tiles of a journey with the ring around them, placed around the camp. */
+/** The tiles of a journey that are drawn, placed around the camp; the drawing is as large as holds them all. */
 function journeyPicture(
   run: ShownRun,
   tiles: readonly SeenTile[],

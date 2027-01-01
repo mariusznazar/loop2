@@ -1,6 +1,6 @@
 /**
  * The drawing of the game map in React (D-19, D-70, D-41, D-125): the tiles of the map run, or those
- * a journey knows of, each revealed one of a journey in the colour of its land, with the
+ * of a journey (D-1476), each revealed one of a journey in the colour of its land, with the
  * icons of the resources they hold, the campfire's icon, the furnace's icon, the icon of those fed, the
  * outlines of the character and of the step's target, and the line around the marked tile. It is a
  * picture, not a control: no click handling, hovering with a mouse and tapping with a finger its only

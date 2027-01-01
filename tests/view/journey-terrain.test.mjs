@@ -105,6 +105,45 @@ test("the drawing of a journey holds the revealed tiles and one ring of hidden n
   }
 });
 
+/** `state` with the character of its journey on the place `at`, its world as it was. */
+const standingOn = (state, at) =>
+  withJourney(state, { character: { ...state.journey.character, at } });
+
+test("the drawing of a journey shows the character beyond the ring on a tile that stays hidden", () => {
+  // decision: D-1476 "The drawing of the map of a journey holds the revealed tiles, one ring of unrevealed tiles around them and the tile the character is on, however far from those."
+  // decision: D-1476 "That tile stays unrevealed, and the drawing is as large as holds every tile it draws, that of the camp among them."
+  for (const far of [20, -20]) {
+    const state = shown(standingOn(journey(), { q: far, r: 0 }));
+    const picture = terrainPicture(state);
+    const tile = tileAt(picture, far, 0);
+    assert.equal(tile?.outline, "character");
+    assert.equal(tile.revealed, false);
+    assert.equal(tile.land, undefined);
+    assert.deepEqual(tile.icons, []);
+    assert.deepEqual(drawnKeys(picture, true), ["0,0"]);
+    assert.equal(drawnKeys(picture, false).length, 7);
+    // The camp and the character both lie within what the drawing shows.
+    for (const drawn of [tileAt(picture, 0, 0), tile]) {
+      for (const pair of drawn.points.split(" ")) {
+        const [x] = pair.split(",").map(Number);
+        assert.ok(x >= picture.left - 1e-9, "left of the drawing");
+        assert.ok(x <= picture.left + picture.width + 1e-9, "right of it");
+      }
+    }
+    assert.equal(tileLine(state, null), `(${far}, 0)`);
+    assert.deepEqual(
+      tileList(state).rows.map((row) => row.label),
+      ["(0, 0)"],
+    );
+  }
+});
+
+test("a character on the ring of a journey is drawn on the tile the ring already has", () => {
+  const picture = terrainPicture(shown(standingOn(journey(), EAST)));
+  assert.equal(drawnKeys(picture, false).length, 6);
+  assert.equal(tileAt(picture, 1, 0).outline, "character");
+});
+
 test("the tile of the camp has one large campfire and no resource, and a revealed tile its land", () => {
   const camp = tileAt(terrainPicture(shown(journey())), 0, 0);
   assert.deepEqual(camp.icons, []);
