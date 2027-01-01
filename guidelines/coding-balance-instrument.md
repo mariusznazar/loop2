@@ -34,6 +34,7 @@ kodowania.
 | `balance/progression.mjs` | copy | — |
 | `balance/progression-refusals.mjs` | copy | — |
 | `balance/progression-text.mjs` | copy | — |
+| `balance/stock-candidates.mjs` | copy | — |
 | `balance/stock.mjs` | copy | — |
 | `balance/threads.mjs` | copy | — |
 | `balance/trace.mjs` | copy | — |
