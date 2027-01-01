@@ -13681,10 +13681,9 @@ The card „Wyślij na wyprawę” (D-327) warns in `warning` where those fed on
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-327 · derives from D-1091 · derives from D-1313
-- **Verification:** No invariant and no test checks that the warning follows what the character can do and not
-  the name of its archetype, or that sending stays allowed. An agent compares a change with that part:
-  - complies: a warning worked out from whether the character could ever dress a carcass, the mage still sent to „Las — wykrot”
-  - violates: the code of the card naming the mage as the one to warn; a send to „Las — wykrot” refused to a mage
+- **Verification:** No invariant and no test checks that sending stays allowed. An agent compares a change with that part:
+  - complies: the mage still sent to „Las — wykrot” under its warning
+  - violates: a send to „Las — wykrot” refused to a mage
 - **Origin:** none
 
 *Rationale:* The player would otherwise learn it only on the map, after some hours of game. Accepted with it: one more case in the warnings of the card. That the card warns is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.

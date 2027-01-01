@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { FED_GROUPS } from "../../dist/browser/sim/data/fed-people.js";
 import { fromCarcass } from "../../dist/browser/sim/dressing.js";
 import {
@@ -387,7 +388,7 @@ test("a thing is had from a carcass where it is dressed from one or made of a th
 
 // Catches a warning rule that names the wrong character, or that warns where other food feeds them.
 test("only a character who could never dress a carcass can never feed those who eat what comes from one", () => {
-  // decision: D-1331 "The warning follows what the character can do and not the name of its archetype, and sending stays allowed."
+  // decision: D-1331 "The warning follows what the character can do and not the name of its archetype"
   assert.equal(couldEverFeed("elementalMage", "forestUprooted"), false);
   assert.equal(couldEverFeed("craftsman", "forestUprooted"), false);
   assert.equal(couldEverFeed("cook", "forestUprooted"), true);
@@ -401,5 +402,18 @@ test("only a character who could never dress a carcass can never feed those who 
     assert.equal(couldEverFeed("elementalMage", "forestUprooted"), true);
   } finally {
     delete eats.berry;
+  }
+  // The answer moves with what an archetype can do, its name unchanged.
+  const mage = ARCHETYPES.elementalMage.predispositions;
+  const cook = ARCHETYPES.cook.predispositions;
+  const dressingAt = cook.indexOf("dressing");
+  mage.push("dressing");
+  cook.splice(dressingAt, 1);
+  try {
+    assert.equal(couldEverFeed("elementalMage", "forestUprooted"), true);
+    assert.equal(couldEverFeed("cook", "forestUprooted"), false);
+  } finally {
+    mage.pop();
+    cook.splice(dressingAt, 0, "dressing");
   }
 });
