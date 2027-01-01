@@ -44,8 +44,8 @@ function checkFurnace(id: string, map: MapDef): void {
 
 /**
  * Refuses those fed of an empty list, of two groups or on a tile outside the map, and a count of the
- * minutes they stay fed that is asked without them or is no whole number above zero (D-136), or on a map that
- * lets food come from the chest (D-1092).
+ * minutes they stay fed that is asked without them or is no whole number above zero (D-136), or on a
+ * map that lets food come from the chest (D-1092).
  */
 function checkFed(id: string, map: MapDef): void {
   const { fed, solving } = map;

@@ -246,7 +246,7 @@ function furnaceThings(drawing: SceneDrawing): SceneThing[] {
   return [thingOf(furnace, look)];
 }
 
-/** Those fed, where the character stands on their tile: still pictures, the log first. */
+/** Those fed, where the character stands on their tile: still pictures, in the order of the drawing. */
 function fedThings(drawing: SceneDrawing): SceneThing[] {
   return drawing.fed.map(({ frame, ...sprite }) => thingOf(sprite, { frame }));
 }

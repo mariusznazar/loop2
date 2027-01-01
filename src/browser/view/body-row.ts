@@ -166,7 +166,8 @@ export type BodyRowCell = {
  * The line under the note of a value while a working dish acts on it: „zupa {n} min” under satiety
  * while the soup works, „wywar {n} min” under temperature while the brew works, „grzyby {n} min”
  * under nature energy while the dish that hastens its return works, and „gulasz {n} min” under health
- * while a dish that strengthens an action works, with {n} the minutes the dish has left (D-1027). Null where no dish works on this value. Pure.
+ * while a dish that strengthens an action works, with {n} the minutes the dish has left (D-1027).
+ * Null where no dish works on this value. Pure.
  */
 function dishLine(dish: WorkingDish | null, id: BodyCellId): string | null {
   if (dish === null) return null;

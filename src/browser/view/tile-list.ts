@@ -37,8 +37,9 @@ export type TileListRow = {
    */
   fire: string[];
   /**
-   * The name of the group of those fed on the map, „wędrowcy” or „rysie”, when they stand on this tile, else null: the row is of a revealed tile, so
-   * the name shows only once the tile is revealed (D-19, D-1090).
+   * The name of the group of those fed on the map, „wędrowcy” or „rysie”, when they stand on this
+   * tile, else null: the row is of a revealed tile, so the name shows only once the tile is revealed
+   * (D-19, D-1090).
    */
   fed: string | null;
 };

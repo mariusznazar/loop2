@@ -72,7 +72,10 @@ const ORDER_COPY_NOTE = "Zmiana zeruje passę i licznik zamówienia.";
 /** „Zmiana zeruje passę i licznik wydobycia.”: the same on a map that asks for extracted pieces (D-302). */
 const EXTRACTION_COPY_NOTE = "Zmiana zeruje passę i licznik wydobycia.";
 
-/** „Zmiana zeruje passę i czas najedzonych {those fed}.”: the same on a map that asks that those fed stay fed (D-302). */
+/**
+ * „Zmiana zeruje passę i czas najedzonych {those fed}.”: the same on a map that asks that those fed
+ * stay fed (D-302).
+ */
 const fedCopyNote = ({ wellFedOf }: FedGroupDef) =>
   `Zmiana zeruje passę i czas ${wellFedOf}.`;
 
