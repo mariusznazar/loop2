@@ -67,8 +67,8 @@ test("the pieces to hold in the backpack stand as „{n} × {Przedmiot}” after
   );
   assert.deepEqual(result.regions[1], {
     region: "Zbocze",
-    header: "Zbocze · 0 z 17",
-    count: "· 0 z 17",
+    header: "Zbocze · 0 z 18",
+    count: "· 0 z 18",
     rows: [
       {
         id: "slope",
@@ -83,7 +83,7 @@ test("the pieces to hold in the backpack stand as „{n} × {Przedmiot}” after
         ],
       },
     ],
-    empty: 16,
+    empty: 17,
   });
   const ropeData = {
     ...MAPS,
@@ -123,7 +123,7 @@ test("importing the catalog touches no DOM", () => {
 
 // D-325, D-149: „Postęp” gives each region of the data with its heading and its counter over all its maps
 // in the data, a region with no open map included, which holds empty places alone, one for each of its maps
-// not yet opened (twenty-five maps of Las, seventeen of Zbocze, six of Pustkowie and three of Martwa strefa in the data; none of the last three
+// not yet opened (twenty-five maps of Las, eighteen of Zbocze, seven of Pustkowie and three of Martwa strefa in the data; none of the last three
 // is open before Las — głębiej is solved). Catches a region with no open map left out, a counter that
 // counts only the open maps, and an empty place counted from the open maps.
 test("„Postęp” gives every region of the data with its heading, a region with no open map with empty places alone", () => {
@@ -142,17 +142,17 @@ test("„Postęp” gives every region of the data with its heading, a region wi
     },
     {
       region: "Zbocze",
-      header: "Zbocze · 0 z 17",
-      count: "· 0 z 17",
+      header: "Zbocze · 0 z 18",
+      count: "· 0 z 18",
       rows: [],
-      empty: 17,
+      empty: 18,
     },
     {
       region: "Pustkowie",
-      header: "Pustkowie · 0 z 6",
-      count: "· 0 z 6",
+      header: "Pustkowie · 0 z 7",
+      count: "· 0 z 7",
       rows: [],
-      empty: 6,
+      empty: 7,
     },
     {
       region: "Martwa strefa",
@@ -475,25 +475,25 @@ test("„Postęp” shows the rungs of Las in the data's order: Las — głębie
       ["forestUprooted", false],
     ],
   );
-  assert.equal(postep.regions[1].header, "Zbocze · 0 z 17");
+  assert.equal(postep.regions[1].header, "Zbocze · 0 z 18");
   assert.deepEqual(
     postep.regions[1].rows.map((row) => [row.id, row.solved]),
     [["slope", false]],
   );
   assert.equal(
     postep.regions[1].empty,
-    16,
-    "the sixteen maps of Zbocze not yet opened: Zbocze — grań stands after Zbocze, which is not solved, so it is not opened",
+    17,
+    "the seventeen maps of Zbocze not yet opened: Zbocze — grań stands after Zbocze, which is not solved, so it is not opened",
   );
-  assert.equal(postep.regions[2].header, "Pustkowie · 0 z 6");
+  assert.equal(postep.regions[2].header, "Pustkowie · 0 z 7");
   assert.deepEqual(
     postep.regions[2].rows.map((row) => [row.id, row.solved]),
     [["wasteland", false]],
   );
   assert.equal(
     postep.regions[2].empty,
-    5,
-    "the five maps of Pustkowie not yet opened: Pustkowie — legowisko stands after Pustkowie, which is not solved",
+    6,
+    "the six maps of Pustkowie not yet opened: Pustkowie — legowisko stands after Pustkowie, which is not solved",
   );
   assert.deepEqual(
     [postep.regions[3].header, postep.regions[3].rows, postep.regions[3].empty],
@@ -506,7 +506,7 @@ test("„Postęp” shows the rungs of Las in the data's order: Las — głębie
 // Las — wyręb after Las — głębiej IV, Pustkowie — legowisko after Pustkowie, Zbocze — grań after Zbocze.
 // With each opener solved, the walls, Martwa strefa, which Las — jar opens, and the four order maps of the craftsman
 // that Zbocze opens, stand on „Postęp” as open maps; the empty places left are the maps not yet opened of each
-// region: nine in Las, ten in Zbocze (Zbocze — żleb and Zbocze — hala, which slope opens, among its open maps), three in Pustkowie and two in Martwa strefa. Catches a wall or an order put at the end of
+// region: nine in Las, eleven in Zbocze (Zbocze — żleb and Zbocze — hala, which slope opens, among its open maps), four in Pustkowie and two in Martwa strefa. Catches a wall or an order put at the end of
 // its region where D-466 puts it elsewhere, or in another region.
 // The opening after the wrong map is caught by the rung test above, which counts the empty places.
 test("„Postęp” shows the three walls in their regions, each right after its opener, in the data's order", () => {
@@ -534,8 +534,8 @@ test("„Postęp” shows the three walls in their regions, each right after its
     postep.regions.map((region) => region.header),
     [
       "Las · 9 z 25",
-      "Zbocze · 1 z 17",
-      "Pustkowie · 1 z 6",
+      "Zbocze · 1 z 18",
+      "Pustkowie · 1 z 7",
       "Martwa strefa · 0 z 3",
     ],
   );
@@ -543,8 +543,8 @@ test("„Postęp” shows the three walls in their regions, each right after its
     postep.regions.map((region) => [region.region, region.count]),
     [
       ["Las", "· 9 z 25"],
-      ["Zbocze", "· 1 z 17"],
-      ["Pustkowie", "· 1 z 6"],
+      ["Zbocze", "· 1 z 18"],
+      ["Pustkowie", "· 1 z 7"],
       ["Martwa strefa", "· 0 z 3"],
     ],
   );
@@ -584,8 +584,42 @@ test("„Postęp” shows the three walls in their regions, each right after its
   );
   assert.deepEqual(
     postep.regions.map((region) => region.empty),
-    [9, 10, 3, 2],
+    [9, 11, 4, 2],
   );
+});
+
+// D-1351: Zbocze — chata stands in Zbocze after Zbocze III and before Zbocze — rumowisko, and Pustkowie — rozbity
+// wóz in Pustkowie after Pustkowie III. Every map around them in the data is open in the case, so a place of
+// either elsewhere in its region shows. Catches a map shown before its opener is solved or not shown after it,
+// one in another region, and one at the end of the maps of its region.
+test("„Postęp” shows Zbocze — chata once Las — rozstaje is solved and Pustkowie — rozbity wóz once Zbocze — chata is, each in its region in the data's order", () => {
+  // decision: D-1351 "The solving of „Las — rozstaje” opens „Zbocze — chata”, and that of „Zbocze — chata” opens „Pustkowie — rozbity wóz”."
+  // decision: D-1351 "In the order of the game maps' data „Zbocze — chata” stands right after „Las — rozstaje”, and „Pustkowie — rozbity wóz” right after „Zbocze — chata” and before „Las — polana”, as D-466 orders them."
+  const before = [
+    "forestEdge",
+    "forest",
+    "forestDeep",
+    "slope",
+    "slope2",
+    "wasteland",
+    "wasteland2",
+  ];
+  const idsOf = (solvedMaps) =>
+    catalogLines(input({ solvedMaps }))
+      .regions.slice(1, 3)
+      .map((region) => region.rows.map((row) => row.id));
+  const slopeStart = ["slope", "slopeRidge", "slope2", "slope3"];
+  const slopeRest = ["slopeScree", "slopePass", "slopeGully", "slopeAlp"];
+  const wasteland = ["wasteland", "wastelandDen", "wasteland2", "wasteland3"];
+  assert.deepEqual(idsOf(before), [[...slopeStart, ...slopeRest], wasteland]);
+  assert.deepEqual(idsOf([...before, "forestCrossroads"]), [
+    [...slopeStart, "slopeHut", ...slopeRest],
+    wasteland,
+  ]);
+  assert.deepEqual(idsOf([...before, "forestCrossroads", "slopeHut"]), [
+    [...slopeStart, "slopeHut", ...slopeRest],
+    [...wasteland, "wastelandWreck"],
+  ]);
 });
 
 // D-325: the short demand of an order map and of its rung is its streak and the pieces to make on it, with the
