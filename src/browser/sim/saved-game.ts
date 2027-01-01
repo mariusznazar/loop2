@@ -2303,8 +2303,8 @@ function journeyWorld(value: unknown): JourneyWorld {
 /**
  * The journey, whose seed is that of its world and whose character may stand on any tile, an unrevealed
  * one too, as on a map; its farthest tile is no nearer the camp than the one the character stands on,
- * two fields of one document that agree (D-213). It has no furnace and nobody to feed, which the data of a map give. One that goes
- * on comes back paused, and one that ended as it ended (D-212).
+ * two fields of one document that agree (D-213). It has no furnace and nobody to feed, which the data
+ * of a map give. One that goes on comes back paused, and one that ended as it ended (D-212).
  */
 function journeyOf(value: unknown, records: Records): GameJourney {
   const read = fields(value, JOURNEY_KEYS);

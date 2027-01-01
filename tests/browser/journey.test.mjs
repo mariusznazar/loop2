@@ -3,9 +3,7 @@
 // frame. The screen of a journey under way is measured with the other screens in screen-layout.test.mjs;
 // here stand the computer layout's texts, which that file does not read, and the two ways a journey ends.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import vm from "node:vm";
 import { HINTS } from "../../dist/browser/sim/data/hints.js";
 import {
   advanceJourney,
@@ -19,7 +17,7 @@ import {
   settled,
   withLocalGame,
 } from "./local-game.mjs";
-import { chosen, openTabs, SCREENS } from "./screens.mjs";
+import { chosen, measure, openTabs, SCREENS } from "./screens.mjs";
 import {
   aboutToEnter,
   always,
@@ -29,14 +27,6 @@ import {
   toItsEnd,
   tripProgram,
 } from "../sim/journey-fixture.mjs";
-
-const MEASURE = new URL(
-  "../../.claude/skills/loop2-play/phone-measure.js",
-  import.meta.url,
-);
-const measure = vm.runInThisContext(`(${readFileSync(MEASURE, "utf8")})`, {
-  filename: "phone-measure.js",
-});
 
 /** Fails where the page scrolls sideways or a text of it stands outside its frame. */
 async function inItsPlace(page, where) {

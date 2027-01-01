@@ -9,6 +9,7 @@ import { rowProgram } from "../sim/programs.js";
 import { NO_TRIP_LIMITS } from "../sim/trip.js";
 import type { CharacterId, GameState, ProgramId } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
+import { PhoneSendBar } from "./maps-phone-bar.js";
 import { screenAddress } from "./screen-address.js";
 import { CharacterTiles, ProgramPick } from "./send-card.js";
 import { entersLine } from "./trip-lines.js";
@@ -133,32 +134,20 @@ export function JourneyCard(
 /** The bar pinned to the bottom of the phone under the page of a journey. */
 export function JourneyPhoneBar(props: JourneyCardState) {
   const { character, program, missing, active } = pickedOf(props);
-  const missingId = useId();
   return (
-    <div className="maps-phone-bar">
-      <div className="maps-phone-bar-info">
-        {character === undefined || program === null ? null : (
-          <>
-            <span className="maps-phone-bar-name">{character.name}</span>
-            <span className="maps-phone-bar-program">{program.name}</span>
-            {missing === null ? null : (
-              <span className="maps-phone-bar-missing" id={missingId}>
-                {missing}
-              </span>
-            )}
-          </>
-        )}
-      </div>
-      <ReactButton
-        kind="main"
-        text={SET_OFF_TEXT}
-        disabled={!active}
-        describedBy={missing === null ? undefined : missingId}
-        onClick={() => {
-          if (character === undefined || program === null) return;
-          props.onSetOff(character.id, program.id);
-        }}
-      />
-    </div>
+    <PhoneSendBar
+      sends={
+        character === undefined || program === null
+          ? null
+          : { character: character.name, program: program.name }
+      }
+      missing={missing}
+      text={SET_OFF_TEXT}
+      disabled={!active}
+      onSend={() => {
+        if (character === undefined || program === null) return;
+        props.onSetOff(character.id, program.id);
+      }}
+    />
   );
 }

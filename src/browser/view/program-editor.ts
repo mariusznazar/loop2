@@ -230,17 +230,30 @@ export function offeredItems(state: GameState): ItemId[] {
 }
 
 /**
+ * What lies on the revealed tiles of a journey, kept for that map of tiles, which a reveal replaces
+ * and never changes. The picks ask once for every thing they name, and a long journey has thousands
+ * of tiles to draw again.
+ */
+const lyingOnRevealed = new WeakMap<object, ReadonlySet<string>>();
+
+/**
  * The resources that lie where `run` goes: on the map of a map run, or on the revealed tiles of a
  * journey, which goes over no map. A resource with none left still lies there.
  */
 export function resourcesOfRun(run: ShownRun): ReadonlySet<string> {
-  const lying =
-    "world" in run
-      ? [...run.world.revealed.values()].flatMap(
-          (at) => journeyTile(run.world.seed, at).resources,
-        )
-      : MAPS[run.mapId].resources;
-  return new Set(lying.map(({ id }) => id));
+  if (!("world" in run))
+    return new Set(MAPS[run.mapId].resources.map(({ id }) => id));
+  const { seed, revealed } = run.world;
+  let lying = lyingOnRevealed.get(revealed);
+  if (lying === undefined) {
+    lying = new Set(
+      [...revealed.values()].flatMap((at) =>
+        journeyTile(seed, at).resources.map(({ id }) => id),
+      ),
+    );
+    lyingOnRevealed.set(revealed, lying);
+  }
+  return lying;
 }
 
 /**

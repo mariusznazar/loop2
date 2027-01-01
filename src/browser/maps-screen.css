@@ -1,7 +1,7 @@
 /*
  * The stylesheet of the screen Mapy (D-421): the catalog with its title, search, tabs and switch of characters, the strips of the
  * regions, the lists of „Co daje” and „Postęp”, the page of a map and the card „Wyślij na wyprawę” with its
- * tiles. The screen has no columns of its own in styles.css: it stands in one column here. The page
+ * tiles, whose parts the strip „Podróż” and the page of a journey, both of this screen, take too. The screen has no columns of its own in styles.css: it stands in one column here. The page
  * links this sheet after styles.css, and it reads each value of appearance from the design tokens of
  * tokens.css by var(--…).
  */
@@ -332,21 +332,24 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.map-page-hero {
+.map-page-hero,
+.journey-lands {
   position: relative;
   overflow: hidden;
   border: var(--frame-width) solid var(--divider);
   border-radius: var(--radius-block);
 }
 
-.map-page-picture {
+.map-page-picture,
+.journey-land-picture {
   height: var(--map-hero-height);
   background-repeat: repeat-x;
   background-position: left center;
   image-rendering: pixelated;
 }
 
-.map-page-labels {
+.map-page-labels,
+.journey-lands-labels {
   position: absolute;
   right: 0;
   bottom: 0;
@@ -914,7 +917,8 @@
     height: var(--map-hero-height-phone);
   }
 
-  .map-page-labels {
+  .map-page-labels,
+  .journey-lands-labels {
     padding-inline: var(--card-padding-phone);
   }
 

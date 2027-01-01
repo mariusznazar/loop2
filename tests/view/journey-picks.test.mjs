@@ -15,6 +15,7 @@ import {
   actionPriceText,
   actionTime,
   offeredResources,
+  resourcesOfRun,
 } from "../../dist/browser/view/program-editor.js";
 import { editingReadings } from "../../dist/browser/view/rule-panel-edits.js";
 import {
@@ -237,4 +238,16 @@ test("the editing of a rule in a journey asks no map for its goal", () => {
   );
 
   assert.equal(readings.solving, undefined);
+});
+
+// Catches the resources of a journey kept from before a tile was revealed.
+test("the resources of a journey follow each tile it reveals", () => {
+  const bare = placeWhere((at) => !lying(at).includes("moss"));
+  const mossy = placeWhere((at) => lying(at).includes("moss"));
+  const world = revealJourneyTile(newJourneyWorld(SEED), bare);
+  assert.equal(resourcesOfRun({ world }).has("moss"), false);
+  assert.equal(
+    resourcesOfRun({ world: revealJourneyTile(world, mossy) }).has("moss"),
+    true,
+  );
 });

@@ -491,6 +491,23 @@ const fieldsOf = (documents) =>
     ),
   );
 
+/**
+ * Fails where the reader treats a field of a journey otherwise under one of `versions` than under the
+ * first of them, naming the fields. The documents with a journey are carried in no group, so this holds
+ * what `checkFieldsOfVersion` takes of them for an older version.
+ */
+export function checkJourneyIsReadAlike([first, ...others]) {
+  for (const document of withJourneys)
+    for (const version of others)
+      assert.deepEqual(
+        fieldsReadOtherwise(document, first, version).filter((name) =>
+          name.startsWith("game.journey."),
+        ),
+        [],
+        `version ${version} against version ${first}`,
+      );
+}
+
 /** The fields of `documents` of which some place, taken out, changes the outcome; none may throw. */
 function changingFields(documents) {
   const changing = new Set();
@@ -522,7 +539,8 @@ const isSkipped = (name) => rowOf(SKIPPED, name) !== undefined;
  * documents show that the reader carries it, under the first checked version of the group, in whose
  * file they are carried; a field no full document holds has to show it in the frozen document. A field
  * of a journey may also stand in the documents with a journey, which the test of the current version
- * carries: the reader compares no version where it reads a journey.
+ * carries: the reader compares no version where it reads a journey, which `checkJourneyIsReadAlike`
+ * holds.
  */
 export function checkFieldsOfVersion(frozen, testFile) {
   const { version } = frozen;

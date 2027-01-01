@@ -214,17 +214,21 @@ test("the bar holds the journey's link after the map run's, each on a row of its
       accountMenu: () => {},
       dispose: () => {},
     };
+    // One screen and one account for every call, as the page keeps them while the screen stands, so that
+    // only the ways back tell the bar to draw itself again.
+    const screen = { kind: "headquarters" };
+    const account = {
+      id: "a1",
+      email: "ala@example.test",
+      emailConfirmed: true,
+    };
     const show = (ways) =>
       inAct(() =>
         places.change({
           kind: "game",
           view,
-          account: {
-            id: "a1",
-            email: "ala@example.test",
-            emailConfirmed: true,
-          },
-          place: { screen: { kind: "headquarters" }, ...ways },
+          account,
+          place: { screen, ...ways },
           notices: [],
           message: null,
           logout: { kind: "idle", sentence: null },

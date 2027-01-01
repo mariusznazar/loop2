@@ -369,7 +369,8 @@ type MenuBarViewProps = {
 /**
  * Whether the bar's name, its items and „Konto” fit in one line of the bar as it stands. The items are
  * measured by their links, whose widths do not change when the bar wraps, so the answer holds in both
- * states of the bar.
+ * states of the bar. A way back is the exception: on a phone its link is as wide as its row, which
+ * changes when the bar wraps, and a bar with one is stacked whatever is measured.
  */
 function fitsOnOneLine(bar: HTMLElement): boolean {
   const name = bar.querySelector<HTMLElement>(".menu-bar-name");
