@@ -287,6 +287,19 @@ test("no other map warns of dressing", () => {
   assert.equal(cannotMakeSentence("elementalMage", "forestCrossroads"), null);
 });
 
+// Catches those fed on one of the two maps eating only what comes from a carcass, which would warn the
+// mage and the craftsman off a map they can feed.
+test("no archetype is warned off the hut on the slope or the wrecked wagon", () => {
+  // decision: D-1331 "The card „Wyślij na wyprawę” (D-327) warns in `warning` where those fed on the map eat only things that come from a carcass and the character picked could never dress one (D-1313), as „Mag nie oprawia zwierząt, więc tej mapy nie rozwiąże.”."
+  for (const mapId of ["slopeHut", "wastelandWreck"])
+    for (const archetype of ["elementalMage", "cook", "craftsman"])
+      assert.equal(
+        cannotMakeSentence(archetype, mapId),
+        null,
+        `${archetype} on ${mapId}`,
+      );
+});
+
 // Catches the screen Mapy counting the map as one the mage can solve while the card says it cannot.
 test("the screen Mapy reads the map of the lynxes as one a mage never solves", () => {
   const viewer = (archetypeId) => ({
