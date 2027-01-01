@@ -133,8 +133,9 @@ compose a state with that map in `solvedMaps` (section "Compose a game state").
    hold it too, until the player leaves the screen or, for the play, presses „Wznów”. A pause, a discovery
    or an end of the map run does not stop it, nor the other way round. So to look at a fixed minute of a
    journey from another screen, press „Pauza” before you leave.
-3. **Read its sign.** On every screen but its own, the menu bar holds the journey's link, which is its
-   sign and leads to its screen. The strip on Mapy holds „Wróć do podróży →” besides.
+3. **Read its sign.** On every screen but its own, the journey's link is its sign and leads to its
+   screen: an item of the menu bar while the journey goes or stands under „Pauza”, and a row of its own
+   under the bar once it waits for the player. The strip on Mapy holds „Wróć do podróży →” besides.
 
    | The journey | The sign says |
    |---|---|
@@ -144,8 +145,9 @@ compose a state with that map in `solvedMaps` (section "Compose a game state").
    | ended with the return | „Podróż: postać wróciła →” |
    | ended with a death | „Podróż: postać zginęła →” |
 
-   The last three have a colour of their own, stay at the top edge of the window when the page is
-   scrolled, and stand until „Wznów”, „Restart” or „Zakończ” is pressed on the screen of the journey;
+   The last three are the row, `.journey-sign`, each with a colour of its own, in both layouts. The row
+   stays at the top edge of the window when the page is scrolled, and what else sticks there, such as the
+   bar of tabs on a phone, stands under it. They stand until „Wznów”, „Restart” or „Zakończ” is pressed on the screen of the journey;
    looking in there does not clear them. A discovery in the minute of the end shows the end. Coming to the
    screen after it shows the band of the discovery with „Wznów”, or the window „Koniec podróży”.
 4. **Watch the border of two lands.** When the header names another land, the picture passes into the
