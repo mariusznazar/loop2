@@ -35,8 +35,12 @@ const ORDER_NOTE = "Zmiana zeruje passę i licznik zamówienia.";
 const FED_NOTE = "Zmiana zeruje passę i czas najedzonych wędrowców.";
 // Forest laid as an order: its solving condition asks for three stone hatchets made there.
 const ORDER = { solving: { ...MAPS.forest.solving, ...hatchets(3) } };
-// Forest laid with the solving condition of Las — rozstaje: it asks that those fed stay fed (D-136).
-const FED = { solving: MAPS.forestCrossroads.solving };
+// Forest laid with the solving condition of Las — rozstaje, which asks that those fed stay fed (D-136),
+// and with those fed there, whom the warning names (D-302).
+const FED = {
+  solving: MAPS.forestCrossroads.solving,
+  fed: MAPS.forestCrossroads.fed,
+};
 const GROUP_SENTENCE =
   "Gdy warunek grupy nie jest spełniony, program pomija wszystkie jej reguły.";
 

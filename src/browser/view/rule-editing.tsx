@@ -16,13 +16,15 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { HintId } from "../sim/data/hints.js";
-import type { SolvingDef } from "../sim/data/map-defs.js";
+import type { FedGroupDef } from "../sim/data/fed-people.js";
+import type { MapDef } from "../sim/data/map-defs.js";
 import {
   makeRefusal,
   unfoldRefusal,
   type MakeRefusal,
   type UnfoldRefusal,
 } from "../sim/function-acts.js";
+import { fedGroupOf } from "../sim/fed.js";
 import { groupHoldsGone, isGonePart } from "../sim/gone-parts.js";
 import { isFunctionUse } from "../sim/program-functions.js";
 import type {
@@ -70,8 +72,9 @@ const ORDER_COPY_NOTE = "Zmiana zeruje passę i licznik zamówienia.";
 /** „Zmiana zeruje passę i licznik wydobycia.”: the same on a map that asks for extracted pieces (D-302). */
 const EXTRACTION_COPY_NOTE = "Zmiana zeruje passę i licznik wydobycia.";
 
-/** „Zmiana zeruje passę i czas najedzonych wędrowców.”: the same on a map that asks that those fed stay fed (D-302). */
-const FED_COPY_NOTE = "Zmiana zeruje passę i czas najedzonych wędrowców.";
+/** „Zmiana zeruje passę i czas najedzonych {those fed}.”: the same on a map that asks that those fed stay fed (D-302). */
+const fedCopyNote = ({ wellFedOf }: FedGroupDef) =>
+  `Zmiana zeruje passę i czas ${wellFedOf}.`;
 
 /** Beside a copying button that is disabled: a rule or a group with an element the game no longer has is not copied (D-547). */
 const GONE_NOTE =
@@ -97,9 +100,10 @@ const UNFOLD_NOTES: Record<UnfoldRefusal, string> = {
   tooDeep: "Połączony warunek byłby zbyt złożony.",
 };
 
-/** The sentence of the copy on a map whose solving condition is `solving`. */
-function copyNote(solving: SolvingDef | undefined): string {
-  if (solving?.fedStreak !== undefined) return FED_COPY_NOTE;
+/** The sentence of the copy on `map`, by what its solving condition asks. */
+function copyNote(map: MapDef | undefined): string {
+  const solving = map?.solving;
+  if (solving?.fedStreak !== undefined) return fedCopyNote(fedGroupOf(map!)!);
   if (solving?.extractedHere !== undefined) return EXTRACTION_COPY_NOTE;
   return solving?.madeHere === undefined ? COPY_NOTE : ORDER_COPY_NOTE;
 }
@@ -296,10 +300,10 @@ type BottomProps = {
   /** The program shown is the copy a map run carries out, whose change sets the streak to zero. */
   copy: boolean;
   /**
-   * What the map of the run asks for; a change of the copy sets its count of made or extracted pieces, or the
-   * time of those fed, to zero too (D-302).
+   * The map of the run; a change of the copy sets the count of made or extracted pieces its solving
+   * condition asks for, or the time of those fed on it, to zero too (D-302).
    */
-  solving: SolvingDef | undefined;
+  map: MapDef | undefined;
   onCommit: (program: Program, move?: MoveHint) => void;
   /** Called with the copy of the rule or the group once it is committed (D-987). */
   onCopied: (copy: { groupId: GroupId; ruleId: number | null }) => void;
@@ -366,7 +370,7 @@ export function RuleEditingBottom({
   groupId,
   ruleId,
   copy,
-  solving,
+  map,
   onCommit,
   onCopied,
   onDone,
@@ -411,7 +415,7 @@ export function RuleEditingBottom({
 
   return (
     <div className="rule-panel-bottom">
-      {copy ? <p className="rule-panel-note">{copyNote(solving)}</p> : null}
+      {copy ? <p className="rule-panel-note">{copyNote(map)}</p> : null}
       {gone ? <p className="rule-panel-note">{GONE_NOTE}</p> : null}
       {unmade === null ? null : (
         <p className="rule-panel-note">{MAKE_NOTES[unmade]}</p>

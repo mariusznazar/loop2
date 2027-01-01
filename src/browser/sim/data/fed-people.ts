@@ -88,9 +88,6 @@ export const FED_GROUPS = {
 
 export type FedGroupId = keyof typeof FED_GROUPS;
 
-/** Another name of the wanderers, for the view, which knows one group. */
-export const FED_GROUP = FED_GROUPS.wanderers;
-
 /** Why the walk to those fed or their feeding cannot start, the same on every map (D-380). */
 export const FED_REASONS = {
   absent: "nie ma tu podopiecznych",
