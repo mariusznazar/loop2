@@ -474,6 +474,7 @@ test("the names of the present data label the groups and their motions", () => {
     "Zbocze",
     "Zbocze II",
     "Zbocze III",
+    "Zbocze — chata",
     "Zbocze — rumowisko",
     "Zbocze — rumowisko II",
     "Zbocze — żleb",
@@ -834,7 +835,7 @@ test("the furnace is on the list cold and burning, each a frame of its file at i
   );
 });
 
-test("each group of those fed stands under its name, the wanderers with their log and the lynxes without one", () => {
+test("each group of those fed stands under its name, with the background pictures it has before those of it", () => {
   // decision: D-600 "The page shows everything the game's data give the scene to draw"
   const list = drawingsList(GAME_DRAWINGS, []);
   const shown = (identifier) => {
@@ -867,6 +868,46 @@ test("each group of those fed stands under its name, the wanderers with their lo
       ["Rysiątko, głodne", ["/sprites/fed-lynx-kitten.png"], 1, 192, 136],
     ],
   ]);
+  assert.deepEqual(shown("residents"), [
+    "mieszkańcy",
+    [
+      ["chata, okno świeci", ["/sprites/fed-hut.png"], 0, 194, 130],
+      ["chata, okno ciemne", ["/sprites/fed-hut.png"], 1, 194, 130],
+      ["Dziadek, najedzony", ["/sprites/fed-grandfather.png"], 0, 197, 136],
+      ["Dziadek, głodny", ["/sprites/fed-grandfather.png"], 1, 197, 136],
+      ["Matka, najedzona", ["/sprites/fed-mother.png"], 0, 220, 136],
+      ["Matka, głodna", ["/sprites/fed-mother.png"], 1, 220, 136],
+      ["Córka, najedzona", ["/sprites/fed-daughter.png"], 0, 244, 136],
+      ["Córka, głodna", ["/sprites/fed-daughter.png"], 1, 244, 136],
+    ],
+  ]);
+  const standing = ["/sprites/fed-standing-trader.png"];
+  const sitting = ["/sprites/fed-sitting-trader.png"];
+  assert.deepEqual(shown("traders"), [
+    "handlarze",
+    [
+      ["wóz", ["/sprites/fed-wagon.png"], 0, 236, 148],
+      ["Handlarz stojący, najedzony", standing, 0, 195, 136],
+      ["Handlarz stojący, głodny", standing, 1, 195, 136],
+      ["Handlarz siedzący, najedzony", sitting, 0, 217, 137],
+      ["Handlarz siedzący, głodny", sitting, 1, 217, 137],
+    ],
+  ]);
+  // Round the hut, whose middle is column 244.5, up to 8 pixels over its top, row 35.
+  assert.deepEqual(groupOf(list, "things", "residents").crop, {
+    x: 164,
+    y: 27,
+    width: 160,
+    height: 125,
+  });
+  // Round the wagon, whose middle is column 278, widened to 8 pixels left of the standing trader, at
+  // column 195, and moved to the right edge of the frame.
+  assert.deepEqual(groupOf(list, "things", "traders").crop, {
+    x: 154,
+    y: 48,
+    width: 182,
+    height: 104,
+  });
 });
 
 /**
@@ -962,6 +1003,21 @@ test("a background of two states of an invented group has a row for each state, 
       width: 160,
       height: 104,
     });
+});
+
+// Catches a background of the new kinds of place that shows another layout or another hour than its map's.
+test("the backgrounds of the slope and of the wasteland hold the maps of the cook with their layout and hour", () => {
+  const list = drawingsList(GAME_DRAWINGS, []);
+  for (const [kind, map, layout, time, weather] of [
+    ["slope", "Zbocze — chata", "slope13", "night", "lightSnow"],
+    ["wasteland", "Pustkowie — rozbity wóz", "wasteland5", "dawn", "clear"],
+  ]) {
+    const [row] = groupOf(list, "landscapes", kind).rows;
+    const cell = row.cells.find((each) => each.label === map);
+    assert.ok(cell, `precondition: the cell of ${map}`);
+    assert.deepEqual(cell.drawing.hour, { time, weather });
+    assert.equal(cell.drawing.landscape.layout, GAME_DRAWINGS.layouts[layout]);
+  }
 });
 
 test("every picture the scene loads is on the list", () => {

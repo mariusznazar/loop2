@@ -27,6 +27,21 @@ import {
 
 const FED = { at: { col: 3, row: 3 }, people: ["oldMan", "girl"] };
 
+// The two other groups of people, each with its icon and its name in the list of revealed tiles.
+const OTHER_GROUPS = [
+  {
+    people: ["grandfather", "mother", "daughter"],
+    icon: "residents",
+    name: "mieszkańcy",
+  },
+  // The traders take the icon of the wanderers.
+  {
+    people: ["standingTrader", "sittingTrader"],
+    icon: "wanderers",
+    name: "handlarze",
+  },
+];
+
 function sent() {
   const program = setProgram(
     withEdgeSolved(newKnowingGame()),
@@ -80,6 +95,27 @@ test("the icon of those fed stands on their tile not revealed, with none of the 
     assert.deepEqual(tile.icons, []);
   });
 });
+
+for (const { people, icon, name } of OTHER_GROUPS)
+  // Breaks: a drawing or a list that gives every group of people the icon or the name of the wanderers.
+  test(`the ${name} have their icon on their tile not revealed and their name in its row once revealed`, () => {
+    // decision: D-19 "From the entry on the drawing shows the icon of those fed on the map, which follows who they are, on their tile (D-1090) too, also where that tile is not revealed, with none of the tile's resources."
+    withLaidMap("forest", { fed: { at: FED.at, people } }, () => {
+      const hidden = sent();
+      const drawn = terrainPicture(hidden).tiles.filter((tile) => tile.fed);
+      assert.deepEqual(
+        drawn.map((tile) => [tile.col, tile.row, tile.fed.icon]),
+        [[3, 3, icon]],
+      );
+      const revealed = withTile(hidden, 3, 3, { revealed: true });
+      assert.deepEqual(
+        tileList(revealed)
+          .rows.filter((row) => row.fed)
+          .map((row) => row.fed),
+        [name],
+      );
+    });
+  });
 
 test("a map run without those fed draws no icon of them", () => {
   const picture = terrainPicture(sent());
