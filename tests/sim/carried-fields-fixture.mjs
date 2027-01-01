@@ -105,7 +105,7 @@ const branches = (reason, ...names) =>
 
 /** The branches a row may stand for whole, of which the reader opens nothing. */
 export const BRANCH_ALLOWED =
-  /^game\.(awayReport|stoppedLoops|ruleCounts|ruleFaults|camp\.(report|characters\.\*\.(current|stop))|(loops\.\*\.run|run|journey)\.(tiles|world|figure|campfires|burningItems|furnace|fed|current|activeCombat|lastCombat|minutesByAction|ruleCounts))$/;
+  /^game\.(awayReport|stoppedLoops|ruleCounts|ruleFaults|camp\.(report|characters\.\*\.(current|stop))|(journey\.ruleFaults|(loops\.\*\.run|run|journey)\.(tiles|world|figure|campfires|burningItems|furnace|fed|current|activeCombat|lastCombat|minutesByAction|ruleCounts)))$/;
 
 const RUN_LOST = "the map run ends, and nothing of its course goes on";
 const BY_TEAM = "the team holds it for the character, and is what is carried";
@@ -391,9 +391,15 @@ const SKIPPED_OF_JOURNEY = [
     ...row,
     name: row.name.replace("game.run.", "game.journey."),
   })),
-  ...branches(JOURNEY_LOST, "game.journey.world", "game.journey.ruleCounts"),
+  ...branches(
+    JOURNEY_LOST,
+    "game.journey.world",
+    "game.journey.ruleCounts",
+    "game.journey.ruleFaults",
+  ),
   ...skip(
     JOURNEY_LOST,
+    "game.journey.farthest",
     "game.journey.wrap.blowsLeft",
     "game.journey.paused",
     "game.journey.realMsCarry",
@@ -445,7 +451,7 @@ export function faults(fields, skipped) {
 /** The full documents of the current version without a journey, which the older versions read too. */
 export const made = Object.values(DOCUMENTS);
 
-/** Those with a journey, which the current version alone holds. */
+/** Those with a journey, which the test of the current version alone reads. */
 export const withJourneys = [WITH_JOURNEY, ...Object.values(JOURNEY_DOCUMENTS)];
 
 /** The oldest version whose fields are checked; the reader carries versions 24 and 25 too (D-206). */
@@ -514,7 +520,9 @@ const isSkipped = (name) => rowOf(SKIPPED, name) !== undefined;
  *
  * The document alone leaves many fields equal to what a new game holds. For such a field the full
  * documents show that the reader carries it, under the first checked version of the group, in whose
- * file they are carried; a field no full document holds has to show it in the frozen document.
+ * file they are carried; a field no full document holds has to show it in the frozen document. A field
+ * of a journey may also stand in the documents with a journey, which the test of the current version
+ * carries: the reader compares no version where it reads a journey.
  */
 export function checkFieldsOfVersion(frozen, testFile) {
   const { version } = frozen;
@@ -525,11 +533,15 @@ export function checkFieldsOfVersion(frozen, testFile) {
   const full = madeUnder(version);
   const inFull = fieldsOf(full);
   const changing = changingFields([frozen]);
+  const inJourneys = fieldsOf(withJourneys);
+  const shownElsewhere = (name) =>
+    inFull.has(name) ||
+    (name.startsWith("game.journey.") && inJourneys.has(name));
   assert.deepEqual(
     [...fieldsOf([frozen])].filter((name) =>
       isSkipped(name)
         ? changing.has(name)
-        : !changing.has(name) && !inFull.has(name),
+        : !changing.has(name) && !shownElsewhere(name),
     ),
     [],
   );
