@@ -16384,17 +16384,17 @@ The list of items a map keeps out (D-187) holds for the entry alone, so the ingr
 
 ### D-1352 — How does the balance instrument bring out the meat that a program's list „Zabierz” asks for?
 
-Where the list that a stock is to bring out (D-477) asks for meat, itself or as an ingredient of a dish (D-1292), the meat counts as the carcasses it is dressed from, by the numbers that the game's data give „Opraw”, rounded up, with no branch and no chance. A stock run of a candidate that is measured with the cook, and whose map has a creature that leaves such a carcass, brings that carcass out beside what the list „Wynieś” of its program names, and the instrument dresses the carcasses of the stock into meat before it cooks a dish. A list that asks for no meat in either way is brought out as if this rule did not stand.
+Where the list that a stock is to bring out (D-477) asks for meat, itself or as an ingredient of a dish (D-1292), the meat counts as the carcasses of the one kind that gives the fewest pieces of it, by the numbers that the game's data give „Opraw”, rounded up, with no branch and no chance. A stock run of a candidate that is measured with the cook, and whose map has a creature that leaves such a carcass, brings that carcass out beside what the list „Wynieś” of its program names, and the instrument dresses the carcasses of the stock into meat before it cooks a dish. Save for the supplier of a fed attempt, a list that asks for no meat in either way is brought out as if this rule did not stand.
+
+The runs of the supplier of a fed attempt (D-477) bring such carcasses out by the same rule for the meat of the list, and beside them for the meat that the program of its candidate takes on its own list „Zabierz”, itself or as an ingredient of a dish, up to the fill target, whatever the list that the stock is to bring out asks for.
 
 - **Scope:** balance-tools
 - **Based on:** none
 - **Relations:** derives from D-438 · derives from D-477 · derives from D-480 · derives from D-1292 · derives from D-1311 · narrows D-952
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: a list with „pemikan” filled with meat from the wolves of a map measured with the cook, and a list with the soup alone bringing out the stock it brings out without this rule
-  - violates: meat put into the stock that no map run won; a carcass brought out for a list that asks for no meat
+- **Verification:** none
 - **Origin:** none
 
-*Rationale:* The stock is what a player gathers on the maps before a map and never a chest given from above (D-477), so the meat of a dish has to come from a beaten animal. A carcass comes only where the list „Wynieś” asks for it (D-480), and no program of a map before „Pustkowie — rozbity wóz” asks for one, so without this rule „pemikan” never reaches the stock of that map. The rule acts for lists with meat alone, so the results of the other maps do not move by it. Accepted with it: the instrument dresses without the branches of a grown cook, so the meat may cost more there than it costs the player.
+*Rationale:* The stock is what a player gathers on the maps before a map and never a chest given from above (D-477), so the meat of a dish has to come from a beaten animal. A carcass comes only where the list „Wynieś” asks for it (D-480), and no program of a map before „Pustkowie — rozbity wóz” asks for one, so without this rule „pemikan” never reaches the stock of that map. The supplier of a fed attempt fills what its candidate's own program takes (D-477), so where that program takes meat or a dish of it, its carcasses come back also for a list without meat; otherwise the rule acts for lists with meat alone, and the results of the other maps do not move by it. One kind of carcass keeps one count for a list, and the one with the fewest pieces always gives enough. Accepted with it: a map whose creatures leave only a carcass with more pieces gives no meat. Accepted as well: the instrument dresses without the branches of a grown cook, so the meat may cost more there than it costs the player.
 *Rejected:* unknown
 
 ## Judging a program

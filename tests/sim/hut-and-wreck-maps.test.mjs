@@ -1,4 +1,4 @@
-// Zbocze — chata and Pustkowie — rozbity wóz, the last two maps of the cook, which feed the three
+// Zbocze — chata and Pustkowie — rozbity wóz, two maps of the cook, which feed the three
 // residents of a hut and two traders (D-1090): their data, written out here, what the chest may send
 // onto them, what stays off the tile of those fed, whom a portion goes to, and the recipe the first
 // completion by hand alone brings.
