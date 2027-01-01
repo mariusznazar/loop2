@@ -10,7 +10,7 @@ import type { StateStore } from "./state-store.js";
 
 export type JourneyPageEntryOptions = {
   readonly store: Pick<StateStore, "get" | "moment" | "act" | "startJourney">;
-  /** The pick of the switch of Mapy, which the card ticks (D-1470). */
+  /** The pick of the switch of Mapy, which the card ticks (D-325, D-1015). */
   readonly viewer: ViewerMemory;
 };
 

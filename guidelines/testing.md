@@ -188,7 +188,9 @@ podstawione pod starszą, czyta raz na grupę wersji, które czytnik traktuje ta
 w pliku pierwszej sprawdzanej wersji grupy; pole, którego żaden pełny dokument nie ma,
 musi pokazać dokument starszej wersji. Podróż stoi w osobnych pełnych dokumentach
 (`JOURNEY_DOCUMENTS` w `tests/sim/saved-game-documents.mjs`), z których pełne przejście
-wyjmuje tylko miejsca podróży, i tylko dla bieżącej wersji, bo wersje do 49 podróży nie mają. Grupy podaje `GROUPS_FROM` w
+wyjmuje tylko miejsca podróży, i tylko dla bieżącej wersji, bo czytnik, czytając podróż, nie porównuje
+wersji. Wersje do 49 podróży nie mają; wersja 50 ją miała, więc plik jej pól przyjmuje za przeniesione
+także pole, które pokazują dokumenty z podróżą. Grupy podaje `GROUPS_FROM` w
 `tests/sim/carried-fields-fixture.mjs`, a `tests/sim/carried-version-groups.test.mjs`
 pilnuje, że nowa grupa zaczyna się przy każdej wersji, z którą czytnik porównuje wersję
 dokumentu, i że pełne dokumenty, w całości i bez pól, czyta tak samo pod każdą wersją

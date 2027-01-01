@@ -7,7 +7,7 @@ description: Scripts, steps and checks for the pictures of the game's scene (cut
 
 Scripts and an order of steps for a task that adds or changes a picture, a landscape, the light or the
 weather, an effect or a movement of the scene:
-the scene of a map run, the picture band at the top of Siedziba, the picture behind the login card. A
+the scene of a map run or a journey, the picture band at the top of Siedziba, the picture behind the login card. A
 task that draws an icon needs only the section "Icons". The
 scripts read and write PNG with Node.js alone, so there is nothing to install. Run every command
 below in the repository's root.
@@ -25,7 +25,7 @@ does not wait for the human; only the human changes the colour of the cold layer
 `guidelines/styleguide-browser-view.md`. The second gives the style of a new drawing, in which the
 craftsman follows the mage and the bear and the fox follow the wolf.
 
-The scene of a map run is one canvas that three.js draws (D-550). The light of the scene falls on what
+The scene of a map run or a journey is one canvas that three.js draws (D-550). The light of the scene falls on what
 the canvas draws, the frost and the specks of light left out, and no picture file holds it (D-315).
 Each kind of place has a still picture of 336 × 152 px (D-551), the sky, the ground and the landscape
 in full light. The examples below take that of the forest, `assets/sprites/forest-scene.png`, as the

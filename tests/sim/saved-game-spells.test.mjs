@@ -258,7 +258,7 @@ test("Otulina and the nature energy of a result load at the edges of their range
 // D-206: the document of version 14 is discarded whole, whatever it holds; its map runs and the results
 // of their encounters hold no Otulina and the results no nature energy and no order of the turns, and its
 // record of a manual map run no minutes of „Otul”, „Wyczuj” or „Odnów”. Version 15 is the one after it,
-// and versions 17 to 49 are earlier versions the current version 51 refuses too.
+// and versions 17 to 50 are earlier versions the current version 51 refuses too.
 test("a document of version 14 is refused as version, whatever its game holds", () => {
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"
   assert.equal(SAVED_GAME_VERSION, 51);
@@ -407,7 +407,7 @@ test("a document of version 14 is refused as version, whatever its game holds", 
     { ...documentWithSpells(), version: 43 },
     "version",
   );
-  for (const version of [44, 45, 46, 47, 48, 49])
+  for (const version of [44, 45, 46, 47, 48, 49, 50])
     assertRefused(
       `the game of the current version held under version ${version}`,
       { ...documentWithSpells(), version },

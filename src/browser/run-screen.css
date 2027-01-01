@@ -543,23 +543,23 @@
 }
 
 /*
- * The end-of-run window over the screen of a map run (D-368, D-132, D-122, D-188, D-44, D-39, D-46,
- * D-40, D-499): a block over the screen, a column on `panel` with its text in `text`, a frame in
- * `accent`, rounded corners and the shadow of the token file, as wide as the content column of the
- * screen it covers and no taller than 80vh, so that it leaves the menu bar and the row under it
- * visible in a window 720 px high and in the one column of the phone layout. The height is a layout
- * dimension (D-43); 80vh was chosen and checked in a real browser. It is a dense place, so its three
- * parts take that place's padding. At the top „Koniec przejścia”, a group heading, over the title,
- * in the size of a title in `text-strong`, or in `positive` after a completion, and „✕” beside the
- * two; in the middle the part that scrolls, with its sections parted by a line in `divider`, their
- * names section headings with no card, the window being a block already; at the bottom the buttons,
- * which stay in sight while the middle scrolls (in the phone layout three or more „Otwarte: …” scroll
- * in a box of their own, below). The last
- * minutes and the paragraph of the last encounter are chronicle text, so they stand in Geist Mono
- * (D-46) with the rows of the chronicle. The bar of time is a track in `highlight` with each piece
- * filled in `text` (D-368) and a gap of `--frame-width` between pieces, four bar widths high, 8 px, as
- * the bars of the game stand in a multiple of `--bar-width`; a piece is as long as its share of
- * the minutes, which the window gives in `--percent`.
+ * The end-of-run window over the screen of a map run or of a journey (D-368, D-132, D-122, D-188,
+ * D-44, D-39, D-46, D-40, D-499): a block over the screen, a column on `panel` with its text in
+ * `text`, a frame in `accent`, rounded corners and the shadow of the token file, as wide as the
+ * content column of the screen it covers and no taller than 80vh, so that it leaves the menu bar and
+ * the row under it visible in a window 720 px high and in the one column of the phone layout. The
+ * height is a layout dimension (D-43); 80vh was chosen and checked in a real browser. It is a dense
+ * place, so its three parts take that place's padding. At the top „Koniec przejścia” or „Koniec
+ * podróży”, a group heading, over the title, in the size of a title in `text-strong`, or in `positive`
+ * after a completion, and „✕” beside the two; in the middle the part that scrolls, with its sections
+ * parted by a line in `divider`, their names section headings with no card, the window being a block
+ * already; at the bottom the buttons, which stay in sight while the middle scrolls (in the phone
+ * layout three or more „Otwarte: …” scroll in a box of their own, below). The last minutes and the
+ * paragraph of the last encounter are chronicle text, so they stand in Geist Mono (D-46) with the rows
+ * of the chronicle. The bar of time is a track in `highlight` with each piece filled in `text` (D-368)
+ * and a gap of `--frame-width` between pieces, four bar widths high, 8 px, as the bars of the game
+ * stand in a multiple of `--bar-width`; a piece is as long as its share of the minutes, which the
+ * window gives in `--percent`.
  */
 .end-window {
   display: flex;
@@ -1274,21 +1274,22 @@
 }
 
 /*
- * The world area of the screen of a map run (D-311): the scene at the top, a picture with nothing in it
- * the keyboard or a click reaches and no text on it or over it but the words of the badge over the
- * character's head (D-272, D-321, D-320); in a card of its own the drawing of the map and the line of a
- * tile under it, in `text` as the numbers of a tile are content to read (D-19). The other parts keep the
- * rules of their DOM modules.
+ * The world area of the screen of a map run or of a journey (D-311, D-1473): the scene at the top, a
+ * picture with nothing in it the keyboard or a click reaches and no text on it or over it but the
+ * words of the badge over the character's head (D-272, D-321, D-320); in a card of its own the drawing
+ * of the map and the line of a tile under it, in `text` as the numbers of a tile are content to read
+ * (D-19). The other parts keep the rules of their DOM modules.
  *
  * The scene (D-349, D-551, D-552) is a frame that holds a canvas or, where the canvas does not show,
- * the still picture of the landscape of the map's kind, and over the canvas the page elements: the
- * flying icon on its plaque, the plaques of a discovery and the badge. The frame has two sizes, once
- * and twice 336 × 152 px, and never a fraction of it (D-349): the computer layout draws 672 × 304 px
- * and so does the phone layout where it holds it; the block `@media (width < 707px)` below draws the
- * smaller. The frame keeps its size and never shrinks; its place, the element around it, centres it and
- * clips what of it the place cannot hold, so where a few pixels of the width are missing the two sides
- * are cropped evenly, a picture cropped and not scrolled. The frame isolates its layers, so what they
- * blend with is what lies under them in the scene and nothing else on the page.
+ * the still picture of the landscape of the map's kind, on a journey that of the land of the
+ * character's tile, and over the canvas the page elements: the flying icon on its plaque, the plaques
+ * of a discovery and the badge. The frame has two sizes, once and twice 336 × 152 px, and never a
+ * fraction of it (D-349): the computer layout draws 672 × 304 px and so does the phone layout where it
+ * holds it; the block `@media (width < 707px)` below draws the smaller. The frame keeps its size and
+ * never shrinks; its place, the element around it, centres it and clips what of it the place cannot
+ * hold, so where a few pixels of the width are missing the two sides are cropped evenly, a picture
+ * cropped and not scrolled. The frame isolates its layers, so what they blend with is what lies under
+ * them in the scene and nothing else on the page.
  */
 .scene-place {
   display: flex;
@@ -1621,8 +1622,9 @@
 /*
  * The window of the large map (D-1100) in the middle of the screen, in the look of „Autorzy grafiki”
  * (credits.css). Its sides follow the window of the browser, none fixed: the drawing takes all the room
- * between the heading and the line of a tile and keeps its proportions in it, so no map scrolls. The
- * width goes by the height of the browser window too, since the maps are not much wider than tall.
+ * between the heading and the line of a tile, on a journey less the legend of the lands over that
+ * line, and keeps its proportions in it, so no map scrolls. The width goes by the height of the
+ * browser window too, since the maps are not much wider than tall.
  */
 .over-screen-middle.map-window {
   width: min(90vh, calc(100vw - 2 * var(--space-s)));

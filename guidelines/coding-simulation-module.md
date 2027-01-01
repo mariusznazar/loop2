@@ -81,6 +81,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/ground.ts` | copy | — |
 | `src/browser/sim/hex.ts` | copy | — |
 | `src/browser/sim/hints.ts` | copy | — |
+| `src/browser/sim/journey-opening.ts` | copy | — |
 | `src/browser/sim/journey-paths.ts` | copy | — |
 | `src/browser/sim/journey-tiles.ts` | copy | — |
 | `src/browser/sim/journey-world.ts` | copy | — |
@@ -101,6 +102,7 @@ sekcja „A rebuild of the simulation” w `.claude/skills/loop2-balance/SKILL.m
 | `src/browser/sim/mending.ts` | copy | — |
 | `src/browser/sim/new-condition.ts` | copy | — |
 | `src/browser/sim/now-next.ts` | copy | — |
+| `src/browser/sim/outing.ts` | copy | — |
 | `src/browser/sim/pick-reading.ts` | copy | — |
 | `src/browser/sim/piece-keeping.ts` | copy | — |
 | `src/browser/sim/pieces.ts` | copy | — |

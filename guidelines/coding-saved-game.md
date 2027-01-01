@@ -112,7 +112,8 @@ samego dokumentu między sobą, która nie czyta danych gry — minuta przebiegu
 zapisana dwa razy, suma minut na czynności równa minucie przebiegu, najdłuższa
 passa nie mniejsza od bieżącej i nie większa od minuty, licznik minut, przez które
 karmieni na mapie są najedzeni (D-136), nie większy od minuty, a jego najdłuższy
-ciąg nie mniejszy od bieżącego i nie większy od minuty, liczba ukończonych
+ciąg nie mniejszy od bieżącego i nie większy od minuty, najdalsze pole podróży
+nie bliżej obozu niż to, na którym stoi postać, liczba ukończonych
 przebiegów pętli mniejsza od numeru przebiegu, krok ruchu na pole sąsiednie
 postaci, wpłata do skrzyni w granicach planu wynoszenia, ranga tylko w drzewie,
 które trzyma Zrozumienie tego dokumentu, archetyp postaci tylko taki, jaki
