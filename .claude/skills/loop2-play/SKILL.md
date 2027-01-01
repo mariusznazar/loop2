@@ -160,9 +160,9 @@ compose a state with that map in `solvedMaps` (section "Compose a game state").
    frame by frame, set the clock of the browser on an empty page before the game is open: go to
    `about:blank`, call `page.clock.install()` there and only then go to the address of the journey
    (section "Hold the clock" says why). On the screen of the journey call `page.clock.pauseAt` with a
-   time a minute ahead, click „Wznów”, and take a screenshot of `.scene` after each
-   `page.clock.runFor(50)`; end with `page.clock.resume()`, since the browser answers no further
-   command while its clock stands.
+   time a minute ahead, click „Wznów”, and take a screenshot of
+   `.journey-screen .scene` after each `page.clock.runFor(50)`; end with `page.clock.resume()`,
+   since the browser answers no further command while its clock stands.
    „Pauza” half way holds the passage. The landscape stands at once, with no passage, after a load, a
    return to the screen or to the tab, and under reduced motion.
 5. **Bring it to an end.** The character returns when a rule with „Idź — obóz” leads it onto the camp
@@ -685,7 +685,9 @@ before the game is open, never on a page with the game: `page.clock.install` fir
 the running page to 1970 and the right time only in a step after it, and the game reads the clock
 every 200 ms, so a reading between the two steps makes it catch up 57 years of the camp, which burns
 the sticks of its campfire (D-242). With a map run going and its tutorial closed, write the script and
-run it; `2300` is the number of milliseconds the game goes on after „Wznów”, to the moment you want:
+run it on the screen of that map run, where the script starts: it goes to Siedziba and comes back by
+„Wróć do przejścia”. `2300` is the number of milliseconds the game goes on after „Wznów”, to the
+moment you want:
 
 ```sh
 cat > .playwright-cli/held-clock.js <<'EOF'
