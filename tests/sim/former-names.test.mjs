@@ -98,6 +98,7 @@ const REGISTER = {
     "reforge",
     "feed",
     "dress",
+    "walkToCamp",
   ],
   conditions: [
     "always",

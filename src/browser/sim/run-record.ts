@@ -5,6 +5,7 @@ import type {
   MapRun,
   MinuteKind,
   MinutesByAction,
+  OutingRun,
   RunRecord,
 } from "./types.js";
 
@@ -57,7 +58,9 @@ export function recordOf(run: RunRecord): RunRecord {
  * What the character is doing at the start of the game minute that follows `before`: a fight while
  * one goes on, else the kind of the action of its current activity, else a wait.
  */
-export function minuteKind(before: MapRun): MinuteKind {
+export function minuteKind(
+  before: Pick<MapRun, "activeCombat" | "current">,
+): MinuteKind {
   if (before.activeCombat) return "combat";
   const activity = before.current?.activity;
   // The pick starts no combat action outside a fight, and the load refuses an activity that holds one.
@@ -72,8 +75,8 @@ export function minuteKind(before: MapRun): MinuteKind {
  */
 export function nextRecord(
   record: RunRecord,
-  before: MapRun,
-  after: MapRun,
+  before: OutingRun,
+  after: OutingRun,
 ): RunRecord {
   const kind = minuteKind(before);
   return {

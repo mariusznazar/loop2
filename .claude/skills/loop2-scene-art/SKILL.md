@@ -299,8 +299,8 @@ a pixel.
 
 Each action outside a fight, other than „Zbierz” and „Obchód”, shows a movement (D-720). Actions may share
 a movement and a held thing, as the four „Zaklnij” show those of „Otul”, and „Idź”, „Idź — ognisko”,
-„Idź — piec” and „Idź — wędrowcy” go in the ordinary step, the sheet `run`, with the weapon in the hand
-and no other thing. A new action adds its row in `DOING_PLAYS`,
+„Idź — piec”, „Idź — wędrowcy” and „Idź — obóz” go in the ordinary step, the sheet `run`, with the weapon
+in the hand and no other thing. A new action adds its row in `DOING_PLAYS`,
 under the kind of the action, and, where no movement of the data suits it:
 
 1. a described movement in `DOING_MOVEMENTS`, with `still` naming an image that shows the thing in the

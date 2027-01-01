@@ -1,6 +1,6 @@
 import type { MapDef } from "./data/map-defs.js";
 import { MAPS } from "./data/maps.js";
-import type { MapRun } from "./types.js";
+import type { Ground, MapRun } from "./types.js";
 
 /** What the count of the quiet before an attack reads of a map run. */
 type Quiet = Pick<MapRun, "minute" | "attackCooldownStart" | "lastCombat">;
@@ -23,15 +23,17 @@ export function minutesToPossibleAttack(
 
 /**
  * Whether fewer than `minutes` game minutes are left to the first minute in which the map can draw an
- * attack (D-376): never on a map with no attacks; among several creatures the shortest quiet counts.
+ * attack (D-376): never on a map with no attacks and never on a journey; among several creatures the
+ * shortest quiet counts.
  * `null` in a fight, whose last fight has no result yet, where there is nothing to ask about.
  * Draws nothing, so a seed gives the same attacks whether a program reads this or not.
  */
 export function attackPossibleWithin(
-  run: Quiet & Pick<MapRun, "mapId">,
+  run: Quiet & Ground,
   minutes: number,
 ): boolean | null {
   if (run.lastCombat !== null && run.lastCombat.result === null) return null;
+  if ("world" in run) return false;
   const map: MapDef = MAPS[run.mapId];
   return (map.attackers ?? []).some(
     (attacker) =>

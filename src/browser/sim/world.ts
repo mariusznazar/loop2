@@ -2,16 +2,16 @@ import { CAMPFIRE } from "./data/campfire.js";
 import { FURNACE } from "./data/furnace.js";
 import { ITEMS } from "./data/items.js";
 import type { MapDef } from "./data/map-defs.js";
+import { groundMinute, type GroundTiles } from "./ground.js";
 import { sameHex } from "./hex.js";
-import type { BurningItem, Campfire, Furnace, Hex, Tile } from "./types.js";
+import type { BurningItem, Campfire, Furnace, Hex } from "./types.js";
 
 /** What of the map run changes as the world passes a game minute. */
 export type World = {
   campfires: Campfire[];
   burningItems: BurningItem[];
   furnace: Furnace | null;
-  tiles: Tile[];
-};
+} & GroundTiles;
 
 /**
  * The warmth a minute on the tile `at`: each campfire burning there, each item burning there and
@@ -79,36 +79,24 @@ export function campfireMinute<
 /**
  * The world in game minute `minute`, steps 3–4 of D-71. What burns loses a minute: a campfire at
  * 0 minutes is extinguished and stays on its tile (`campfireMinute`), an item at 0 minutes is gone,
- * and the furnace burns or its embers pass (`furnaceMinute`). Then, for each
- * resource of the map whose renewal time `minute` is a whole multiple of, every tile holding that
- * resource below the map's stock per tile gains one piece; a tile at 0 pieces keeps its resource.
- * A resource the map gives no renewal time does not renew.
+ * and the furnace burns or its embers pass (`furnaceMinute`). Then the tiles renew (`groundMinute`).
  */
-export function worldMinute(world: World, map: MapDef, minute: number): World {
+export function worldMinute(
+  world: World,
+  map: MapDef | null,
+  minute: number,
+): World {
   const campfires = world.campfires.map(campfireMinute);
   const burningItems = world.burningItems
     .map((burning) => ({ ...burning, minutesLeft: burning.minutesLeft - 1 }))
     .filter((burning) => burning.minutesLeft > 0);
 
-  const renewing = map.resources.filter(
-    (resource) =>
-      resource.renewMinutes !== undefined &&
-      minute % resource.renewMinutes === 0,
-  );
-  const tiles =
-    renewing.length === 0
-      ? world.tiles
-      : world.tiles.map((tile) => {
-          let stock = tile.stock;
-          for (const resource of renewing) {
-            const pieces = stock[resource.id];
-            if (pieces !== undefined && pieces < resource.stock)
-              stock = { ...stock, [resource.id]: pieces + 1 };
-          }
-          return stock === tile.stock ? tile : { ...tile, stock };
-        });
-
   const furnace = world.furnace && furnaceMinute(world.furnace);
 
-  return { campfires, burningItems, furnace, tiles };
+  return {
+    campfires,
+    burningItems,
+    furnace,
+    ...groundMinute(world, map, minute),
+  };
 }

@@ -591,10 +591,11 @@ export function checkAction(
       return { kind: "flintCampfire" };
     case "lanternCampfire":
       return { kind: "lanternCampfire" };
-    // The actions on the furnace and the walk to those fed name nothing: a map has one furnace and
-    // one tile of those fed.
+    // The actions on the furnace, the walk to those fed and the walk to the camp name nothing: a map
+    // has one furnace and one tile of those fed, and a journey one camp.
     case "walkToFurnace":
     case "walkToWanderers":
+    case "walkToCamp":
     case "lightFurnace":
     case "rekindleFurnace":
       return { kind };

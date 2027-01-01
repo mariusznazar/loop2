@@ -13,7 +13,7 @@ import { BALANCE } from "./data/balance.js";
 import { MAPS, type MapId } from "./data/maps.js";
 import { programOf, type GameResult } from "./game.js";
 import { teamAfterDeath } from "./resurrection.js";
-import { runOfLoop } from "./loop-state.js";
+import { isAtCamp, runOfLoop } from "./loop-state.js";
 import { mapRunEnded } from "./run-end.js";
 import { plainProgram } from "./program-functions.js";
 import { mapProgramById, rowProgram } from "./programs.js";
@@ -172,7 +172,8 @@ function runOrWait(
  * loop starts with waiting from `realMs`, and the character stays at the camp as it is, its action
  * under way included (D-243). The rule counts and the program they stand beside stay as they were, and
  * no event leaves. A map unknown, a character the team does not list or one that has not completed
- * the map, one in an earning loop or in the manual map run, and a number that is no map program's of the list are refused with the very state.
+ * the map, one in an earning loop, in the manual map run or on a journey, and a number that is no map
+ * program's of the list are refused with the very state.
  */
 export function startLoop(
   state: GameState,
@@ -189,7 +190,7 @@ export function startLoop(
     !character ||
     !character.completedMaps.includes(mapId) ||
     Object.hasOwn(state.loops, characterId) ||
-    state.run?.character.id === characterId
+    !isAtCamp(state, characterId)
   )
     return refused;
   const chosen =
@@ -654,7 +655,8 @@ type Place =
   | { in: "loop"; endMinute: number }
   /** At the camp, its earning loop waiting for its whole set. */
   | { in: "waiting"; isWhole: WholeSetCheck }
-  | { in: "manualRun" }
+  /** In the manual map run or on a journey, whose minutes this pass does not count. */
+  | { in: "away" }
   | { in: "camp" };
 
 /**
@@ -698,7 +700,7 @@ function passTogether(
   const ids = state.team.characters.map(({ id }) => id);
   const places = ids.map((id): Place => {
     if (Object.hasOwn(state.loops, id)) return runOn(id, 0);
-    return { in: state.run?.character.id === id ? "manualRun" : "camp" };
+    return { in: isAtCamp(state, id) ? "camp" : "away" };
   });
   let frame = campFrame(current);
   for (let minute = 1; minute <= minutes; minute += 1) {

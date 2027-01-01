@@ -11,6 +11,7 @@ import type { MapId } from "./data/maps.js";
 import type { ResourceId } from "./data/resources.js";
 import type { Traits } from "./data/traits.js";
 import type { BranchId, SkillId } from "./data/skills.js";
+import type { JourneyWorld } from "./journey-world.js";
 import type { Piece } from "./pieces.js";
 
 export type CharacterSkills = Partial<
@@ -130,6 +131,8 @@ export type Action = Markable<
   | { kind: "walkToCampfire" }
   | { kind: "walkToFurnace" }
   | { kind: "walkToWanderers" }
+  /** „Idź — obóz”: on a journey, a step toward the camp it set off from. */
+  | { kind: "walkToCamp" }
   /** „Nakarm — {jedzenie}”: gives a portion of the item to the hungriest of those fed (D-1091). */
   | { kind: "feed"; item: ItemId }
   | { kind: "gather"; resource: ResourceId }
@@ -703,18 +706,28 @@ export type DeathCause = "cold" | "hunger" | "combat";
 /** The end of a map run in the character's death. */
 export type Death = { minute: number; cause: DeathCause };
 
-/** The end of a map run in a completion: the map's solving condition met. */
+/** The good end of a run: the solving condition of the map met, or the return to the camp from a journey. */
 export type Completion = { minute: number };
 
-export type MapRun = {
-  practice: Practice;
+/** What a run on a game map goes over: the map, whose data hold its rules, and its tiles. */
+export type MapGround = {
   mapId: MapId;
+  /** Row-major: row 0 col 0, row 0 col 1, ... */
+  tiles: Tile[];
+};
+
+/** What a journey goes over: a world with no bounds and no list of tiles (D-1160). */
+export type JourneyGround = { world: JourneyWorld };
+
+export type Ground = MapGround | JourneyGround;
+
+/** Everything of a run but the ground it goes over: a journey holds the very same (D-71). */
+export type RunBody = {
+  practice: Practice;
   /** uint32 */
   seed: number;
   /** Game minutes since the start; 0 at start. */
   minute: number;
-  /** Row-major: row 0 col 0, row 0 col 1, ... */
-  tiles: Tile[];
   character: RunCharacter;
   /**
    * For each counted item made or extracted in this map run that still counts as made or extracted
@@ -813,9 +826,20 @@ export type MapRun = {
   defeatedAttacks: number;
   /** Set once the character dies; then no game minute passes. */
   death: Death | null;
-  /** Set once the map run meets the solving condition of its map; then no game minute passes. */
+  /**
+   * Set once the map run meets the solving condition of its map, or the character of a journey enters
+   * the tile of the camp; then no game minute passes.
+   */
   completion: Completion | null;
 };
+
+export type MapRun = MapGround & RunBody;
+
+/** A run that crosses the unbounded world of a journey in place of a game map. */
+export type JourneyRun = JourneyGround & RunBody;
+
+/** A run of either kind, for the rules that hold on a game map and on a journey alike. */
+export type OutingRun = MapRun | JourneyRun;
 
 /**
  * How a death was settled: the use of the resurrection it spent, with the uses spent after it (from
@@ -909,6 +933,23 @@ export type RunRecord = Pick<
   GameMapRun,
   "longestStreak" | "longestFedStreak" | "minutesByAction" | "enteredWith"
 >;
+
+/**
+ * The journey of a character, going on, paused or ended and waiting for „Restart” or „Zakończ”: one
+ * value with all that belongs to it, so that beside it a manual map run keeps the fields of the game
+ * state, such as `ruleCounts` and `paused`, for itself.
+ */
+export type GameJourney = JourneyRun &
+  RunRecord &
+  Pick<GameMapRun, "copy" | "bringPlan" | "deposited" | "deathSettlement"> & {
+    /** Starts per rule of the copy in this journey. */
+    ruleCounts: Record<RuleId, number>;
+    paused: boolean;
+    /** What the last game minute of a discovery revealed; null once the player moves on. */
+    discovery: Understanding | null;
+    /** Scaled real ms not yet a game minute, 0 <= x < 1000. */
+    realMsCarry: number;
+  };
 
 /**
  * How a judging's map run on one seed ended (D-439): the map solved, the character dead of `cause`
@@ -1101,6 +1142,11 @@ export type GameState = {
   nextCharacterId: CharacterId;
   /** null = no map run. */
   run: GameMapRun | null;
+  /**
+   * The one journey of the game; absent without one. The saved document leaves it out for now
+   * (`savedGame`), so a game loaded holds none.
+   */
+  journey?: GameJourney;
   /** Seed of the latest send; INITIAL_SEED at start. */
   lastSeed: number;
   paused: boolean;

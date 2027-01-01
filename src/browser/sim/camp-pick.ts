@@ -56,6 +56,7 @@ import type {
   GameState,
   Hex,
   JoinedCondition,
+  MapGround,
   Program,
   Team,
 } from "./types.js";
@@ -164,7 +165,8 @@ export function campView(
     attackCooldownStart: 0,
     lastCombat: null,
     // The camp is on no map, so the view holds no map id; no condition of a camp program reads one.
-  } satisfies Omit<RunView, "mapId"> as RunView;
+  } satisfies Pick<MapGround, "tiles"> &
+    Pick<RunView, keyof RunView> as RunView;
 }
 
 /** A shortage of an item: too few pieces held, or enough but for what the player leaves (D-1008). */

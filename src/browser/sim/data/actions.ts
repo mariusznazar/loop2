@@ -104,9 +104,14 @@ export type ActionDef = {
   question?: string;
   /**
    * The event that reveals the action to the player; absent for an action the Understanding holds
-   * from the start of a new game.
+   * from the start of a new game, and for one with `notRevealedYet`.
    */
   revealedBy?: Revelation;
+  /**
+   * Present for an action that no event reveals yet: no Understanding holds it, so no pick offers it
+   * and a rule with it is passed over (D-126).
+   */
+  notRevealedYet?: true;
   /**
    * The nature energy the action costs: a spell. The character can start it with at least this much
    * energy, and the energy is taken when the action finishes, together with the pieces it uses.
@@ -292,6 +297,17 @@ export const ACTIONS = {
     icon: "walk-to-wanderers",
     plate: "move",
     description: "Idzie do podopiecznych na mapie.",
+  },
+  walkToCamp: {
+    label: "Idź — obóz",
+    group: "move",
+    status: "Idzie do obozu",
+    minutes: null,
+    addsToBackpack: "none",
+    notRevealedYet: true,
+    icon: "walk-to",
+    plate: "move",
+    description: "Idzie do obozu, z którego postać wyruszyła w podróż.",
   },
   gather: {
     label: "Zbierz",

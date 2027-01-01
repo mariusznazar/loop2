@@ -138,6 +138,7 @@ test("the actions stand in seven named groups, in the order of the data", () => 
     "walkToCampfire",
     "walkToFurnace",
     "walkToWanderers",
+    "walkToCamp",
   ]);
   assert.deepEqual(valuesOf(groups, "gather"), [
     "gather",

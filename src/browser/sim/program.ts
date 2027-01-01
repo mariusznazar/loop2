@@ -11,6 +11,7 @@ import {
   resourcesLie,
 } from "./character.js";
 import { campfireSticks, natureEnergyCost } from "./action-price.js";
+import { walkToCampRefusal } from "./camp-walk.js";
 import { attackPossibleWithin } from "./attack-cooldown.js";
 import {
   combatItem,
@@ -29,7 +30,7 @@ import { ITEMS, type ItemId } from "./data/items.js";
 import { equipRefusal } from "./equipping.js";
 import { type Piece } from "./pieces.js";
 import { keptPieceByPiece } from "./piece-keeping.js";
-import { hexDistance, neighbours, tileAt } from "./hex.js";
+import { groundTile, tilesBeside, unrevealedWithin } from "./ground.js";
 import { RESOURCES, type ResourceId } from "./data/resources.js";
 import { wrapLeft } from "./spells.js";
 import { placeHasEmptySlot } from "./gear-places.js";
@@ -90,41 +91,41 @@ import type {
   CharacterSkills,
   Condition,
   ConditionContext,
+  Ground,
   GroupId,
   JoinedCondition,
-  MapRun,
   Program,
   ProgramKind,
   ProgramRule,
   RuleId,
+  RunBody,
   RunCharacter,
 } from "./types.js";
 
-/** The part of a map run the program reads: never the generator, never the current activity. */
-export type RunView = Pick<
-  MapRun,
-  | "tiles"
-  | "character"
-  | "campfires"
-  | "furnace"
-  | "fed"
-  | "body"
-  | "natureEnergy"
-  | "hasNatureEnergy"
-  | "wrap"
-  | "dish"
-  | "mapId"
-  | "minute"
-  | "attackCooldownStart"
-  | "lastCombat"
-> & {
-  /**
-   * The effects that stay on the creature, at most one of a kind, in a turn of an encounter; absent
-   * outside one, so of the signs of the rules only those of the defence, read after the character's
-   * first turn, know of them (D-309).
-   */
-  lasting?: Partial<Record<LastingEffect["kind"], LastingEffect>>;
-};
+/** The part of a run the program reads: never the generator, never the current activity. */
+export type RunView = Ground &
+  Pick<
+    RunBody,
+    | "character"
+    | "campfires"
+    | "furnace"
+    | "fed"
+    | "body"
+    | "natureEnergy"
+    | "hasNatureEnergy"
+    | "wrap"
+    | "dish"
+    | "minute"
+    | "attackCooldownStart"
+    | "lastCombat"
+  > & {
+    /**
+     * The effects that stay on the creature, at most one of a kind, in a turn of an encounter; absent
+     * outside one, so of the signs of the rules only those of the defence, read after the character's
+     * first turn, know of them (D-309).
+     */
+    lasting?: Partial<Record<LastingEffect["kind"], LastingEffect>>;
+  };
 
 /**
  * The steps „Wyczuj” reaches from the character's tile: the data's radius and one more for each rank of
@@ -183,12 +184,12 @@ export function onStep(value: number, number: ConditionNumber): number {
 }
 
 function revealedHere(run: RunView): boolean {
-  return tileAt(run.tiles, run.character.at)?.revealed === true;
+  return groundTile(run, run.character.at)?.revealed === true;
 }
 
 /** The stock of a resource on the character's tile; an unrevealed tile counts as empty. */
 export function stockHere(run: RunView, resource: ResourceId): number {
-  const here = tileAt(run.tiles, run.character.at);
+  const here = groundTile(run, run.character.at);
   if (!here || !here.revealed) return 0;
   return here.stock[resource] ?? 0;
 }
@@ -352,17 +353,6 @@ function lackingNeeded(
 }
 
 /**
- * Whether an unrevealed tile lies within `radius` steps of the character's tile, which counts as one
- * of them (D-25): where none does, „Wyczuj” has nothing to reveal.
- */
-function unrevealedWithin(run: RunView, radius: number): boolean {
-  return run.tiles.some(
-    (tile) =>
-      !tile.revealed && hexDistance(tile.at, run.character.at) <= radius,
-  );
-}
-
-/**
  * Why „Odnów — {rzecz}” cannot renew `item` now: null where it can. The spell has one reason,
  * „nic do naprawy”, for an empty main hand, another item in it and a piece of `item` in it that has lost
  * no blow; it has no threshold of lost blows, as „Napraw” has. `item` is a target of the action, so its
@@ -418,19 +408,24 @@ function worldRefusal(run: RunView, action: Action): string | null {
     case "wrap":
       return wrapLeft(run) === null ? null : "otulina trwa";
     case "sense":
-      return unrevealedWithin(run, senseRadius(run.character.skills))
+      // With every tile within reach revealed „Wyczuj” has nothing to reveal (D-25).
+      return unrevealedWithin(
+        run,
+        run.character.at,
+        senseRadius(run.character.skills),
+      )
         ? null
         : "wokół wszystko odkryte";
     case "renew":
       return renewRefusal(run.character, action.item);
     case "explore": {
-      const here = tileAt(run.tiles, run.character.at);
+      const here = groundTile(run, run.character.at);
       return here !== undefined && !here.revealed
         ? null
         : "kafelek już odkryty";
     }
     case "wander":
-      return neighbours(run.tiles, run.character.at).length > 0
+      return tilesBeside(run, run.character.at).length > 0
         ? null
         : "nie ma dokąd iść";
     case "walkTo": {
@@ -447,6 +442,8 @@ function worldRefusal(run: RunView, action: Action): string | null {
     }
     case "walkToWanderers":
       return walkToFedRefusal(run);
+    case "walkToCamp":
+      return walkToCampRefusal(run);
     case "walkToFurnace": {
       const target = furnaceTarget(run);
       if (target === null) return "nie ma tu pieca";

@@ -1,7 +1,8 @@
 import { movesCharacter, type MoveAction } from "./action-kinds.js";
 import { BALANCE } from "./data/balance.js";
 import { campfiresStarted } from "./cooking.js";
-import { neighbours, tileAt } from "./hex.js";
+import { stepToCamp } from "./camp-walk.js";
+import { groundTile, tilesBeside } from "./ground.js";
 import { chooseActivity } from "./program.js";
 import { nextRandom } from "./random.js";
 import { actionMinutes, actionTarget, dataMinutes } from "./skills.js";
@@ -17,6 +18,7 @@ import type {
   Activity,
   CurrentActivity,
   Hex,
+  JourneyRun,
   MapRun,
   Program,
 } from "./types.js";
@@ -29,22 +31,25 @@ export type ActivityStartedEvent = {
   stepTo: Hex | null;
 };
 
+/** A run at the moment of a start: what it did before is no matter. */
+type StartingRun = Omit<MapRun, "current"> | Omit<JourneyRun, "current">;
+
 /** The tile a move steps onto, the minutes that tile takes and the wander generator after the choice. */
 type Step = { stepTo: Hex; minutes: number; wanderRandom: number };
 
-function stepOnto(run: Omit<MapRun, "current">, next: Hex): Step {
+function stepOnto(run: StartingRun, next: Hex): Step {
   return {
     stepTo: { ...next },
-    minutes: tileAt(run.tiles, next)!.stepMinutes,
+    minutes: groundTile(run, next)!.stepMinutes,
     wanderRandom: run.wanderRandom,
   };
 }
 
 /** The first step of `action`, which can start in `run`, so what it walks to is there. */
-function stepOf(run: Omit<MapRun, "current">, action: MoveAction): Step {
+function stepOf(run: StartingRun, action: MoveAction): Step {
   switch (action.kind) {
     case "wander": {
-      const around = neighbours(run.tiles, run.character.at);
+      const around = tilesBeside(run, run.character.at);
       const unrevealed = around.filter((tile) => !tile.revealed);
       const candidates = unrevealed.length > 0 ? unrevealed : around;
       const draw = nextRandom(run.wanderRandom);
@@ -59,6 +64,8 @@ function stepOf(run: Omit<MapRun, "current">, action: MoveAction): Step {
       return stepOnto(run, furnaceTarget(run)!.next);
     case "walkToWanderers":
       return stepOnto(run, fedTarget(run)!.next);
+    case "walkToCamp":
+      return stepOnto(run, stepToCamp(run.character.at));
   }
 }
 
@@ -68,7 +75,7 @@ function stepOf(run: Omit<MapRun, "current">, action: MoveAction): Step {
  * character's skills as the place where it stands lets them act (D-120).
  */
 export function startActivity(
-  run: Omit<MapRun, "current">,
+  run: StartingRun,
   program: Program,
 ): {
   current: CurrentActivity;

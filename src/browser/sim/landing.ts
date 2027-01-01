@@ -31,7 +31,13 @@ import {
   rekindledFurnace,
 } from "./furnace.js";
 import { suppressedHere } from "./surroundings.js";
-import type { Action, CharacterSkills, MapRun, RunCharacter } from "./types.js";
+import type {
+  Action,
+  CharacterSkills,
+  Ground,
+  MapRun,
+  RunCharacter,
+} from "./types.js";
 
 /**
  * The character after „Wyrzuć — {rzecz}” (D-484), or null where the backpack holds no piece of `item`.
@@ -166,25 +172,25 @@ type FurnaceUse = Extract<
 >;
 
 /** What the end of an action of the character on the campfire, the furnace or the backpack changes. */
-export type Landing = Pick<
-  MapRun,
-  | "mapId"
-  | "character"
-  | "madeHereCounts"
-  | "body"
-  | "natureEnergy"
-  | "wrap"
-  | "warmMeal"
-  | "dish"
-  | "fed"
-  | "campfires"
-  | "burningItems"
-  | "furnace"
-  | "pieceRandom"
-  | "flintRandom"
-  | "cookingRandom"
-  | "dressingRandom"
->;
+export type Landing = Ground &
+  Pick<
+    MapRun,
+    | "character"
+    | "madeHereCounts"
+    | "body"
+    | "natureEnergy"
+    | "wrap"
+    | "warmMeal"
+    | "dish"
+    | "fed"
+    | "campfires"
+    | "burningItems"
+    | "furnace"
+    | "pieceRandom"
+    | "flintRandom"
+    | "cookingRandom"
+    | "dressingRandom"
+  >;
 
 /**
  * The warm meal after food is eaten: with „Ciepły posiłek” on a tile whose campfire burns in this

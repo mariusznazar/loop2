@@ -299,6 +299,7 @@ test("Eksploruj, Wędruj, Idź and Idź — ognisko lead the mage to the right e
     { kind: "walkTo", resource: "stick" },
     { kind: "walkToCampfire" },
     { kind: "walkToWanderers" },
+    { kind: "walkToCamp" },
   ];
   for (const action of actions) {
     assert.deepEqual(goalOf(doing(action)), AT_THE_EDGE, action.kind);

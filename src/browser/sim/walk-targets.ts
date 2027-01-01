@@ -1,14 +1,24 @@
 import type { ResourceId } from "./data/resources.js";
 import { fedTile } from "./fed.js";
 import { nearestTile, sameHex } from "./hex.js";
+import {
+  wayToCampfire,
+  wayToResources,
+  type JourneyWay,
+} from "./journey-paths.js";
 import { actionMinutes } from "./skills.js";
-import type { Hex, MapRun, Tile } from "./types.js";
+import type { Ground, Hex, MapGround, RunBody, Tile } from "./types.js";
 
-/** The part of a map run a walk to a target reads: where the character is and what can be walked to. */
-export type WalkView = Pick<
-  MapRun,
-  "tiles" | "character" | "campfires" | "furnace" | "fed" | "mapId"
->;
+/** The part of a run a walk to a target reads: where the character is and what can be walked to. */
+export type WalkView = Ground &
+  Pick<RunBody, "character" | "campfires" | "furnace" | "fed">;
+
+/** The tile a walk heads for, the game minutes to it and the first step towards it. */
+export type WalkTarget = { tile: { at: Hex }; minutes: number; next: Hex };
+
+/** The way of a journey as the walks of every ground read it. */
+const targetOf = (way: JourneyWay | null): WalkTarget | null =>
+  way && { tile: { at: way.tile }, minutes: way.minutes, next: way.next };
 
 /**
  * Minutes of burning left to the nearest campfire by game minutes of walking, the one on the
@@ -27,7 +37,9 @@ export function nearestCampfireMinutes(run: WalkView): number {
 export function walkTarget(
   run: WalkView,
   resources: readonly ResourceId[],
-): { tile: Tile; minutes: number; next: Hex } | null {
+): WalkTarget | null {
+  if ("world" in run)
+    return targetOf(wayToResources(run.world, run.character.at, resources));
   return nearestByWalking(
     run,
     (tile) =>
@@ -40,9 +52,9 @@ export function walkTarget(
  * The tile a walk to a campfire heads for: the nearest by minutes of walking holding a campfire,
  * burning or not. Every campfire of the map run is known: the character made each one.
  */
-export function campfireTarget(
-  run: WalkView,
-): { tile: Tile; minutes: number; next: Hex } | null {
+export function campfireTarget(run: WalkView): WalkTarget | null {
+  if ("world" in run)
+    return targetOf(wayToCampfire(run.character.at, run.campfires));
   return nearestByWalking(run, (tile) =>
     run.campfires.some((campfire) => sameHex(campfire.at, tile.at)),
   );
@@ -50,11 +62,10 @@ export function campfireTarget(
 
 /**
  * The tile a walk to the furnace heads for, revealed or not: the player sees the furnace from the
- * entry (D-993). Null on a map without one.
+ * entry (D-993). Null on a map without one and on a journey.
  */
-export function furnaceTarget(
-  run: WalkView,
-): { tile: Tile; minutes: number; next: Hex } | null {
+export function furnaceTarget(run: WalkView): WalkTarget | null {
+  if ("world" in run) return null;
   return nearestByWalking(
     run,
     (tile) => run.furnace !== null && sameHex(run.furnace.at, tile.at),
@@ -65,18 +76,17 @@ export function furnaceTarget(
  * The tile a walk to those fed heads for, revealed or not: the player sees them from the entry
  * (D-1090). Null on a map without them.
  */
-export function fedTarget(
-  run: WalkView,
-): { tile: Tile; minutes: number; next: Hex } | null {
+export function fedTarget(run: WalkView): WalkTarget | null {
+  if ("world" in run) return null;
   const at = fedTile(run);
   return nearestByWalking(run, (tile) => at !== null && sameHex(at, tile.at));
 }
 
 /** The nearest tile of the map that `predicate` takes, by the minutes of walking to it. */
 function nearestByWalking(
-  run: WalkView,
+  run: MapGround & Pick<RunBody, "character">,
   predicate: (tile: Tile) => boolean,
-): { tile: Tile; minutes: number; next: Hex } | null {
+): WalkTarget | null {
   const tiles = run.tiles.map((tile) => ({
     ...tile,
     stepMinutes: actionMinutes(

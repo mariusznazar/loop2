@@ -13,11 +13,11 @@ import { type DishNeed, ITEMS, type ItemId } from "./data/items.js";
 import { piecesFitting } from "./places.js";
 import { drawnUnder } from "./random.js";
 import { skillBonus } from "./skills.js";
-import { skillsHere } from "./surroundings.js";
+import { skillsHere, type Standing } from "./surroundings.js";
 import type { Action, Campfire, CharacterSkills, MapRun } from "./types.js";
 
 /** The part of a map run a cooking reads: its map, campfires and character. */
-type CookingState = Pick<MapRun, "mapId" | "campfires" | "character">;
+type CookingState = Standing & Pick<MapRun, "campfires" | "character">;
 
 /** The part of a map run a finished cooking changes: the character and the cooking generator. */
 export type CookingLanding = Pick<MapRun, "character" | "cookingRandom">;

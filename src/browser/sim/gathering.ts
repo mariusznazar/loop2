@@ -4,29 +4,29 @@
 import { backpackRoom } from "./character.js";
 import { BALANCE } from "./data/balance.js";
 import { PATROL_LIMIT } from "./data/skills.js";
-import { tileAt } from "./hex.js";
+import { groundTile, withPiecesTaken, type GroundTiles } from "./ground.js";
 import { piecesFitting } from "./places.js";
 import { nextRandom } from "./random.js";
 import { skillBonus } from "./skills.js";
 import { toolPocket } from "./tools.js";
 import { suppressedHere } from "./surroundings.js";
-import type { CharacterSkills, MapRun } from "./types.js";
+import type { CharacterSkills, Ground, RunBody } from "./types.js";
 import type { ItemId } from "./data/items.js";
 import type { ResourceId } from "./data/resources.js";
 import { wornOnce } from "./wear.js";
 
 /** What the end of a gathering changes. */
-export type Gathering = Pick<
-  MapRun,
-  "mapId" | "tiles" | "character" | "gatherRandom"
->;
+export type Gathering = Ground & Pick<RunBody, "character" | "gatherRandom">;
+
+/** What a gathering changes, with the tiles of the ground alone. */
+type Gathered = GroundTiles & Pick<RunBody, "character" | "gatherRandom">;
 
 /**
  * What the end of a gathering changes, and the kind of the toporek it broke, or null where none broke
  * (D-145, D-451): the toporek of the pocket the gathering took, worn by one use and out of its pocket
  * at its last use.
  */
-export type GatheringEnd = Omit<Gathering, "mapId"> & { broken: ItemId | null };
+export type GatheringEnd = Gathered & { broken: ItemId | null };
 
 /**
  * The end of a gathering of `resource`, step 5 of D-71: one draw from the gathering generator. A
@@ -92,12 +92,12 @@ function gatherPieces(
   resource: ResourceId,
   patrol: boolean,
   skills: CharacterSkills,
-): Omit<Gathering, "mapId"> {
+): Gathered {
   const draw = patrol
     ? { state: state.gatherRandom, value: 0 }
     : nextRandom(state.gatherRandom);
   const { character } = state;
-  const here = tileAt(state.tiles, character.at);
+  const here = groundTile(state, character.at);
   const pieces = here?.revealed ? (here.stock[resource] ?? 0) : 0;
   const hit =
     patrol ||
@@ -112,11 +112,7 @@ function gatherPieces(
     return { ...state, gatherRandom: draw.state };
   const amount = Math.min(pieces, fitting, gatheringAmount(skills, patrol));
   return {
-    tiles: state.tiles.map((tile) =>
-      tile === here
-        ? { ...tile, stock: { ...tile.stock, [resource]: pieces - amount } }
-        : tile,
-    ),
+    ...withPiecesTaken(state, character.at, resource, amount),
     character: {
       ...character,
       backpack: {
