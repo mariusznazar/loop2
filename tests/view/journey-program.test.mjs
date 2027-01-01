@@ -201,14 +201,20 @@ test("a start of a journey begins its own copy, and a restart carries it on", ()
     assert.deepEqual(folding.snapshot().get("copy"), [1]);
   }));
 
-test("a start of a journey shows its copy in place of the saved program shown", () =>
+test("a start of a journey shows its copy in place of another saved program shown", () =>
   withPage(async ({ root }) => {
-    const game = await journeyPanel(root, away());
+    const base = atCamp();
+    const camped = {
+      ...base,
+      programs: [...base.programs, saved(2, "B", OTHER)],
+    };
+    const game = await journeyPanel(root, setOff(camped));
     const list = () => game.root.querySelector("select");
-    await inAct(() => game.panel.update(atCamp(), []));
-    assert.notEqual(list().value, "copy");
+    await inAct(() => game.panel.update(camped, []));
+    await inAct(() => game.panel.showProgram(2));
+    assert.equal(list().value, "2");
     await inAct(() =>
-      game.panel.update(journeyShown(away()), [
+      game.panel.update(journeyShown(setOff(camped)), [
         { kind: "journeyStarted", seed: 1 },
       ]),
     );
