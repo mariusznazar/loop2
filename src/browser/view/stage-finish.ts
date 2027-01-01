@@ -97,7 +97,7 @@ uniform vec3 hue;
 uniform float hueOpacity;
 uniform vec3 chill;
 uniform float chillOpacity;
-// How much of this picture covers the one that stands on the canvas.
+// How much of this picture covers the one drawn before it.
 uniform float cover;
 
 // The level is named, as the pictures have only one: a read that picks its own inside the loop of the blur

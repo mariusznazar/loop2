@@ -124,7 +124,10 @@ export const LANDS = {
 
 export type LandId = keyof typeof LANDS;
 
-/** The land a game map belongs to, if any; a land of the map's kind of place goes before one of its region. */
+/**
+ * The land a game map belongs to, if any; a land of the map's kind of place goes before one of its region.
+ * Only the tests read it, to hold each map within the bounds of its land (D-1161).
+ */
 export function landOfMap(
   map: Pick<MapDef, "kind" | "region">,
 ): LandId | undefined {

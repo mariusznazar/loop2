@@ -244,6 +244,7 @@ test("a journey whose pictures of one land fail twice shows no scene", async () 
 });
 
 test("„Pauza” holds the passage midway, and „Wznów” goes on from what is seen", async () => {
+  // decision: D-532 "The scene also draws from the turns of a fight a function of the simulation computed from the game state, from which of them have had their time and from what moment the rest divide the time that is left, from where a thing it draws stands and how far its movement has gone, from which land of a journey its picture passes and how far that passage has gone, from whether its pictures have loaded, and from whether the browser can draw it."
   // decision: D-1491 "„Wznów” pressed earlier cuts the effect and leaves the passage to run on to its end, and „Pauza” holds it midway, from where „Wznów” goes on."
   const bench = await crossing();
   bench.frame(750);
@@ -252,6 +253,8 @@ test("„Pauza” holds the passage midway, and „Wznów” goes on from what i
   bench.frame(5000);
   assert.deepEqual(thousandths(bench.shares()), [500, 500, 0]);
   assert.equal(bench.last().moves, false);
+  // The game state tells nothing of it: another scene of the same state shows the new land whole.
+  assert.deepEqual((await standing(paused)).shares(), WASTELAND_ALONE);
   bench.host.read(journeyShown(withJourney(paused, { paused: false })), []);
   assert.deepEqual(thousandths(bench.shares()), [500, 500, 0]);
   bench.frame(375);
@@ -310,7 +313,9 @@ test("„Wznów” in the middle of a discovery's effect lets the passage run on
   assert.ok(bench.state.journey.discovery, "precondition: it stopped");
   const going = setJourneyPaused(bench.state, false).state;
   assert.equal(going.journey.paused, false, "precondition: it goes on");
+  assert.notEqual(bench.last().momentEnds, null, "precondition: it plays");
   bench.host.read(journeyShown(going), []);
+  assert.equal(bench.last().momentEnds, null, "the effect is cut");
   assert.deepEqual(thousandths(bench.shares()), [500, 500, 0]);
   bench.frame(375);
   assert.deepEqual(thousandths(bench.shares()), [156, 844, 0]);
@@ -330,6 +335,17 @@ test("the landscape stands at once under reduced motion, after a start and where
   const anew = await standing(before);
   anew.host.read(entered, [{ kind: "journeyStarted", seed: SEED }]);
   assert.deepEqual(anew.shares(), WASTELAND_ALONE, "start");
+
+  const loaded = await standing(before);
+  loaded.host.newGame();
+  loaded.host.read(entered, []);
+  assert.deepEqual(loaded.shares(), WASTELAND_ALONE, "load");
+
+  const loadedMidway = await crossing();
+  loadedMidway.frame(750);
+  loadedMidway.host.newGame();
+  loadedMidway.host.read(entered, []);
+  assert.deepEqual(loadedMidway.shares(), WASTELAND_ALONE, "load midway");
 
   const away = await standing(before);
   away.host.leave();
