@@ -1,0 +1,48 @@
+/*
+ * The strip „Podróż” of the screen Mapy, above the lands in the tab „Krainy”: its heading, the
+ * pictures of the lands of a journey and the button that leads to a journey. The frame of the pictures,
+ * their height and the labels on them are rules of the picture of a map's page (maps-screen.css).
+ */
+
+.journey-strip {
+  margin-bottom: var(--map-region-gap);
+}
+
+.journey-strip-words {
+  color: var(--text-secondary);
+  font-size: var(--font-size-detail);
+}
+
+/*
+ * The pictures of the three lands side by side, a third each (D-272); the page of a journey draws them at
+ * its top too.
+ */
+.journey-lands-pictures {
+  display: flex;
+}
+
+.journey-land-picture {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.journey-strip-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-m);
+}
+
+.journey-strip-lands {
+  color: var(--map-hero-name-colour);
+  font-weight: var(--font-weight-emphasis);
+  text-shadow: var(--map-node-label-shadow);
+}
+
+/* The phone layout sets the button under the label, across the strip. */
+@media (width < 1280px) {
+  .journey-strip-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

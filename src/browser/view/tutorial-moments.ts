@@ -2,7 +2,8 @@
  * The part of the moments of the hints of the tutorial that the game state holds (D-482, D-04): the
  * band of a discovery, the band that names an item or an archetype, the chill, the copy changed, a program rule that
  * cannot start and the copy holding two program rules, each read without the word „pierwszy”. Each of
- * them is a moment of a manual map run that has not ended, so none holds on the screen of an ended one.
+ * them is a moment of a manual map run, or of a journey shown in its place (`outing.ts`), that has not
+ * ended, so none holds on the screen of an ended one.
  * The moments of the visits, of the first map run, of the entry to Postać with the tab „Umiejętności”
  * and of a bracket in an editing are not the game state's: the tracker (`tutorial-tracker.ts`) takes
  * the visits from the registry of the screens, the first map run from the store, and the entry and the
@@ -11,6 +12,7 @@
  */
 import { BALANCE } from "../sim/data/balance.js";
 import type { HintMoment } from "../sim/data/hints.js";
+import { shownRun } from "../sim/outing.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import { ruleSigns, judgedRow, type RuleSigns } from "../sim/run-readouts.js";
 import {
@@ -21,28 +23,29 @@ import {
 import { copyHasUnsavedChanges } from "../sim/programs.js";
 import { programById } from "../sim/program-lookup.js";
 import type {
-  GameMapRun,
   GameState,
   GroupId,
   Program,
   ProgramRule,
   RuleId,
+  ShownRun,
 } from "../sim/types.js";
 
-/** The manual map run of `state` while it has not ended; null otherwise. */
-function runGoingOn(state: GameState): GameMapRun | null {
-  return state.run !== null && !mapRunEnded(state.run) ? state.run : null;
+/** The run `state` shows, a manual map run or a journey, while it has not ended; null otherwise. */
+function runGoingOn(state: GameState): ShownRun | null {
+  const run = shownRun(state);
+  return run !== null && !mapRunEnded(run) ? run : null;
 }
 
-/** Whether a manual map run goes on in `state`: there is one, and it has not ended. */
+/** Whether the run `state` shows goes on: there is one, and it has not ended. */
 export function mapRunGoesOn(state: GameState): boolean {
   return runGoingOn(state) !== null;
 }
 
-/** The program rules the copy of the map run of `state` holds, in all its rule groups; 0 without one. */
+/** The program rules the copy of the run `state` shows holds, in all its rule groups; 0 without one. */
 export function rulesInCopy(state: GameState): number {
   return (
-    state.run?.copy.program.groups.reduce(
+    shownRun(state)?.copy.program.groups.reduce(
       (count, group) => count + group.rules.length,
       0,
     ) ?? 0

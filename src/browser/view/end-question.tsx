@@ -10,22 +10,27 @@
  * three callbacks, which the game view carries out. It builds no element after a DOM module's
  * pattern (D-265). Nothing runs when the module is imported.
  */
+import { shownRun } from "../sim/outing.js";
 import { programHasChangesCopyLacks } from "../sim/programs.js";
 import { programById } from "../sim/program-lookup.js";
-import type { GameState } from "../sim/types.js";
+import type { GameState, ShownRun } from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
-import { FunctionSaveLines } from "./function-save-lines.js";
+import { FunctionSaveLines, inThisOuting } from "./function-save-lines.js";
 
 /**
  * The line beside the save buttons of the copy, when the program `name` the copy belongs to holds
  * changes the copy lacks (D-172). With unsaved changes of the copy it promises that the save in the
  * program replaces them; without, it says only what the copy lacks, since „Zapisz w programie” is
  * inactive then. The question of „Zakończ” stands only with unsaved changes, so it takes the full form.
+ * `run`, the map run or the journey whose copy lacks them, gives the words that name it.
  */
-export function copyLacksSentence(name: string, unsaved: boolean): string {
-  return unsaved
-    ? `Zapisany program ${name} ma zmiany, których nie ma w tym przejściu — zapis w programie je zastąpi.`
-    : `Zapisany program ${name} ma zmiany, których nie ma w tym przejściu.`;
+export function copyLacksSentence(
+  run: ShownRun | null,
+  name: string,
+  unsaved: boolean,
+): string {
+  const lacks = `Zapisany program ${name} ma zmiany, których nie ma ${inThisOuting(run)}`;
+  return unsaved ? `${lacks} — zapis w programie je zastąpi.` : `${lacks}.`;
 }
 
 /** What the three answers of the question ask for; the game view turns each into its act. */
@@ -40,7 +45,7 @@ export type EndQuestionControls = {
 
 /** What the panel gives the question; every render gives it whole. */
 export type EndQuestionProps = {
-  /** The game state the question draws; it draws no line of D-172 without a map run. */
+  /** The game state the question draws; it draws no line of D-172 without a run. */
   state: GameState;
   controls: EndQuestionControls;
 };
@@ -51,7 +56,7 @@ export type EndQuestionProps = {
  * is on the list and holds changes the copy lacks, the same line the save buttons of the panel carry.
  */
 export function EndQuestion({ state, controls }: EndQuestionProps) {
-  const run = state.run;
+  const run = shownRun(state);
   const owner =
     run === null ? undefined : programById(state.programs, run.copy.programId);
   return (
@@ -77,7 +82,7 @@ export function EndQuestion({ state, controls }: EndQuestionProps) {
       </div>
       {owner !== undefined && programHasChangesCopyLacks(state) ? (
         <p className="end-question-note">
-          {copyLacksSentence(owner.name, true)}
+          {copyLacksSentence(run, owner.name, true)}
         </p>
       ) : null}
       <FunctionSaveLines

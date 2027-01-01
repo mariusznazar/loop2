@@ -7,6 +7,7 @@ import {
   type HintStep,
   type HintText,
 } from "./data/hints.js";
+import { mapRun } from "./outing.js";
 import type { GameState } from "./types.js";
 
 /** The windows that introduce the archetypes met on a map, in the order of the data (D-1019). */
@@ -50,7 +51,7 @@ export function markHintShown(state: GameState, id: HintId): GameState {
  * it was (D-482, D-280, D-519, D-04).
  */
 export function restoreHints(state: GameState): GameState {
-  const { run } = state;
+  const run = mapRun(state);
   return {
     ...state,
     hints: { shown: [], restored: true },

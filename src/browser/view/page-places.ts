@@ -130,6 +130,7 @@ function barPropsOf(state: PageState): MenuBarProps {
     account: state.account,
     screen: state.place.screen,
     returnEntry: state.place.returnEntry,
+    journeyEntry: state.place.journeyEntry,
     registrationMessage: state.message,
     logout: {
       waiting: state.logout.kind !== "idle",
@@ -145,6 +146,7 @@ function sameBarProps(a: MenuBarProps, b: MenuBarProps): boolean {
     a.account === b.account &&
     a.screen === b.screen &&
     a.returnEntry === b.returnEntry &&
+    a.journeyEntry === b.journeyEntry &&
     a.registrationMessage === b.registrationMessage &&
     a.logout.waiting === b.logout.waiting &&
     a.logout.sentence === b.logout.sentence &&

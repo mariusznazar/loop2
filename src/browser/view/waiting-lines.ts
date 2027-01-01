@@ -6,7 +6,7 @@ import { backpackCap } from "../sim/character.js";
 import { ITEMS } from "../sim/data/items.js";
 import { MAPS, type MapId } from "../sim/data/maps.js";
 import { mapOfLoop } from "../sim/loop-state.js";
-import { tripMissing } from "../sim/trip.js";
+import { NO_TRIP_LIMITS, tripMissing, type TripLimits } from "../sim/trip.js";
 import { suppressedOn } from "../sim/surroundings.js";
 import type {
   CharacterId,
@@ -34,14 +34,27 @@ function missingList(
   holder: Parameters<typeof backpackCap>[0],
   mapId: MapId,
 ): string | null {
-  const missing = tripMissing(
+  return shortOf(
     plan,
     chest,
     backpackCap(holder, suppressedOn(mapId)),
     MAPS[mapId],
   );
+}
+
+/** What `chest` is short of the whole set at a backpack of `height` places within `limits`, or null. */
+function shortOf(
+  plan: TripPlan,
+  chest: Chest,
+  height: number,
+  limits: TripLimits,
+): string | null {
+  const missing = tripMissing(plan, chest, height, limits);
   return missing.length === 0 ? null : itemList(missing);
 }
+
+const sentenceOf = (list: string | null): string | null =>
+  list === null ? null : `Brakuje do kompletu: ${list}.`;
 
 /**
  * „Brakuje do kompletu: krzesiwo 1, jagoda 6.”, what stands under an entry held off; null where the entry is
@@ -50,8 +63,20 @@ function missingList(
 export function missingSetSentence(
   ...set: Parameters<typeof missingList>
 ): string | null {
-  const list = missingList(...set);
-  return list === null ? null : `Brakuje do kompletu: ${list}.`;
+  return sentenceOf(missingList(...set));
+}
+
+/**
+ * The same sentence of a journey, which has no limits of a map and starts at the camp, where no skill is
+ * suppressed (D-1471).
+ */
+export function journeyMissingSentence(
+  plan: TripPlan,
+  chest: Chest,
+  holder: Parameters<typeof backpackCap>[0],
+): string | null {
+  const height = backpackCap(holder, undefined);
+  return sentenceOf(shortOf(plan, chest, height, NO_TRIP_LIMITS));
 }
 
 /**

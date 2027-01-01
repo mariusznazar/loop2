@@ -7,20 +7,34 @@
  * nothing: the game view hears of each result and each reading through `onTaken` and `onReading`.
  * The work of the camp, which goes on with no act of the player, it saves by a rhythm of its own
  * (D-207). For a swap of games it saves the present game and holds it still (D-207). Beside the game
- * state it keeps the turn shown of the fight under way, which the clock and the scene go by (D-830).
+ * state it keeps the turn shown of the fight under way, which the clock and the scene go by (D-830), one
+ * of the map run and one of the journey. The screen of the journey reads and acts through a store of its
+ * own over this one (`journey-store.ts`), which says when that screen shows.
  * Nothing here runs when the module is imported.
  */
 import type { AccountClient } from "../account-api.js";
 import { withSaveTime, type GameResult } from "../sim/game.js";
+import { startJourney } from "../sim/journey.js";
+import { journeyShown, shownRun } from "../sim/outing.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import { savedGame, type SavedGame } from "../sim/saved-game.js";
-import type { CharacterId, GameState, ProgramId } from "../sim/types.js";
+import type {
+  CharacterId,
+  GameState,
+  ProgramId,
+  ShownRun,
+} from "../sim/types.js";
 import type { MapId } from "../sim/data/maps.js";
 import type { CopyAct } from "./chronicle-entries.js";
 import { startClock } from "./clock.js";
 import { followFight, type FightBox } from "./fight-followed.js";
 import type { TurnShown } from "./fight-time.js";
 import { createGameSaver, type LogoutSave } from "./game-saver.js";
+import {
+  createJourneyStore,
+  type JourneyStore,
+  type OutingStore,
+} from "./journey-store.js";
 import {
   createTutorialTracker,
   type TutorialTracker,
@@ -57,6 +71,8 @@ export type Taken = {
   readonly copyAct: CopyAct | undefined;
   /** Whether this result ended a manual map run that had not ended before. */
   readonly endedRun: boolean;
+  /** Whether this result ended a journey, by its return or a death, that had not ended before. */
+  readonly endedJourney: boolean;
 };
 
 export type StateStoreOptions = {
@@ -125,6 +141,15 @@ export type StateStore = {
     characterId: CharacterId;
     programId?: ProgramId;
   }): void;
+  /**
+   * Sets a character off on a journey; the clock's reading comes first. The journey passes only once its
+   * screen has told `journey` that it shows.
+   */
+  startJourney(ids: { characterId: CharacterId; programId?: ProgramId }): void;
+  /** The store of the screen of the journey. */
+  readonly journey: JourneyStore;
+  /** The outing whose screen shows: the journey while its screen does, otherwise the map run. */
+  outing(): OutingStore;
   /** Puts a character into an earning loop; the clock's reading comes first (D-207). */
   startLoop(ids: {
     mapId: MapId;
@@ -177,9 +202,29 @@ const turnsShown = new WeakMap<GameState, TurnShown>();
 export const shownTurnOf = (state: GameState): TurnShown | undefined =>
   turnsShown.get(state);
 
-/** Has `shownTurnOf` give the turn of `fight` for `state`. */
-function noteTurn(state: GameState, { kept }: FightBox): void {
-  if (kept !== null) turnsShown.set(state, kept.turn);
+/**
+ * Brings `fight` to `state`, returned with `events`, and has `shownTurnOf` give its turn for that state;
+ * `state` is null where the outing of the fight does not stand.
+ */
+function follow(
+  fight: FightBox,
+  state: GameState | null,
+  events: GameResult["events"],
+): void {
+  fight.kept = state && followFight(fight.kept, state, events);
+  if (state && fight.kept) turnsShown.set(state, fight.kept.turn);
+}
+
+/** Whether an outing that went on at `before` has ended at `after`. */
+const endedBetween = (
+  before: ShownRun | null | undefined,
+  after: ShownRun | null | undefined,
+): boolean => !!before && !mapRunEnded(before) && !!after && mapRunEnded(after);
+
+/** Whether the outing in the place of the map run of `state` passes: present, not ended, not paused. */
+function passes(state: GameState): boolean {
+  const run = shownRun(state);
+  return run !== null && !mapRunEnded(run) && !state.paused;
 }
 
 /**
@@ -223,8 +268,13 @@ export function createStateStore(options: StateStoreOptions): StateStore {
   let halted = false;
   /** The saver is reading the state for a request it is about to send. */
   let readForSave = false;
-  const fight: FightBox = { kept: followFight(null, state, []) };
-  noteTurn(state, fight);
+  const fight: FightBox = { kept: null };
+  const journeyFight: FightBox = { kept: null };
+  const followFights = (events: GameResult["events"]): void => {
+    follow(fight, state, events);
+    follow(journeyFight, journeyShown(state), events);
+  };
+  followFights([]);
 
   /** Whether the store takes no result now. */
   const refuses = (): boolean =>
@@ -244,31 +294,45 @@ export function createStateStore(options: StateStoreOptions): StateStore {
   ): boolean {
     if (refuses() || result.state === state) return false;
     const before = state;
-    const endedRun =
-      state.run !== null &&
-      !mapRunEnded(state.run) &&
-      result.state.run !== null &&
-      mapRunEnded(result.state.run);
+    const endedRun = endedBetween(before.run, result.state.run);
+    const endedJourney = endedBetween(before.journey, result.state.journey);
     const loopMoved = result.events.some(
       ({ kind }) => kind === "loopRunEnded" || kind === "loopSetOff",
     );
     state = result.state;
-    fight.kept = followFight(fight.kept, state, result.events);
-    noteTurn(state, fight);
+    followFights(result.events);
     // Before the screens draw, so that a „Restart” ends the hints' moments of the run it stopped.
-    if (result.events.some((event) => event.kind === "mapRunEnded"))
+    if (
+      result.events.some(
+        ({ kind }) => kind === "mapRunEnded" || kind === "journeyEnded",
+      )
+    )
       hints.runStopped();
-    options.onTaken({ result, before, copyAct, endedRun });
-    // A game minute that ends the map run in a death or a completion, and a result in which an
-    // earning loop's map run ended or a waiting one set off, however many, is one moment of saving
-    // (D-207), the camp's too.
-    if (endedRun || loopMoved || campDue) saver.moment();
+    options.onTaken({ result, before, copyAct, endedRun, endedJourney });
+    // A game minute that ends the map run or the journey, and a result in which an earning loop's map
+    // run ended or a waiting one set off, however many, is one moment of saving (D-207), the camp's too.
+    if (endedRun || endedJourney || loopMoved || campDue) saver.moment();
     return true;
   }
+
+  const wholeGame: OutingStore = {
+    get: () => state,
+    act: (body) => act(body),
+    halted: () => halted,
+  };
+  const journey = createJourneyStore({
+    ...wholeGame,
+    moment: () => clock.moment(),
+    get hints() {
+      return hints;
+    },
+  });
+  const outing = (): OutingStore => (journey.shows() ? journey : wholeGame);
 
   const clock = startClock(
     {
       fight,
+      journey: { shows: () => journey.shows(), fight: journeyFight },
       get: () => state,
       apply: (result) => {
         // A reading the saver makes for a request is saved by that request.
@@ -297,10 +361,9 @@ export function createStateStore(options: StateStoreOptions): StateStore {
       return state;
     },
     moment: () => clock.saveTime(),
-    // The rhythm of 30 seconds is the manual map run's; earning loops are saved at acts, at the end of a
-    // map run, when a waiting one sets off and at a hidden page.
-    runPasses: () =>
-      state.run !== null && !mapRunEnded(state.run) && !state.paused,
+    // The rhythm of 30 seconds is that of the map run or the journey that passes; earning loops are
+    // saved at acts, at the end of a map run, when a waiting one sets off and at a hidden page.
+    runPasses: () => passes(outing().get()),
     state,
     revision: options.revision,
     afterConflict: options.afterConflict ?? false,
@@ -325,19 +388,23 @@ export function createStateStore(options: StateStoreOptions): StateStore {
     clock.flush();
     body(takeAsAct);
   };
+  // The tracker follows the outing whose screen shows: on the screen of a journey it reads the journey
+  // in the place of the map run, which `mapRun` of `outing.ts` tells apart.
   const hints = createTutorialTracker({
-    get: () => state,
-    act,
+    get: () => outing().get(),
+    act: (body) => outing().act(body),
+    whole: wholeGame,
+    journeyShows: () => journey.shows(),
     // A hint due to count stays due while the store takes nothing, and counts once it goes on.
     halted: refuses,
   });
 
   return {
-    get: () => state,
+    ...wholeGame,
     moment: () => clock.moment(),
-    halted: () => halted,
     hints,
-    act,
+    journey,
+    outing,
     actWithoutCatchUp(body) {
       body(takeAsAct);
     },
@@ -348,6 +415,10 @@ export function createStateStore(options: StateStoreOptions): StateStore {
       // A „Wejdź” that sent the character, paused where it is the first map run; the clock's reading
       // before it starts no map run.
       if (before.run === null && state.run !== null) hints.sent();
+    },
+    startJourney(ids) {
+      if (refuses()) return;
+      act((take) => take(startJourney(state, ids, clock.moment())));
     },
     startLoop(ids) {
       const before = state;

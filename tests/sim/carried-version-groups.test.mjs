@@ -9,6 +9,7 @@ import { FIRST_CARRIED_VERSION } from "../../dist/browser/sim/carried-save.js";
 import { SAVED_GAME_VERSION } from "../../dist/browser/sim/saved-game.js";
 import {
   checkGroupIsReadAlike,
+  checkJourneyIsReadAlike,
   GROUPS_FROM,
 } from "./carried-fields-fixture.mjs";
 
@@ -188,6 +189,20 @@ test("a group of versions begins at every version the reader compares a document
     FIRST_CARRIED_VERSION,
     ...thresholdsOf(READER).filter((first) => first > FIRST_CARRIED_VERSION),
   ]);
+});
+
+/** The first version whose saved game may hold a journey. */
+const FIRST_WITH_JOURNEYS = 50;
+
+test("a journey is read alike under every version that holds one", () => {
+  // invariant: saved-game-reader
+  // Fault: a threshold in the reading of a journey, which no group of full documents carries.
+  checkJourneyIsReadAlike(
+    Array.from(
+      { length: SAVED_GAME_VERSION - FIRST_WITH_JOURNEYS + 1 },
+      (_, step) => FIRST_WITH_JOURNEYS + step,
+    ),
+  );
 });
 
 for (const [at, from] of GROUPS_FROM.entries()) {

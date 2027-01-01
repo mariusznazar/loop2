@@ -19,7 +19,7 @@ import {
 } from "../../dist/browser/sim/journey.js";
 import { journeyTile } from "../../dist/browser/sim/journey-tiles.js";
 import { isRevealed } from "../../dist/browser/sim/journey-world.js";
-import { judgeProgram } from "../../dist/browser/sim/program.js";
+import { actionRefusal, judgeProgram } from "../../dist/browser/sim/program.js";
 import { suppressedHere } from "../../dist/browser/sim/surroundings.js";
 import {
   characterReach,
@@ -541,6 +541,7 @@ test("„Restart” keeps the copy of the program with its unsaved changes and t
 });
 
 test("a discovery enters the Understanding and stops the journey in a pause until „Wznów”", () => {
+  // decision: D-21 "It stands still under „Pauza”, and from a new discovery until the player goes on with „Wznów”."
   // decision: D-122 "When something is discovered in a map run the player starts, the map run stops in the same pause as after „Pauza”"
   const knowing = atCamp(tripProgram({}, always(EXPLORE)));
   const state = { ...knowing, understanding: newUnderstanding() };
@@ -560,11 +561,11 @@ test("a discovery enters the Understanding and stops the journey in a pause unti
   );
 });
 
-test("real time passes to a journey in parts as in one, by the pace of the game", () => {
+test("real time passes to a journey in parts as in one, by the pace of journeys", () => {
   const gone = setOff(atCamp(tripProgram({}, always(WANDER))));
-  const whole = passJourneyTime({ ...gone, pace: 2 }, 6500).state;
+  const whole = passJourneyTime({ ...gone, journeyPace: 2 }, 6500).state;
   assert.ok(whole.journey.minute > 0);
-  let parts = { ...gone, pace: 2 };
+  let parts = { ...gone, journeyPace: 2 };
   for (let i = 0; i < 13; i += 1) parts = passJourneyTime(parts, 500).state;
   assert.deepEqual(parts, whole);
   assert.equal(passJourneyTime(gone, Number.NaN).state, gone);
@@ -595,6 +596,31 @@ test("„Wędruj” goes to a tile not yet revealed beside it, and nobody attack
       );
     }
   }
+});
+
+// Catches a feeding or a walk to those fed that looks for the map of a journey, which has none.
+test("a journey has nobody to feed: „Nakarm”, raw meat too, and „Idź — podopieczni” say so", () => {
+  // decision: D-380 "At „Nakarm” „nie ma tu podopiecznych” stands before „tego tu nie jedzą”, and both stand before the lack of the portion."
+  const { journey } = setOff(
+    atCamp(
+      tripProgram(
+        { take: [{ item: "meat", count: 1 }] },
+        always({ kind: "explore" }),
+      ),
+      { meat: 1 },
+    ),
+  );
+  assert.equal(journey.character.backpack.meat, 1, "precondition");
+  for (const action of [
+    { kind: "feed", item: "meat" },
+    { kind: "feed", item: "stew" },
+    { kind: "walkToWanderers" },
+  ])
+    assert.equal(
+      actionRefusal(journey, action),
+      "nie ma tu podopiecznych",
+      JSON.stringify(action),
+    );
 });
 
 test("the changing of the saved program by setProgram leaves the copy of the journey", () => {

@@ -280,6 +280,13 @@ export const JOURNEY = {
   deposited: null,
   deathSettlement: null,
   ruleCounts: { 1: 7 },
+  // The load compares a reason with no judging of its rule, and this mark still counts.
+  ruleFaults: {
+    rules: { 1: { reason: "contradictory", waitedMs: 7500.5 } },
+    outing: null,
+  },
+  // Above the distance of the tile the character stands on, which is 2.
+  farthest: 5,
   paused: true,
   discovery: {
     trees: ["dressing"],
@@ -302,12 +309,12 @@ export const JOURNEY = {
  * the copy of a map run and its base, with the counts and a fault of their rules, their variables of both
  * kinds, the marks of those and the values of the uses, a gone thing among them. The furnace of a map run
  * and those fed with their counts stand empty here and are filled in `saved-game-documents.mjs`. It holds
- * no journey: `WITH_JOURNEY` does. No saved game state of version 51 exists on any server yet, so this
+ * no journey: `WITH_JOURNEY` does. No saved game state of version 52 exists on any server yet, so this
  * document and `HEADQUARTERS` are rewritten without another raise while the version takes its new fields
  * (`guidelines/coding-saved-game.md`).
  */
 export const DOCUMENT = {
-  version: 51,
+  version: 52,
   game: {
     programs: [
       {
@@ -2097,6 +2104,7 @@ export const DOCUMENT = {
     paused: true,
     solvedMaps: ["forestEdge", "forest", "forestUprooted"],
     pace: 8,
+    journeyPace: 2,
     discovery: {
       trees: [],
       actions: ["feedCampfire"],
@@ -2829,7 +2837,7 @@ export const WITH_JOURNEY = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 51,
+  version: 52,
   game: {
     programs: [
       {
@@ -2947,6 +2955,7 @@ export const HEADQUARTERS = {
     paused: false,
     solvedMaps: ["forestEdge", "forest"],
     pace: 1,
+    journeyPace: 1,
     discovery: null,
     realMsCarry: 0,
     loops: {

@@ -31,7 +31,7 @@ program rules are ordered within each group, and holding a trip plan unless it i
 
 ## camp program
 
-A camp program is the program by which a character works at the camp, holding no trip plan, as opposed to a map program, by which a character acts in a map run or an earning loop.
+A camp program is the program by which a character works at the camp, holding no trip plan, as opposed to a map program, by which a character acts in a map run, a journey or an earning loop.
 
 - **Not:** none
 
@@ -229,7 +229,7 @@ threshold the data files give.
 
 ## trip plan
 
-A trip plan is two ordered lists with counts: what a character takes into a map run and what it brings out of it.
+A trip plan is two ordered lists with counts: what a character takes into a map run or a journey and what it brings out of it.
 
 - **Not:** none
 
@@ -291,7 +291,7 @@ the button that goes on, or is the link „Autorzy grafiki” at the foot of Sie
 
 ## chronicle
 
-The chronicle is the record the page keeps of a manual map run for the player to read, each entry with its game minute.
+The chronicle is the record the page keeps of a manual map run or of a journey for the player to read, each entry with its game minute.
 
 - **Not:** the events a function of the simulation returns, which a screen reads as they pass and which nothing keeps — "events"
 

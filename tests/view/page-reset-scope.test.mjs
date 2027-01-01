@@ -57,8 +57,10 @@ function orphanedRun() {
 
 /** `state` with a character „Ola” on a journey whose copy outlived its program „Nad rzekę”. */
 function withJourney(state) {
-  const made = createCharacter(state, "Ola").state;
-  const { id } = made.team.characters.at(-1);
+  const added = createCharacter(state, "Ola").state;
+  const { id } = added.team.characters.at(-1);
+  // „Las — głębiej” solved, which opens the journeys.
+  const made = { ...added, solvedMaps: [...added.solvedMaps, "forestDeep"] };
   const gone = startJourney(made, { characterId: id }, CLOCK_MS).state;
   const { journey } = gone;
   return {

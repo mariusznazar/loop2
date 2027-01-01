@@ -1,5 +1,6 @@
 /**
- * The drawing of the game map in React (D-19, D-70, D-41, D-125): the tiles of the map run with the
+ * The drawing of the game map in React (D-19, D-70, D-41, D-125): the tiles of the map run, or those
+ * of a journey (D-1476), each revealed one of a journey in the colour of its land, with the
  * icons of the resources they hold, the campfire's icon, the furnace's icon, the icon of those fed, the
  * outlines of the character and of the step's target, and the line around the marked tile. It is a
  * picture, not a control: no click handling, hovering with a mouse and tapping with a finger its only
@@ -12,8 +13,13 @@
  * screen takes it off. It imports the pure `terrainPicture` and `tileKey` and builds no element after
  * the pattern of a DOM module (D-265). Nothing runs when the module is imported.
  */
+import { memo } from "react";
 import type { GameState } from "../sim/types.js";
-import { terrainPicture, type PictureIconPlace } from "./terrain-picture.js";
+import {
+  terrainPicture,
+  type PictureIconPlace,
+  type PictureTile,
+} from "./terrain-picture.js";
 import { tileKey } from "./tile-list.js";
 import { GameIcon } from "./controls/react-game-icon.js";
 
@@ -60,6 +66,45 @@ function Icon({
 }
 
 /**
+ * One tile of the drawing with its icons. Memoized, so that a game minute of a journey renders anew only
+ * the tiles its picture made anew.
+ */
+const DrawnTile = memo(function DrawnTile({
+  tile,
+  marked,
+}: {
+  tile: PictureTile;
+  marked: boolean;
+}) {
+  const classes = ["tile"];
+  if (tile.revealed) classes.push("revealed");
+  if (tile.land !== undefined) classes.push(`land-${tile.land}`);
+  if (marked) classes.push("hovered");
+  return (
+    <g data-tile={tileKey(tile)} className={classes.join(" ")}>
+      <polygon points={tile.points} />
+      {tile.icons.map((icon) => (
+        <Icon
+          key={icon.resource}
+          place={icon}
+          className={icon.dimmed ? "icon dimmed" : "icon"}
+        />
+      ))}
+      {tile.campfire === null ? null : (
+        <Icon place={tile.campfire} className="icon" />
+      )}
+      {tile.archetype === null ? null : (
+        <Icon place={tile.archetype} className="icon" />
+      )}
+      {tile.furnace === null ? null : (
+        <Icon place={tile.furnace} className="icon" />
+      )}
+      {tile.fed === null ? null : <Icon place={tile.fed} className="icon" />}
+    </g>
+  );
+});
+
+/**
  * The drawing: a tile for each tile of the map run, revealed ones with their icons (dimmed at a
  * stock of 0), the campfire's icon (never dimmed, burning or extinguished) and the icon of the
  * archetype whose figure stands there (D-543), and on the furnace's tile, revealed or not, the
@@ -84,7 +129,7 @@ export function TerrainDrawing({
       className="terrain-drawing"
       width={width}
       height={height}
-      viewBox={`${-MARGIN} ${-MARGIN} ${width} ${height}`}
+      viewBox={`${(picture.left ?? 0) - MARGIN} ${(picture.top ?? 0) - MARGIN} ${width} ${height}`}
       onPointerOver={(event) => {
         if (event.pointerType !== "touch") onHover(tileKeyOf(event.target));
       }}
@@ -97,32 +142,12 @@ export function TerrainDrawing({
     >
       {picture.tiles.map((tile) => {
         const key = tileKey(tile);
-        const classes = ["tile"];
-        if (tile.revealed) classes.push("revealed");
-        if (tile.revealed && key === hovered) classes.push("hovered");
         return (
-          <g key={key} data-tile={key} className={classes.join(" ")}>
-            <polygon points={tile.points} />
-            {tile.icons.map((icon) => (
-              <Icon
-                key={icon.resource}
-                place={icon}
-                className={icon.dimmed ? "icon dimmed" : "icon"}
-              />
-            ))}
-            {tile.campfire === null ? null : (
-              <Icon place={tile.campfire} className="icon" />
-            )}
-            {tile.archetype === null ? null : (
-              <Icon place={tile.archetype} className="icon" />
-            )}
-            {tile.furnace === null ? null : (
-              <Icon place={tile.furnace} className="icon" />
-            )}
-            {tile.fed === null ? null : (
-              <Icon place={tile.fed} className="icon" />
-            )}
-          </g>
+          <DrawnTile
+            key={key}
+            tile={tile}
+            marked={tile.revealed && key === hovered}
+          />
         );
       })}
       {picture.tiles.map((tile) =>

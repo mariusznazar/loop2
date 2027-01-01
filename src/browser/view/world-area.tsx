@@ -29,6 +29,7 @@
  */
 import type { Ref } from "react";
 import type { GameEvent } from "../sim/run.js";
+import { mapRun, shownRun } from "../sim/outing.js";
 import { suppressedHere } from "../sim/surroundings.js";
 import type { GameState, RuleId } from "../sim/types.js";
 import { encounterTurns } from "../sim/run-readouts.js";
@@ -171,11 +172,15 @@ export function WorldGoods({
   covered,
   mapCard,
 }: WorldGoodsProps) {
-  const run = state.run;
+  const run = shownRun(state);
   if (run === null) return null;
   const trip = tripTexts(state);
   const solved = solvedRunText(state);
-  const practice = practiceText(run.practice, !run.characterCompletedMap);
+  // A journey has no line of the practice.
+  const map = mapRun(state);
+  const practice = map
+    ? practiceText(map.practice, !map.characterCompletedMap)
+    : "";
   const backpack = backpackBadges(run.character, suppressedHere(run));
   const gear = gearBadges(run.character, suppressedHere(run));
   return (
@@ -193,7 +198,9 @@ export function WorldGoods({
         {practice === "" ? null : (
           <p
             className={
-              run.characterCompletedMap ? "run-practice unpaid" : "run-practice"
+              map?.characterCompletedMap
+                ? "run-practice unpaid"
+                : "run-practice"
             }
           >
             {practice}

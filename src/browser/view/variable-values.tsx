@@ -15,9 +15,9 @@ import { isFunctionUse } from "../sim/program-functions.js";
 import { conditionNumber } from "../sim/program.js";
 import type {
   FunctionVariable,
-  MapRun,
   ProgramFunction,
   RuleAction,
+  ShownRun,
   VariableId,
   VariableValue,
 } from "../sim/types.js";
@@ -80,7 +80,7 @@ function ThingValue({
   variable: FunctionVariable;
   value: VariableValue;
   items: readonly string[];
-  run: MapRun | null;
+  run: ShownRun | null;
   open: boolean;
   described: boolean;
   onToggle: () => void;
@@ -148,8 +148,8 @@ export function VariableValues({
   action: RuleAction | null;
   /** The things the player has discovered. */
   items: readonly string[];
-  /** The map run whose copy is edited, whose map narrows what may be picked; null on Programy. */
-  run: MapRun | null;
+  /** The run whose copy is edited, whose map or revealed world narrows what may be picked; null on Programy. */
+  run: ShownRun | null;
   described: boolean;
   /** The pick that stands open in the editing. */
   active: OpenPick | null;

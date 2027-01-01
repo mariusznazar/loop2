@@ -1,5 +1,5 @@
 /**
- * Where an action leads the character in the scene of a map run. Pure; nothing runs when the module
+ * Where an action leads the character in the scene of a map run or a journey. Pure; nothing runs when the module
  * is imported.
  */
 import { FURNACE } from "../sim/data/furnace.js";
@@ -13,7 +13,7 @@ import {
 } from "../sim/data/scene.js";
 import type { ScenePropPlace } from "../sim/data/scene.js";
 import { standsOnFedTile } from "../sim/fed.js";
-import type { GameMapRun } from "../sim/types.js";
+import type { ShownRun } from "../sim/types.js";
 
 /**
  * Where the mage goes: to a place, or nowhere, where it stays as the scene had it before. `faces` is
@@ -47,7 +47,7 @@ function atFurnace(): MageGoal {
  * Where the mage is at an activity with no place of its own: on the tile of those fed it goes beside
  * them and faces them (D-1097), elsewhere to `otherwise`.
  */
-function withNoPlace(run: GameMapRun, otherwise: MageGoal): MageGoal {
+function withNoPlace(run: ShownRun, otherwise: MageGoal): MageGoal {
   return standsOnFedTile(run)
     ? at(SCENE_FED.mageAt, SCENE_FED.mageFaces)
     : otherwise;
@@ -58,7 +58,7 @@ function withNoPlace(run: GameMapRun, otherwise: MageGoal): MageGoal {
  * a kind of action none of the cases names, until the scene gives it a place of its own. Where it
  * would wait at the clearing or stay, `withNoPlace` says where it is.
  */
-export function goalOf(run: GameMapRun): MageGoal {
+export function goalOf(run: ShownRun): MageGoal {
   const { current } = run;
   if (run.death !== null || run.completion !== null || current === null)
     return STAYS;

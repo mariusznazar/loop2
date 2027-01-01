@@ -1,5 +1,5 @@
 /**
- * The moments of the scene of a map run in which time stands still, with their plaques and specks
+ * The moments of the scene of a map run or a journey in which time stands still, with their plaques and specks
  * (D-322). Pure; nothing runs when the module is imported.
  */
 import { ARCHETYPES } from "../sim/data/archetypes.js";
@@ -10,8 +10,8 @@ import type { SceneSpeck } from "../sim/data/scene.js";
 import type { SceneLayout } from "../sim/data/scene-landscape.js";
 import type { GameEvent } from "../sim/run.js";
 import { DISCOVERABLE_ITEMS } from "../sim/understanding.js";
-import type { GameMapRun, GameState, Understanding } from "../sim/types.js";
-import { mapLandscape } from "./map-landscape.js";
+import type { GameState, ShownRun, Understanding } from "../sim/types.js";
+import { mapLandscape, sceneMapOf } from "./map-landscape.js";
 import type { ScenePoint, SceneStanding } from "./scene-sprite.js";
 import { actionLook, type IconLook } from "./icon-look.js";
 
@@ -25,7 +25,8 @@ export type ScenePlaque = {
 
 /**
  * The moment in which time stands still that the scene shows (D-322), with the key that tells one
- * moment from the next: a discovery, a death or a completion of the map run. A discovery shows the
+ * moment from the next: a discovery, a death or a completion of the run, which for a journey is its
+ * return to the camp. A discovery shows the
  * icons of what it revealed, a death the mage's fall and, after a death of cold, the cold layer over
  * the whole scene, a completion the specks of light rising over the clearing. What each moment looks
  * like when it has played is this same drawing, standing still.
@@ -80,7 +81,7 @@ function plaquesOf(
  */
 export function momentOf(
   state: GameState,
-  run: GameMapRun,
+  run: ShownRun,
   standing: SceneStanding,
 ): SceneMoment | null {
   if (standing === "dead" && run.death !== null)
@@ -101,7 +102,7 @@ export function momentOf(
       key: `discovery:${run.minute}`,
       plaques: plaquesOf(
         state.discovery,
-        mapLandscape(MAPS[run.mapId]).layout.plaques,
+        mapLandscape(MAPS[sceneMapOf(run)]).layout.plaques,
       ),
     };
   return null;
@@ -117,18 +118,18 @@ export function momentBegins(
   standing: SceneStanding,
   events: readonly GameEvent[],
 ): boolean {
-  const kind =
+  const kinds: readonly GameEvent["kind"][] =
     standing === "discovery"
-      ? "discovered"
+      ? ["discovered"]
       : standing === "dead"
-        ? "characterDied"
+        ? ["characterDied"]
         : standing === "completed"
-          ? "mapRunCompleted"
-          : null;
-  return kind !== null && events.some((event) => event.kind === kind);
+          ? ["mapRunCompleted", "returnedToCamp"]
+          : [];
+  return events.some((event) => kinds.includes(event.kind));
 }
 
-/** Whether the events of a simulation call carry the end of the map run that the scene shows as an effect, a death or a completion. */
+/** Whether the events of a simulation call carry the end of the run that the scene shows as an effect, a death or a completion. */
 export function endEffectBegins(events: readonly GameEvent[]): boolean {
   return momentBegins("dead", events) || momentBegins("completed", events);
 }

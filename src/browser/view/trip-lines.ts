@@ -3,7 +3,15 @@ import { MAPS } from "../sim/data/maps.js";
 import { type MapDef } from "../sim/data/map-defs.js";
 import { workingEntries } from "../sim/gone-parts.js";
 import { sameData } from "../sim/program-lookup.js";
-import { sendTake, tripEntryCut, tripKeepsOut, tripLoot } from "../sim/trip.js";
+import { mapRun, shownRun } from "../sim/outing.js";
+import {
+  NO_TRIP_LIMITS,
+  sendTake,
+  tripEntryCut,
+  tripKeepsOut,
+  tripLoot,
+  type TripLimits,
+} from "../sim/trip.js";
 import type { Chest, GameState, TripEntry, TripPlan } from "../sim/types.js";
 import { countedName } from "./counted-name.js";
 import { keptOutSentence } from "./map-lines.js";
@@ -32,13 +40,14 @@ export function tripWarnings(
 /**
  * The line „Wejdzie: …” above „Wejdź jako {imię} →” in the card (D-329): what the send takes from the
  * team's chest, from the function the send takes through, „Wejdzie: patyk 6, jagoda 4”, or „Wejdzie: nic” when it takes
- * none. Every map takes from the chest, a solved one included (D-189). Pure.
+ * none. Every map takes from the chest, a solved one included (D-189), and the card of a journey says the same of a
+ * journey, which has no limits of a map. Pure.
  */
 export function entersLine(
   plan: TripPlan,
   chest: Chest,
   height: number,
-  map: MapDef,
+  map: TripLimits,
 ): string {
   const items = itemList(sendTake(plan, chest, height, map));
   return items ? `Wejdzie: ${items}` : "Wejdzie: nic";
@@ -78,7 +87,7 @@ export function tripTexts(state: GameState): {
   deposited: string | null;
   preview: string | null;
 } {
-  const run = state.run;
+  const run = shownRun(state);
   if (!run || run.death) return { deposited: null, preview: null };
   if (run.completion) {
     const items = itemList(run.deposited ?? []);
@@ -93,7 +102,14 @@ export function tripTexts(state: GameState): {
     run.bringPlan.length > 0 ||
     !sameData(run.bringPlan, run.copy.program.tripPlan.bring);
   const items = visible
-    ? itemList(tripLoot(run, state.team.chest, MAPS[run.mapId]))
+    ? itemList(
+        tripLoot(
+          run,
+          state.team.chest,
+          // A journey has no cap and no list of things kept out.
+          "world" in run ? NO_TRIP_LIMITS : MAPS[run.mapId],
+        ),
+      )
     : "";
   return {
     deposited: null,
@@ -109,5 +125,5 @@ const SOLVED_RUN_TEXT =
  * (D-215); null for any other run.
  */
 export function solvedRunText(state: GameState): string | null {
-  return state.run?.characterCompletedMap ? SOLVED_RUN_TEXT : null;
+  return mapRun(state)?.characterCompletedMap ? SOLVED_RUN_TEXT : null;
 }

@@ -1,5 +1,6 @@
 /**
- * The screen of a manual map run in React, Przejście (D-311, D-280, D-281, D-282, D-19, D-122,
+ * The screen of a manual map run in React, Przejście, and that of a journey, which is laid out the same
+ * and is given to the screen in the place of the map run (D-1473, D-311, D-280, D-281, D-282, D-19, D-122,
  * D-368, D-173, D-407): one header — the character's name, the map's name, the clock, the bar of the
  * solving condition and the buttons — over three areas, each a `screen-area` element a narrower
  * layout can rearrange, and the goods of the world, in a dense place (styles.css, `.dense-place`): in the
@@ -61,12 +62,14 @@ import { mapRunEnded } from "../sim/run-end.js";
 import type { GameEvent } from "../sim/run.js";
 import { backpackCap, backpackCount } from "../sim/character.js";
 import { suppressedHere } from "../sim/surroundings.js";
-import type { GameMapRun, GameState, RuleId } from "../sim/types.js";
+import { shownRun } from "../sim/outing.js";
+import type { GameState, RuleId, ShownRun } from "../sim/types.js";
 import type { Chronicle, PhoneTab } from "./chronicle.js";
 import { ReactTabBar, type Tab } from "./controls/react-tab-bar.js";
 import { countedName } from "./counted-name.js";
 import { DiscoveryBand } from "./discovery-band.js";
 import { EndWindow, type EndWindowControls } from "./end-window.js";
+import { endName } from "./end-window-lines.js";
 import type { MapCardHandle } from "./map-card.js";
 import { COMPUTER_LAYOUT, type PageLayoutStore } from "./page-layout.js";
 import type { ProgramPanel } from "./program-panel.js";
@@ -159,6 +162,8 @@ export type RunScreenControls = RunHeaderControls &
     openWindow(): void;
     closeWindow(): void;
     openMap(mapId: MapId): void;
+    /** „Otwarte: podróż →”: ends the run as `openMap` does and opens the page of a journey. */
+    openJourney(): void;
     /**
      * The scene's effect of a death or a completion has ended, or the scene was hidden while it ran:
      * the game view then opens the window that waited for it (D-322, D-311).
@@ -170,23 +175,23 @@ export type RunScreen = {
   /** The screen, for the game view to show and hide. */
   element: HTMLElement;
   /**
-   * Shows the map run `run` of the game state `state`: the screen and its program panel draw from a
+   * Shows `run`, the map run or the journey, of the game state `state`: the screen and its program panel draw from a
    * game state holding that map run, so the one the address names is the one drawn. `events` are
    * those of the simulation call that returned `state`, which the panel and the scene read for a map
    * run started.
    */
-  update(state: GameState, run: GameMapRun, events: readonly GameEvent[]): void;
+  update(state: GameState, run: ShownRun, events: readonly GameEvent[]): void;
   /** Moves keyboard focus to the screen, for the page to call when a send opens it. */
   focus(): void;
   /** Moves keyboard focus to the first answer of the question, where it stands. */
   focusQuestion(): void;
   /**
    * Moves keyboard focus to the header's button named `name` where it stands and is shown: after
-   * „✕” or Escape to „Koniec przejścia”, after a restart to „Restart”, or to „⋯” in the phone
+   * „✕” or Escape to „Koniec przejścia” or „Koniec podróży”, after a restart to „Restart”, or to „⋯” in the phone
    * layout, where „Restart” stands in its menu. A „Restart” that stands off takes none, so the focus
    * goes beside it, to „Pauza”.
    */
-  focusHeaderButton(name: "Koniec przejścia" | "Restart"): void;
+  focusHeaderButton(name: string): void;
   /** Moves keyboard focus to the window, where it stands, and the page to its top. */
   focusWindow(): void;
   /**
@@ -210,7 +215,7 @@ export type RunScreenPanel = Pick<
  * while it was not shown, and nothing at zero; under „Plecak” the places its things take and the cap
  * of the backpack, as its heading „Plecak {places}/{cap}” gives them; under „Teren” nothing. Pure.
  */
-function phoneTabs(run: GameMapRun, newEntries: number): Tab<PhoneTab>[] {
+function phoneTabs(run: ShownRun, newEntries: number): Tab<PhoneTab>[] {
   const groups = run.copy.program.groups.length;
   const places = backpackCount(run.character.backpack);
   return [
@@ -445,8 +450,8 @@ function RunScreenView({
  * its program's area and updates with its map run (the game view holds a second program panel, for
  * Programy); the panel draws the editing of a rule in place of its list of rules. The header's controls go to
  * the game view, which turns each into a simulation call; „Wznów” of the band is the header's
- * `togglePause`, and „✕” of the window and Escape ask for the closing and move the focus to „Koniec
- * przejścia” in the header. The chronicle memory is
+ * `togglePause`, and „✕” of the window and Escape ask for the closing and move the focus to the button
+ * of the header that opens the window again. The chronicle memory is
  * the game view's: the area with the tabs reads it and tells it the tab and the filter picked, and
  * the game view records into it (D-339). `reading` is the state of the screen Przejście, which the
  * screen reads to show the window; given none, the screen shows none. `layout` is the layout of the
@@ -510,13 +515,18 @@ export function createRunScreen(
   const windowControls: EndWindowControls = {
     close() {
       controls.closeWindow();
-      focusHeaderButton("Koniec przejścia");
+      const run = drawn && shownRun(drawn);
+      if (run) focusHeaderButton(endName(run));
     },
     restart: () => controls.restart(),
     end: () => screenControls.end(),
     openMap(mapId) {
       programFirst();
       controls.openMap(mapId);
+    },
+    openJourney() {
+      programFirst();
+      controls.openJourney();
     },
   };
 
@@ -531,8 +541,10 @@ export function createRunScreen(
   });
 
   const mapCard = createRef<MapCardHandle>();
+  let drawn: GameState | null = null;
 
   function draw(state: GameState | null, events: readonly GameEvent[]): void {
+    drawn = state;
     beingDrawn = true;
     try {
       flushSync(() => {
@@ -566,10 +578,11 @@ export function createRunScreen(
     element,
     update(
       state: GameState,
-      run: GameMapRun,
+      run: ShownRun,
       events: readonly GameEvent[],
     ): void {
-      const shown: GameState = state.run === run ? state : { ...state, run };
+      const shown: GameState =
+        shownRun(state) === run ? state : { ...state, run };
       draw(shown, events);
       panel.update(shown, events);
     },

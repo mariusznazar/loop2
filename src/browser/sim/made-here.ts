@@ -36,7 +36,9 @@ export function countMadeHere(
  * The run with nothing counted as made here (D-131): the pieces of its backpack and gear stay and
  * lose their mark, and its counts are empty. The run given is not changed.
  */
-export function nothingCounted<Run extends MapRun>(run: Run): Run {
+export function nothingCounted<
+  Run extends Pick<MapRun, "character" | "madeHereCounts">,
+>(run: Run): Run {
   const { character } = run;
   return {
     ...run,

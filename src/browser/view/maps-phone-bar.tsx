@@ -11,6 +11,7 @@
  * and no name and no program, and while a manual map run waits or has ended „Wejdź →” stands inactive too (D-287).
  * The computer layout draws no bar: the stylesheet shows it below 1280 px alone. The bar performs nothing itself:
  * its click goes to the screen. The bar carries the mark of a zone a step of the tutorial keeps clear (D-482).
+ * The bar of the page of a journey holds the same parts, so both are drawn by `PhoneSendBar`.
  * Nothing here runs when the module is imported.
  */
 import { useId } from "react";
@@ -44,6 +45,61 @@ export type MapsPhoneBarProps = {
   ) => void;
 };
 
+/** A bar pinned to the bottom of the phone: whom it sends with which program, and the button that does. */
+export function PhoneSendBar({
+  sends,
+  unusable,
+  missing,
+  text,
+  disabled,
+  onSend,
+  keptClear,
+}: {
+  /** The names of the picked character and of its program, or null where no character is picked. */
+  sends: { character: string; program: string } | null;
+  /** How many rules of the program the character will not carry out, in words, where there are any. */
+  unusable?: string | null;
+  /** What the chest lacks of the whole set the program waits for, or null. */
+  missing: string | null;
+  text: string;
+  disabled: boolean;
+  onSend: () => void;
+  /** Whether a step of the tutorial keeps the bar clear (D-482). */
+  keptClear?: boolean;
+}) {
+  const missingId = useId();
+  return (
+    <div
+      className="maps-phone-bar"
+      {...(keptClear ? { [TUTORIAL_MARKS.clear]: "" } : {})}
+    >
+      <div className="maps-phone-bar-info">
+        {sends === null ? null : (
+          <>
+            <span className="maps-phone-bar-name">{sends.character}</span>
+            <span className="maps-phone-bar-program">{sends.program}</span>
+            {unusable ? (
+              <span className="maps-phone-bar-unusable">{unusable}</span>
+            ) : null}
+            {missing === null ? null : (
+              <span className="maps-phone-bar-missing" id={missingId}>
+                {missing}
+              </span>
+            )}
+          </>
+        )}
+      </div>
+      <ReactButton
+        kind="main"
+        text={text}
+        disabled={disabled}
+        describedBy={missing === null ? undefined : missingId}
+        onClick={onSend}
+      />
+    </div>
+  );
+}
+
 /** The bar pinned to the bottom of the phone, for the map of the page. */
 export function MapsPhoneBar({
   state,
@@ -66,7 +122,6 @@ export function MapsPhoneBar({
           expandedProgram(program.program, state.functions),
           mapId,
         );
-  const missingId = useId();
   const missing =
     character === undefined || program === null
       ? null
@@ -77,35 +132,21 @@ export function MapsPhoneBar({
           mapId,
         );
   return (
-    <div className="maps-phone-bar" {...{ [TUTORIAL_MARKS.clear]: "" }}>
-      <div className="maps-phone-bar-info">
-        {character === undefined || program === null ? null : (
-          <>
-            <span className="maps-phone-bar-name">{character.name}</span>
-            <span className="maps-phone-bar-program">{program.name}</span>
-            {unusable === null ? null : (
-              <span className="maps-phone-bar-unusable">
-                {unusableNote(unusable)}
-              </span>
-            )}
-            {missing === null ? null : (
-              <span className="maps-phone-bar-missing" id={missingId}>
-                {missing}
-              </span>
-            )}
-          </>
-        )}
-      </div>
-      <ReactButton
-        kind="main"
-        text={BAR_ENTER_TEXT}
-        disabled={!enterActive(state, picked, missing)}
-        describedBy={missing === null ? undefined : missingId}
-        onClick={() => {
-          if (character === undefined || program === null) return;
-          onEnter(character.id, mapId, program.id);
-        }}
-      />
-    </div>
+    <PhoneSendBar
+      sends={
+        character === undefined || program === null
+          ? null
+          : { character: character.name, program: program.name }
+      }
+      unusable={unusable === null ? null : unusableNote(unusable)}
+      missing={missing}
+      text={BAR_ENTER_TEXT}
+      disabled={!enterActive(state, picked, missing)}
+      onSend={() => {
+        if (character === undefined || program === null) return;
+        onEnter(character.id, mapId, program.id);
+      }}
+      keptClear
+    />
   );
 }

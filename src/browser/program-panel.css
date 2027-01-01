@@ -66,8 +66,9 @@
 }
 
 /*
- * The sentence above the editor of Programy: a map run waits, and a change made here does not reach
- * it. An explanation, so `text-secondary` (the roles' table); `warning` is for what will not run.
+ * The sentences above the editor of Programy: a map run waits or a journey stands, and a change made
+ * here does not reach it. An explanation, so `text-secondary` (the roles' table); `warning` is for
+ * what will not run.
  */
 .program-run-note {
   margin: 0 0 var(--space-s);
@@ -76,7 +77,7 @@
 
 /*
  * The program's name above its trip plan and its rules on Programy: a name, so `text-strong` (D-40).
- * The sentence of a waiting map run above it is the one `.program-run-note` draws.
+ * The sentences of a waiting map run and of a journey above it are those `.program-run-note` draws.
  */
 .program-title {
   overflow-wrap: anywhere;

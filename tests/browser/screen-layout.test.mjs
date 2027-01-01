@@ -3,9 +3,7 @@
 // layout, whether a frame scrolls sideways, a text goes over its frame or a control takes the touch
 // on less than D-396 asks. The measure is the one of the skill loop2-play, phone-measure.js.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import vm from "node:vm";
 import { ACTIONS } from "../../dist/browser/sim/data/actions.js";
 import { advanceMinutes } from "../../dist/browser/sim/game.js";
 import { HINTS } from "../../dist/browser/sim/data/hints.js";
@@ -18,7 +16,7 @@ import {
   settled,
   withLocalGame,
 } from "./local-game.mjs";
-import { chosen, openTabs, SCREENS } from "./screens.mjs";
+import { chosen, measure, openTabs, SCREENS } from "./screens.mjs";
 import {
   ALWAYS,
   COVERED,
@@ -28,15 +26,6 @@ import {
   sent,
   WANDER,
 } from "../sim/fault-marks-fixture.mjs";
-
-const MEASURE = new URL(
-  "../../.claude/skills/loop2-play/phone-measure.js",
-  import.meta.url,
-);
-/** The file holds one function and no module, as `playwright-cli run-code` takes it. */
-const measure = vm.runInThisContext(`(${readFileSync(MEASURE, "utf8")})`, {
-  filename: "phone-measure.js",
-});
 
 /** The lists of the measure that stand empty in the phone layout, save what `ALLOWED` names. */
 const PHONE_LISTS = [

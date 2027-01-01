@@ -2,10 +2,11 @@
 // time the fight has left and the time it holds the clock back. The clock, the memory of the scene and
 // the store of the game state read it from here.
 import { BALANCE } from "../sim/data/balance.js";
+import { shownRun } from "../sim/outing.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import { encounterTurns, type EncounterTurns } from "../sim/run-readouts.js";
 import type { GameEvent } from "../sim/run.js";
-import type { ActiveCombat, GameMapRun, GameState } from "../sim/types.js";
+import type { ActiveCombat, GameState, ShownRun } from "../sim/types.js";
 import {
   ATTACK_SHOWN,
   clockRate,
@@ -31,14 +32,14 @@ export type FightBox = { kept: FightFollowed | null };
 
 /** The real time left of the fight under way at the usual rate of the clock. */
 export function fightLeftMs(
-  run: GameMapRun,
+  run: ShownRun,
   combat: ActiveCombat,
   { realMsCarry, pace }: GameState,
 ): number {
   return usualMs(combat.resolveMinute - run.minute, { realMsCarry, pace });
 }
 
-/** The real time the next `minutes` of the map run take at the usual rate. */
+/** The real time the next `minutes` of the run take at the usual rate. */
 export function usualMs(
   minutes: number,
   { realMsCarry, pace }: Pick<GameState, "realMsCarry" | "pace">,
@@ -49,7 +50,7 @@ export function usualMs(
 }
 
 /** What each turn of the fight shows; none where the turns are not counted or no blow falls. */
-export function fightLooks(run: GameMapRun, turns: EncounterTurns): TurnLook[] {
+export function fightLooks(run: ShownRun, turns: EncounterTurns): TurnLook[] {
   return turns.kind === "turns"
     ? turnLooks(turns.result, run.character.gear, turns.gearAfterTurns)
     : [];
@@ -58,7 +59,7 @@ export function fightLooks(run: GameMapRun, turns: EncounterTurns): TurnLook[] {
 /** The turn a fight is at when the screen first follows it: at its attack, or later in it, as after a load. */
 function firstShown(
   state: GameState,
-  run: GameMapRun,
+  run: ShownRun,
   combat: ActiveCombat,
   events: readonly GameEvent[],
   turns: number,
@@ -85,7 +86,7 @@ export function followFight(
   state: GameState,
   events: readonly GameEvent[],
 ): FightFollowed | null {
-  const { run } = state;
+  const run = shownRun(state);
   const combat = run?.activeCombat;
   if (!run || !combat || mapRunEnded(run)) return null;
   const same = kept?.attackMinute === combat.attackMinute ? kept : null;
@@ -108,7 +109,7 @@ export function followFight(
 }
 
 /**
- * The part of `elapsedMs` that the map run does not pass because the turns still to be shown need more
+ * The part of `elapsedMs` that the run does not pass because the turns still to be shown need more
  * time than the fight has left (D-830). The rate holds while they are shown, since what is needed and
  * what is left fall together; the time beyond them passes as usual.
  */
@@ -117,7 +118,7 @@ export function heldBackMs(
   state: GameState,
   elapsedMs: number,
 ): number {
-  const { run } = state;
+  const run = shownRun(state);
   if (!run?.activeCombat) return 0;
   const need = needMs(turn, looks.length, state.pace);
   const rate = clockRate(fightLeftMs(run, run.activeCombat, state), need);

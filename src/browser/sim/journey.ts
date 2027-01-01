@@ -5,7 +5,8 @@
 import { leftCamp, returnedToCamp } from "./camp-state.js";
 import { backpackCap } from "./character.js";
 import { ARCHETYPES } from "./data/archetypes.js";
-import { noFaults, rejudgedFaults } from "./fault-marks.js";
+import { BALANCE } from "./data/balance.js";
+import { noFaults, startedFaults } from "./fault-marks.js";
 import { unchangedCopy } from "./function-copy.js";
 import {
   countStarts,
@@ -15,19 +16,16 @@ import {
   realTimePasses,
   requireMinutes,
   type GameResult,
+  type Span,
 } from "./game.js";
 import { teamAtRunEnd } from "./gear.js";
 import { workingEntries } from "./gone-parts.js";
+import { journeysOpen } from "./journey-opening.js";
 import { CAMP } from "./journey-tiles.js";
 import { isAtCamp } from "./loop-state.js";
+import { besideJourney, journeyShown } from "./outing.js";
 import { expandedProgram } from "./program-functions.js";
-import { programById } from "./program-lookup.js";
-import {
-  mapProgramById,
-  reconcileWritten,
-  rowProgram,
-  zeroCounts,
-} from "./programs.js";
+import { mapProgramById, rowProgram, zeroCounts } from "./programs.js";
 import { mixSeed } from "./random.js";
 import { teamAfterDeath } from "./resurrection.js";
 import { mapRunEnded } from "./run-end.js";
@@ -45,12 +43,15 @@ import {
 import type {
   Character,
   CharacterId,
+  Chest,
   GameJourney,
   GameState,
+  JourneyPace,
   ProgramCopy,
   ProgramId,
   RunCharacter,
   Team,
+  TripPlan,
 } from "./types.js";
 
 /** What of a character a journey sets off with: its own, or for a „Restart” that of the journey before. */
@@ -72,8 +73,9 @@ function withoutJourney(state: GameState): GameState {
  * program `rowProgram` gives it; that program becomes its map program, as at a send (D-170). Every start
  * takes a new seed, from the last one and real time (D-1160). Throws while a journey stands, ended or not,
  * since one goes on at a time, for a character in the manual map run or in an earning loop, a waiting one
- * included, and on a number that is no map program's of the list. Where the program waits for its whole
- * set and the chest is short of it, returns the very state it got, with no event (D-179).
+ * included, while the journeys are not open, and on a number that is no map program's of the list. Where
+ * the program waits for its whole set and the chest is short of it, returns the very state it got, with
+ * no event (D-179).
  */
 export function startJourney(
   state: GameState,
@@ -82,6 +84,8 @@ export function startJourney(
 ): GameResult {
   const { characterId, programId } = ids;
   if (state.journey) throw new Error("startJourney: a journey is in progress");
+  if (!journeysOpen(state.solvedMaps))
+    throw new Error("startJourney: the journeys are not open");
   const character = state.team.characters.find(({ id }) => id === characterId);
   if (!character)
     throw new Error(
@@ -130,16 +134,13 @@ function departed(
   const { team } = state;
   const { tripPlan } = copy.program;
   const seed = mixSeed(state.lastSeed, realMs);
-  const suppressed = suppressedHere({
-    world: { seed },
-    character: { at: CAMP },
-  });
-  const height = backpackCap(
-    { traits, gear: character.gear, skills },
-    suppressed,
+  const { suppressed, height, missing } = measuredAtCamp(
+    { traits, skills, gear: character.gear },
+    seed,
+    tripPlan,
+    team.chest,
   );
-  if (tripMissing(tripPlan, team.chest, height, NO_TRIP_LIMITS).length > 0)
-    return null;
+  if (missing.length > 0) return null;
   const taken = takeTrip(
     tripPlan,
     team.chest,
@@ -171,19 +172,78 @@ function departed(
     deposited: null,
     deathSettlement: null,
     ruleCounts: countStarts(zeroCounts(carriedOut)!, started.events),
+    ruleFaults: noFaults(),
+    farthest: 0,
     paused: false,
     discovery: null,
     realMsCarry: 0,
   };
   return {
-    state: {
+    state: withStartedFaults({
       ...state,
       lastSeed: seed,
       team: { ...team, chest: taken.chest, chestPieces: taken.chestPieces },
       journey,
-    },
+    }),
     events: [{ kind: "journeyStarted", seed }, ...started.events],
   };
+}
+
+/**
+ * What a start measures at the camp of the world of `seed` for a character that holds `holder`: the
+ * skills suppressed there, the height of the backpack and what `chest` is short of the whole set
+ * `tripPlan` waits for (D-179).
+ */
+function measuredAtCamp(
+  holder: Pick<RunCharacter, "traits" | "gear" | "skills">,
+  seed: number,
+  tripPlan: TripPlan,
+  chest: Chest,
+) {
+  const suppressed = suppressedHere({
+    world: { seed },
+    character: { at: CAMP },
+  });
+  const height = backpackCap(holder, suppressed);
+  const missing = tripMissing(tripPlan, chest, height, NO_TRIP_LIMITS);
+  return { suppressed, height, missing };
+}
+
+/**
+ * Whom a „Restart” of the journey sets off: its character once the journey stops, and the traits and
+ * skills it takes, those of the journey or, after a death that took everything, those the character
+ * was left with (D-200).
+ */
+function restartOf(state: GameState, journey: GameJourney) {
+  const team = teamAtJourneyStop(state, journey);
+  const character = team.characters.find(
+    ({ id }) => id === journey.character.id,
+  )!;
+  const lost = journey.deathSettlement?.kind === "progressLost";
+  const traveller: Traveller = lost ? character : journey.character;
+  return { team, character, traveller };
+}
+
+/**
+ * What a „Restart” of the journey misses of the whole set its program waits for (D-179), empty where it
+ * works: measured as `restartJourney` takes the things. The camp is forest in every world, so the world
+ * of the journey that stands answers for the new one.
+ */
+export function journeyRestartShortage(state: GameState, journey: GameJourney) {
+  const { character, traveller } = restartOf(state, journey);
+  const { traits, skills } = traveller;
+  return measuredAtCamp(
+    { traits, skills, gear: character.gear },
+    journey.world.seed,
+    journey.copy.program.tripPlan,
+    state.team.chest,
+  ).missing;
+}
+
+/** `state` with the faults its journey begins with at minute 0, as a map run begins with its own. */
+function withStartedFaults(state: GameState): GameState {
+  const { ruleFaults } = startedFaults(journeyShown(state)!);
+  return { ...state, journey: { ...state.journey!, ruleFaults } };
 }
 
 /**
@@ -208,15 +268,11 @@ function teamAtJourneyStop(state: GameState, journey: GameJourney): Team {
  */
 export function restartJourney(state: GameState, realMs: number): GameResult {
   const journey = requireJourney(state, "restartJourney");
-  const team = teamAtJourneyStop(state, journey);
-  const character = team.characters.find(
-    ({ id }) => id === journey.character.id,
-  )!;
-  const lost = journey.deathSettlement?.kind === "progressLost";
+  const { team, character, traveller } = restartOf(state, journey);
   const setOff = departed(
     { ...withoutJourney(state), team },
     character,
-    lost ? character : journey.character,
+    traveller,
     journey.copy,
     realMs,
   );
@@ -259,7 +315,22 @@ export function setJourneyPaused(
   };
 }
 
-/** Passes real time to the journey at the pace of the game, as `passRealTime` does to a map run. */
+/**
+ * Sets the pace of journeys, with or without one going on, and nothing else, as `setPace` does for the
+ * maps. Throws on a pace outside the data's list.
+ */
+export function setJourneyPace(
+  state: GameState,
+  pace: JourneyPace,
+): GameResult {
+  if (!(BALANCE.journeyPaces as readonly unknown[]).includes(pace))
+    throw new Error(
+      `setJourneyPace: ${String(pace)} is not a pace of a journey of the data`,
+    );
+  return { state: { ...state, journeyPace: pace }, events: [] };
+}
+
+/** Passes real time to the journey at its own pace, as `passRealTime` does to a map run. */
 export function passJourneyTime(state: GameState, realMs: number): GameResult {
   const { journey } = state;
   if (
@@ -270,7 +341,7 @@ export function passJourneyTime(state: GameState, realMs: number): GameResult {
   )
     return { state, events: [] };
   const { minutes, realMsCarry } = minutesOfRealTime(
-    { realMsCarry: journey.realMsCarry, pace: state.pace },
+    { realMsCarry: journey.realMsCarry, pace: state.journeyPace },
     realMs,
   );
   const result = advanceJourney(
@@ -295,12 +366,15 @@ export function passJourneyTime(state: GameState, realMs: number): GameResult {
  * brings „Wynieś” to the chest and the gear to the character in its own minute; it solves no map and pays
  * no practice. A death stays unsettled here, since this function knows no real time.
  */
-export function advanceJourney(state: GameState, minutes: number): GameResult {
+export function advanceJourney(
+  state: GameState,
+  minutes: number,
+): GameResult & Span["fought"] {
   requireMinutes("advanceJourney", minutes);
   const { journey } = state;
   if (!journey || mapRunEnded(journey) || minutes === 0)
     return { state, events: [] };
-  const span = passMinutes(lentTo(journey, state), journey, null, minutes);
+  const span = passMinutes(journeyShown(state)!, journey, null, minutes);
   const { ruleCounts } = span.state;
   const after: GameJourney = {
     ...journey,
@@ -308,53 +382,19 @@ export function advanceJourney(state: GameState, minutes: number): GameResult {
     ...span.record,
     copy: span.copy,
     ruleCounts: ruleCounts!,
+    ruleFaults: span.state.ruleFaults,
+    farthest: Math.max(journey.farthest, span.farthest),
     ...(span.revealed && {
       discovery: span.revealed,
       paused: !mapRunEnded(span.run),
     }),
   };
-  const next = { ...givenBack(state, span.state), journey: after };
+  const next = { ...besideJourney(state, span.state), journey: after };
   return {
     state: after.completion ? withReturnSettled(next, after) : next,
     events: span.events,
+    ...span.fought,
   };
-}
-
-/**
- * The game state as the minutes of the journey read it: those of a map run keep the counts and the faults
- * of the rules in the game state, so the journey stands there with counts of its own and with no fault.
- */
-function lentTo(journey: GameJourney, state: GameState): GameState {
-  return {
-    ...state,
-    run: null,
-    ruleCounts: journey.ruleCounts,
-    countsProgram: null,
-    ruleFaults: noFaults(),
-  };
-}
-
-/**
- * The game state after the minutes of the journey, with the manual map run and the counts and the faults
- * that stand beside it, or beside a program after „Zakończ”, as `before` held them. Where the first chill
- * wrote its rule into that very program, they are brought to its new content, as any change of a saved
- * program does.
- */
-function givenBack(before: GameState, passed: GameState): GameState {
-  const { run, ruleCounts, countsProgram, ruleFaults } = before;
-  const own = { ...passed, run, ruleCounts, countsProgram, ruleFaults };
-  const counted = programById(before.programs, countsProgram);
-  const written = programById(passed.programs, countsProgram);
-  if (!counted || !written || counted === written) return own;
-  const { functions } = before;
-  return rejudgedFaults({
-    ...own,
-    ruleCounts: reconcileWritten(
-      ruleCounts,
-      { program: counted.program, functions },
-      { program: written.program, functions },
-    ),
-  });
 }
 
 /** The return settled: „Wynieś” of the start in the chest, as room allows, and the gear at the character. */

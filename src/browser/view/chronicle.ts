@@ -1,16 +1,18 @@
 /**
- * The chronicle memory of a manual map run (D-338, D-339, D-346, D-147, D-382, D-383): the entries
+ * The chronicle memory of one kind of outing, the manual map run or the journey (D-338, D-339, D-346,
+ * D-147, D-382, D-383): the entries
  * in the memory of the page, never in the game state or the save, the place of the paragraph of the
  * last encounter, whether the last start of an activity recorded was a wait, the tab and the filter
  * picked in each layout, the count of entries gained while the chronicle was not shown, the number
- * of the map run, and a number that changes at every change of these, which a screen compares to
- * draw nothing again where nothing changed. The game view creates it from the
- * game state it is built from and records into it every result, with the state before it and, for an
- * act on the copy, what the act was. It holds no React and no DOM; nothing runs when the module is
- * imported.
+ * of the outing, and a number that changes at every change of these, which a screen compares to
+ * draw nothing again where nothing changed. A view creates it from the game state it is built from and
+ * records into it every result, with the state before it and, for an act on the copy, what the act was;
+ * a memory takes only the results of its own kind, so the two chronicles stay apart. It holds no React
+ * and no DOM; nothing runs when the module is imported.
  */
 import type { GameResult } from "../sim/game.js";
-import type { GameState } from "../sim/types.js";
+import { journeyShown, mapRun, shownRun } from "../sim/outing.js";
+import type { GameState, ShownRun } from "../sim/types.js";
 import {
   actEntries,
   eventEntries,
@@ -19,6 +21,9 @@ import {
   type ChronicleKind,
   type CopyAct,
 } from "./chronicle-entries.js";
+
+/** The kind of outing a memory is for: the manual map run, or the journey. */
+export type ChronicleOuting = "mapRun" | "journey";
 
 /** The tab picked in the area with the tabs of the screen of a map run: „Kronika” or „Teren” (D-346). */
 export type ChronicleTab = "chronicle" | "terrain";
@@ -39,7 +44,7 @@ export type ChronicleFilter = "all" | ChronicleKind;
 export type ParagraphPlace = { readonly seq: number; readonly minute: number };
 
 /**
- * A row of a window: an entry, with a key that stays the entry's through the map run, or the place
+ * A row of a window: an entry, with a key that stays the entry's through the outing, or the place
  * of the paragraph of the last encounter, which the screen composes from the game state it draws.
  */
 export type ChronicleRow =
@@ -52,7 +57,7 @@ export type ChronicleWindow = { rows: ChronicleRow[]; more: boolean };
 /** What the screen compares and reads at each draw; the same object while the number stays. */
 export type ChronicleSnapshot = {
   readonly version: number;
-  /** How many map runs the memory has seen start, by a send or by „Restart”; a load counts none. */
+  /** How many outings the memory has seen start, by a send or by „Restart”; a load counts none. */
   readonly runNumber: number;
   readonly tab: ChronicleTab;
   readonly phoneTab: PhoneTab;
@@ -64,6 +69,7 @@ export type ChronicleSnapshot = {
 
 /** The chronicle memory. */
 export type Chronicle = {
+  readonly outing: ChronicleOuting;
   /**
    * Records a result the game takes, with the game state before it and, for an act of the player on
    * the copy, what the act was; the act's entries come before those of the result's events.
@@ -113,29 +119,62 @@ function emptyIndex(): KindIndex {
 }
 
 /**
- * The chronicle of the game state the game view is built from: no entry; after a load of a map run
+ * `state` as the memory of `outing` reads it: for a journey, with the journey in the place of the map
+ * run, whether the whole game state came or one that shows it already.
+ */
+function seenBy(state: GameState, outing: ChronicleOuting): GameState {
+  return outing === "journey" ? (journeyShown(state) ?? state) : state;
+}
+
+/** The run of the kind `outing` that `state` holds, and null where it holds none. */
+function runOf(state: GameState, outing: ChronicleOuting): ShownRun | null {
+  if (outing === "mapRun") return mapRun(state);
+  const run = shownRun(seenBy(state, outing));
+  return run !== null && "world" in run ? run : null;
+}
+
+/**
+ * Whether a result is the journey's: a state of it shows the journey in the place of the map run, or
+ * it changed the journey and left the map run as it was, as a start, an end, the passing of its
+ * minutes and an act through `inJourney` do. An event names no outing, so the states tell.
+ */
+function ofJourney(before: GameState, after: GameState): boolean {
+  const shows = (state: GameState) =>
+    shownRun(state) !== null && mapRun(state) === null;
+  if (shows(before) || shows(after)) return true;
+  return before.journey !== after.journey && before.run === after.run;
+}
+
+/**
+ * The chronicle of `outing` in the game state the game view is built from: no entry; after a load of a map run
  * whose last encounter the state holds, the paragraph of that encounter as its first place, at the
  * game minute of the attack (D-339); the wait marked where the map run's current activity is a wait,
  * so a wait that goes on gives no second entry; „Kronika” and „Wszystko” picked on the computer,
  * „Program” on the phone, and no new entry counted.
  *
- * Recording follows the events of each result in order: a map run ended — by „Zakończ”, or by
- * „Restart” before its new start — clears the entries, the paragraph and the wait; a map run started
- * clears them too, counts one more map run in the snapshot and, with no map run ended in the same
+ * Recording leaves a result of the other kind of outing aside (`ofJourney`) and follows the events of
+ * each other result in order: an outing ended — by „Zakończ”, or by „Restart” before its new start —
+ * clears the entries, the paragraph and the wait; an outing started
+ * clears them too, counts one more outing in the snapshot and, with no outing ended in the same
  * result, as at a send, picks „Kronika”, „Program” and „Wszystko” again, while „Restart” keeps the
  * picks (D-343, D-346, D-515); each entry gained while the layout in force does not show the chronicle
  * adds one to the count of new entries, which showing it, a send and „Restart” zero (D-515). The start of a wait gives its entry only where the last start recorded was
  * not a wait; an attack moves the paragraph to the end of the order at its minute and ends the wait;
- * every other event gives the entries `eventEntries` gives it, in their order, or none.
+ * every other event gives the entries `eventEntries` gives it, in their order, or none. A journey has
+ * no streak, so its chronicle takes no entry of one.
  */
-export function createChronicle(state: GameState): Chronicle {
+export function createChronicle(
+  state: GameState,
+  outing: ChronicleOuting = "mapRun",
+): Chronicle {
   let entries: ChronicleEntry[] = [];
   let byKind = emptyIndex();
-  const combat = state.run?.lastCombat ?? null;
+  const run = runOf(state, outing);
+  const combat = run?.lastCombat ?? null;
   let paragraph: ParagraphPlace | null = combat
     ? { seq: 0, minute: combat.attackMinute }
     : null;
-  let waiting = state.run?.current?.activity.kind === "wait";
+  let waiting = run?.current?.activity.kind === "wait";
   // The place of the death's entry among the entries, null while no death is recorded.
   let deathAt: number | null = null;
   let tab: ChronicleTab = "chronicle";
@@ -171,6 +210,7 @@ export function createChronicle(state: GameState): Chronicle {
   }
 
   function add(entry: ChronicleEntry): void {
+    if (outing === "journey" && entry.kind === "streak") return;
     byKind[entry.kind].push(entries.length);
     entries.push(entry);
     if (!shown()) newEntries += 1;
@@ -221,17 +261,22 @@ export function createChronicle(state: GameState): Chronicle {
   }
 
   function record(result: GameResult, before: GameState, act?: CopyAct) {
+    if (ofJourney(before, result.state) !== (outing === "journey")) return;
     const from = version;
+    const after = seenBy(result.state, outing);
     if (act)
-      for (const entry of actEntries(act, before, result.state)) add(entry);
+      for (const entry of actEntries(act, seenBy(before, outing), after))
+        add(entry);
     let ended = false;
     for (const event of result.events) {
       switch (event.kind) {
         case "mapRunEnded":
+        case "journeyEnded":
           ended = true;
           clear();
           break;
         case "mapRunStarted":
+        case "journeyStarted":
           clear();
           runNumber += 1;
           changed();
@@ -244,12 +289,12 @@ export function createChronicle(state: GameState): Chronicle {
           break;
         case "activityStarted": {
           const wait = event.activity.kind === "wait";
-          if (!(wait && waiting)) add(eventEntry(event, result.state)!);
+          if (!(wait && waiting)) add(eventEntry(event, after)!);
           waiting = wait;
           break;
         }
         case "characterDied": {
-          const entry = eventEntry(event, result.state);
+          const entry = eventEntry(event, after);
           if (entry) {
             deathAt = entries.length;
             add(entry);
@@ -257,7 +302,7 @@ export function createChronicle(state: GameState): Chronicle {
           break;
         }
         default:
-          for (const entry of eventEntries(event, result.state)) add(entry);
+          for (const entry of eventEntries(event, after)) add(entry);
       }
     }
     if (version !== from) notify();
@@ -296,6 +341,7 @@ export function createChronicle(state: GameState): Chronicle {
   }
 
   return {
+    outing,
     record,
     pickTab: (next) => picked(next, filter),
     pickFilter: (next) => picked(tab, next),

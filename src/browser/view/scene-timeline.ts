@@ -1,11 +1,11 @@
 /**
- * What the scene of a map run shows at one instant, as plain data: from the drawing of a game state,
- * the scene's memory with the times at which things started, and the times of the instant. Whoever
- * draws it needs to know nothing of the game. A movement goes by its time and never by the number of
- * calls, so an instant asked for twice, or after a pause in the drawing, is the same (D-316, D-319).
- * The effect of a moment in which time stands still goes by the moment time and everything else by the
- * scene time, which the caller holds at a stop (D-322).
- * Pure: no page, no clock and no random number; nothing runs when the module is imported.
+ * What the scene of a map run or a journey shows at one instant, as plain data: from the drawing of a
+ * game state, the scene's memory with the times at which things started, and the times of the instant.
+ * Whoever draws it needs to know nothing of the game. A movement goes by its time and never by the
+ * number of calls, so an instant asked for twice, or after a pause in the drawing, is the same (D-316,
+ * D-319). The effect of a moment in which time stands still goes by the moment time and everything
+ * else by the scene time, which the caller holds at a stop (D-322). Pure: no page, no clock and no
+ * random number; nothing runs when the module is imported.
  */
 import type { CreatureId } from "../sim/data/creatures.js";
 import {

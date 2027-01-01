@@ -9,6 +9,7 @@ import { judgeAndRecord } from "../sim/judging.js";
 import type { JudgingIds } from "../sim/judging-record.js";
 import { pickProgram } from "../sim/programs.js";
 import type { Judging } from "../sim/types.js";
+import type { ViewerMemory } from "./card-pick.js";
 import { createMapsScreen } from "./maps-screen.js";
 import type { JudgingCache } from "./judging-cache.js";
 import { recordCreatureOf } from "./map-lines.js";
@@ -26,6 +27,8 @@ export type MapsEntryOptions = {
    * keeps the judgings for the open page alone.
    */
   readonly judgingCache: JudgingCache;
+  /** The pick of the switch, which the page of a journey shares; left out, one that ends with the screen. */
+  readonly viewer?: ViewerMemory;
 };
 
 /** The map the address names, or null under `#/mapy`. */
@@ -159,6 +162,7 @@ export function createMapsEntry(options: MapsEntryOptions): ScreenEntry {
           },
         },
         props: props(),
+        ...(options.viewer === undefined ? {} : { viewer: options.viewer }),
       });
       return {
         element: maps.element,

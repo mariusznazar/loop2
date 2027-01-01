@@ -125,6 +125,8 @@ function tableOf(store, skillsTab) {
     { ...maps, build: () => instanceOf() },
     plainEntry(["knowledge"], "while-shown", () => "knowledge"),
     plainEntry(["accounts"], "while-shown", () => "accounts"),
+    plainEntry(["journeyPage"], "while-shown", () => "journeyPage"),
+    plainEntry(["journey"], "while-shown", () => "journey"),
   ];
 }
 

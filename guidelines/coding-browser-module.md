@@ -347,8 +347,8 @@ stanu (`state-store.ts`): kupno i cofnięcie przez `actWithoutCatchUp`, który n
 czasu, zatrzymanie i przypisanie programu przez `act`, który przed działaniem
 czyta zegar. Przyciski „Kup” i „Cofnij” idą za tym, kiedy
 symulacja przyjmuje kupno (`purchaseOpen` z `skills.ts`): gdy trwa przejście ręczne albo podróż tej postaci, oba są
-wyłączone, a przy postaci przejścia, które czeka albo się skończyło, ekran pisze, od kiedy kupiony
-stopień działa, a cofnięty przestaje działać. Poza tym „Kup” jest wyłączony, gdy brak punktów,
+wyłączone, a przy postaci przejścia, które czeka albo się skończyło, i przy postaci w podróży ekran pisze,
+od kiedy kupiony stopień działa, a cofnięty przestaje działać. Poza tym „Kup” jest wyłączony, gdy brak punktów,
 gałąź jest pełna albo poziom drzewa nie sięga jej rzędu (D-494), a „Cofnij” przy gałęzi bez
 kupionego stopnia. Funkcje układające tekst, `loopLine` z `team-lines.ts`
 i `branchTiers` z `character-skills.ts` (rzędy gałęzi drzewa ze słowami ich kafelków,
@@ -364,7 +364,8 @@ Nowy ekran kopiuje ten wpis i dopisuje jeden wiersz w tabeli rejestru w `game-vi
 i wkłada jego element (`bar.element`) do nagłówka jako pierwszy; linia zapisu (`saveLine`) stoi w nagłówku pod nim. Granicą jest
 `createMenuBar({ client, onLogout, onRestoreHints, props })`, która zwraca `element`,
 `update(props)` i `dispose()`; pasek nie ma `focus()`, bo strona nie otwiera go jak ekranu. Strona daje pasku konto albo `null` (wtedy stoi sama nazwa
-gry), ekran, na którym jest gracz, pozycję „Wróć do przejścia” i stan wylogowania. Pozycję
+gry), ekran, na którym jest gracz, powroty „Wróć do przejścia” i „Wróć do podróży” (D-1472)
+i stan wylogowania. Pozycję
 „Pokaż podpowiedzi od nowa” pasek rysuje sam i po kliknięciu wywołuje `onRestoreHints`, a strona
 przywraca podpowiedzi w grze przez `restoreHints` z `game-view.ts`.
 
@@ -481,12 +482,13 @@ D-286, D-96).
 `startApp` tworzy też jednego gospodarza sceny (`createSceneHost` z `scene-host.ts`),
 poza każdym widokiem gry, i podaje go razem z adresami nieruchomych obrazków miejsc,
 każdy pod nazwą swojego pliku, jako `scene` (typ `PageScene` z `run-entry.ts`) przez
-`createGameView` do `createRunEntry`. Wpis wybiera z nich obrazek rodzaju miejsca mapy
-i oddaje go z gospodarzem ekranowi Przejście, więc gry
-budowane jedna po drugiej dzielą jego płótno i obrazy (D-407). `createGameView`
-woła jego `newGame()`, wpis Przejścia `enter()` i `leave()` tam, gdzie mówi o tym
-stanowi ekranu, oraz `leave()` przy `dispose()`, a ekran `cover()` i oddaje jego
-wiadomość o końcu efektu do `effectEnded`. Kto gospodarza nie podaje, dostaje
+`createGameView` do `createRunEntry` i `createJourneyEntry`, które dzielą gospodarza po
+kolei przez `createSceneTurns` z `scene-turns.ts` (D-1473). Wpis wybiera z nich obrazek
+rodzaju miejsca mapy, w podróży rodzaju krainy kafelka postaci, i oddaje go
+z gospodarzem swojemu ekranowi, więc gry budowane jedna po drugiej dzielą jego płótno
+i obrazy (D-407). `createGameView` woła jego `newGame()`, wpisy Przejścia i podróży
+`enter()` i `leave()` tam, gdzie mówią o tym stanom swoich ekranów, oraz `leave()` przy
+`dispose()`, a ekran `cover()` i oddaje jego wiadomość o końcu efektu do `effectEnded`. Kto gospodarza nie podaje, dostaje
 `noScene()` z `run-screen.tsx`, które nic nie pokazuje.
 
 `createGameView` z `game-view.ts` składa magazyn stanu gry (`state-store.ts`), stan ekranu

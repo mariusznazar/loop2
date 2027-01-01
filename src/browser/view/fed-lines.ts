@@ -7,7 +7,7 @@
 import { FED_PEOPLE } from "../sim/data/fed-people.js";
 import { MAPS } from "../sim/data/maps.js";
 import { fedGroupOf, isHungry } from "../sim/fed.js";
-import type { MapRun } from "../sim/types.js";
+import type { MapRun, ShownRun } from "../sim/types.js";
 import { satietyNoteText } from "./body-row.js";
 import { dishWords } from "./camp-lines.js";
 import { capitalized } from "./capitalized.js";
@@ -28,9 +28,9 @@ export type FedLine = {
   dish: string | null;
 };
 
-/** The lines of those fed in the order of the map's data; none on a map without them. Pure. */
-export function fedLines(run: Pick<MapRun, "fed" | "mapId">): FedLine[] {
-  if (!run.fed) return [];
+/** The lines of those fed in the order of the map's data; none on a map without them and none on a journey. Pure. */
+export function fedLines(run: ShownRun): FedLine[] {
+  if (!run.fed || "world" in run) return [];
   const { people } = MAPS[run.mapId].fed!;
   return run.fed.map((person, index) => ({
     name: FED_PEOPLE[people[index]].name,

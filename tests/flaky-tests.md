@@ -111,3 +111,13 @@ obciążenie nie wywołało porażki badanego testu.
 - **Co próbowano:** serii prób nie robiono.
 - **Na co patrzeć:** który proces startu zgłosił zajęty port, pierwszy czy drugi, i czy oba
   starty dostały ten sam numer portu.
+
+## `tests/browser/screen-layout.test.mjs`, „programs fits the computer layout under each of its tabs”
+
+- **Porażka:** `page.goto: Timeout 15000ms exceeded` przy otwieraniu `#/programy`, po 15093 ms
+  (czas całego przypadku), raz, na komputerze z Windows, gdy obok biegł ciężki test pól zapisu gry
+  (`tests/sim/carried-fields.test.mjs`). Pozostałe 35 przypadków pliku przeszło w tym przebiegu.
+- **Przyczyna:** nieustalona. Hipoteza, nie wynik: obciążenie komputera innym testem.
+- **Co próbowano:** cały plik dwa razy osobno, bez innych testów obok, 36 z 36 za każdym razem.
+- **Na co patrzeć:** czy strona w ogóle dostała odpowiedź serwera przed terminem i co biegło obok;
+  adres podaje komunikat `navigating to`.

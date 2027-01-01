@@ -1,6 +1,7 @@
 // The acts of the player on a function (D-1140): made of a rule group, unfolded into plain rules, changed,
 // renamed and deleted. An act on Programy goes to a saved program or to the list of functions, and the
-// one of the same name with `InCopy` to the copy of the map run (`function-copy.ts`).
+// one of the same name with `InCopy` to the copy of the map run (`function-copy.ts`), or of a journey shown
+// in its place (`outing.ts`).
 import { rejudgedFaults } from "./fault-marks.js";
 import {
   copyWithFunctionMade,
@@ -49,10 +50,11 @@ import type {
   FunctionId,
   FunctionUse,
   GameMapRun,
+  ShownRun,
   GameState,
   GroupId,
   JoinedCondition,
-  MapRun,
+  OutingRun,
   Program,
   ProgramFunction,
   ProgramId,
@@ -64,7 +66,7 @@ import type {
 } from "./types.js";
 import { groupContent } from "./variable-edits.js";
 
-function requireRun(state: GameState, operation: string): GameMapRun {
+function requireRun(state: GameState, operation: string): ShownRun {
   if (!state.run) throw new Error(`${operation}: there is no map run`);
   return state.run;
 }
@@ -115,7 +117,7 @@ function contentOfGroup(
   group: RuleGroup,
   chosen: FunctionContent | undefined,
   kind: ProgramKind,
-  run: MapRun | null,
+  run: OutingRun | null,
 ): FunctionContent {
   const plain = groupContent(group);
   if (chosen === undefined) return plain;
@@ -359,7 +361,7 @@ export function unfoldUseInCopy(state: GameState, ruleId: RuleId): GameResult {
 function edition(
   edited: ProgramFunction,
   content: FunctionContent,
-  run: MapRun | null,
+  run: OutingRun | null,
 ): ProgramFunction {
   const {
     variables = edited.variables,
@@ -477,35 +479,44 @@ export function functionUsers(
   });
 }
 
-/** What holds a function back from being deleted (D-1144): programs, or an ended map run alone. */
+/**
+ * What holds a function back from being deleted (D-1144): programs, or an ended run alone, a map run or,
+ * where `journey` is set, a journey.
+ */
 export type DeleteRefusal =
-  { kind: "programs"; count: number } | { kind: "endedRun" };
+  { kind: "programs"; count: number } | { kind: "endedRun"; journey?: true };
 
 /**
- * Why the function is not deleted. A map run going on counts as the program its copy belongs to, once
- * where that program of the list uses the function too. The base of the copy holds it as well, since
- * „Porzuć zmiany” gives the base back.
+ * Why the function is not deleted. A map run or a journey going on counts as the program its copy belongs
+ * to, a deleted one told by its name, once where that program of the list or the other of the two uses the
+ * function too. The base of the copy holds it as well, since „Porzuć zmiany” gives the base back.
  */
 export function deleteRefusal(
   state: GameState,
   functionId: FunctionId,
 ): DeleteRefusal | null {
-  const { run } = state;
   const usedBy = (program: Program) =>
     usedFunctions(program, state.functions).some(({ id }) => id === functionId);
-  const users = new Set<ProgramId | null>(
+  const users = new Set<ProgramId | string | null>(
     state.programs.filter(({ program }) => usedBy(program)).map(({ id }) => id),
   );
-  const inRun =
-    run !== null && (usedBy(run.copy.program) || usedBy(run.copy.base));
-  if (inRun && !mapRunEnded(run)) users.add(run.copy.programId);
+  const holding = [state.run, state.journey]
+    .filter((run) => !!run)
+    .filter(({ copy }) => usedBy(copy.program) || usedBy(copy.base));
+  for (const run of holding)
+    if (!mapRunEnded(run))
+      users.add(run.copy.programId ?? run.copy.deletedName);
   if (users.size > 0) return { kind: "programs", count: users.size };
-  return inRun ? { kind: "endedRun" } : null;
+  const [ended] = holding;
+  if (!ended) return null;
+  return "world" in ended
+    ? { kind: "endedRun", journey: true }
+    : { kind: "endedRun" };
 }
 
 /**
  * Deletes a function nothing uses. A copy that holds it unused lets it go too, so that no change made to
- * it in the map run brings a deleted function back.
+ * it in the map run or the journey brings a deleted function back.
  */
 export function deleteFunction(
   state: GameState,
@@ -517,22 +528,25 @@ export function deleteFunction(
     throw new Error(`deleteFunction: the act is refused as ${refusal.kind}`);
   const without = (functions: readonly ProgramFunction[] = []) =>
     functions.filter(({ id }) => id !== functionId);
-  const { run } = state;
-  const held = run && functionById(run.copy.functions, functionId);
+  const letGo = <Run extends Pick<GameMapRun, "copy">>(run: Run): Run => {
+    const { copy } = run;
+    if (!functionById(copy.functions, functionId)) return run;
+    return {
+      ...run,
+      copy: {
+        ...copy,
+        functions: without(copy.functions),
+        baseFunctions: without(copy.baseFunctions),
+      },
+    };
+  };
+  const { run, journey } = state;
   return {
     state: {
       ...state,
       functions: without(state.functions),
-      ...(held && {
-        run: {
-          ...run,
-          copy: {
-            ...run.copy,
-            functions: without(run.copy.functions),
-            baseFunctions: without(run.copy.baseFunctions),
-          },
-        },
-      }),
+      run: run && letGo(run),
+      ...(journey && { journey: letGo(journey) }),
     },
     events: [],
   };

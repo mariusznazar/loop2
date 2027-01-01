@@ -7,6 +7,9 @@
  * this order; in the phone layout the sign alone, and „Restart”, the warnings and „Zakończ” in the
  * menu „⋯” after „Koniec przejścia” (D-515, D-370). „Pauza” or „Wznów” is the main button and „Zakończ” destructive; each button is one of
  * a dense place, the pace buttons of the switch in their own size.
+ * On the screen of a journey (D-1473) „Podróż” stands in the place of the map's name, the land of the
+ * character's tile and the way from the camp in that of the bar, and the switch has the paces of a
+ * journey (D-130); no warning of what an entry loses stands there, as they speak of the entry to a map.
  * It is a component with no boundary of its own: the screen of a map run renders it from the game
  * state it was given and from the controls of the header, which ask the game for each act. It
  * imports the pure functions of the DOM modules (`clockText`, `requirementText`, `pauseLabel`,
@@ -22,18 +25,30 @@ import { useId, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { backpackCap } from "../sim/character.js";
 import { BALANCE } from "../sim/data/balance.js";
 import type { HintElement, HintId } from "../sim/data/hints.js";
+import { LANDS } from "../sim/data/lands.js";
 import { MAPS } from "../sim/data/maps.js";
 import { teamAndHolderAtRestart } from "../sim/game.js";
+import { hexDistance } from "../sim/hex.js";
+import { CAMP, journeyTile } from "../sim/journey-tiles.js";
+import { mapRun, shownRun } from "../sim/outing.js";
 import { solvingRequirements } from "../sim/solving.js";
 import { mapRunEnded } from "../sim/run-end.js";
 import { suppressedOn } from "../sim/surroundings.js";
-import type { GameState } from "../sim/types.js";
+import type {
+  GameJourney,
+  GameMapRun,
+  GameState,
+  Pace,
+  ShownRun,
+} from "../sim/types.js";
 import { ReactButton } from "./controls/react-button.js";
 import { ReactJoinedSwitch } from "./controls/react-joined-switch.js";
 import {
   ReactMoreMenu,
   type MoreMenuItem,
 } from "./controls/react-more-menu.js";
+import { endName, journeyRestartMissing } from "./end-window-lines.js";
+import { fromCampText } from "./journey-words.js";
 import { screenAddress } from "./screen-address.js";
 import {
   clockText,
@@ -73,21 +88,25 @@ function markResume(button: HTMLButtonElement | null): void {
 const PAUSE_SIGN = "\u275a\u275a";
 const RESUME_SIGN = "\u25b6\ufe0e";
 
-/** The five buttons of the switch of the pace, in the order of the data (D-130). */
-const PACE_OPTIONS = BALANCE.paces.map((pace) => ({
-  value: pace,
-  text: `${pace}×`,
-}));
+/** A button of the switch of the pace. */
+const paceOption = (pace: Pace) => ({ value: pace, text: `${pace}×` });
+
+/** The buttons of the switches of the pace, of a map run and of a journey, in the order of the data (D-130). */
+const PACE_OPTIONS = BALANCE.paces.map(paceOption);
+const JOURNEY_PACE_OPTIONS = BALANCE.journeyPaces.map(paceOption);
 
 /** What the header's buttons ask for: the status row's, and the opening of the end-of-run window. */
 export type RunHeaderControls = StatusRowControls & {
-  /** „Koniec przejścia”: the end-of-run window opens over the screen again (D-368). */
+  /** „Koniec przejścia” or „Koniec podróży”: the end-of-run window opens over the screen again (D-368). */
   openWindow(): void;
 };
 
 /** What the screen gives the header; every render gives it whole. */
 export type RunHeaderProps = {
-  /** The game state the header draws; it draws nothing while the state holds no map run. */
+  /**
+   * The game state the header draws, a journey shown in the place of its map run included; it draws
+   * nothing while the state holds no run.
+   */
   state: GameState;
   /** What the header's buttons ask for. */
   controls: RunHeaderControls;
@@ -110,7 +129,7 @@ export type RunHeaderProps = {
  * by the copy's program and by the backpack `restart` of the simulation measures it at.
  */
 export function restartMissing(state: GameState): string | null {
-  const run = state.run;
+  const run = mapRun(state);
   if (run === null) return null;
   const { holder } = teamAndHolderAtRestart(state, run);
   if (holder === undefined) return null;
@@ -212,6 +231,71 @@ function menuItems(
   ];
 }
 
+/** The bar of the solving condition of a map run (D-133); nothing where its map has none. */
+function SolvingBar({ run }: { run: GameMapRun }) {
+  const requirements = solvingRequirements(run, MAPS[run.mapId]);
+  if (requirements.length === 0) return null;
+  return (
+    <div
+      className="run-header-solving"
+      {...{ [TUTORIAL_MARKS.element]: SOLVING_BAR }}
+    >
+      {requirements.map((requirement) => (
+        <div
+          key={requirement.kind}
+          className={
+            requirement.met
+              ? "run-header-requirement positive"
+              : "run-header-requirement"
+          }
+        >
+          <p className="run-header-requirement-text">
+            {requirementText(requirement)}
+          </p>
+          <span className="run-header-requirement-bar">
+            <span
+              className="run-header-requirement-fill"
+              style={
+                {
+                  "--share": requirementShare(requirement),
+                } as CSSProperties
+              }
+            />
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** „Las · 4 kafelki od obozu”: the land of the character's tile and its way from the camp (D-1473). */
+function JourneyPlace({ journey }: { journey: GameJourney }) {
+  const { at } = journey.character;
+  const land = LANDS[journeyTile(journey.world.seed, at).land].name;
+  return (
+    <p className="run-header-place">
+      {`${land} · ${fromCampText(hexDistance(at, CAMP))}`}
+    </p>
+  );
+}
+
+/** What the header says of „Restart”: what an entry loses, and what is missing of a whole set. */
+function restartWords(
+  state: GameState,
+  run: ShownRun,
+): { warnings: readonly string[]; missing: string | null } {
+  if ("world" in run)
+    return { warnings: [], missing: journeyRestartMissing(state, run) };
+  return {
+    warnings: tripWarnings(
+      run.copy.program.tripPlan,
+      backpackCap(run.character, suppressedOn(run.mapId)),
+      MAPS[run.mapId],
+    ),
+    missing: restartMissing(state),
+  };
+}
+
 /**
  * The header: the name of the character of the map run, found in the team by the map run's
  * character, in its heading as the link „← {imię postaci}” to that character's screen Postać, which
@@ -231,28 +315,22 @@ export function RunHeader({
   windowOpen,
   phone = false,
 }: RunHeaderProps) {
-  const run = state.run;
+  const run = shownRun(state);
   if (run === null) return null;
+  const onJourney = "world" in run;
   const ended = mapRunEnded(run);
   const character = state.team.characters.find(
     (entry) => entry.id === run.character.id,
   );
-  const map = MAPS[run.mapId];
   const pause = pauseLabel(state);
   const sign = state.paused ? RESUME_SIGN : PAUSE_SIGN;
-  const requirements = solvingRequirements(run, map);
-  const warnings = tripWarnings(
-    run.copy.program.tripPlan,
-    backpackCap(run.character, suppressedOn(run.mapId)),
-    map,
-  );
-  const missing = restartMissing(state);
+  const { warnings, missing } = restartWords(state, run);
   return (
     <div
       className="run-header"
       hidden={ended && windowOpen}
       {...{
-        [TUTORIAL_MARKS.window]: FIRST_RUN_WINDOW,
+        [TUTORIAL_MARKS.window]: onJourney ? undefined : FIRST_RUN_WINDOW,
         [TUTORIAL_MARKS.clear]: "",
       }}
     >
@@ -269,38 +347,14 @@ export function RunHeader({
           </a>
         </h2>
       )}
-      <p className="run-header-map">{map.name}</p>
+      <p className="run-header-map">
+        {"world" in run ? "Podróż" : MAPS[run.mapId].name}
+      </p>
       <p className="run-header-clock">{clockText(run, state.paused)}</p>
-      {requirements.length === 0 ? null : (
-        <div
-          className="run-header-solving"
-          {...{ [TUTORIAL_MARKS.element]: SOLVING_BAR }}
-        >
-          {requirements.map((requirement) => (
-            <div
-              key={requirement.kind}
-              className={
-                requirement.met
-                  ? "run-header-requirement positive"
-                  : "run-header-requirement"
-              }
-            >
-              <p className="run-header-requirement-text">
-                {requirementText(requirement)}
-              </p>
-              <span className="run-header-requirement-bar">
-                <span
-                  className="run-header-requirement-fill"
-                  style={
-                    {
-                      "--share": requirementShare(requirement),
-                    } as CSSProperties
-                  }
-                />
-              </span>
-            </div>
-          ))}
-        </div>
+      {"world" in run ? (
+        <JourneyPlace journey={run} />
+      ) : (
+        <SolvingBar run={run} />
       )}
       {pause === null ? null : (
         <ReactButton
@@ -308,21 +362,21 @@ export function RunHeader({
           label={pause}
           kind="main"
           variant="dense"
-          buttonRef={markResume}
+          buttonRef={onJourney ? undefined : markResume}
           onClick={() => controls.togglePause()}
         />
       )}
       {pause === null ? null : (
         <ReactJoinedSwitch
           label="Tempo"
-          options={PACE_OPTIONS}
+          options={onJourney ? JOURNEY_PACE_OPTIONS : PACE_OPTIONS}
           value={state.pace}
           onChoose={(pace) => controls.setPace(pace)}
         />
       )}
       {ended && !windowOpen ? (
         <ReactButton
-          text="Koniec przejścia"
+          text={endName(run)}
           variant="dense"
           onClick={() => controls.openWindow()}
         />

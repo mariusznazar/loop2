@@ -8,8 +8,12 @@
  * the screens, which tells it of each screen shown and whether that is an entry, so the visits come
  * from it (D-520), and from what the screens and the layer of the tutorial report: an entry with the
  * tab „Umiejętności”, an editing, a pick, the elements on the screen. One hint stands at a time, and
- * the hints that wait stand in the order their moments began (D-526). It draws nothing, and nothing
- * runs when the module is imported.
+ * the hints that wait stand in the order their moments began (D-526). On the screen of a journey the
+ * store gives the state with the journey in the place of the map run, so the hints of later moments
+ * read the journey there, and the window and the steps of the first map run never stand on it. What it
+ * remembers of the moments of a run is kept apart for the map run and for the journey, so that going
+ * from one screen to the other ends no moment of the run left. It draws
+ * nothing, and nothing runs when the module is imported.
  */
 import type { ActionId } from "../sim/data/actions.js";
 import type { ArchetypeId } from "../sim/data/archetypes.js";
@@ -25,6 +29,8 @@ import {
   type HintScreen,
 } from "../sim/data/hints.js";
 import { markHintShown, restoreHints, standingSteps } from "../sim/hints.js";
+import { journeyShown, mapRun } from "../sim/outing.js";
+import { mapRunEnded } from "../sim/run-end.js";
 import type { GameState } from "../sim/types.js";
 import type { Screen } from "./screen-address.js";
 import { firstPick, takesPick } from "./send-lines.js";
@@ -102,9 +108,9 @@ export type TutorialTracker = {
   /** „Wejdź” has sent a character into a manual map run. */
   sent(): void;
   /**
-   * A result of the simulation stopped the map run by „Restart” or „Zakończ”: every moment of that
-   * run is over, also where the same result started the next one. The store calls it before the
-   * screens draw that result.
+   * A result of the simulation stopped the map run or the journey, by „Restart”, „Zakończ” or its own
+   * end: every moment of that run is over, also where the same result started the next one. The store
+   * calls it before the screens draw that result.
    */
   runStopped(): void;
   /** A result of the simulation has been taken. */
@@ -157,7 +163,7 @@ const OCCASIONS: readonly Occasion[] = (Object.keys(HINTS) as HintId[]).flatMap(
   },
 );
 
-/** The moments of a map run, which a stop of the run ends. */
+/** The moments of a run, which a stop of the run ends. */
 const RUN_MOMENTS: ReadonlySet<HintMoment["kind"]> = new Set([
   "firstMapRun",
   "discoveryBand",
@@ -179,6 +185,21 @@ const SPENT_AT_RESTORE: ReadonlySet<HintMoment["kind"]> = new Set([
   "firstMapRun",
   "archetypeMet",
 ]);
+
+/** Whether the moment of `occasion` is one of a run, of a journey as of a map run. */
+function isOfOuting({ at, def }: Occasion): boolean {
+  const { kind } = def.moment;
+  return at === "first" && RUN_MOMENTS.has(kind) && kind !== "firstMapRun";
+}
+
+/** Whether the stop of a run ends `occasion`: a journey's stop ends none of the first map run. */
+function endsAtStop(occasion: Occasion, journeyStop: boolean): boolean {
+  const { at, def } = occasion;
+  return (
+    isOfOuting(occasion) ||
+    (!journeyStop && at === "first" && def.moment.kind === "firstMapRun")
+  );
+}
 
 const NO_FACTS: TutorialFacts = {
   skillsEntry: false,
@@ -347,8 +368,7 @@ function entryLets(archetype: ArchetypeId, place: Place | null): boolean {
  */
 function leftByReload(state: GameState): boolean {
   return (
-    state.run !== null &&
-    state.run.pausedForTutorial &&
+    mapRun(state)?.pausedForTutorial === true &&
     mapRunGoesOn(state) &&
     !state.hints.shown.includes("firstRunSteps")
   );
@@ -356,8 +376,9 @@ function leftByReload(state: GameState): boolean {
 
 /**
  * Whether the hint of `occasion` can stand on the screen the player is on: the window and the steps of the
- * first map run, and the window of an archetype at its meeting, stand on the screen of that map run alone,
- * and no hint stands on the screen of a map run that has ended, an editing opened there included.
+ * first map run stand on the screen of that map run alone, the window of an archetype at its meeting on the
+ * screen of the map run or the journey of the meeting, and no hint stands on the screen of a map run or a
+ * journey that has ended, an editing opened there included.
  */
 function screenLets(
   { at, def }: Occasion,
@@ -367,6 +388,8 @@ function screenLets(
   if (place === null) return true;
   if (place.screen.kind === "run") return mapRunGoesOn(state);
   const { kind } = def.moment;
+  if (place.screen.kind === "journey")
+    return kind !== "firstMapRun" && mapRunGoesOn(state);
   return !(
     kind === "firstMapRun" ||
     (kind === "archetypeMet" && at === "first")
@@ -378,8 +401,8 @@ function screenLets(
  * already stands may be the one they were brought back at, which a reload does not tell from a fresh one, so its
  * window waits for the next entry to Siedziba (D-528), where a window not closed at its meeting stands too (D-1019).
  */
-function spentAtLoad(state: GameState): string[] {
-  if (!state.hints.restored) return [];
+function spentAtLoad(state: GameState | null): string[] {
+  if (!state?.hints.restored) return [];
   return OCCASIONS.filter(
     ({ at, def: { moment } }) =>
       at === "first" &&
@@ -387,6 +410,69 @@ function spentAtLoad(state: GameState): string[] {
       stateMomentLasts(moment, state) === true,
   ).map(({ key }) => key);
 }
+
+/** What the tracker remembers of each occasion, by its key. */
+type OccasionMemory = {
+  /** The occasions whose moment lasts, each with the number of its begin, so that they stand in order. */
+  readonly begun: Map<string, number>;
+  /** The occasions whose hint has stood on the screen and does not count as shown yet. */
+  readonly stood: Set<string>;
+  /** The occasions that went on at a restore: they begin again only once they have stopped. */
+  readonly spent: Set<string>;
+};
+
+const memoryWith = (spent: readonly string[]): OccasionMemory => ({
+  begun: new Map(),
+  stood: new Set(),
+  spent: new Set(spent),
+});
+
+/** Changes the moments of a run that `memory` holds for those of the other run, which `parked` holds. */
+function swapOuting(memory: OccasionMemory, parked: OccasionMemory): void {
+  for (const { key } of OCCASIONS.filter(isOfOuting)) {
+    const begun = memory.begun.get(key);
+    const other = parked.begun.get(key);
+    for (const [held, value] of [
+      [memory.begun, other],
+      [parked.begun, begun],
+    ] as const)
+      if (value === undefined) held.delete(key);
+      else held.set(key, value);
+    for (const field of ["stood", "spent"] as const) {
+      const here = memory[field].delete(key);
+      if (parked[field].delete(key)) memory[field].add(key);
+      if (here) parked[field].add(key);
+    }
+  }
+}
+
+/**
+ * Takes as spent the moments of the run whose screen does not show that a restore leaves spent: nothing
+ * else would tell them from a meeting after it, once that screen shows again (D-528).
+ */
+function spendParked(parked: OccasionMemory): void {
+  for (const { key, def } of OCCASIONS)
+    if (SPENT_AT_RESTORE.has(def.moment.kind) && parked.begun.delete(key)) {
+      parked.stood.delete(key);
+      parked.spent.add(key);
+    }
+}
+
+/**
+ * Whether the state read is of another run than that of the screen of `place`, as it is between the word
+ * of the registry and that of the screen of a journey, which come one after the other.
+ */
+function readsOther(place: Place | null, journeyShows: boolean): boolean {
+  return place !== null && (place.screen.kind === "journey") !== journeyShows;
+}
+
+/** What the tracker reads of the game and acts on. */
+export type TrackedGame = Pick<StateStore, "get" | "act" | "halted"> & {
+  /** The whole game, whichever outing shows: bringing the hints back is an act on all of it. */
+  readonly whole: Pick<StateStore, "get" | "act">;
+  /** Whether `get` gives the journey in the place of the map run. */
+  journeyShows(): boolean;
+};
 
 /** What the tracker remembers that the moments not of the game state are read from. */
 type Memory = {
@@ -438,7 +524,8 @@ function momentLasts(
     case "firstBracket":
       return facts.bracketEditing;
     case "firstMapRun":
-      return memory.firstRun && mapRunGoesOn(state);
+      // Not read from the state: a journey shown says nothing of the map run left standing behind it.
+      return memory.firstRun;
     // The kinds the game state holds have returned above.
     case "discoveryBand":
     case "discoveryNames":
@@ -582,20 +669,17 @@ function heldAfter(
 }
 
 /** Makes the tracker of the hints of the game that `game` holds; the memory starts empty. */
-export function createTutorialTracker(
-  game: Pick<StateStore, "get" | "act" | "halted">,
-): TutorialTracker {
+export function createTutorialTracker(game: TrackedGame): TutorialTracker {
   let facts = NO_FACTS;
   const onScreen = new Set<HintElement>();
-  /** The occasions whose moment lasts, each with the number of its begin, so that they stand in order. */
-  const begun = new Map<string, number>();
+  const memory = memoryWith(spentAtLoad(game.whole.get()));
+  const { begun, stood, spent } = memory;
   let begins = 0;
-  /** The occasions that went on at a restore: they begin again only once they have stopped. */
-  const spent = new Set(spentAtLoad(game.get()));
+  /** The moments of the run whose screen does not show: at the start, those of a journey. */
+  const parked = memoryWith(spentAtLoad(journeyShown(game.whole.get())));
+  let journeyFollowed = false;
   /** The second places whose moment a pick began; they last while the editing holds such a pick. */
   const picked = new Set<string>();
-  /** The occasions whose hint has stood on the screen and does not count as shown yet. */
-  const stood = new Set<string>();
   const { due, count } = counter(game);
   /** Each path that has begun to stand: the step it stands at and the steps it holds. */
   const progress = new Map<HintId, Going>();
@@ -631,7 +715,13 @@ export function createTutorialTracker(
   /** Brings the memory to the game state and the facts: ends the moments over and begins the new ones. */
   function follow(): void {
     const state = game.get();
-    if (!mapRunGoesOn(state)) firstRun = false;
+    if (game.journeyShows() !== journeyFollowed) {
+      journeyFollowed = !journeyFollowed;
+      swapOuting(memory, parked);
+      if (holder !== null && isOfOuting(holder)) holder = null;
+    }
+    const run = mapRun(state);
+    if (run !== null && mapRunEnded(run)) firstRun = false;
     for (const occasion of OCCASIONS) {
       if (!lasts(occasion, state)) {
         spent.delete(occasion.key);
@@ -646,6 +736,7 @@ export function createTutorialTracker(
   function canStand(occasion: Occasion, state: GameState): boolean {
     if (
       !screenLets(occasion, place, state) ||
+      (isOfOuting(occasion) && readsOther(place, game.journeyShows())) ||
       !begun.has(occasion.key) ||
       due.has(occasion.id) ||
       state.hints.shown.includes(occasion.id)
@@ -767,7 +858,7 @@ export function createTutorialTracker(
       update();
     },
     restore() {
-      game.act((take) => {
+      game.whole.act((take) => {
         if (place !== null) place = { ...place, broughtBack: true };
         for (const occasion of OCCASIONS)
           if (
@@ -779,7 +870,8 @@ export function createTutorialTracker(
             ended(occasion);
             spent.add(occasion.key);
           }
-        take({ state: restoreHints(game.get()), events: [] });
+        spendParked(parked);
+        take({ state: restoreHints(game.whole.get()), events: [] });
       });
     },
     sent() {
@@ -787,13 +879,11 @@ export function createTutorialTracker(
       settle();
     },
     runStopped() {
-      firstRun = false;
+      // A journey stops on its own screen alone.
+      const journeyStop = place?.screen.kind === "journey";
+      if (!journeyStop) firstRun = false;
       for (const occasion of OCCASIONS)
-        if (
-          occasion.at === "first" &&
-          RUN_MOMENTS.has(occasion.def.moment.kind) &&
-          begun.has(occasion.key)
-        )
+        if (endsAtStop(occasion, journeyStop) && begun.has(occasion.key))
           ended(occasion);
     },
     observe: settle,
