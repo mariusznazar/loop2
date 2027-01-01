@@ -30,6 +30,7 @@ import {
   tripProgram,
 } from "./journey-fixture.mjs";
 import { DOCUMENT_OF_55 } from "./carried-document-55.mjs";
+import { DOCUMENT_OF_56 } from "./carried-document-56.mjs";
 import { DOCUMENT, WITH_JOURNEY } from "./saved-game-fixture.mjs";
 
 /** The real moment of the carrying, after the save of every document here. */
@@ -376,7 +377,12 @@ test("a carried game of version 52 on or the current one keeps the pace of journ
     "precondition: the pace of a new game is another one",
   );
   assert.equal(carriedOf(WITH_JOURNEY).state.journeyPace, 2);
-  for (const paced of [DOCUMENT_OF_52, DOCUMENT_OF_53, DOCUMENT_OF_55])
+  for (const paced of [
+    DOCUMENT_OF_52,
+    DOCUMENT_OF_53,
+    DOCUMENT_OF_55,
+    DOCUMENT_OF_56,
+  ])
     assert.equal(carriedOf(paced).state.journeyPace, 2, `${paced.version}`);
   for (const older of [DOCUMENT_OF_49, DOCUMENT_OF_50, DOCUMENT_OF_51])
     assert.equal(carriedOf(older).state.journeyPace, 1, `${older.version}`);
@@ -396,6 +402,7 @@ for (const document of [
   DOCUMENT_OF_52,
   DOCUMENT_OF_53,
   DOCUMENT_OF_55,
+  DOCUMENT_OF_56,
 ])
   test(`a journey of version ${document.version} that goes on ends as one of the current version does`, () => {
     const older = carriedOf(document);
@@ -422,6 +429,7 @@ test("a carried game with „Las — głębiej” solved knows „Idź — obóz
     DOCUMENT_OF_52,
     DOCUMENT_OF_53,
     DOCUMENT_OF_55,
+    DOCUMENT_OF_56,
     WITH_JOURNEY,
   ]) {
     const without = carriedOf(document);
@@ -452,6 +460,7 @@ for (const [document, records] of [
   [DOCUMENT_OF_50, { farthest: 0, farthestReturn: 0 }],
   [DOCUMENT_OF_51, { farthest: 0, farthestReturn: 0 }],
   [DOCUMENT_OF_52, { farthest: 5, farthestReturn: 5 }],
+  [DOCUMENT_OF_56, { farthest: 5, farthestReturn: 5 }],
   [WITH_JOURNEY, { farthest: 9, farthestReturn: 5 }],
 ])
   test(`a journey of version ${document.version} that goes on pays its practice and raises both records`, () => {
@@ -665,7 +674,12 @@ test("a carried game with „Las — głębiej” solved knows „Wędruj” and
         state.understanding.actions.includes(id) ||
         state.understanding.conditions.includes(id),
     );
-  for (const document of [DOCUMENT_OF_52, DOCUMENT_OF_55, WITH_JOURNEY]) {
+  for (const document of [
+    DOCUMENT_OF_52,
+    DOCUMENT_OF_55,
+    DOCUMENT_OF_56,
+    WITH_JOURNEY,
+  ]) {
     const unsolved = carriedOf(document, without);
     assert.deepEqual(known(unsolved), [], `${document.version}`);
     const solved = carriedOf(document, (game) => {
