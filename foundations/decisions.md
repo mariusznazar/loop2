@@ -4484,7 +4484,7 @@ from what the game state holds; the chronicle lives in the memory of the page (D
 it knows does not come back. Accepted with it: the computing of time away begins only after the
 load, and the pause has to hold one map run alone — it was then one field of the whole game state,
 and had it stopped the earning loops of other characters, `catch-up-state` would be false for them;
-until a journey has a sign on every screen, the player may not notice that it stands after a load;
+a journey that stands after a load says so on other screens by „(pauza)” in its sign alone (D-1472);
 after a load „Ostatnie minuty” show what the chronicle has, which is usually nothing, and then the
 section does not stand.
 *Rejected:* the game state keeping the last entries before the end as well, so that the whole window
@@ -6271,8 +6271,6 @@ until „Wznów”.
 In a fight the clock of a map run may pass slower than one game minute per real second times the
 pace, as D-830 gives.
 
-A journey the player starts passes at one game minute per real second times the pace of journeys, 1× or 2× (D-130). It stands still under „Pauza”, and from a new discovery until the player goes on with „Wznów”. In a fight its clock may pass slower, as D-830 gives.
-
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** none
@@ -6299,7 +6297,7 @@ earlier game minute — the player would no longer watch the program act; pickin
 resuming the map run — the pace and the pause would stop being two acts; the switch of the pace shown
 inactive during a pause — the player could not set the pace before going on; one pace control for
 solving and for earning — the passivity of the earning loop goes, and with it its point, since the
-player could fast-forward a day and take the wage; for the time of a journey: the paces of a game map up to 16× — a journey would be skipped in place of watched; one pace with no doubling — each journey shows the same calm start in full.
+player could fast-forward a day and take the wage.
 
 ### D-22 — Where does the simulation's randomness come from?
 
@@ -9373,13 +9371,13 @@ What the player and the characters know of the world, how a discovery is made an
 
 The condition „Zawsze”, the action „Eksploruj” and the archetype of the mage are in the Understanding from the start of a new game; every other action, item, condition, creature, archetype and branch enters the Understanding only when
 discovered in play, each by the need, action, item, encounter or revealed tile that reveals it, by the first entry onto a map with a furnace (D-998) or with somebody to feed (D-1093), or by the completion of a map that gives a recipe (D-1006). When something is
-discovered, game time stops by itself. The one exception is the carrying of a saved game state (D-206), which adds to the Understanding, outside play and with no stop of game time, what D-548 gives.
+discovered, the time of the map run or the journey it was discovered in stops by itself, and no other. The one exception is the carrying of a saved game state (D-206), which adds to the Understanding, outside play and with no stop of game time, what D-548 gives.
 
 The action „Idź — obóz” enters it too by the completion of „Las — głębiej”, which opens the journeys (D-1471), and whoever has that map solved holds the action after the load of an older saved game state and keeps it through a reset of „Odkrycia” alone.
 
 - **Scope:** simulation, browser-view
 - **Based on:** none
-- **Relations:** derives from D-1006 · derives from D-1471 · narrows D-402
+- **Relations:** derives from D-250 · derives from D-1006 · derives from D-1471 · narrows D-402
 - **Verification:** invariants: player-map-run-pace · minute-span-split. No invariant and no test checks that a load of a saved game state of the current version adds no discovery. An agent compares a change with that part:
   - complies: a save of the current version loaded with the Understanding it holds
   - violates: a load of a saved game state of the current version adding a discovery to its Understanding
@@ -9404,7 +9402,7 @@ give away what the player has not met yet. The list of what is known passes thro
 of the Understanding. Exploration reveals what lies on the tile where the character stands, not on
 the whole map, and a chill reveals „Wędruj”. A furnace is seen from the entry (D-993), so the entry is what reveals it.
 *Rejected:* the full list open from the start — discovery goes, and the tuning screen starts
-overwhelming; for the exception of a carried game, the ways weighed stand in D-548; for the entry onto a map with a furnace among what reveals, what was weighed is unknown; for the completion that gives a recipe among what reveals, what was weighed is unknown; for „Idź — obóz”, discovering it on the first journey — the first program could not return.
+overwhelming; for the exception of a carried game, the ways weighed stand in D-548; for the entry onto a map with a furnace among what reveals, what was weighed is unknown; for the completion that gives a recipe among what reveals, what was weighed is unknown; for „Idź — obóz”, discovering it on the first journey — the first program could not return; for the other outing going on at a discovery, no cost to the product known.
 
 ### D-119 — Whose is the knowledge of the world, and what may a character use of it?
 
@@ -11639,7 +11637,9 @@ including that game minute, and a death in it is settled at that moment, in the 
 catch-up. In the open game a reading passes its game minutes one after another, within each game
 minute the characters in the team's order, however many game minutes it brings; the death and the
 first completion of the manual map run that the reading brings are settled after those game minutes,
-at the reading, so that of two deaths for the account's last use of the resurrection in the open game the earlier in real time takes it, and the clock of the returns runs from the moment of the death that started it.
+at the reading, and the clock of the returns runs from the moment of the death that started it.
+
+One reading settles in turn the earning loops, the manual map run and the journey, so in this order characters take the last use of the resurrection.
 
 The open game and the catch-up pass the game minutes of earning loops through one shared computation.
 
@@ -11647,7 +11647,7 @@ The loop clock runs also while no character is in an earning loop.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-04 · derives from D-219 · derives from D-221 · derives from D-239 · derives from D-1002
+- **Relations:** derives from D-04 · derives from D-219 · derives from D-221 · derives from D-239 · derives from D-1002 · derives from D-1550
 - **Verification:** invariants: catch-up-minutes · catch-up-death-moment. No invariant and no
   test checks that the first completion of the manual map run a reading brings is settled after the
   game minutes of the earning loops, or that the open game and the catch-up share one computation. An agent compares a change with the
@@ -11669,14 +11669,14 @@ time passed in as an argument (D-04) keeping the earning loop, the catch-up and 
 resurrection on one footing. Passing the open game minute by minute keeps
 `minute-span-split` true for every split, two earning loops reaching one chest included. One shared
 computation gives the open game and the catch-up the same result by its making, and a computer that
-slept catches up as fast as a player who returns. The clock runs with no earning loop too, since the characters at the camp work by it (D-1002).
+slept catches up as fast as a player who returns. The clock runs with no earning loop too, since the characters at the camp work by it (D-1002). One fixed order makes what a reading brings the same however long it is: a use that a map solved in it returns protects the character on the journey already, and what the map run and the journey could both discover is discovered by the map run. Accepted with it: after a long time in a tab that is not visible the character on the journey may lose its practice though it died before the one on the map.
 *Rejected:* the elapsed measure of a manual map run for earning loops — it would need a claim about
 sleep; a carry of milliseconds in the game state — a new game state at each reading, against D-04
 and D-207; the clock's value in the game state, written at each whole game minute — it duplicates the
 save time and leaves two moments to say where absence starts; a fast
 computation for the catch-up after a load alone — two ways that have to give the same, held together
 by tests alone; the open game one character at a time in a reading of several game minutes — the
-split of a span would change who gets the chest, and `minute-span-split` would need an exception; for the clock running with no earning loop, no cost to the product known.
+split of a span would change who gets the chest, and `minute-span-split` would need an exception; for the clock running with no earning loop, no cost to the product known; for the order of one reading, the true one — the map run and the journey would have to be counted by turns minute after minute, much work for a rare case.
 
 ### D-243 — How does the player start an earning loop?
 
@@ -12011,9 +12011,11 @@ closes — one more piece of the game state.
 A pause of a manual map run, its stop at a discovery and the screen after its end hold that map run,
 and the earning loops of other characters and the work at the camp go on through them.
 
+A pause, a discovery and the end of a manual map run do not stop a journey, and those of a journey do not stop a manual map run.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
-- **Relations:** derives from D-21 · derives from D-122 · derives from D-239 · derives from D-1002
+- **Relations:** derives from D-21 · derives from D-122 · derives from D-239 · derives from D-1002 · derives from D-1550
 - **Verification:** No invariant and no test checks a stop at a discovery or the screen after an
   end. An agent compares a change with that part:
   - complies: a manual map run stopped at a discovery while another character's earning loop passes
@@ -12031,7 +12033,7 @@ words "time stands still" of the screens after an end speak of it. Before earnin
 state held one pause for the whole game, and real time moved nothing while it was set, so without
 this decision a pause and the screens after an end would have held every earning loop.
 *Rejected:* the screen after an end stopping the earning loops of other characters — looking at the
-result holds up what they earn. For the work at the camp going on through them: unknown.
+result holds up what they earn. For the work at the camp going on through them: unknown. For a map run and a journey each going on through the stops of the other, no cost to the product known.
 
 ### D-409 — Where does an act of the player that depends on time catch up the time?
 
@@ -13776,19 +13778,19 @@ why the character did what it did, and they would not be seen at once; for the f
 
 Leaving the screen of a manual map run pauses it as „Pauza” does.
 
-Leaving the screen of a journey pauses it the same way.
+A journey goes on when the player leaves its screen. Where the question „Zapisać, odrzucić, wrócić?” (D-173) or the animation of the pick (D-518) had stopped it, and neither the player nor a discovery had, leaving the screen sets it going again, also after the animation was closed without „Wznów”.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-21
+- **Relations:** derives from D-21 · derives from D-1550 · narrows D-518
 - **Verification:** none
 - **Origin:** none
 
 *Rationale:* an earning loop goes on as D-250 gives. The player fast-forwards a map run in order to
 watch the program act, so a map run does not pass on a screen the player has left, and an earning
 loop passes apart from it. The pause the game already has does it, so leaving a screen adds no state
-of its own.
-*Rejected:* none considered; for a journey, what was weighed is unknown.
+of its own. A journey goes on away from its screen (D-1550), so what stood on that screen alone and held the journey goes with it. Accepted with it: the character goes on though the player saw it standing a moment before.
+*Rejected:* none considered; for a journey whose animation was closed without „Wznów”, standing on — the player sees „(pauza)”, which the player did not set.
 
 ### D-284 — Does a return to the screen of a manual map run resume it?
 
@@ -17753,18 +17755,18 @@ A character can go on a journey once the map „Las — głębiej” is solved, 
 
 ### D-1472 — How does the player get back to a journey, and what does the line of its character say?
 
-Outside the screen of a journey the menu bar holds a link of the journey's own to that screen, beside the link to a map run (D-280).
+Outside the screen of a journey the menu bar holds a link of the journey's own to that screen, beside the link to a map run (D-280). That link is the sign of the journey: it tells of its pause, of a new discovery, of its return and of the character's death, and the last three stand until the player presses „Wznów”, „Restart” or „Zakończ”. While the journey waits for the player after a discovery, a return or a death, its sign stands at the top edge of the window when the page is scrolled.
 
 The line that says what a character does (D-447) names, for a character on a journey, the land it is in and the minute of the journey.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** narrows D-447 · derives from D-280
-- **Verification:** none
+- **Relations:** narrows D-447 · derives from D-280 · derives from D-1550
+- **Verification:** No invariant and no test checks what the sign of a journey tells, or where it stands when the page is scrolled.
 - **Origin:** none
 
-*Rationale:* Each of the two things that stand has its own way back, and the link to a map run stays as the player knows it. Accepted with it: on a phone two more rows while both stand.
-*Rejected:* one link, to the journey — the link to the map run that the player is used to goes.
+*Rationale:* Each of the two things that stand has its own way back, and the link to a map run stays as the player knows it. The journey goes on out of sight (D-1550), so its way back also says what happened to it, and a player who has scrolled the page sees that the journey waits. Accepted with it: on a phone two more rows while both stand, and a narrow strip of the screen covered while the journey waits, about 44 pixels on a phone.
+*Rejected:* one link, to the journey — the link to the map run that the player is used to goes; for the sign of a journey that waits: the sign in the menu bar alone — who has scrolled the screen does not see it, and the journey may stand many minutes after a discovery; a small window of its own in the middle or in a corner — a new element, which interrupts the play on a map, in a fight for one.
 
 ### D-1473 — How is the screen of a journey laid out?
 
@@ -17849,6 +17851,21 @@ At a discovery and at a death the passage at a border ends during the stop, toge
 
 *Rationale:* A journey stops most often on the first tile of a land the player has not seen, where the passage has just begun, and the last picture of the stop is to show the land the discovery speaks of. Accepted with it: for a moment something beside the effect moves while time stands still, which otherwise only a camera on its way back from a fight does.
 *Rejected:* the new landscape at once — the jump returns exactly at the first entry to a land; a passage that waits for „Wznów” — the game speaks of a discovery in Pustkowie while the picture shows Las; for „Pauza”: none considered.
+
+### D-1550 — How fast does a journey go, and when does it stand still?
+
+A journey goes at one game minute per real second, which the player may only double, by a setting of its own apart from the pace of a game map. It goes on while the player is on another screen of the open game or plays a game map with another character, one journey and one manual map run at a time. It stands still under „Pauza”, while the game is closed and from a new discovery until the player goes on, and a sign seen on every screen tells of a discovery, a return and a death.
+
+Its time counts also when the browser tab is not visible. In a fight its clock may pass slower, as D-830 gives.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-830 · derives from D-1160
+- **Verification:** No invariant and no test checks that a sign seen on every screen tells of a discovery, a return and a death.
+- **Origin:** none
+
+*Rationale:* A journey takes its time as a map run at the pace 1× does, and doubling it is for the calm part the player has already seen; its pace is set apart, since the two may go at once. It goes on out of sight, so that the player plays at the camp or on a map while the character walks, and the sign says when it needs the player. In a tab that is not visible it passes as a map run does. Accepted with it: a player who comes back to the tab may find the character dead, against which „Pauza” helps.
+*Rejected:* the paces of a game map up to 16× — a journey would be skipped in place of watched; one pace with no doubling — each journey shows the same calm start in full; a journey that stands while the tab is not visible — it works otherwise than a map run, and the player cannot read an email in that time.
 
 ## Withdrawn identifiers
 

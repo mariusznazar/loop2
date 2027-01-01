@@ -3,7 +3,7 @@
 // cases press its buttons and move the address. The look is checked in the browser (D-88).
 import { assert, inAct, press, settle } from "./page-document.mjs";
 import { mock, test } from "node:test";
-import { send, setProgram } from "../../dist/browser/sim/game.js";
+import { send, setPaused, setProgram } from "../../dist/browser/sim/game.js";
 import { hexDistance } from "../../dist/browser/sim/hex.js";
 import {
   advanceJourney,
@@ -250,30 +250,92 @@ test("„Restart” of a journey stands off over what is missing of the whole se
 });
 
 // Catches a journey that passes, or a map run that changes, once the player has left the journey.
-test("leaving the screen pauses the journey as „Pauza” does, and coming back leaves it paused", async () => {
-  // decision: D-283 "Leaving the screen of a journey pauses it the same way."
-  await onGame(withOla(away()), JOURNEY, async (page) => {
+test("leaving the screen lets the journey go on, and coming back shows its minute then", async () => {
+  // decision: D-283 "A journey goes on when the player leaves its screen."
+  await onGame(away(), JOURNEY, async (page) => {
     await page.pass(3000);
     await follow(page.address, "#/");
-    const left = (await page.game()).journey;
-    assert.ok(left.minute > 0, "precondition: the journey went on");
-    assert.equal(left.paused, true);
     await page.pass(3000);
-    assert.equal((await page.game()).journey.minute, left.minute);
+    const { journey } = await page.game();
+    assert.deepEqual([journey.minute, journey.paused], [6, false]);
     await follow(page.address, JOURNEY);
-    assert.match(
-      page.screen().textContent,
-      new RegExp(`Minuta ${left.minute} \\(pauza\\)`, "u"),
-    );
+    assert.match(page.screen().textContent, /Minuta 6(?! \(pauza)/u);
+  });
+});
+
+/** A program of two rules, which „Jak Ala wybiera” goes through. */
+const TWO_RULES = tripProgram(
+  {},
+  always({ kind: "wander" }),
+  always({ kind: "explore" }),
+);
+
+/** Presses the button of the play of the pick on the screen of the journey. */
+const playPick = (page) =>
+  press(
+    [...page.screen().querySelectorAll("button")].find((each) =>
+      each.textContent.includes("Jak Ala wybiera"),
+    ),
+  );
+
+// Catches a journey left standing by what stood on its screen alone, one set going against the
+// player's „Pauza”, and a copy whose changes the leaving drops.
+test("leaving under the question or the play of the pick sets going the journey they stopped, and no other", async () => {
+  // decision: D-283 "Where the question „Zapisać, odrzucić, wrócić?” (D-173) or the animation of the pick (D-518) had stopped it, and neither the player nor a discovery had, leaving the screen sets it going again, also after the animation was closed without „Wznów”."
+  const edited = changedCopy(away(TWO_RULES));
+  const acts = {
+    question: (page) => page.press("Zakończ"),
+    pick: playPick,
+    both: async (page) => {
+      await playPick(page);
+      await page.press("Zakończ");
+    },
+  };
+  for (const [name, act] of Object.entries(acts))
+    for (const stood of [false, true]) {
+      const state = setJourneyPaused(edited, stood).state;
+      await onGame(state, JOURNEY, async (page) => {
+        await act(page);
+        assert.equal((await page.game()).journey.paused, true, name);
+        await follow(page.address, "#/");
+        const { journey } = await page.game();
+        assert.equal(journey.paused, stood, name);
+        assert.deepEqual(journey.copy, edited.journey.copy, name);
+        await follow(page.address, JOURNEY);
+        assert.equal(byClass(page.root, "end-question").length, 0, name);
+        assert.equal(page.screen().querySelectorAll(".scan-mark").length, 0);
+      });
+    }
+});
+
+// Catches a pause of the player taken for that of the animation, once „Wznów” has ended the latter.
+test("a journey the player paused after the play of the pick stays paused when the screen is left", async () => {
+  await onGame(away(TWO_RULES), JOURNEY, async (page) => {
+    await playPick(page);
     await page.press("Wznów");
-    assert.equal((await page.game()).journey.paused, false);
+    await page.press("Pauza");
+    await follow(page.address, "#/");
+    assert.equal((await page.game()).journey.paused, true);
+  });
+});
+
+// Catches an end off the screen that the player finds with no window, and one the chronicle has not.
+test("a journey that ended off its screen shows its window and its chronicle at the entry", async () => {
+  const cold = away(tripProgram({}));
+  await onGame(cold, "#/", async (page) => {
+    await page.pass(900_000);
+    assert.ok((await page.game()).journey.death, "precondition");
+    await follow(page.address, JOURNEY);
+    const [window] = byClass(page.root, "end-window");
+    assert.match(window.textContent, /Koniec podróży/u);
+    assert.ok(byClass(page.screen(), "chronicle-row").length > 0);
   });
 });
 
 // Catches a loaded journey that runs before the player says so, and an ended one whose window does not
 // stand, or cannot be opened again once closed.
 test("after a load a journey that went on is paused and an ended one shows its window, which „Koniec podróży” opens again", async () => {
-  // decision: D-21 "It stands still under „Pauza”, and from a new discovery until the player goes on with „Wznów”."
+  // decision: D-1550 "It stands still under „Pauza”, while the game is closed and from a new discovery until the player goes on, and a sign seen on every screen tells of a discovery, a return and a death."
   const held = setJourneyPaused(away(), true).state;
   await onGame(held, JOURNEY, async ({ game, pass, root }) => {
     await pass(3000);
@@ -412,12 +474,16 @@ test("each screen shows its own copy, and a save from the journey stands at the 
 
 // Catches a chronicle of one outing that the minutes or the start of the other write into.
 test("the chronicle of the journey and that of the map run stay apart", async () => {
-  const state = withOla(away());
+  const state = setPaused(withOla(away()), true).state;
   await onGame(state, JOURNEY, async (page) => {
     const entries = (name) =>
       byClass(byClass(page.root, name)[0], "chronicle-row").length;
     const before = entries("run-screen");
     await page.pass(20_000);
+    assert.equal(entries("run-screen"), before);
+    await follow(page.address, "#/");
+    await page.pass(20_000);
+    await follow(page.address, JOURNEY);
     const gained = entries("journey-screen");
     assert.ok(gained > 0, "the journey writes its own");
     assert.equal(entries("run-screen"), before);
@@ -433,17 +499,9 @@ test("the chronicle of the journey and that of the map run stay apart", async ()
 
 // Catches the play of the pick on a journey that stops the map run, or shows on its screen.
 test("„Jak Ala wybiera” plays on the journey and holds the journey alone", async () => {
-  const two = tripProgram(
-    {},
-    always({ kind: "wander" }),
-    always({ kind: "explore" }),
-  );
-  const state = { ...withOla(away(two)), paused: false };
+  const state = { ...withOla(away(TWO_RULES)), paused: false };
   await onGame(state, JOURNEY, async (page) => {
-    const button = [...page.screen().querySelectorAll("button")].find((each) =>
-      each.textContent.includes("Jak Ala wybiera"),
-    );
-    await press(button);
+    await playPick(page);
     assert.equal((await page.game()).journey.paused, true);
     assert.equal((await page.game()).paused, false);
   });
@@ -496,14 +554,10 @@ test("the scene shows the journey while its screen stands, and the map run again
 });
 
 // Catches a hint of the tutorial that plays the pick on the hidden screen of the map run.
-test("the animation of the pick that a hint plays stands on the screen of the journey", async () => {
-  const two = tripProgram(
-    {},
-    always({ kind: "wander" }),
-    always({ kind: "explore" }),
-  );
+test("the animation of the pick that a hint plays stands on the screen of the journey, and holds it there alone, after „Rozumiem” too", async () => {
+  // decision: D-283 "Where the question „Zapisać, odrzucić, wrócić?” (D-173) or the animation of the pick (D-518) had stopped it, and neither the player nor a discovery had, leaving the screen sets it going again, also after the animation was closed without „Wznów”."
   const state = {
-    ...withOla(away(two)),
+    ...withOla(away(TWO_RULES)),
     hints: {
       // The bar of „Eksploruj” at the camp would bring the hint of a rule that cannot start first.
       shown: ["firstRunWindow", "firstRunSteps", "ruleCannotStart"],
@@ -518,6 +572,12 @@ test("the animation of the pick that a hint plays stands on the screen of the jo
     await settle();
     assert.ok(played("journey-screen") > 0);
     assert.equal(played("run-screen"), 0);
+    assert.equal((await page.game()).journey.paused, true);
+    await page.press("Rozumiem");
+    assert.equal(played("journey-screen"), 0, "precondition: it is closed");
+    assert.equal((await page.game()).journey.paused, true);
+    await follow(page.address, "#/");
+    assert.equal((await page.game()).journey.paused, false);
   });
 });
 

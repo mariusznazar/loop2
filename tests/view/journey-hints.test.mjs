@@ -4,8 +4,14 @@
 // screens would tell is told by the case (D-88).
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { mock, test } from "node:test";
-import { setProgram } from "../../dist/browser/sim/game.js";
+import {
+  advanceMinutes,
+  setPaused,
+  setProgram,
+} from "../../dist/browser/sim/game.js";
+import { setJourneyPaused } from "../../dist/browser/sim/journey.js";
 import { sendPlayer } from "../../dist/browser/sim/tutorial.js";
+import { newUnderstanding } from "../../dist/browser/sim/understanding.js";
 import { createStateStore } from "../../dist/browser/view/state-store.js";
 import { createTutorialLayer } from "../../dist/browser/view/tutorial-layer.js";
 import {
@@ -13,6 +19,7 @@ import {
   atCamp,
   setOff,
   T,
+  toItsEnd,
   tripProgram,
   withJourney,
 } from "../sim/journey-fixture.mjs";
@@ -308,5 +315,67 @@ test("the animation of the pick holds the journey in its pause, not the map run 
     assert.equal(store.get().paused, false);
     // The hint speaks of the character of the journey, Ala, not of Ola of the map run.
     assert.match(document.body.textContent, /Jak Ala wybiera/u);
+  });
+});
+
+// Catches an end of the journey that ends the moments of the map run the player looks at, and one of the
+// map run that ends those of the journey.
+test("a journey that ends beside a map run leaves the hint that stands there, and the other way round", async () => {
+  const camp = atCamp(tripProgram({}));
+  const dying = toItsEnd(setOff(camp)).states.at(-2);
+  const { journey } = setJourneyPaused(dying, false).state;
+  const beside = {
+    ...setOff(withOlaSent(camp)),
+    journey,
+    discovery: DISCOVERY,
+    hints: KNOWN,
+  };
+  await onStore(beside, async ({ store, pass }) => {
+    store.hints.report({ elements: { discoveryBand: true } });
+    toTheRun(store);
+    store.hints.stood("discovery");
+    await pass(1000);
+    assert.ok(store.get().journey.death, "precondition: the journey ended");
+    assert.equal(store.hints.standing()?.id, "discovery");
+    assert.deepEqual(store.get().hints, KNOWN);
+  });
+
+  let run = setPaused(withOlaSent(camp), false).state;
+  for (;;) {
+    const next = advanceMinutes(run, 1).state;
+    if (next.run.death) break;
+    run = setPaused(next, false).state;
+  }
+  const waits = withJourney(setOff(run), {
+    discovery: DISCOVERY,
+    paused: true,
+  });
+  await onStore({ ...waits, hints: KNOWN }, async ({ store, pass }) => {
+    store.hints.report({ elements: { discoveryBand: true } });
+    enter(store);
+    store.hints.stood("discovery");
+    await pass(1000);
+    assert.ok(store.get().run.death, "precondition: the map run ended");
+    assert.equal(store.hints.standing()?.id, "discovery");
+    assert.deepEqual(store.get().hints, KNOWN);
+  });
+});
+
+// Catches a hint of a discovery made off the screen that stands over another screen, or never stands.
+test("a discovery a journey makes off its screen brings its hint once the player comes there", async () => {
+  const state = {
+    ...withJourney(travelling(), {
+      body: { temperature: 20, satiety: 100, health: 100 },
+    }),
+    understanding: newUnderstanding(),
+  };
+  await onStore(state, async ({ store, pass }) => {
+    store.hints.moved(HEADQUARTERS, true);
+    store.hints.report({ elements: { discoveryBand: true } });
+    await pass(1000);
+    assert.ok(store.get().journey.discovery, "precondition: a discovery");
+    assert.notEqual(store.hints.standing()?.id, "discovery");
+    enter(store);
+    assert.equal(store.hints.standing()?.id, "discovery");
   });
 });

@@ -1,5 +1,6 @@
 /**
- * The play of the animation of the pick held in the pause (D-518), the one act shared by the button „▶ Jak {imię}
+ * The pause a screen makes for what it shows, apart from the player's „Pauza”, and the going on after it:
+ * the play of the animation of the pick held in the pause (D-518), the one act shared by the button „▶ Jak {imię}
  * wybiera” in the header of the program (`run-entry.ts`) and by the step of the animation of the tutorial
  * (`tutorial-layer.tsx`). Nothing runs when the module is imported.
  */
@@ -21,5 +22,14 @@ export function playPickHeld(
     const state = store.get();
     if (state.run !== null && !mapRunEnded(state.run) && !state.paused)
       take(setPaused(state, true));
+  });
+}
+
+/** Sets a paused outing going again; one that has ended, and one that goes on, stay as they are. */
+export function resumeHeld(store: Pick<StateStore, "get" | "act">): void {
+  store.act((take) => {
+    const state = store.get();
+    if (state.run !== null && !mapRunEnded(state.run) && state.paused)
+      take(setPaused(state, false));
   });
 }
