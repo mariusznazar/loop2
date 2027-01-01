@@ -4,6 +4,7 @@
 // on column 1 and row 1 is the tile of the character. Every place, file and frame is written out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { SCENE_FED } from "../../dist/browser/sim/data/scene.js";
 import { sceneDrawing } from "../../dist/browser/view/scene-picture.js";
 import { withLaidMap } from "../sim/laid-map.mjs";
 import {
@@ -65,6 +66,53 @@ test("the lynxes are drawn without the log, each in the picture its own satiety 
     assert.deepEqual(framesAt(80, 20), frames(0, 1));
     assert.deepEqual(framesAt(0, 29), frames(1, 1));
   }, ["lynx", "lynxKitten"]);
+});
+
+/** Runs `run` with these background pictures laid over those the data give the lynxes. */
+function withLynxBackgrounds(backgrounds, run) {
+  const ofTheData = SCENE_FED.backgrounds.lynxes;
+  SCENE_FED.backgrounds.lynxes = backgrounds;
+  try {
+    run();
+  } finally {
+    SCENE_FED.backgrounds.lynxes = ofTheData;
+  }
+}
+
+test("a background picture of two states stands behind its group and turns to the hungry one while anyone of the group is hungry", () => {
+  // decision: D-1097 "Each group of those fed has in the game's data background pictures of its own, or none, which stand behind it in the scene, and one with two states has a picture for no one of the group hungry and one for any of them hungry."
+  const den = {
+    picture: { file: "fed-den.png", width: 50, height: 40, frames: 3 },
+    place: { x: 190, y: 130 },
+    frames: { fed: 1, hungry: 2 },
+  };
+  const stones = {
+    picture: { file: "fed-stones.png", width: 20, height: 8, frames: 1 },
+    place: { x: 200, y: 134 },
+  };
+  const shownAt = (lynx, kitten) =>
+    fedShown(sceneOf(fed(sent(), lynx, kitten)).at(0));
+  const shown = (denFrame, lynx, kitten) => [
+    ["fed-den.png", denFrame],
+    ["fed-stones.png", 0],
+    ["fed-lynx.png", lynx],
+    ["fed-lynx-kitten.png", kitten],
+  ];
+  const lynxes = ["lynx", "lynxKitten"];
+  withLynxBackgrounds([den, stones], () =>
+    fedOn(
+      HERE,
+      () => {
+        assert.deepEqual(shownAt(100, 30), shown(1, 0, 0));
+        assert.deepEqual(shownAt(29, 80), shown(2, 1, 0));
+        assert.deepEqual(shownAt(80, 20), shown(2, 0, 1));
+        assert.deepEqual(shownAt(0, 29), shown(2, 1, 1));
+        const [drawnDen] = sceneDrawing(fed(sent(), 80, 80)).fed;
+        assert.deepEqual([drawnDen.x, drawnDen.y], [190, 130]);
+      },
+      lynxes,
+    ),
+  );
 });
 
 test("under reduced motion those fed are the same still pictures", () => {

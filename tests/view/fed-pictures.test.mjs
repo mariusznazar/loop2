@@ -47,7 +47,10 @@ test("each person of the data has a picture for fed and one for hungry, of the s
     assert.ok(filled(fed) > 0 && filled(hungry) > 0, person);
     assert.notDeepEqual(fed, hungry, person);
   }
-  assert.deepEqual(SCENE_FED.log.picture, LOG);
+  assert.deepEqual(
+    SCENE_FED.backgrounds.wanderers.map(({ picture }) => picture),
+    [LOG],
+  );
   const log = pixelsOf(LOG);
   assert.deepEqual([log.length, log[0].length], [10, 45]);
 });
@@ -57,7 +60,10 @@ const columnsOf = ({ picture, place }) => [place.x, place.x + picture.width];
 
 /** The first column those fed take and the one past their last. */
 function fedColumns() {
-  const spots = [SCENE_FED.log, ...Object.values(SCENE_FED.people)];
+  const spots = [
+    ...Object.values(SCENE_FED.backgrounds).flat(),
+    ...Object.values(SCENE_FED.people),
+  ];
   return [
     Math.min(...spots.map((spot) => columnsOf(spot)[0])),
     Math.max(...spots.map((spot) => columnsOf(spot)[1])),
@@ -71,10 +77,11 @@ function takesFedColumns(spot) {
 }
 
 test("the lynxes take columns among those of the wanderers, and the log is the wanderers' alone", () => {
-  const { people, log } = SCENE_FED;
+  const { people, backgrounds } = SCENE_FED;
   assert.deepEqual(columnsOf(people.lynxKitten), [192, 208]);
   assert.deepEqual(columnsOf(people.lynx), [210, 237]);
-  assert.equal(log.group, "wanderers");
+  assert.equal(backgrounds.wanderers.length, 1);
+  assert.deepEqual(backgrounds.lynxes, []);
 });
 
 /** Each resource of a map of those fed whose prop takes a column of theirs, as "map resource". */

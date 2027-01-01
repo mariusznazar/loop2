@@ -20,6 +20,7 @@ import {
   SCENE_PROPS,
 } from "../sim/data/scene.js";
 import type {
+  SceneFedBackground,
   SceneGlowBoxes,
   SceneMageMotions,
   ScenePicture,
@@ -91,7 +92,7 @@ export type SceneDrawing = {
   furnace: (ScenePlacedSprite & { burning: boolean }) | null;
   /**
    * Those fed on the map while the character stands on their tile, each with the frame its own satiety
-   * gives it, after the log where their group has it; empty elsewhere and on a map without them (D-1097).
+   * gives it, after the background pictures of their group; empty elsewhere and on a map without them (D-1097).
    */
   fed: (ScenePlacedSprite & { frame: number })[];
   /**
@@ -262,19 +263,23 @@ function furnaceOf(
 }
 
 /**
- * Those fed on the character's tile, fed or hungry by the satiety each holds (D-1097), with the log
- * before them where the data give it to their group.
+ * Those fed on the character's tile, fed or hungry by the satiety each holds, and before them, so behind
+ * them in the scene, the background pictures of their group, hungry while any one of them is (D-1097).
  */
 function fedOf(run: GameMapRun): (ScenePlacedSprite & { frame: number })[] {
   if (run.fed === null || !standsOnFedTile(run)) return [];
   const { people } = MAPS[run.mapId].fed!;
-  const { log, frames } = SCENE_FED;
-  const sitsOnLog = FED_PEOPLE[people[0]].group === log.group;
+  const backgrounds: readonly SceneFedBackground[] =
+    SCENE_FED.backgrounds[FED_PEOPLE[people[0]].group];
+  const shown = run.fed.some(isHungry) ? "hungry" : "fed";
   return [
-    ...(sitsOnLog ? [{ ...placedOf(log), frame: 0 }] : []),
+    ...backgrounds.map((background) => ({
+      ...placedOf(background),
+      frame: background.frames?.[shown] ?? 0,
+    })),
     ...run.fed.map((person, index) => ({
       ...placedOf(SCENE_FED.people[people[index]]),
-      frame: isHungry(person) ? frames.hungry : frames.fed,
+      frame: SCENE_FED.frames[isHungry(person) ? "hungry" : "fed"],
     })),
   ];
 }
