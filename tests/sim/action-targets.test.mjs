@@ -2,10 +2,11 @@
 // any other value, and how the repertoire holds an action with such a target, shown on „Wytwórz” and
 // „Opatrz”; and for „Zjedz”, „Zasil” and „Zapal” their targets, their price and the piece their end
 // uses. Expectations come from D-443 (the targets a verb takes follow from the properties of the
-// items in the game's data), D-363 and D-63 (the price of a verb is read from its target), D-126 (a rule whose target lies outside the repertoire is passed over),
-// D-120 and D-193 (an action no character skill grows is open to every character and adds no
-// practice) and D-289 (a thing on no map is no target of the actions that go to a thing of a map) in
-// foundations/decisions.md; every expected value is written out here.
+// items in the game's data, and „Nakarm” takes what those fed list too), D-363 and D-63 (the price
+// of a verb is read from its target), D-126 (a rule whose target lies outside the repertoire is
+// passed over), D-120 and D-193 (an action no character skill grows is open to every character and
+// adds no practice) and D-289 (a thing on no map is no target of the actions that go to a thing of a
+// map) in foundations/decisions.md; every expected value is written out here.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -149,6 +150,7 @@ test("„Nakarm” takes the food of a character and what those fed list, in the
 // Catches a second place that says what those fed eat, so that a thing on a list alone is not offered.
 test("a thing put on the list of a group of those fed becomes a target of „Nakarm” with no other change", () => {
   // decision: D-1091 "The data of those fed say what they eat and how much satiety a portion of each thing gives them"
+  // decision: D-443 "A thing on such a list needs no property on its row to be a target of „Nakarm”."
   const { eats } = FED_GROUPS.lynxes;
   assert.ok(!itemTargets("feed").includes("stick"), "precondition");
   eats.stick = 5;
