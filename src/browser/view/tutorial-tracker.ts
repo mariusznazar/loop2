@@ -184,6 +184,16 @@ const SPENT_AT_RESTORE: ReadonlySet<HintMoment["kind"]> = new Set([
   "archetypeMet",
 ]);
 
+/** Whether the stop of a run ends `occasion`: a journey's stop ends none of the first map run. */
+function endsAtStop({ at, def }: Occasion, journeyStop: boolean): boolean {
+  const { kind } = def.moment;
+  return (
+    at === "first" &&
+    RUN_MOMENTS.has(kind) &&
+    !(journeyStop && kind === "firstMapRun")
+  );
+}
+
 const NO_FACTS: TutorialFacts = {
   skillsEntry: false,
   bracketEditing: false,
@@ -796,19 +806,12 @@ export function createTutorialTracker(
       settle();
     },
     runStopped() {
-      // A journey stops on its own screen alone, and its stop is none of the first map run's.
+      // A journey stops on its own screen alone.
       const journeyStop = place?.screen.kind === "journey";
       if (!journeyStop) firstRun = false;
-      for (const occasion of OCCASIONS) {
-        const { kind } = occasion.def.moment;
-        if (
-          occasion.at === "first" &&
-          RUN_MOMENTS.has(kind) &&
-          !(journeyStop && kind === "firstMapRun") &&
-          begun.has(occasion.key)
-        )
+      for (const occasion of OCCASIONS)
+        if (endsAtStop(occasion, journeyStop) && begun.has(occasion.key))
           ended(occasion);
-      }
     },
     observe: settle,
     moved(screen, entering) {
