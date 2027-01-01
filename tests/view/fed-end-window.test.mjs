@@ -62,6 +62,36 @@ test("the longest stretch of those fed stands against what the map asks, positiv
   assert.equal(longestFedLine(run, MAPS.forest), null);
 });
 
+const COOK_ENDS = [
+  {
+    id: "slopeHut",
+    longest: "najdłużej najedzeni mieszkańcy 60/120",
+    streak: "najdłuższa passa 116/120",
+    recipe: "Poznano przepis: pemikan.",
+  },
+  {
+    id: "wastelandWreck",
+    longest: "najdłużej najedzeni handlarze 60/360",
+    streak: "najdłuższa passa 116/360",
+    recipe: "Poznano przepis: polewka ziołowa.",
+  },
+];
+
+for (const each of COOK_ENDS)
+  // Breaks: an end of a run that names another group or asks another time, or the other dish of the two.
+  test(`the end of a run of „${each.id}” names those fed in its longest stretch and its recipe`, () => {
+    // decision: D-135 "After a completion that brought a recipe (D-1006) the window says so in a sentence of its own, as „Poznano przepis: grzyby z jagodami.”, and „Odkryto: …” does not name that dish again (D-122)."
+    const run = { ...sent().run, fedStreak: 0, longestFedStreak: 60 };
+    assert.equal(longestFedLine(run, MAPS[each.id]).text, each.longest);
+    assert.equal(
+      discoveryBandText({
+        ...sent(),
+        discovery: completeRevelation({ items: [MAPS[each.id].teaches] }),
+      }),
+      each.recipe,
+    );
+  });
+
 test("the window draws the second bar under the longest streak, only on a map that asks for feeding", async () => {
   const before = MAPS.forest;
   const state = sent();
@@ -105,6 +135,13 @@ test("the window draws the second bar under the longest streak, only on a map th
     assert.deepEqual(await barsOn({ ...before, solving: { streak: 240 } }), [
       "najdłuższa passa 116/240",
     ]);
+    for (const each of COOK_ENDS) {
+      const { fed, solving } = MAPS[each.id];
+      assert.deepEqual(await barsOn({ ...before, fed, solving }), [
+        each.streak,
+        each.longest,
+      ]);
+    }
   } finally {
     MAPS.forest = before;
   }

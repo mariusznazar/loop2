@@ -1,7 +1,8 @@
 // The words and the icon of those fed follow the group of the map (D-19, D-302, D-368): the end window,
 // the warning of a change, the drawing of the map, the list of revealed tiles and the row under the body,
-// for the wanderers of „Las — rozstaje” and the lynxes of „Las — wykrot”. Each case lays the fed and the
-// solving condition of one of the two maps on Las, on jsdom through tests/view/page-document.mjs (D-264).
+// for the wanderers of „Las — rozstaje”, the lynxes of „Las — wykrot”, the residents of „Zbocze — chata”
+// and the traders of „Pustkowie — rozbity wóz”. Each case lays the fed and the solving condition of one
+// of these maps on Las, on jsdom through tests/view/page-document.mjs (D-264).
 // Every text is written out here.
 import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
@@ -43,6 +44,25 @@ const CASES = [
     icon: "lynx",
     tile: "rysie",
     label: "Rysie",
+  },
+  {
+    map: "Zbocze — chata",
+    id: "slopeHut",
+    longest: "najdłużej najedzeni mieszkańcy 60/120",
+    warning: "Zmiana zeruje passę i czas najedzonych mieszkańców.",
+    icon: "residents",
+    tile: "mieszkańcy",
+    label: "Mieszkańcy",
+  },
+  {
+    map: "Pustkowie — rozbity wóz",
+    id: "wastelandWreck",
+    longest: "najdłużej najedzeni handlarze 60/360",
+    warning: "Zmiana zeruje passę i czas najedzonych handlarzy.",
+    // The traders take the icon of the wanderers.
+    icon: "wanderers",
+    tile: "handlarze",
+    label: "Handlarze",
   },
 ];
 
