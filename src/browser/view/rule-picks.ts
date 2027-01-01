@@ -133,6 +133,15 @@ export function absentReason(run: ShownRun): string {
 }
 
 /**
+ * Whether the action of `kind` is picked also with a thing not yet seen (D-310): „Wyczuj” in a journey,
+ * which reveals the nearest unrevealed tile the thing lies on. On a map the pick shows the map's things
+ * alone.
+ */
+export function seeksUnseen(kind: ActionKind, run: ShownRun): boolean {
+  return kind === "sense" && "world" in run;
+}
+
+/**
  * Whether an action of `kind` takes its target from the backpack, so that the note under the target
  * says how many pieces it holds (D-306): its price with no skill bought names that target, or the
  * action puts the piece the gear held back, so its target comes from the backpack to the gear. An
@@ -151,7 +160,8 @@ export function takesTargetFromBackpack(kind: ActionKind): boolean {
 
 /**
  * The note under a target in a run (D-306): „leży na tej mapie” at a target the seeking actions
- * find on the map, in a journey „leży w odkrytym świecie” (D-310), „{n} w plecaku” or „brak w plecaku —
+ * find on the map, in a journey „leży w odkrytym świecie” or, at a thing not yet seen that stands open,
+ * „nie ma go w odkrytym świecie” (D-310), „{n} w plecaku” or „brak w plecaku —
  * reguła poczeka” at one taken from the backpack. None outside a run, at a target that may not be picked, and at any other action's.
  */
 function targetNote(
@@ -162,7 +172,11 @@ function targetNote(
 ): string | null {
   const run = shownRun(state);
   if (run === null || greyed) return null;
-  if (takesResource(kind)) return "world" in run ? IN_WORLD_NOTE : ON_MAP_NOTE;
+  if (takesResource(kind)) {
+    if (!("world" in run)) return ON_MAP_NOTE;
+    const seen = resourcesOfRun(run).has(value);
+    return seen ? IN_WORLD_NOTE : PICK_REASONS.notInWorld;
+  }
   if (!takesTargetFromBackpack(kind)) return null;
   const pieces = run.character.backpack[value as ItemId];
   return pieces > 0 ? `${pieces} w plecaku` : NOT_IN_BACKPACK_NOTE;
@@ -292,13 +306,15 @@ function actionCells(
     });
 }
 
-/** Whether the run holds a resource of `resources` that the action of `kind` may take. */
-function namesOnMap(
+/** Whether `resources` hold one that the action of `kind` may be picked with where `run` goes. */
+function namesResourceToPick(
   kind: ActionKind,
   resources: readonly KnownResource[],
+  run: ShownRun | null,
 ): boolean {
-  const onMap = resources.filter((resource) => resource.onMap);
-  const ids = onMap.map((resource) => resource.id);
+  const unseen = run !== null && seeksUnseen(kind, run);
+  const open = resources.filter((resource) => unseen || resource.onMap);
+  const ids = open.map((resource) => resource.id);
   return targetableResources(kind, ids).length > 0;
 }
 
@@ -348,7 +364,10 @@ function ownCellReason(
     return programKind === "camp"
       ? PICK_REASONS.branchNotBought
       : branchReason(state);
-  if (takesResource(kind) && !namesOnMap(kind, resources))
+  if (
+    takesResource(kind) &&
+    !namesResourceToPick(kind, resources, shownRun(state))
+  )
     return PICK_REASONS.noTarget;
   if (takesItem(kind) && heldTargets(state, programKind, kind).length === 0)
     return PICK_REASONS.noTarget;
@@ -388,8 +407,8 @@ function actionProbes(kind: ActionKind): Action[] {
 
 /**
  * The pick of a resource: every resource the Understanding holds that the action of `kind` may take,
- * every one for a condition, those that do not lie where the run goes greyed, and so those of `beside`, the
- * other things of the same „Idź” (D-289). `held` is undefined where none is picked yet.
+ * every one for a condition, those that do not lie where the run goes greyed unless the action seeks the
+ * unseen (D-310), and so those of `beside`, the other things of the same „Idź” (D-289). `held` is undefined where none is picked yet.
  */
 function resourcePick(
   state: GameState,
@@ -410,7 +429,12 @@ function resourcePick(
         kind === null
           ? null
           : archetypeReason(state, { kind, resource: id } as Action);
-      const lacked = run && found && !found.onMap ? absentReason(run) : null;
+      const absent =
+        run &&
+        found &&
+        !found.onMap &&
+        !(kind !== null && seeksUnseen(kind, run));
+      const lacked = absent ? absentReason(run) : null;
       const reason =
         taught ?? (beside.includes(id) ? PICK_REASONS.onList : lacked);
       return {

@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { journeyTile } from "../../dist/browser/sim/journey-tiles.js";
+import { actionRefusal } from "../../dist/browser/sim/program.js";
 import {
   newJourneyWorld,
   revealJourneyTile,
@@ -19,6 +20,7 @@ import { editingReadings } from "../../dist/browser/view/rule-panel-edits.js";
 import {
   actionPickGroups,
   actionTargetStep,
+  mayBePicked,
 } from "../../dist/browser/view/rule-picks.js";
 import {
   functionOf,
@@ -83,6 +85,13 @@ const targets = (state) =>
     ),
   );
 
+const sensed = (state) =>
+  Object.fromEntries(
+    actionTargetStep(state, { kind: "sense", resource: "stick" }).cells.map(
+      (cell) => [cell.value, [cell.greyed, cell.reason, cell.note]],
+    ),
+  );
+
 const actions = (state) =>
   Object.fromEntries(
     actionPickGroups(state, EXPLORE).flatMap((group) =>
@@ -92,6 +101,7 @@ const actions = (state) =>
 
 const LIES = [false, null, "leży w odkrytym świecie"];
 const ABSENT = [true, "nie ma go w odkrytym świecie", null];
+const UNSEEN_OPEN = [false, null, "nie ma go w odkrytym świecie"];
 
 // Catches a journey's pick that reads a game map it does not have, that counts the tile of a land not yet
 // revealed, or that says „na tej mapie”.
@@ -102,6 +112,50 @@ test("in a journey a thing lies in the revealed world only once a revealed tile 
   const known = targets(journey({ revealed: [STICK_NO_MOSS] }));
   assert.deepEqual(known.stick, LIES);
   assert.deepEqual(known.moss, ABSENT);
+});
+
+// Catches a journey that greys „Wyczuj” or a thing not yet seen in its pick, that opens another action
+// with it, or that warns at the rule that the spell is certain not to run.
+test("in a journey „Wyczuj” stays open for a thing not yet seen", () => {
+  // decision: D-310 "In a journey the pick of „Wyczuj” leaves open each thing not yet seen, with the note „nie ma go w odkrytym świecie”, and no sign at a rule says that such a rule is certain not to run, since the spell reveals the nearest unrevealed tile the thing lies on."
+  const nothingSeen = journey();
+  assert.deepEqual(actions(nothingSeen).sense, [false, null]);
+  assert.deepEqual(actions(nothingSeen).gather, [
+    true,
+    "nie znasz jeszcze celu",
+  ]);
+  assert.deepEqual(sensed(nothingSeen).stick, UNSEEN_OPEN);
+
+  const known = journey({ revealed: [STICK_NO_MOSS] });
+  assert.deepEqual(sensed(known).stick, LIES);
+  assert.deepEqual(sensed(known).moss, UNSEEN_OPEN);
+  assert.deepEqual(targets(known).moss, ABSENT);
+  const spell = { kind: "sense", resource: "moss" };
+  assert.equal(mayBePicked(known, spell), true);
+  assert.equal(actionRefusal(known.run, spell), null);
+});
+
+// Catches a thing of a variable greyed although only „Wyczuj” uses it, and one left open although another
+// action needs it to lie.
+test("in a journey a thing of a variable that „Wyczuj” alone uses stays open", () => {
+  const senses = rule(1, ALWAYS, thing(1, { kind: "sense", resource: "moss" }));
+  const gathers = rule(
+    2,
+    ALWAYS,
+    thing(1, { kind: "gather", resource: "moss" }),
+  );
+  const mossOf = (rules) => {
+    const used = withVariables(
+      functionOf(5, "Szukaj", rules),
+      thingVariable(1, "moss"),
+    );
+    const { run } = journey({ revealed: [STICK_NO_MOSS] });
+    const [cell] = variableThingCells(used, 1, "moss", [], run);
+    return [cell.greyed, cell.reason, cell.note];
+  };
+
+  assert.deepEqual(mossOf([senses]), UNSEEN_OPEN);
+  assert.deepEqual(mossOf([senses, gathers]), ABSENT);
 });
 
 // Catches the choice of an action or the number of a thing offering what lies on no revealed tile.

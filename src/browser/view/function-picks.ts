@@ -8,7 +8,11 @@ import { ITEMS, type ItemId } from "../sim/data/items.js";
 import { targetName } from "../sim/element-words.js";
 import { usableInCopy } from "../sim/function-copy.js";
 import { newUse, type Discovered } from "../sim/function-uses.js";
-import { standsAtResource, thingsFitting } from "../sim/function-variables.js";
+import {
+  standsAtResource,
+  thingsFitting,
+  variablePlaces,
+} from "../sim/function-variables.js";
 import { shownRun } from "../sim/outing.js";
 import { isFunctionUse } from "../sim/program-functions.js";
 import type {
@@ -26,6 +30,7 @@ import { replaceRule } from "./condition-edits.js";
 import { resourcesOfRun } from "./program-editor.js";
 import {
   absentReason,
+  seeksUnseen,
   type RulePickCell,
   type RulePickGroup,
 } from "./rule-picks.js";
@@ -154,7 +159,8 @@ export function withUseValue(
  * The pick of the thing in the variable `id` of a use of `used` that holds `value` (D-1206): the things of
  * `discovered` that fit every place of the variable, and the held value also where it does not. In a
  * run, `run`, a thing that has to lie where the run goes and does not stands greyed, and nothing else greys one
- * (D-289): what this character cannot do is picked, and its rule passed over.
+ * (D-289): what this character cannot do is picked, and its rule passed over. Where every place of the
+ * variable seeks the unseen, such a thing stands open with the same words as its note (D-310).
  */
 export function variableThingCells(
   used: Pick<ProgramFunction, "kind" | "rules">,
@@ -173,15 +179,20 @@ export function variableThingCells(
     lying!.has(thing)
       ? null
       : absentReason(run);
+  const sought =
+    run !== null &&
+    variablePlaces(used.rules, id).every(
+      (place) => place.of === "action" && seeksUnseen(place.action.kind, run),
+    );
   return (Object.keys(ITEMS) as ItemId[])
     .filter((thing) => thing === value || fitting.includes(thing))
     .map((thing) => ({
       value: thing,
       label: targetName(ITEMS[thing].name),
       chosen: thing === value,
-      greyed: absent(thing) !== null,
-      reason: absent(thing),
+      greyed: !sought && absent(thing) !== null,
+      reason: sought ? null : absent(thing),
       time: null,
-      note: null,
+      note: sought ? absent(thing) : null,
     }));
 }
