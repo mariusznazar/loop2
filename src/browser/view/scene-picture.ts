@@ -10,6 +10,7 @@ import { MAPS } from "../sim/data/maps.js";
 import type { SolvingDef } from "../sim/data/map-defs.js";
 import { RESOURCES } from "../sim/data/resources.js";
 import type { ResourceId } from "../sim/data/resources.js";
+import { WANDER_DIRECTIONS } from "../sim/data/wander-directions.js";
 import {
   SCENE_FED,
   SCENE_FIRE,
@@ -159,10 +160,13 @@ function metOf(
 /**
  * The words of an action over the mage's head: its name and, after „ · ”, its targets in small letters,
  * from the parts the sentence of a rule's row joins as „Idź — Patyk i Jagoda”; the name alone where the action
- * has no target. An action whose name in the data carries its target, „Idź — ognisko”, stands by it.
+ * has no target. An action whose name in the data carries its target, „Idź — ognisko”, stands by it, and
+ * of the directions of „Wędruj” only the one away from the camp is said, as in the row of a rule.
  */
 function badgeWords(action: Action): string {
   const label = ACTIONS[action.kind].label;
+  if (action.kind === "wander" && action.away)
+    return `${label} · ${WANDER_DIRECTIONS.away.label.toLocaleLowerCase("pl")}`;
   if (namesResource(action))
     return `${label} · ${namesInRow(
       namedResources(action).map((id) =>
