@@ -91,8 +91,9 @@ export type Repertoire = Understanding & {
 
 /**
  * The Understanding of a new game (D-118): what the data gives no revealing event, less an action the
- * data mark as revealed by nothing yet, in the order of its data — the condition "Zawsze", the action
- * "Eksploruj" and the archetype of the mage — and nothing else.
+ * data mark with `notRevealedYet`, which no revealing event brings (`journey-opening.ts` gives the one
+ * there is), in the order of its data — the condition "Zawsze", the action "Eksploruj" and the
+ * archetype of the mage — and nothing else.
  */
 export function newUnderstanding(): Understanding {
   return {
