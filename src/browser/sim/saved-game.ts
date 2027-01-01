@@ -848,6 +848,17 @@ function resurrectionUses(
   };
 }
 
+/** The records of a character (D-1531): „Najdalej z powrotem” is never above „Najdalej”. */
+function characterRecords(
+  farthestValue: unknown,
+  farthestReturnValue: unknown,
+): Pick<Character, "farthest" | "farthestReturn"> {
+  const farthest = count(farthestValue);
+  const farthestReturn = count(farthestReturnValue);
+  if (farthestReturn > farthest) refuse();
+  return { farthest, farthestReturn };
+}
+
 /**
  * The team: its characters, its chest and the uses of its one resurrection that are spent. A
  * character's slots of the data the player changed, and the maps it completed, are read against the
@@ -881,6 +892,8 @@ function team(
       "judgingResets",
       "wear",
       "completedMaps",
+      "farthest",
+      "farthestReturn",
     ]);
     const id = identity(character.id);
     if (id >= nextCharacterId || ids.has(id)) refuse();
@@ -901,6 +914,7 @@ function team(
       judgingResets: count(character.judgingResets),
       wear: wear(character.wear),
       completedMaps: uniqueOf(character.completedMaps, MAPS),
+      ...characterRecords(character.farthest, character.farthestReturn),
     };
   });
   const kept = chest(read.chest);
@@ -1909,6 +1923,8 @@ const JOURNEY_KEYS = [
   ...MANAGED_KEYS,
   "world",
   "farthest",
+  "practiceFrom",
+  "farthestBefore",
   "ruleCounts",
   "ruleFaults",
   "paused",
@@ -2301,10 +2317,31 @@ function journeyWorld(value: unknown): JourneyWorld {
 }
 
 /**
+ * The two records a journey binds at its start, against those its character holds now: „Najdalej”
+ * only rises, so it is below neither that of the start nor the journey's. The threshold of practice
+ * is not compared with the present „Najdalej z powrotem”, which a death may set to 0.
+ */
+function startRecords(
+  read: Record<"practiceFrom" | "farthestBefore", unknown>,
+  character: Character,
+  farthest: number,
+): Pick<GameJourney, "practiceFrom" | "farthestBefore"> {
+  const practiceFrom = count(read.practiceFrom);
+  const farthestBefore = count(read.farthestBefore);
+  if (
+    practiceFrom > farthestBefore ||
+    character.farthest < Math.max(farthestBefore, farthest)
+  )
+    refuse();
+  return { practiceFrom, farthestBefore };
+}
+
+/**
  * The journey, whose seed is that of its world and whose character may stand on any tile, an unrevealed
  * one too, as on a map; its farthest tile is no nearer the camp than the one the character stands on,
- * two fields of one document that agree (D-213). It has no furnace and nobody to feed, which the data
- * of a map give. One that goes on comes back paused, and one that ended as it ended (D-212).
+ * two fields of one document that agree (D-213), as the records of its start and of its character
+ * do. It has no furnace and nobody to feed, which the data of a map give. One that goes on
+ * comes back paused, and one that ended as it ended (D-212).
  */
 function journeyOf(value: unknown, records: Records): GameJourney {
   const read = fields(value, JOURNEY_KEYS);
@@ -2331,6 +2368,7 @@ function journeyOf(value: unknown, records: Records): GameJourney {
     fed: null,
     ...managed,
     farthest,
+    ...startRecords(read, records.characters.get(run.character.id)!, farthest),
     ruleCounts: counts,
     ruleFaults: journeyFaults(read.ruleFaults, counts, !mapRunEnded(run)),
     paused: mapRunEnded(run) ? paused : true,

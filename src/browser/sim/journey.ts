@@ -174,6 +174,8 @@ function departed(
     ruleCounts: countStarts(zeroCounts(carriedOut)!, started.events),
     ruleFaults: noFaults(),
     farthest: 0,
+    practiceFrom: character.farthestReturn,
+    farthestBefore: character.farthest,
     paused: false,
     discovery: null,
     realMsCarry: 0,
@@ -389,11 +391,29 @@ export function advanceJourney(
       paused: !mapRunEnded(span.run),
     }),
   };
-  const next = { ...besideJourney(state, span.state), journey: after };
+  const passed = besideJourney(state, span.state);
+  const next = {
+    ...passed,
+    team: teamHavingBeen(passed.team, after),
+    journey: after,
+  };
   return {
     state: after.completion ? withReturnSettled(next, after) : next,
     events: span.events,
     ...span.fought,
+  };
+}
+
+/** `team` with „Najdalej” of the journey's character no nearer than the journey has been (D-1531). */
+function teamHavingBeen(team: Team, journey: GameJourney): Team {
+  const { character, farthest } = journey;
+  const held = team.characters.find(({ id }) => id === character.id)!;
+  if (held.farthest >= farthest) return team;
+  return {
+    ...team,
+    characters: team.characters.map((other) =>
+      other === held ? { ...held, farthest } : other,
+    ),
   };
 }
 

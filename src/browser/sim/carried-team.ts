@@ -503,6 +503,22 @@ function wearOf(raw: unknown, source?: FormerSource): Wear {
   return wear;
 }
 
+/**
+ * The records of a character (D-1531), one the document does not hold or that cannot be read as 0;
+ * „Najdalej” is raised to „Najdalej z powrotem”, without which the load refuses the carried game.
+ */
+function carriedRecords(
+  raw: unknown,
+): Pick<Character, "farthest" | "farthestReturn"> {
+  const read = (field: string) =>
+    orNothing(() => count(ownField(raw, field))) ?? 0;
+  const farthestReturn = read("farthestReturn");
+  return {
+    farthest: Math.max(read("farthest"), farthestReturn),
+    farthestReturn,
+  };
+}
+
 type Survivor = {
   ok: true;
   rawId: unknown;
@@ -567,6 +583,7 @@ function carriedCharacter(raw: unknown, source?: FormerSource): CharacterRead {
         orNothing(() => count(ownField(raw, "judgingResets"))) ?? 0,
       wear: wearOf(ownField(raw, "wear"), source),
       completedMaps: maps.maps,
+      ...carriedRecords(raw),
     },
     lost: [
       ...skills.lost,

@@ -392,6 +392,8 @@ export function createCharacter(
     judgingResets: 0,
     wear: newWear(),
     completedMaps: [],
+    farthest: 0,
+    farthestReturn: 0,
   };
   return {
     state: {

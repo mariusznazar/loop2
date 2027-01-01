@@ -951,6 +951,13 @@ export type GameJourney = JourneyRun &
      */
     farthest: number;
     /**
+     * The „Najdalej z powrotem” of the character at the start, the threshold of practice of this
+     * journey; bound there, since a death may set the record of the character to 0 later.
+     */
+    practiceFrom: number;
+    /** The „Najdalej” of the character at the start, bound there, since it rises with the journey. */
+    farthestBefore: number;
+    /**
      * The faults of the rules of this journey, apart from those of the map run (D-1475). Its `outing` is
      * always null: the marks of a journey go with it, and no map names them.
      */
@@ -1095,6 +1102,16 @@ export type Character = {
    * the solved maps of the game.
    */
   completedMaps: MapId[];
+  /**
+   * „Najdalej” (D-1531): the largest distance from the camp, in tiles of the hex grid, of a tile of a
+   * journey the character stood on; 0 at creation.
+   */
+  farthest: number;
+  /**
+   * „Najdalej z powrotem” (D-1531): the farthest of the journeys the character returned from; 0 at
+   * creation, and never above `farthest`.
+   */
+  farthestReturn: number;
   /**
    * The blows lost by each kind of weapon counted in pieces, which the character holds between map
    * runs (D-145): 0 for every such weapon at creation.
