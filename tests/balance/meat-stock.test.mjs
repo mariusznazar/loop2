@@ -9,7 +9,12 @@ import {
 import { givenTo, makeFromStock, rawListOf } from "../../balance/craftwork.mjs";
 import { makeState } from "../../balance/engine.mjs";
 import { needsOf } from "../../balance/program-needs.mjs";
-import { stockFor, stockSteps, stocksFor } from "../../balance/stock.mjs";
+import {
+  fedAttempts,
+  stockFor,
+  stockSteps,
+  stocksFor,
+} from "../../balance/stock.mjs";
 import { REFERENCE_PROGRAMS, program } from "../sim/reference-programs.mjs";
 
 // The meat of the stock of a list „Zabierz” (D-1352). By the data of the items a wolf's carcass is
@@ -214,6 +219,37 @@ test("the supplier of a fed attempt brings out the carcasses of the dish its can
   assert.deepEqual(fedWith([["pemmican", 2]], target), target);
   assert.deepEqual(fedWith([["wolfCarcass", 2]], target), []);
   assert.deepEqual(fedWith([["pemmican", 2]], []), []);
+});
+
+// Catches the carcass named twice on the supplier's list „Wynieś”, which the game refuses, where both the
+// measured list and the dish its candidate takes ask for meat.
+test("the supplier of a fed attempt goes out where the list and its candidate's dish both ask for meat", () => {
+  const take = rawListOf([{ item: "pemmican", count: 1 }]);
+  const steps = stockSteps({
+    takes: [take],
+    practice: {},
+    maxRuns: 1,
+    candidates: [
+      {
+        ...byCook("wastelandWreck", "wastelandWreckPemmican"),
+        feed: { ...PACK, target: [{ item: "wolfCarcass", count: 2 }] },
+      },
+    ],
+  });
+  steps.next();
+  const nothing = { runs: 1, complete: false, chest: {}, chestPieces: [] };
+  const [{ name, args }] = steps.next([[nothing]]).value;
+  assert.equal(name, "fedAttempts", "precondition: no stock is whole");
+  const [attempt] = fedAttempts(args);
+  assert.equal(attempt.feederMapId, "forestPack");
+  assert.ok(attempt.runs >= 1);
+  // One carcass for the list and two for the fill target, added together (D-952).
+  assert.deepEqual(
+    args.candidate.feed.program.tripPlan.bring.filter(
+      ({ item }) => item === "wolfCarcass",
+    ),
+    [{ item: "wolfCarcass", count: 3 }],
+  );
 });
 
 // Catches meat made without a carcass used up, more carcasses dressed than the dish needs, and the bear's
