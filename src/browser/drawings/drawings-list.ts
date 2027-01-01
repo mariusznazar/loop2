@@ -177,6 +177,11 @@ const FED_BACKGROUND_WORDS: {
     : { name: string };
 } = {
   "fed-log.png": { name: "pień" },
+  "fed-hut.png": {
+    name: "chata",
+    states: { fed: "okno świeci", hungry: "okno ciemne" },
+  },
+  "fed-wagon.png": { name: "wóz" },
 };
 
 export const GAME_DRAWINGS: DrawingsData = {

@@ -317,19 +317,38 @@ const FED_LOG = {
   place: { x: 192, y: SCENE.groundLine },
 } as const satisfies SceneFedBackground;
 
+/** The hut of the residents, whose window goes dark when any of them is hungry (D-1097). */
+const FED_HUT = {
+  picture: { file: "fed-hut.png", width: 101, height: 95, frames: 2 },
+  place: { x: 194, y: 130 },
+  frames: { fed: 0, hungry: 1 },
+} as const satisfies SceneFedBackground;
+
+/** The wrecked wagon of the traders, with its wheel, crate and bundle lying before it. */
+const FED_WAGON = {
+  picture: { file: "fed-wagon.png", width: 84, height: 73, frames: 1 },
+  place: { x: 236, y: 148 },
+} as const satisfies SceneFedBackground;
+
 /**
  * Those fed on a map (D-1090), the game's own drawings: each of those fed, a picture of two frames, one
  * for fed and one for hungry, which `frames` numbers, and the background pictures of each group, which
- * stand behind it in the order of its list. `log` names the wanderers' log once more, for the readers
- * that do not take the list. The lynxes take columns among those of the wanderers. All the pictures reach down to the same line, so that they stay laid on one another as drawn; the
- * transparent rows under the log and the old man are part of that. A campfire and the props of the
- * resources their map holds may stand on their tile with them, so they take columns that none of those
- * takes (D-1097); they lie over the places of the herb and of the mushroom, so a map of those fed holds
- * neither. The character stands to their left and faces them.
+ * stand behind it in the order of its list. A map holds one group, so the groups take the same columns.
+ * The feet of the people stand on the ground line, and the transparent rows under the log and the old
+ * man are part of that. Three pictures end on a line of their own: the hut farther away, behind the
+ * residents; the crate under the sitting trader one row lower; and the wagon lower still, by the wheel
+ * and the crate that lie before it. A campfire and the props of the resources that may lie on their tile
+ * stand there with them, so they take columns that none of those takes (D-1097). They lie over the places
+ * of the herb, the mushroom and, for the hut and the wagon, the berry bush, so a map of those fed holds
+ * none of these it would hide or keeps it off their tile. The character stands to their left and faces them.
  */
 export const SCENE_FED = {
-  backgrounds: { wanderers: [FED_LOG], lynxes: [] },
-  log: { group: "wanderers", ...FED_LOG },
+  backgrounds: {
+    wanderers: [FED_LOG],
+    lynxes: [],
+    residents: [FED_HUT],
+    traders: [FED_WAGON],
+  },
   people: {
     oldMan: {
       picture: { file: "fed-old-man.png", width: 21, height: 34, frames: 2 },
@@ -352,13 +371,47 @@ export const SCENE_FED = {
       },
       place: { x: 192, y: SCENE.groundLine },
     },
+    grandfather: {
+      picture: {
+        file: "fed-grandfather.png",
+        width: 17,
+        height: 30,
+        frames: 2,
+      },
+      place: { x: 197, y: SCENE.groundLine },
+    },
+    mother: {
+      picture: { file: "fed-mother.png", width: 15, height: 25, frames: 2 },
+      place: { x: 220, y: SCENE.groundLine },
+    },
+    daughter: {
+      picture: { file: "fed-daughter.png", width: 17, height: 24, frames: 2 },
+      place: { x: 244, y: SCENE.groundLine },
+    },
+    standingTrader: {
+      picture: {
+        file: "fed-standing-trader.png",
+        width: 17,
+        height: 29,
+        frames: 2,
+      },
+      place: { x: 195, y: SCENE.groundLine },
+    },
+    sittingTrader: {
+      picture: {
+        file: "fed-sitting-trader.png",
+        width: 17,
+        height: 29,
+        frames: 2,
+      },
+      place: { x: 217, y: SCENE.groundLine + 1 },
+    },
   },
   frames: { fed: 0, hungry: 1 },
   mageAt: 144,
   mageFaces: "right",
 } as const satisfies ScenePropPlace & {
   backgrounds: Record<FedGroupId, readonly SceneFedBackground[]>;
-  log: SceneFedPlace & { group: FedGroupId };
   people: Record<FedPersonId, SceneFedPlace>;
   frames: { fed: number; hungry: number };
 };
