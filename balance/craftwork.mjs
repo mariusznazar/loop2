@@ -24,6 +24,7 @@ import { leftOnMap } from "../dist/browser/sim/map-loot.js";
 import { movedToBackpack, pieceOfKind } from "../dist/browser/sim/pieces.js";
 import { keptPieceByPiece } from "../dist/browser/sim/piece-keeping.js";
 import { skillsGrowing } from "../dist/browser/sim/skills.js";
+import { couldEverDo } from "../dist/browser/sim/understanding.js";
 import { isOfOre, leavesOutOre } from "./ore-things.mjs";
 
 /** The archetype other than `archetype` whose skills grow the making of `item`, or undefined. */
@@ -188,15 +189,13 @@ export function isDressed(item) {
 
 /**
  * Whether the runs of a character of `archetype` on the map `mapId` can win `carcass` to dress: a
- * creature of the map leaves it, and the archetype is the one that dresses, the cook (D-1352).
+ * creature of the map leaves it, and the rules of the game let the archetype dress it there, the skills
+ * the map suppresses left out (D-1352, D-120).
  */
 export function winsCarcass(carcass, mapId, archetype) {
-  const growers = skillsGrowing("dress", carcass);
   return (
     leftOnMap(mapId, carcass) &&
-    ARCHETYPES[archetype].predispositions.some((skill) =>
-      growers.includes(skill),
-    )
+    couldEverDo({ kind: "dress", item: carcass }, archetype, mapId)
   );
 }
 

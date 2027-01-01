@@ -6,6 +6,7 @@ import {
   withThings,
   wornFromStock,
 } from "../../balance/character.mjs";
+import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { givenTo, makeFromStock, rawListOf } from "../../balance/craftwork.mjs";
 import { makeState } from "../../balance/engine.mjs";
 import { needsOf } from "../../balance/program-needs.mjs";
@@ -141,6 +142,21 @@ test("a candidate with no creature that leaves a carcass, and one measured with 
     assert.equal(chest.meat ?? 0, 0);
     const [{ args }] = firstChunks([take], [candidate]);
     assert.deepEqual(args.candidate.program, candidate.program);
+  }
+});
+
+// Catches the instrument counting on a carcass on a map where the game lets nobody dress it.
+test("on a map that suppresses the dressing, the cook's runs bring out no carcass", () => {
+  const take = rawListOf([{ item: "meat", count: 3 }]);
+  const programOnPack = () =>
+    firstChunks([take], [PACK])[0].args.candidate.program;
+  assert.notDeepEqual(programOnPack(), PACK.program);
+  const { forestPack } = MAPS;
+  MAPS.forestPack = { ...forestPack, suppresses: ["dressing"] };
+  try {
+    assert.deepEqual(programOnPack(), PACK.program);
+  } finally {
+    MAPS.forestPack = forestPack;
   }
 });
 
