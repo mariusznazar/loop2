@@ -21,6 +21,7 @@ import { editingReadings } from "../../dist/browser/view/rule-panel-edits.js";
 import {
   actionPickGroups,
   actionTargetStep,
+  conditionPickGroups,
   mayBePicked,
 } from "../../dist/browser/view/rule-picks.js";
 import {
@@ -123,7 +124,7 @@ test("in a journey „Wyczuj” stays open for a thing not yet seen", () => {
   assert.deepEqual(actions(nothingSeen).sense, [false, null]);
   assert.deepEqual(actions(nothingSeen).gather, [
     true,
-    "nie znasz jeszcze celu",
+    "nie ma go w odkrytym świecie",
   ]);
   assert.deepEqual(sensed(nothingSeen).stick, UNSEEN_OPEN);
 
@@ -134,6 +135,63 @@ test("in a journey „Wyczuj” stays open for a thing not yet seen", () => {
   const spell = { kind: "sense", resource: "moss" };
   assert.equal(mayBePicked(known, spell), true);
   assert.equal(actionRefusal(known.run, spell), null);
+});
+
+/** The greyed state and the reason of each cell that takes a resource, and of „Zapas”, of `state`. */
+function targetless(state) {
+  const conditions = Object.fromEntries(
+    conditionPickGroups(state, ALWAYS).flatMap((group) =>
+      group.cells.map((cell) => [cell.value, [cell.greyed, cell.reason]]),
+    ),
+  );
+  const { walkTo, gather, patrol, summon } = actions(state);
+  const { hereBelow, itemBelow } = conditions;
+  return { walkTo, gather, patrol, summon, hereBelow, itemBelow };
+}
+
+const knowing = (state, items) => ({
+  ...state,
+  understanding: { ...state.understanding, items },
+});
+
+const BOUGHT = {
+  smallItemGathering: { patrol: 1 },
+  senseSpell: { summoning: 1 },
+};
+const OPEN = [false, null];
+const NOT_IN_WORLD = [true, "nie ma go w odkrytym świecie"];
+const NO_TARGET = [true, "nie znasz jeszcze celu"];
+
+// Catches a journey that reads „nie znasz jeszcze celu” to a player who knows a thing the action or the
+// condition may take, one that reads „nie ma go w odkrytym świecie” to a player who knows none, a new
+// reason on „Zapas”, which takes from the backpack, and one put before the reason of a branch.
+test("in a journey a cell with no resource to take on a revealed tile says whether the player knows one", () => {
+  const nothingSeen = journey({ ranks: BOUGHT });
+  assert.deepEqual(targetless(nothingSeen), {
+    walkTo: NOT_IN_WORLD,
+    gather: NOT_IN_WORLD,
+    patrol: NOT_IN_WORLD,
+    summon: NOT_IN_WORLD,
+    hereBelow: NOT_IN_WORLD,
+    itemBelow: OPEN,
+  });
+  assert.deepEqual(targetless(knowing(nothingSeen, [])), {
+    walkTo: NO_TARGET,
+    gather: NO_TARGET,
+    patrol: NO_TARGET,
+    summon: NO_TARGET,
+    hereBelow: NO_TARGET,
+    itemBelow: NO_TARGET,
+  });
+  // „Przywołaj” takes food alone, and a stick is none.
+  const stickAlone = targetless(knowing(nothingSeen, ["stick"]));
+  assert.deepEqual(stickAlone.gather, NOT_IN_WORLD);
+  assert.deepEqual(stickAlone.summon, NO_TARGET);
+  assert.deepEqual(actions(journey()).patrol, [true, "gałąź niewykupiona"]);
+
+  const seen = targetless(journey({ revealed: [STICK_NO_MOSS] }));
+  assert.deepEqual(seen.gather, OPEN);
+  assert.deepEqual(seen.hereBelow, OPEN);
 });
 
 // Catches a thing of a variable greyed although only „Wyczuj” uses it, and one left open although another
