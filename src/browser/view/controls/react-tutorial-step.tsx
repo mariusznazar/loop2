@@ -35,7 +35,7 @@
  * little as shows the element with its
  * frame, so the player does not have to look for the step: a scroll to the middle would take the header of the map
  * run, with „Pauza”, out of the window at a chill or a discovery. It scrolls again where the row of a journey that
- * waits comes or leaves and takes the frame out of the window (D-1551).
+ * waits comes and takes the frame out of the window (D-1551).
  *
  * A step of a first visit or of the first map run is modal: a dialog named by its title, which takes the parts of the
  * page it is given out of reach, swallows Escape and takes the focus on its frame; a step of a later moment is a

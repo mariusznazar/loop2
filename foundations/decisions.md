@@ -17508,9 +17508,9 @@ In the phone layout, a bar of tabs that sticks to the top of the window, or ther
 *Rationale:* A bar of tabs stuck to the top of the window on a phone hides what it lies over, so that part counts as out of the window, and an element that fits below the bar is brought out from under it. The row of a journey that waits hides what it lies over in the same way, on a computer too.
 *Rejected:* unknown
 
-### D-1551 — When does the page scroll again for a step of the tutorial that stands while the row of a waiting journey comes or leaves?
+### D-1551 — When does the page scroll again for a step of the tutorial that stands while the row of a waiting journey comes?
 
-Where the row of a journey that waits (D-1472) comes or leaves while a step of the tutorial stands, and so moves the frame of the step, which stood whole in the window, partly or wholly out of it, the page scrolls once more, as it does when the step comes to stand at its element (D-536). A step whose frame stays whole in the window then, or of which the player had scrolled a part out of it before, scrolls nothing.
+Where the row of a journey that waits (D-1472) comes while a step of the tutorial stands, and so moves the frame of the step, which stood whole in the window, partly or wholly out of it, the page scrolls once more, as it does when the step comes to stand at its element (D-536). A step whose frame stays whole in the window then, or of which the player had scrolled a part out of it before, scrolls nothing.
 
 - **Scope:** browser-view
 - **Based on:** none
@@ -17519,7 +17519,7 @@ Where the row of a journey that waits (D-1472) comes or leaves while a step of t
 - **Origin:** none
 
 *Rationale:* A journey goes on out of sight (D-1550), so its row comes on its own, not by the player's hand, and moves the element of a step down. The frame can then lose its place above the element and go under it, out of the window, with „Dalej” and „Pomiń”, which are all that a modal step leaves in reach. Accepted with it: a page that scrolls while the player has done nothing.
-*Rejected:* the step taking its place anew and the page standing still — at 1280 x 720 px both buttons of the step of Mapy stand under the window until the player scrolls; a scroll each time the row comes or leaves — it takes the page back from a player who scrolled the step away.
+*Rejected:* the step taking its place anew and the page standing still — at 1280 x 720 px both buttons of the step of Mapy stand under the window until the player scrolls; a scroll each time the row comes — it takes the page back from a player who scrolled the step away.
 
 ## Journeys
 

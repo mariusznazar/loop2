@@ -1336,9 +1336,9 @@ test("a step takes its place anew when the row of a waiting journey comes and wh
 // element down, the frame loses its place above it, and the one under it lies out of the window; and one that takes
 // the page back from a player who scrolled the frame away.
 test("a step scrolls the page again where the row of a waiting journey takes its frame out of the window, and only there", async () => {
-  // decision: D-1551 "Where the row of a journey that waits (D-1472) comes or leaves while a step of the tutorial stands, and so moves the frame of the step, which stood whole in the window, partly or wholly out of it, the page scrolls once more, as it does when the step comes to stand at its element (D-536)."
+  // decision: D-1551 "Where the row of a journey that waits (D-1472) comes while a step of the tutorial stands, and so moves the frame of the step, which stood whole in the window, partly or wholly out of it, the page scrolls once more, as it does when the step comes to stand at its element (D-536)."
   // decision: D-1551 "A step whose frame stays whole in the window then, or of which the player had scrolled a part out of it before, scrolls nothing."
-  const moved = async ({ top, scrolledTo = top }) => {
+  const moved = async ({ top, scrolledTo = top, later = false }) => {
     const scrolls = [];
     await withPage(async ({ window, document }) => {
       setPage(window, { width: 1280, height: 720, scrollY: 200 });
@@ -1349,7 +1349,7 @@ test("a step scrolls the page again where the row of a waiting journey takes its
       host.className = "journey-sign-host";
       document.body.prepend(host);
       const rect = { left: 16, top, right: 1264, bottom: top + 193 };
-      await drawStep(document, { rect });
+      await drawStep(document, { rect, props: { later } });
       scrolls.length = 0;
       rect.top = scrolledTo;
       rect.bottom = scrolledTo + 193;
@@ -1368,6 +1368,8 @@ test("a step scrolls the page again where the row of a waiting journey takes its
   // The frame stood above the element, from 0 to 268. The row takes that place, and under the element, from 328 to
   // 521, the frame needs 521 + 12 + 268 = 801 of the 720 px: 81.
   assert.deepEqual(await moved({ top: 280 }), [{ top: 200 + 81 }]);
+  // A step of a later moment stands at the same places, and 81 is the least that brings its frame in too.
+  assert.deepEqual(await moved({ top: 280, later: true }), [{ top: 200 + 81 }]);
   // The frame under the element, from 305 to 573, stays whole at 353 to 621.
   assert.deepEqual(await moved({ top: 100 }), []);
   // The player scrolled the frame out of the window before the row came.
