@@ -1,11 +1,14 @@
 // What the screens say of „gulasz” (D-1023, D-1027, D-416): the line under health while the dish works,
 // its explanation, and its card on the screen Wiedza. The stew strengthens „Uderz” alone, so no words of
 // it speak of blows in general. The expected words are written out here.
-import assert from "node:assert/strict";
+import { assert, inAct, press, withPage } from "./page-document.mjs";
 import { test } from "node:test";
+import { createElement } from "react";
+import { createRoot } from "react-dom/client";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { BodyRowCells } from "../../dist/browser/view/body-row-cells.js";
 import {
   bodyExplanation,
   bodyRowCells,
@@ -53,6 +56,40 @@ test("the explanation of health names the stew, its minutes and that „Uderz”
     `${plain} Gulasz działa jeszcze przez 140 min: „Uderz” zadaje 4 obrażenia więcej.`,
   );
   assert.doesNotMatch(plain, /Gulasz|Uderz/);
+});
+
+// Catches the row drawing the line of the stew under another value or none, and an explanation that the
+// drawn row does not open.
+test("the drawn row holds the line of the stew under health alone, and the explanation it opens names it", async () => {
+  // decision: D-1027 "„Gulasz” stands under health in the same way, as „gulasz {n} min”, and the explanation of health names the dish, its minutes left and that „Uderz” deals 4 more damage."
+  await withPage(async ({ document }) => {
+    const container = document.createElement("div");
+    document.body.append(container);
+    const root = createRoot(container);
+    await inAct(() =>
+      root.render(
+        createElement(BodyRowCells, {
+          run: runOf(STEW),
+          events: [],
+          pace: 1,
+          standing: "going",
+        }),
+      ),
+    );
+    const lines = [...container.querySelectorAll(".value-cell-dish")];
+    assert.deepEqual(
+      lines.map((line) => line.textContent),
+      ["gulasz\u00a0140\u00a0min"],
+    );
+    const cell = lines[0].closest("button");
+    assert.match(cell.textContent, /^Zdrowie/);
+    await press(cell);
+    assert.match(
+      container.querySelector(".body-explanation").textContent,
+      /Gulasz działa jeszcze przez 140 min: „Uderz” zadaje 4 obrażenia więcej\./,
+    );
+    await inAct(() => root.unmount());
+  });
 });
 
 // Catches a dish that strengthens nothing being read under health.

@@ -145,3 +145,23 @@ test("the row of „Las — wykrot” in the lists names the lynxes fed, in minu
     .facts.map((fact) => fact.text);
   assert.deepEqual(facts.slice(0, 2), ["6 h", "360 min najedzone rysie"]);
 });
+
+test("the drawn page of „Las — wykrot” holds the count of the lynxes, their row of „Teren” and their bar", () => {
+  // decision: D-1094 "The page of a map with those fed (D-1090) says how many there are to feed, as „Do nakarmienia: 2 wędrowców” or „Do nakarmienia: 2 rysie”, and its section „Teren” (D-327) names them as it names a furnace (D-1000), as „wędrowcy — widać od wejścia” or „rysie — widać od wejścia”, in the words of those who are on the map."
+  const markup = renderToStaticMarkup(
+    createElement(MapPage, {
+      mapId: "forestUprooted",
+      solved: false,
+      knownItems: [],
+      somebody: false,
+      record: null,
+      side: null,
+    }),
+  );
+  assert.ok(markup.includes("Do nakarmienia: 2 rysie<"));
+  assert.match(
+    markup,
+    />rysie<\/dt><dd class="map-page-value">widać od wejścia</,
+  );
+  assert.ok(markup.includes(">Najedzone rysie<"));
+});

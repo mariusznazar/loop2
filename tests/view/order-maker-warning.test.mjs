@@ -1,6 +1,7 @@
 // The warning of the card „Wyślij na wyprawę” for a picked character that could never make a thing the
 // order of the map asks for (D-327, D-188) on jsdom through tests/view/page-document.mjs (D-264). No map
-// of the data is an order, so each case lays one on Las.
+// of the data is an order, so each of its cases lays one on Las. The last case draws the card of
+// „Las — wykrot”, whose warning is of the dressing of carcasses (D-1331).
 import { assert, withPage } from "./page-document.mjs";
 import { mountPage, propsOf } from "./map-page-setup.mjs";
 import { hatchets, KIT } from "../sim/order-fixture.mjs";
@@ -148,4 +149,28 @@ test("a map that is no order gives no sentence", async () => {
     ),
     [],
   );
+});
+
+test("the card of „Las — wykrot” warns the mage in the warning colour that it will not solve the map", async () => {
+  // decision: D-1331 "The card „Wyślij na wyprawę” (D-327) warns in `warning` where those fed on the map eat only things that come from a carcass and the character picked could never dress one (D-1313), as „Mag nie oprawia zwierząt, więc tej mapy nie rozwiąże.”."
+  const props = {
+    ...propsFor("elementalMage"),
+    ...{ mapId: "forestUprooted" },
+  };
+  props.state = {
+    ...props.state,
+    solvedMaps: ["forestEdge", "forest", "forestDeep", "forestPack"],
+  };
+  await withPage(async (page) => {
+    await mountPage(page, props);
+    const lines = [...page.root.querySelectorAll(".send-card .trip-warning")];
+    assert.deepEqual(
+      lines.map((line) => line.textContent),
+      ["Mag nie oprawia zwierząt, więc tej mapy nie rozwiąże."],
+    );
+    assert.equal(
+      page.window.getComputedStyle(lines[0]).color,
+      "var(--warning)",
+    );
+  });
 });
