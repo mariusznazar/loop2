@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
+import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import {
@@ -21,8 +22,9 @@ import {
   wornFromStock,
 } from "../../balance/character.mjs";
 import { charactersOf } from "../../balance/counted-programs.mjs";
-import { runOnce } from "../../balance/engine.mjs";
+import { runOnce, seedRange } from "../../balance/engine.mjs";
 import { stockAttempts } from "../../balance/stock.mjs";
+import { trace } from "../../balance/trace.mjs";
 import { needsOf } from "../../balance/program-needs.mjs";
 import { programRow, renderProgression } from "../../balance/progression.mjs";
 import {
@@ -773,4 +775,86 @@ test("the program of Zbocze — żleb that starts with an empty hand makes a pic
     run.takenPieces.some(({ kind }) => kind === "pickaxe"),
     false,
   );
+});
+
+/**
+ * What the cook's practice stands at before „Zbocze — chata”: what the first solvings of „Las — głębiej”,
+ * „Las — wataha” and „Las — rozstaje” by the programs of the cook pay, read from runs of them.
+ */
+const COOK_PRACTICE = {
+  exploration: 7,
+  smallItemGathering: 150,
+  campfireCrafting: 36,
+  eating: 42,
+  oneHandedCombat: 30,
+  kicking: 31,
+  dodging: 44,
+  cooking: 19,
+};
+
+/**
+ * What a run of the cook's program `programId` on `mapId` starts from: the things the instrument makes
+ * of a stock that holds the whole raw list, the gear of its needs and the skills its practice buys.
+ */
+function cookStart(mapId, programId) {
+  const { branches, gear, enchanted } = needsOf(programId);
+  const cookProgram = REFERENCE_PROGRAMS[programId];
+  const { take } = cookProgram.tripPlan;
+  const raw = rawNamedList(take, gear, mapId, enchanted, COOK);
+  const chest = Object.fromEntries(raw.map(({ item, count }) => [item, count]));
+  return {
+    mapId,
+    program: cookProgram,
+    skills: skillsFor(cookProgram, COOK_PRACTICE, branches, COOK),
+    ...wornFromStock(
+      { chest, chestPieces: [] },
+      {
+        list: namedList(take, gear, mapId, COOK),
+        gear: gearOnMap(gear, mapId, COOK),
+        enchanted,
+        mapId,
+        archetype: COOK,
+      },
+      {},
+    ),
+  };
+}
+
+/** The first of the seeds 1 to 40 on which `start` solves its map; undefined where none does. */
+const solvedSeed = (start) =>
+  seedRange(1, 40).find(
+    (seed) => runOnce({ ...start, seed }).outcome === "solved",
+  );
+
+// Catches a program of the hut that solves no run with the clothes and the second lantern made for it,
+// and one that solves it with one dish alone.
+// decision: D-1350 "Berries are so few there that one dish does not keep the three of them fed, and a program has to cook two, „Zupa jagodowa” and „Grzyby z jagodami” (D-1023)."
+test("the program of Zbocze — chata brings no food, solves its map and feeds the residents with both dishes", () => {
+  const start = cookStart("slopeHut", "slopeHutTwoDishes");
+  assert.deepEqual(worn(start), [...CLOTHES].sort());
+  assert.deepEqual(
+    start.program.tripPlan.take.map(({ item }) => item),
+    ["lantern", "stick"],
+  );
+  const seed = solvedSeed(start);
+  assert.ok(seed, "no seed of 1 to 40 solved");
+  const fed = trace({ ...start, seed }).lines.filter((line) =>
+    line.includes(":: FED "),
+  );
+  for (const dish of ["berrySoup", "mushroomsWithBerries"])
+    assert.ok(
+      fed.some((line) => line.endsWith(` ${ITEMS[dish].name}`)),
+      `${dish} in:\n${fed.join("\n")}`,
+    );
+});
+
+// Catches the „pemikan” of the list not made of the meat of the stock, the tunic left cold, and a
+// program that solves no run with them.
+// decision: D-1352 "A stock run of a candidate that is measured with the cook, and whose map has a creature that leaves such a carcass, brings that carcass out beside what the list „Wynieś” of its program names, and the instrument dresses the carcasses of the stock into meat before it cooks a dish."
+test("the program of Pustkowie — rozbity wóz starts with two pemmicans and a warm tunic made of its stock and solves its map", () => {
+  const start = cookStart("wastelandWreck", "wastelandWreckPemmican");
+  assert.equal(start.chest.pemmican, 2);
+  assert.deepEqual(worn(start), ["leatherTunic"]);
+  assert.equal(start.gearPieces.torso.enchantment.kind, "warmth");
+  assert.ok(solvedSeed(start), "no seed of 1 to 40 solved");
 });

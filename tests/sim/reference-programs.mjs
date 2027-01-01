@@ -2541,6 +2541,193 @@ export const forestCrossroadsSoups = program({
   ],
 });
 
+/** What the cook of „Zbocze — chata” holds of each dish before he goes to the residents. */
+const HUT_SOUPS = 4;
+const HUT_MUSHROOMS = 3;
+
+/**
+ * For „Zbocze — chata”, which keeps every food out and has too few berries for soups alone: the cook
+ * lives by a campfire below the hut and stores two dishes, „zupa jagodowa” of berries alone and „grzyby z
+ * jagodami” of mushrooms with a berry. He lets the three residents go hungry meanwhile, as the cook of
+ * „Las — rozstaje” does, and goes to them with four soups and three portions of mushrooms. Each gets the
+ * mushrooms first and a soup after them, which stands longer, so that the three last their 120 minutes
+ * together. He himself eats the mushrooms raw, so that the dishes stay in the store.
+ */
+export const slopeHutTwoDishes = program({
+  take: [
+    ["lantern", 2],
+    ["stick", 10],
+  ],
+  groups: [
+    {
+      name: "Podopieczni",
+      rules: [
+        [
+          all(
+            fedHungry,
+            itemAtLeast("mushroomsWithBerries", 1),
+            itemAtLeast("berrySoup", HUT_SOUPS - 1),
+          ),
+          feed("mushroomsWithBerries"),
+        ],
+        [
+          any(
+            all(fedHungry, itemAtLeast("berrySoup", HUT_SOUPS - 2)),
+            fedSatietyBelow(60),
+          ),
+          feed("berrySoup"),
+        ],
+        [
+          all(
+            fedHungry,
+            itemAtLeast("berrySoup", HUT_SOUPS),
+            itemAtLeast("mushroomsWithBerries", HUT_MUSHROOMS),
+          ),
+          walkToWanderers,
+        ],
+        [all(fedSoonHungry, itemAtLeast("berrySoup", 2)), walkToWanderers],
+      ],
+    },
+    {
+      name: "Jedzenie",
+      rules: [
+        [satietyBelow(70), eatItem("mushroom")],
+        [satietyBelow(40), eatItem("berrySoup")],
+        [satietyBelow(40), eat],
+      ],
+    },
+    {
+      name: "Zimno",
+      when: temperatureBelow(35.9),
+      rules: [
+        [always, lanternFire],
+        [itemBelow("stick", 2), gather("stick")],
+        [temperatureBelow(35.8), walkToFire],
+      ],
+    },
+    {
+      name: "Miejsce na ognisko",
+      when: all(awayFromFire, fireLeftBelow(1), itemAtLeast("stick", 8)),
+      rules: [
+        [always, walkToFire],
+        [always, explore],
+        [hereBelow("berry", 1), wander],
+        [all(hereBelow("stick", 1), hereBelow("mushroom", 1)), wander],
+        [always, craftFire],
+      ],
+    },
+    {
+      name: "Dwie potrawy",
+      rules: [
+        [
+          itemBelow("mushroomsWithBerries", HUT_MUSHROOMS),
+          cook("mushroomsWithBerries"),
+        ],
+        [itemBelow("berrySoup", HUT_SOUPS), cook("berrySoup")],
+      ],
+    },
+    {
+      name: "Zapasy",
+      rules: [
+        [itemBelow("stick", 2), gather("stick")],
+        [itemBelow("mushroom", 4), gather("mushroom")],
+        [itemBelow("berry", 5), gather("berry")],
+        [itemBelow("stick", 4), gather("stick")],
+      ],
+    },
+    {
+      name: "Droga",
+      rules: [
+        [always, explore],
+        [itemBelow("stick", 2), walkTo("stick")],
+        [itemBelow("mushroom", 2), walkTo("mushroom")],
+        [itemBelow("berry", 3), walkTo("berry")],
+        [
+          any(
+            itemBelow("stick", 2),
+            itemBelow("mushroom", 2),
+            itemBelow("berry", 3),
+          ),
+          wander,
+        ],
+        [always, walkToFire],
+      ],
+    },
+  ],
+});
+
+/**
+ * For „Pustkowie — rozbity wóz”, where no stick grows: the fifteen places of the backpack hold the lantern,
+ * two portions of „pemikan” and twelve sticks, which are one campfire and three lightings. Each trader gets
+ * one portion before he goes hungry, and its 80 satiety, which falls four times slower for hours, lasts him
+ * to the end of the 360 minutes. So the way to them is made once, and the cook does not fight the cold for
+ * it again. He lives on the berries of the wasteland and not on the „pemikan”: a third portion would take
+ * the place of the stick his last lighting needs. His tunic warmed by „Ciepło” holds the cold off for the
+ * first hour, and he makes the campfire in it, on a tile with berries where he finds one, and lights it
+ * only when he grows cold.
+ */
+export const wastelandWreckPemmican = program({
+  take: [
+    ["lantern", 1],
+    ["pemmican", 2],
+    ["stick", 12],
+  ],
+  groups: [
+    {
+      name: "Handlarze",
+      rules: [
+        [fedSatietyBelow(80), feed("pemmican")],
+        [
+          all(
+            fedSatietyBelow(80),
+            itemAtLeast("pemmican", 1),
+            itemBelow("stick", 8),
+          ),
+          walkToWanderers,
+        ],
+        [all(fedSatietyBelow(55), itemAtLeast("pemmican", 1)), walkToWanderers],
+      ],
+    },
+    {
+      name: "Zimno",
+      when: temperatureBelow(35.7),
+      rules: [
+        [always, lanternFire],
+        [always, walkToFire],
+      ],
+    },
+    {
+      name: "Jedzenie",
+      rules: [[satietyBelow(50), eat]],
+    },
+    {
+      name: "Miejsce na ognisko",
+      when: all(awayFromFire, itemAtLeast("stick", 8)),
+      rules: [
+        [always, explore],
+        [
+          all(hereBelow("berry", 1), {
+            ...fedSatietyBelow(60),
+            opposite: true,
+          }),
+          wander,
+        ],
+        [always, craftFire],
+      ],
+    },
+    {
+      name: "Zapasy",
+      rules: [
+        [itemBelow("berry", 3), gather("berry")],
+        [itemBelow("berry", 2), walkTo("berry")],
+        [always, explore],
+        [itemBelow("berry", 2), wander],
+        [always, walkToFire],
+      ],
+    },
+  ],
+});
+
 const warmerThan = (value) => ({ ...temperatureBelow(value), opposite: true });
 const fedNotHungry = { ...fedHungry, opposite: true };
 
@@ -2941,6 +3128,8 @@ export const REFERENCE_PROGRAMS = {
   forestDeepSoup,
   forestPackCook,
   forestCrossroadsSoups,
+  slopeHutTwoDishes,
+  wastelandWreckPemmican,
   forestUprootedMeat,
   forestSaplingsRopes,
   forestSaplingsSoups,
@@ -3027,6 +3216,8 @@ export const REFERENCE_PROGRAM_MAPS = {
   forestDeepSoup: "forestDeep",
   forestPackCook: "forestPack",
   forestCrossroadsSoups: "forestCrossroads",
+  slopeHutTwoDishes: "slopeHut",
+  wastelandWreckPemmican: "wastelandWreck",
   forestUprootedMeat: "forestUprooted",
   forestSaplingsRopes: "forestSaplings",
   forestSaplingsSoups: "forestSaplings",
@@ -3110,6 +3301,8 @@ export const REFERENCE_PROGRAM_ARCHETYPES = {
   forestDeepSoup: "cook",
   forestPackCook: "cook",
   forestCrossroadsSoups: "cook",
+  slopeHutTwoDishes: "cook",
+  wastelandWreckPemmican: "cook",
   forestUprootedMeat: "cook",
   forestSaplingsRopes: "craftsman",
   forestSaplingsSoups: "craftsman",
@@ -3260,6 +3453,15 @@ export const REFERENCE_PROGRAM_NEEDS = {
   forestCrossroadsSoups: {
     branches: ["keenEye", "quickCooking"],
     gear: ["fiberCap", "fiberLeggings"],
+  },
+  slopeHutTwoDishes: {
+    branches: ["keenEye", "quickMeal", "extraPortion"],
+    gear: ["fiberCap", "fiberTunic", "fiberLeggings"],
+  },
+  wastelandWreckPemmican: {
+    branches: ["keenEye", "quickMeal"],
+    gear: ["leatherTunic"],
+    enchanted: { leatherTunic: "warmth" },
   },
   forestUprootedMeat: {
     branches: ["quickMeal", "keenEye", "strongerStrike"],
