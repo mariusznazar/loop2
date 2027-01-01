@@ -1509,6 +1509,7 @@ test("a known resource the map of the map run lacks stands greyed: „nie ma go 
         ["Zupa jagodowa", false, null],
         ["Gorący wywar z mchu", false, null],
         ["Grzyby z jagodami", false, null],
+        ["Gulasz", false, null],
         ["Szczapa", false, null],
         ["Pochodnia", false, null],
         ["Zioło", false, null],
@@ -2166,6 +2167,7 @@ test("the pick of the target of „Zjedz”, „Zasil” and „Zapal” names e
       ["Zupa jagodowa (1 zupa jagodowa)", false],
       ["Gorący wywar z mchu (1 gorący wywar z mchu)", false],
       ["Grzyby z jagodami (1 porcja grzybów z jagodami)", false],
+      ["Gulasz (1 gulasz)", false],
       ["Suszone mięso (1 suszone mięso)", false],
     ],
   );
@@ -2201,6 +2203,7 @@ test("the pick of the target of „Zjedz”, „Zasil” and „Zapal” names e
       ["Zupa jagodowa (1 zupa jagodowa)", false],
       ["Gorący wywar z mchu (1 gorący wywar z mchu)", false],
       ["Grzyby z jagodami (1 porcja grzybów z jagodami)", false],
+      ["Gulasz (1 gulasz)", false],
       ["Suszone mięso (1 suszone mięso)", false],
     ],
   );
