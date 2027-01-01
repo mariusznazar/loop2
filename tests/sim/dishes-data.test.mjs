@@ -154,7 +154,14 @@ test("the brew is a counted food of 3 pieces of moss, with 10 satiety in 5 minut
 
 test("a dish holds no number of its own beyond its food and its dish, so no branch of a cook changes it", () => {
   // decision: D-1025 "A dish is counted in pieces, each taking one place, and holds no numbers of its own, so the branches of the cook change the cooking and not the dish"
-  for (const id of ["berrySoup", "mossBrew", "mushroomsWithBerries", "stew"]) {
+  for (const id of [
+    "berrySoup",
+    "mossBrew",
+    "mushroomsWithBerries",
+    "stew",
+    "pemmican",
+    "herbBroth",
+  ]) {
     assert.deepEqual(Object.keys(ITEMS[id]).sort(), [
       "accusative",
       "description",
@@ -268,17 +275,99 @@ test("the stew is a counted food of 2 meat and 1 mushroom, with 60 satiety in 5 
   );
 });
 
+test("„pemikan” is a counted food of 2 meat and 3 berries, with 80 satiety in 5 minutes and satiety slower by 75 % for 480 minutes", () => {
+  // decision: D-1023 "„Pemikan” is cooked of 2 pieces of meat and 3 berries, gives 80 satiety and is eaten in 5 game minutes, and for 480 game minutes satiety falls 75 % slower, at the camp as on a map"
+  // decision: D-1025 "A dish is counted in pieces, each taking one place, and holds no numbers of its own"
+  const row = ITEMS.pemmican;
+  assert.deepEqual(
+    {
+      name: row.name,
+      gender: row.gender,
+      accusative: row.accusative,
+      instrumental: row.instrumental,
+      group: row.group,
+      keeping: row.keeping,
+      food: row.food,
+      dish: row.dish,
+      icon: row.icon,
+      revealedBy: row.revealedBy,
+    },
+    {
+      name: "pemikan",
+      gender: "masculine",
+      accusative: "pemikan",
+      instrumental: "pemikanem",
+      group: "food",
+      keeping: "counted",
+      food: { satiety: 80, minutes: 5 },
+      dish: {
+        of: [
+          { item: "meat", count: 2 },
+          { item: "berry", count: 3 },
+        ],
+        effect: { kind: "slows", need: "satiety", percent: 75, minutes: 480 },
+        note: "pemikan",
+      },
+      icon: "pemmican",
+      revealedBy: { kind: "recipeGiven", item: "pemmican" },
+    },
+  );
+});
+
+test("the herb broth is a counted food of 2 herbs and 1 mushroom, with 30 satiety in 5 minutes and health back five times as fast for 240 minutes", () => {
+  // decision: D-1023 "„Polewka ziołowa” is cooked of 2 herbs and 1 mushroom, gives 30 satiety and is eaten in 5 game minutes, and for 240 game minutes health comes back five times as fast as it does by itself (D-387), in the game minutes in which it comes back at all (D-60)"
+  // decision: D-1025 "A dish is counted in pieces, each taking one place, and holds no numbers of its own"
+  const row = ITEMS.herbBroth;
+  assert.deepEqual(
+    {
+      name: row.name,
+      gender: row.gender,
+      accusative: row.accusative,
+      instrumental: row.instrumental,
+      group: row.group,
+      keeping: row.keeping,
+      food: row.food,
+      dish: row.dish,
+      icon: row.icon,
+      revealedBy: row.revealedBy,
+    },
+    {
+      name: "polewka ziołowa",
+      gender: "feminine",
+      accusative: "polewkę ziołową",
+      instrumental: "polewką ziołową",
+      group: "food",
+      keeping: "counted",
+      food: { satiety: 30, minutes: 5 },
+      dish: {
+        of: [
+          { item: "herb", count: 2 },
+          { item: "mushroom", count: 1 },
+        ],
+        effect: { kind: "hastens", what: "health", percent: 400, minutes: 240 },
+        note: "polewka",
+      },
+      icon: "herb-broth",
+      revealedBy: { kind: "recipeGiven", item: "herbBroth" },
+    },
+  );
+});
+
 test("„Wytwórz” offers no dish: no dish has a recipe, and the targets of craft hold neither", () => {
   // The task's requirement: `dish` stands beside `recipe` and is not one, so „Wytwórz” does not offer a dish.
   assert.equal(ITEMS.berrySoup.recipe, undefined);
   assert.equal(ITEMS.mossBrew.recipe, undefined);
   assert.equal(ITEMS.mushroomsWithBerries.recipe, undefined);
   assert.equal(ITEMS.stew.recipe, undefined);
+  assert.equal(ITEMS.pemmican.recipe, undefined);
+  assert.equal(ITEMS.herbBroth.recipe, undefined);
   const crafts = itemTargets("craft");
   assert.ok(!crafts.includes("berrySoup"));
   assert.ok(!crafts.includes("mossBrew"));
   assert.ok(!crafts.includes("mushroomsWithBerries"));
   assert.ok(!crafts.includes("stew"));
+  assert.ok(!crafts.includes("pemmican"));
+  assert.ok(!crafts.includes("herbBroth"));
 });
 
 test("„Zjedz” takes every dish as any food", () => {
@@ -289,4 +378,6 @@ test("„Zjedz” takes every dish as any food", () => {
   assert.ok(eats.includes("mossBrew"));
   assert.ok(eats.includes("mushroomsWithBerries"));
   assert.ok(eats.includes("stew"));
+  assert.ok(eats.includes("pemmican"));
+  assert.ok(eats.includes("herbBroth"));
 });
