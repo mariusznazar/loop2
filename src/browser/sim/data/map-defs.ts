@@ -40,6 +40,11 @@ export type MapResourceDef = {
   renewMinutes?: number;
   /** Tiles from the map's furnace nearer than which none of the resource lies (D-24); left out, any tile may. */
   minFurnaceDistance?: number;
+  /**
+   * The resource may not lie on the tile of those fed (D-1090): what the draw of the layout puts
+   * there is lost. Only a map that names those fed may have it; left out, any tile may.
+   */
+  offFedTile?: true;
 };
 
 /** One item an order map asks to be made on the map, and the number of its pieces, a whole number above zero. */
@@ -178,8 +183,8 @@ export type MapDef = {
   keepsOut?: readonly [ItemId, ...ItemId[]];
   /**
    * Which food goes from the chest into a map run on the map: `none` on one that asks for the feeding
-   * of others (D-1092), `dishesOnly` on one that requires a dish (D-1290); left out, all food does.
-   * With the mark, no carcass and no meat goes in either.
+   * of others, `dishesOnly` on such a map that lets the dishes in (D-1092) and on one that requires a
+   * dish (D-1290); left out, all food does. With the mark, no carcass and no meat goes in either.
    */
   foodFromChest?: "none" | "dishesOnly";
   /**
