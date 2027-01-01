@@ -106,7 +106,7 @@ test("„Zapas” writes the gathering of a thing of the ground and otherwise op
         "bearCarcass",
         "meat",
       ],
-      food: ["berrySoup", "mossBrew", "mushroomsWithBerries"],
+      food: ["berrySoup", "mossBrew", "mushroomsWithBerries", "stew"],
     },
   );
   assert.deepEqual(
@@ -124,6 +124,7 @@ test("„Zapas” writes the gathering of a thing of the ground and otherwise op
         "berrySoup",
         "mossBrew",
         "mushroomsWithBerries",
+        "stew",
         "driedMeat",
       ],
       fire: ["stick", "firewood", "torch"],
