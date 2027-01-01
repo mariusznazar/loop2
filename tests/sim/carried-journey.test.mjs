@@ -13,6 +13,7 @@ import {
 import { DOCUMENT_OF_49 } from "./carried-document-49.mjs";
 import { DOCUMENT_OF_50 } from "./carried-document-50.mjs";
 import { DOCUMENT_OF_51 } from "./carried-document-51.mjs";
+import { DOCUMENT_OF_52 } from "./carried-document-52.mjs";
 import { DOCUMENT, WITH_JOURNEY } from "./saved-game-fixture.mjs";
 
 /** The real moment of the carrying, after the save of every document here. */
@@ -339,13 +340,14 @@ function carriedOf(document, change = () => {}) {
 
 // invariant: saved-game-reader
 // decision: D-130 "A journey has in that place a switch of its own with the two buttons „1×” and „2×”, and the game keeps the pace picked there in the saved game state."
-test("a carried game of the current version keeps the pace of the journey it holds, and one of an older version gets „1×”", () => {
+test("a carried game of version 52 or the current one keeps the pace of journeys it holds, and one from before that pace gets „1×”", () => {
   assert.equal(
     WITH_JOURNEY.game.journeyPace,
     2,
     "precondition: the pace of a new game is another one",
   );
   assert.equal(carriedOf(WITH_JOURNEY).state.journeyPace, 2);
+  assert.equal(carriedOf(DOCUMENT_OF_52).state.journeyPace, 2);
   for (const older of [DOCUMENT_OF_49, DOCUMENT_OF_50, DOCUMENT_OF_51])
     assert.equal(carriedOf(older).state.journeyPace, 1, `${older.version}`);
   for (const broken of [3, "2", null])
@@ -358,7 +360,7 @@ test("a carried game of the current version keeps the pace of the journey it hol
 
 // invariant: saved-game-reader
 // decision: D-546 "A journey that goes on ends at the carrying as a safe return to the camp, with no practice paid and no use of the resurrection taken"
-for (const document of [DOCUMENT_OF_50, DOCUMENT_OF_51])
+for (const document of [DOCUMENT_OF_50, DOCUMENT_OF_51, DOCUMENT_OF_52])
   test(`a journey of version ${document.version} that goes on ends as one of the current version does`, () => {
     const older = carriedOf(document);
     const now = carriedOf({ ...document, version: SAVED_GAME_VERSION });
@@ -381,6 +383,7 @@ test("a carried game with „Las — głębiej” solved knows „Idź — obóz
     DOCUMENT_OF_49,
     DOCUMENT_OF_50,
     DOCUMENT_OF_51,
+    DOCUMENT_OF_52,
     WITH_JOURNEY,
   ]) {
     const without = carriedOf(document);
