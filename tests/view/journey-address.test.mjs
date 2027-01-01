@@ -117,6 +117,7 @@ test("#/mapy/podroz opens the page of a journey, and Siedziba before the journey
 test("#/postac/{n}/podroz opens the journey of that character, else the character's screen, else Siedziba", async () => {
   // invariant: page-address-fragment
   // decision: D-281 "`#/mapy/podroz` names the page of a journey, and `#/postac/{n}/podroz` the screen of the journey of the character of the number {n}."
+  // decision: D-281 "With no journey of that character, `#/postac/{n}/podroz` opens the screen Postać of that character."
   const journey = setOff(camp());
   assert.deepEqual(await landed(journey, "#/postac/1/podroz"), [
     "journey",

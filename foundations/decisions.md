@@ -4975,12 +4975,12 @@ apart from these, and after them the page opens Siedziba.
 
 The address `#/programy/funkcja/{n}` names the screen Programy with the function of the number {n} (D-165) open, and with no such function it opens `#/programy`.
 
-`#/mapy/podroz` names the page of a journey, and `#/postac/{n}/podroz` the screen of the journey of the character of the number {n}.
+`#/mapy/podroz` names the page of a journey, and `#/postac/{n}/podroz` the screen of the journey of the character of the number {n}. With no journey of that character, `#/postac/{n}/podroz` opens the screen Postać of that character.
 
 - **Scope:** browser-view
 - **Based on:** uri-fragment-in-requests
 - **Relations:** derives from D-280
-- **Verification:** invariants: page-address-fragment. No invariant and no test checks the two addresses of a journey.
+- **Verification:** invariants: page-address-fragment.
 - **Origin:** none
 
 *Rationale:* the server hands out files, so a screen reached by the fragment survives a refresh, and
@@ -4988,9 +4988,8 @@ the fragments of emailed links keep prefixes of their own. A number in the addre
 a parameter cost a decision now, while a map run for each character and looking into an earning
 loop's map run become additions rather than rebuilds. An address of a map that is not on the list of
 open maps, whether the map does not exist or has not been opened yet, names no screen of its own, and
-the rule that an address leading nowhere opens the nearest screen names only the two addresses above
-as falling back to a nearer one, so the address of such a map falls under „any other” and opens
-Siedziba; a map shown locked with an inactive send would reveal the map before it opens. Accepted
+the address of such a map is none of those for which a nearer screen is named, so it falls under
+„any other” and opens Siedziba; a map shown locked with an inactive send would reveal the map before it opens. Accepted
 with it: a player with an old link to a map lands on Siedziba and not at the list of maps, though
 `#/programy/{n}` with no such program opens `#/programy`. What {map} stands for is D-332. The address of the list of accounts is no secret, and the server refuses the list to a session without the owner role (D-109); the page opens Siedziba for a player who types it, as for any address it does not know.
 *Rejected:* addresses in the path — a refresh of a screen ends in an error from the server, which
@@ -4999,7 +4998,7 @@ character has its own map run; a screen „Nie ma takiego miejsca” — the bac
 „Zakończ”; `#/mapy` for the address of a map that is not on the list, reading „the nearest one” as
 the screen Mapy, as `#/programy/{n}` with no program opens `#/programy` and as loop goes back to the
 list of maps for a map it does not know — the player would stay by the maps, but the address of a
-map would become a case of its own, apart from „any other”, which opens Siedziba; for the sentences on functions, what was weighed is unknown; for the addresses of a journey, what was weighed is unknown.
+map would become a case of its own, apart from „any other”, which opens Siedziba; for the sentences on functions, what was weighed is unknown; for the addresses of a journey and the fallback of its screen, what was weighed is unknown.
 
 ### D-282 — What do the screens leave room for from the start?
 

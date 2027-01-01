@@ -260,6 +260,7 @@ test("the page of a journey gives Siedziba until the journeys are open", () => {
 test("the screen of a journey stays for the character on it and gives the nearest screen otherwise", () => {
   // invariant: page-address-fragment
   // decision: D-281 "`#/mapy/podroz` names the page of a journey, and `#/postac/{n}/podroz` the screen of the journey of the character of the number {n}."
+  // decision: D-281 "With no journey of that character, `#/postac/{n}/podroz` opens the screen Postać of that character."
   const game = { ...explicitGame(), journey: { character: { id: 2 } } };
   const journeyOf = (characterId) => ({ kind: "journey", characterId });
   assert.deepEqual(resolveScreen(journeyOf(2), game, false), journeyOf(2));
