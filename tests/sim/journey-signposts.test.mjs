@@ -5,10 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { LANDS, landOfMap } from "../../dist/browser/sim/data/lands.js";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
-import {
-  advanceMinutes,
-  send,
-} from "../../dist/browser/sim/game.js";
+import { advanceMinutes, send } from "../../dist/browser/sim/game.js";
 import {
   advanceJourney,
   setJourneyPaused,
