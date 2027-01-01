@@ -15,6 +15,8 @@ import { sameVariable } from "../sim/function-uses.js";
 import { filledRule } from "../sim/function-variables.js";
 import type { LootEvent } from "../sim/loot.js";
 import { placesOf } from "../sim/places.js";
+import { RETURNED_TO_CAMP } from "../sim/now-next.js";
+import { mapRun, shownRun } from "../sim/outing.js";
 import { innerRuleOf, isFunctionUse } from "../sim/program-functions.js";
 import { sameData } from "../sim/program-lookup.js";
 import type { GameEvent, StreakLossCause } from "../sim/run.js";
@@ -426,12 +428,12 @@ export function copyChangeTexts(
 }
 
 /**
- * The name of the program the copy of the state's map run belongs to, or had when it was deleted: the
- * name the player knows the program played by, in the chronicle and in the program panel. The state
- * holds a map run.
+ * The name of the program the copy of the state's run, a journey included, belongs to, or had when it
+ * was deleted: the name the player knows the program played by, in the chronicle and in the program
+ * panel. The state holds a run.
  */
 export function copyProgramName(state: GameState): string {
-  const copy = state.run!.copy;
+  const copy = shownRun(state)!.copy;
   return (
     state.programs.find((saved) => saved.id === copy.programId)?.name ??
     copy.deletedName ??
@@ -441,31 +443,32 @@ export function copyProgramName(state: GameState): string {
 
 /**
  * The entries of an act of the player on the copy, in the role `player-change`, at the game minute
- * of the map run after the act, which after its end is the minute of the end (D-342):
+ * of the run after the act, which after its end is the minute of the end (D-342):
  * for an edit, one entry for each change `copyChangeTexts` finds; for a discard „Porzucono
  * niezapisane zmiany” alone; for a save, a save as a new program and a switch the sentence with the name of the
- * program the copy belongs to after the act. None without a map run. Pure.
+ * program the copy belongs to after the act. None without a run. Pure.
  */
 export function actEntries(
   act: CopyAct,
   before: GameState,
   after: GameState,
 ): ChronicleEntry[] {
-  const run = after.run;
+  const run = shownRun(after);
   if (!run) return [];
+  const was = shownRun(before);
   let texts: string[];
   switch (act.kind) {
     case "edit":
-      texts = before.run
+      texts = was
         ? [
             ...copyChangeTexts(
-              before.run.copy.program,
+              was.copy.program,
               run.copy.program,
               act.move,
               run.copy.functions,
-              before.run.copy.functions,
+              was.copy.functions,
             ),
-            ...functionChangeTexts(before.run.copy, run.copy, act.move),
+            ...functionChangeTexts(was.copy, run.copy, act.move),
           ]
         : [];
       break;
@@ -510,7 +513,8 @@ function revealed(
  * going out, a dish that another one replaced while it still worked (D-344, D-1023), a portion given to
  * one of those fed and one of them who got hungry, which stands with the losses of the streak (D-344,
  * D-1090, D-1091), a death in the
- * words of „Teraz”, a completion in the map's text, the break of a piece
+ * words of „Teraz”, a completion in the map's text, the return of a journey to the camp in the words
+ * of „Teraz” (D-344), the break of a piece
  * outside combat,
  * „{Przedmiot} pękł” with no actor, at the minute it breaks (D-340, D-145, D-481), the
  * refill of an empty slot in a turn of an encounter, in the words the paragraph writes it in, with no
@@ -596,15 +600,24 @@ export function eventEntry(
         text: archetypeDeathText(event.cause, runnerWords(after)),
         role: "text",
       };
-    case "mapRunCompleted":
-      return after.run
+    case "mapRunCompleted": {
+      const run = mapRun(after);
+      return run
         ? {
             kind: "world",
             minute: event.minute,
-            text: MAPS[after.run.mapId].completionText,
+            text: MAPS[run.mapId].completionText,
             role: "positive",
           }
         : null;
+    }
+    case "returnedToCamp":
+      return {
+        kind: "world",
+        minute: event.minute,
+        text: RETURNED_TO_CAMP,
+        role: "positive",
+      };
     case "pieceBroke":
       return {
         kind: "action",
