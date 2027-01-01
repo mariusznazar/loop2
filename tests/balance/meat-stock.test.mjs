@@ -192,11 +192,11 @@ test("the runs bring out as many carcasses as the list asks beside what the prog
 });
 
 // Catches a supplier that never brings the carcasses its candidate's dish is made of, so the fill ends
-// short, and one that brings them where the target asks for none.
+// short, and one that brings them where the target asks for none or where its runs win none to dress.
 // decision: D-1352 "The runs of the supplier of a fed attempt (D-477) bring such carcasses out by the same rule for the meat of the list, and beside them for the meat that the program of its candidate takes on its own list „Zabierz”, itself or as an ingredient of a dish, up to the fill target, whatever the list that the stock is to bring out asks for."
 test("the supplier of a fed attempt brings out the carcasses of the dish its candidate takes", () => {
   const take = [{ item: "moss", count: 1 }];
-  const fedWith = (named, target) => {
+  const fedWith = (named, target, supplier = PACK) => {
     const steps = stockSteps({
       takes: [take],
       practice: {},
@@ -204,7 +204,7 @@ test("the supplier of a fed attempt brings out the carcasses of the dish its can
         {
           ...PACK,
           program: program({ take: named, groups: [] }),
-          feed: { ...PACK, target },
+          feed: { ...supplier, target },
         },
       ],
     });
@@ -220,6 +220,10 @@ test("the supplier of a fed attempt brings out the carcasses of the dish its can
   assert.deepEqual(fedWith([["pemmican", 2]], target), target);
   assert.deepEqual(fedWith([["wolfCarcass", 2]], target), []);
   assert.deepEqual(fedWith([["pemmican", 2]], []), []);
+  // The mage dresses no carcass, and no creature of Las — głębiej leaves one.
+  const byMage = { ...PACK, archetype: MAGE };
+  assert.deepEqual(fedWith([["pemmican", 2]], target, byMage), []);
+  assert.deepEqual(fedWith([["pemmican", 2]], target, DEEP), []);
 });
 
 // Catches the carcass named twice on the supplier's list „Wynieś”, which the game refuses, where both the
