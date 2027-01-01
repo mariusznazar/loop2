@@ -407,7 +407,7 @@ test("a document of version 14 is refused as version, whatever its game holds", 
     { ...documentWithSpells(), version: 43 },
     "version",
   );
-  for (const version of [44, 45, 46, 47, 48, 49, 50, 51])
+  for (const version of [44, 45, 46, 47, 48, 49, 50, 51, 52])
     assertRefused(
       `the game of the current version held under version ${version}`,
       { ...documentWithSpells(), version },

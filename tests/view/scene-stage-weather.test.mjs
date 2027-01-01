@@ -249,6 +249,41 @@ test("the blur of the top is told the lines of the scene that the canvas holds",
   finish.release();
 });
 
+// Catches a second landscape that wipes the first off the canvas, and a cover that stays on for the next frame.
+test("a picture with an opacity is laid over the one on the canvas, and a whole one clears it", () => {
+  const onCanvas = [];
+  let target = null;
+  const renderer = {
+    autoClear: true,
+    setRenderTarget: (next) => (target = next),
+    render({ material }) {
+      if (target !== null) return;
+      const { transparent, uniforms } = material;
+      const { value } = uniforms.cover;
+      onCanvas.push([value, transparent, renderer.autoClear]);
+    },
+  };
+  const layer = { colour: 0, opacity: 0 };
+  const finish = createFinish(renderer, {
+    sky: 0,
+    stars: null,
+    glowStrength: 1,
+    blurStrength: 1,
+    warmth: layer,
+    gold: layer,
+    chill: layer,
+  });
+  const strengths = { warmth: 0, gold: 0, cold: 0 };
+  finish.draw(new Scene(), null, strengths, CLOSE, 0.25);
+  finish.draw(new Scene(), null, strengths, CLOSE);
+  assert.deepEqual(onCanvas, [
+    [0.25, true, false],
+    [1, false, true],
+  ]);
+  assert.equal(renderer.autoClear, true);
+  finish.release();
+});
+
 const PICTURE = { file: "made.png", width: 20, height: 40, frames: 1 };
 
 /** The shaders of a far strip, the ground, a mark and a tree as the landscape changes them. */

@@ -50,7 +50,8 @@ const contrast = (a, b) => ratio(luminance(a), luminance(b));
 // badge over the character hidden.
 // The five maps after Las — wataha III, from forestHunt to wastelandHush below, were measured on 2026-12-31
 // in that way too, over 4 screenshots of each state with and without a campfire, at both sizes, and so was
-// Las — wykrot on 2027-01-01.
+// Las — wykrot on 2027-01-01. Zbocze — chata and Pustkowie — rozbity wóz were measured in that way on the same day,
+// on the tile of those fed, so with the hut or the wagon in the scene, and on another tile.
 // What this test guards: the frost's tokens against those colours, measured once. It does not follow the
 // light: a change of the light, of the weather, of the warmth, of the gold, of the cold layer or of the ground
 // of a map passes unseen, and its author measures the colours again.
@@ -71,6 +72,8 @@ const WORST_GROUND = {
   forestClearcut: ["#8a8f9e", "#a18a88", "#b3883c", "#748ece"],
   forestClearcut2: ["#918e94", "#b08671", "#b5873a", "#788ec8"],
   forestCrossroads: ["#968e87", "#af8671", "#b68736", "#7b8ec3"],
+  slopeHut: ["#9d8d75", "#aa896b", "#b18938", "#6b91c7"],
+  wastelandWreck: ["#d2765e", "#d37657", "#c3812e", "#858bc6"],
   forestHunt: ["#928baa", "#a98786", "#b58740", "#788cd4"],
   forestThreeBears: ["#b18298", "#c07e7b", "#bb843d", "#8989cb"],
   forestHides: ["#9e899a", "#ae8586", "#b7863e", "#7e8ccb"],

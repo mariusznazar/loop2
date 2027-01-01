@@ -1,6 +1,6 @@
-// The maps that lie mushrooms and herbs: Las — wataha, Zbocze and Las — jar (task question Q2, D-449), and
+// The maps that lie mushrooms and herbs: Las — wataha, Zbocze and Las — jar (task question Q2, D-449),
 // the rungs of Las — wataha, of Zbocze and of Las — jar, which have the resources of the map that opens them
-// (D-464).
+// (D-464), and Zbocze — chata, whose residents the cook feeds.
 // The mushroom and the herb are appended at the end of each of their lists (Choice C18), after the
 // resources the map had. The test reads the data alone: it checks which maps hold the two resources,
 // that each lies on tiles, and the order of the lists. It expects none of the numbers of a map, since
@@ -16,6 +16,7 @@ const gatheringMaps = [
   "slope",
   "slope2",
   "slope3",
+  "slopeHut",
   "forestRavine",
   "forestRavine2",
   "forestRavine3",
@@ -52,7 +53,7 @@ test("no other map of the game holds a mushroom or an herb", () => {
       for (const resourceId of gathered)
         assert.ok(
           !resourceIds(mapId).includes(resourceId),
-          `${mapId} holds a ${resourceId}, which only the maps of the task and the rungs of Las — wataha, of Zbocze and of Las — jar hold`,
+          `${mapId} holds a ${resourceId}, which only Las — wataha, Zbocze and Las — jar, their rungs and Zbocze — chata hold`,
         );
 });
 
@@ -76,4 +77,10 @@ test("the mushroom and the herb are the last two resources of each of these maps
       ["stone", "stick", "berry", "mushroom", "herb"],
       mapId,
     );
+  assert.deepEqual(resourceIds("slopeHut"), [
+    "stick",
+    "berry",
+    "mushroom",
+    "herb",
+  ]);
 });

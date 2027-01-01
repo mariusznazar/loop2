@@ -1,8 +1,8 @@
-// The drawing of a journey, its list of revealed tiles and the cards around them, on jsdom through
-// tests/view/page-document.mjs (D-264). The state is a journey the simulation set off, shown as the
-// screen of a journey is given it, with the tiles a case needs revealed in its world. How the drawing
-// looks is checked in the browser (D-88).
-import { assert, inAct, press, withPage } from "./page-document.mjs";
+// The drawing of the whole world of a journey, its list of revealed tiles and the cards around them, on
+// jsdom through tests/view/page-document.mjs (D-264). The state is a journey the simulation set off,
+// shown as the screen of a journey is given it, with the tiles a case needs revealed in its world. How
+// the drawing looks is checked in the browser (D-88).
+import { assert, inAct, withPage } from "./page-document.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { test } from "node:test";
 import { createElement } from "react";
@@ -13,7 +13,7 @@ import {
   takeJourneyPieces,
 } from "../../dist/browser/sim/journey-world.js";
 import { journeyShown } from "../../dist/browser/sim/outing.js";
-import { MapCard } from "../../dist/browser/view/map-card.js";
+import { TerrainDrawing } from "../../dist/browser/view/terrain-drawing.js";
 import { terrainPicture } from "../../dist/browser/view/terrain-picture.js";
 import { tileLine, tileList } from "../../dist/browser/view/tile-list.js";
 import { TileTable } from "../../dist/browser/view/tile-table.js";
@@ -110,7 +110,7 @@ const standingOn = (state, at) =>
   withJourney(state, { character: { ...state.journey.character, at } });
 
 test("the drawing of a journey shows the character beyond the ring on a tile that stays hidden", () => {
-  // decision: D-1476 "The drawing of the map of a journey holds the revealed tiles, one ring of unrevealed tiles around them and the tile the character is on, however far from those."
+  // decision: D-1476 "The drawing of the whole discovered world holds the revealed tiles, one ring of unrevealed tiles around them and the tile the character is on, however far from those."
   // decision: D-1476 "That tile stays unrevealed, and the drawing is as large as holds every tile it draws, that of the camp among them."
   for (const far of [20, -20]) {
     const state = shown(standingOn(journey(), { q: far, r: 0 }));
@@ -236,36 +236,6 @@ async function render(document, element) {
   return { main, root };
 }
 
-const mapCard = (state) =>
-  createElement(MapCard, {
-    state,
-    hovered: null,
-    onHover: noop,
-    onTap: noop,
-    phone: false,
-    covered: false,
-    hidden: false,
-  });
-
-const legends = (document) =>
-  [...document.querySelectorAll(".land-legend")].map((legend) =>
-    [...legend.querySelectorAll("li")].map((item) => item.textContent),
-  );
-
-test("a legend of the three lands stands under the drawing of a journey and in the large window", async () => {
-  await withPage(async ({ document }) => {
-    const { main, root } = await render(document, mapCard(shown(journey())));
-    const lands = ["Las", "Pustkowie", "Martwa strefa"];
-    assert.deepEqual(legends(document), [lands]);
-    const enlarge = [...main.querySelectorAll("button")].find(
-      (button) => button.textContent === "Powiększ",
-    );
-    await press(enlarge);
-    assert.deepEqual(legends(document), [lands, lands]);
-    await inAct(() => root.unmount());
-  });
-});
-
 test("a revealed tile of a journey takes the colour of its land from the game's stylesheets", async () => {
   // decision: D-41 "On the drawing of the map of a journey a place known takes the colour of its land in place of that of `tile-revealed`, the colour the scene gives that land, with a role for each land."
   // A tile of each land: the camp's of Las, and the nearest to its east of each of the other two.
@@ -280,7 +250,15 @@ test("a revealed tile of a journey takes the colour of its land from the game's 
     const style = document.head.appendChild(document.createElement("style"));
     style.textContent = gameStylesheetText();
     const state = shown(journey(...places));
-    const { main, root } = await render(document, mapCard(state));
+    const { main, root } = await render(
+      document,
+      createElement(TerrainDrawing, {
+        state,
+        hovered: null,
+        onHover: noop,
+        onTap: noop,
+      }),
+    );
     const fill = (key) =>
       window.getComputedStyle(
         main.querySelector(`[data-tile="${key}"] polygon`),

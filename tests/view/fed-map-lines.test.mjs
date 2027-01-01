@@ -165,3 +165,74 @@ test("the drawn page of „Las — wykrot” holds the count of the lynxes, thei
   );
   assert.ok(markup.includes(">Najedzone rysie<"));
 });
+
+const COOK_PAGES = [
+  {
+    map: "Zbocze — chata",
+    id: "slopeHut",
+    opener: "forestCrossroads",
+    count: "Do nakarmienia: 3 mieszkańców",
+    named: "mieszkańcy",
+    bar: "Najedzeni mieszkańcy",
+    numbers: "0 / 2 h",
+    fact: "120 min najedzeni mieszkańcy",
+    streak: "2 h",
+    reward: "Nagroda: przepis na pemikan",
+  },
+  {
+    map: "Pustkowie — rozbity wóz",
+    id: "wastelandWreck",
+    opener: "slopeHut",
+    count: "Do nakarmienia: 2 handlarzy",
+    named: "handlarze",
+    bar: "Najedzeni handlarze",
+    numbers: "0 / 6 h",
+    fact: "360 min najedzeni handlarze",
+    streak: "6 h",
+    reward: "Nagroda: przepis na polewkę ziołową",
+  },
+];
+
+for (const each of COOK_PAGES) {
+  // Breaks: a count, a row of „Teren”, a bar or a reward that takes the words of another group or dish.
+  test(`the page of „${each.map}”, its bar of the goal and its row in the lists name those fed and its recipe`, () => {
+    // decision: D-1094 "The page of a map with those fed (D-1090) says how many there are to feed, as „Do nakarmienia: 2 wędrowców” or „Do nakarmienia: 2 rysie”, and its section „Teren” (D-327) names them as it names a furnace (D-1000), as „wędrowcy — widać od wejścia” or „rysie — widać od wejścia”, in the words of those who are on the map."
+    // decision: D-133 "Where the condition asks that those fed on the map stay fed (D-136), a bar named after those on the map, „Najedzeni wędrowcy” or „Najedzone rysie”, stands right after the streak, its numbers in the form of those of the streak."
+    const map = MAPS[each.id];
+    assert.equal(fedCountLine(map), each.count);
+    assert.deepEqual(
+      terrainRows(map).filter((row) => row.label === each.named),
+      [{ label: each.named, value: "widać od wejścia", note: null }],
+    );
+    assert.deepEqual(
+      goalBars(map).map(({ name, numbers }) => [name, numbers]),
+      [
+        ["Passa", each.numbers],
+        [each.bar, each.numbers],
+      ],
+    );
+    assert.equal(rewardLine(map, []), each.reward);
+    const facts = catalogLinesOf(MAPS, REGIONS, {
+      solvedMaps: [each.opener],
+      query: "",
+      view: "postep",
+      recordOf: () => null,
+    })
+      .regions.flatMap((region) => region.rows)
+      .find((row) => row.id === each.id)
+      .facts.map((fact) => fact.text);
+    assert.deepEqual(facts.slice(0, 2), [each.streak, each.fact]);
+    const markup = renderToStaticMarkup(
+      createElement(MapPage, {
+        mapId: each.id,
+        solved: false,
+        knownItems: [],
+        somebody: false,
+        record: null,
+        side: null,
+      }),
+    );
+    for (const text of [each.count, each.bar, each.reward])
+      assert.ok(markup.includes(`>${text}<`), text);
+  });
+}

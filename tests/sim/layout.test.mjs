@@ -165,6 +165,51 @@ test("drawLayout does not change the map", () => {
   assert.equal(JSON.stringify(map), before);
 });
 
+/** Las — rozstaje with its berries kept off the middle tile, where those fed stand, at a density. */
+function keptOff(density, offFedTile = true) {
+  return {
+    ...MAPS.forestCrossroads,
+    fed: { at: { col: 2, row: 2 }, people: ["oldMan", "girl"] },
+    resources: [
+      { id: "berry", density, stock: 8, offFedTile },
+      { id: "stick", density: 1, stock: 8 },
+    ],
+  };
+}
+
+const isFedTile = (tile) => tile.col === 2 && tile.row === 2;
+
+test("a resource kept off the tile of those fed lies on every other tile at density 1", () => {
+  for (let seed = 1; seed <= 20; seed += 1) {
+    for (const tile of drawLayout(keptOff(1), seed).tiles) {
+      assert.deepEqual(
+        tile.stock,
+        isFedTile(tile) ? { stick: 8 } : { berry: 8, stick: 8 },
+        `seed ${seed}, tile ${tile.col}, ${tile.row}`,
+      );
+    }
+  }
+});
+
+test("a resource kept off the tile of those fed and drawn by no tile is put on another tile", () => {
+  for (let seed = 1; seed <= 200; seed += 1) {
+    const holding = drawLayout(keptOff(0.000001), seed).tiles.filter(
+      (tile) => "berry" in tile.stock,
+    );
+    assert.equal(holding.length, 1, `seed ${seed}`);
+    assert.equal(isFedTile(holding[0]), false, `seed ${seed}`);
+  }
+});
+
+test("keeping a resource off the tile of those fed moves no other draw", () => {
+  for (let seed = 1; seed <= 20; seed += 1) {
+    const plain = drawLayout(keptOff(0.5, false), seed);
+    for (const tile of plain.tiles)
+      if (isFedTile(tile)) delete tile.stock.berry;
+    assert.deepEqual(drawLayout(keptOff(0.5), seed), plain, `seed ${seed}`);
+  }
+});
+
 // Fixed expected values (D-22: the generator, the seed mixing and the draw order are a contract).
 // Written out once from the code; a change to any of the three fails here.
 test("golden values: the layout stream of seed 1, mixSeed(1, 1000) and the stocks of Las for seed 1", () => {

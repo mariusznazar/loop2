@@ -104,4 +104,49 @@ export const DISH_ROWS = {
       note: "gulasz",
     },
   },
+  pemmican: {
+    group: "food",
+    name: "pemikan",
+    gender: "masculine",
+    accusative: "pemikan",
+    instrumental: "pemikanem",
+    plural: { few: "pemikany", many: "pemikanów" },
+    icon: "pemmican",
+    description: "Mięso ubite z jagodami, które syci na bardzo długo.",
+    revealedBy: { kind: "recipeGiven", item: "pemmican" },
+    keeping: "counted",
+    // Starting values, which a change of data tunes (D-1023, D-18).
+    food: { satiety: 80, minutes: 5 },
+    dish: {
+      of: [
+        { item: "meat", count: 2 },
+        { item: "berry", count: 3 },
+      ],
+      effect: { kind: "slows", need: "satiety", percent: 75, minutes: 480 },
+      note: "pemikan",
+    },
+  },
+  herbBroth: {
+    group: "food",
+    name: "polewka ziołowa",
+    gender: "feminine",
+    accusative: "polewkę ziołową",
+    instrumental: "polewką ziołową",
+    plural: { few: "polewki ziołowe", many: "polewek ziołowych" },
+    icon: "herb-broth",
+    description: "Lekka polewka z ziół, po której szybciej wraca zdrowie.",
+    revealedBy: { kind: "recipeGiven", item: "herbBroth" },
+    keeping: "counted",
+    // Starting values, which a change of data tunes (D-1023, D-18).
+    food: { satiety: 30, minutes: 5 },
+    dish: {
+      of: [
+        { item: "herb", count: 2 },
+        { item: "mushroom", count: 1 },
+      ],
+      // Five times as fast is 400 % more.
+      effect: { kind: "hastens", what: "health", percent: 400, minutes: 240 },
+      note: "polewka",
+    },
+  },
 } as const;

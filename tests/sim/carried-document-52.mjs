@@ -1,5 +1,5 @@
 // The full document of version 52 of the saved game state, copied whole and unchanged from
-// `WITH_JOURNEY` of `tests/sim/saved-game-fixture.mjs` at commit `4cd1e2ac5`, where version 52 was the
+// `WITH_JOURNEY` of `tests/sim/saved-game-fixture.mjs` at commit `62b15e56e`, where version 52 was the
 // current one: its `DOCUMENT` beside a journey that goes on. It is read as a carried version (D-206,
 // D-213). It keeps the shape of its version whatever the current one becomes.
 

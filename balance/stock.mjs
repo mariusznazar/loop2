@@ -11,9 +11,11 @@
 // brings out a missing item that no map lays, is tried fed too, by manual runs of the map that supplied
 // its own stock. A run of a fed attempt, and of the second attempt from an empty chest that a candidate
 // whose chest came to be full gets, brings out only what the chest lacks, so that what no list asks
-// does not fill the chest (D-952). The runs of the first attempt of a candidate do not depend on the take
-// list, so one line of them serves every list whose stock is brought out; the runs that bring out only
-// what the chest lacks are each list's own. Each stock is the one its list would get alone. The steps
+// does not fill the chest (D-952). For a list that asks for meat, the runs of the cook on a map whose
+// creatures leave its carcass bring that carcass out beside what their program names (D-1352). The runs
+// of the first attempt of a candidate do not depend on the take list, save for the carcasses of its meat,
+// so one line of them serves every list whose stock is brought out and that asks for the same carcasses;
+// the runs that bring out only what the chest lacks are each list's own. Each stock is the one its list would get alone. The steps
 // are given as batches of chunks that do not depend on one another, so that `balance/threads.mjs` counts
 // them on worker threads by the same functions. Nothing here writes a file or reads the clock.
 
@@ -31,6 +33,7 @@ import { keptPieceByPiece } from "../dist/browser/sim/piece-keeping.js";
 import { placesTaken } from "../dist/browser/sim/places.js";
 import { chestRoom, clipTrip } from "../dist/browser/sim/trip.js";
 import { skillsFor, withGiven, withThings } from "./character.mjs";
+import { rawListOf, winsCarcass } from "./craftwork.mjs";
 import { DEFAULT_CAP_MINUTES, makeState, prerequisitesOf } from "./engine.mjs";
 import { LOOP_START_MS } from "./loop.mjs";
 
@@ -249,6 +252,55 @@ function archetypeOfSource({ archetype = CREATED_ARCHETYPE }) {
 }
 
 /**
+ * The candidate or the supplier `source` with the carcasses that `list` counts its meat as, those its
+ * runs can win, on the list „Wynieś” of its program, each up to the count of `list`, the entries of one
+ * carcass added together, since a trip list names an item once (D-1352, D-952); `source` itself where
+ * there are none, so that the runs of a list with no meat stay the same.
+ */
+function bringingCarcasses(source, list) {
+  const won = Object.entries(
+    needOf(
+      list.filter(
+        ({ item, forMeat }) =>
+          forMeat && winsCarcass(item, source.mapId, archetypeOfSource(source)),
+      ),
+    ),
+  ).map(([item, count]) => ({ item, count }));
+  if (won.length === 0) return source;
+  const { program } = source;
+  const bring = program.tripPlan.bring.map((entry) => ({
+    ...entry,
+    count: Math.max(
+      entry.count,
+      won.find(({ item }) => item === entry.item)?.count ?? 0,
+    ),
+  }));
+  const added = won.filter(
+    ({ item }) => !bring.some((entry) => entry.item === item),
+  );
+  const tripPlan = { ...program.tripPlan, bring: [...bring, ...added] };
+  return { ...source, program: { ...program, tripPlan } };
+}
+
+/**
+ * `candidate` as it is tried for the take list `take`: its runs, and those of its supplier, bring out the
+ * carcasses of the meat of that list, and the supplier's those of its fill target too, which holds
+ * carcasses for meat where the program of the candidate takes meat or a dish of it (D-1352).
+ */
+function triedFor(candidate, take) {
+  const tried = bringingCarcasses(candidate, take);
+  const { feed } = tried;
+  if (!feed) return tried;
+  const filled = rawListOf(candidate.program.tripPlan.take).flatMap((entry) => {
+    const target = feed.target.find(({ item }) => item === entry.item);
+    return target?.count > 0 ? [{ ...entry, count: target.count }] : [];
+  });
+  const asked = [...take, ...filled];
+  const fed = bringingCarcasses(feed, asked);
+  return fed === feed ? tried : { ...tried, feed: fed };
+}
+
+/**
  * What the runs of a fed attempt on `candidate` start from: the `state` with the character of the
  * candidate, and `waiting`, the character of its supplier where that one is of another archetype
  * (D-982), so that each run is made by its own character, in its own gear, over the one chest.
@@ -403,18 +455,49 @@ function stockWithoutRuns(take, candidates) {
  * The fed attempts the lists of `open` need, by their `nearest` attempts from an empty chest (D-477):
  * for each list that no such attempt completes, each candidate that has a feed and an own item the
  * nearest attempt lacks, as `ownItemsOf` gives it. Gives `{ candidate, at, entry }` for each, in the
- * order of the candidates within a list, `at` the list's place in `open` and `entry` its
- * `{ take, ownItems }`.
+ * order of the candidates within a list, `candidate` as `triedFor` gives it, `at` the list's place in
+ * `open` and `entry` its `{ take, ownItems }`.
  */
 function fedTries(open, nearest, candidates) {
   return open.flatMap((take, at) => {
     if (nearest[at].complete) return [];
-    return candidates.flatMap((candidate) => {
+    return candidates.flatMap((each) => {
+      const candidate = triedFor(each, take);
       const ownItems = ownItemsOf(candidate, take, nearest[at].chest);
       if (!candidate.feed || ownItems.length === 0) return [];
       return [{ candidate, at, entry: { take, ownItems } }];
     });
   });
+}
+
+/**
+ * The first attempts from an empty chest of every candidate on the lists of `open`, for each candidate
+ * its attempts in the order of the lists: the lists that change nothing in what its runs bring out share
+ * one chunk, and so do those that ask its runs for the same carcasses (D-1352).
+ */
+function* firstAttempts(open, candidates, chunkOf) {
+  const groups = candidates.flatMap((candidate, order) => {
+    const tried = open.map((take) => triedFor(candidate, take));
+    const alike = Map.groupBy(open.keys(), (at) =>
+      JSON.stringify(tried[at].program.tripPlan.bring),
+    );
+    return [...alike.values()].map((places) => ({
+      order,
+      places,
+      chunk: chunkOf(
+        tried[places[0]],
+        places.map((at) => open[at]),
+      ),
+    }));
+  });
+  const counted = yield groups.map(({ chunk }) => chunk);
+  const attempts = candidates.map(() => []);
+  groups.forEach(({ order, places }, index) =>
+    places.forEach((at, place) => {
+      attempts[order][at] = counted[index][place];
+    }),
+  );
+  return attempts;
 }
 
 /**
@@ -424,7 +507,7 @@ function fedTries(open, nearest, candidates) {
  * lacks (D-952). `chunkOf` gives the chunk of the attempts of a candidate on the lists given to it.
  */
 function* emptyChestSteps(open, candidates, chunkOf) {
-  const first = yield candidates.map((candidate) => chunkOf(candidate, open));
+  const first = yield* firstAttempts(open, candidates, chunkOf);
   const firstBest = open.map((take, at) =>
     bestAttempt(
       first.map((attempts) => attempts[at]),
@@ -443,7 +526,9 @@ function* emptyChestSteps(open, candidates, chunkOf) {
     again.length === 0
       ? []
       : yield again.map(({ candidate, at }) =>
-          chunkOf(candidate, [open[at]], { lackedOnly: true }),
+          chunkOf(triedFor(candidate, open[at]), [open[at]], {
+            lackedOnly: true,
+          }),
         );
   return open.map((take, at) =>
     bestAttempt(

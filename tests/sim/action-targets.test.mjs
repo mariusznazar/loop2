@@ -142,6 +142,8 @@ test("„Nakarm” takes the food of a character and what those fed list, in the
     "mossBrew",
     "mushroomsWithBerries",
     "stew",
+    "pemmican",
+    "herbBroth",
     "meat",
     "driedMeat",
   ]);

@@ -60,6 +60,8 @@ function withDishesInBackpacks(value) {
       held.mossBrew ??= 0;
       held.mushroomsWithBerries ??= 0;
       held.stew ??= 0;
+      held.pemmican ??= 0;
+      held.herbBroth ??= 0;
     }
   }
 }
@@ -122,6 +124,8 @@ for (const [place, source, pick] of PLACES) {
       { item: "mossBrew", minutesLeft: 240 },
       { item: "mushroomsWithBerries", minutesLeft: 90 },
       { item: "stew", minutesLeft: 180 },
+      { item: "pemmican", minutesLeft: 480 },
+      { item: "herbBroth", minutesLeft: 240 },
       // Longer than the data let a dish last: the load compares it with no data (D-386).
       { item: "berrySoup", minutesLeft: 100_000 },
     ]) {

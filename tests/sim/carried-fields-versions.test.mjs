@@ -6,10 +6,10 @@ import { FIRST_CHECKED } from "./carried-fields-fixture.mjs";
 import { SHARES } from "./carried-sweep-fixture.mjs";
 
 /**
- * The versions below the current one with no frozen document: 53 and 54 were given to other changes,
- * and a document of one is frozen by the change that brings that version.
+ * The versions below the current one with no frozen document: 54 was given to another change, and its
+ * document is frozen by the change that brings that version.
  */
-const VERSIONS_WITH_NO_DOCUMENT = [53, 54];
+const VERSIONS_WITH_NO_DOCUMENT = [54];
 
 test("each older version of the saved game from 26 up has its own file of the test of the fields", () => {
   assert.ok(SAVED_GAME_VERSION > FIRST_CHECKED, "precondition: older versions");

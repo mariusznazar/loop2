@@ -105,13 +105,14 @@ test("Las — rozstaje feeds the old man and the girl on its middle tile and ask
   });
 });
 
-test("Las — rozstaje stands right after Zbocze III and before the maps that ask for work done on them", () => {
+test("Las — rozstaje stands right after Zbocze III and before Zbocze — chata", () => {
   // decision: D-466 "Las — rozstaje, which Las — głębiej opens, stands right after Zbocze III, the last of the line of rungs that grows from Zbocze, the map Las — głębiej opened before it, and before Las — polana."
+  // decision: D-1351 "In the order of the game maps' data „Zbocze — chata” stands right after „Las — rozstaje”"
   precondition();
   const ids = Object.keys(MAPS);
   const at = ids.indexOf("forestCrossroads");
   assert.equal(ids[at - 1], "slope3");
-  assert.equal(ids[at + 1], "forestGlade");
+  assert.equal(ids[at + 1], "slopeHut");
 });
 
 test("Las — rozstaje keeps out everything of the data that can be eaten, the carcasses and the meat", () => {
@@ -123,17 +124,49 @@ test("Las — rozstaje keeps out everything of the data that can be eaten, the c
   assert.deepEqual([...MAPS.forestCrossroads.keepsOut].sort(), keptOut.sort());
 });
 
-test("a map that asks for those fed and lets food come from the chest is refused", () => {
+test("a map that asks for those fed and lets all food come from the chest is refused", () => {
   // decision: D-1092 "Nothing that can be eaten, neither a food nor a dish, and no carcass and no meat goes from the chest into a map run on a map that asks in its solving condition for those on it to stay fed (D-136)."
-  for (const foodFromChest of [undefined, "dishesOnly"])
-    assert.throws(
-      () =>
-        composeMaps({
-          trial: { ...ROWS.forestCrossroads, foodFromChest },
-        }),
-      /trial .*food/,
-      String(foodFromChest),
-    );
+  assert.throws(
+    () =>
+      composeMaps({
+        trial: { ...ROWS.forestCrossroads, foodFromChest: undefined },
+      }),
+    /trial .*food/,
+  );
+});
+
+test("a map that asks for those fed may let the dishes in, and no other food, carcass or meat", () => {
+  const { trial } = composeMaps({
+    trial: { ...ROWS.forestCrossroads, foodFromChest: "dishesOnly" },
+  });
+  const otherFood = Object.keys(ITEMS).filter(
+    (id) => ITEMS[id].food && !ITEMS[id].dish,
+  );
+  for (const id of ["berry", "driedBerry", "mushroom", "driedMeat"])
+    assert.ok(otherFood.includes(id), `precondition: ${id} is food`);
+  assert.deepEqual(
+    [...trial.keepsOut].sort(),
+    [...otherFood, "wolfCarcass", "bearCarcass", "meat"].sort(),
+  );
+});
+
+test("a map that keeps a resource off the tile of those fed and has none to feed is refused", () => {
+  assert.throws(
+    () =>
+      composeMaps({
+        trial: {
+          ...ROWS.forestCrossroads,
+          fed: undefined,
+          solving: { streak: 240 },
+          // One resource with the mark is enough.
+          resources: [
+            { id: "stick", density: 1, stock: 1 },
+            { id: "berry", density: 1, stock: 1, offFedTile: true },
+          ],
+        },
+      }),
+    /trial .*feed/,
+  );
 });
 
 test("the first completion of Las — rozstaje by hand brings the recipe of mushrooms with berries", () => {
@@ -177,7 +210,8 @@ test("a map run on every other map starts from the same seed and tiles as withou
     others.map((mapId) => {
       const game = createCharacter(newKnowingGame(), "Ala").state;
       const { run } = send(
-        { ...game, solvedMaps: [...others] },
+        // Las — rozstaje counts as solved both times, so that the map it opens is open.
+        { ...game, solvedMaps: [...others, "forestCrossroads"] },
         { mapId, characterId: 1 },
         S,
       ).state;

@@ -10,7 +10,12 @@ import { BALANCE } from "../sim/data/balance.js";
 import { CAMPFIRE } from "../sim/data/campfire.js";
 import { ENCHANTMENTS } from "../sim/data/enchanting.js";
 import { FURNACE } from "../sim/data/furnace.js";
-import { type DishEffect, ITEMS, type ItemId } from "../sim/data/items.js";
+import {
+  type DishEffect,
+  type DishReturn,
+  ITEMS,
+  type ItemId,
+} from "../sim/data/items.js";
 import type { MapDef } from "../sim/data/map-defs.js";
 import { BRANCHES } from "../sim/data/skills.js";
 import { tenths } from "../sim/element-words.js";
@@ -189,11 +194,10 @@ function effectUnder(
 }
 
 /**
- * The line under the note of a value while a working dish acts on it: „zupa {n} min” under satiety
- * while the soup works, „wywar {n} min” under temperature while the brew works, „grzyby {n} min”
- * under nature energy while the dish that hastens its return works, and „gulasz {n} min” under health
- * while a dish that strengthens an action works, with {n} the minutes the dish has left (D-1027).
- * Null where no dish works on this value. Pure.
+ * The line under the note of a value while a working dish acts on it, such as „zupa {n} min”: under
+ * the need the dish slows, under the value whose return it hastens, and under health for a dish that
+ * strengthens an action, with {n} the minutes the dish has left (D-1027). Null where no dish works on
+ * this value. Pure.
  */
 function dishLine(dish: WorkingDish | null, id: BodyCellId): string | null {
   return dish !== null && effectUnder(dish, id) !== null
@@ -418,6 +422,27 @@ function worksWords(item: ItemId): string {
 }
 
 /**
+ * What the sentence of a dish that hastens a return says of it. Nature energy is hastened by the percent.
+ * The return of health is explained with the rate of the character, ranks included, of which the dish
+ * multiplies the data's base alone (D-387), so its sentence names what the dish adds a minute (D-1027).
+ */
+const HASTENS_WORDS: Record<
+  DishReturn,
+  (item: ItemId, still: string, percent: number) => string
+> = {
+  natureEnergy: (item, still, percent) => {
+    const hasten =
+      ITEMS[item].gender === "plural" ? "przyspieszają" : "przyspiesza";
+    return ` ${worksWords(item)} ${still} i ${hasten} ten powrót o ${percent} %.`;
+  },
+  health: (item, still, percent) => {
+    const adds = ITEMS[item].gender === "plural" ? "dodają" : "dodaje";
+    const added = (BALANCE.body.healthRegain * percent) / 100;
+    return ` ${worksWords(item)} ${still} i ${adds} do tego powrotu ${plain(added)} na minutę.`;
+  },
+};
+
+/**
  * The sentence of the working dish under the explanation of `id`, led by its space; empty where no
  * dish works on that value (D-450, D-1027). The one of a dish that strengthens an action names that
  * action alone, since the dish strengthens no other blow. The brew adds no sentence where the clothing
@@ -432,7 +457,7 @@ function dishSentence(
 ): string {
   const effect = effectUnder(dish, id);
   if (dish === null || effect === null) return "";
-  const { name, gender } = ITEMS[dish.item];
+  const { name } = ITEMS[dish.item];
   const still = `jeszcze przez ${dish.minutesLeft} min`;
   return byDishEffect<string>(effect, {
     slows: ({ need, percent }) => {
@@ -445,10 +470,8 @@ function dishSentence(
         return "";
       return ` ${upperFirst(name)} działa ${still}: ciało stygnie o ${percent} % wolniej.`;
     },
-    hastens: ({ percent }) => {
-      const hasten = gender === "plural" ? "przyspieszają" : "przyspiesza";
-      return ` ${worksWords(dish.item)} ${still} i ${hasten} ten powrót o ${percent} %.`;
-    },
+    hastens: ({ what, percent }) =>
+      HASTENS_WORDS[what](dish.item, still, percent),
     strengthens: ({ action, damage }) =>
       ` ${worksWords(dish.item)} ${still}: „${ACTIONS[action].label}” zadaje ${damageCount(damage)} więcej.`,
   });

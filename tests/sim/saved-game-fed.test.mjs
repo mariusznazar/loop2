@@ -140,6 +140,48 @@ test("a map run of an earning loop with those fed comes back from a save the sam
   assert.deepEqual(wentBack.loops[1].run.fed, AFTER_43_MINUTES);
 });
 
+test("a map run of „Zbocze — chata” with a working „pemikan” and „polewka ziołowa” comes back from a save the same and goes on the same", () => {
+  // invariant: save-version
+  const ready = completedByAll({
+    ...READY,
+    solvedMaps: [...READY.solvedMaps, "slopeHut"],
+  });
+  const sent = send(ready, { mapId: "slopeHut", characterId: 1 }, T).state;
+  assert.equal(sent.run.fed.length, 3, "precondition: three residents");
+  const state = withSaveTime(
+    setPaused(
+      {
+        ...sent,
+        run: {
+          ...sent.run,
+          dish: { item: "herbBroth", minutesLeft: 200 },
+          fed: [
+            { satiety: 28, dish: null },
+            { satiety: 88, dish: { item: "pemmican", minutesLeft: 300 } },
+            { satiety: 90, dish: { item: "herbBroth", minutesLeft: 240 } },
+          ],
+        },
+      },
+      true,
+    ).state,
+    T,
+  );
+  const back = reloaded(state);
+  assert.deepEqual(back.run, state.run);
+
+  const [went, wentBack] = [state, back].map(
+    (from) => advanceMinutes({ ...from, paused: false }, 40).state,
+  );
+  assert.deepEqual(wentBack.run, went.run);
+  assert.deepEqual(wentBack.run.dish, { item: "herbBroth", minutesLeft: 160 });
+  // By hand: 28 - 0.6 * 40 = 4, 88 - 0.15 * 40 = 82 and 90 - 0.6 * 40 = 66.
+  assert.deepEqual(wentBack.run.fed, [
+    { satiety: 4, dish: null },
+    { satiety: 82, dish: { item: "pemmican", minutesLeft: 260 } },
+    { satiety: 66, dish: { item: "herbBroth", minutesLeft: 200 } },
+  ]);
+});
+
 test("the document with those fed in both map runs loads into the game it holds and saves back", () => {
   // invariant: save-version
   // decision: D-206 "A saved game state carries the version number of its shape, and the game loads whole only a saved game state whose version is the game's current one"

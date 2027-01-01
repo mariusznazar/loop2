@@ -445,12 +445,12 @@ not import what is bundled; tests importing the bundle — they import single mo
 
 Besides the sources D-04 names, the browser view draws the game only from these memories, none of them in the game state or the save: for the mark beside the list „Program” and the number of a creature's record, the judgings and the record the browser remembers in its lasting storage for the signed-in account and the game (D-441); for the switch „Objaśnienia” in the header of the program, the legend of the colours of the rules and the descriptions under the cells of the pick, the setting of that switch, which the browser remembers in its lasting storage across reloads of the page (D-486); and the memories of the page: the folding of rule groups (D-294), the chronicle with the tab and the filter the player picks over it (D-339, D-346, D-383), the question „Zapisać, odrzucić, wrócić?” (D-324), whether the end-of-run window is open (D-371), the controls „Zacznij od nowa” and „Przywróć poprzedni zapis” of Programy, which stand by the previous-save privilege the page keeps from the account's answer (D-400, D-402, D-544) and, for what one screen alone shows, the state of that screen's own component (D-407).
 
-The scene also draws from the turns of a fight a function of the simulation computed from the game state, from which of them have had their time and from what moment the rest divide the time that is left, from where a thing it draws stands and how far its movement has gone, from whether its pictures have loaded, and from whether the browser can draw it.
+The scene also draws from the turns of a fight a function of the simulation computed from the game state, from which of them have had their time and from what moment the rest divide the time that is left, from where a thing it draws stands and how far its movement has gone, from which land of a journey its picture passes and how far that passage has gone, from whether its pictures have loaded, and from whether the browser can draw it.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-04
-- **Verification:** tests: the screen Mapy drawing the mark beside „Program” from the judging the browser keeps in its lasting storage, under the account's identifier and the moment the game state names its game by, again after a reload and none under another account or another game's moment; the setting of the switch „Objaśnienia” read anew from the browser's lasting storage by a setting opened anew on the same storage, off and on again. An agent compares a change with the part no test holds:
+- **Verification:** No invariant and no test checks that the browser view draws from no memory beside these, the memories of the page alone, and what the scene keeps besides the passage between two lands. An agent compares a change with that part:
   - complies: the game view keeping whether the end-of-run window is open as a memory of the page; the scene keeping in the page alone the moment a walk began, the place it began from and that one of its pictures is still missing; the scene keeping in the page alone from what moment the turns still to be shown divide the time that is left
   - violates: the screen Wiedza keeping which things the player saw in the browser's lasting storage, with no member of this decision; the scene keeping the character's temperature or its backpack as a state of its own; the place a walking character has reached written into the game state or the save; the turns the scene has shown written into the save
 - **Origin:** none
@@ -6031,7 +6031,7 @@ a change of D-40.
 
 The game works in the current releases of Chrome, Edge and Firefox on a computer and of Chrome on a phone with Android; Safari, on a computer or on a phone, is outside that set. A window whose page area — the area of the page inside the browser's window, not the resolution of the screen — is 1280 px wide or wider shows the computer layout, whose smallest window has a page area of 1280 × 720 px; a narrower window, of a phone or of a computer, shows the phone layout, made for a phone held upright with a page area 360 px wide.
 
-In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch. Nothing in the phone layout scrolls to the side, in a frame either, save a bar of tabs wider than its frame (D-276) and the strip of a region on Mapy (D-331), each scrolling inside its own frame while the page keeps the width of the window.
+In the phone layout every screen fits the width of the window with no scroll to the side and no text over the border of its frame, and everything the game offers is done by touch. Nothing in the phone layout scrolls to the side, in a frame either, save a bar of tabs wider than its frame (D-276), the strip of a region on Mapy (D-331) and the frame of the world of a journey (D-1595), each scrolling inside its own frame while the page keeps the width of the window.
 
 Every control of the phone layout — a button, a cell of a pick, an arrow, an item of a menu — has a touch target at least 48 px high and 48 px wide, a value taken from Android's accessibility guidance, and a control drawn smaller holds it by the area that takes its touch. A link inside a running sentence keeps the size of its text; a link that stands by itself as a control holds the minimum.
 
@@ -6042,10 +6042,10 @@ A fault of the phone layout is fixed where a window of its width that is taller 
 - **Relations:** none
 - **Verification:** No invariant and no test checks the set of browsers the game works in, the layout of a screen in a state other than the measured ones, that everything the game offers other than the drag of a rule is done by touch, that a link inside a running sentence keeps the size of its text, or where a fault of a layout is fixed. An agent compares a change with that part:
   - complies: a check of a change in Chromium at a page area of 1280 × 720 px and, for the phone layout, at a page area 360 px wide in an upright window; a fix of a name crossing the border of its frame in the phone layout at a page area 1100 px wide; a table of the phone layout laid out to fit the width of its frame at a page area 360 px wide; a button of the phone layout 48 px high and 48 px wide or larger at a page area 360 px wide; a link of the credits inside a running sentence at the size of its text in the phone layout; the four tabs of Wiedza scrolling sideways inside their bar at a page area 360 px wide, the page not scrolling; a collapser drawn 40 px wide whose row takes its touch over at least 48 px
-  - violates: a screen of the phone layout that scrolls to the side at a page area 360 px wide; a frame of the phone layout, other than a bar of tabs or the strip of a region, whose content scrolls to the side inside it; a control of the phone layout with a touch target smaller than 48 px in height or in width, a link that stands by itself as a control among them; an action of the phone layout done only by dragging with a mouse or by hovering; a change that is known to break in Firefox at a page area of 1280 × 720 px and is left so; a check of a change at a screen resolution of 1280 × 720 px; a layout of its own for a window narrower than 1280 px and wider than a phone; a change made only to fix a fault seen in a phone turned sideways that a window of the same width taller than it is wide does not show
+  - violates: a screen of the phone layout that scrolls to the side at a page area 360 px wide; a frame of the phone layout, other than a bar of tabs, the strip of a region or the frame of the world of a journey, whose content scrolls to the side inside it; a control of the phone layout with a touch target smaller than 48 px in height or in width, a link that stands by itself as a control among them; an action of the phone layout done only by dragging with a mouse or by hovering; a change that is known to break in Firefox at a page area of 1280 × 720 px and is left so; a check of a change at a screen resolution of 1280 × 720 px; a layout of its own for a window narrower than 1280 px and wider than a phone; a change made only to fix a fault seen in a phone turned sideways that a window of the same width taller than it is wide does not show
 - **Origin:** none
 
-*Rationale:* without a stated set of browsers and a smallest window, a remark about Safari or about a narrow or a low window cannot be told from a fault, and the question comes back in every request. The game is to work on a phone, and its author has a phone with Android; a narrow window of a computer is treated as a phone, not as a narrow computer, so the game keeps two layouts rather than three, and a fault found in a narrow window — such as the names of the cells of the pick of actions crossing their frames at a page area 390 px wide, and on the screen of a map run at 1074–1200 px — has a layout that says how it is to look. The window is counted as the page area because that is how the checks of the game in a browser and the measurements of the layout count it, so a player whose screen is 1280 × 720 has a smaller page area and gets the phone layout. Nothing but a bar of tabs and the strip of a region scrolls to the side in the phone layout, because a player who drags a table to the side with a finger scrolls to the side, which a game played on a phone from end to end without scrolling to the side rules out; four tabs do not fit the width of a phone and a region holds more maps than its strip shows, so those two scroll inside their frames, with a fade at each edge beyond which more stands, while the page and every table keep the width of the window. Accepted with it: a player drags a bar of tabs and a strip to the side with a finger. The touch-target minimum is a requirement of the product, not of WCAG, since D-42 keeps no other criterion of it; Android's guidance recommends 48 dp, and the product holds its controls to that value as a minimum, reading the dp of the guidance as the px of the page, the unit in which the page area is counted; a control drawn smaller, such as the collapser of a row, keeps it through the area that takes its touch, so the drawing follows the look of the game and the finger still finds the target. A link inside a running sentence keeps the size of its text, since a target 48 px high on a link inside a line of text breaks that line; D-47 counts every link a control, and such a link is the one control the minimum leaves out. Accepted with it: the daily checks of an agent run in Chromium, and Firefox and Edge are checked by hand in a real browser in a session of its own, so a fault visible only in Firefox can pass between such sessions; a friend with an iPhone may meet faults nobody checked; a player who turns the phone sideways to see a larger scene meets a layout nobody checked; an agent checks the phone layout in Chromium at the size of a phone, not in Chrome on a phone with Android, so a fault seen only on a real phone can pass until someone plays on one.
+*Rationale:* without a stated set of browsers and a smallest window, a remark about Safari or about a narrow or a low window cannot be told from a fault, and the question comes back in every request. The game is to work on a phone, and its author has a phone with Android; a narrow window of a computer is treated as a phone, not as a narrow computer, so the game keeps two layouts rather than three, and a fault found in a narrow window — such as the names of the cells of the pick of actions crossing their frames at a page area 390 px wide, and on the screen of a map run at 1074–1200 px — has a layout that says how it is to look. The window is counted as the page area because that is how the checks of the game in a browser and the measurements of the layout count it, so a player whose screen is 1280 × 720 has a smaller page area and gets the phone layout. Nothing but a bar of tabs, the strip of a region and the frame of the world of a journey scrolls to the side in the phone layout, because a player who drags a table to the side with a finger scrolls to the side, which a game played on a phone from end to end without scrolling to the side rules out; four tabs do not fit the width of a phone and a region holds more maps than its strip shows, so those two scroll inside their frames, with a fade at each edge beyond which more stands, and the world of a journey grows without bounds, so at a size at which its tiles are read it scrolls in its frame, while the page and every table keep the width of the window. Accepted with it: a player drags a bar of tabs, a strip and the world of a journey to the side with a finger. The touch-target minimum is a requirement of the product, not of WCAG, since D-42 keeps no other criterion of it; Android's guidance recommends 48 dp, and the product holds its controls to that value as a minimum, reading the dp of the guidance as the px of the page, the unit in which the page area is counted; a control drawn smaller, such as the collapser of a row, keeps it through the area that takes its touch, so the drawing follows the look of the game and the finger still finds the target. A link inside a running sentence keeps the size of its text, since a target 48 px high on a link inside a line of text breaks that line; D-47 counts every link a control, and such a link is the one control the minimum leaves out. Accepted with it: the daily checks of an agent run in Chromium, and Firefox and Edge are checked by hand in a real browser in a session of its own, so a fault visible only in Firefox can pass between such sessions; a friend with an iPhone may meet faults nobody checked; a player who turns the phone sideways to see a larger scene meets a layout nobody checked; an agent checks the phone layout in Chromium at the size of a phone, not in Chrome on a phone with Android, so a fault seen only on a real phone can pass until someone plays on one.
 *Rejected:* the smallest window counted as the resolution of the screen, 1280 × 720 — the page area is then about 1280 × 600, and the measurements made so far would have to be counted again; Firefox added to the way an agent plays the game in a browser — the work grows, and the Firefox release installed for Playwright on this computer is older than the one Playwright CLI expects, so Firefox would need an installation first; Safari on an iPhone in the set — an agent would need another browser engine, whose release installed for Playwright on this computer is also older than the one Playwright CLI expects, and its author has no iPhone to check it by hand; a layout of its own for a narrow window of a computer — "wąskie okno traktujemy jak telefon, nie jak wąski komputer"; a phone 390 px wide as the narrowest one — a narrower phone would be left with faults nobody fixes; both orientations of the phone — about twice the checking of every screen; no entry — every remark about Safari and about a narrow window stays without a measure; scrolling to the side inside any frame allowed while the page does not scroll — no work, but the player drags a table to the side with a finger, which is scrolling to the side; no touch-target minimum, as today — no cost, the risk of mistaken taps on small buttons that stand side by side; a minimum of 24 px of WCAG 2.5.8 — the buttons of today already meet it, so in practice nothing changes.
 
 ### D-499 — What does the accent of the browser view mean?
@@ -6674,14 +6674,14 @@ of the trip plan alone leaves it.
 
 Work that a condition asks for counts only where the character did it on that map in that map run, so that a thing brought ready into the map run counts nothing toward it. Of the pieces of an item made there, and of a material extracted there, it counts those the character still has at the completion, in the backpack or in the gear, so that a piece used up, broken or thrown away counts no more; and every change or switch of the program that sets the streak to zero sets the count of these pieces to zero too, the pieces made or extracted before it staying with the character and counting nothing. The condition names what the work brings about on the map, such as pieces of an item made or of a material extracted, and neither the action, the tool nor the archetype that brings it about.
 
-A condition may also ask that those whom the character feeds on the map, people or animals, stay fed for a number of game minutes in a row that the map's data give, from what grows or is won there. That count falls to zero in a game minute after which one of them is hungry, while the map run goes on and the hungry one neither loses health nor leaves, and with every change or switch of the program that sets the streak to zero.
+A condition may also ask that those whom the character feeds on the map, people or animals, stay fed for a number of game minutes in a row that the map's data give, from what grows or is won there. That count falls to zero in a game minute after which one of them is hungry, while the map run goes on and the hungry one neither loses health nor leaves, and with every change or switch of the program that sets the streak to zero. Where the map lets dishes in from the chest (D-1092), those brought from home feed them too.
 
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-1090
-- **Verification:** invariants: streak-program-change · trip-plan-progress. No invariant and no test checks that a solving condition names neither the action, the tool nor the archetype that brings its result about. An agent compares a change with that part:
-  - complies: a map whose data name, apart from its solving condition, the archetype with which the balance instrument measures it
-  - violates: the solving condition of a map, or the code of the game that counts it in a map run, naming an archetype, an action or a tool
+- **Verification:** invariants: streak-program-change · trip-plan-progress. No invariant and no test checks that a solving condition names neither the action, the tool nor the archetype that brings its result about, or that a dish brought from home keeps those on a map fed. An agent compares a change with that part:
+  - complies: a map whose data name, apart from its solving condition, the archetype with which the balance instrument measures it; a dish from the chest, given on a map that lets dishes in, counted like one cooked there
+  - violates: the solving condition of a map, or the code of the game that counts it in a map run, naming an archetype, an action or a tool; those fed counted as hungry though a dish brought from home gave them their satiety
 - **Origin:** none
 
 *Rationale:* a map checks whether a program survives on its own, not whether the player keeps fixing
@@ -6691,8 +6691,8 @@ the map's data, and so does the map that opens it. A map is a level of difficult
 the previous map opens: Las teaches keeping the earning loop going, Las — głębiej adds combat, a later
 map may differ from the map that opens it by its numbers alone, and a wall asks for something new.
 The map Zbocze brings into its solving condition a number of pieces of an item in the backpack at
-the completion. A solved map can be a place of work, and the chain of maps branches rather than running in one line. On a map dedicated to the craftsman only the work done there counts, since things brought ready from the chest would take the place of the work, and nothing on the map would tell the craftsman from the mage. The mage cannot do that work, so it does not solve such a map and loses the practice and the earning loop of that map alone, since what such a map opens, once a craftsman solves it, it opens for the whole account. The condition names what comes of the work, so that a way for the mage to bring it about by magic, put off and not refused, can come later without a change of this rule. Accepted with it: a player who plays mostly the mage has to train a craftsman too, and where playing the craftsman does not draw the player in, the maps dedicated to it lie unused. Extracted pieces count as made ones do, so the player learns one rule for both. Accepted with it: after a late change of the program a map run on a map that lays no stone is usually lost, since the pickaxe is worn, and a map cannot ask for more of a material than the backpack holds. Keeping others fed asks for the same skill as the camp does, planning food over time, which a count of portions made does not, and it starts again after a hunger as the streak does after a loss of health. Accepted with it: the hunger of those fed costs only time.
-*Rejected:* survival counted from the start of the map run — rewards patching on the go; for the maps dedicated to the craftsman: what was brought in counted too — the cheapest, but clubs brought ready from the chest take the place of the work on the map, which takes over two hours of the game; only the work done on the map counted where things are made, and extraction open to the mage too with pickaxes from the craftsman that break — two rules, and each map balanced apart; what was brought in counted, on a map that suppresses the spells — the mage still brings the clubs ready; for the pieces made there: a piece counted from the moment it is made, though it is then used up, broken or thrown away — it lets the character use what it makes, but finished pieces could be thrown away to make room; the count kept over a change of the program — work done is not lost, but the player could lead the map run by hand, changing the program at every trouble; for a material extracted there: every piece extracted counted, also one used up or thrown away — two rules to remember, and the best program throws the material away to make room; the count kept over a change of the program — refused for the same reason as for the pieces made there; for the maps of the cook: orders for a number of portions cooked on the spot — the maps of the craftsman with another item; for the hunger of those fed: they leave and the map run ends in a defeat — the game needs a new kind of end in the end-of-run window, in the earning loop, in its report and in the judging of a program; they lose health and may die — the most work, and a gloomy tone for a map that is to teach.
+the completion. A solved map can be a place of work, and the chain of maps branches rather than running in one line. On a map dedicated to the craftsman only the work done there counts, since things brought ready from the chest would take the place of the work, and nothing on the map would tell the craftsman from the mage. The mage cannot do that work, so it does not solve such a map and loses the practice and the earning loop of that map alone, since what such a map opens, once a craftsman solves it, it opens for the whole account. The condition names what comes of the work, so that a way for the mage to bring it about by magic, put off and not refused, can come later without a change of this rule. Accepted with it: a player who plays mostly the mage has to train a craftsman too, and where playing the craftsman does not draw the player in, the maps dedicated to it lie unused. Extracted pieces count as made ones do, so the player learns one rule for both. Accepted with it: after a late change of the program a map run on a map that lays no stone is usually lost, since the pickaxe is worn, and a map cannot ask for more of a material than the backpack holds. Keeping others fed asks for the same skill as the camp does, planning food over time, which a count of portions made does not, and it starts again after a hunger as the streak does after a loss of health. Accepted with it: the hunger of those fed costs only time. Keeping them fed from dishes brought from home asks for a full chest and a well-packed backpack, where the other maps ask for gathering.
+*Rejected:* survival counted from the start of the map run — rewards patching on the go; for the maps dedicated to the craftsman: what was brought in counted too — the cheapest, but clubs brought ready from the chest take the place of the work on the map, which takes over two hours of the game; only the work done on the map counted where things are made, and extraction open to the mage too with pickaxes from the craftsman that break — two rules, and each map balanced apart; what was brought in counted, on a map that suppresses the spells — the mage still brings the clubs ready; for the pieces made there: a piece counted from the moment it is made, though it is then used up, broken or thrown away — it lets the character use what it makes, but finished pieces could be thrown away to make room; the count kept over a change of the program — work done is not lost, but the player could lead the map run by hand, changing the program at every trouble; for a material extracted there: every piece extracted counted, also one used up or thrown away — two rules to remember, and the best program throws the material away to make room; the count kept over a change of the program — refused for the same reason as for the pieces made there; for the maps of the cook: orders for a number of portions cooked on the spot — the maps of the craftsman with another item; for the hunger of those fed: they leave and the map run ends in a defeat — the game needs a new kind of end in the end-of-run window, in the earning loop, in its report and in the judging of a program; they lose health and may die — the most work, and a gloomy tone for a map that is to teach; for dishes brought from home, the ways weighed stand in D-1092.
 
 ### D-149 — When does the game offer a map opened by another map, and what does the screen Mapy show of it before?
 
@@ -6948,11 +6948,13 @@ Las — naganka and Las — łowisko, which Las — wataha III opens, stand at t
 
 Las — wykrot, which Las — wataha opens, stands right after Las — wataha III, the line of rungs of Las — wataha II, the last map that Las — wataha opened before it, and before the maps that Las — wataha III opens.
 
+D-1351 places Zbocze — chata and Pustkowie — rozbity wóz.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-465
 - **Verification:** No invariant and no test checks the place of a map or a rung that a later change adds. An agent compares a change with that part:
-  - complies: a new map that Las — głębiej opens standing after Las — rozstaje, the last map that Las — głębiej opens, and before Las — polana; a new map that Las — głębiej IV opens standing after Las — wyręb, which Las — głębiej IV opens too, and after Las — wyręb II, the line of rungs that grows from Las — wyręb, and before Pustkowie
+  - complies: a new map that Las — głębiej opens standing right after Las — rozstaje, the last map that Las — głębiej opens, and before Zbocze — chata; a new map that Las — głębiej IV opens standing after Las — wyręb, which Las — głębiej IV opens too, and after Las — wyręb II, the line of rungs that grows from Las — wyręb, and before Pustkowie
   - violates: a rung put right after the map that opens it, before a map that map already opened; a new map put at the end of the maps of its region while the map that opens it stands earlier
 - **Origin:** none
 
@@ -7031,16 +7033,18 @@ Each of them has a satiety of its own, which starts a map run at 100 and falls b
 
 Those fed are people or animals, and one set of rules holds for both: „Las — wykrot”, the cook's second map, feeds a lynx and its kitten by the rules of the wanderers of „Las — rozstaje”. A creature of the map attacks the character alone and none of those fed.
 
+On „Zbocze — chata” and „Pustkowie — rozbity wóz” nothing to eat and no herb grows on the tile of those fed, while sticks may, and what the draw of the map's layout (D-22) puts there of such things is lost. No other map keeps a resource off that tile.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-24 · derives from D-26 · derives from D-387
-- **Verification:** No invariant and no test checks that the tile of those fed is revealed as any other and may hold resources, that cold does not act on them, or that a creature of the map attacks none of them. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks that the tile of those fed is revealed as any other and may hold resources, that cold does not act on them, that a creature of the map attacks none of them, or that no map other than the two named keeps a resource off that tile. An agent compares a change with that part:
   - complies: the tile of those fed explored as any other, bringing its berries into the list of revealed tiles
-  - violates: a tile of those fed that the map run lays with no resource; a cold map lowering their satiety faster
+  - violates: a tile of those fed that the map run lays with no resource because they stand there, on a map that keeps none off it; a cold map lowering their satiety faster
 - **Origin:** none
 
-*Rationale:* What is to be interesting is the keeping of others fed and not the search for them, and a random place would let the layout decide whether the character comes in time before their hunger. A satiety for each makes the number of those fed matter, and the numbers of the character are ones the player already knows. Accepted with it: a map with those fed leaves less to discover. The fixed tile is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
-*Rejected:* those fed have to be found first — the random layout of the map decides whether the cook comes in time before their hunger; for their satiety and its numbers, what was weighed is unknown; for the animals of „Las — wykrot”: an owl with a broken wing and its chick on a stump — their hunger shows less, and two large wolves for two owls sound odd; new drawings, of a medium cost to change.
+*Rationale:* What is to be interesting is the keeping of others fed and not the search for them, and a random place would let the layout decide whether the character comes in time before their hunger. A satiety for each makes the number of those fed matter, and the numbers of the character are ones the player already knows. Accepted with it: a map with those fed leaves less to discover. The fixed tile is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. Berries, mushrooms and herbs would stand in the picture where the hut, the wagon and their people stand, so they do not grow there; that is such an answer of that agent too. The draw itself stays one for all maps, so no other map changes.
+*Rejected:* those fed have to be found first — the random layout of the map decides whether the cook comes in time before their hunger; for their satiety and its numbers, what was weighed is unknown; for the animals of „Las — wykrot”: an owl with a broken wing and its chick on a stump — their hunger shows less, and two large wolves for two owls sound odd; new drawings, of a medium cost to change; for what two maps keep off the tile, what was weighed is unknown.
 
 ### D-1291 — Does a map that asks for a dish say so?
 
@@ -7069,6 +7073,38 @@ The solving of „Las — wataha” opens „Las — wykrot”, the cook's secon
 
 *Rationale:* Without wolves there is no meat, so a number of attacks beaten would say the same as the fed staying fed. Accepted with it: a mage may have solved „Las — wataha”, so the cook can come with no practice in combat, and a player can reach the map without the cook's first one; where the first wolf comes too late, the count starts again through no fault of the player. These are answers of the agent that advises the author of the game, given in his name, which he has not confirmed.
 *Rejected:* „Las — rozstaje” opening it — a readable chain of the cook's maps, but the player may not know the carcass and the first entry is lost from the start; cheap to change; 240 minutes, as on the first map of the cook — the map may come out too easy; cheap to change; 360 minutes and a stated number of wolves — the goal says the same thing twice; cheap to change.
+
+### D-1350 — What does the goal of „Zbocze — chata” ask for?
+
+„Zbocze — chata” asks for a streak of 120 game minutes and for its three residents to stay fed for 120 game minutes in a row (D-136). Berries are so few there that one dish does not keep the three of them fed, and a program has to cook two, „Zupa jagodowa” and „Grzyby z jagodami” (D-1023).
+
+- **Scope:** simulation
+- **Based on:** none
+- **Relations:** derives from D-136 · derives from D-1023 · derives from D-1090
+- **Verification:** No invariant and no test checks that one dish does not keep the three of them fed. An agent compares a change with that part:
+  - complies: the berries of the map made a little denser because no program solves it, a program that cooks the soup alone still solving far fewer map runs than one that cooks both dishes
+  - violates: berries so many that the soup alone feeds the residents
+- **Origin:** none
+
+*Rationale:* The cook's first map teaches one dish, and here the program watches over the stock of two, with many mushrooms and few berries. Accepted with it: a large step in difficulty after that first map, and two hours that sound easier than its four.
+*Rejected:* three people fed for 4 hours — almost not passable in the product's own trials, whose record is not open to a reader of the repository; two people fed for 3 hours — almost a repeat of the cook's first map.
+
+### D-1351 — In what order do „Zbocze — chata” and „Pustkowie — rozbity wóz” open, and which recipe does each give?
+
+The solving of „Las — rozstaje” opens „Zbocze — chata”, and that of „Zbocze — chata” opens „Pustkowie — rozbity wóz”. „Zbocze — chata” gives the recipe of „pemikan” and „Pustkowie — rozbity wóz” that of „polewka ziołowa” (D-1006), so the player knows „pemikan” before the map it serves.
+
+In the order of the game maps' data „Zbocze — chata” stands right after „Las — rozstaje”, and „Pustkowie — rozbity wóz” right after „Zbocze — chata” and before „Las — polana”, as D-466 orders them.
+
+- **Scope:** simulation · browser-view
+- **Based on:** none
+- **Relations:** derives from D-136 · derives from D-466 · derives from D-1006
+- **Verification:** No invariant and no test checks which recipe each of the two maps gives. An agent compares a change with that part:
+  - complies: the first completion of „Zbocze — chata” by hand bringing „pemikan”
+  - violates: „Zbocze — chata” giving the recipe of „polewka ziołowa”
+- **Origin:** none
+
+*Rationale:* The maps of the cook follow one another, and the dish that fills for long comes from the map before the one that asks for dishes from home. Accepted with it: before „Pustkowie — rozbity wóz” the player has to win meat on another map.
+*Rejected:* „Zbocze — chata” giving „polewka ziołowa” and „Pustkowie — rozbity wóz” giving „pemikan” — that dish then comes only after the map on which it is needed; for the places in the data, what was weighed is unknown.
 
 ## Team, body, death and resurrection
 
@@ -7511,7 +7547,7 @@ These numbers are requirements of the game, held in its data (D-18), that tests 
 
 That cooling is the one of a body with no warm meal either (D-58). The colder the map, the faster the body cools, and the numbers of the cooling are fitted to how long a body with nothing worn that slows it lasts without fire before it is chilled: about 4 hours at 10 °C, 1.5 hours at 0 °C, 45 minutes at −10 °C and 20 minutes at −25 °C.
 
-That cooling and that fall of satiety are those of a body with no working dish too (D-1023).
+That cooling and that fall of satiety are those of a body with no working dish too (D-1023). So is the regain of health: while „polewka ziołowa” works, the base alone is multiplied by five, 0.25 health a game minute in place of 0.05, and what the ranks of „Szybkie gojenie” add comes beside it unmultiplied.
 
 - **Scope:** simulation
 - **Based on:** none
@@ -7521,7 +7557,7 @@ That cooling and that fall of satiety are those of a body with no working dish t
   - violates: a hatchet raising the chance of a gathering or its pieces
 - **Origin:** none
 
-*Rationale:* the numbers of the body save its cooling, of gathering, of the campfire and of eating are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them and no test presents the data's current values as its own expectation (D-82). The game shows what happens in it, so the cooling is fitted to how long a person lasts in such air; the square of the degrees makes each further degree of cold count for more, and two numbers give the whole table of times. The cold of a map is set by its own data alone (D-58). The regain of health by itself is the number of a body with no bought rank of „Szybkie gojenie”, whose ranks add to it, so the number stays the body's own and a branch of a tree raises it, as the branches of other trees raise the numbers of their actions. The numbers of nature energy are D-176's, D-177's and D-377's, those of the character skills D-379's, D-495's, D-497's, D-498's and D-562's, and the floor of an action's duration is D-374's. Accepted with it: the balance of those numbers was measured in another game, so loop2 may come out easier or harder than that game, and the numbers are expected to change. This decision forbids other numbers until it is changed, so tuning them later is a change of this decision as well as of data and tests (D-18). The hatchet is a thing that wears out and gives an advantage and nothing more: gathering works without it, and the hatchet shortens it, so that a better hatchet gives more and the gain shows in the time of one map run. The game counts the minutes of an action whole, so the smallest advantage in time is a minute, and the bound makes even the worst hatchet better than none, a requirement of the game, while the other numbers of the hatchet are preliminary and are tuned by a change of data.
+*Rationale:* the numbers of the body save its cooling, of gathering, of the campfire and of eating are those of the old loop game's data, taken as requirements, so tests of the simulation may expect them and no test presents the data's current values as its own expectation (D-82). The game shows what happens in it, so the cooling is fitted to how long a person lasts in such air; the square of the degrees makes each further degree of cold count for more, and two numbers give the whole table of times. The cold of a map is set by its own data alone (D-58). The regain of health by itself is the number of a body with no bought rank of „Szybkie gojenie”, whose ranks add to it, so the number stays the body's own and a branch of a tree raises it, as the branches of other trees raise the numbers of their actions. A dish multiplies the body's own number alone, so that the dish and the branch each give their own gain. The numbers of nature energy are D-176's, D-177's and D-377's, those of the character skills D-379's, D-495's, D-497's, D-498's and D-562's, and the floor of an action's duration is D-374's. Accepted with it: the balance of those numbers was measured in another game, so loop2 may come out easier or harder than that game, and the numbers are expected to change. This decision forbids other numbers until it is changed, so tuning them later is a change of this decision as well as of data and tests (D-18). The hatchet is a thing that wears out and gives an advantage and nothing more: gathering works without it, and the hatchet shortens it, so that a better hatchet gives more and the gain shows in the time of one map run. The game counts the minutes of an action whole, so the smallest advantage in time is a minute, and the bound makes even the worst hatchet better than none, a requirement of the game, while the other numbers of the hatchet are preliminary and are tuned by a change of data.
 *Rejected:* other numbers than those of the old loop game's data, the cooling aside; for the cooling: new temperatures and a rule chosen so that each map stays as hard as it was — the numbers of before are no point of reference, since they lead to abstract situations; the temperatures left as they were and the snow taken out of the pictures — the maps of Las and Zbocze to be drawn anew; new temperatures alone, with the rule as it was — Las at −1 °C would cool the body more than three times as fast as before; 0.0005 and 0.000035 in place of the two numbers — 235, 83, 43 and 21 minutes at 10, 0, −10 and −25 °C; a table in the data with a straight line between its points — five pairs of numbers in place of two numbers, and a point to add below −25 °C; the table of times read for a character in clothing of fiber — without clothing the character would be chilled sooner than the table says, and the rule would have to be reckoned anew; for the rest: a tree of „Ucisk” and „Wprawna dłoń” alone, with no branch that raises the regain of health — less code, since no new kind of effect comes beyond „Ucisk”, but once both are bought there is nothing left to buy, cheap to undo; a tree of „Ucisk” alone, its thresholds up to its price — the least work, but further dressing gives nothing in the tree, cheap to undo; a tool of crafting, such as a stone chisel that shortens „Wytwórz” of the weapons, tools and clothing — a new item with its recipe, icon and discovery, the floor of an action's duration widened since the chisel's minutes come on top of „Sprawne ręce” and the making of a rope can come down to it, an entry of the chronicle at a break outside combat, two ways to one saving, an advantage and a wear that the player feels rarely, and a measurement of the maps that sees the chisel only with a new reference program, cheap to undo; the stone knife of the catalog being also a tool that shortens „Zbierz” of fibre, herbs and mushrooms — the knife takes a third number and wears in two units at once, blows in combat and uses at gathering, to be shown as one number or two, the first tool is then a weapon and the choice of what to hold in the hand goes, of middling cost to undo; the hatchet raising the chance of the gathering in place of shortening it — the gain of a better hatchet is lost in chance and harder to see in one map run, cheap to undo; the hatchet shortening „Obchód — Patyk” by the same minutes too and losing a use at it — a second rule of the shortening with a test of its own, while 4 minutes of 40 change little, cheap to undo; for the numbers of a body with a working dish, the ways weighed stand in D-1023; for the ambient temperature on a journey, what was weighed is unknown.
 
 ### D-1005 — In what state of body does a character enter a map run?
@@ -7899,6 +7935,10 @@ Only the dish a character ate last works on it, from the moment it finishes eati
 
 „Gulasz”, the first dish of meat, is cooked of 2 pieces of meat and 1 mushroom, gives 60 satiety and is eaten in 5 game minutes. For 180 game minutes „Uderz” (D-144) deals 4 more damage with every weapon and for every character, while „Rzuć”, „Kopnij”, „Kontra” and the spells deal what they deal without it, all of these numbers starting values of the game's data too.
 
+„Pemikan” is cooked of 2 pieces of meat and 3 berries, gives 80 satiety and is eaten in 5 game minutes, and for 480 game minutes satiety falls 75 % slower, at the camp as on a map, all of these numbers starting values of the game's data too.
+
+„Polewka ziołowa” is cooked of 2 herbs and 1 mushroom, gives 30 satiety and is eaten in 5 game minutes, and for 240 game minutes health comes back five times as fast as it does by itself (D-387), in the game minutes in which it comes back at all (D-60), all of these numbers starting values of the game's data too. At the camp it gives its satiety alone, since the camp has no health.
+
 The minutes of a working dish pass in the step of the body, as those of a warm meal do (D-71), stand still in each game minute of combat, and the dish ends with the map run. At the camp they pass with every game minute of the camp, where the brew gives its satiety alone, since the camp has no cold.
 
 - **Scope:** simulation
@@ -7909,8 +7949,8 @@ The minutes of a working dish pass in the step of the body, as those of a warm m
   - violates: a new dish with more satiety than the soup, a stronger and longer slowing of hunger and the same ingredients
 - **Origin:** none
 
-*Rationale:* A dish is worth most on a map that leaves no time to gather berries over and over, since it gives that time back for other work. Cooking is an area of play of its own only while there is something to choose, and dishes of the same effect from other ingredients let the player cook from what the characters brought. With one dish working, the player picks which one the character needs now; accepted with it: eating the second too early wastes the first, so the game shows it. The soup gives by a reckoning about 104 satiety, eaten and saved, against 75 of the dried berry from the same 3 berries, which fire and 15 minutes of cooking pay for, and the part eaten above 50 satiety is lost. Berries and moss lie on the maps before the meeting of the cook, so the first dishes use them. The gain of „gulasz” is one a branch of skills already gives, and what is new is that a dish gives it. Accepted with it: the wolf struck with the club or the sword still falls to 2 strikes, the mage gains little, and no mushroom grows on „Las — wykrot”, so it is cooked at the camp or on another map. „Grzyby z jagodami” gives the spells back sooner, a use neither of the first two has, and since nature energy comes back at the camp, a dish that did nothing for it there would be hard to explain. Accepted with it: it gives the cook and the craftsman nothing but satiety, and the mage's work at the camp gets more productive, which nobody has measured. Its satiety and its work at the camp are an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
-*Rejected:* each dish better than the others outright in something — a dish needs only a context in which it is the better one; each dish working by itself, both at once — the best program always eats everything, and with six dishes the gain grows large; mild numbers, the soup working 2 hours and the brew slowing the cooling by 15 % — the effect is hard to notice; strong and short numbers, the soup stopping hunger for an hour and the brew halving the cooling — the brew then does what „Ciepły posiłek” does; for the minutes in combat, at the end of a map run and at the camp, what was weighed is unknown; for the third dish: „polewka ziołowa”, after which health comes back faster outside combat — a poultice of the same 2 herbs gives back 40 at once, so the difference is felt less; for its work at the camp: the same numbers with satiety alone there — hard to explain, since nature energy does come back at the camp; for „gulasz”: stamina coming back faster in combat — it gives the mage nothing and is no stronger blow, of a medium cost to withdraw; all damage higher by a quarter, spells included — it easily becomes the best dish for every fight, cheap to change; the name „gulasz z wilka” with the same ingredients — the name would at times be untrue, cheap to change; „gulasz” of 3 pieces of meat alone — one wolf is one stew and there is nothing to plan, cheap to change.
+*Rationale:* A dish is worth most on a map that leaves no time to gather berries over and over, since it gives that time back for other work. Cooking is an area of play of its own only while there is something to choose, and dishes of the same effect from other ingredients let the player cook from what the characters brought. With one dish working, the player picks which one the character needs now; accepted with it: eating the second too early wastes the first, so the game shows it. The soup gives by a reckoning about 104 satiety, eaten and saved, against 75 of the dried berry from the same 3 berries, which fire and 15 minutes of cooking pay for, and the part eaten above 50 satiety is lost. Berries and moss lie on the maps before the meeting of the cook, so the first dishes use them. The gain of „gulasz” is one a branch of skills already gives, and what is new is that a dish gives it. Accepted with it: the wolf struck with the club or the sword still falls to 2 strikes, the mage gains little, and no mushroom grows on „Las — wykrot”, so it is cooked at the camp or on another map. „Grzyby z jagodami” gives the spells back sooner, a use neither of the first two has, and since nature energy comes back at the camp, a dish that did nothing for it there would be hard to explain. Accepted with it: it gives the cook and the craftsman nothing but satiety, and the mage's work at the camp gets more productive, which nobody has measured. Its satiety and its work at the camp are an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. „Pemikan” keeps hunger away for long and is stronger than the soup, but it asks for meat and holds the place of the one working dish for 8 hours. Accepted with it: its name is a word few know. „Polewka ziołowa” gives back up to 60 health in 4 hours in place of 12, where a poultice of the same 2 herbs gives 40 at once, so it pays between fights. Accepted with it: it is of little use on a map where nothing attacks. That „pemikan” slows hunger at the camp and „polewka ziołowa” gives satiety alone there is such an answer of that agent too.
+*Rejected:* each dish better than the others outright in something — a dish needs only a context in which it is the better one; each dish working by itself, both at once — the best program always eats everything, and with six dishes the gain grows large; mild numbers, the soup working 2 hours and the brew slowing the cooling by 15 % — the effect is hard to notice; strong and short numbers, the soup stopping hunger for an hour and the brew halving the cooling — the brew then does what „Ciepły posiłek” does; for the minutes in combat, at the end of a map run and at the camp, what was weighed is unknown; for the work of „Grzyby z jagodami” at the camp: the same numbers with satiety alone there — hard to explain, since nature energy does come back at the camp; for „gulasz”: stamina coming back faster in combat — it gives the mage nothing and is no stronger blow, of a medium cost to withdraw; all damage higher by a quarter, spells included — it easily becomes the best dish for every fight, cheap to change; the name „gulasz z wilka” with the same ingredients — the name would at times be untrue, cheap to change; „gulasz” of 3 pieces of meat alone — one wolf is one stew and there is nothing to plan, cheap to change; for „pemikan”: „pieczeń z niedźwiedzia” — the grate it asks for is put off, and there is one meat for all animals; the name „mięso w jagodach” — no cost to the product known; hunger only twice as slow — no cost to the product known; for „polewka ziołowa”: a slower cooling — it repeats „Gorący wywar z mchu”; for the work of these two at the camp, what was weighed is unknown.
 
 ### D-1024 — What fire does a cooking need?
 
@@ -9899,7 +9939,7 @@ The first gathered stone brings the pickaxe, as it brings the hatchet, and the f
 
 The first completion of a map of the cook brings the recipe that the map's data name into the Understanding, while the two dishes known from the start come with the meeting of the cook (D-1017). A later completion by hand brings it too where the Understanding lacks it, as after a reset of the discoveries that leaves the map solved (D-402). Work at the camp discovers nothing.
 
-The recipe of „gulasz” is the one that „Las — wykrot” gives, at its first completion by hand.
+The recipe of „gulasz” is the one that „Las — wykrot” gives, at its first completion by hand. The recipe of „pemikan” is the one that „Zbocze — chata” gives, and that of „polewka ziołowa” the one that „Pustkowie — rozbity wóz” gives, each in the same way.
 
 The page of the map names the recipe it gives before the map is solved.
 
@@ -9912,7 +9952,7 @@ The page of the map names the recipe it gives before the map is solved.
 - **Origin:** none
 
 *Rationale:* Recipes are the reward of the cook's maps, so there is a reason to go to the next one, and the page names the recipe so that the player sees what to go there for. Accepted with it: the page gives the dish away earlier. That the page names it is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. A discovery stays something the player is present at, as in an earning loop (D-249). A reset of the discoveries can take the dish and leave the map solved, so a later completion has to be able to give it back.
-*Rejected:* for the recipe at a later completion, what was weighed is unknown; for the recipe on the page of the map: the recipe named only in the end-of-run window — the player does not see what to go there for; for the rest, unknown; for the recipe of „gulasz”, what was weighed is unknown.
+*Rejected:* for the recipe at a later completion, what was weighed is unknown; for the recipe on the page of the map: the recipe named only in the end-of-run window — the player does not see what to go there for; for the rest, unknown; for the recipe of „gulasz”, what was weighed is unknown; for the recipes of „pemikan” and „polewka ziołowa”, the ways weighed stand in D-1351.
 
 ### D-998 — What does a furnace bring into the Understanding?
 
@@ -11502,7 +11542,7 @@ The player may throw things out of the chest at any time, while a manual map run
 
 ### D-1092 — May food from the chest go into a map that asks for feeding?
 
-Nothing that can be eaten, neither a food nor a dish, and no carcass and no meat goes from the chest into a map run on a map that asks in its solving condition for those on it to stay fed (D-136). The list of items such a map keeps out (D-187) names every such thing the game's data hold, and the game works that part of the list out from the data of the things, with none of them written by hand at the map.
+Nothing that can be eaten, neither a food nor a dish, and no carcass and no meat goes from the chest into a map run on a map that asks in its solving condition for those on it to stay fed (D-136). The list of items such a map keeps out (D-187) names every such thing the game's data hold, and the game works that part of the list out from the data of the things, with none of them written by hand at the map. „Pustkowie — rozbity wóz” is the one exception: every dish goes into it, while every other food, every carcass and all meat stay out, by a list worked out from the data in the same way.
 
 - **Scope:** simulation
 - **Based on:** none
@@ -11512,8 +11552,8 @@ Nothing that can be eaten, neither a food nor a dish, and no carcass and no meat
   - violates: the name of a food written into the row of such a map
 - **Origin:** none
 
-*Rationale:* Those on the map are to be fed from what grows or is won there, and the list of a map is a rule the player already meets on other maps. A carcass and raw meat are food for those on the map once dressed or dried there, so they stay out as food does. A list worked out from the data takes in each later food by itself. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed, the carcass and the meat included.
-*Rejected:* food goes in, but only the portions from the map count — the portions have to be marked, and two berries that look the same act differently; for the carcass and the meat: both going in — the food of those on the map would then not come from it alone; for the list worked out from the data, what was weighed is unknown.
+*Rationale:* Those on the map are to be fed from what grows or is won there, and the list of a map is a rule the player already meets on other maps. A carcass and raw meat are food for those on the map once dressed or dried there, so they stay out as food does. A list worked out from the data takes in each later food by itself. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed, the carcass and the meat included. Almost nothing grows on „Pustkowie — rozbity wóz”, so what the cook prepared at home is what that map is about. Accepted with it: an exception to remember, and without a carrier the backpack has no room for the fuel the map lacks.
+*Rejected:* food goes in, but only the portions from the map count — the portions have to be marked, and two berries that look the same act differently; for the carcass and the meat: both going in — the food of those on the map would then not come from it alone; for the list worked out from the data, what was weighed is unknown; for „Pustkowie — rozbity wóz”: the ban kept, and the cook cooking from the berries that grow there — not passable in the product's own trials, whose record is not open to a reader of the repository; the dishes let in and those on the map fed for 4 hours — the new dish counts for less.
 
 ### D-1290 — Which food goes from the chest into a map that asks for a dish?
 
@@ -13741,14 +13781,16 @@ tile or else the character's tile, never on the drawing. A tap with a finger on 
 tap elsewhere takes the mark off, hovering with the pointer on a computer stays as it is, and a
 click of a mouse on a tile changes nothing.
 
+In the phone layout (D-396) the player also pans the drawing of the world of a journey in its frame (D-1595).
+
 From the entry on the drawing shows the icon of the map's furnace on its tile, also where that tile is not revealed, with none of the tile's resources and with no minutes of burning. Those stand in the row of its tile in the list of revealed tiles (D-993).
 
 From the entry on the drawing shows the icon of those fed on the map, which follows who they are, on their tile (D-1090) too, also where that tile is not revealed, with none of the tile's resources. The row of that tile in the list of revealed tiles names them, as „wędrowcy” or „rysie”.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-993 · derives from D-1090
-- **Verification:** invariants: terrain-drawing-numbers. No invariant and no test checks hovering and a tap as a real browser delivers them, or what the player does on the drawing other than a click. An agent compares a change with that part:
+- **Relations:** derives from D-993 · derives from D-1090 · derives from D-1595
+- **Verification:** invariants: terrain-drawing-numbers. No invariant and no test checks hovering, a tap and the pan of the world of a journey as a real browser delivers them, or what the player does on the drawing other than a click and that pan. An agent compares a change with that part:
   - complies: in a browser, hovering a tile marks its row in the list of revealed tiles, and hovering that row marks the tile, while the tab „Teren” of the area under the world on the screen of a map run is picked (D-311); in a browser with touch at a page area 360 px wide, a tap with a finger on a revealed tile marking its row in that list and the line under the drawing giving its numbers, and a tap elsewhere taking the mark off
   - violates: a double click or a drag on a tile that sends the character there or changes the program; a tap on a tile in a browser with touch that leaves its row unmarked, or a mark that stays after a tap elsewhere
 - **Origin:** none
@@ -13764,7 +13806,7 @@ world, which may show the chronicle instead, so the line under the drawing keeps
 the program while the player writes. That area stands under the world, with the drawing of the map
 and the line of a tile above it, so the program keeps the wider column and the open panel of a rule
 takes no room from the tabs. Accepted with it: in a low window, such as 1280 × 720 px, the area
-begins below the lower edge of the window and has to be scrolled to. The furnace is seen from the entry, so the drawing gives the player the one fixed place of the map, and its minutes stand in the list as those of a campfire do. Those fed are a second fixed place seen from the entry, so the drawing gives it as it gives the furnace.
+begins below the lower edge of the window and has to be scrolled to. The furnace is seen from the entry, so the drawing gives the player the one fixed place of the map, and its minutes stand in the list as those of a campfire do. Those fed are a second fixed place seen from the entry, so the drawing gives it as it gives the furnace. The world of a journey has no bounds, so on a phone its drawing is larger than the screen, and the player moves it to see the rest.
 *Rejected:* the grid drawn without the list and its numbers — the player would write that condition
 without seeing the number it compares; numbers written into the tiles — unreadable where a tile
 holds several resources (four in Las); the area of the list and the
@@ -14513,7 +14555,7 @@ setting for reduced motion the cell does not shake and the text stands still and
 
 While a warm meal lasts (D-58) on a map that cools the body and slows that cooling, the explanation of temperature ends with „Po ciepłym posiłku ciało jeszcze przez {n} min stygnie o 50 % wolniej.”, {n} being the minutes left, and the fall of temperature it gives counts the meal. Where the worn clothing alone takes away the cap of D-58, so that the meal slows nothing, the explanation says nothing of the meal.
 
-While a dish works (D-1023), the explanation of satiety for the soup and that of temperature for the brew name it, its minutes left and by how much it slows hunger or cooling. The explanation of temperature says nothing of the brew on a map that does not cool the body, or where the worn clothing and a warm meal take away the cap of D-58 without it, and what it says of the brew stands before the sentence of a warm meal, which stays last.
+While a dish works (D-1023), the explanation of satiety for the soup and that of temperature for the brew name it, its minutes left and by how much it slows hunger or cooling. The explanation of temperature says nothing of the brew on a map that does not cool the body, or where the worn clothing and a warm meal take away the cap of D-58 without it, and what it says of the brew stands before the sentence of a warm meal, which stays last. D-1027 gives the other dishes.
 
 - **Scope:** browser-view
 - **Based on:** none
@@ -14644,14 +14686,20 @@ While a dish works in a map run (D-1023), a second line stands under the note of
 
 „Gulasz” stands under health in the same way, as „gulasz {n} min”, and the explanation of health names the dish, its minutes left and that „Uderz” deals 4 more damage.
 
+„Pemikan” stands under satiety in the same way, as „pemikan {n} min”, and the explanation of satiety names it, its minutes left and by how much it slows hunger, as it names the soup.
+
+„Polewka ziołowa” stands under health in the same way, as „polewka {n} min”. The explanation of health keeps the rate of the return it gives without the dish and adds the sentence „Polewka ziołowa działa jeszcze przez {n} min i dodaje do tego powrotu 0,2 na minutę.”, its number following the game's data.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-337 · derives from D-1023 · derives from D-450
-- **Verification:** none
+- **Verification:** No invariant and no test checks that the number in the sentence of „polewka ziołowa” follows the game's data. An agent compares a change with that part:
+  - complies: the data making the broth return health three times as fast and the sentence of the explanation then adding 0,1 a minute
+  - violates: „0,2” written as text in the view, so that it stays when the numbers of the broth in the data change
 - **Origin:** none
 
 *Rationale:* The player sees beside each value the dish that slows it and how long it still does, and keeps the minutes until hunger or cold. That the dish is shown so, with the condition „Działanie potrawy” (D-376), is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed. A dish stands at the value it acts on, so the new one stands at nature energy.
-*Rejected:* the note alone, with no condition — a rule to eat the brew when the previous one stopped working cannot be written; for the words and the place of the line, what was weighed is unknown; for the line of „Grzyby z jagodami”, what was weighed is unknown; for the place of the line of „gulasz”, what was weighed is unknown.
+*Rejected:* the note alone, with no condition — a rule to eat the brew when the previous one stopped working cannot be written; for the words and the place of the line, what was weighed is unknown; for the line of „Grzyby z jagodami”, what was weighed is unknown; for the place of the line of „gulasz”, what was weighed is unknown; for the lines and the sentences of „pemikan” and „polewka ziołowa”, what was weighed is unknown.
 
 ### D-1096 — How does the explanation of temperature write a fraction?
 
@@ -14674,15 +14722,17 @@ In the computer layout (D-396) a small button „Powiększ”, at the right of t
 
 The window closes by „✕”, by Escape, by a second press of „Powiększ” and by a click outside it, which acts where it lands, and it closes too when the player leaves the screen of the map run, when the layout turns to the phone one and in the moment the end-of-run window (D-368) opens, while a discovery that stops the map run leaves it open. Only „Powiększ” opens it again, after the end-of-run window has closed too, and a closed window leaves no mark of the tile the cursor stood on in it.
 
-In the phone layout there is no button and no window: the drawing of the map takes the width of its card in its proportions, no higher than stands whole on the screen with the line of a tile under the bar of the tabs that sticks to its top.
+In the phone layout there is no button and no window: the drawing of the map takes the width of its card in its proportions, no higher than stands whole on the screen with the line of a tile under the bar of the tabs that sticks to its top. The world of a journey stands there in a frame in which the player pans it (D-1595).
+
+On a journey the window shows the whole discovered world (D-1476) and always fits all of it, and a tile in it has an upper size limit.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-19 · derives from D-311 · derives from D-396 · derives from D-368
+- **Relations:** derives from D-19 · derives from D-311 · derives from D-396 · derives from D-368 · derives from D-1476 · derives from D-1595
 - **Verification:** No invariant and no test checks the place and the look of the button and of the window,
   the sizes of the window and of the drawings in both layouts, the pace of the map run with the window
-  open, that a discovery leaves it open, or that a click outside it acts where it lands. An agent compares
-  a change with that part:
+  open, that a discovery leaves it open, that a click outside it acts where it lands, or that the window of
+  a journey always fits the whole world. An agent compares a change with that part:
   - complies: at a page area of 1280 × 720 px the window of a map of 6 × 6 tiles showing the whole drawing
     and the line of the tile under the cursor with nothing to scroll, and at a page area 360 px wide the
     drawing as wide as the content of its card
@@ -14690,8 +14740,8 @@ In the phone layout there is no button and no window: the drawing of the map tak
     one; on a phone held upright a drawing so high that the line of a tapped tile is off the screen
 - **Origin:** none
 
-*Rationale:* the drawing stands in a narrow column of the computer layout, where the icons of a larger map are small, and a window leaves the backpack and the gear their room. The window takes the middle of the screen as „Autorzy grafiki” does, and a click outside it acts where it lands, as at the other blocks over the screen. A discovery leaves it open, since discoveries are frequent in a new game and the map would go while the player looks at it, while the end of the map run closes it, so that the window of the end is seen. The height of the phone drawing leaves room for the line of a tile, so that the numbers of a tapped tile need no scroll. Accepted with it: the window covers the scene and part of the program; „Pauza” or a change of the pace closes it, being a click outside; after a discovery the time stands while the window may cover part of the bar with „Wznów”.
-*Rejected:* the button widening the drawing in its place — the backpack and the gear have less room; the window over the left column, with the whole program in sight — a new kind of place of a window, which the game has not, and less room for the map; the window closing only by „✕”, Escape or the button — an exception from the rule of the look and a new option of the shared block; a magnifier alone on the button — the magnifier means search today, so it would mean two things; a new icon of enlarging — the human has to pick it and the task would wait; on a phone the same window as a sheet from the bottom — one more touch for icons about 1 px larger, and a scroll of the page closes a sheet; the phone drawing left as it was — empty room at its sides on the smaller maps; the height limit on the drawing alone — a scroll to see the numbers of a tapped tile; both the end and a discovery closing the window — the map goes while it is looked at, and discoveries are frequent in a new game; neither closing it, the window of the end waiting under the map — the player may not notice that the character died.
+*Rationale:* the drawing stands in a narrow column of the computer layout, where the icons of a larger map are small, and a window leaves the backpack and the gear their room. The window takes the middle of the screen as „Autorzy grafiki” does, and a click outside it acts where it lands, as at the other blocks over the screen. A discovery leaves it open, since discoveries are frequent in a new game and the map would go while the player looks at it, while the end of the map run closes it, so that the window of the end is seen. The height of the phone drawing leaves room for the line of a tile, so that the numbers of a tapped tile need no scroll. Accepted with it: the window covers the scene and part of the program; „Pauza” or a change of the pace closes it, being a click outside; after a discovery the time stands while the window may cover part of the bar with „Wznów”. On a journey the window is the one place that shows the whole way at once, so it never scrolls, and a small world at the start of a journey does not grow to a few tiles that fill it. Accepted with it: the larger the world of a journey, the smaller its tiles in the window.
+*Rejected:* the button widening the drawing in its place — the backpack and the gear have less room; the window over the left column, with the whole program in sight — a new kind of place of a window, which the game has not, and less room for the map; the window closing only by „✕”, Escape or the button — an exception from the rule of the look and a new option of the shared block; a magnifier alone on the button — the magnifier means search today, so it would mean two things; a new icon of enlarging — the human has to pick it and the task would wait; on a phone the same window as a sheet from the bottom — one more touch for icons about 1 px larger, and a scroll of the page closes a sheet; the phone drawing left as it was — empty room at its sides on the smaller maps; the height limit on the drawing alone — a scroll to see the numbers of a tapped tile; both the end and a discovery closing the window — the map goes while it is looked at, and discoveries are frequent in a new game; neither closing it, the window of the end waiting under the map — the player may not notice that the character died; for the window of a journey, what was weighed is unknown.
 
 ### D-1264 — How does the player see what each side has left in a fight?
 
@@ -15658,12 +15708,12 @@ The still picture shows the layout of the first map of its kind in the order of 
 
 An error in the scene's own code ends the same way and leaves the rest of the screen working, and the scene is tried again only at the next entry to the screen of a map run.
 
-A journey shows in the place of its scene what a map run shows there, the still picture being that of the kind of place of the land of the character's tile, and an error in the scene's own code ends there the same way.
+A journey shows in the place of its scene what a map run shows there, the still picture being that of the kind of place of the land of the character's tile, and an error in the scene's own code ends there the same way. At a border of two lands that still picture changes at once.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-550 · derives from D-314
-- **Verification:** No invariant and no test checks that a journey whose scene cannot be drawn shows the still picture and the sentence, how an error in the scene's own code ends there, or that the game keeps no second scene.
+- **Verification:** No invariant and no test checks that a journey whose scene cannot be drawn shows the still picture and the sentence, that the still picture changes at once at a border, how an error in the scene's own code ends there, or that the game keeps no second scene.
   For the look of what stands in the place of the scene, an agent compares a change with the part no invariant
   and no test holds:
   - complies: the sentence on the background of the card; on the first map of a kind, the still picture showing the same things in the same places as the scene; on a later map of the kind, the picture of the first
@@ -15671,7 +15721,7 @@ A journey shows in the place of its scene what a map run shows there, the still 
 - **Origin:** none
 
 *Rationale:* the game is computed apart from its picture, so a missing picture is no reason to stop it, and a second scene would have each action drawn twice. The sentence is true both where the browser never draws the scene and where it loses it for a while, and at a pause and after a death too. The state of the map run is read from the rest of the screen, so nothing of it is laid over the still picture. The picture is in the full light of the day, since the light stands in no file (D-315). Accepted with it: such a player loses the animations the earlier scene gave and sees a map at night in the light of the day and without its weather, and on a device that never draws the scene „now” promises an animation that does not come.
-*Rejected:* the earlier scene kept as a spare — every new action would be drawn twice; a sentence that this device shows no animation — untrue where the browser loses the scene for a while, and the player may think the map run stands; that sentence with another that the map run goes on — the first untrue in the same case, the second untrue at a pause and after a death; the still picture kept until the game is opened again — simpler, but the player loses the animation and does not know that a reload brings it back; a still picture for each map — nothing changes place when the scene comes, but 28 more pictures stand in the code of the game, by estimate 400 kB, 300 kB compressed; for an error in the scene's own code and for nothing laid over the still picture: unknown.
+*Rejected:* the earlier scene kept as a spare — every new action would be drawn twice; a sentence that this device shows no animation — untrue where the browser loses the scene for a while, and the player may think the map run stands; that sentence with another that the map run goes on — the first untrue in the same case, the second untrue at a pause and after a death; the still picture kept until the game is opened again — simpler, but the player loses the animation and does not know that a reload brings it back; a still picture for each map — nothing changes place when the scene comes, but 28 more pictures stand in the code of the game, by estimate 400 kB, 300 kB compressed; for the still picture at a border: none considered; for an error in the scene's own code and for nothing laid over the still picture: unknown.
 
 ### D-552 — What stands in the place of the scene until its pictures have loaded?
 
@@ -15680,7 +15730,8 @@ Until the pictures the scene needs for the map have loaded, the still picture of
 Where some of the scene's pictures do not load, the game asks once more for the missing ones, and no sentence stands meanwhile. Where that fails too, the player sees the still picture with the sentence, as D-551 gives, and the game tries to load the pictures again at the next entry to the screen of a map run.
 
 All of this holds on the screen of a journey too, the kind of place being that of the land of the
-character's tile (D-551).
+character's tile (D-551). The scene of a journey asks at the start for the pictures of every land and
+comes once all of them have loaded, so that none is fetched at a border.
 
 - **Scope:** browser-view · build-tools
 - **Based on:** none
@@ -15693,7 +15744,7 @@ character's tile (D-551).
 - **Origin:** none
 
 *Rationale:* the pictures of the scene take a moment to load, and a sentence about a missing animation would then flash at the opening of the game with no reason. A still picture that came by a request of its own could be late or lost exactly when the connection is poor. One more try keeps a short loss of the connection from taking the animation away for the whole map run, and the sentence after it tells a broken connection from a slow one. Accepted with it: one small picture that is missing takes the whole animation away until the next entry; the code of the game grows by the twelve still pictures, which the player downloads at every opening of the game, since the server forbids the browser to keep the game's files; on the maps that are not the first of their kind the things of the landscape change place when the scene comes, and a map at night darkens then.
-*Rejected:* for pictures that do not load: the still forest with no sentence, as while they load — the least code, but the player does not know whether the game works and does not tell a slow connection from a broken one; the scene started with what has loaded, the missing thing not seen — the character may bend over nothing or be missing itself, so it would have to be settled which pictures the scene does not start without. For how the still picture reaches the player: a picture asked for at the entry to a map, one for each kind — on a poor connection the place of the scene is empty exactly when the picture is needed, and the change of place stays all the same; the browser composing the picture from the layout of the map and small drawings in the game's code — nothing changes place, but the drawings of every place stand in the code and there is a second way of drawing a landscape, against the sense of D-551, which keeps no second scene; a picture for each map — the cost D-551 gives. For what stands while the pictures load: unknown. For the sentence on a journey, what was weighed is `unknown`.
+*Rejected:* for pictures that do not load: the still forest with no sentence, as while they load — the least code, but the player does not know whether the game works and does not tell a slow connection from a broken one; the scene started with what has loaded, the missing thing not seen — the character may bend over nothing or be missing itself, so it would have to be settled which pictures the scene does not start without. For how the still picture reaches the player: a picture asked for at the entry to a map, one for each kind — on a poor connection the place of the scene is empty exactly when the picture is needed, and the change of place stays all the same; the browser composing the picture from the layout of the map and small drawings in the game's code — nothing changes place, but the drawings of every place stand in the code and there is a second way of drawing a landscape, against the sense of D-551, which keeps no second scene; a picture for each map — the cost D-551 gives. For what stands while the pictures load: unknown. For the sentence on a journey, what was weighed is `unknown`; for the pictures of every land at the start: none considered.
 
 ### D-553 — Where do the colours and strengths of the scene's light stand?
 
@@ -15765,6 +15816,8 @@ The layout of a map whose data place a furnace also keeps clear the place where 
 
 The layout of a map with those fed (D-1090) also keeps clear the place where the scene draws them and the place of the character beside them, in the way of the place of a furnace, and no other layout has to.
 
+A land of a journey takes the layout, the hour and the weather of the first map of its own kind of place, Las those of „Las”, Pustkowie those of „Pustkowie” and Martwa strefa those of „Martwa strefa”.
+
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-314 · derives from D-322 · derives from D-349 · derives from D-1097
@@ -15773,8 +15826,8 @@ The layout of a map with those fed (D-1090) also keeps clear the place where the
   - violates: a layout drawn at random at each entry; a rock that a player would take for a stone to gather
 - **Origin:** none
 
-*Rationale:* a list placed by hand lets one tree be moved where it hides something or gives no point for a plaque, and a further map of a kind comes by data alone. A size written at an element would have to be set anew at every change of the perspective, while a size that follows from the place changes in one place for all landscapes and for the still pictures alike (D-551). The room is left for eight because each of the eight resources has a prop with a place of its own (D-720), and a prop hidden by a rock is a thing the player cannot see the character gather. Accepted with it: a layout set by hand for each map; standing things have their place behind the props alone; a map whose landscape is an exception holds fewer props. Few maps have a furnace, so the layouts of the others keep the things they have there. Few maps have somebody to feed, so the layouts of the others keep the things they have there.
-*Rejected:* unknown; for the place of the furnace, what was weighed is unknown; for the far strips at that place, what was weighed is unknown; for the place of those fed, what was weighed is unknown.
+*Rationale:* a list placed by hand lets one tree be moved where it hides something or gives no point for a plaque, and a further map of a kind comes by data alone. A size written at an element would have to be set anew at every change of the perspective, while a size that follows from the place changes in one place for all landscapes and for the still pictures alike (D-551). The room is left for eight because each of the eight resources has a prop with a place of its own (D-720), and a prop hidden by a rock is a thing the player cannot see the character gather. Accepted with it: a layout set by hand for each map; standing things have their place behind the props alone; a map whose landscape is an exception holds fewer props. Few maps have a furnace, so the layouts of the others keep the things they have there. Few maps have somebody to feed, so the layouts of the others keep the things they have there. The player meets in a land of a journey the view it knows from the map. Accepted with it: the lands bring no new view, and the time of day is the same in all of them.
+*Rejected:* unknown; for the place of the furnace, what was weighed is unknown; for the far strips at that place, what was weighed is unknown; for the place of those fed, what was weighed is unknown; for the lands of a journey: the same views each at another hour, Las on a morning with snow in the air, Pustkowie at dusk and Martwa strefa at sunset — after one step the morning turns into dusk, and Pustkowie is dark for many minutes; a deeper forest in the morning, Pustkowie in an afternoon of dust and Martwa strefa at dusk — the hour jumps too, and the green of Las on the drawing of the map of a journey fits its brown trunks less well.
 
 ### D-640 — How are the game's own characters and animals drawn?
 
@@ -16014,14 +16067,18 @@ A prop appears from transparent to full and vanishes the other way over 300 ms a
 
 The scene shows those fed on a map (D-1090) only while the character stands on their tile, at a place of their own, so that a campfire and the props of the resources that their map holds may stand there with them. Each of them has a picture for fed and one for hungry, which stand in the game's data, and shows the one its own satiety gives, whatever the satiety of the others.
 
+Each group of those fed has in the game's data background pictures of its own, or none, which stand behind it in the scene, and one with two states has a picture for no one of the group hungry and one for any of them hungry. Behind the residents of „Zbocze — chata” stands their hut, whose window shines and goes dark while any of them is hungry.
+
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-18 · derives from D-316 · derives from D-1090
-- **Verification:** none
+- **Verification:** No invariant and no test checks that the window of the hut shines while none of its residents is hungry and goes dark while any of them is. An agent compares a change with that part:
+  - complies: the window of the hut dark in the picture for any of them hungry
+  - violates: the two pictures of the hut swapped, so that its window shines while a resident is hungry
 - **Origin:** none
 
-*Rationale:* The scene shows the tile the character stands on, as it does with a furnace, a campfire and the props, and the drawing of the map shows where those fed are from elsewhere (D-19). A picture for each lets the player see who is hungry without reading a number.
-*Rejected:* unknown
+*Rationale:* The scene shows the tile the character stands on, as it does with a furnace, a campfire and the props, and the drawing of the map shows where those fed are from elsewhere (D-19). A picture for each lets the player see who is hungry without reading a number. The hut and its window belong to the residents as the log belongs to the wanderers, and a window that goes dark tells of hunger at a glance. Accepted with it: one more large drawing.
+*Rejected:* for the residents of the hut: a grandfather and a grandmother on the log with a granddaughter standing — very like the wanderers; for the rest, unknown.
 
 ### D-1300 — On which maps does the sky of the scene show stars, and do they move?
 
@@ -16116,7 +16173,7 @@ The candidate maps of a measured map are the maps that stand before it in the or
 
 Where a program names in its gear or its list „Zabierz” a thing that the craftsman alone makes, the stock brings out its ingredients in its place, by the recipes, down to things of another make, and the instrument makes it from them, none where one lacks; its piece takes the middle of each interval of its kind (D-472), with no branch and no chance.
 
-D-794 gives how the instrument enchants a named thing, D-1292 how it cooks a dish, D-982 whose runs give the stock and what leaves a program, D-956 how ore comes in.
+D-794 gives how it enchants a thing, D-1292 how it cooks a dish, D-982 whose runs give the stock and what leaves a program, D-956 how ore comes in, D-1352 how meat.
 
 - **Scope:** balance-tools
 - **Based on:** none
@@ -16335,6 +16392,21 @@ The list of items a map keeps out (D-187) holds for the entry alone, so the ingr
 
 *Rationale:* The stock is what a player gathers on the maps before a map and never a chest given from above (D-477), so a measurement with a dish also says whether the player can afford it. The player's cook works at the camp, as the player's craftsman does, so the instrument makes the dish itself as it makes a craftsman's thing, and before the cook is met there is nobody to cook. Accepted with it: the measurement does not see the branches of a grown cook, so a dish may cost more there than it costs the player. That is an answer of the agent that advises the author of the game, given in his name, which he has not confirmed.
 *Rejected:* the dishes given for nothing — the measurement does not check whether the player can afford them.
+
+### D-1352 — How does the balance instrument bring out the meat that a program's list „Zabierz” asks for?
+
+Where the list that a stock is to bring out (D-477) asks for meat, itself or as an ingredient of a dish (D-1292), the meat counts as the carcasses of the one kind that gives the fewest pieces of it, by the numbers that the game's data give „Opraw”, rounded up, with no branch and no chance. A stock run of a candidate that is measured with the cook, and whose map has a creature that leaves such a carcass, brings that carcass out beside what the list „Wynieś” of its program names, and the instrument dresses the carcasses of the stock into meat before it cooks a dish. Save for the supplier of a fed attempt, a list that asks for no meat in either way is brought out as if this rule did not stand.
+
+The runs of the supplier of a fed attempt (D-477) bring such carcasses out by the same rule for the meat of the list, and beside them for the meat that the program of its candidate takes on its own list „Zabierz”, itself or as an ingredient of a dish, up to the fill target, whatever the list that the stock is to bring out asks for.
+
+- **Scope:** balance-tools
+- **Based on:** none
+- **Relations:** derives from D-438 · derives from D-477 · derives from D-480 · derives from D-1292 · derives from D-1311 · narrows D-952
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* The stock is what a player gathers on the maps before a map and never a chest given from above (D-477), so the meat of a dish has to come from a beaten animal. A carcass comes only where the list „Wynieś” asks for it (D-480), and no program of a map before „Pustkowie — rozbity wóz” asks for one, so without this rule „pemikan” never reaches the stock of that map. The supplier of a fed attempt fills what its candidate's own program takes (D-477), so where that program takes meat or a dish of it, its carcasses come back also for a list without meat; otherwise the rule acts for lists with meat alone, and the results of the other maps do not move by it. One kind of carcass keeps one count for a list, and the one with the fewest pieces always gives enough. Accepted with it: a map whose creatures leave only a carcass with more pieces gives no meat. Accepted as well: the instrument dresses without the branches of a grown cook, so the meat may cost more there than it costs the player.
+*Rejected:* unknown
 
 ## Judging a program
 
@@ -17816,16 +17888,63 @@ The marks of a journey are kept with the journey, apart from those of a map run,
 
 ### D-1476 — What does the drawing of the map of a journey show?
 
-The drawing of the map of a journey holds the revealed tiles, one ring of unrevealed tiles around them and the tile the character is on, however far from those. That tile stays unrevealed, and the drawing is as large as holds every tile it draws, that of the camp among them.
+On a journey the small drawing of the map shows the surroundings of the character, with an arrow to the camp and the distance, and „Powiększ” shows the whole discovered world with its lands. The phone layout shows the whole in the tab that holds the drawing of a game map.
+
+The small drawing shows all tiles up to 3 steps from the character, with the character in its middle, and the arrow to the camp stands while the camp is farther than 3 steps.
+
+The drawing of the whole discovered world holds the revealed tiles, one ring of unrevealed tiles around them and the tile the character is on, however far from those. That tile stays unrevealed, and the drawing is as large as holds every tile it draws, that of the camp among them.
 
 - **Scope:** browser-view
 - **Based on:** none
-- **Relations:** derives from D-1166
+- **Relations:** derives from D-1166 · derives from D-396 · derives from D-1420
 - **Verification:** none
 - **Origin:** none
 
-*Rationale:* A way leads over unrevealed tiles, so a character may stand far past the ring, and a player who watches the journey is to see where it is. Accepted with it: the farther the character, the smaller the tiles of the drawing.
-*Rejected:* unknown
+*Rationale:* Tens of tiles from the camp a drawing of the whole world shows neither what lies beside the character nor the way back, so the player has both at every moment in the small drawing and the whole journey on demand. Nearer than that the campfire of the camp is in sight, and the arrow would say nothing more. A way leads over unrevealed tiles, so a character may stand far past the ring, and a player who watches the journey is to see where it is. Accepted with it: the icons of the small drawing are small; the farther the character, the smaller the tiles of the whole world in the window.
+*Rejected:* the small drawing up to 2 steps from the character, 19 tiles — larger icons, but little is seen, and the player reaches for „Powiększ” more often; for what the whole world holds, what was weighed is unknown.
+
+### D-1490 — What landscape does the scene show on a journey?
+
+On a journey the scene shows the landscape of the land the character stands in, each land with one landscape, one time of day and one weather, and at a border the picture passes gently into the next.
+
+At a border one picture passes into the other over a second and a half, the same at every pace of the journey, from the moment the character stands on the tile of the new land. Only the background, the light and the weather change, and the character and the things by it stay sharp the whole time. After a load, after a return to the screen and under reduced motion the landscape of the land stands at once.
+
+- **Scope:** browser-view · simulation
+- **Based on:** none
+- **Relations:** derives from D-314 · derives from D-317 · derives from D-620 · derives from D-1161
+- **Verification:** No invariant and no test checks how the passage looks, that the character and the things by it stay sharp in it, and that nothing in it jumps, empties or flashes. An agent compares a change with that part:
+  - complies: half way over a border the trees of both lands seen through each other, and the character before them as sharp as before the step
+  - violates: a character that fades with the forest; the empty sky of the page seen between two lands; a passage at 2× twice as fast as at 1×
+- **Origin:** none
+
+*Rationale:* A player sees at a glance which land the character is in, and a border crossed in a gentle passage is a part of the way and not a cut. The passage is shorter than the shortest step, so it ends before the next tile. Accepted with it: for a moment the trees of both lands are seen at once.
+*Rejected:* for the passage at a border: a fog that covers the view and uncovers the next — for about half a second the background is hardly seen, and it looks like a weather the game does not have; the next land coming from the right — the most work, and a seam to be seen between two skies. For what stands at once: none considered.
+
+### D-1491 — What becomes of the passage at a border when a journey stops?
+
+At a discovery and at a death the passage at a border ends during the stop, together with the effect of that moment. „Wznów” pressed earlier cuts the effect and leaves the passage to run on to its end, and „Pauza” holds it midway, from where „Wznów” goes on.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-1490 · narrows D-322
+- **Verification:** none
+- **Origin:** none
+
+*Rationale:* A journey stops most often on the first tile of a land the player has not seen, where the passage has just begun, and the last picture of the stop is to show the land the discovery speaks of. Accepted with it: for a moment something beside the effect moves while time stands still, which otherwise only a camera on its way back from a fight does.
+*Rejected:* the new landscape at once — the jump returns exactly at the first entry to a land; a passage that waits for „Wznów” — the game speaks of a discovery in Pustkowie while the picture shows Las; for „Pauza”: none considered.
+
+### D-1595 — How does the player of the phone layout see a world of a journey larger than the screen?
+
+In the phone layout (D-396) the player pans the world of a journey with a finger in its frame, to the side too, and „Pokaż postać” returns to the character.
+
+- **Scope:** browser-view
+- **Based on:** none
+- **Relations:** derives from D-1476
+- **Verification:** No invariant and no test checks the pan as a real browser carries out the move of a finger.
+- **Origin:** none
+
+*Rationale:* The tiles keep one size, at which their icons are sharp, so beside the character the player always sees what lies there, and a finger leads to the rest. Accepted with it: in a long journey the whole world is not seen at once on a phone, and the phone layout has a third thing that scrolls to the side.
+*Rejected:* the whole world always drawn to the width of the phone, with no panning — tens of tiles from the camp a thin line is left, and what lies beside the character is not seen.
 
 ### D-1510 — When several opponents can attack on the tile of a journey, whose attack comes?
 
