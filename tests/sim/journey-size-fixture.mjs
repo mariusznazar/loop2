@@ -73,10 +73,16 @@ export const worstOf = (journey, minutes) =>
     WALKS.map((walk) => largest(seed, walk, journey, minutes)),
   ).reduce((most, each) => (each.size > most.size ? each : most));
 
-/** A step of 1 minute, an exploration of 7 minutes that reveals the six tiles around too, and three steps between stops, so that almost every revealed tile is new. */
+/**
+ * A step of 1 minute, an exploration of 7 minutes that reveals the six tiles around too, and three steps
+ * between stops, so that almost every revealed tile is new.
+ */
 const WORST = { stride: 3, step: 1, explore: 7, around: true };
 
-/** The worst journey that gathers nothing, and the one that takes the whole stock of up to four resources, a minute for each. */
+/**
+ * The worst journey that gathers nothing, and the one that takes the whole stock of up to four resources,
+ * a minute for each.
+ */
 export const EXPLORING = { ...WORST, gather: () => {} };
 export const GATHERING = {
   ...WORST,

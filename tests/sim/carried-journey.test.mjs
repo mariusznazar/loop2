@@ -15,7 +15,10 @@ const ULA = 4;
 const BEFORE = { satiety: 88.5, natureEnergy: 33 };
 const CHEST_CAPACITY = 60;
 
-/** `WITH_JOURNEY` carried, with `change` applied to its journey and its game; the load takes the game it gives. */
+/**
+ * `WITH_JOURNEY` carried, with `change` applied to its journey and its game; the load takes the game it
+ * gives.
+ */
 function carried(change = () => {}) {
   const document = structuredClone(WITH_JOURNEY);
   const { game } = document;
@@ -229,6 +232,36 @@ test("a death of a journey nobody settled is settled first: one use, the gear ba
   assert.deepEqual(held(answer.state.team.chest.pieces), {});
   assert.deepEqual(campOf(answer), BEFORE);
   assert.deepEqual(answer.report.lost, []);
+});
+
+// Catches the death of the journey read against the uses from before the death of the map run.
+// invariant: death-settled-once
+// decision: D-546 "What this decision says of a manual map run that ended, of its death not yet settled, of its copy and of an outing of a lost character holds for a journey too."
+test("of two deaths nobody settled that of the map run comes first: with one use left the character of the journey comes back bare, and its gear is no loss of the carrying", () => {
+  const both = (usesSpent) =>
+    carried((journey, game) => {
+      for (const outing of [journey, game.run])
+        endedBy(outing, { death: { minute: outing.minute, cause: "cold" } });
+      for (const key of ["paused", "discovery", "realMsCarry"])
+        delete game.run[key];
+      Object.assign(game, { paused: false, discovery: null, realMsCarry: 0 });
+      game.team.resurrectionUsesSpent = usesSpent;
+      game.team.resurrectionNextReturnAtMs = NOW + 1;
+      // Gear nobody knows any more is named as lost only where the gear comes back.
+      journey.character.gear.offHand = "lostShield";
+    });
+  const namesShield = ({ report }) =>
+    report.lost.some(({ name }) => name === "lostShield");
+
+  const twoLeft = both(1);
+  assert.equal(twoLeft.state.team.resurrectionUsesSpent, 3);
+  assert.equal(ulaOf(twoLeft).gear.head, "fiberCap");
+  assert.equal(namesShield(twoLeft), true);
+
+  const oneLeft = both(2);
+  assert.equal(oneLeft.state.team.resurrectionUsesSpent, 3);
+  assert.equal(ulaOf(oneLeft).gear.head, null);
+  assert.equal(namesShield(oneLeft), false);
 });
 
 // invariant: saved-game-reader

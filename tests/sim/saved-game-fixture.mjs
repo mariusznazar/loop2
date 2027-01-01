@@ -293,17 +293,16 @@ export const JOURNEY = {
 
 /**
  * The document of the current version, with every optional branch the game state has, so that a test of
- * the load changes a place that is there: a manual map run, a journey, an earning loop and a report, one of
- * whose loops waited, with the switch „Czekaj na komplet”; a camp program, the two assignments of a
- * character and the camp with its cooking, working dish and embers; the lantern with its action and
- * uses, the stop for lack of nature energy, the archetypes that left their first tool, the dishes, the
- * generators of the cooking and of the dressing and a program that cooks; the player's functions, two
- * uses of one, those in the copy of a map run and its base, with the counts and a fault of their rules, their variables of
- * both kinds, the marks of those and the values of the uses, a gone thing among them. The furnace of a
- * map run and those fed with their counts stand empty here and are filled in `saved-game-documents.mjs`. It holds
- * no journey: `WITH_JOURNEY` does.
- * No saved game state of version 50 exists on any server yet, so this document and `HEADQUARTERS` are
- * rewritten without another raise while the version takes its new fields
+ * the load changes a place that is there: a manual map run, two earning loops and a report, one of whose
+ * loops waited, with the switch „Czekaj na komplet”; a camp program, the two assignments of a character
+ * and the camp with its cooking, working dish and embers; the lantern with its action and uses, the stop
+ * for lack of nature energy, the archetypes that left their first tool, the dishes, the generators of the
+ * cooking and of the dressing and a program that cooks; the player's functions, two uses of one, those in
+ * the copy of a map run and its base, with the counts and a fault of their rules, their variables of both
+ * kinds, the marks of those and the values of the uses, a gone thing among them. The furnace of a map run
+ * and those fed with their counts stand empty here and are filled in `saved-game-documents.mjs`. It holds
+ * no journey: `WITH_JOURNEY` does. No saved game state of version 50 exists on any server yet, so this
+ * document and `HEADQUARTERS` are rewritten without another raise while the version takes its new fields
  * (`guidelines/coding-saved-game.md`).
  */
 export const DOCUMENT = {

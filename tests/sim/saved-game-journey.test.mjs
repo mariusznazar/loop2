@@ -14,6 +14,7 @@ import {
 import {
   isRevealed,
   readJourneyWorld,
+  revealedTile,
   takeJourneyPieces,
 } from "../../dist/browser/sim/journey-world.js";
 import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
@@ -347,6 +348,8 @@ test("a character on a tile not revealed and more pieces missing than the tile h
   const bare = edited(({ world }) => (world.missing[0][2] = 500));
   const loaded = loadSavedGame(bare);
   assert.equal(loaded.ok, true);
+  const tile = revealedTile(loaded.state.journey.world, { q: 1, r: 0 });
+  assert.equal(tile.resources.find(({ id }) => id === "stick").stock, 0);
   const taken = takeJourneyPieces(
     loaded.state.journey.world,
     { q: 1, r: 0 },

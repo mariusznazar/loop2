@@ -1,5 +1,6 @@
 // The closing of the outings of a carried saved game (D-546): the manual map run, the journey and the
-// earning loops of a document give back their gear and their backpacks, or end, before the carried team is made.
+// earning loops of a document give back their gear and their backpacks, or end, before the carried team
+// is made.
 import { gearSlots, newBackpack, newGear, newGearPieces } from "./character.js";
 import { addedUpTo } from "./carried-numbers.js";
 import {
@@ -41,9 +42,9 @@ import type {
 import { newWear } from "./wear.js";
 
 /**
- * What the closing does with the manual map run or the journey: `goesOn` gives everything back, `death` settles a
- * death and `completion` a first completion that wait for it, `over` is an end already settled or a
- * completion of a map solved before, which has nothing to settle, and `unreadable` an end nobody can
+ * What the closing does with the manual map run or the journey: `goesOn` gives everything back, `death`
+ * settles a death and `completion` a first completion that wait for it, `over` is an end already settled
+ * or a completion of a map solved before, which has nothing to settle, and `unreadable` an end nobody can
  * tell; the last two give nothing back.
  */
 type RunFate =
@@ -196,8 +197,9 @@ export function teamBesideOutings(
 }
 
 /**
- * The manual run or the journey with the name its copy's program has in the document in place of the deleted name it
- * lacks, so that the copy of a program the reader loses is still named after it (D-169, D-546).
+ * The manual run or the journey with the name its copy's program has in the document in place of the
+ * deleted name it lacks, so that the copy of a program the reader loses is still named after it (D-169,
+ * D-546).
  */
 function withProgramName(run: unknown, programs: unknown): unknown {
   const copy = ownField(run, "copy");

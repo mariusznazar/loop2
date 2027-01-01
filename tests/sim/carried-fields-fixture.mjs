@@ -52,7 +52,10 @@ function changesWithout(document, path, whole) {
   return !isDeepStrictEqual(answer, whole);
 }
 
-/** The places of `document` to take out: with a journey those of the journey, since another document has the others. */
+/**
+ * The places of `document` to take out: with a journey those of the journey, since another document has
+ * the others.
+ */
 const placesToTakeOut = (document) =>
   placesIn(document).filter(
     ([, part]) => document.game.journey === undefined || part === "journey",

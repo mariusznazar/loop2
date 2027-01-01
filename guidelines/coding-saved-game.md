@@ -275,15 +275,20 @@ coś spoza nich, choć dane gry to znają (D-992). Zdjęcie czegoś z tych list 
 więc odrzucić zapisy, które to trzymają, a czytnik kończy wtedy przebieg mapy,
 podróż i pętle (D-546).
 
+W podróży wczytanie porównuje brakujące sztuki kafelka z rzeczami, które kładzie na nim
+ziarno według `src/browser/sim/data/lands.ts` (D-213, D-1168). Zmiana, po której ziarno
+kładzie na kafelkach co innego, podnosi więc wersję zapisu.
+
 Niczego innego z danymi gry nie porównuje (D-213); warunek programu czyta
 `checkStoredProgram` po rodzaju, typie liczby i identyfikatorze miejsca, tym
 samym odczytem, którym edytor czyta warunek, którego edycja nie ruszyła (D-376,
 D-459). Stan ponad limitem z danych znaczy
 pełne albo wyczerpane, a limitu pilnuje symulacja w chwili ruchu (D-386).
 Zmiana balansu i innych danych nie podnosi więc wersji sama (poza dodaniem albo
-usunięciem zwykłej czynności i poza zmianą, po której stary dokument opisuje
+usunięciem zwykłej czynności, poza zmianą tego, co ziarno kładzie na kafelkach
+podróży, i poza zmianą, po której stary dokument opisuje
 grę, jakiej reguły już nie robią; te ją podnoszą) i nie każe odrzucić dokumentu
-bieżącej wersji, chyba że zmienia to, co według akapitu wyżej wczytanie czyta
+bieżącej wersji, chyba że zmienia to, co według akapitów wyżej wczytanie czyta
 z danych: dokument bieżącej wersji, który po takiej zmianie przestaje się z tym
 zgadzać — na przykład nazywa identyfikator, jakiego dane już nie mają — dostaje
 odmowę z powodem `shape` i trafia do czytnika z D-206, który przenosi z niego to,

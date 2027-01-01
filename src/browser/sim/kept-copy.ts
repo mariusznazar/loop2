@@ -17,8 +17,8 @@ export const KEPT_FROM = {
 export type KeptFrom = keyof typeof KEPT_FROM;
 
 /**
- * The list after the copy of a closed map run or journey was kept, and the name of the new program, if one was made. The
- * functions stand in it only where the copy brought new ones.
+ * The list after the copy of a closed map run or journey was kept, and the name of the new program, if
+ * one was made. The functions stand in it only where the copy brought new ones.
  */
 export type KeptCopy = FunctionList & {
   programs: SavedProgram[];

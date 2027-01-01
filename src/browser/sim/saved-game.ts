@@ -552,7 +552,10 @@ function ruleCounts(value: unknown): Record<RuleId, number> {
   return counts;
 }
 
-/** Refuses counts that do not hold each rule of `counted`, a program without its functions, once and no other. */
+/**
+ * Refuses counts that do not hold each rule of `counted`, a program without its functions, once and no
+ * other.
+ */
 function agreeCountsWithRules(
   counts: Record<RuleId, number>,
   counted: Program,
@@ -2394,7 +2397,10 @@ function earningLoop(
   };
 }
 
-/** The earning loops by character, none of them one of `away`, those in the manual map run or on the journey. */
+/**
+ * The earning loops by character, none of them one of `away`, those in the manual map run or on the
+ * journey.
+ */
 function earningLoops(
   value: unknown,
   records: Records,
@@ -2408,7 +2414,10 @@ function earningLoops(
   return loops;
 }
 
-/** What each stopped earning loop paid, by character; such a character has no earning loop, no manual map run and no journey. */
+/**
+ * What each stopped earning loop paid, by character; such a character has no earning loop, no manual map
+ * run and no journey.
+ */
 function stoppedLoops(
   value: unknown,
   records: Records,

@@ -190,10 +190,10 @@ function deposited(team: Team, goods: readonly Goods[]): ClosedOutings {
 
 /**
  * Ends the manual map run, the journey and the earning loops of `state` at the real moment `nowMs`. The
- * caller drops them; the state given is not changed. Room in the chest goes first to
- * `given`, the gear that finds no place on a character, and to the gear of a slot the player changed
- * since a run started, then to the backpack of the manual run, then to that of the journey, then to those
- * of the loops in the team's order. An outing of a character the team does not list pays nothing and gives its gear and
+ * caller drops them; the state given is not changed. Room in the chest goes first to `given`, the gear
+ * that finds no place on a character, and to the gear of a slot the player changed since a run started,
+ * then to the backpack of the manual run, then to that of the journey, then to those of the loops in the
+ * team's order. An outing of a character the team does not list pays nothing and gives its gear and
  * backpack to the chest, so `given` must not hold the pieces that outing holds.
  */
 export function closedOutings(

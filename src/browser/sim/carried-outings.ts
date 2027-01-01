@@ -1,9 +1,10 @@
-// The reader of the outings of an old saved document (D-546): the manual map run, a journey, which is read
-// as that run is, and the earning loops that carrying or a reset closes, read as far as their data allow. Each outing gives whose it is, the
-// gear and wear on its character, its backpack with its pieces, and for a manual run how it
-// ended; a loop gives the practice waiting in it and of its run going on, and whether it has a map run
-// at all; the manual run gives its copy of the program with the base. A character the team no longer lists gives its gear as a pile and no
-// practice. It throws for no value of a document.
+// The reader of the outings of an old saved document (D-546): the manual map run, a journey, which is
+// read as that run is, and the earning loops that carrying or a reset closes, read as far as their data
+// allow. Each outing gives whose it is, the gear and wear on its character, its backpack with its pieces,
+// and for a manual run how it ended; a loop gives the practice waiting in it and of its run going on, and
+// whether it has a map run at all; the manual run gives its copy of the program with the base. A
+// character the team no longer lists gives its gear as a pile and no practice. It throws for no value of
+// a document.
 import { addedUpTo } from "./carried-numbers.js";
 import { gearSlots } from "./character.js";
 import type { CarriedFunctions, CarriedPrograms } from "./carried-programs.js";
@@ -405,10 +406,11 @@ function loopOf(
 }
 
 /**
- * The outings of an old document: its manual map run or, where `from` says so, its journey (`run`), its earning loops (`loops`, by the
- * character's key), read against the team the team reader gives and the programs the program reader
- * gives. An outing of a character the team no longer lists gives its gear and backpack as a pile and
- * no practice; an unreadable copy is named under the name it would have had as a kept program.
+ * The outings of an old document: its manual map run or, where `from` says so, its journey (`run`), its
+ * earning loops (`loops`, by the character's key), read against the team the team reader gives and the
+ * programs the program reader gives. An outing of a character the team no longer lists gives its gear and
+ * backpack as a pile and no practice; an unreadable copy is named under the name it would have had as a
+ * kept program.
  */
 export function carriedOutings(
   run: unknown,
