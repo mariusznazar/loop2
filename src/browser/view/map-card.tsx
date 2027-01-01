@@ -16,12 +16,12 @@ import {
   type Ref,
   type RefObject,
 } from "react";
-import { LANDS } from "../sim/data/lands.js";
+import { JOURNEY_LANDS, LANDS } from "../sim/data/lands.js";
 import { shownRun } from "../sim/outing.js";
 import { ReactButton } from "./controls/react-button.js";
 import { OverScreen } from "./over-screen.js";
 import { TerrainDrawing } from "./terrain-drawing.js";
-import { JOURNEY_LANDS, tileLine } from "./tile-list.js";
+import { tileLine } from "./tile-list.js";
 import type { GameState } from "../sim/types.js";
 
 const CAPTION = "Rysunek mapy";

@@ -3,7 +3,9 @@ import { test } from "node:test";
 import {
   drawnTile,
   journeyPatch,
+  journeyStanding,
   journeyTile,
+  tilesToCamp,
 } from "../../dist/browser/sim/journey-tiles.js";
 
 // The bounds of the lands, easier end first, written out by hand.
@@ -381,4 +383,23 @@ test("a resource lies on a tile as often as its drawn chance, and renews there",
     Math.abs(lying - expected) < expected * 0.03,
     `${lying} lie where ${expected} are expected`,
   );
+});
+
+test("a character of a journey stands in the land of its tile, so many tiles from the camp", () => {
+  const standing = (seed, at) =>
+    journeyStanding({ world: { seed }, character: { at } });
+
+  assert.equal(standing(1, { q: 0, r: 0 }).land, "forest");
+  assert.equal(standing(1, { q: 0, r: 0 }).tilesToCamp, 0);
+  // Two steps west and one north is three steps in the hex grid.
+  assert.equal(standing(1, { q: -2, r: -1 }).tilesToCamp, 3);
+  // Opposite signs: the two parts of the way share steps.
+  assert.equal(standing(1, { q: 3, r: -3 }).tilesToCamp, 3);
+  // In the world of seed 1 a tile of the dead zone, whose temperature is 37 everywhere.
+  assert.deepEqual(standing(1, { q: -14, r: -13 }), {
+    land: "deadZone",
+    temperature: 37,
+    tilesToCamp: 27,
+  });
+  assert.equal(tilesToCamp({ q: -14, r: -13 }), 27);
 });

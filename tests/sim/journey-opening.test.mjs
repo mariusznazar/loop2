@@ -15,7 +15,12 @@ import {
   advanceJourney,
   startJourney,
 } from "../../dist/browser/sim/journey.js";
-import { journeysOpen } from "../../dist/browser/sim/journey-opening.js";
+import {
+  journeysOpen,
+  opensJourneys,
+  withJourneyLessons,
+} from "../../dist/browser/sim/journey-opening.js";
+import { withRecipe } from "../../dist/browser/sim/map-recipe.js";
 import {
   advanceLoopRun,
   endLoopRun,
@@ -93,6 +98,58 @@ test("the journeys are open once „Las — głębiej” is solved, and not befo
   assert.equal(journeysOpen([]), false);
   assert.equal(journeysOpen(["forestEdge", "forest", "forestPack"]), false);
   assert.equal(journeysOpen(["forestEdge", "forest", "forestDeep"]), true);
+});
+
+test("the solving of „Las — głębiej” alone opens the journeys", () => {
+  assert.equal(opensJourneys("forestDeep"), true);
+  assert.equal(opensJourneys("forest"), false);
+});
+
+// A list of its own: an action and a condition more than the game teaches with the journeys.
+const LESSONS = {
+  actions: ["walkToCamp", "walkTo"],
+  conditions: ["healthBelow"],
+};
+const HOLDING = {
+  trees: [],
+  actions: ["explore"],
+  conditions: ["always"],
+  items: [],
+  creatures: [],
+  archetypes: [],
+};
+
+test("what a list of the journeys names is learned by whoever has the opening map solved", () => {
+  assert.deepEqual(withJourneyLessons(HOLDING, ["forestDeep"], LESSONS), {
+    ...HOLDING,
+    actions: ["explore", "walkToCamp", "walkTo"],
+    conditions: ["always", "healthBelow"],
+  });
+  assert.equal(withJourneyLessons(HOLDING, ["forest"], LESSONS), HOLDING);
+});
+
+test("the solving that opens the journeys announces what a list of them names", () => {
+  const solving = { completion: { minute: 1 }, mapId: "forestDeep" };
+  const learned = withRecipe(solving, {}, HOLDING, null, LESSONS);
+  assert.deepEqual(
+    learned.revealed,
+    completeRevelation({
+      actions: ["walkTo", "walkToCamp"],
+      conditions: ["healthBelow"],
+    }),
+  );
+  assert.deepEqual(learned.understanding.conditions, ["always", "healthBelow"]);
+
+  // A condition alone is announced too, and what is held already is not again.
+  const known = { ...HOLDING, actions: ["explore", "walkToCamp", "walkTo"] };
+  assert.deepEqual(
+    withRecipe(solving, {}, known, null, LESSONS).revealed,
+    completeRevelation({ conditions: ["healthBelow"] }),
+  );
+  assert.equal(
+    withRecipe(solving, {}, learned.understanding, null, LESSONS),
+    null,
+  );
 });
 
 test("no journey starts while the journeys are not open", () => {

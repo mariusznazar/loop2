@@ -6,7 +6,7 @@ import { LANDS } from "./data/lands.js";
 import type { MapDef } from "./data/map-defs.js";
 import { MAPS, type MapId } from "./data/maps.js";
 import type { SkillId } from "./data/skills.js";
-import { journeyTile } from "./journey-tiles.js";
+import { journeyStanding } from "./journey-tiles.js";
 import type { JourneyWorld } from "./journey-world.js";
 import { skillsWithout } from "./skills.js";
 import type { CharacterSkills, Hex, RunCharacter } from "./types.js";
@@ -36,7 +36,7 @@ export function surroundingsHere(
   map?: MapDef | null,
 ): Surroundings {
   if ("world" in at) {
-    const { land, temperature } = journeyTile(at.world.seed, at.character.at);
+    const { land, temperature } = journeyStanding(at);
     return {
       ambientTemperature: temperature,
       suppresses: LANDS[land].suppresses,

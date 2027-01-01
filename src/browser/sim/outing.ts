@@ -7,6 +7,31 @@ import { programById } from "./program-lookup.js";
 import { reconcileWritten } from "./programs.js";
 import type { GameJourney, GameMapRun, GameState, ShownRun } from "./types.js";
 
+/**
+ * What the map run of the game state and a journey each keep of their own, and so what changes places
+ * where one stands for the other: every field both have. The type refuses a list that lacks one.
+ */
+const OUTING_FIELDS: Record<keyof GameJourney & keyof GameState, true> = {
+  ruleCounts: true,
+  ruleFaults: true,
+  paused: true,
+  discovery: true,
+  realMsCarry: true,
+};
+
+export type OutingFields = Pick<GameState, keyof typeof OUTING_FIELDS>;
+
+/** The outing's own fields of `from`, a game state or a journey, and nothing else of it. */
+function outingFields<From extends OutingFields>(
+  from: From,
+): Pick<From, keyof OutingFields> {
+  const names = Object.keys(OUTING_FIELDS) as (keyof OutingFields)[];
+  return Object.fromEntries(names.map((name) => [name, from[name]])) as Pick<
+    From,
+    keyof OutingFields
+  >;
+}
+
 /** The run a shown state holds: the map run, or in a state of `journeyShown` the journey. */
 export function shownRun(state: GameState): ShownRun | null {
   return state.run;
@@ -22,15 +47,7 @@ export function mapRun(state: GameState): GameMapRun | null {
 export function journeyIn(shown: GameState): GameJourney | null {
   const run = shownRun(shown);
   if (run === null || !("world" in run)) return null;
-  const { ruleCounts, ruleFaults, paused, discovery, realMsCarry } = shown;
-  return {
-    ...run,
-    ruleCounts: ruleCounts!,
-    ruleFaults,
-    paused,
-    discovery,
-    realMsCarry,
-  };
+  return { ...run, ...outingFields(shown), ruleCounts: shown.ruleCounts! };
 }
 
 /** The shown state of each state asked for, so that what is remembered by a state holds for it too. */
@@ -48,16 +65,11 @@ export function journeyShown(state: GameState): GameState | null {
   if (known) return known;
   const { journey, ...rest } = state;
   if (!journey) return null;
-  const { ruleCounts, ruleFaults, paused, discovery, realMsCarry } = journey;
   const shown: GameState = {
     ...rest,
+    ...outingFields(journey),
     run: journey,
-    ruleCounts,
     countsProgram: null,
-    ruleFaults,
-    paused,
-    discovery,
-    realMsCarry,
     pace: state.journeyPace,
   };
   shownStates.set(state, shown);
@@ -71,17 +83,12 @@ export function journeyShown(state: GameState): GameState | null {
  * to its new content, as any change of a saved program does.
  */
 export function besideJourney(before: GameState, passed: GameState): GameState {
-  const { run, ruleCounts, countsProgram, ruleFaults } = before;
-  const { paused, discovery, realMsCarry, pace } = before;
+  const { run, ruleCounts, countsProgram, pace } = before;
   const own: GameState = {
     ...passed,
+    ...outingFields(before),
     run,
-    ruleCounts,
     countsProgram,
-    ruleFaults,
-    paused,
-    discovery,
-    realMsCarry,
     pace,
   };
   const counted = programById(before.programs, countsProgram);
