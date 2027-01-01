@@ -41,6 +41,9 @@ Przed zmianą dowolnego pliku części `browser-view`; jej pliki wymienia
 | `character` | other | Tu jest postać i tu właśnie idzie; cel kroku odróżnia kształt — cienka linia przerywana zamiast grubej ciągłej — nigdy kolor. | — | D-41 |
 | `tile-hidden` | other | Tego miejsca jeszcze nie znasz. | — | D-41 |
 | `tile-revealed` | other | To miejsce znasz; ikony mówią, co tu leży. | — | D-41 · D-512 |
+| `tile-forest` | other | Na rysunku mapy podróży to miejsce znasz i leży w krainie „Las”. | — | D-41 · D-42 |
+| `tile-wasteland` | other | Na rysunku mapy podróży to miejsce znasz i leży w krainie „Pustkowie”. | — | D-41 · D-42 |
+| `tile-dead-zone` | other | Na rysunku mapy podróży to miejsce znasz i leży w krainie „Martwa strefa”. | — | D-41 · D-42 |
 | `tile-edge` | other | Granica między kafelkami, nieodsłoniętymi i odsłoniętymi. | — | D-41 |
 | `link-highlight` | other | Ten kafelek i ten wiersz listy odsłoniętych kafelków to to samo miejsce. | — | D-41 |
 | `depleted` | other | Tego, co tu było, już nie ma. | — | D-41 |

@@ -7,7 +7,9 @@
 against each of those five backgrounds, `focus` also against `bracket`, and `bracket-border`, the frame of a bracket,
 has at least 3:1 against `bracket`, `highlight` and `panel`,
 `character` has at least 3:1 against `tile-revealed` and against `tile-hidden`, `tile-revealed`
-has at least 3:1 against `tile-hidden`,
+has at least 3:1 against `tile-hidden`, the role of each land of a journey, `tile-forest`,
+`tile-wasteland` and `tile-dead-zone`, has at least 3:1 against `tile-hidden`, `character` has at
+least 3:1 against that role,
 `text-disabled`, the track of the bar of practice of a tree on the screen Postać, has at least 2:1
 against each of `page`, `panel` and `highlight`, the backgrounds it stands on, `text-secondary`, the
 knob of a switch of a setting that is off, has at least 3:1 against `text-disabled`, its track, `positive`, `satiety-fill` and
@@ -51,7 +53,7 @@ knob of a switch at 4.099:1 on it, and
 the marker of the scale in white at 3.949:1 on each zone in mid grey, and made-up token text failing
 each kind of pair, the knob's at 1.888:1 on its track, the track's at 1.846:1 on `panel` and at 1.925:1 on `page` and on `highlight`, a fill of the body row at 1.846:1 on its
 track, the name of a variable at 3.949:1 on its field, the underline of a place at 2.817:1 on each
-of its backgrounds, a zone and the warming frame at 1.846:1 on `panel`, the frame of a discovery at 1:1 on a plate, the marker at 1:1 on a zone and the frame
+of its backgrounds, each land at 1:1 on `tile-hidden` and `character` at 1:1 on each land, a zone and the warming frame at 1.846:1 on `panel`, the frame of a discovery at 1:1 on a plate, the marker at 1:1 on a zone and the frame
 of the window at 1.846:1 on `panel` and on `rule-winning` among them, missing a role, a role of the
 body row among them, declaring one only inside a comment, declaring one twice and giving one a value
 that is no `#rrggbb`.
@@ -102,6 +104,9 @@ BODY_ROW_FILLS = ("positive", "satiety-fill", "text-strong")
 BODY_ROW_TRACK = "highlight"
 TEMPERATURE_ZONES = ("chill-zone", "safe-zone", "danger")
 
+# The lands of a journey, whose colour a known tile of its drawing takes (D-41, D-42).
+LAND_ROLES = ("tile-forest", "tile-wasteland", "tile-dead-zone")
+
 # The plates of the kinds of action, each of which fills the plaque of a discovery (D-322, D-40).
 ACTION_PLATES = ("plate-move", "plate-fire", "plate-combat", "plate-crafting", "plate-spells")
 
@@ -140,6 +145,8 @@ PAIRS = tuple(
         ("character", "tile-hidden", NON_TEXT_THRESHOLD),
         ("tile-revealed", "tile-hidden", NON_TEXT_THRESHOLD),
     ]
+    + [(land, "tile-hidden", NON_TEXT_THRESHOLD) for land in LAND_ROLES]
+    + [("character", land, NON_TEXT_THRESHOLD) for land in LAND_ROLES]
     + [("text-disabled", background, TRACK_THRESHOLD) for background in TRACK_BACKGROUNDS]
     # The knob of a switch of a setting that is off, on its track.
     + [("text-secondary", "text-disabled", NON_TEXT_THRESHOLD)]
@@ -297,6 +304,8 @@ PASSING = {
     "tile-hidden": "#000000",
     "tile-revealed": "#ffffff",
     "character": "#808080",
+    # White: 21:1 on the black of tile-hidden, and #808080 is 3.949:1 on it.
+    **dict.fromkeys(LAND_ROLES, "#ffffff"),
     "satiety-fill": "#808080",
     "chill-zone": "#808080",
     "safe-zone": "#808080",
@@ -411,6 +420,20 @@ FLAGGED = {
         changed({"tile-revealed": "#000000", "character": "#ffffff"}),
         "--tile-revealed #000000 on --tile-hidden",
     ),
+    **{
+        f"{land} at 1:1 against tile-hidden": (
+            changed({land: "#000000"}),
+            f"--{land} #000000 on --tile-hidden",
+        )
+        for land in LAND_ROLES
+    },
+    **{
+        f"character at 1:1 on {land}": (
+            changed({land: "#808080"}),
+            f"--character #808080 on --{land} #808080",
+        )
+        for land in LAND_ROLES
+    },
     "the knob of a switch at 1.888:1 on its track": (
         changed({"text-secondary": "#808080"}),
         "--text-secondary #808080 on --text-disabled #555555",
