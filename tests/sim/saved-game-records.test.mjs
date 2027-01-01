@@ -14,6 +14,7 @@ import { loadSavedGame, savedGame } from "../../dist/browser/sim/saved-game.js";
 import {
   always,
   atCamp,
+  nobodyAttacks,
   practised,
   rule,
   setOff,
@@ -169,7 +170,8 @@ test("„Najdalej” stays after a death, and the saved game keeps it", () => {
   assert.equal(ala(endJourney(dead).state).farthest, last.journey.farthest);
 });
 
-test("a journey that returned to the camp leaves „Najdalej” and saves with it", () => {
+test("a journey that returned to the camp leaves „Najdalej” and saves with it", (t) => {
+  nobodyAttacks(t);
   const { last } = toItsEnd(
     setOff(atCamp(THERE_AND_BACK, { moss: 1 }), T + 120_000),
   );

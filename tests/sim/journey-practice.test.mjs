@@ -24,6 +24,7 @@ import {
 import {
   always,
   atCamp,
+  nobodyAttacks,
   practised,
   rule,
   setOff,
@@ -134,7 +135,8 @@ const paid = (before, practice) =>
   );
 
 // invariant: journey-practice
-test("a return pays the practice of the actions farther from the camp than the threshold, once", () => {
+test("a return pays the practice of the actions farther from the camp than the threshold, once", (t) => {
+  nobodyAttacks(t);
   // decision: D-1530 "A return pays practice only for what the character did farther from the camp than its „Najdalej z powrotem” stood at the start of the journey, on the way out and back."
   for (const threshold of [0, 2]) {
     const start = game(THERE_AND_BACK, threshold);
@@ -249,7 +251,8 @@ test("a blow of a fight counts by the same rule", () => {
   assert.deepEqual(at.state.journey.practice, {});
 });
 
-test("the next journey takes its threshold from the record the return raised, „Restart” included", () => {
+test("the next journey takes its threshold from the record the return raised, „Restart” included", (t) => {
+  nobodyAttacks(t);
   const first = walked(setOff(game(THERE_AND_BACK), OVER_THE_BORDER), 0);
   assert.ok(first.state.journey.completion, "precondition: the return");
   const again = restartJourney(first.state, T + 1).state;
@@ -271,9 +274,11 @@ test("a change of the program on the way changes neither the records nor the pra
     assert.ok(state.journey.practice[skill] >= count, skill);
 });
 
-test("one span pays as the same span minute by minute", () => {
+test("one span pays as the same span minute by minute", (t) => {
+  nobodyAttacks(t);
   const start = game(THERE_AND_BACK, 2);
   const { last } = toItsEnd(setOff(start, OVER_THE_BORDER));
+  assert.ok(last.journey.completion, "precondition: the return");
   const whole = advanceJourney(
     setOff(start, OVER_THE_BORDER),
     last.journey.minute + 50,
