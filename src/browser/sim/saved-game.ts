@@ -150,7 +150,7 @@ import type { Traits } from "./data/traits.js";
  * in a minute (D-195), so an old game in which „Wytwórz” is already discovered would never get the
  * tree of „Opatrywanie małych ran”.
  */
-export const SAVED_GAME_VERSION = 50;
+export const SAVED_GAME_VERSION = 51;
 
 /** The game state as JSON holds it: the world of a journey in its saved form (D-1168), the rest as it is. */
 export type SavedGameState = Omit<GameState, "journey"> & {

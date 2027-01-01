@@ -63,7 +63,7 @@ export const RUN_RECORD = {
 
 /**
  * What the player saw of the Understanding of `DOCUMENT` (D-531), below the length of each of its lists,
- * which are 21 trees, 26 actions, 11 conditions, 8 items and 1 creature.
+ * which are 21 trees, 26 actions, 11 conditions, 9 items and 1 creature.
  */
 export const SEEN = {
   trees: 5,
@@ -164,6 +164,7 @@ export const JOURNEY = {
       berrySoup: 0,
       mossBrew: 0,
       mushroomsWithBerries: 0,
+      stew: 0,
       stone: 0,
       rope: 0,
       club: 0,
@@ -301,12 +302,12 @@ export const JOURNEY = {
  * the copy of a map run and its base, with the counts and a fault of their rules, their variables of both
  * kinds, the marks of those and the values of the uses, a gone thing among them. The furnace of a map run
  * and those fed with their counts stand empty here and are filled in `saved-game-documents.mjs`. It holds
- * no journey: `WITH_JOURNEY` does. No saved game state of version 50 exists on any server yet, so this
+ * no journey: `WITH_JOURNEY` does. No saved game state of version 51 exists on any server yet, so this
  * document and `HEADQUARTERS` are rewritten without another raise while the version takes its new fields
  * (`guidelines/coding-saved-game.md`).
  */
 export const DOCUMENT = {
-  version: 50,
+  version: 51,
   game: {
     programs: [
       {
@@ -546,11 +547,21 @@ export const DOCUMENT = {
                   condition: { kind: "always" },
                   action: { kind: "walkToWanderers" },
                 },
+                {
+                  id: 17,
+                  condition: { kind: "fedSatietyBelow", value: 40 },
+                  action: { kind: "feed", item: "meat" },
+                },
+                {
+                  id: 18,
+                  condition: { kind: "dishBelow", value: 30 },
+                  action: { kind: "cookPot", item: "stew" },
+                },
               ],
             },
           ],
           nextGroupId: 2,
-          nextRuleId: 17,
+          nextRuleId: 19,
           tripPlan: { take: [], bring: [] },
         },
         contentRevision: 1,
@@ -771,6 +782,7 @@ export const DOCUMENT = {
         "stone",
         "rope",
         "club",
+        "stew",
       ],
       creatures: ["wolf"],
       // Not in the order of the data and not led by the mage: the list loads as it stands (D-213).
@@ -1027,6 +1039,7 @@ export const DOCUMENT = {
           whetstone: 0,
           hideCarrier: 1,
           lantern: 1,
+          stew: 2,
         },
       },
       resurrectionUsesSpent: 2,
@@ -1320,6 +1333,7 @@ export const DOCUMENT = {
           berrySoup: 0,
           mossBrew: 0,
           mushroomsWithBerries: 0,
+          stew: 0,
           stone: 1,
           rope: 1,
           club: 1,
@@ -1668,6 +1682,7 @@ export const DOCUMENT = {
             berrySoup: 0,
             mossBrew: 0,
             mushroomsWithBerries: 0,
+            stew: 1,
             stone: 1,
             rope: 1,
             club: 1,
@@ -2080,7 +2095,7 @@ export const DOCUMENT = {
     },
     lastSeed: 204219582,
     paused: true,
-    solvedMaps: ["forestEdge", "forest"],
+    solvedMaps: ["forestEdge", "forest", "forestUprooted"],
     pace: 8,
     discovery: {
       trees: [],
@@ -2381,6 +2396,7 @@ export const DOCUMENT = {
               berrySoup: 0,
               mossBrew: 0,
               mushroomsWithBerries: 0,
+              stew: 0,
               bandage: 0,
               stone: 0,
               rope: 1,
@@ -2637,6 +2653,7 @@ export const DOCUMENT = {
                 berrySoup: 0,
                 mossBrew: 0,
                 mushroomsWithBerries: 0,
+                stew: 0,
                 bandage: 0,
                 stone: 0,
                 rope: 1,
@@ -2767,7 +2784,7 @@ export const DOCUMENT = {
           flintRandom: 6,
           cookingRandom: 11,
           dressingRandom: 14,
-          dish: null,
+          dish: { item: "stew", minutesLeft: 100 },
           current: null,
           stop: { kind: "fire", noEnergy: true },
         },
@@ -2812,7 +2829,7 @@ export const WITH_JOURNEY = {
  * conditions and short of its actions.
  */
 export const HEADQUARTERS = {
-  version: 50,
+  version: 51,
   game: {
     programs: [
       {
@@ -3170,6 +3187,7 @@ export const HEADQUARTERS = {
               berrySoup: 0,
               mossBrew: 0,
               mushroomsWithBerries: 0,
+              stew: 0,
               bandage: 0,
               stone: 0,
               rope: 0,
