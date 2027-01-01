@@ -1,9 +1,8 @@
 /**
  * What the drawings page shows (D-600): a pure function of the data the scene draws from and of the
  * variants found, which returns the groups of the page, each with its rows, their cells and the crop of the
- * group, and the outfits and the weapons the characters can be shown with. It knows no character, creature,
- * spell or thing by name, so whatever the data give appears by itself. Nothing runs when the module is
- * imported.
+ * group. It knows no character, creature, spell or thing by name, so whatever the data give appears by
+ * itself. Nothing runs when the module is imported.
  */
 import { ACTIONS } from "../sim/data/actions.js";
 import { ARCHETYPES } from "../sim/data/archetypes.js";
@@ -25,8 +24,7 @@ import { ARCHETYPE_FIGURES } from "../sim/data/figures.js";
 import type { Figure } from "../sim/data/figures.js";
 import { FURNACE } from "../sim/data/furnace.js";
 import type { GearPlace } from "../sim/data/gear.js";
-import { WEAPON_THINGS } from "../sim/data/held-things.js";
-import { ITEMS, type ItemId } from "../sim/data/items.js";
+import { ITEMS } from "../sim/data/items.js";
 import { MAPS } from "../sim/data/maps.js";
 import type { MapDef } from "../sim/data/map-defs.js";
 import { DOING_KINDS } from "../sim/data/movements.js";
@@ -50,8 +48,7 @@ import type {
 } from "../sim/data/scene.js";
 import { SCENE_KINDS, SCENE_LAYOUTS } from "../sim/data/scene-landscape.js";
 import type { SceneKind, SceneLayout } from "../sim/data/scene-landscape.js";
-import { ARCHETYPE_LAYERS, WORN_PLACES } from "../sim/data/worn-things.js";
-import type { WornPlace } from "../sim/data/worn-things.js";
+import { ARCHETYPE_LAYERS } from "../sim/data/worn-things.js";
 import { mapLandscape } from "../view/map-landscape.js";
 import type { LandscapeTables } from "../view/map-landscape.js";
 import type { SceneHour } from "../view/scene-look.js";
@@ -61,7 +58,6 @@ import { spriteOf } from "../view/scene-sprite.js";
 import type { SceneSprite } from "../view/scene-sprite.js";
 import type { SceneMark } from "../view/scene-thing.js";
 import type { StageLandscape } from "../view/stage.js";
-import type { dressOf } from "../view/worn-layers.js";
 import {
   clipCell,
   creatureRows,
@@ -80,6 +76,7 @@ import type {
   MovementRowsData,
   Wardrobe,
 } from "./movement-rows.js";
+import { own } from "./own.js";
 
 export type DrawingKind = "characters" | "creatures" | "things" | "landscapes";
 
@@ -297,11 +294,6 @@ const FRAME_CROP: Crop = {
   width: SCENE.width,
   height: SCENE.height,
 };
-
-const own = <Value>(
-  record: Readonly<Record<string, Value>>,
-  key: string,
-): Value | undefined => (Object.hasOwn(record, key) ? record[key] : undefined);
 
 /** What the sheets and the figures of a row cover: each from its left edge and the line it ends on. */
 function boxesOf({ cells }: DrawingRow) {
@@ -863,73 +855,5 @@ export function drawingsList(
         ? []
         : [landscapeGroup(identifier, kind, data, variants)],
     ),
-  ];
-}
-
-/** The items the characters wear and wield, as the view shows them. */
-export type OutfitGear = NonNullable<Parameters<typeof dressOf>[1]>;
-
-/** One choice of the weapon in the hand of all characters; an empty hand where null. */
-export type WeaponChoice = {
-  key: string;
-  label: string;
-  item: OutfitGear["mainHand"];
-};
-
-/** The weapons to choose from: none and each one the data hold a picture of in the hand. */
-export function weaponsOf({ names }: DrawingsData): WeaponChoice[] {
-  return [
-    { key: "none", label: "bez broni", item: null },
-    ...(Object.keys(WEAPON_THINGS) as ItemId[]).map((id) => ({
-      key: id,
-      label: own(names.items, id)?.name ?? id,
-      item: id,
-    })),
-  ];
-}
-
-/** One choice of the outfit of all characters. */
-export type Outfit = { key: string; label: string; gear: OutfitGear | null };
-
-const STARTING_OUTFIT: Outfit = {
-  key: "start",
-  label: "ubranie startowe",
-  gear: null,
-};
-
-/**
- * The outfits to choose from: the starting clothes, each worn item alone and one full outfit for each
- * item of the torso, with the first item of every other place. An item is offered where a character has
- * layers for it, in the order of the data.
- */
-export function outfitsOf({ layers, names }: DrawingsData): Outfit[] {
-  const drawn = Object.values(layers).flatMap((each) =>
-    Object.keys(each?.worn ?? {}),
-  );
-  const items = Object.entries(names.items).flatMap(([id, { name, fits }]) =>
-    fits !== undefined && Object.hasOwn(WORN_PLACES, fits) && drawn.includes(id)
-      ? [{ id, name, place: fits as WornPlace }]
-      : [],
-  );
-  const firsts = new Map<WornPlace, string>();
-  for (const { place, id } of items)
-    if (!firsts.has(place)) firsts.set(place, id);
-  // The ids are those of the items' table, which the gear holds.
-  const gearOf = (worn: Iterable<[WornPlace, string]>) =>
-    Object.fromEntries(worn) as OutfitGear;
-  return [
-    STARTING_OUTFIT,
-    ...items.map(({ id, name, place }) => ({
-      key: `item:${id}`,
-      label: name,
-      gear: gearOf([[place, id]]),
-    })),
-    ...items
-      .filter(({ place }) => place === "torso")
-      .map(({ id, name }) => ({
-        key: `full:${id}`,
-        label: `komplet: ${name}`,
-        gear: gearOf(new Map([...firsts, ["torso", id]])),
-      })),
   ];
 }

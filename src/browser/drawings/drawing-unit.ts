@@ -26,11 +26,11 @@ import type {
   DrawingCell,
   DrawingRow,
   MapScene,
-  OutfitGear,
   ReadyDrawing,
 } from "./drawings-list.js";
 import { motionFrames } from "./motion.js";
 import type { MovementDrawing, Wardrobe } from "./movement-rows.js";
+import type { OutfitGear } from "./outfit-choices.js";
 
 /** Whether canvases of the page can be seen, told of all that changed at one instant together. */
 export type SightWatch = {

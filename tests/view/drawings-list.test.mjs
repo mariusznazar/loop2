@@ -10,8 +10,11 @@ import {
 } from "../../dist/browser/view/scene-pictures.js";
 import { DRAWINGS_MODULES } from "./drawings-modules.mjs";
 
-const { drawingsList, GAME_DRAWINGS, outfitsOf } = await import(
+const { drawingsList, GAME_DRAWINGS } = await import(
   new URL("drawings/drawings-list.js", DRAWINGS_MODULES)
+);
+const { outfitsOf } = await import(
+  new URL("drawings/outfit-choices.js", DRAWINGS_MODULES)
 );
 
 const MAGE = "elementalMage";
