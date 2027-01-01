@@ -145,8 +145,19 @@ compose a state with that map in `solvedMaps` (section "Compose a game state").
    „Koniec podróży” opens, with „Restart” and „Zakończ”. „Zakończ” in the header ends a journey that
    is still going on, and its backpack is lost.
 
-„Wędruj” reveals no tile; „Eksploruj” reveals the tile the character stands on. The drawing shows
-the revealed tiles, one ring around them and the tile the character is on, however far from those.
+„Wędruj” reveals no tile; „Eksploruj” reveals the tile the character stands on. A journey has two
+drawings (D-1476, D-1100, D-1595):
+
+- **„Okolica”**, the small drawing of the computer layout: every tile up to 3 steps from the
+  character, which stands in the middle, with the distance from the camp under it.
+- **„Cały odkryty świat”**: the revealed tiles, one ring around them, the camp and the tile the
+  character is on, however far from those. In the computer layout „Powiększ” opens it in a window that
+  holds the whole world with no scroll. In the phone layout it is the card of the tab „Teren”, with
+  tiles of one size in a frame, `.journey-world-frame`, that follows the character until the player
+  moves the world; „Pokaż postać” then appears in the frame and leads back to the character.
+
+An arrow points from the character to the camp on „Okolica” and in the frame of the phone while the
+camp is more than 3 steps away; the window has none.
 
 ## Check the phone layout
 
@@ -199,6 +210,40 @@ layout, with its four tabs „Program”, „Kronika”, „Plecak” and „Ter
 playwright-cli --raw run-code "async (page) => { await page.locator('.terrain-drawing [data-tile=\"1,0\"] polygon').tap({ force: true }); }"
 ```
 
+On a journey tap a tile that stands in sight in the frame: for another one Playwright first scrolls
+the frame to it, which counts as the player moving the world.
+
+**Move the world of a journey.** A swipe is a row of touch events of the browser's protocol. This one
+moves the finger 100 px left and 100 px up and answers with where the camp stands from the corner of
+the frame, before and after; read no `scrollLeft`, which the frame sets anew once it rests. The world
+glides on a little after the finger leaves it, and stops where nothing is left to show. A swipe nearly
+along one axis moves the frame along that axis alone, as on a phone:
+
+```sh
+cat > .playwright-cli/swipe.js <<'EOF'
+async (page) => {
+  const [right, down] = [-100, -100];
+  const frame = page.locator(".journey-world-frame");
+  const place = () =>
+    frame.evaluate((el) => {
+      const [camp, box] = [el.querySelector(".journey-world-camp"), el].map((each) => each.getBoundingClientRect());
+      return [camp.left - box.left, camp.top - box.top].map(Math.round);
+    });
+  const box = await frame.boundingBox();
+  const at = (part) => [{ x: box.x + box.width / 2 + right * part, y: box.y + box.height / 2 + down * part }];
+  const before = await place();
+  const session = await page.context().newCDPSession(page);
+  const touch = (type, touchPoints) => session.send("Input.dispatchTouchEvent", { type, touchPoints });
+  await touch("touchStart", at(0));
+  for (let step = 1; step <= 10; step += 1) await touch("touchMove", at(step / 10));
+  await touch("touchEnd", []);
+  await page.waitForTimeout(500);
+  return { before, after: await place() };
+}
+EOF
+playwright-cli --raw run-code --filename .playwright-cli/swipe.js
+```
+
 **Measure.** Read that nothing scrolls to the side, no text crosses the border of its frame and no
 control takes the touch on less than the touch target. The permanent tests in `tests/browser/` run
 this measure on each screen with each of its tabs, on the open pick of an action and on the forms of
@@ -215,8 +260,9 @@ It scrolls the page to each control to feel for its touch, and puts the page bac
 - `scrollsToTheSide` is `false`, or gives the width of the content and of the window where the page
   scrolls to the side.
 - `framesThatScrollToTheSide` lists each frame the player can scroll to the side, with both widths.
-  A bar of tabs (`div.tabs`, D-276) and the strip of a region on the screen Mapy
-  (`div.region-scroll`, D-331) may stand there, and nothing else.
+  A bar of tabs (`div.tabs`, D-276), the strip of a region on the screen Mapy
+  (`div.region-scroll`, D-331) and the world of a journey under „Teren”
+  (`div.journey-world-frame`, D-1595) may stand there, and nothing else.
 - `textOverItsFrame` lists each text a part of which stands outside its frame, with where the text
   and the frame lie. The list is empty.
 - `touchAreasSmallerThan48` lists each control whose touch reaches it over less than 48 px in height
