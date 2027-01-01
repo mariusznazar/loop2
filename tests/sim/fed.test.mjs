@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MAPS } from "../../dist/browser/sim/data/maps.js";
+import { FED_GROUPS } from "../../dist/browser/sim/data/fed-people.js";
 import { fromCarcass } from "../../dist/browser/sim/dressing.js";
 import {
   couldEverFeed,
@@ -393,4 +394,12 @@ test("only a character who could never dress a carcass can never feed those who 
   // The wanderers eat what a character eats, and Las holds no one to feed.
   assert.equal(couldEverFeed("elementalMage", "forestCrossroads"), true);
   assert.equal(couldEverFeed("elementalMage", "forest"), true);
+  // One thing on a list that no carcass gives is enough to feed them.
+  const { eats } = FED_GROUPS.lynxes;
+  eats.berry = 50;
+  try {
+    assert.equal(couldEverFeed("elementalMage", "forestUprooted"), true);
+  } finally {
+    delete eats.berry;
+  }
 });
