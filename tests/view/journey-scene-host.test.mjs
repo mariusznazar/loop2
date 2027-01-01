@@ -425,6 +425,30 @@ test("a start and a „Restart” of a journey place the mage at once, with no w
   }
 });
 
+// Catches a return to the screen that walks the mage from where the player last saw it, and one that plays
+// the effect of an end nobody saw (D-322).
+test("a journey that went on off its screen is drawn at once as it stands at the entry", async () => {
+  const going = journeyDoing(STICKS);
+  const later = withJourney(journeyDoing(WANDER), { minute: 7 });
+  const moved = await standing(going);
+  assert.equal(characterOf(moved.last()).x, AT_STICKS, "precondition");
+  moved.host.leave();
+  moved.host.enter();
+  moved.host.read(journeyShown(later), []);
+  assert.equal(characterOf(moved.last()).x, AT_EDGE);
+
+  const ended = withJourney(going, {
+    minute: 7,
+    current: null,
+    death: { minute: 7, cause: "cold" },
+  });
+  const over = await standing(going);
+  over.host.leave();
+  over.host.enter();
+  over.host.read(journeyShown(ended), []);
+  assert.equal(over.last().momentEnds, null);
+});
+
 test("the map run of another character seen after the journey shows nothing the scene held of it", async () => {
   const map = doing({ kind: "explore" });
   const noRun = { ...map, run: null };

@@ -34,7 +34,8 @@
  * has no place whole in it (`laterScroll`), or, on a phone, where the frame at the bottom would cover it, and then as
  * little as shows the element with its
  * frame, so the player does not have to look for the step: a scroll to the middle would take the header of the map
- * run, with „Pauza”, out of the window at a chill or a discovery.
+ * run, with „Pauza”, out of the window at a chill or a discovery. It scrolls again where the row of a journey that
+ * waits comes and takes the frame out of the window (D-1551).
  *
  * A step of a first visit or of the first map run is modal: a dialog named by its title, which takes the parts of the
  * page it is given out of reach, swallows Escape and takes the focus on its frame; a step of a later moment is a
@@ -58,6 +59,7 @@ import {
   lossSentences,
   scrollPageForHint,
   useTutorialReach,
+  watchJourneySign,
   watchSentences,
 } from "./tutorial-reach.js";
 
@@ -250,8 +252,11 @@ function blankRoom(input: StepPlaceInput): number {
   return Math.ceil(input.area.height - placing(input).tops.stuck + GAP);
 }
 
-/** A zone kept clear for the scroll a step makes, and whether it stays in the window as the page scrolls. */
-export type StandingZone = { rect: StepRect; stays: boolean };
+/**
+ * A zone kept clear for the scroll a step makes, and whether it stays in the window as the page scrolls. One that
+ * `sticks` moves with the page until it reaches the top of the window and stays there.
+ */
+export type StandingZone = { rect: StepRect; stays: boolean; sticks?: boolean };
 
 /** What the scroll a step makes when it stands is worked out from: a place's input and the page's scroll. */
 export type StandingInput = Omit<StepPlaceInput, "keepClear"> & {
@@ -290,9 +295,7 @@ export function standingScroll(input: StandingInput): number {
     area,
     phone: input.phone,
     later: input.later,
-    keepClear: zones.map((zone) =>
-      zone.stays ? zone.rect : shifted(zone.rect, by),
-    ),
+    keepClear: zones.map((zone) => zoneAt(zone, by)),
   });
   // At a scroll where the frame stands whole in the window: what of the element stands out of the window, and what of
   // it above the window; elsewhere nothing.
@@ -386,6 +389,14 @@ function before(one: readonly number[], other: readonly number[]): boolean {
   return false;
 }
 
+/** Where `zone` stands after the page scrolled `by` px further down. */
+function zoneAt({ rect, stays, sticks }: StandingZone, by: number): StepRect {
+  if (stays) return rect;
+  const moved = shifted(rect, by);
+  if (sticks !== true || moved.top >= 0) return moved;
+  return { ...moved, top: 0, bottom: moved.bottom - moved.top };
+}
+
 /** `rect` after the page scrolled `by` px further down. */
 function shifted(rect: StepRect, by: number): StepRect {
   return { ...rect, top: rect.top - by, bottom: rect.bottom - by };
@@ -447,9 +458,13 @@ function rectOf(element: Element): StepRect {
   return { left, top, right, bottom };
 }
 
+/** The row of a journey that waits, under the menu bar (D-1472), which stays at the top of the window. */
+const JOURNEY_SIGN = ".journey-sign";
+
 /**
  * The zones a step keeps clear: the header of the page, with the menu bar and the row of warnings, each zone marked in
- * it, such as the open menu „Konto”, which hangs below the header's rectangle, each sentence of a loss,
+ * it, such as the open menu „Konto”, which hangs below the header's rectangle, the row of a journey that waits under
+ * the bar, each sentence of a loss,
  * `keepClear`, and for a step of a later moment each open bottom sheet.
  */
 function zonesOf(
@@ -465,6 +480,7 @@ function zonesOf(
   return [
     ...(header === null ? [] : [header]),
     ...marked,
+    ...element.ownerDocument.querySelectorAll<HTMLElement>(JOURNEY_SIGN),
     ...lossSentences(element.ownerDocument),
     ...keepClear,
     ...(later ? openSheets(element.ownerDocument) : []),
@@ -568,6 +584,26 @@ function barCover(element: HTMLElement): number {
 }
 
 /**
+ * The height at the top of the window that what sticks there takes over `element` once the page is scrolled to it:
+ * the row of a journey that waits, where it stands before the element in the document, and under it the bar of tabs
+ * (`barCover`).
+ */
+function topCover(element: HTMLElement): number {
+  const view = element.ownerDocument.defaultView;
+  const sign = element.ownerDocument.querySelector(JOURNEY_SIGN);
+  const before =
+    view !== null &&
+    sign !== null &&
+    !sign.contains(element) &&
+    (sign.compareDocumentPosition(element) &
+      view.Node.DOCUMENT_POSITION_FOLLOWING) !==
+      0;
+  return (
+    (before ? rectOf(sign).bottom - rectOf(sign).top : 0) + barCover(element)
+  );
+}
+
+/**
  * The scroll the step makes when it stands at `element`, from what the page measures now; for a step of a later moment
  * none while at least half of its element, or half of the window's height of an element taller than the window, stands in
  * the window and its frame has a place whole in the window (`laterScroll`).
@@ -592,15 +628,37 @@ function measuredStandingScroll(
     element: rect,
     size,
     area,
-    zones: zones.map((zone) => ({ rect: rectOf(zone), stays: isPinned(zone) })),
+    zones: zones.map((zone) => standingZone(zone)),
     phone: phoneLayout(),
-    cover: barCover(element),
+    cover: topCover(element),
     scroll: {
       now: view.scrollY,
       max: document.documentElement.scrollHeight - view.innerHeight,
     },
   };
   return later ? laterScroll(input) : standingScroll(input);
+}
+
+/** Scrolls the page for a step that comes to stand at `element`, by what `measuredStandingScroll` gives. */
+function scrollToStand(
+  ...step: Parameters<typeof measuredStandingScroll>
+): void {
+  const by = measuredStandingScroll(...step);
+  if (by !== 0) scrollPageForHint(window, by);
+}
+
+/** Whether `frame` stands at `spot` whole between the top and the bottom of the window. */
+function standsWhole(spot: Spot, frame: HTMLElement): boolean {
+  const { top } = spot.frame;
+  return (
+    !spot.waits && top >= 0 && top + frame.offsetHeight <= window.innerHeight
+  );
+}
+
+/** `zone` as the scroll of a step reads it: the row of a journey sticks only once the page reaches it. */
+function standingZone(zone: HTMLElement): StandingZone {
+  const sticks = zone.matches(JOURNEY_SIGN);
+  return { rect: rectOf(zone), stays: !sticks && isPinned(zone), sticks };
 }
 
 /** The place of the hole and of the frame, from what the page measures now. */
@@ -734,10 +792,23 @@ export function ReactTutorialStep({
     const next = measuredSpot(element, here, keepClear, later);
     setSpot((now) => (now !== null && sameSpot(now, next) ? now : next));
   };
+  // The row of a journey that waits came or left, which moves the element with no scroll of the player: where that
+  // takes the frame out of the window, and its buttons with it, the step scrolls as when it came to stand (D-1551).
+  const signMoved = (): void => {
+    const here = frame.current;
+    if (here === null) return;
+    measure();
+    if (spot === null || !standsWhole(spot, here)) return;
+    if (standsWhole(measuredSpot(element, here, keepClear, later), here))
+      return;
+    scrollToStand(element, here, keepClear, later);
+  };
   const measureNow = useRef(measure);
+  const signMovedNow = useRef(signMoved);
   const keepClearNow = useRef(keepClear);
   useLayoutEffect(() => {
     measureNow.current = measure;
+    signMovedNow.current = signMoved;
     keepClearNow.current = keepClear;
     framedNow.current = onFramed;
     measure();
@@ -758,7 +829,7 @@ export function ReactTutorialStep({
 
   // A scroll of the page or of any frame inside it, which does not bubble and so is heard in the capture
   // phase, a resize, a bottom sheet that comes or goes, and a change of the size of the element, of the frame or of the row of the page's sentences
-  // above the screens, which moves the element when a sentence is closed. The frame stands in the window, so
+  // above the screens, which moves the element when a sentence is closed, and the row of a journey that waits. The frame stands in the window, so
   // the scroll draws it at once, before the browser paints the moved element without it.
   useEffect(() => {
     const again = (): void => measureNow.current();
@@ -774,8 +845,10 @@ export function ReactTutorialStep({
     if (frame.current !== null) observer?.observe(frame.current);
     watchSentences(observer, document);
     const endSheets = watchSheets(document, again);
+    const endSign = watchJourneySign(document, () => signMovedNow.current());
     return () => {
       endSheets();
+      endSign();
       document.removeEventListener("scroll", scrolled, true);
       window.removeEventListener("resize", again);
       observer?.disconnect();
@@ -786,7 +859,8 @@ export function ReactTutorialStep({
   // off every zone kept clear, the element nearest to the middle of the window, or for a step of a later moment
   // only where too little of the element or no room for the frame stands in the window (`laterScroll`), and as
   // little as it can; a scroll of the player afterwards is the player's, and the step places its frame for it
-  // without scrolling again. A step that waits at an open sheet scrolls when it comes to stand (D-536).
+  // without scrolling again, save where the row of a journey that waits moves the frame (`signMoved`). A step that
+  // waits at an open sheet scrolls when it comes to stand (D-536).
   useEffect(() => {
     const here = frame.current;
     if (here === null || !framed) return;
@@ -798,13 +872,7 @@ export function ReactTutorialStep({
       if (gone) return;
       scrolledFor.current = { element, later };
       measureNow.current();
-      const by = measuredStandingScroll(
-        element,
-        here,
-        keepClearNow.current,
-        later,
-      );
-      if (by !== 0) scrollPageForHint(window, by);
+      scrollToStand(element, here, keepClearNow.current, later);
     });
     return () => {
       gone = true;

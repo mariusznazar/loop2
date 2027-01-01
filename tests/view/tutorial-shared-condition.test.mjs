@@ -122,7 +122,7 @@ test("stopping a map run leaves the step standing while the group holds", () =>
     store.hints.report({
       layout: { owner: "programs", advice: ADVICE, closed: true },
     });
-    store.hints.runStopped();
+    store.hints.runStopped("mapRun");
     assert.equal(store.hints.standing()?.id, "sharedCondition");
   }));
 

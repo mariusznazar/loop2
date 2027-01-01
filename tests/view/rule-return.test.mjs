@@ -65,9 +65,9 @@ const PARTS =
  * Lays the page out: the list starts 200 px under the top of the page, 30 px lower while the line
  * „Niezapisane zmiany.” stands over it, and its parts stand one under another, 40 px high each, the
  * line of a deletion with no height; what is hidden has no box. `bar` is the height of a bar of tabs stuck
- * to the top.
+ * to the top, and `sign` that of the row of a journey that waits (D-1472), which stands over that bar.
  */
-function laidOut(window, bar = 0) {
+function laidOut(window, bar = 0, sign = 0) {
   const { document, Element } = window;
   const page = { top: 0 };
   Object.defineProperty(window, "innerHeight", { value: HEIGHT });
@@ -76,10 +76,16 @@ function laidOut(window, bar = 0) {
     tabs.className = "tab-bar";
     document.body.prepend(tabs);
   }
+  if (sign > 0) {
+    const row = document.createElement("div");
+    row.className = "journey-sign";
+    document.body.prepend(row);
+  }
   const box = (top, height) => ({ top, bottom: top + height, height });
   Element.prototype.getBoundingClientRect = function () {
     if (this.closest("[hidden]") !== null) return box(0, 0);
-    if (this.matches(".tab-bar")) return box(0, bar);
+    if (this.matches(".journey-sign")) return box(0, sign);
+    if (this.matches(".tab-bar")) return box(sign, bar);
     const unsaved = document.body.textContent.includes("Niezapisane zmiany.");
     const start = 200 + (unsaved ? 30 : 0) - page.top;
     if (this.matches(".rule-list, .rule-panel")) return box(start, 0);
@@ -101,7 +107,11 @@ function laidOut(window, bar = 0) {
 }
 
 /** The panel of `mode` over `program` with the function, on a page laid out, scrolled to `top`. */
-async function shown(page, mode, { program = long(), top = 0, bar = 0 } = {}) {
+async function shown(
+  page,
+  mode,
+  { program = long(), top = 0, bar = 0, sign = 0 } = {},
+) {
   const programs = [saved(1, "A", program), saved(2, "B", program)];
   const start = gameWith(programs, [PACK]);
   const state =
@@ -109,7 +119,7 @@ async function shown(page, mode, { program = long(), top = 0, bar = 0 } = {}) {
       ? send(start, { mapId: "forest", characterId: 1 }, 1760000000000).state
       : start;
   const held = await wired(page, state, mode);
-  held.scroll = laidOut(page.window, bar);
+  held.scroll = laidOut(page.window, bar, sign);
   held.scroll.top = top;
   held.focused = () => page.document.activeElement;
   return held;
@@ -422,6 +432,27 @@ test("a row that does not stand whole between the bar of tabs and the edge of th
       "the place of the deleted group",
     );
   });
+});
+
+// Breaks: a row taken for one in sight under the row of a journey that waits, or under a bar of tabs that
+// sticks at the foot of that row and no longer at the top edge of the window.
+test("the row of a waiting journey counts with the bar of tabs under it as what hides a row of the list", async () => {
+  // decision: D-1220 "Where the row or the header that takes the focus, or the place of a deleted rule or rule group, does not stand there whole under the bars held at the top of the window, the list scrolls so that it stands in the middle of the window, the part those bars cover left out."
+  for (const [bars, held] of [
+    [{ sign: 48 }, 48],
+    [{ sign: 48, bar: 52 }, 100],
+  ])
+    for (const [at, expected] of [
+      [held, held],
+      [held - 1, (held + HEIGHT - ROW) / 2],
+    ])
+      await withPage(async (page) => {
+        // Rule 10 stands 600 px under the top of the page.
+        const panel = await shown(page, "programs", { top: 600 - at, ...bars });
+        await press(rowOf(panel.root, 10));
+        await tap(panel, "Gotowe");
+        assert.equal(topOf(rowOf(panel.root, 10)), expected, `from ${at}`);
+      });
 });
 
 for (const mode of SCREENS)

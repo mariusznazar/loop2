@@ -1017,7 +1017,7 @@
  */
 .rule-panel-top {
   position: sticky;
-  top: 0;
+  top: var(--journey-sign-cover, 0px);
   z-index: 1;
   display: flex;
   align-items: center;
@@ -1710,7 +1710,7 @@
    * the editing is held under it and not behind it.
    */
   .run-program-place .rule-panel-top {
-    top: var(--tab-bar-height);
+    top: calc(var(--journey-sign-cover, 0px) + var(--tab-bar-height));
   }
 
   /* So is what the page scrolls to: the row or the header a click on „Teraz” or „Potem” names (D-336). */
