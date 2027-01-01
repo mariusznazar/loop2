@@ -1645,6 +1645,16 @@ One seed of a journey's world gives the same tile at one place in any order in w
 - **Part:** simulation
 - **Violated:** no
 
+## journey-practice
+
+The practice a journey adds to its character equals the practice of the actions the character did on it farther from the camp than its „Najdalej z powrotem” stood at the start where the journey ends at the camp or by the carrying of the saved game state, and is zero where it ends otherwise.
+
+- **Method:** test
+- **Rests on:** none
+- **Derives from:** D-546 · D-1530
+- **Part:** simulation
+- **Violated:** no
+
 ## Withdrawn identifiers
 
 | Identifier | Why | Successors |
