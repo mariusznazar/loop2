@@ -123,17 +123,45 @@ test("Las — rozstaje keeps out everything of the data that can be eaten, the c
   assert.deepEqual([...MAPS.forestCrossroads.keepsOut].sort(), keptOut.sort());
 });
 
-test("a map that asks for those fed and lets food come from the chest is refused", () => {
+test("a map that asks for those fed and lets all food come from the chest is refused", () => {
   // decision: D-1092 "Nothing that can be eaten, neither a food nor a dish, and no carcass and no meat goes from the chest into a map run on a map that asks in its solving condition for those on it to stay fed (D-136)."
-  for (const foodFromChest of [undefined, "dishesOnly"])
-    assert.throws(
-      () =>
-        composeMaps({
-          trial: { ...ROWS.forestCrossroads, foodFromChest },
-        }),
-      /trial .*food/,
-      String(foodFromChest),
-    );
+  assert.throws(
+    () =>
+      composeMaps({
+        trial: { ...ROWS.forestCrossroads, foodFromChest: undefined },
+      }),
+    /trial .*food/,
+  );
+});
+
+test("a map that asks for those fed may let the dishes in, and no other food, carcass or meat", () => {
+  const { trial } = composeMaps({
+    trial: { ...ROWS.forestCrossroads, foodFromChest: "dishesOnly" },
+  });
+  const otherFood = Object.keys(ITEMS).filter(
+    (id) => ITEMS[id].food && !ITEMS[id].dish,
+  );
+  for (const id of ["berry", "driedBerry", "mushroom", "driedMeat"])
+    assert.ok(otherFood.includes(id), `precondition: ${id} is food`);
+  assert.deepEqual(
+    [...trial.keepsOut].sort(),
+    [...otherFood, "wolfCarcass", "bearCarcass", "meat"].sort(),
+  );
+});
+
+test("a map that keeps a resource off the tile of those fed and has none to feed is refused", () => {
+  assert.throws(
+    () =>
+      composeMaps({
+        trial: {
+          ...ROWS.forestCrossroads,
+          fed: undefined,
+          solving: { streak: 240 },
+          resources: [{ id: "berry", density: 1, stock: 1, offFedTile: true }],
+        },
+      }),
+    /trial .*feed/,
+  );
 });
 
 test("the first completion of Las — rozstaje by hand brings the recipe of mushrooms with berries", () => {
