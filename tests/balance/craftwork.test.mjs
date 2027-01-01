@@ -868,7 +868,8 @@ const solvedSeed = (start) =>
 // decision: D-1350 "Berries are so few there that one dish does not keep the three of them fed, and a program has to cook two, „Zupa jagodowa” and „Grzyby z jagodami” (D-1023)."
 test("the program of Zbocze — chata brings no food, solves its map and feeds the residents with both dishes", () => {
   const start = cookStart("slopeHut", "slopeHutTwoDishes");
-  assert.deepEqual(worn(start), [...CLOTHES].sort());
+  assert.deepEqual(worn(start), ["fiberCap", "fiberLeggings", "leatherTunic"]);
+  assert.equal(start.gearPieces.torso.enchantment.kind, "warmth");
   assert.deepEqual(
     start.program.tripPlan.take.map(({ item }) => item),
     ["lantern", "stick"],

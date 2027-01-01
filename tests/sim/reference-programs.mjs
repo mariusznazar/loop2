@@ -2551,12 +2551,16 @@ const HUT_MUSHROOMS = 3;
  * jagodami” of mushrooms with a berry. He lets the three residents go hungry meanwhile, as the cook of
  * „Las — rozstaje” does, and goes to them with four soups and three portions of mushrooms. Each gets the
  * mushrooms first and a soup after them, which stands longer, so that the three last their 120 minutes
- * together. He himself eats the mushrooms raw, so that the dishes stay in the store.
+ * together. He himself eats the mushrooms raw, and a soup only where he has fallen below half. His
+ * campfire stands where sticks and mushrooms both lie, since he needs those two every hour and can walk
+ * for the berries; a cook whom the cold and hunger have brought to half his health makes it where he
+ * stands, and the tunic warmed by „Ciepło” gives him the time to look. He goes to the residents only with
+ * the two sticks that light the fire again when he is back.
  */
 export const slopeHutTwoDishes = program({
   take: [
     ["lantern", 2],
-    ["stick", 10],
+    ["stick", 12],
   ],
   groups: [
     {
@@ -2573,7 +2577,7 @@ export const slopeHutTwoDishes = program({
         [
           any(
             all(fedHungry, itemAtLeast("berrySoup", HUT_SOUPS - 2)),
-            fedSatietyBelow(60),
+            fedSatietyBelow(75),
           ),
           feed("berrySoup"),
         ],
@@ -2582,6 +2586,7 @@ export const slopeHutTwoDishes = program({
             fedHungry,
             itemAtLeast("berrySoup", HUT_SOUPS),
             itemAtLeast("mushroomsWithBerries", HUT_MUSHROOMS),
+            itemAtLeast("stick", 2),
           ),
           walkToWanderers,
         ],
@@ -2592,7 +2597,7 @@ export const slopeHutTwoDishes = program({
       name: "Jedzenie",
       rules: [
         [satietyBelow(70), eatItem("mushroom")],
-        [satietyBelow(40), eatItem("berrySoup")],
+        [satietyBelow(50), eatItem("berrySoup")],
         [satietyBelow(40), eat],
       ],
     },
@@ -2610,9 +2615,9 @@ export const slopeHutTwoDishes = program({
       when: all(awayFromFire, fireLeftBelow(1), itemAtLeast("stick", 8)),
       rules: [
         [always, walkToFire],
+        [healthBelow(50), craftFire],
         [always, explore],
-        [hereBelow("berry", 1), wander],
-        [all(hereBelow("stick", 1), hereBelow("mushroom", 1)), wander],
+        [any(hereBelow("stick", 1), hereBelow("mushroom", 1)), wander],
         [always, craftFire],
       ],
     },
@@ -2630,8 +2635,8 @@ export const slopeHutTwoDishes = program({
       name: "Zapasy",
       rules: [
         [itemBelow("stick", 2), gather("stick")],
+        [itemBelow("berry", 3), gather("berry")],
         [itemBelow("mushroom", 4), gather("mushroom")],
-        [itemBelow("berry", 5), gather("berry")],
         [itemBelow("stick", 4), gather("stick")],
       ],
     },
@@ -2639,9 +2644,9 @@ export const slopeHutTwoDishes = program({
       name: "Droga",
       rules: [
         [always, explore],
-        [itemBelow("stick", 2), walkTo("stick")],
-        [itemBelow("mushroom", 2), walkTo("mushroom")],
+        [itemBelow("stick", 4), walkTo("stick")],
         [itemBelow("berry", 3), walkTo("berry")],
+        [itemBelow("mushroom", 2), walkTo("mushroom")],
         [
           any(
             itemBelow("stick", 2),
@@ -3455,8 +3460,9 @@ export const REFERENCE_PROGRAM_NEEDS = {
     gear: ["fiberCap", "fiberLeggings"],
   },
   slopeHutTwoDishes: {
-    branches: ["keenEye", "quickMeal", "extraPortion"],
-    gear: ["fiberCap", "fiberTunic", "fiberLeggings"],
+    branches: ["keenEye", "quickMeal", "extraPortion", "neatConstruction"],
+    gear: ["fiberCap", "leatherTunic", "fiberLeggings"],
+    enchanted: { leatherTunic: "warmth" },
   },
   wastelandWreckPemmican: {
     branches: ["keenEye", "quickMeal"],
