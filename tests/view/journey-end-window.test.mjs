@@ -143,6 +143,7 @@ test("the words of a distance from the camp decline „kafelek” by the number"
 });
 
 test("after a return the window says the return, the farthest tile and what went to the chest, with „Podróż i teren” and no longest streak", async () => {
+  // decision: D-368 "The window stands at the end of a journey too, and says after a return and after a death how far from the camp the character went, and after a death also where it died."
   await withPage(async ({ document }) => {
     const { container } = await draw(document, returned());
     assert.equal(
@@ -174,6 +175,7 @@ test("after a return the window says the return, the farthest tile and what went
 });
 
 test("after a death the window says the cause, where the character died, how far it went and the price in the words of a journey", async () => {
+  // decision: D-368 "The window stands at the end of a journey too, and says after a return and after a death how far from the camp the character went, and after a death also where it died."
   await withPage(async ({ document }) => {
     for (const [land, name] of [
       ["wasteland", "Pustkowie"],
@@ -211,6 +213,7 @@ test("„Restart” of a journey stands off and says what is missing where the p
 });
 
 test("the solving that opened the journeys puts „Otwarte: podróż →” first, and the button asks for the journey", async () => {
+  // decision: D-368 "After the solving of „Las — głębiej” that opens the journeys, „Otwarte: podróż →” is the first of its buttons of what next."
   await withPage(async ({ document }) => {
     const { container, asked } = await draw(document, mapRunOf(SOLVING));
     assert.deepEqual(ways(container), [

@@ -250,6 +250,7 @@ const follow = (address, hash) => inAct(() => address.follow(hash));
 // Catches a page that ignores the switch of Mapy, a pick on the page that is not taken while the switch holds a
 // character, and one that changes the switch or outlives the page.
 test("the card ticks the character picked in the switch of Mapy, and a pick made on the page lasts until the player leaves it", async () => {
+  // decision: D-1015 "The card „Wyślij w podróż” of the page of a journey (D-1470) picks the same way."
   await onGame("#/mapy", open(), async ({ root, address }) => {
     await pickInSwitch(root, "Ola");
     await follow(address, "#/mapy/podroz");
@@ -265,6 +266,7 @@ test("the card ticks the character picked in the switch of Mapy, and a pick made
 
 // Catches a pick of the switch that outlives the screen Mapy.
 test("after the player leaves Mapy and its pages, the switch and the card of a journey hold no character", async () => {
+  // decision: D-325 "The same holds under `#/mapy/podroz`."
   // decision: D-325 "The screen opens with „Cała drużyna” picked, and the pick lives while the screen Mapy stands, under either address."
   await onGame("#/mapy", open(), async ({ root, address }) => {
     await pickInSwitch(root, "Ola");

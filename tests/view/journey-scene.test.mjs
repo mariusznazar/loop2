@@ -52,6 +52,7 @@ function journeyOn(at, land) {
 const drawingOf = (state) => sceneDrawing(journeyShown(state));
 
 test("the scene of a journey takes the landscape of the first map of the kind of place of the land of the tile", () => {
+  // decision: D-551 "A journey shows in the place of its scene what a map run shows there, the still picture being that of the kind of place of the land of the character's tile"
   for (const [at, land, mapId] of [
     [FOREST, "forest", "forest"],
     [WASTELAND, "wasteland", "wasteland"],

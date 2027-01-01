@@ -172,6 +172,7 @@ test("an edit of the copy changes the journey alone, with the counts of the chan
 });
 
 test("the copy of a journey may name a resource of every land", () => {
+  // decision: D-990 "A journey goes over no map, so the check of an edit of its copy takes a resource of any map."
   const state = beside();
   const ids = Object.values(LANDS).flatMap(({ resources }) =>
     resources.map(({ id }) => id),
@@ -296,6 +297,7 @@ test("the counts beside a program after „Zakończ” start anew where a save f
 });
 
 test("a function that only the copy of a journey uses is not deleted until „Zakończ”", () => {
+  // decision: D-1144 "A journey holds a function as a map run does: one going on through its copy, counted among the programs, and one that ended until „Zakończ”"
   const state = beside(USING, [WALK]);
   // The map run goes on with another program, and no program of the list uses the function.
   const switched = switchProgram(state, 2).state;

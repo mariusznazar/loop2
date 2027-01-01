@@ -413,6 +413,9 @@ ziarno. Dokument nie jest więc stanem gry: stan bierz z wczytania, nie z dokume
 Wczytanie odmawia, gdy kafelek stoi dwa razy, gdy obóz nie jest odkryty i gdy sztuk
 brakuje na nieodkrytym kafelku albo liczb nie jest tyle, ile rzeczy kładzie tam ziarno.
 Postać na nieodkrytym kafelku i więcej brakujących sztuk, niż kafelek miał, wczytują się.
+Przy regule znak podróży ma tylko dwa powody, `contradictory` i `covered` (D-1475), a jego
+`outing` jest zawsze `null`, bo podróż nie ma mapy; wczytanie odmawia innego powodu i
+każdego innego `outing`.
 Zmiana tego, co ziarno kładzie na kafelkach, podnosi więc wersję zapisu.
 
 Czytnik świata nie przenosi: podróż, która trwała, kończy się jak bezpieczny powrót

@@ -368,6 +368,7 @@ function opensJourneys(edited) {
 
 // Catches a button that leads to another page, or that drops an unsaved copy with no question.
 test("„Otwarte: podróż →” of a map run leads to the page of a journey, after the question where the copy is unsaved", async () => {
+  // decision: D-53 "„Otwarte: podróż →” of that window leads to the page of a journey."
   await onGame(opensJourneys(false), RUN_OF_OLA, async (page) => {
     await page.press("Otwarte: podróż →");
     assert.equal((await page.game()).run, null);

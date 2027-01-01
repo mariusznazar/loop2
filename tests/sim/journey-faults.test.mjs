@@ -44,6 +44,7 @@ const shownMarks = (state) =>
 const pass = (state, minutes) => advanceJourney(state, minutes).state;
 
 test("a contradiction of a journey is marked after 15 real seconds at the pace of the journey", () => {
+  // decision: D-1475 "In a journey the program editor marks a program rule that surely will not start as it does in a map run (D-305), but for two reasons alone"
   const gone = setOff(atCamp(CONTRADICTING));
   assert.deepEqual(marks(gone), {
     1: { reason: "contradictory", waitedMs: 0 },
@@ -57,6 +58,7 @@ test("a contradiction of a journey is marked after 15 real seconds at the pace o
 
 // The camp is revealed already, so „Eksploruj” could start only from the first step of 5 minutes on.
 test("a rule that „Wędruj” above covers is marked in a journey", () => {
+  // decision: D-1475 "In a journey the program editor marks a program rule that surely will not start as it does in a map run (D-305), but for two reasons alone"
   const gone = setOff(atCamp(COVERING));
   assert.deepEqual(shownMarks(pass(gone, 19)), {});
   assert.deepEqual(shownMarks(pass(gone, 20)), {
@@ -66,6 +68,7 @@ test("a rule that „Wędruj” above covers is marked in a journey", () => {
 
 // THRESHOLD asks for 6 sticks over a gathering that stops below 4, which a map run marks.
 test("a journey marks no rule for a number of things to gather", () => {
+  // decision: D-1475 "In a journey the program editor marks a program rule that surely will not start as it does in a map run (D-305), but for two reasons alone"
   const state = pass(setOff(atCamp(THRESHOLD)), 60);
   assert.deepEqual(marks(state), {});
   const sent = send(

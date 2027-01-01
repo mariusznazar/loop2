@@ -469,7 +469,7 @@ Siedziba, the screen Postać and the scene show a figure and what it wears from 
 - **Scope:** browser-view · build-tools
 - **Based on:** three-js-webgl-requirement · three-js-licence
 - **Relations:** derives from D-03 · derives from D-04 · derives from D-263 · derives from D-270 · derives from D-532
-- **Verification:** No invariant and no test checks that no other graphics library and no wrapper of three.js for React stands in the game, that the screens around the scene stay in React and what the scene remembers between frames. No invariant and no test checks what draws the scene of a journey. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks that no other graphics library and no wrapper of three.js for React stands in the game, that the screens around the scene stay in React and what the scene remembers between frames. No invariant and no test checks that the scene of a journey is drawn by that library. An agent compares a change with that part:
   - complies: the badge over the character's head, with its words, standing as an element of the page over the canvas
   - violates: a second graphics library, or a wrapper of three.js for React, among the runtime dependencies; the character's health or backpack kept by the scene from one frame to the next
 - **Origin:** none
@@ -10511,7 +10511,7 @@ Under the list of programs stands the list „Funkcje” (D-1148), and a functio
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-164
-- **Verification:** No invariant and no test checks where the list and the editor stand on Programy or the sentence of a journey there. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks where the list and the editor stand on Programy. An agent compares a change with that part:
   - complies: in the computer layout the list of programs in the left column of Programy and the
     program editor in the right one; in the phone layout the list of programs with the program
     editor under it
@@ -10628,7 +10628,7 @@ In a journey these lines say „w tej podróży” where on a map run they say �
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-164 · derives from D-39
-- **Verification:** No invariant and no test checks the words of these lines in a journey. No invariant and no test checks where the line stands and its role. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks where the line stands and its role. An agent compares a change with that part:
   - complies: the line standing beside „Zapisz w programie”, „Zapisz jako nowy program” and „Porzuć
     zmiany”, in the colour of the role `warning`
   - violates: the line standing away from the save buttons, or drawn in the colour of plain text
@@ -10745,7 +10745,7 @@ An edit of the copy may put into it a function that names a resource the map lac
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-166 · derives from D-987
-- **Verification:** No invariant and no test checks a function with a resource the map lacks or the resources a journey takes. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks a function with a resource the map lacks. An agent compares a change with that part:
   - complies: such a function taken into a rule, its rule passed over
   - violates: the edit refused for that function
 - **Origin:** none
@@ -10841,7 +10841,7 @@ A journey holds a function as a map run does: one going on through its copy, cou
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-1140 · derives from D-164
-- **Verification:** No invariant and no test checks how a journey holds a function.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a rule whose function is gone would be left with no action, so the player takes the uses out first.
@@ -13148,7 +13148,7 @@ screen Postać of that character. „Otwarte: {mapa} →” of the end-of-run wi
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** No invariant and no test checks where „Otwarte: podróż →” leads.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* a character goes out from the page that says what the map asks, where the
@@ -13181,7 +13181,7 @@ The screen opens with „Cała drużyna” picked, and the pick lives while the 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-53 · derives from D-280 · derives from D-440 · derives from D-1013
-- **Verification:** invariants: design-token-contrast. No invariant and no test checks the pick under `#/mapy/podroz`.
+- **Verification:** invariants: design-token-contrast.
 - **Origin:** none
 
 *Rationale:* the player learns what a map asks before sending a character rather than through a death, and numbers on its page tell that a map takes supplies. A new player did not see at a glance where the maps were in a list beside the card of the picked map, so the catalog shows each region as a strip with its maps as circles on a path, as the choice of a level in games, where the player sees at once where the maps are, which one waits and how much of the region lies ahead, and the page of a map has the whole screen for what the map asks and for sending a character, in place of a column beside a list. The counter of a region counts all its maps in the data and „Postęp” keeps an empty place for each map not yet opened, so the player sees how much game lies ahead and has a goal longer than the current map, which a review of the game from the point of view of a veteran of idle games found the game lacking. The search stays, since the player looks for a map by the resource it gives, as „Co daje” does. A row of „Co daje” keeps the numbers of its resource, since the player who looks for a map by a resource compares the maps of its group by how much of it they give and how fast it comes back, which is why the list stands by the resources. A circle the search does not find keeps working and keeps its colours, darkened only within the thresholds of D-42. The colours of an animal belong to its picture, and a dark one, as the bear's, falls below that threshold on `panel`, so the outline carries it. Accepted with it: the dark middle of the bear stays dark, and a small circle is fuller. The page of a map opens at its top, so that its picture, its name and its state stand in the window, and „Krainy” keeps its place while the screen stands, so that a player who looks at the maps one after another does not scroll down again after each return. The counters of a picked character say whose they are, so that the smaller number does not look like lost progress. Accepted with it: the catalog and the page never stand side by side, so another map is reached through „← Mapy”; the names of the regions not yet reached stand from the start; „Co daje” and „Postęp” read otherwise than „Krainy”; a region in the data of each map (D-24); a row of „Co daje” is the longest row of the game's lists; the colour drawn at a circle the search does not find is no longer the value of the role D-331 names, and on the coloured picture of a region it differs from a found circle less than a disabled one would; a page of a map opened again by the browser's button to go forward opens at its top too; the return and the entry from another screen behave otherwise.
@@ -13621,7 +13621,7 @@ The card „Wyślij w podróż” of the page of a journey (D-1470) picks the sa
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-54 · derives from D-1013 · narrows D-280 · narrows D-329 · narrows D-330
-- **Verification:** No invariant and no test checks the pick of the card of a journey.
+- **Verification:** No invariant and no test checks which character the card of a journey picks where the one picked over the maps takes no pick.
 - **Origin:** none
 
 *Rationale:* the player who looks at the maps of one character sends that character, so the card starts with it, and nothing else in the card changes. Accepted with it: a player who sends another character to several maps switches it at each of them or picks it over the maps, and the card does not keep what was picked in it on the map before.
@@ -14344,7 +14344,7 @@ The window stands at the end of a journey too, and says after a return and after
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-62 · derives from D-132 · narrows D-40
-- **Verification:** No invariant and no test checks what the window says at the end of a journey or its button „Otwarte: podróż →”. No invariant and no test checks the menu bar and the row of warnings staying above the window, the place of the sections, or the middle part scrolling while the buttons stay fixed. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks the menu bar and the row of warnings staying above the window, the place of the sections, or the middle part scrolling while the buttons stay fixed. An agent compares a change with that part:
   - complies: after a completion of Las the menu bar and the row of warnings standing above the window; the sections of why under the line „Do skrzynki: …”; with many rules that never fired the sections scrolling while „Restart”, „Zakończ” and „Otwarte: Las — głębiej →” stay fixed at the bottom of the window
   - violates: the window covering the menu bar; a section of why standing above the line of what the end gave or cost; the buttons scrolling away with the sections
 - **Origin:** none
@@ -14902,7 +14902,7 @@ The chronicle of a journey, which has no streak, has no filter „Passa”.
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-338 · derives from D-39 · derives from D-40
-- **Verification:** No invariant and no test checks that a journey has no filter „Passa”, the place of the row of filters,
+- **Verification:** No invariant and no test checks the place of the row of filters,
   the role and the column of the game minute or the background of the list. An agent compares a change
   with that part:
   - complies: the row of filter buttons over the list; „212” in `text-label` in a column on the left
@@ -15606,7 +15606,7 @@ A journey shows in the place of its scene what a map run shows there, the still 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-550 · derives from D-314
-- **Verification:** No invariant and no test checks what a journey shows in the place of its scene or that the game keeps no second scene.
+- **Verification:** No invariant and no test checks that a journey whose scene cannot be drawn shows the still picture and the sentence, how an error in the scene's own code ends there, or that the game keeps no second scene.
   For the look of what stands in the place of the scene, an agent compares a change with the part no invariant
   and no test holds:
   - complies: the sentence on the background of the card; on the first map of a kind, the still picture showing the same things in the same places as the scene; on a later map of the kind, the picture of the first
@@ -15622,16 +15622,21 @@ Until the pictures the scene needs for the map have loaded, the still picture of
 
 Where some of the scene's pictures do not load, the game asks once more for the missing ones, and no sentence stands meanwhile. Where that fails too, the player sees the still picture with the sentence, as D-551 gives, and the game tries to load the pictures again at the next entry to the screen of a map run.
 
+All of this holds on the screen of a journey too, the kind of place being that of the land of the
+character's tile (D-551).
+
 - **Scope:** browser-view · build-tools
 - **Based on:** none
 - **Relations:** derives from D-550 · derives from D-551
-- **Verification:** tests: until the pictures have loaded, the still picture alone, with no sentence; each of the twelve still pictures standing in the built code of the game; the missing pictures alone asked for once more after a failed try, with no sentence meanwhile; after a second failure no further request until the next entry to the screen, which tries again; on a return to a map whose pictures have loaded, the scene drawn at once with no request. For the change from the still picture to the scene, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** No invariant and no test checks what of the landscape moves when the scene takes
+  the place of the still picture, or what stands in the place of the scene of a journey while its
+  pictures load or after they fail to. An agent compares a change with that part:
   - complies: the first entry to the screen of a map run on a slow connection showing the still picture of the map's kind of place and then the scene, on „Las” no tree moving at the change; on „Las — jar II” the walls and the roots of the still picture changing place when the scene comes
   - violates: an empty place between the still picture and the first frame of the scene; a landscape that jumps to another place at the change on the first map of its kind, or to another size on any map
 - **Origin:** none
 
 *Rationale:* the pictures of the scene take a moment to load, and a sentence about a missing animation would then flash at the opening of the game with no reason. A still picture that came by a request of its own could be late or lost exactly when the connection is poor. One more try keeps a short loss of the connection from taking the animation away for the whole map run, and the sentence after it tells a broken connection from a slow one. Accepted with it: one small picture that is missing takes the whole animation away until the next entry; the code of the game grows by the twelve still pictures, which the player downloads at every opening of the game, since the server forbids the browser to keep the game's files; on the maps that are not the first of their kind the things of the landscape change place when the scene comes, and a map at night darkens then.
-*Rejected:* for pictures that do not load: the still forest with no sentence, as while they load — the least code, but the player does not know whether the game works and does not tell a slow connection from a broken one; the scene started with what has loaded, the missing thing not seen — the character may bend over nothing or be missing itself, so it would have to be settled which pictures the scene does not start without. For how the still picture reaches the player: a picture asked for at the entry to a map, one for each kind — on a poor connection the place of the scene is empty exactly when the picture is needed, and the change of place stays all the same; the browser composing the picture from the layout of the map and small drawings in the game's code — nothing changes place, but the drawings of every place stand in the code and there is a second way of drawing a landscape, against the sense of D-551, which keeps no second scene; a picture for each map — the cost D-551 gives. For what stands while the pictures load: unknown.
+*Rejected:* for pictures that do not load: the still forest with no sentence, as while they load — the least code, but the player does not know whether the game works and does not tell a slow connection from a broken one; the scene started with what has loaded, the missing thing not seen — the character may bend over nothing or be missing itself, so it would have to be settled which pictures the scene does not start without. For how the still picture reaches the player: a picture asked for at the entry to a map, one for each kind — on a poor connection the place of the scene is empty exactly when the picture is needed, and the change of place stays all the same; the browser composing the picture from the layout of the map and small drawings in the game's code — nothing changes place, but the drawings of every place stand in the code and there is a second way of drawing a landscape, against the sense of D-551, which keeps no second scene; a picture for each map — the cost D-551 gives. For what stands while the pictures load: unknown. For the sentence on a journey, what was weighed is `unknown`.
 
 ### D-553 — Where do the colours and strengths of the scene's light stand?
 
@@ -17114,7 +17119,7 @@ A map run that the player's start began in the pause of the first paragraph carr
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** derives from D-21 · derives from D-482
-- **Verification:** No invariant and no test checks which map run the window and the steps of the first map run stand on after a reload of the page.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* In the first map run a new player meets the scene, „Teraz” and „Potem”, the body row, the solving condition and the program at once, and in a map run that begins running the character began to die before the player knew how the program works; begun paused, nothing runs while the player reads, the steps of the tutorial end by resuming it, and a player who skips them still looks at the screen before the character moves. The steps brought back stand on a map run that waits as the first did, since their last step resumes it. A load brings every map run that goes on back paused (D-212), so after a reload a later map run the player paused at its first game minute looks like a first map run that waits, and only the mark tells the two apart; the saved game keeps the mark as it keeps which hints were shown. A later map run begins running, since by then the player knows the screen. Accepted with it: a player who skips the tutorial clicks „Wznów” once more than at a later map run.
@@ -17738,10 +17743,7 @@ In a journey the program editor marks a program rule that surely will not start 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** narrows D-305
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a
-  change with it:
-  - complies: a rule of a journey under conditions that cannot hold together showing the mark
-  - violates: a rule of a journey marked because it asks for more sticks than the character can gather
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* Both reasons follow from the program alone. In a world without bounds something more can almost always be gathered, so a mark on the count of things would often be wrong. Accepted with it: a mistake in that count the player has to notice on its own.

@@ -197,6 +197,7 @@ test("a journey's chronicle built from a loaded game holds the paragraph of its 
 });
 
 test("the row of filters of a journey has no „Passa”", async () => {
+  // decision: D-343 "The chronicle of a journey, which has no streak, has no filter „Passa”."
   const { journey, state } = setOff();
   await withPage(async ({ document }) => {
     const container = document.createElement("div");

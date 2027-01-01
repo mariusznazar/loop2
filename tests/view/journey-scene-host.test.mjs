@@ -130,6 +130,7 @@ async function standing(state) {
 }
 
 test("a step into another land loads its landscape at once and draws the scene in it", async () => {
+  // decision: D-550 "The scene of a journey is drawn the same way, by that library on that canvas."
   assert.equal(journeyTile(SEED, AT_BORDER).land, "forest", "precondition");
   assert.equal(journeyTile(SEED, WASTELAND).land, "wasteland", "precondition");
   const before = aboutToEnter(journeyOn(AT_BORDER), SEED, AT_BORDER, WASTELAND);

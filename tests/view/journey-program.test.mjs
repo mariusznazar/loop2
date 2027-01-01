@@ -92,6 +92,7 @@ function changedBoth() {
   return editProgram(edited, 1, programOf([rule(1, ALWAYS, use)])).state;
 }
 
+// decision: D-172 "In a journey these lines say „w tej podróży” where on a map run they say „w tym przejściu”."
 test("the panel shows the copy of a journey with its counts, unsaved changes and what it lacks", () =>
   withPage(async ({ root }) => {
     // A „Wędruj” above covers the second rule, which gets its mark in a journey as on a map.
@@ -115,6 +116,7 @@ test("the panel shows the copy of a journey with its counts, unsaved changes and
     ]);
   }));
 
+// decision: D-172 "In a journey these lines say „w tej podróży” where on a map run they say „w tym przejściu”."
 test("the question of „Zakończ” in a journey names the journey", () =>
   withPage(async ({ root }) => {
     const host = createRoot(root);
@@ -133,6 +135,7 @@ test("the question of „Zakończ” in a journey names the journey", () =>
     await inAct(() => host.unmount());
   }));
 
+// decision: D-172 "In a journey these lines say „w tej podróży” where on a map run they say „w tym przejściu”."
 test("a line of a function changed outside names the journey", () =>
   withPage(async ({ root }) => {
     const changed = editFunction(away(USES), 5, {
@@ -232,6 +235,7 @@ async function programsPanel(root, state) {
 const OF_MAP = "Zmiany tutaj nie dotykają przejścia na mapie Las.";
 const OF_JOURNEY = "Zmiany tutaj nie dotykają podróży.";
 
+// decision: D-166 "While the game state holds a journey, „Zmiany tutaj nie dotykają podróży.” stands above the editor of a map program, under the sentence of a map run where both stand."
 test("Programy says that a change touches neither the map run nor the journey, each on its own", () =>
   withPage(async ({ root }) => {
     const camp = saved(2, "Obóz", programOf([]), "camp");
@@ -266,6 +270,7 @@ test("Programy says that a change touches neither the map run nor the journey, e
     }
   }));
 
+// decision: D-1144 "A journey holds a function as a map run does: one going on through its copy, counted among the programs, and one that ended until „Zakończ”"
 test("a function an ended journey alone holds is refused in the words of the journey", () =>
   withPage(async ({ root }) => {
     const state = withJourney(away(USES), {

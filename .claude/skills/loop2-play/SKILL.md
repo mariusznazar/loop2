@@ -297,8 +297,9 @@ The line gives the kind of the error, its code and the place that handled it, ne
 reproduce the error from the steps that led to it. The same line stands once until the page is
 reloaded.
 
-The scene of a map run has a line of its own too, written each time it can no longer be drawn; the
-screen then shows the still picture of the map's kind of place and, under it, „Nie da się teraz pokazać animacji,
+The scene of a map run or a journey has a line of its own too, written each time it can no longer be
+drawn; the screen then shows the still picture of the kind of place (the map's, on a journey that of
+the land of the character's tile) and, under it, „Nie da się teraz pokazać animacji,
 ale gra działa dalej.”:
 
 ```text
@@ -501,8 +502,8 @@ playwright-cli --raw run-code --filename .claude/skills/loop2-play/frames.js | n
 
 It prints the path of each frame, a JPEG image, in `.playwright-cli/frames/`, with its milliseconds
 since the first frame. Open the frames you need; each costs tokens. The stream gives a frame when
-the screen changes. The scene is a canvas that the game draws frame by frame while the map run goes,
-so a going run gives some tens of frames a second, and a paused one a single frame. To watch
+the screen changes. The scene is a canvas that the game draws frame by frame while the map run or the
+journey goes, so a going one gives some tens of frames a second, and a paused one a single frame. To watch
 something else, copy `frames.js` to `.playwright-cli/` and change what it waits for.
 
 ## Check the look of the scene
