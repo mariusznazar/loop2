@@ -134,6 +134,7 @@ class DrawingsPageBuild(unittest.TestCase):
         self.assertNotEqual(code, 0, output[-2000:])
         self.assertIn(name, output)
         self.assertFalse(os.path.exists(copy.file(OUTPUT)), f"{OUTPUT} is left behind")
+        return output
 
     def test_the_command_builds_the_page_and_writes_nothing_else(self):
         # decision: D-600 "The drawings page is built from `src/browser/drawings/` and opened on the developer's machine, where the game is made, by one command of its own, `npm run drawings`."
@@ -224,7 +225,8 @@ class DrawingsPageBuild(unittest.TestCase):
                 if "?" not in name:
                     write(copy, SPRITES + name, PICTURE)
                 self.name_in_list(copy, "/sprites/" + name)
-                self.assert_stops_naming(copy, name)
+                output = self.assert_stops_naming(copy, name)
+                self.assertIn("the page cannot ask for", output)
 
     def test_a_picture_the_list_names_where_none_lies_stops_the_command(self):
         # decision: D-600 "The page shows everything the game's data give the scene to draw"
