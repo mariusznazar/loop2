@@ -40,10 +40,10 @@ import { HINTS, type HintElement, type HintId } from "../sim/data/hints.js";
 import type { ItemId } from "../sim/data/items.js";
 import { SKILLS, type BranchId, type SkillId } from "../sim/data/skills.js";
 import { waitingPractice } from "../sim/loop.js";
-import { isOnJourney, runOfLoop } from "../sim/loop-state.js";
+import { journeyGoesOn, runOfLoop } from "../sim/loop-state.js";
 import { mapRun } from "../sim/outing.js";
 import type { PieceChoice } from "../sim/gear.js";
-import { purchaseOpen } from "../sim/skills.js";
+import { purchaseOpen, takeBackOpen } from "../sim/skills.js";
 import type { Character, CharacterId, GameState } from "../sim/types.js";
 import { CharacterGear, gearCounter } from "./character-gear.js";
 import { CharacterPortrait } from "./character-portrait.js";
@@ -329,6 +329,8 @@ function CharacterView({
 
   const loop = state.loops[characterId];
   const run = mapRun(state);
+  // The journey of the character while it goes on, paused or not; once it has ended its sentence is gone (D-287).
+  const journeyGoes = journeyGoesOn(state, characterId);
 
   // The tab „Umiejętności” stands from the first known tree; before it the gear is the one tab.
   const tabs: Tab<TabKey>[] = [
@@ -391,8 +393,9 @@ function CharacterView({
               trees={trees}
               waiting={loop === undefined ? {} : waitingPractice(loop)}
               run={run?.character.id === characterId ? run : null}
-              onJourney={isOnJourney(state, characterId)}
-              purchaseOpen={purchaseOpen(state, characterId)}
+              onJourney={journeyGoes}
+              purchaseOpen={purchaseOpen(state)}
+              takeBackOpen={takeBackOpen(state, characterId)}
               onBuy={onBuy}
               onTakeBack={onTakeBack}
             />

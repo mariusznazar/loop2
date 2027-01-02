@@ -1649,6 +1649,7 @@ test("health conditions use the approved thresholds, „Zdrowie” revealed by t
   // decision: D-128 "What reveals each action, item, condition and creature of the game stands in the data files beside that action, item, condition or creature, as one of the kinds of revealing event the simulation handles, such as the first chill, the first gathered piece of an item or an attack naming its creature"
   // decision: D-143 "The first attack of any creature brings „Uderz”, „Kopnij”, „Odskocz”, „Zdrowie” and „Zdrowie przeciwnika” into the Understanding, and each creature comes into it at its own first attack, with the game paused after the attack minute and before the first combat turn"
   // decision: D-151 "The condition „Zdrowie” compares the acting side’s current health points, and „Zdrowie przeciwnika” compares its opponent’s current health points, with strict less-than comparison in the direction „poniżej” and from the number up in „co najmniej”; both offer 0–100 in steps of 1, with defaults 50 and 10 respectively"
+  // decision: D-151 "„Zdrowie przeciwnika” takes numbers from 0 to 100 also where an opponent on a journey has more health than that (D-1162)."
   assert.deepEqual(withoutPinnedWords(CONDITIONS.healthBelow), {
     label: "Zdrowie",
     directions: { plain: "poniżej", opposite: "co najmniej", first: "plain" },

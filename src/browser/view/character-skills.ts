@@ -187,12 +187,18 @@ export function branchTiers(character: Character, tree: SkillId): BranchTier[] {
  * przejściu, która nie wejdzie do umiejętności: …”. Pure.
  */
 export function practiceText(practice: Practice, paid: boolean): string {
-  const gains = (Object.keys(SKILLS) as SkillId[])
-    .filter((id) => (practice[id] ?? 0) > 0)
-    .map((id) => `${SKILLS[id].name} +${practice[id]}`);
-  if (gains.length === 0) return "";
+  const gains = practiceGains(practice);
+  if (gains === "") return "";
   const lead = paid
     ? "Wprawa w tym przejściu"
     : "Wprawa zebrana w tym przejściu, która nie wejdzie do umiejętności";
-  return `${lead}: ${gains.join(" · ")}`;
+  return `${lead}: ${gains}`;
+}
+
+/** The gains of a practice in the order of the skills' data, „Eksploracja +3 · …”; empty where none. Pure. */
+export function practiceGains(practice: Practice): string {
+  return (Object.keys(SKILLS) as SkillId[])
+    .filter((id) => (practice[id] ?? 0) > 0)
+    .map((id) => `${SKILLS[id].name} +${practice[id]}`)
+    .join(" · ");
 }

@@ -16,7 +16,7 @@ import {
 import type { ScenePropPlace, ScenePropSpot } from "../sim/data/scene.js";
 import type { GameEvent } from "../sim/run.js";
 import type { Action, GameState } from "../sim/types.js";
-import { startsRun } from "./scene-fight.js";
+import { startsRun } from "./run-started.js";
 import { spriteOf } from "./scene-sprite.js";
 import type { ScenePlacedSprite, ScenePoint } from "./scene-sprite.js";
 import type { IconLook } from "./icon-look.js";

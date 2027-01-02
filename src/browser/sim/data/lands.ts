@@ -214,17 +214,17 @@ export const JOURNEY = {
   /** Game minutes to enter a tile, in every land. */
   stepMinutes: 5,
   /** Game minutes the quiet before an attack is shorter for each tile from the camp. */
-  quietShorterPerTile: 2,
+  quietShorterPerTile: 4,
   /**
    * The shortest quiet the distance from the camp leads to; a flight by „Podmuch” halves it below this
    * too (D-142).
    */
-  shortestQuietMinutes: 40,
+  shortestQuietMinutes: 5,
   /**
    * Percent of its number on a map that the health, each blow and the counterattack of an opponent grow
-   * by for each tile from the camp (D-1162).
+   * by for each tile from the camp, with at most one decimal place (D-1162).
    */
-  opponentGrowthPercent: 2,
+  opponentGrowthPercent: 2.3,
   /** Tiles across a patch of a land, between the centres of two patches that touch. */
   patchWidth: 8,
   /**

@@ -14,14 +14,16 @@ repository of loop2: no script, no frame, no snapshot, no screenshot. The perman
 browser stand apart, in `tests/browser/`, and `npm test` runs them (D-75, D-88, D-405). They hold
 the measure of every screen and of the login card in both layouts, the tabs while a screen scrolls,
 a rule dragged to another group, a copied rule group in sight under the tabs of the phone layout, the
-focus after a change of the address, a save whose answer was lost, and the window „Autorzy grafiki”
-scrolled, its „✕” on no text of its list. You still look at what no test of them sees: whether the
-changed screen looks right and reads well, its other states, the motion, and every act of the player
-outside that list. Passed tests are no look at the screen. A defect you mend that only a browser shows gets a scenario there
-(`guidelines/testing.md`, the recipe of the level browser test). A screenshot you
-show the human goes to the public repository `github.com/mariusznazar/screenshots` and reaches the
-description of the request as an image (section "Show a screenshot to the human"); the rest of its
-evidence goes into the report.
+focus after a change of the address, a save whose answer was lost, the card with the drawing of the
+map of a journey keeping its height, and the table under it its place, as other tiles are marked in
+the computer layout, and the window „Autorzy grafiki” scrolled, its „✕” on no text of its list. You
+still look at what no test of them sees: whether the changed screen looks right and reads well, its
+other states, the motion, and every act of the player outside that list. Passed tests are no look
+at the screen. A defect you mend that only a browser shows gets a scenario there
+(`guidelines/testing.md`, the recipe of the level browser test). A screenshot you show the human
+goes to the public repository `github.com/mariusznazar/screenshots` and reaches the description of
+the request as an image (section "Show a screenshot to the human"); the rest of its evidence goes
+into the report.
 
 Run every command below in the repository's root: Playwright CLI finds its setting for the local
 certificate, `.playwright/cli.config.json`, from the directory it is called in. The setting of the
@@ -160,9 +162,9 @@ compose a state with that map in `solvedMaps` (section "Compose a game state").
    frame by frame, set the clock of the browser on an empty page before the game is open: go to
    `about:blank`, call `page.clock.install()` there and only then go to the address of the journey
    (section "Hold the clock" says why). On the screen of the journey call `page.clock.pauseAt` with a
-   time a minute ahead, click „Wznów”, and take a screenshot of `.scene` after each
-   `page.clock.runFor(50)`; end with `page.clock.resume()`, since the browser answers no further
-   command while its clock stands.
+   time a minute ahead, click „Wznów”, and take a screenshot of
+   `.journey-screen .scene` after each `page.clock.runFor(50)`; end with `page.clock.resume()`,
+   since the browser answers no further command while its clock stands.
    „Pauza” half way holds the passage. The landscape stands at once, with no passage, after a load, a
    return to the screen or to the tab, and under reduced motion.
 5. **Bring it to an end.** The character returns when a rule with „Idź — obóz” leads it onto the camp
@@ -176,10 +178,46 @@ compose a state with that map in `solvedMaps` (section "Compose a game state").
    podróży”, with „Restart” and „Zakończ”. „Zakończ” in the header ends a journey that is still going
    on, and its backpack is lost.
 
+**Records and practice.** Each character keeps two distances from the camp: „Najdalej”, the farthest it
+has been, and „Najdalej z powrotem”, the farthest of the journeys it came back from. Both are 0 for a new
+character and stay after „Zakończ”, „Restart” and a death, save that a death that takes all the
+practice of the character sets „Najdalej z powrotem” to 0 and leaves „Najdalej”. Where to see them:
+
+- the line „Podróże: najdalej 31 kafelków, z powrotem 18” on the card of the character in Siedziba, under
+  everything the card says of its state, with „Zatrzymaj” included; it is absent while „Najdalej” is 0;
+- the strip „Podróż” on Mapy, in the place of „Las · Pustkowie · Martwa strefa”: the character picked in
+  the switch above the tabs, or with „Cała drużyna” (or no switch) the one with the largest „Najdalej”,
+  of equal ones the first of the team; with „Najdalej” at 0 the names of the lands stay;
+- the section „{imię} w podróży” on the page of a journey, above „Krainy”, for the character picked in
+  the card „Wyślij w podróż”. In the phone layout it stands under that card. The screen Postać has none.
+
+A journey pays practice only for what had an effect farther from the camp than „Najdalej z powrotem”
+stood at the start of that journey, on the way out and back, and the sentence on the page says the
+threshold: „Wprawę daje tylko to, co … zrobi dalej niż 18 kafelków od obozu, jeśli wróci.”, at a threshold
+of 0 „… zrobi poza obozem”. Practice is paid at the return, and at the carrying of a journey going on to
+a new version of the saved game state (D-206), alone: a death, „Zakończ” or „Restart” before them pays
+nothing. On the screen of the journey the line reads „Wprawa dopiero dalej niż 18 kafelków od
+obozu.” until the first action counts, then „Wprawa w tej podróży: …” with only what the return pays; it
+stays after the end. The window at the end says „Wprawa: …” after a return, or „Bez wprawy: …” with the
+threshold when nothing counted; it adds „ · nowy rekord powrotu” after a return past the threshold, and
+after a death „ · nowy rekord” past the former „Najdalej”, with no practice line.
+
+A rank bought on the way: „Kup” on the screen Postać works for the travelling character for the whole
+journey, paused too, save while a manual map run goes on (D-200), for the points it already has, and the
+rank acts from the next game minute. „Cofnij”
+is inactive while the journey goes on, and the tab „Umiejętności” says why: „Postać jest w podróży.
+Kupiony stopień działa od razu, a cofnąć go można dopiero po podróży.” The practice gathered on the way
+still comes only with the return.
+
+A composed state with records: set `farthest` and `farthestReturn` on the character of the saved document
+(`farthestReturn` is never above `farthest`, and the load refuses it otherwise). A journey that has
+already ended loads only where the fields of its end agree with each other, so reach one by playing,
+as above, or let the simulation end it before you save the state.
+
 **Attacks and fights.** A journey is attacked by the opponents of the land of the tile the character
 stands on, from the distance from the camp that `attackers` of `LANDS` in
 `src/browser/sim/data/lands.ts` give them; the page of a journey names them under each land. The quiet
-before an attack is 120 game minutes at the camp, 2 fewer for each tile and never under 40, counted
+before an attack is 120 game minutes at the camp, 4 fewer for each tile and never under 5, counted
 from setting off and from the end of each fight, and each minute after it draws the chance. At 1× a
 game minute is a real second, so a fight near the camp takes two real minutes to come and then some.
 It is watched on the screen of the journey as a fight of a map is: the scene, the row of the creature
@@ -649,7 +687,9 @@ before the game is open, never on a page with the game: `page.clock.install` fir
 the running page to 1970 and the right time only in a step after it, and the game reads the clock
 every 200 ms, so a reading between the two steps makes it catch up 57 years of the camp, which burns
 the sticks of its campfire (D-242). With a map run going and its tutorial closed, write the script and
-run it; `2300` is the number of milliseconds the game goes on after „Wznów”, to the moment you want:
+run it on the screen of that map run, where the script starts: it goes to Siedziba and comes back by
+„Wróć do przejścia”. `2300` is the number of milliseconds the game goes on after „Wznów”, to the
+moment you want:
 
 ```sh
 cat > .playwright-cli/held-clock.js <<'EOF'

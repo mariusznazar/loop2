@@ -425,6 +425,18 @@
   color: var(--text-secondary);
 }
 
+/*
+ * The journey records of the card on Siedziba (D-447): a detail in `text-secondary`, which breaks between
+ * words and never crosses the frame of the card.
+ */
+.team-member-records {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-detail);
+  color: var(--text-secondary);
+}
+
 /* The lines of the report in the card, under a line in `divider`: in `text`, an earning loop that stopped in `danger` (D-246, D-39, D-40). */
 .team-member-report {
   display: flex;

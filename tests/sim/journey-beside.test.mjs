@@ -191,16 +191,22 @@ test("the gear of a character on a journey does not change until „Zakończ”"
   );
 });
 
-test("a rank is bought in a pause of the journey or after its end alone, and acts from the next start", () => {
-  // decision: D-200 "A character on a journey gets a branch rank bought in a pause of the journey or after its end alone, as in a manual map run, and the rank acts from its next start of a journey or a map run."
+test("a rank is bought in a journey going on, paused or ended, and acts from the next start", () => {
+  // decision: D-200 "A character on a journey gets a branch rank bought at any moment of the journey, paused or not, and after its end, save while a manual map run goes on, for the points it already has, the rank acting in a journey going on from its next game minute and otherwise from the next start of a journey or a map run."
   // decision: D-200 "A journey of one character does not close the purchases of another."
   const gone = setOff(practised(atCamp(WANDERER)));
   const buy = (state, id = 1) => buyBranch(state, id, "longStep").state;
   const rankOf = (state, id = 1) =>
     state.team.characters[id - 1].skills.exploration.ranks.longStep ?? 0;
-  assert.equal(buy(gone), gone);
   assert.equal(rankOf(buy(gone, 2), 2), 1);
-  for (const held of [setJourneyPaused(gone, true).state, returned(gone)]) {
+  const going = buy(gone);
+  assert.equal(
+    going.journey.character.skills.exploration.ranks.longStep,
+    1,
+    "the journey going on acts with the rank at once",
+  );
+  assert.equal(rankOf(going), 1);
+  for (const held of [returned(gone)]) {
     const bought = buy(held);
     assert.equal(rankOf(bought), 1);
     assert.deepEqual(bought.journey, held.journey, "not in this journey");

@@ -31,14 +31,15 @@ import type { Ref } from "react";
 import type { GameEvent } from "../sim/run.js";
 import { mapRun, shownRun } from "../sim/outing.js";
 import { suppressedHere } from "../sim/surroundings.js";
-import type { GameState, RuleId } from "../sim/types.js";
+import type { GameMapRun, GameState, RuleId, ShownRun } from "../sim/types.js";
 import { encounterTurns } from "../sim/run-readouts.js";
 import { backpackBadges } from "./backpack-badges.js";
 import { BodyRowCells } from "./body-row-cells.js";
-import { practiceText } from "./character-skills.js";
+import { practiceGains, practiceText } from "./character-skills.js";
 import { ReactItemBadge, type ItemBadge } from "./controls/react-item-badge.js";
 import { FedRow } from "./fed-row.js";
 import { fightStrength } from "./fight-strength.js";
+import { fromCampText } from "./journey-words.js";
 import { gearBadges } from "./gear-lines.js";
 import { MapCard, type MapCardHandle } from "./map-card.js";
 import { NowRows } from "./now-rows.js";
@@ -128,6 +129,41 @@ export function WorldArea({
   );
 }
 
+/** A line of the practice and the class that gives its role; `threshold` is the secondary sentence of a journey. */
+type PracticeLine = { text: string; className: string };
+
+/** The line of the practice of a map run: „Wprawa w tym przejściu: …”, in `unpaid` where the run pays none (D-489). */
+function mapPracticeLine(map: GameMapRun): PracticeLine | null {
+  const text = practiceText(map.practice, !map.characterCompletedMap);
+  if (text === "") return null;
+  return {
+    text,
+    className: map.characterCompletedMap
+      ? "run-practice unpaid"
+      : "run-practice",
+  };
+}
+
+/**
+ * The line of the practice of a journey, kept after its end (D-201): the practice it holds, „Wprawa w
+ * tej podróży: …”, or, until its first practice, the threshold of its start in the secondary role; none
+ * at a threshold of 0.
+ */
+function journeyScreenPracticeLine(run: ShownRun): PracticeLine | null {
+  if (!("world" in run)) return null;
+  const gains = practiceGains(run.practice);
+  if (gains !== "")
+    return {
+      text: `Wprawa w tej podróży: ${gains}`,
+      className: "run-practice",
+    };
+  if (run.practiceFrom === 0) return null;
+  return {
+    text: `Wprawa dopiero dalej niż ${fromCampText(run.practiceFrom)}.`,
+    className: "run-practice threshold",
+  };
+}
+
 /** What the screen gives the goods of the world; every render gives them whole. */
 export type WorldGoodsProps = {
   /** The game state the goods draw; they draw nothing while the state holds no map run. */
@@ -176,11 +212,8 @@ export function WorldGoods({
   if (run === null) return null;
   const trip = tripTexts(state);
   const solved = solvedRunText(state);
-  // A journey has no line of the practice.
   const map = mapRun(state);
-  const practice = map
-    ? practiceText(map.practice, !map.characterCompletedMap)
-    : "";
+  const practice = map ? mapPracticeLine(map) : journeyScreenPracticeLine(run);
   const backpack = backpackBadges(run.character, suppressedHere(run));
   const gear = gearBadges(run.character, suppressedHere(run));
   return (
@@ -195,16 +228,8 @@ export function WorldGoods({
           <ItemBadges badges={gear} />
         )}
         {solved === null ? null : <p className="trip-result">{solved}</p>}
-        {practice === "" ? null : (
-          <p
-            className={
-              map?.characterCompletedMap
-                ? "run-practice unpaid"
-                : "run-practice"
-            }
-          >
-            {practice}
-          </p>
+        {practice === null ? null : (
+          <p className={practice.className}>{practice.text}</p>
         )}
         {trip.preview === null ? null : (
           <p className="trip-result">{trip.preview}</p>

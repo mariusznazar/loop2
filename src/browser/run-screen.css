@@ -229,6 +229,11 @@
   color: var(--text-secondary);
 }
 
+/* The sentence of a journey's threshold of practice, before its first practice: an explanation, so `text-secondary` (D-201, D-40). */
+.run-practice.threshold {
+  color: var(--text-secondary);
+}
+
 /*
  * The header of the screen of a map run or of a journey (D-311): the character's name and the map's
  * name, or „Podróż” on a journey (D-1473), in `text-strong` as names are (D-40), then the clock, the
@@ -1623,6 +1628,30 @@
   font-variant-numeric: tabular-nums;
   text-align: center;
   overflow-wrap: anywhere;
+}
+
+/*
+ * The card of the computer layout keeps under the drawing the room of the longest line of the map or
+ * the journey, which it lays unseen in the same place as the line shown, so that the card keeps its
+ * height and the table under it stays put while the cursor goes over the tiles.
+ */
+.tile-line[data-longest] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tile-line[data-longest] > span,
+.tile-line[data-longest]::after {
+  grid-area: 1 / 1;
+}
+
+.tile-line[data-longest] > span {
+  align-self: start;
+}
+
+.tile-line[data-longest]::after {
+  content: attr(data-longest);
+  visibility: hidden;
 }
 
 /*

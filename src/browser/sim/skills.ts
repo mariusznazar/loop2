@@ -7,6 +7,7 @@ import {
   type PieceKind,
   type PieceNumberName,
 } from "./data/items.js";
+import { journeyGoesOn } from "./loop-state.js";
 import { mapRunEnded } from "./run-end.js";
 import { toolShortening, type ToolGear } from "./tools.js";
 import {
@@ -371,20 +372,24 @@ export function paidPractice(
 }
 
 /**
- * Whether the game takes a purchase for the character now (D-200): always but while a manual map run of
- * any character or the journey of this one goes on, neither paused nor ended. A map run or a journey
- * that waits in a pause, or has ended and waits for „Restart” or „Zakończ”, leaves purchases open; it
- * keeps the skills of its start, so a purchase changes nothing in it.
+ * Whether the game takes a purchase for any character now (D-200): never while a manual map run goes on,
+ * neither paused nor ended. A map run that waits in a pause, or has ended and waits for „Restart” or
+ * „Zakończ”, leaves purchases open; it keeps the skills of its start, so a purchase changes nothing in it.
+ * A journey does not close them: a rank bought while it goes on acts in it from its next game minute.
  */
-export function purchaseOpen(
+export function purchaseOpen(state: GameState): boolean {
+  const { run } = state;
+  return run === null || state.paused || mapRunEnded(run);
+}
+
+/**
+ * Whether the game takes a take-back of a rank of the character now (D-492): closed while the journey of
+ * that character goes on, paused or not, and otherwise as `purchaseOpen` answers.
+ */
+export function takeBackOpen(
   state: GameState,
   characterId: CharacterId,
 ): boolean {
-  const { run, journey } = state;
-  if (run !== null && !state.paused && !mapRunEnded(run)) return false;
-  return (
-    journey?.character.id !== characterId ||
-    journey.paused ||
-    mapRunEnded(journey)
-  );
+  if (journeyGoesOn(state, characterId)) return false;
+  return purchaseOpen(state);
 }

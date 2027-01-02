@@ -513,6 +513,7 @@ test("a judging after the store has halted leaves no record", async () => {
 // Catches a record that does not come back with a screen built anew on the same storage (a reload).
 test("a screen built anew on the same storage shows the record again, and a storage of another game shows none", async () => {
   // decision: D-441 "Beside the judgings the browser keeps there the record of D-440, one value under a key of its own with its own version for each account, game and map, holding the number and the creature's numbers it was made at."
+  // decision: D-532 "Besides the sources D-04 names, the browser view draws the game only from these memories, none of them in the game state or the save: for the mark beside the list „Program” and the number of a creature's record, the judgings and the record the browser remembers in its lasting storage for the signed-in account and the game (D-441)"
   await withPage(async (page) => {
     const state = gameWith(REFERENCE_PROGRAMS.emptyProgram);
     const storage = mapStorage();

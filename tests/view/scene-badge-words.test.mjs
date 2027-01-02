@@ -87,6 +87,7 @@ test("the badge holds the name of the action and its target in small letters, th
     [{ kind: "drop", item: "driedBerry" }, "Wyrzuć · suszona jagoda"],
     [{ kind: "explore" }, "Eksploruj"],
     [{ kind: "wander" }, "Wędruj"],
+    [{ kind: "wander", away: true }, "Wędruj · dalej od obozu"],
     [{ kind: "wrap" }, "Otul"],
     [{ kind: "walkToCampfire" }, "Idź — ognisko"],
     [{ kind: "craftCampfire" }, "Wytwórz — ognisko"],

@@ -1,4 +1,5 @@
 import type { MapId } from "./data/maps.js";
+import { mapRunEnded } from "./run-end.js";
 import type { CharacterId, EarningLoop, GameState, MapRun } from "./types.js";
 
 /** The map run of an earning loop, or null while the loop waits before its next one (D-241). Pure. */
@@ -12,6 +13,14 @@ export function isOnJourney(
   characterId: CharacterId,
 ): boolean {
   return state.journey?.character.id === characterId;
+}
+
+/** Whether the journey of this character goes on, paused or not: the game holds it and it has not ended. Pure. */
+export function journeyGoesOn(
+  state: GameState,
+  characterId: CharacterId,
+): boolean {
+  return isOnJourney(state, characterId) && !mapRunEnded(state.journey!);
 }
 
 /**

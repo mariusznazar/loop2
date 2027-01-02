@@ -493,6 +493,35 @@ test("an unreadable chest is read as a new game's chest and named", () => {
   assert.deepEqual(read.unread, ["chest"]);
 });
 
+test("a record the document lacks or that cannot be read is 0, and „Najdalej” is raised to „Najdalej z powrotem”", () => {
+  // decision: D-1531 "Both records stay with the character when its saved game state is carried to a new version"
+  const records = [
+    {},
+    { farthest: 12, farthestReturn: 7 },
+    { farthest: "x", farthestReturn: -1 },
+    { farthest: 4, farthestReturn: 9 },
+    { farthestReturn: 5 },
+    { farthest: 6, farthestReturn: 2.5 },
+  ];
+  const read = carriedTeam(
+    team(records.map((held, at) => character({ id: at + 1, ...held }))),
+    records.length + 1,
+    NOW,
+  );
+  assert.deepEqual(
+    read.team.characters.map((kept) => [kept.farthest, kept.farthestReturn]),
+    [
+      [0, 0],
+      [12, 7],
+      [0, 0],
+      [9, 9],
+      [5, 5],
+      [6, 0],
+    ],
+  );
+  assert.deepEqual(read.lost, []);
+});
+
 test("it throws for no value of a document, and gives a team for each", () => {
   // invariant: saved-game-reader
   const values = [

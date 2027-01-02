@@ -45,6 +45,7 @@ import {
   endRenewalLine,
   endTitle,
   journeyLines,
+  journeyPracticeLine,
   journeyRestartMissing,
   journeyWayText,
   longestFedLine,
@@ -232,6 +233,7 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
   const fed = onMap && longestFedLine(onMap, MAPS[onMap.mapId]);
   const discovery = discoveryLine(state);
   const cost = endCostLine(state);
+  const practice = journeyPracticeLine(run);
   const renewal = endRenewalLine(state);
   const unfired = unfiredRules(state);
   const shares = timeShares(run);
@@ -293,6 +295,9 @@ function EndWindowView({ state, lastMinutes, controls }: EndWindowProps) {
           >
             {cost.text}
           </p>
+        )}
+        {practice === null ? null : (
+          <p className="end-window-cost">{practice.text}</p>
         )}
         {renewal === null ? null : (
           <p className="end-window-cost">{renewal.text}</p>

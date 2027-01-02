@@ -6,7 +6,6 @@ import { addsBy, isCombatVerb, movesCharacter } from "./action-kinds.js";
 import { BALANCE } from "./data/balance.js";
 import { ITEMS, type ItemId, type TargetProperty } from "./data/items.js";
 import type { Revelation } from "./data/revelations.js";
-import type { SkillId } from "./data/skills.js";
 import { backpackCap, backpackCount } from "./character.js";
 import { groundTile } from "./ground.js";
 import { sameHex } from "./hex.js";
@@ -122,13 +121,26 @@ function gathered(before: OutingRun, after: OutingRun): Revelation[] {
   ];
 }
 
-/** Whether the minute gave practice of `skill`, so the action that grows it took hold. */
-function practised(
-  skill: SkillId,
-  before: OutingRun,
-  after: OutingRun,
-): boolean {
-  return (after.practice[skill] ?? 0) > (before.practice[skill] ?? 0);
+/** Whether a campfire burns after the minute on a tile where none burned before it. */
+function campfireStarted(before: OutingRun, after: OutingRun): boolean {
+  return after.campfires.some(
+    ({ at, minutesLeft }) =>
+      minutesLeft > 0 &&
+      !before.campfires.some(
+        (held) => held.minutesLeft > 0 && sameHex(held.at, at),
+      ),
+  );
+}
+
+/**
+ * Whether a thing was lit in the minute: one burns with all its minutes left, which a thing lit earlier
+ * no longer does, each minute taking one before the activity ends.
+ */
+function thingLit(after: OutingRun): boolean {
+  return after.burningItems.some(
+    ({ item, minutesLeft }) =>
+      minutesLeft === ITEMS[item].lightable?.burnMinutes,
+  );
 }
 
 /** The revealing events of the end of `action` in the minute; none where it reveals nothing. */
@@ -158,21 +170,20 @@ function revealedByEnd(
         : [];
     case "lightCampfire":
     case "lightItem":
-      // The spell's first finished lighting reveals the condition, and a fire started by it „Zasil” (D-121).
-      return practised("flameSpell", before, after)
-        ? [{ kind: "lit" }, { kind: "kindled" }]
-        : [];
     case "flintCampfire":
     case "flintItem":
-      // A fire started by the flint reveals „Zasil” alone, not the condition (D-121).
-      return practised("fireStriking", before, after)
-        ? [{ kind: "kindled" }]
-        : [];
-    case "lanternCampfire":
-      // As a fire started by the flint, one started by the lantern reveals „Zasil” alone (D-1017).
-      return practised("campfireCrafting", before, after)
-        ? [{ kind: "kindled" }]
-        : [];
+    case "lanternCampfire": {
+      const started =
+        action.kind === "lightItem" || action.kind === "flintItem"
+          ? thingLit(after)
+          : campfireStarted(before, after);
+      if (!started) return [];
+      // Only the spell's lighting reveals the condition; a fire started by the flint or with the lantern
+      // reveals „Zasil” alone (D-121, D-1017).
+      return action.kind === "lightCampfire" || action.kind === "lightItem"
+        ? [{ kind: "lit" }, { kind: "kindled" }]
+        : [{ kind: "kindled" }];
+    }
     case "craft":
       return after.character.backpack[action.item] >
         before.character.backpack[action.item]

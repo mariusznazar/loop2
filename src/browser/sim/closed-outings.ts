@@ -7,6 +7,7 @@ import type { SkillId } from "./data/skills.js";
 import { settleCompletion, settleDeath } from "./game.js";
 import { teamAtRunEnd } from "./gear.js";
 import { settleJourneyDeath } from "./journey.js";
+import { teamAfterReturn, teamHavingBeen } from "./journey-records.js";
 import type { Piece } from "./pieces.js";
 import { runOfLoop } from "./loop-state.js";
 import { mapRunEnded } from "./run-end.js";
@@ -14,8 +15,9 @@ import { chestRoom, clipTrip, depositTrip } from "./trip.js";
 import type {
   CharacterId,
   CharacterSkills,
-  EarningLoop,
+  GameJourney,
   GameState,
+  Practice,
   RunCharacter,
   Team,
 } from "./types.js";
@@ -100,17 +102,76 @@ function closeRun(closing: Closing, state: GameState, nowMs: number): void {
   closing.team = settled.team;
 }
 
+/** Each skill's practice with that of `records` added, each sum stopped at the largest safe integer. */
+function paidSkills(
+  skills: CharacterSkills,
+  ...records: Practice[]
+): CharacterSkills {
+  return Object.fromEntries(
+    Object.entries(skills).map(([id, skill]) => [
+      id,
+      {
+        ...skill,
+        practice: records.reduce(
+          (sum, record) => addedUpTo(sum, record[id as SkillId] ?? 0),
+          skill.practice,
+        ),
+      },
+    ]),
+  );
+}
+
+/** `team` with the skills of the character `id` paid the practice of `records`. */
+function teamPaid(team: Team, id: CharacterId, ...records: Practice[]): Team {
+  return {
+    ...team,
+    characters: team.characters.map((character) =>
+      character.id === id
+        ? { ...character, skills: paidSkills(character.skills, ...records) }
+        : character,
+    ),
+  };
+}
+
+/**
+ * `team` once the carrying ended `journey` as a return of the character `id` (D-1530): both records
+ * raised and the practice paid. A journey whose document holds no distance of it raises no record. The
+ * practice of a document has no bound, so unlike that of a return in play its payment stops at the
+ * largest safe integer.
+ */
+function teamCarriedHome(
+  team: Team,
+  journey: GameJourney,
+  id: CharacterId,
+): Team {
+  const travelled = {
+    ...journey,
+    character: { ...journey.character, id },
+    practice: {},
+  };
+  const returned = teamAfterReturn(teamHavingBeen(team, travelled), travelled);
+  return teamPaid(returned, id, journey.practice);
+}
+
 /**
  * The journey, as the manual map run: one going on gives back what it holds, and an unsettled death is
- * settled on the team so far. A return gave its loot and its gear in the minute it came.
+ * settled on the team so far. A return gave its loot and its gear in the minute it came. One going on
+ * pays practice and moves records only where `returned` names its character.
  */
-function closeJourney(closing: Closing, state: GameState, nowMs: number): void {
+function closeJourney(
+  closing: Closing,
+  state: GameState,
+  returned: CharacterId | null,
+  nowMs: number,
+): void {
   const { journey } = state;
   if (!journey) return;
   const { character } = journey;
   if (!mapRunEnded(journey)) {
     returnGear(closing, character);
     closing.backpacks.push(backpackGoods(character));
+    if (returned !== null && listed(closing.team, returned))
+      closing.team = teamCarriedHome(closing.team, journey, returned);
   } else if (journey.death && !journey.deathSettlement) {
     if (listed(closing.team, character.id))
       closing.team = settleJourneyDeath(
@@ -119,28 +180,6 @@ function closeJourney(closing: Closing, state: GameState, nowMs: number): void {
       ).state.team;
     else returnGear(closing, character);
   }
-}
-
-/**
- * The practice of the loop's character with that waiting at the loop and that of its run going on,
- * which a death pays nothing of and a waiting loop has none of; each sum stops at the largest safe integer.
- */
-function paidSkills(
-  skills: CharacterSkills,
-  loop: EarningLoop,
-): CharacterSkills {
-  const { practice } = loop;
-  const run = runOfLoop(loop);
-  const going = run?.death === null ? run.practice : {};
-  return Object.fromEntries(
-    Object.entries(skills).map(([id, skill]) => {
-      const waiting = addedUpTo(
-        practice[id as SkillId] ?? 0,
-        going[id as SkillId] ?? 0,
-      );
-      return [id, { ...skill, practice: addedUpTo(skill.practice, waiting) }];
-    }),
-  );
 }
 
 /** The loops, those of the listed characters first and in the team's order. */
@@ -152,16 +191,15 @@ function closeLoops(closing: Closing, loops: GameState["loops"]): void {
   for (const id of order) {
     const loop = loops[id];
     if (!loop) continue;
-    closing.team = {
-      ...closing.team,
-      characters: closing.team.characters.map((character) =>
-        character.id === id
-          ? { ...character, skills: paidSkills(character.skills, loop) }
-          : character,
-      ),
-    };
     // A waiting loop has taken nothing from the chest, so it gives nothing back.
     const run = runOfLoop(loop);
+    // The loop is paid what waits at it and what its run going on holds, which a death pays nothing of.
+    closing.team = teamPaid(
+      closing.team,
+      id,
+      loop.practice,
+      run?.death === null ? run.practice : {},
+    );
     if (run === null) continue;
     returnGear(closing, run.character);
     closing.backpacks.push(backpackGoods(run.character));
@@ -194,16 +232,20 @@ function deposited(team: Team, goods: readonly Goods[]): ClosedOutings {
  * that finds no place on a character, and to the gear of a slot the player changed since a run started,
  * then to the backpack of the manual run, then to that of the journey, then to those of the loops in the
  * team's order. An outing of a character the team does not list pays nothing and gives its gear and
- * backpack to the chest, so `given` must not hold the pieces that outing holds.
+ * backpack to the chest, so `given` must not hold the pieces that outing holds. `returned` is what tells
+ * the carrying from a reset: the carrying names the character of a journey going on, which comes home
+ * with its practice paid and both records raised, save that a journey with no distance saved raises
+ * none, and a reset names none (D-1530).
  */
 export function closedOutings(
   state: GameState,
   given: Goods,
   nowMs: number,
+  returned: CharacterId | null = null,
 ): ClosedOutings {
   const closing: Closing = { team: state.team, gear: [given], backpacks: [] };
   closeRun(closing, state, nowMs);
-  closeJourney(closing, state, nowMs);
+  closeJourney(closing, state, returned, nowMs);
   closeLoops(closing, state.loops);
   return deposited(closing.team, [...closing.gear, ...closing.backpacks]);
 }

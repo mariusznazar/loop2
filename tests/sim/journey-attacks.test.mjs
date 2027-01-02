@@ -124,14 +124,17 @@ test("the chances of the opponents that can attack add, and one attacks in propo
   assert.equal(attacker("forest", 25, 500, NONE), null);
 });
 
-test("the quiet is two minutes shorter for each tile and never under forty, and the chance is the same", () => {
-  // 120 − 2 × 10 = 100: the first minute of an attack is the 101st.
-  assert.equal(attacker("forest", 10, 100, FIRST), null);
-  assert.equal(attacker("forest", 10, 101, FIRST), "fox");
-  // 120 − 2 × 40 and 120 − 2 × 60 are both at the shortest, 40.
-  for (const distance of [40, 60]) {
-    assert.equal(attacker("forest", distance, 40, FIRST), null);
-    assert.equal(attacker("forest", distance, 41, FIRST), "fox");
+test("the quiet is four minutes shorter for each tile and never under five, and the chance is the same", () => {
+  // 120 − 4 × 10 = 80: the first minute of an attack is the 81st.
+  assert.equal(attacker("forest", 10, 80, FIRST), null);
+  assert.equal(attacker("forest", 10, 81, FIRST), "fox");
+  // 120 − 4 × 28 = 8 is the last above the shortest.
+  assert.equal(attacker("forest", 28, 8, FIRST), null);
+  assert.equal(attacker("forest", 28, 9, FIRST), "fox");
+  // 120 − 4 × 29 and 120 − 4 × 60 are both at the shortest, 5.
+  for (const distance of [29, 60]) {
+    assert.equal(attacker("forest", distance, 5, FIRST), null);
+    assert.equal(attacker("forest", distance, 6, FIRST), "fox");
   }
   // The same draw above the chances of the data draws nothing however far.
   assert.equal(attacker("deadZone", 60, 500, SECOND), null);
@@ -149,9 +152,9 @@ test("after a flight by „Podmuch” the quiet is half, below the shortest too"
       result: { outcome: "characterFled" },
     },
   };
-  // 20 more than 100 at 40 tiles, 60 at the camp.
-  assert.equal(attacker("forest", 40, 120, FIRST, fled), null);
-  assert.equal(attacker("forest", 40, 121, FIRST, fled), "fox");
+  // Half of 5, down to 2, more than 100 at 40 tiles, and 60 at the camp.
+  assert.equal(attacker("forest", 40, 102, FIRST, fled), null);
+  assert.equal(attacker("forest", 40, 103, FIRST, fled), "fox");
   assert.equal(attacker("forest", 0, 160, FIRST, fled), null);
   assert.equal(attacker("forest", 0, 161, FIRST, fled), "fox");
 });
@@ -184,6 +187,7 @@ test("the first attack of a creature is a discovery that stops the journey", () 
 });
 
 test("an attack interrupts the action, and the quiet is counted again from the end of the fight", () => {
+  // decision: D-142 "The quiet is counted as on a map, and an attack interrupts, reveals and gives way to the return to the camp as one on a map does to completion."
   let state = pass(before("forest", 0, 121, FIRST)).state;
   assert.ok(state.journey.activeCombat, "precondition: attacked");
   assert.equal(state.journey.current, null);
@@ -193,25 +197,30 @@ test("an attack interrupts the action, and the quiet is counted again from the e
   assert.equal(state.journey.attackCooldownStart, state.journey.minute);
 });
 
-test("health, each blow and the counterattack grow by two percent a tile, halves up", () => {
+test("health, each blow and the counterattack grow by 2.3 percent a tile, halves up", () => {
   // decision: D-1162 "The opponents of a journey grow with the distance from the camp of the tile on which they attack, without end: their health and the damage of their blows and of their counterattack pass every number"
   const bear = opponentOf({ creatureId: "bear", tilesToCamp: 25 });
-  assert.equal(bear.health, 99);
+  assert.equal(bear.health, 104, "66 × 1.575 = 103.95");
   assert.deepEqual(
     bear.moves.map((move) => move.damage),
-    [11, 11, 36],
-    "paw 7 × 1.5 = 10.5, up to 11",
+    [11, 11, 38],
+    "paw 7 × 1.575 = 11.025, leap 24 × 1.575 = 37.8",
   );
-  assert.equal(bear.strikeDamage, 36);
-  assert.equal(bear.defence.damage, 23, "15 × 1.5 = 22.5, up to 23");
+  assert.equal(bear.strikeDamage, 38);
+  assert.equal(bear.defence.damage, 24, "15 × 1.575 = 23.625");
   assert.equal(
-    opponentOf({ creatureId: "bear", tilesToCamp: 5 }).defence.damage,
-    17,
-    "15 × 1.1 = 16.5",
+    opponentOf({ creatureId: "bear", tilesToCamp: 100 }).defence.damage,
+    50,
+    "15 × 3.3 = 49.5, up to 50",
   );
-  assert.equal(opponentOf({ creatureId: "wolf", tilesToCamp: 20 }).health, 34);
+  assert.equal(opponentOf({ creatureId: "wolf", tilesToCamp: 20 }).health, 35);
+  assert.equal(
+    opponentOf({ creatureId: "fox", tilesToCamp: 350 }).health,
+    272,
+    "30 × 9.05 = 271.5, a half that 2.3 × 350 alone falls short of",
+  );
   const far = opponentOf({ creatureId: "wolf", tilesToCamp: 1000 });
-  assert.equal(far.health, 504, "24 × 21, with no end");
+  assert.equal(far.health, 576, "24 × 24, with no end");
   // decision: D-1162 "An opponent keeps its numbers for the whole fight, and its sequence of moves, its stamina, its chance of a dodge and its loot are those it has on a game map."
   // The bear with the damage and the health taken out is the bear of the catalog with them taken out.
   const ungrown = (creature) => ({
@@ -231,7 +240,7 @@ test("a fight keeps the numbers of the tile it began on, and the rules read them
   const { activeCombat } = attacked.journey;
   assert.equal(activeCombat.creatureId, "wolf");
   assert.equal(activeCombat.tilesToCamp, 20);
-  assert.equal(attackContext(attacked.journey).opponentHealth, 34);
+  assert.equal(attackContext(attacked.journey).opponentHealth, 35);
 
   let state = attacked;
   while (state.journey.activeCombat && !state.journey.death)
@@ -241,9 +250,22 @@ test("a fight keeps the numbers of the tile it began on, and the rules read them
   const [first] = lastCombat.result.exchanges;
   const kicked = first.characterAction;
   assert.equal(kicked.action.kind, "kick", "precondition: a kick");
-  // The wolf at 20 tiles starts at 34: what the kick leaves is read against that.
+  // The wolf at 20 tiles starts at 35: what the kick leaves is read against that.
   assert.ok(kicked.damage > 0, "precondition: the kick hit");
-  assert.equal(kicked.creatureHealth, 34 - kicked.damage);
+  assert.equal(kicked.creatureHealth, 35 - kicked.damage);
+});
+
+test("a fight far from the camp ends after 40 rounds with the creature leaving", () => {
+  // decision: D-146 "The limit of 40 rounds holds on a journey as on a game map, however strong the distance from the camp makes the opponent."
+  // Forty kicks of at most 3 never fell a wolf of the distance 1000, and its blows never end 100000 health.
+  let passed = pass(before("wasteland", 1000, 500, FIRST)).state;
+  assert.equal(passed.journey.activeCombat?.creatureId, "wolf");
+  passed.journey.body = { ...passed.journey.body, health: 100_000 };
+  while (passed.journey.activeCombat) passed = pass(passed).state;
+  const { result } = passed.journey.lastCombat;
+  assert.equal(result.outcome, "creatureDeparted");
+  assert.equal(result.exchanges.length, 40);
+  assert.equal(passed.journey.death, null);
 });
 
 test("the condition on a possible attack reads the opponents of the tile, the soonest of them", () => {
@@ -254,9 +276,9 @@ test("the condition on a possible attack reads the opponents of the tile, the so
   // Minute 1: the first minute of an attack is the 121st, 120 left.
   assert.equal(holds(camp, 120), false);
   assert.equal(holds(camp, 121), true);
-  // At 10 tiles 100 left from minute 1.
-  assert.equal(holds(before("forest", 10, 2, NONE), 101), true);
-  assert.equal(holds(before("forest", 10, 2, NONE), 100), false);
+  // At 10 tiles 80 left from minute 1.
+  assert.equal(holds(before("forest", 10, 2, NONE), 81), true);
+  assert.equal(holds(before("forest", 10, 2, NONE), 80), false);
   const { attackers } = LANDS.deadZone;
   LANDS.deadZone.attackers = [{ ...attackers[0], fromTile: 30 }];
   try {

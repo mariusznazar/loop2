@@ -1,4 +1,5 @@
 import { JOURNEY, LANDS, type Bound, type LandId } from "./data/lands.js";
+import type { MapId } from "./data/maps.js";
 import type { ResourceId } from "./data/resources.js";
 import { hexDistance } from "./hex.js";
 import { nextRandom } from "./random.js";
@@ -213,10 +214,29 @@ export function journeyStanding({
   return { land, temperature, tilesToCamp: tilesToCamp(character.at) };
 }
 
+/** A run as far as its way from the camp goes: that of a journey holds a world, that of a map none. */
+type Wayfarer = { character: { at: Hex } } & (
+  { world: { seed: number }; farthest: number } | { mapId: MapId }
+);
+
+/** The tiles between the character of a journey and the camp, and null on a map, which has no camp. */
+export function campDistance(run: Wayfarer): number | null {
+  return "world" in run ? tilesToCamp(run.character.at) : null;
+}
+
+/**
+ * The farthest a journey has been from the camp, the tile it stands on counted in, which its run takes
+ * only after the game minute; null on a map.
+ */
+export function farthestWithHere(run: Wayfarer): number | null {
+  return "world" in run
+    ? Math.max(run.farthest, tilesToCamp(run.character.at))
+    : null;
+}
+
 /** A journey's run with the tile it stands on counted into the farthest it has been; a map run as it is. */
 export function reached<Run extends OutingRun>(run: Run): Run {
   if (!("world" in run)) return run;
-  const { farthest, character } = run;
-  const distance = tilesToCamp(character.at);
-  return distance > farthest ? { ...run, farthest: distance } : run;
+  const farthest = farthestWithHere(run)!;
+  return farthest > run.farthest ? { ...run, farthest } : run;
 }

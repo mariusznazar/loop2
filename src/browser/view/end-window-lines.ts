@@ -29,6 +29,7 @@ import type {
   ShownRun,
 } from "../sim/types.js";
 import { runnerWords } from "./archetype-words.js";
+import { practiceGains } from "./character-skills.js";
 import { countedName } from "./counted-name.js";
 import { discoveryBandText } from "./discovery-band-text.js";
 import { fromCampText, tilesText } from "./journey-words.js";
@@ -107,11 +108,43 @@ export function endTitle(state: GameState): EndTitle | null {
  */
 export function journeyLines(run: ShownRun): string[] {
   if (!("world" in run)) return [];
-  const farthest = `Najdalej w tej podróży: ${fromCampText(run.farthest)}`;
+  const farthest = `Najdalej w tej podróży: ${fromCampText(run.farthest)}${farthestRecord(run)}`;
   if (!run.death) return [farthest];
   const { land, tilesToCamp } = journeyStanding(run);
   const place = `${LANDS[land].name}, ${fromCampText(tilesToCamp)}, minuta ${run.death.minute}`;
   return [place, farthest];
+}
+
+/**
+ * The record the journey's farthest sets: after a return „ · nowy rekord powrotu” where it went past the
+ * threshold of practice of its start, after a death „ · nowy rekord” where it went past the farthest
+ * from before the journey; empty otherwise (D-368).
+ */
+function farthestRecord(run: GameJourney): string {
+  if (run.death)
+    return run.farthest > run.farthestBefore ? " · nowy rekord" : "";
+  return run.completion !== null && run.farthest > run.practiceFrom
+    ? " · nowy rekord powrotu"
+    : "";
+}
+
+/**
+ * What a return says of the practice of its journey, beside the loot: „Wprawa: …” with the gains the
+ * return pays, or „Bez wprawy: …” with the threshold of the journey's start, or with „poza obozem” at a
+ * threshold of 0. Null where the journey has not returned, and after a death, which has no line of it.
+ */
+export function journeyPracticeLine(run: ShownRun): EndLine | null {
+  if (!("world" in run) || run.death || run.completion === null) return null;
+  const gains = practiceGains(run.practice);
+  if (gains !== "") return { text: `Wprawa: ${gains}`, role: "text-secondary" };
+  const reach =
+    run.practiceFrom === 0
+      ? "poza obozem"
+      : `dalej niż ${fromCampText(run.practiceFrom)}`;
+  return {
+    text: `Bez wprawy: liczy się tylko to, co postać zrobi ${reach}.`,
+    role: "text-secondary",
+  };
 }
 
 /**

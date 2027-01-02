@@ -61,10 +61,20 @@ const THERE_AND_BACK = tripProgram(
 /** The real moment whose seed leads that program over the border of two lands and back. */
 const OVER_THE_BORDER = T + 120_000;
 
+/** The farthest tile from the camp, in tiles of the hex grid, that the character of `states` stood on. */
+const farthestOf = (states) =>
+  Math.max(
+    ...states.map(({ journey }) => {
+      const { q, r } = journey.character.at;
+      return (Math.abs(q) + Math.abs(r) + Math.abs(q + r)) / 2;
+    }),
+  );
+
 const landOf = ({ journey }) =>
   journeyTile(journey.seed, journey.character.at).land;
 
 test("a program leads the character from the camp over the border of two lands and back, and its loot goes to the chest", (t) => {
+  // decision: D-1530 "A journey ends well only when the character walks back to the camp, any step onto the tile of the camp ending it, and each such return brings its loot to the chest."
   nobodyAttacks(t);
   // decision: D-71 "On a journey the return to the camp is checked in place of completion, so a death of cold or hunger in that game minute is a death."
   // decision: D-1010 "After a journey that ended with the return to the camp, „Zakończ” brings the character back with the satiety and nature energy at the end of the journey."
@@ -90,9 +100,21 @@ test("a program leads the character from the camp over the border of two lands a
   assert.equal(last.team.chest.pieces.moss, 4);
   assert.equal(last.team.chest.pieces.berry ?? 0, 0, "the rest is lost");
 
-  // The return solves no map, pays no practice and gives back no use of the resurrection.
+  // The return solves no map and gives back no use of the resurrection; it pays the practice of the
+  // journey and raises both records of its character alone.
   assert.ok(Object.keys(journey.practice).length > 0, "precondition: practice");
-  assert.deepEqual(last.team.characters, start.team.characters);
+  const farthest = farthestOf(states);
+  const [ala, ola] = start.team.characters;
+  const skills = Object.fromEntries(
+    Object.entries(ala.skills).map(([id, held]) => [
+      id,
+      { ...held, practice: held.practice + (journey.practice[id] ?? 0) },
+    ]),
+  );
+  assert.deepEqual(last.team.characters, [
+    { ...ala, skills, farthest, farthestReturn: farthest },
+    ola,
+  ]);
   assert.deepEqual(last.solvedMaps, start.solvedMaps);
   assert.equal(
     last.team.resurrectionUsesSpent,
@@ -112,7 +134,8 @@ test("a program leads the character from the camp over the border of two lands a
   assert.equal(ended.state.team.chest.pieces.moss, 4, "paid in once");
 });
 
-test("the chest takes of „Wynieś” what it has room for", () => {
+test("a step of „Wędruj” onto the camp tile ends the journey, and the chest takes of „Wynieś” what it has room for", () => {
+  // decision: D-1530 "A journey ends well only when the character walks back to the camp, any step onto the tile of the camp ending it, and each such return brings its loot to the chest."
   const full = atCamp(THERE_AND_BACK);
   const heap = setOff(full);
   const { character, minute } = heap.journey;
@@ -125,6 +148,11 @@ test("the chest takes of „Wynieś” what it has room for", () => {
   });
   const chest = { ...full.team.chest, pieces: { stick: 58 } };
   const crowded = { ...loaded, team: { ...loaded.team, chest } };
+  assert.equal(
+    crowded.journey.current.activity.action.kind,
+    "wander",
+    "precondition: the step is one of „Wędruj”",
+  );
   const { state } = advanceJourney(crowded, 1);
   assert.deepEqual(state.journey.completion, { minute: minute + 1 });
   // The chest has 60 places, so two pieces of the five fit.
@@ -157,7 +185,7 @@ test("a program that never turns back leads to a death, which costs what a death
       },
     },
   };
-  const { last, events } = toItsEnd(setOff(before));
+  const { states, last, events } = toItsEnd(setOff(before));
   assert.equal(last.journey.death.cause, "cold");
   assert.equal(events.at(-1).kind, "characterDied");
   assert.equal(last.journey.completion, null);
@@ -169,7 +197,11 @@ test("a program that never turns back leads to a death, which costs what a death
   });
   assert.equal(settled.team.resurrectionUsesSpent, 1);
   assert.equal(settled.team.chest.pieces.stick, 1, "the backpack is lost");
-  assert.deepEqual(settled.team.characters, start.team.characters);
+  const [ala0, ola0] = start.team.characters;
+  assert.deepEqual(settled.team.characters, [
+    { ...ala0, farthest: farthestOf(states) },
+    ola0,
+  ]);
   assert.equal(settleJourneyDeath(settled, T + 9).state, settled, "once");
 
   const { satiety, natureEnergy } =
@@ -192,7 +224,7 @@ test("a program that never turns back leads to a death, which costs what a death
   const [ala] = lost.team.characters;
   assert.ok(Object.values(ala.skills).every(({ practice }) => practice === 0));
   assert.deepEqual(ala.gear, newGear());
-  // „Restart” then sets off with what the death left, not with the skills of the journey.
+  // „Restart” then sets off with what the death left, not with the skills the journey set off with.
   const again = restartJourney(lost, T + 10).state.journey;
   assert.deepEqual(again.character.skills, ala.skills);
 });
@@ -472,6 +504,7 @@ test("the program of the start becomes the character's map program", () => {
 });
 
 test("„Zakończ” in the middle loses the backpack and the practice, uses no resurrection and brings the gear back", () => {
+  // decision: D-1530 "„Zakończ” and „Restart” cost what they cost on a game map (D-183)."
   // decision: D-183 "When „Zakończ” or „Restart” ends a map run before completion, or „Zatrzymaj” stops an earning loop in the middle of a map run, that map run's carried items — brought in, gathered or left by a beaten attack — are lost."
   const program = tripProgram(
     {
@@ -510,10 +543,10 @@ test("„Zakończ” in the middle loses the backpack and the practice, uses no 
   assert.equal(again.journey.character.backpack.stick, 0);
 });
 
-test("„Restart” keeps the copy of the program with its unsaved changes and the skills of the journey, also after the return", () => {
-  // decision: D-200 "„Restart” of a journey takes the skills of the journey it replaces, or, after a death that took the character's practice and ranks, those the character was left with."
+test("„Restart” keeps the copy of the program with its unsaved changes and takes the skills the character holds, also after the return", () => {
+  // decision: D-200 "„Restart” of a journey takes the skills the character has at that moment, the ranks bought on the way included."
   const gone = setOff(practised(atCamp(THERE_AND_BACK)));
-  const { copy, character } = gone.journey;
+  const { copy } = gone.journey;
   const changed = tripProgram({}, always(WANDER));
   const edited = withJourney(aboutToEnter(gone, 1, { q: 1, r: 0 }, CAMP), {
     copy: { ...copy, program: changed },
@@ -539,7 +572,11 @@ test("„Restart” keeps the copy of the program with its unsaved changes and t
   };
   const again = restartJourney(trained, T + 1).state;
   assert.deepEqual(again.journey.copy.program, changed);
-  assert.deepEqual(again.journey.character.skills, character.skills);
+  assert.deepEqual(
+    again.journey.character.skills,
+    trained.team.characters[0].skills,
+    "the skills of the team, the ranks bought on the way and the practice paid included",
+  );
   assert.equal(again.journey.completion, null);
 });
 

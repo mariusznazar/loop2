@@ -168,22 +168,26 @@ async function characterScreenOf(state, characterId) {
 }
 
 // Catches a screen Postać that lets the gear of a traveller be chosen, says nothing of the journey in
-// a tab, drops the sentence once the journey has ended, or speaks of another's map run.
-test("the screen Postać of the character of a journey holds its gear and says so in both tabs, ended or not", async () => {
-  // decision: D-287 "While the game state holds a journey, one that has ended included, the screen Postać of its character says"
+// a tab, keeps the sentence of the tab „Umiejętności” once the journey has ended, or speaks of another's map run.
+test("the screen Postać of the character of a journey holds its gear and says so in both tabs, and the tab „Umiejętności” says its sentence only while the journey goes on", async () => {
+  // decision: D-287 "While the game state holds a journey, one that has ended included, the screen Postać of its character says „Podróż jest niezakończona. Wyposażenie zmienisz po jej zakończeniu.” in the tab „Wyposażenie”. In the tab „Umiejętności” it says, while that journey goes on, „Postać jest w podróży. Kupiony stopień działa od razu, a cofnąć go można dopiero po podróży.”"
   const state = besideMapRun();
-  for (const [shown, line] of [
-    [inDeadZone(state), "Podróż: Martwa strefa · minuta 12"],
-    [died(state), "Podróż: Martwa strefa · minuta 13 · postać zginęła"],
+  for (const [shown, line, skills] of [
+    [
+      inDeadZone(state),
+      "Podróż: Martwa strefa · minuta 12",
+      [
+        "Postać jest w podróży. Kupiony stopień działa od razu, a cofnąć go można dopiero po podróży.",
+      ],
+    ],
+    [died(state), "Podróż: Martwa strefa · minuta 13 · postać zginęła", []],
   ])
     assert.deepEqual(await characterScreenOf(shown, TRAVELLER), {
       line: [line],
       gear: [
         "Podróż jest niezakończona. Wyposażenie zmienisz po jej zakończeniu.",
       ],
-      skills: [
-        "Podróż jest niezakończona. Kupiony stopień działa, a cofnięty przestaje działać od następnej podróży albo przejścia tej postaci, także w pętli; „Restart” zaczyna bez tych zmian.",
-      ],
+      skills,
       tiles: [true],
       maps: [],
     });

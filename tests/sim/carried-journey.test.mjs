@@ -10,12 +10,27 @@ import {
   SAVED_GAME_VERSION,
   savedGame,
 } from "../../dist/browser/sim/saved-game.js";
+import {
+  advanceJourney,
+  setJourneyPaused,
+} from "../../dist/browser/sim/journey.js";
+import { withSaveTime } from "../../dist/browser/sim/game.js";
 import { DOCUMENT_OF_49 } from "./carried-document-49.mjs";
 import { DOCUMENT_OF_50 } from "./carried-document-50.mjs";
 import { DOCUMENT_OF_51 } from "./carried-document-51.mjs";
 import { DOCUMENT_OF_52 } from "./carried-document-52.mjs";
 import { DOCUMENT_OF_53 } from "./carried-document-53.mjs";
+import {
+  always,
+  atCamp,
+  nobodyAttacks,
+  practised,
+  setOff,
+  T,
+  tripProgram,
+} from "./journey-fixture.mjs";
 import { DOCUMENT_OF_55 } from "./carried-document-55.mjs";
+import { DOCUMENT_OF_56 } from "./carried-document-56.mjs";
 import { DOCUMENT, WITH_JOURNEY } from "./saved-game-fixture.mjs";
 
 /** The real moment of the carrying, after the save of every document here. */
@@ -58,6 +73,14 @@ const campOf = ({ state }) => {
   const { satiety, natureEnergy } = state.camp.characters[ULA];
   return { satiety, natureEnergy };
 };
+const practiceOf = ({ skills }) =>
+  Object.fromEntries(
+    Object.entries(skills).map(([id, { practice }]) => [id, practice]),
+  );
+const recordsOf = ({ farthest, farthestReturn }) => ({
+  farthest,
+  farthestReturn,
+});
 const held = (pieces) =>
   Object.fromEntries(Object.entries(pieces).filter(([, count]) => count > 0));
 const sumOf = (pieces) =>
@@ -78,7 +101,7 @@ function unsaved(journey) {
 const BACKPACK = { fiber: 4, herb: 2, bandage: 2, stoneHatchet: 1 };
 
 // invariant: saved-game-reader
-// decision: D-546 "A journey that goes on ends at the carrying as a safe return to the camp, with no practice paid and no use of the resurrection taken"
+// decision: D-546 "A journey that goes on ends at the carrying as a safe return to the camp, with records raised (D-1530), its practice paid, the camp tile's too if saved before the records, and no use of the resurrection taken"
 // decision: D-1010 "A carried game ends a journey that goes on as such a return, while a reset leaves the character with those it left the camp with unless the journey had returned."
 test("a journey that goes on ends as a safe return: its gear stays on, its whole backpack is in the chest whatever „Wynieś” says, and the camp takes its satiety and energy", () => {
   const answer = carriedAlone();
@@ -102,13 +125,18 @@ test("a journey that goes on ends as a safe return: its gear stays on, its whole
 });
 
 // invariant: death-settled-once
-// decision: D-546 "A journey that goes on ends at the carrying as a safe return to the camp, with no practice paid and no use of the resurrection taken"
-test("a carried journey takes no use of the resurrection, and its practice is lost as that of a map run", () => {
+// decision: D-546 "A journey that goes on ends at the carrying as a safe return to the camp, with records raised (D-1530), its practice paid, the camp tile's too if saved before the records, and no use of the resurrection taken"
+test("a carried journey takes no use of the resurrection, and its practice is paid to its character", () => {
   const answer = carriedAlone();
   const { characters, resurrectionUsesSpent } = WITH_JOURNEY.game.team;
   assert.equal(answer.state.team.resurrectionUsesSpent, resurrectionUsesSpent);
   const before = characters.find(({ id }) => id === ULA);
-  assert.deepEqual(ulaOf(answer).skills, before.skills);
+  // The journey of the document holds 4 of exploration and 2 of cooking.
+  assert.deepEqual(practiceOf(ulaOf(answer)), {
+    ...practiceOf(before),
+    exploration: before.skills.exploration.practice + 4,
+    cooking: before.skills.cooking.practice + 2,
+  });
   assert.equal(ulaOf(answer).generation, before.generation);
 });
 
@@ -349,7 +377,12 @@ test("a carried game of version 52 on or the current one keeps the pace of journ
     "precondition: the pace of a new game is another one",
   );
   assert.equal(carriedOf(WITH_JOURNEY).state.journeyPace, 2);
-  for (const paced of [DOCUMENT_OF_52, DOCUMENT_OF_53, DOCUMENT_OF_55])
+  for (const paced of [
+    DOCUMENT_OF_52,
+    DOCUMENT_OF_53,
+    DOCUMENT_OF_55,
+    DOCUMENT_OF_56,
+  ])
     assert.equal(carriedOf(paced).state.journeyPace, 2, `${paced.version}`);
   for (const older of [DOCUMENT_OF_49, DOCUMENT_OF_50, DOCUMENT_OF_51])
     assert.equal(carriedOf(older).state.journeyPace, 1, `${older.version}`);
@@ -362,13 +395,14 @@ test("a carried game of version 52 on or the current one keeps the pace of journ
 });
 
 // invariant: saved-game-reader
-// decision: D-546 "A journey that goes on ends at the carrying as a safe return to the camp, with no practice paid and no use of the resurrection taken"
+// decision: D-546 "A journey that goes on ends at the carrying as a safe return to the camp, with records raised (D-1530), its practice paid, the camp tile's too if saved before the records, and no use of the resurrection taken"
 for (const document of [
   DOCUMENT_OF_50,
   DOCUMENT_OF_51,
   DOCUMENT_OF_52,
   DOCUMENT_OF_53,
   DOCUMENT_OF_55,
+  DOCUMENT_OF_56,
 ])
   test(`a journey of version ${document.version} that goes on ends as one of the current version does`, () => {
     const older = carriedOf(document);
@@ -395,6 +429,7 @@ test("a carried game with „Las — głębiej” solved knows „Idź — obóz
     DOCUMENT_OF_52,
     DOCUMENT_OF_53,
     DOCUMENT_OF_55,
+    DOCUMENT_OF_56,
     WITH_JOURNEY,
   ]) {
     const without = carriedOf(document);
@@ -417,6 +452,234 @@ test("a carried game with „Las — głębiej” solved knows „Idź — obóz
   assert.equal(knows(held), 1);
 });
 
+// Catches a carrying that pays no practice or raises no record of a journey that goes on. A version
+// before 52 holds no distance of its journey, so its records stay at 0.
+// invariant: saved-game-reader
+// decision: D-1530 "A journey going on when a saved game state is carried to a new version (D-206) ends as if the character had returned: with its loot, its practice and both its records."
+// decision: D-1530 "A journey whose saved game state holds no distance of it raises no record."
+for (const [document, records] of [
+  [DOCUMENT_OF_50, { farthest: 0, farthestReturn: 0 }],
+  [DOCUMENT_OF_51, { farthest: 0, farthestReturn: 0 }],
+  [DOCUMENT_OF_52, { farthest: 5, farthestReturn: 5 }],
+  [DOCUMENT_OF_56, { farthest: 5, farthestReturn: 5 }],
+  [WITH_JOURNEY, { farthest: 9, farthestReturn: 5 }],
+])
+  test(`a journey of version ${document.version} that goes on pays its practice and raises both records`, () => {
+    // decision: D-1531 "Each character keeps two distances from the camp, each the fewest steps between a tile and the camp and never the steps the character made"
+    const answer = carriedOf(document);
+    const before = document.game.team.characters.find(({ id }) => id === ULA);
+    assert.deepEqual(practiceOf(ulaOf(answer)), {
+      ...practiceOf(before),
+      exploration: before.skills.exploration.practice + 4,
+      cooking: before.skills.cooking.practice + 2,
+    });
+    assert.deepEqual(recordsOf(ulaOf(answer)), records);
+  });
+
+// invariant: saved-game-reader
+// decision: D-1531 "„Najdalej” rises as the character goes and stays after every end of a journey, also after „Zakończ”, „Restart” and a reset that keeps the character."
+test("a carried journey raises „Najdalej” too where the character's stands below the distance it reached", () => {
+  const answer = carriedAlone((_, game) => {
+    Object.assign(game.team.characters[3], { farthest: 2, farthestReturn: 1 });
+  });
+  assert.deepEqual(recordsOf(ulaOf(answer)), {
+    farthest: 5,
+    farthestReturn: 5,
+  });
+});
+
+// Catches the practice of a journey that ended, and was not closed, paid a second time.
+// invariant: saved-game-reader
+// decision: D-546 "What this decision says of a manual map run that ended, of its death not yet settled, of its copy and of an outing of a lost character holds for a journey too."
+test("a journey that returned, one dead and settled and one dead and not settled give neither practice nor record", () => {
+  const ends = {
+    returned: (journey) => ({ completion: { minute: journey.minute } }),
+    settled: (journey) => ({
+      death: { minute: journey.minute, cause: "cold" },
+      deathSettlement: { kind: "resurrectionUsed", usesSpent: 2 },
+    }),
+    unsettled: (journey) => ({
+      death: { minute: journey.minute, cause: "cold" },
+    }),
+  };
+  const before = WITH_JOURNEY.game.team.characters[3];
+  for (const [name, end] of Object.entries(ends)) {
+    const answer = carriedAlone((journey, game) => {
+      endedBy(journey, end(journey));
+      if (name === "returned") journey.deposited = [];
+      game.team.resurrectionUsesSpent = name === "settled" ? 2 : 0;
+      game.team.resurrectionNextReturnAtMs = name === "settled" ? NOW : null;
+    });
+    assert.deepEqual(practiceOf(ulaOf(answer)), practiceOf(before), name);
+    assert.deepEqual(recordsOf(ulaOf(answer)), recordsOf(before), name);
+  }
+});
+
+// A death takes the practice and „Najdalej z powrotem”, so what the carrying of another journey pays comes after it.
+// invariant: death-settled-once
+// decision: D-1531 "A death that takes all the practice of the character sets „Najdalej z powrotem” to zero and leaves „Najdalej”."
+test("a death nobody settled with no use left zeroes the practice and „Najdalej z powrotem”, and the journey pays nothing", () => {
+  const answer = carriedAlone((journey, game) => {
+    endedBy(journey, { death: { minute: journey.minute, cause: "cold" } });
+    game.team.characters[3].skills.exploration.practice = 7;
+    game.team.resurrectionUsesSpent = 3;
+    game.team.resurrectionNextReturnAtMs = NOW + 1;
+  });
+  assert.equal(ulaOf(answer).skills.exploration.practice, 0);
+  assert.deepEqual(recordsOf(ulaOf(answer)), {
+    farthest: 9,
+    farthestReturn: 0,
+  });
+});
+
+// Catches the journey paid to the number its closing counts: a damaged document with the character
+// also on the manual run takes the number from the closing of the journey, not from the journey.
+// invariant: saved-game-reader
+// decision: D-1530 "A journey going on when a saved game state is carried to a new version (D-206) ends as if the character had returned: with its loot, its practice and both its records."
+test("a carried journey of a character also on the manual map run still pays it and raises its records", () => {
+  const { characters } = WITH_JOURNEY.game.team;
+  const answer = carried((_, game) => {
+    game.run.character.id = ULA;
+    Object.assign(game.team.characters[3], { farthest: 2, farthestReturn: 1 });
+  });
+  const before = characters.find(({ id }) => id === ULA);
+  assert.equal(
+    ulaOf(answer).skills.exploration.practice,
+    before.skills.exploration.practice + 4,
+  );
+  assert.deepEqual(recordsOf(ulaOf(answer)), {
+    farthest: 5,
+    farthestReturn: 5,
+  });
+});
+
+// invariant: saved-game-reader
+// decision: D-546 "An outing of a character that was itself lost gives its gear and its backpack to the chest and pays no practice"
+test("the practice of a carried journey whose character is lost is paid to nobody, and no record moves", () => {
+  const { state } = carriedAlone((_, game) => {
+    game.team.characters.pop();
+  });
+  const before = WITH_JOURNEY.game.team.characters.slice(0, 3);
+  // The carried characters may also know skills that came after the document, all with no practice.
+  assert.deepEqual(
+    state.team.characters.map((character, at) =>
+      Object.fromEntries(
+        Object.keys(before[at].skills).map((id) => [
+          id,
+          character.skills[id].practice,
+        ]),
+      ),
+    ),
+    before.map(practiceOf),
+  );
+  assert.deepEqual(state.team.characters.map(recordsOf), before.map(recordsOf));
+});
+
+// invariant: saved-game-reader
+// decision: D-1530 "A journey going on when a saved game state is carried to a new version (D-206) ends as if the character had returned: with its loot, its practice and both its records."
+test("practice and a distance of a carried journey that cannot be read count as 0, and a sum stops at the largest safe integer", () => {
+  const before = WITH_JOURNEY.game.team.characters[3];
+  for (const broken of [undefined, null, -1, 1.5, "7"]) {
+    const answer = carriedAlone((journey) => {
+      journey.farthest = broken;
+      journey.practice = { exploration: broken, cooking: 2 };
+    });
+    assert.deepEqual(
+      practiceOf(ulaOf(answer)),
+      { ...practiceOf(before), cooking: before.skills.cooking.practice + 2 },
+      String(broken),
+    );
+    assert.deepEqual(recordsOf(ulaOf(answer)), recordsOf(before));
+  }
+  for (const broken of [undefined, null, 5, "x", []]) {
+    const answer = carriedAlone((journey) => (journey.practice = broken));
+    assert.deepEqual(practiceOf(ulaOf(answer)), practiceOf(before));
+  }
+  const most = Number.MAX_SAFE_INTEGER;
+  const full = carriedAlone((journey, game) => {
+    game.team.characters[3].skills.exploration.practice = most;
+    journey.practice = { exploration: most };
+  });
+  assert.equal(ulaOf(full).skills.exploration.practice, most);
+});
+
+// invariant: saved-game-reader
+// decision: D-545 "The practice is counted with what the carrying pays (D-546)"
+test("a rank stays bought where the practice a carried journey pays reaches its tier", () => {
+  const ranked = (practice) =>
+    carriedAlone((journey, game) => {
+      game.team.characters[3].skills.exploration = {
+        practice: 14,
+        ranks: { practicedStep: 1 },
+      };
+      journey.practice = { exploration: practice };
+    });
+  // The first threshold of exploration is 15.
+  const kept = ranked(1);
+  assert.deepEqual(ulaOf(kept).skills.exploration, {
+    practice: 15,
+    ranks: { practicedStep: 1 },
+  });
+  assert.deepEqual(kept.report.emptiedTrees, []);
+  assert.equal(ranked(0).report.emptiedTrees.length, 1, "precondition");
+});
+
+// invariant: saved-game-reader
+// decision: D-546 "A journey that goes on ends at the carrying as a safe return to the camp, with records raised (D-1530), its practice paid, the camp tile's too if saved before the records, and no use of the resurrection taken"
+test("practice of a carried journey in a skill gone from the data is named as lost with its character", () => {
+  const { report } = carriedAlone((journey) => {
+    journey.practice = { toolmaking: 3 };
+  });
+  assert.deepEqual(report.lost, [
+    {
+      kind: "skill",
+      name: "Wytwarzanie prostych narzędzi",
+      of: "Ula",
+      count: 1,
+    },
+  ]);
+});
+
+const steps = ({ q, r }) => (Math.abs(q) + Math.abs(r) + Math.abs(q + r)) / 2;
+
+// invariant: journey-practice
+test("the carrying of a journey begun with a threshold pays the practice of the tiles farther than it, and no other", (t) => {
+  // decision: D-1530 "A return pays practice only for what the character did farther from the camp than its „Najdalej z powrotem” stood at the start of the journey, on the way out and back."
+  nobodyAttacks(t);
+  const threshold = 2;
+  const program = tripProgram(
+    {},
+    always({ kind: "explore" }),
+    always({ kind: "wander" }),
+  );
+  const camp = practised(atCamp(program));
+  Object.assign(camp.team.characters[0], {
+    farthest: threshold,
+    farthestReturn: threshold,
+  });
+  let state = setOff(camp);
+  let at = { q: 0, r: 0 };
+  let farthest = 0;
+  let beyond = 0;
+  let nearer = 0;
+  while (farthest < threshold + 3) {
+    assert.ok(!state.journey.death, "precondition: the journey goes on");
+    const passed = advanceJourney(setJourneyPaused(state, false).state, 1);
+    at = passed.events.find(({ kind }) => kind === "moved")?.to ?? at;
+    farthest = Math.max(farthest, steps(at));
+    if (passed.events.some(({ kind }) => kind === "tileRevealed"))
+      steps(at) > threshold ? (beyond += 1) : (nearer += 1);
+    state = passed.state;
+  }
+  assert.ok(beyond > 0 && nearer > 0, "precondition: effects on both sides");
+
+  const answer = carriedSave(savedGame(withSaveTime(state, T)), T + 1);
+  assert.equal(answer.kind, "carried");
+  const [ala] = answer.state.team.characters;
+  assert.equal(ala.skills.exploration.practice, 50 + beyond);
+  assert.deepEqual(recordsOf(ala), { farthest, farthestReturn: farthest });
+});
+
 // invariant: saved-game-reader
 // decision: D-548 "Where that map is solved it adds „Wędruj” and the conditions „Odległość od obozu”, „Najdalej w tej podróży” and „Jestem w” as well."
 // decision: D-118 "A load of an older saved game state and a reset of „Odkrycia” give them with no announcement."
@@ -434,7 +697,12 @@ test("a carried game with „Las — głębiej” solved knows „Wędruj” and
         state.understanding.actions.includes(id) ||
         state.understanding.conditions.includes(id),
     );
-  for (const document of [DOCUMENT_OF_52, DOCUMENT_OF_55, WITH_JOURNEY]) {
+  for (const document of [
+    DOCUMENT_OF_52,
+    DOCUMENT_OF_55,
+    DOCUMENT_OF_56,
+    WITH_JOURNEY,
+  ]) {
     const unsolved = carriedOf(document, without);
     assert.deepEqual(known(unsolved), [], `${document.version}`);
     const solved = carriedOf(document, (game) => {

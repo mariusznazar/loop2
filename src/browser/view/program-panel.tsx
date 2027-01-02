@@ -69,6 +69,7 @@ import {
   useRunScreenSnapshot,
   type RunScreenReading,
 } from "./run-screen-reading.js";
+import { startsRun } from "./run-started.js";
 import { TripPlanView } from "./trip-plan.js";
 import { TUTORIAL_MARKS } from "./tutorial-layer.js";
 import { advisedGroup } from "./tutorial-shared.js";
@@ -283,14 +284,7 @@ export function nextShown(
   };
   const run = shownRun(state);
   const before = previous && shownRun(previous);
-  if (
-    run &&
-    (previous === null ||
-      events.some(
-        ({ kind }) => kind === "mapRunStarted" || kind === "journeyStarted",
-      ))
-  )
-    return { kind: "copy" };
+  if (run && (previous === null || startsRun(events))) return { kind: "copy" };
   if (before && !run) {
     const owner = programById(state.programs, before.copy.programId);
     return owner ? { kind: "saved", programId: owner.id } : first;
@@ -339,9 +333,7 @@ export function shownContent(
  */
 export function startsNewCopy(events: readonly GameEvent[]): boolean {
   return (
-    events.some(
-      ({ kind }) => kind === "mapRunStarted" || kind === "journeyStarted",
-    ) &&
+    startsRun(events) &&
     !events.some(
       ({ kind }) => kind === "mapRunEnded" || kind === "journeyEnded",
     )

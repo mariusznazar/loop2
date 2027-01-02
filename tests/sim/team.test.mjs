@@ -109,6 +109,8 @@ test("a character created with no archetype named joins the end of the team's li
       judgingResets: 0,
       wear: { stick: 0 },
       completedMaps: [],
+      farthest: 0,
+      farthestReturn: 0,
     },
     {
       id: 2,
@@ -123,6 +125,8 @@ test("a character created with no archetype named joins the end of the team's li
       judgingResets: 0,
       wear: { stick: 0 },
       completedMaps: [],
+      farthest: 0,
+      farthestReturn: 0,
     },
     {
       id: 3,
@@ -137,6 +141,8 @@ test("a character created with no archetype named joins the end of the team's li
       judgingResets: 0,
       wear: { stick: 0 },
       completedMaps: [],
+      farthest: 0,
+      farthestReturn: 0,
     },
   ]);
   // It stands behind the trees of the spells.

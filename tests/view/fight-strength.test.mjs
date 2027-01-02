@@ -171,6 +171,6 @@ test("a fight on a journey starts with the creature's health at the distance it 
     { ...RUN, activeCombat: { ...RUN.activeCombat, tilesToCamp: 20 } },
     { kind: "uncounted" },
   );
-  assert.equal(strength.creature.health, 34);
+  assert.equal(strength.creature.health, 35);
   assert.equal(strength.tilesToCamp, 20);
 });

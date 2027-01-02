@@ -7,6 +7,7 @@ import { programsOfKind } from "../sim/programs.js";
 import { mapOfLoop, runOfLoop } from "../sim/loop-state.js";
 import { resurrectionAt } from "../sim/resurrection.js";
 import type {
+  Character,
   EarningLoop,
   GameJourney,
   Practice,
@@ -14,6 +15,7 @@ import type {
   Team,
 } from "../sim/types.js";
 import { capitalized } from "./capitalized.js";
+import { tilesText } from "./journey-words.js";
 import { waitingLoopLine } from "./waiting-lines.js";
 
 /** The words of the sentence under a character's sending that lead back to the map run (D-287). */
@@ -106,6 +108,16 @@ function nextReturnPhrase(minutes: number): string {
   return hours === 0
     ? `następne za ${minutes} min czasu realnego`
     : `następne za ${hours} godz. ${minutes % MINUTES_PER_HOUR} min czasu realnego`;
+}
+
+/**
+ * The line of the journey records on a character's card on Siedziba (D-447): „Podróże: najdalej {n}
+ * kafelków, z powrotem {m}”, the first count declined as the tiles of the journey screen, the second
+ * standing alone, and nothing where the character has not been farther than the camp. Pure.
+ */
+export function journeyRecordsLine(character: Character): string | null {
+  if (character.farthest <= 0) return null;
+  return `Podróże: najdalej ${tilesText(character.farthest)}, z powrotem ${character.farthestReturn}`;
 }
 
 /** The label of a character's generation number: „pokolenie {n}” from 2 up, nothing at 1. Pure. */

@@ -67,6 +67,7 @@ import { programById } from "./program-lookup.js";
 import { withRecipe } from "./map-recipe.js";
 import { mixSeed } from "./random.js";
 import { reached } from "./journey-tiles.js";
+import { withPracticeCounted } from "./journey-records.js";
 import { isOnJourney } from "./loop-state.js";
 import { mapRunEnded } from "./run-end.js";
 import { nextRecord, recordOf, startRecord } from "./run-record.js";
@@ -392,6 +393,8 @@ export function createCharacter(
     judgingResets: 0,
     wear: newWear(),
     completedMaps: [],
+    farthest: 0,
+    farthestReturn: 0,
   };
   return {
     state: {
@@ -862,7 +865,7 @@ export function passMinutes<Run extends OutingRun>(
     }
     events.push(...ending);
     record = nextRecord(record, run, finished.run);
-    run = finished.run;
+    run = withPracticeCounted(run, finished.run);
     // Counted after every minute, so that the picks of a span read the tiles it has stood on.
     run = reached(run);
     if (revealed) {

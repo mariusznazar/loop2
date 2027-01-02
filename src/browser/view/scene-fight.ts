@@ -4,6 +4,7 @@ import type { SceneCreatureSheets } from "../sim/data/scene.js";
 import { shownRun } from "../sim/outing.js";
 import type { GameEvent } from "../sim/run.js";
 import type { GameState, ShownRun } from "../sim/types.js";
+import { startsRun } from "./run-started.js";
 import { spriteOf } from "./scene-sprite.js";
 import type { SceneSprite, SceneStanding } from "./scene-sprite.js";
 
@@ -78,13 +79,6 @@ export function drawnCreature(
     death: spriteOf(sheets.death),
     sink: SCENE_FIGHT.sink[creature.id],
   };
-}
-
-/** Whether the events say that a map run or a journey has started, as „Restart” does too. */
-export function startsRun(events: readonly GameEvent[]): boolean {
-  return events.some(
-    ({ kind }) => kind === "mapRunStarted" || kind === "journeyStarted",
-  );
 }
 
 /** The side of the mage a creature stands on, the left edge of its frame there and the middle of the gap between them. */
