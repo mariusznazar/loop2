@@ -14281,8 +14281,7 @@ whose explanation stands open and the cell under the pointer show the name of th
 - **Based on:** none
 - **Relations:** derives from D-311 · derives from D-125
 - **Verification:** No invariant and no test checks the look of the notes and the height of the
-  marker, or the name of the open cell and of the cell under the pointer in `text-strong`. An agent
-  compares a change with that part:
+  marker. An agent compares a change with that part:
   - complies: the notes under temperature and satiety in `text-secondary`, smaller than the values
     above them; the marker of the scale as high as the bar; a tunic with „ciepło” and 40 minutes of wear left giving „ciepłe ubranie 40 min” at the start of a map run
   - violates: a note in the size of its value; „bez ognia 79 min” in `text`; the marker of the scale
@@ -15313,8 +15312,7 @@ Weather is a state of the whole scene and brings no flash, so no lightning light
 - **Scope:** browser-view
 - **Based on:** wcag-three-flashes · https://www.w3.org/TR/2024/REC-WCAG22-20241212/ § general flash and red flash thresholds — "the combined area of flashes occurring concurrently occupies no more than a total of .006 steradians within any 10 degree visual field on the screen (25% of any 10 degree visual field on the screen) at typical viewing distance" · same glossary entry, Note 1 of the WCAG text — "For general software or web content, using a 341 x 256 pixel rectangle anywhere on the displayed screen area when the content is viewed at 1024 x 768 pixels will provide a good estimate of a 10 degree visual field"; read 2026-11-12
 - **Relations:** none
-- **Verification:** No invariant and no test checks that an effect shows no text at 8× and 16×, that a
-  creature running off is gone after 300 ms, that the run of a creature is dropped at a reading that
+- **Verification:** No invariant and no test checks that an effect shows no text at 8× and 16×, that the run of a creature is dropped at a reading that
   carries no attack, that under reduced motion the light returns at once after a loss of the streak,
   the state of the whole scene, that the weather brings no flash, or a flash of the whole area. An
   agent compares a change with that part:
