@@ -19,7 +19,10 @@ Covers:
 - positive control: `npm run kitchen-sink -- --build-only` exits 0 — the one compile of the page
   in `npm test`, which fails on a type error of the page — and the same search finds the marker
   in the page's HTML and in its compiled entry module below `dist/kitchen-sink/`; the command
-  writes nothing outside `dist/kitchen-sink/`.
+  writes nothing outside `dist/kitchen-sink/`;
+- the static files the page copies, a stylesheet, a font and an icon, whose names hold `#`, `%` or
+  `?`, come whole into `dist/kitchen-sink/` with the bytes of their files; on a system that forbids
+  a character in a name, the names with it are not placed, and the test says so in its own comment.
 
 Does NOT cover: copies of the page's code without its marker (a function of the entry moved into a
 game module, for one), which review keeps out; what the account server serves
@@ -46,6 +49,16 @@ PROBE = (
     'import { PAGE_MARKER } from "./kitchen-sink/kitchen-sink.js";\n'
     "export const invariantCheckKitchenSinkProbe = PAGE_MARKER;\n"
 )
+
+
+# The static files the page copies (scripts/static-files.mjs): each folder they are read from, their
+# ending and the folder below the page's output they go to. A name of each holds one mark of MARKS.
+STATIC_FILES = (
+    ("src/browser", ".css", ""),
+    ("assets/fonts", ".woff2", "fonts/"),
+    ("assets/icons", ".svg", "icons/"),
+)
+MARKS = ("#", "%", "?")
 
 
 def files_with_marker(copy, directory):
@@ -148,6 +161,39 @@ class BuildHoldsNoKitchenSinkPage(unittest.TestCase):
             [],
             f"`npm run kitchen-sink -- --build-only` changed files outside {PAGE_OUTPUT}/",
         )
+
+    def test_static_files_with_a_hash_percent_or_question_mark_in_the_name_come_whole(self):
+        # A name is a path, not an address: a "#" or a "?" that cut it short would copy another
+        # file or none. Windows forbids "?" in a name, so that name is not placed there, and the
+        # names the system allows are the ones the page is checked with.
+        copy = self.fresh_copy()
+        placed = []
+        for folder, extension, target in STATIC_FILES:
+            for mark in MARKS:
+                relative = f"{folder}/invariant{mark}probe-41{extension}"
+                try:
+                    with open(copy.file(relative), "wb") as handle:
+                        handle.write(f"{relative}\n".encode())
+                except OSError:
+                    continue
+                placed.append(
+                    (relative, f"{PAGE_OUTPUT}/{target}invariant{mark}probe-41{extension}")
+                )
+        self.assertTrue(
+            placed, "the system refuses every name the test tries, so it checks nothing"
+        )
+        code, output = copy.npm("run", "kitchen-sink", "--", "--build-only", timeout=180)
+        self.assertEqual(
+            code, 0, f"`npm run kitchen-sink -- --build-only` fails with static files:\n{output}"
+        )
+        for source, built in placed:
+            with self.subTest(file=source):
+                self.assertTrue(os.path.isfile(copy.file(built)), f"the page copied no {built}")
+                with open(copy.file(source), "rb") as handle:
+                    original = handle.read()
+                with open(copy.file(built), "rb") as handle:
+                    copied = handle.read()
+                self.assertTrue(copied == original, f"{built} is not the file {source} whole")
 
 
 if __name__ == "__main__":

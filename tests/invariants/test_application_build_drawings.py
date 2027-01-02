@@ -187,7 +187,6 @@ class DrawingsPageBuild(unittest.TestCase):
                 self.assert_stops_naming(copy, name)
 
     def test_a_bad_description_of_a_variant_stops_the_command_by_its_name(self):
-        # decision: D-600 "The page shows everything the game's data give the scene to draw"
         copy = self.fresh_copy()
         write(copy, VARIANT + "picture.png", PICTURE)
         write(copy, VARIANT + "variant.json", b"{")
