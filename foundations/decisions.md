@@ -4248,9 +4248,10 @@ a save at each map run a catch-up ended — it sends what the last one sends; no
 and two open tabs refuse each other (D-209); a button „Zapisz” — a player who forgets to click loses everything since the last
 click, and a new button with its states; the same moments with a save every 30 game minutes while a
 map run passes instead of every 30 real seconds — the same as every 30 real seconds at 1×, but at
-16× a request every less than 2 real seconds, up to 16 saves of about 9.8 KB each, about 157 KB
-together, in each half real minute at 16×, which is 480 game minutes, measured as D-208 measures a save, by the product's own
-measurement, whose record is not open to a reader of the repository, while closing the tab takes at
+16× a request every less than 2 real seconds, up to 16 saves of about 14.6 KB each, about 234 KB
+together, in each half real minute at 16×, which is 480 game minutes, measured on 2027-01-02 as D-208 measures a save, by the product's own
+measurement, whose record is not open to a reader of the repository, in a save with one new character in a manual map run of Las at
+game minute 300 (a median of 14 595 bytes over the map runs of the seeds 1–100 that lived to that minute), while closing the tab takes at
 most 30 game minutes at every pace; for the saves after a carrying, a restore and a reset of a part and for the game standing still, what was weighed is unknown; for the save every 5 real minutes of the work at the camp, no cost to the product known; for the save as an earning loop sets off after waiting, what was weighed is unknown; for the saves of a journey, what was weighed is unknown.
 
 ### D-208 — What does the player see of saving the game state?
@@ -4277,7 +4278,7 @@ While the saved game state holds a journey, one that ended and waits for „Zako
     of a save for a game state with many earning loops; the game before a restore put back on the screen because the save of the restored game failed
 - **Origin:** none
 
-*Rationale:* the player is told only when the progress is not being saved, at the cost of not seeing when it was saved last. A retry that slows down to every 30 real seconds keeps a long outage from costing a request every few seconds per tab. A refusal the game cannot yet explain leaves the state unsaved like a lost connection, so the player reads the same and plays on. A save refused as too large fails again until the game state shrinks, so the game waits for a change instead of retrying. Accepted with it: with several earning loops saving stops until the player stops one of them — measured as the bytes in UTF-8 that the game sends to the server, in a game that already knew everything, so that no discovery was made in it, the headquarters with one character came to 3 202 bytes and a map run of Las at game minute 300 to a median of 9 838 bytes, of „Las — głębiej” to a median of 12 402, each with the copy of the program and its basis, and counted directly, under 64 KiB (65 536 bytes) 12 earning loops fit on Las (13 come to 67 272 bytes) and 9 on „Las — głębiej” (10 come to 66 675 bytes), with one program shared by the earning loops, no manual map run and an empty report of absence; the progress since the last successful save is lost at a logout or at the closing of a tab; the player can shrink the game state only by stopping earning loops, by ending a journey and by deleting programs („Usuń” of D-167, the last program staying), because the player can currently remove no character, no part of the Understanding and no solved map, so that a player whose game state grows beyond what those three ways reach stays without saving until the limit changes; and the header line has one state more.
+*Rationale:* the player is told only when the progress is not being saved, at the cost of not seeing when it was saved last. A retry that slows down to every 30 real seconds keeps a long outage from costing a request every few seconds per tab. A refusal the game cannot yet explain leaves the state unsaved like a lost connection, so the player reads the same and plays on. A save refused as too large fails again until the game state shrinks, so the game waits for a change instead of retrying. Accepted with it: with several earning loops saving stops until the player stops one of them — measured on 2027-01-02, at the commit `060e67a25`, as the bytes in UTF-8 of the whole save that the game sends to the server, and counted directly under 64 KiB (65 536 bytes). An earning loop is taken at game minute 300 of its first map run, at the median of the map runs of the seeds 1–100 that lived to that minute, with the copy of its program and with the best reference program of its map, which all the loops share; there is no manual map run and the report of absence is empty. The journey is the largest that the test of the size of a journey measures, of 1800 game minutes and 14 348 bytes, and a character of its own makes it. Two accounts were measured on Las, on „Las — głębiej”, on Zbocze and on „Zbocze — kuźnia pod granią”, whose earning loop is the largest of all maps. The advanced account has everything discovered, every map solved, 7 characters with the practice and the gear of the best program, and one of every thing in the chest; its headquarters with no outing comes to 21 862, 22 540, 22 659 and 29 691 bytes on the four maps in this order, one earning loop to 6 072, 10 292, 7 520 and 15 436 bytes, 7, 4, 5 and 2 earning loops fit without a journey, and 4, 2, 3 and 1 with the largest journey, so 6 earning loops beside the journey of the seventh character fit on none of them (72 726, 98 724, 82 211 and 136 739 bytes). The other account has everything discovered too, but new characters, only as many as its outings need, and an empty chest and gear; its headquarters with one character comes to 5 805, 6 509, 6 462 and 11 225 bytes, one earning loop to 6 029, 10 260 and 7 492 bytes on the first three maps, and 8, 5 and 6 earning loops fit without a journey, and 6, 3 and 5 with the largest one; on „Zbocze — kuźnia pod granią” no map run of a new character lived to game minute 300, and with the loop of the advanced account 3 fit there without a journey and 2 with it; the progress since the last successful save is lost at a logout or at the closing of a tab; the player can shrink the game state only by stopping earning loops, by ending a journey and by deleting programs („Usuń” of D-167, the last program staying), because the player can currently remove no character, no part of the Understanding and no solved map, so that a player whose game state grows beyond what those three ways reach stays without saving until the limit changes; and the header line has one state more.
 *Rejected:* the sentence that names the journey added only with the screen of the journey — less to build at once, but the scope of the game asks for it together with the journey in the saved game state; the game taken off the screen with „Spróbuj ponownie” when the server's save cannot be fetched to compare — on a connection that keeps breaking the progress is still taken back; a lasting line „Zapisano o 12:31” in `text-secondary` — it would change every 30 real seconds while a map run passes, and add text to the header; nothing shown, a failed save included — the player plays on believing the progress saved, and loses it when the tab closes; the too-large refusal counted as a failed save — endless retries, the promise „Gra spróbuje ponownie.” that would not be kept, and a „Wyloguj” that would not work, so that a player at a shared computer stays signed in; a limit of N earning loops at once — the scope lets a team hold any number of characters, so this would be a rule it does not have, and a new number to settle; a slimmer save of earning loops — more work, a more complex load and no guarantee of reaching the threshold; a higher limit — the browser sends no more than 64 KiB when a tab closes, so the last save would be lost; the exception of the saving code before its request leaves only lifting the block of saving, with no sentence of a failed save and no retries — the least code, but the player does not know that the last save did not go, and the state goes only at „Wyloguj” or when the page becomes hidden.
 
 ### D-209 — Which browser's save of the game state does the server accept?
@@ -6787,7 +6788,7 @@ A new game opens the map Skraj lasu, and solving it opens Las.
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-136 · derives from D-149
-- **Verification:** invariants: first-map-stock · first-map-balance.
+- **Verification:** invariants: first-map-stock · first-map-balance · new-account-first-pass.
 - **Origin:** none
 
 *Rationale:* on Las the tile a character enters decides more than the program can make up for, so a loss on the first map has to mean a fault in the program. Measured by an agent with programs an agent wrote, over 300 seeds: a program of seven rules solves Las on 107 seeds, and on 280 of them on Las whose sticks and berries alone are made denser; on Las about four map runs in ten of a good program are lost through no fault of the player, and about one player in five loses the gains in the first day of the earning loop, while on that denser Las none of 60 simulated earning loops of 14 days lost the gains. The measurement did not check whether the next map then seems too hard. The predecessor game, loop, opens on a tutorial map of the same name with resources on every tile, since its first map run is a tutorial and may not depend on where the character landed. Las becomes the second step. Accepted with it: an easier start and one more map than the game had.
@@ -6805,37 +6806,6 @@ Skraj lasu is a grid of 4 × 4 tiles with its entrance fixed at column 1, row 1,
 
 *Rationale:* Skraj lasu is the map a new game opens on (D-397), so its numbers are those under which a loss on it is a fault in the program. Its streak is 480 game minutes, as that of Las, so that the first map asks no longer streak than the second. Its air is 0 °C, the air of the first snow, which fits the edge of the forest (D-1029) and first chills the body in game minute 84; in an air that first chills it in game minute 333 a new player waits 333 game minutes for anything to happen. Its resources are sticks and berries alone, as in the first map of the predecessor game, with a density of 1, so that the tile a character enters decides nothing; moss and fiber are met first in Las. A measurement on a copy of the game's engine, over 500 seeds, with every action and condition discovered, in a manual map run, gave for this shape at 480 game minutes, the body first chilled in game minute 84: a naive program of six rules solved the map on 16.8 % of the seeds, a decent program of twelve rules on 96.4 % and the best program tried on 97 %; at 720 game minutes and the same cooling, on 16.8 %, 91.2 % and 97 %; at 480 or 720 game minutes, the body first chilled in game minute 333, on 83.6 %, 100 % and 100 %. Accepted with it: a program that stands still is no longer forgiven on the first map; the shares were measured in a copy of the engine, so the game may give others.
 *Rejected:* a streak of 720 game minutes, as in the first map of the predecessor game — nobody had measured how often a good program closes 720 game minutes in loop2, so the sentence that a loss on the first map is a fault in the program had no number under it, and the first map would ask a longer streak than the second, which asks 480; the shape of Las with sticks and berries on every tile and moss and fiber on 40 % of the tiles, 6 pieces each, renewed in 60 game minutes, under the same cooling — those numbers do not come from the predecessor game, so they depart from the pattern of D-388; a player has moss and fiber on the map from the first map run with nothing in the game to use them on, and finding them gives the first map run up to two more stops; the whole first map of the predecessor game, sticks and berries alone, in an air that first chills the body in game minute 333 and not 84 — a new player waits 333 game minutes.
-
-### D-404 — What does the first pass of a new account on Skraj lasu have to reach?
-
-With the program of 21 rules in 5 groups that its test names, from the entrance of a game of an
-account with nothing discovered, the map Skraj lasu is solved on at least 289 of the 300 seeds that
-the test names; the figure is the measurement the human accepted on 2026-11-14 and is to be revised
-when the balance is worked on.
-
-- **Scope:** simulation
-- **Based on:** none
-- **Relations:** derives from D-121 · derives from D-397 · derives from D-398
-- **Verification:** invariants: new-account-first-pass. For the revision of the figure when the
-  balance is worked on, an agent compares a change with the part no invariant and no test holds:
-  - complies: a change of the balance that moves the number of seeds the program of the test solves
-    from a game of an account with nothing discovered, bringing the figure 289 to the new
-    measurement the human accepts
-  - violates: the figure 289 kept after the balance has been worked on and the measurement has
-    moved
-- **Origin:** none
-
-*Rationale:* a player who writes a program from the start of a new account meets the first map with
-nothing discovered but „Zawsze” and „Eksploruj”, and a loss there is to be a fault of the program
-(D-397), so the first pass is measured against the account with everything discovered. That
-account solves 290 of the same 300 seeds; the account with nothing discovered is one seed behind,
-since the condition „Sytość” is revealed only by the first gathered berry (D-121). The
-human found that difference acceptable for now, so the figure is the measurement and no tolerance.
-Accepted with it: the figure holds the account with nothing discovered one seed below the other
-account, and it is to be revised when the balance is worked on.
-*Rejected:* at least as many seeds as the account with everything discovered — it fails by one seed,
-which the human did not take as a fault; a percentage tolerance fixed without a measurement — it
-would be a number nobody had measured, too loose or too tight.
 
 ### D-438 — May the progression require the player's absence?
 
@@ -11642,8 +11612,9 @@ A waiting character ends the action under way before it sets off: its whole set 
 world's time. Without that split "passive" would be a fiction — fast-forward a day and take the
 wages. With it comes the rhythm of a session: tinker with a program, let the character go, come back
 the next day. Short map runs keep the catch-up cheap, since the cost of a game minute grows with the
-length of a map run: an earning loop of short map runs was expected to catch up a week of absence in about a
-second, while one map run without end would choke after a few days. One completion of its own opens the earning loop to a character but does not establish that the program
+length of a map run: an earning loop of short map runs, one that never dies, catches up a week of absence in 0.17 s on Las
+and in 0.41 s on „Las — głębiej” (the median of 5 repeats, measured on 2027-01-02 under the conditions D-247
+gives), while one map run without end would choke after a few days. One completion of its own opens the earning loop to a character but does not establish that the program
 survives every seed, so trying to earn still carries the risk of death. A waiting character ends what it began, so that one that waits briefly and often still gets something done at the camp. Accepted with it: until that end somebody may take a part of the whole set, and the character waits on.
 *Rejected:* the earning loop as one long map run — the cost of a game minute grows without end; one
 speed control for tuning and earning — passivity goes, and with it the sense of the earning loop;
@@ -12025,15 +11996,20 @@ game minute of the save, and a map run ended by a completion or a death staying 
 its end. The predecessor game bounded the catch-up, and this departs from it. Accepted
 with it: after many months the page stands for some seconds per character, longer on a telephone and
 on longer map runs, and a clock moved by years gives progress in the player's own game, which D-07
-accepts. The seconds rest on a measurement of the catch-up in Node 24 on the computer of the
-product's owner, the median of 5 repeats, made by the product's own people and with a record not
-open to a reader of the repository. One game minute of one character took from 0.005 ms to 0.015 ms,
-the longest in the shortest span measured, 8 hours. The catch-up of 12 characters over 30 days took
-1.3 s on „Las” and 1.9 s on „Las — głębiej”, where deaths stopped all but two loops and all but one
-before the end, and 3.5 s and 4.8 s with uses of the resurrection that never ran out, so that no loop
-stopped. The limit keeps a long absence from becoming a page that stands for half a minute, and work
-that makes a game minute dearer meets it as a question and not as a slow game. A bound of the missed
-game minutes can be added later, once the game has matured.
+accepts. The seconds rest on a measurement of the catch-up made on 2027-01-02, at the commit
+`060e67a25`, in Node 24 on the computer of the product's owner, the median of 5 repeats, with no other
+heavy work beside, by the product's own people and with a record not open to a reader of the repository.
+The catch-up of 12 characters over 30 days took, on „Las” and on „Las — głębiej”: 9.4 s and 12.9 s with
+all of them in earning loops that wait for nothing and never stop, the uses of the resurrection never
+running out; 2.8 s and 2.7 s with all of them at work in the camp that nothing stops; 5.2 s and 6.8 s
+with six of them in such loops and six at such work; and 2.8 s and 9.7 s with all of them in loops with
+the team's 3 uses of the resurrection, where deaths stopped all but 3 and all but 8 before the end. So
+the limit is exceeded in loops that never stop, in the half of each and, on „Las — głębiej”, in loops
+that can die. One character in a loop that never stops took 12 ms and 24 ms over 8 hours, 0.17 s and
+0.41 s over 7 days and 0.67 s and 1.15 s over 30 days, so one of its game minutes took from 0.016 ms to
+0.049 ms, the longest in the shortest span. The limit keeps a long absence from becoming a page that
+stands for half a minute, and work that makes a game minute dearer meets it as a question and not as a
+slow game. A bound of the missed game minutes can be added later, once the game has matured.
 *Rejected:* a bound of 7 days, the rest lost; a bound of another number; the time of the catch-up
 measured with no limit on it — a slow version, a page standing for 26 seconds, would do.
 
@@ -18231,6 +18207,7 @@ The player gets these actions and conditions at the solving of „Las — głęb
 | D-361 | withdrawn: it was an instruction to the agent, not a decision of the product; its rule, that root's SSH configuration is read only as a count of lines by the one command the skill gives, stands in the skill `loop2-deploy` | none |
 | D-401 | withdrawn: the button „Wciągnij programy z poprzedniego zapisu” is gone, since a new version carries the programs with the whole game (D-206), and its place is taken by „Przywróć poprzedni zapis”, which brings the whole previous save back | D-544 |
 | D-403 | withdrawn: its refusal of a saved game state whose Understanding lacks „Zawsze” or „Eksploruj” stands in D-213 with its reason and its rejected ways, and what the reader adds to such a state stands in D-548; the saved game states it was written for are of a version the game no longer reads | D-213 |
+| D-404 | withdrawn: the number of seeds that the first pass of a new account on Skraj lasu must reach is a figure that moves with the balance, so the test of `new-account-first-pass` and that invariant hold it, and the test prints the results of both accounts at every run | none |
 | D-511 | withdrawn: the lines of a bracket of a condition it gave a role are gone, since a bracket now stands as a frame on a lighter background of its own with a dashed edge in the role of the frame of a bracket (D-40), and the row of a rule and the header of a group show it in round brackets (D-288), so the area in which it narrowed D-40 is gone with them | D-288 |
 | D-517 | withdrawn: what it gave the hints of the column of the program while the editing of a rule or a rule group stands is given more widely by D-525, which holds every step of a later moment and the first play of the animation of the pick while its element is hidden, the editing of a rule among the places that hide it, and the second place of the step on the campfire stands in D-482 | D-525 · D-482 |
 | D-771 | withdrawn: the branch „Kop w łapę” and its action „Kopnij w łapę” are gone, and the announced moves and the defence of a creature take their place in a fight | none |
