@@ -166,7 +166,7 @@ the player returns to its place, which the hints shown in the game state do not 
 of the page holds it; held in the saved game, such facts would change its shape, which only another
 version of the save undoes. Accepted with it: a reload empties that memory, so a hint that did not
 yet count as shown stands again at the next start of its moment. A restored game takes a new moment because two games that came from one by a reset share a moment while each hands out the same next numbers, so a badge of one could stand beside a character of the other.
-*Rejected:* Godot — slower to work on with AI agents; it would become sensible if movement and For the system's setting for reduced motion read for the camp picture of Siedziba: unknown.
+*Rejected:* Godot — slower to work on with AI agents; it would become sensible if movement and
 collisions became the heart of the game's fun, and rebuilding the proof of concept on another
 engine later is easier and makes more sense; a browser view that draws from the game state
 and changes nothing in it — the player changes the game state from the browser view; loading
@@ -184,7 +184,7 @@ the save; the server's clock for the renewal of a resurrection — a new version
 account database with a step by a human on the server, a change of two decisions, and the open page
 goes by the browser's clock anyway, so the game would hold two clocks; D-348 and D-371 as narrowing
 this decision — no cost to the product known; the place the browser gives for a walking mage kept
-among the sources — the entry would name a source the scene no longer draws from; for the moment a carried and a restored game take, what was weighed is unknown.
+among the sources — the entry would name a source the scene no longer draws from; for the moment a carried and a restored game take, what was weighed is unknown. For the system's setting for reduced motion read for the camp picture of Siedziba: unknown.
 
 ### D-05 — What serves the built game and account requests in the container?
 
