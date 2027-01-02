@@ -6390,7 +6390,7 @@ A map's data may hold those who are fed on it, with their one tile (D-1090), and
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-22 · derives from D-1090
-- **Verification:** invariants: map-run-tiles. No invariant and no test checks that how often a creature attacks stands in the map's data, or that a map's data may hold one furnace with its tile. An agent compares a change with that part:
+- **Verification:** invariants: map-run-tiles. No invariant and no test checks that how often a creature attacks stands in the map's data, that a map's data may hold one furnace with its tile, or that the caps of what is carried in and out, the skills the map suppresses (D-120) and the figure of an archetype (D-541) stand in the map's data. An agent compares a change with that part:
   - complies: a new game map added as a row of the game maps' data, with the wolf and its chance per game minute among its attackers; the tile of a furnace written in the row of its map
   - violates: the wolf's chance per game minute of attacking written as a number in the code of attacks; the tile of a furnace drawn by the map run or written in the code of the map run
 - **Origin:** none
@@ -13057,7 +13057,7 @@ The signs of a rule of a function show in the same way what the first combat tur
 - **Scope:** simulation, browser-view
 - **Based on:** none
 - **Relations:** derives from D-308 · derives from D-140 · derives from D-141 · derives from D-1242 · derives from D-1263
-- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the mage's health the signs
+- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks the character's health the signs
   read, or that no rule stands on `rule-running` in the minutes of an attack. An agent compares a change with that part:
   - complies: in the minutes of an attack „Odskocz” under „Zdrowie poniżej 50 pkt” winning while the
     mage has 40 health
