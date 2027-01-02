@@ -1,7 +1,7 @@
 /**
  * The screen Siedziba (D-502, D-282, D-276, D-287, D-51, D-54, D-246, D-217, D-218, D-244, D-245, D-447,
- * D-184, D-330, D-389, D-27): at the top, over the title and the tabs, the picture band, a picture of the
- * campfire, the chest and the characters at the camp (`camp.tsx`); under it the title „Siedziba” with one
+ * D-184, D-330, D-1690, D-1691, D-27): at the top, over the title and the tabs, the camp picture of the
+ * whole camp with the close-up of one character (`camp-view.tsx`); under it the title „Siedziba” with one
  * sentence under it that says what the place is; while the report after being away holds a line, the row
  * of its sentence, which counts the earning loops or speaks of the camp (D-1009), with „Zamknij”; the bar of the tabs „Drużyna” and
  * „Skrzynka”, each with its count under its name, and under it the card of the chosen tab with no heading of
@@ -31,7 +31,8 @@
  *
  * Each entering of Siedziba opens „Drużyna”: the entry tells the screen of an entering with `enter()`,
  * which the registry's hook `placed` gives it, and of a leaving with `leave()`. A drawing again and the
- * item „Siedziba” of the bar on Siedziba, which changes no address, are no entering. What stands open in
+ * item „Siedziba” of the bar on Siedziba, which changes no address, are no entering. An entering also
+ * chooses the character of the camp picture anew and a leaving stops its painting (D-1691). What stands open in
  * the content of a tab, over the screen or in it, closes at a change of tab and at a leaving: a content
  * hands the boundary its way to close with `useClosesWithTab` (`tab-closers.ts`).
  */
@@ -41,6 +42,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { BALANCE } from "../sim/data/balance.js";
 import { ARCHETYPE_WINDOWS } from "../sim/hints.js";
+import { CAMP_PICTURE } from "../sim/data/camp-scene.js";
 import { placesTaken } from "../sim/places.js";
 import type { CharacterId, GameState, Team } from "../sim/types.js";
 import type { ItemId } from "../sim/data/items.js";
@@ -51,9 +53,10 @@ import {
   reportSummary,
   type ReportSummary,
 } from "./away-report.js";
+import { isNewAction } from "./camp-figures.js";
+import { CampOverview } from "./camp-view.js";
 import { inCamp, statusLine } from "./character-status.js";
 import { ReactButton } from "./controls/react-button.js";
-import { Camp } from "./camp.js";
 import { ChestGrid } from "./chest-grid.js";
 import { countedName } from "./counted-name.js";
 import { ReactTabBar, type Tab } from "./controls/react-tab-bar.js";
@@ -131,46 +134,68 @@ export type Headquarters = {
 /** The tabs of the screen; one is chosen at a time. */
 type TabKey = "team" | "chest";
 
-/** What the screen holds outside React: the chosen tab, and the closers of what stands open in the tabs. */
+/**
+ * What the screen holds outside React: the chosen tab, the entering of Siedziba under way, and the
+ * closers of what stands open in the tabs.
+ */
 export type Session = {
   closers: TabClosers;
   tab: () => TabKey;
   subscribe: (listener: () => void) => () => void;
+  /** The number of the entering of Siedziba that shows, or null while it is not shown. */
+  visit: () => number | null;
+  subscribeVisit: (listener: () => void) => () => void;
   /** The player picks a tab: a pick of another tab closes what stands open. */
   pick: (next: TabKey) => void;
   enter: () => void;
   leave: () => void;
 };
 
-export function createSession(): Session {
-  const closers = createTabClosers();
+/** A value that tells its listeners of each change of it. */
+function held<Value>(first: Value) {
   const listeners = new Set<() => void>();
-  let tab: TabKey = "team";
-  function show(next: TabKey): void {
-    if (next === tab) return;
-    tab = next;
-    for (const listener of [...listeners]) listener();
-  }
+  let value = first;
   return {
-    closers,
-    tab: () => tab,
-    subscribe(listener) {
+    value: () => value,
+    set: (next: Value): void => {
+      if (next === value) return;
+      value = next;
+      for (const listener of [...listeners]) listener();
+    },
+    subscribe: (listener: () => void) => {
       listeners.add(listener);
       return () => {
         listeners.delete(listener);
       };
     },
+  };
+}
+
+export function createSession(): Session {
+  const closers = createTabClosers();
+  const tab = held<TabKey>("team");
+  const visit = held<number | null>(null);
+  let entries = 0;
+  return {
+    closers,
+    tab: tab.value,
+    subscribe: tab.subscribe,
+    visit: visit.value,
+    subscribeVisit: visit.subscribe,
     pick(next) {
-      if (next === tab) return;
+      if (next === tab.value()) return;
       closers.closeAll();
-      show(next);
+      tab.set(next);
     },
     enter() {
       closers.closeAll();
-      show("team");
+      entries += 1;
+      visit.set(entries);
+      tab.set("team");
     },
     leave() {
       closers.closeAll();
+      visit.set(null);
     },
   };
 }
@@ -288,7 +313,7 @@ function CreditsLink() {
 }
 
 /**
- * The screen: the picture band over the rest, and under it the title with its sentence, the report, the
+ * The screen: the camp picture over the rest, and under it the title with its sentence, the report, the
  * bar of tabs with the cards of the team and of the chest, one of them shown, and the link of the credits
  * last.
  */
@@ -305,6 +330,7 @@ function HeadquartersView({
   const reportSection = useRef<HTMLElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const tab = useSyncExternalStore(session.subscribe, session.tab);
+  const visit = useSyncExternalStore(session.subscribeVisit, session.visit);
 
   // The focus goes to the chosen tab where what held it is gone, so the next key press reaches the tabs,
   // not the page's body.
@@ -348,7 +374,7 @@ function HeadquartersView({
   ];
   return (
     <TabClosersContext.Provider value={session.closers}>
-      <Camp state={state} />
+      <CampOverview state={state} visit={visit} />
       <div
         className="headquarters card-stack"
         {...{ [TUTORIAL_MARKS.window]: ARCHETYPE_WINDOWS.join(" ") }}
@@ -424,7 +450,7 @@ type Drawn = {
   team: Team;
   /** The archetypes the Understanding holds, which the tile „+ nowa postać” offers (D-52). */
   archetypes: GameState["understanding"]["archetypes"];
-  /** The character of the manual map run, going, paused or ended, or null: it is not in the camp (D-389). */
+  /** The character of the manual map run, going, paused or ended, or null: it is not in the camp (D-1690). */
   runCharacter: CharacterId | null;
   /** The line its card shows of that map run, with its minute and its end (D-447), or null. */
   runLine: string | null;
@@ -435,6 +461,10 @@ type Drawn = {
    * where a card says something else (D-447).
    */
   campLines: string;
+  /** Which fire stands on the camp picture (D-1690). */
+  fire: "out" | "low" | "full";
+  /** The action under way of each character at the camp, whose start the picture shows (D-1690). */
+  campActions: readonly GameState["camp"]["characters"][CharacterId]["current"][];
   /**
    * The lines of the waiting loops: the time waited changes with the moment, and who sees to a thing with a
    * program or with another character's work (D-244).
@@ -453,7 +483,14 @@ type Drawn = {
   plaque: string;
 };
 
+/** The fire the camp picture shows with so many minutes of burning left (D-1690). */
+function fireOf(minutes: number): Drawn["fire"] {
+  if (minutes === 0) return "out";
+  return minutes <= CAMP_PICTURE.fire.lowMinutes ? "low" : "full";
+}
+
 function drawnOf({ state, nowMs }: HeadquartersProps): Drawn {
+  const atCamp = state.team.characters.filter(({ id }) => inCamp(state, id));
   return {
     team: state.team,
     archetypes: state.understanding.archetypes,
@@ -464,10 +501,10 @@ function drawnOf({ state, nowMs }: HeadquartersProps): Drawn {
       state.journey === undefined
         ? null
         : statusLine(state, state.journey.character.id),
-    campLines: JSON.stringify(
-      state.team.characters
-        .filter(({ id }) => inCamp(state, id))
-        .map(({ id }) => statusLine(state, id)),
+    campLines: JSON.stringify(atCamp.map(({ id }) => statusLine(state, id))),
+    fire: fireOf(state.camp.campfireMinutes),
+    campActions: atCamp.map(
+      ({ id }) => state.camp.characters[id]?.current ?? null,
     ),
     waitingLines: JSON.stringify(
       state.team.characters.map(({ id }) => {
@@ -499,6 +536,22 @@ function sameTeam(one: Team, other: Team): boolean {
   );
 }
 
+/**
+ * Whether no action of a character at the camp started or ended since the drawing of `one`: the
+ * minutes left of a work alone change nothing the picture shows.
+ */
+function sameActions(one: Drawn, other: Drawn): boolean {
+  return (
+    one.campActions.length === other.campActions.length &&
+    other.campActions.every((now, index) => {
+      const before = one.campActions[index];
+      return now === null || before === null
+        ? now === before
+        : !isNewAction(now, before);
+    })
+  );
+}
+
 function sameDrawn(one: Drawn, other: Drawn): boolean {
   return (
     sameTeam(one.team, other.team) &&
@@ -507,6 +560,8 @@ function sameDrawn(one: Drawn, other: Drawn): boolean {
     one.runLine === other.runLine &&
     one.journeyLine === other.journeyLine &&
     one.campLines === other.campLines &&
+    one.fire === other.fire &&
+    sameActions(one, other) &&
     one.waitingLines === other.waitingLines &&
     one.loops === other.loops &&
     one.stoppedLoops === other.stoppedLoops &&
@@ -524,8 +579,9 @@ function sameDrawn(one: Drawn, other: Drawn): boolean {
  * focus at every `update`; the page calls `update` at every change of the game state and every
  * reading of the clock, and a call that changes none of the parts of the state the screen reads,
  * nor the plaque of the resurrection, nor a line a card shows of the manual map run, of the journey, of
- * the camp or of a waiting loop, draws nothing, so a reading of the clock or a game minute at the camp that changes no line costs
- * the screen nothing. The element takes focus when the page gives it, and stands outside the
+ * the camp or of a waiting loop, nor the fire or the start of an action the camp picture shows, draws
+ * nothing, so a reading of the clock or a game minute at the camp that changes none of these costs the
+ * screen nothing. The painter of the camp picture keeps its own beat and needs no drawing. The element takes focus when the page gives it, and stands outside the
  * keyboard's order otherwise.
  */
 export function createHeadquarters(options: HeadquartersOptions): Headquarters {

@@ -76,7 +76,7 @@ export type CampFigure = {
   faces: CampPlace["faces"];
   movement: Movement;
   held: HeldThings;
-  /** The milliseconds of the movement passed; 0, its first image, under reduced motion. */
+  /** The milliseconds of the movement passed; 0 under reduced motion, where it stands still (D-317). */
   ms: number;
   /** Whether the exclamation mark stands over its head. */
   stopped: boolean;
@@ -123,9 +123,14 @@ function takesFromChest({ action }: Current, skills: CharacterSkills): boolean {
   return campfireSticks(kind as "lightCampfire", skills) > 0;
 }
 
-/** Whether `now` is an action that was not under way as `before` was read. */
-function isNew(now: Current, before: Current | null): boolean {
+/**
+ * Whether `now` is an action that was not under way as `before` was read. Each minute makes a new
+ * entry of the action and takes one of its minutes, so another entry with all its minutes left has
+ * started anew, also where `before` was read at the start of the one before it.
+ */
+export function isNewAction(now: Current, before: Current | null): boolean {
   if (before === null || now.minutesLeft > before.minutesLeft) return true;
+  if (now !== before && now.minutesLeft === now.minutes) return true;
   return (
     now.action.kind !== before.action.kind ||
     targetOf(now.action) !== targetOf(before.action)
@@ -178,7 +183,7 @@ function moveOf(
 ): Pick<Kept, "walk" | "since"> {
   const still = { walk: null, since: nowMs };
   if (last === null || current === null) return still;
-  if (before !== undefined && !isNew(current, before.current))
+  if (before !== undefined && !isNewAction(current, before.current))
     return { walk: before.walk, since: before.since };
   if (takesFromChest(current, skills)) {
     const from = before ? pointOf(before, nowMs) : placeSpot(place);
@@ -238,7 +243,8 @@ function atPlace(
 
 /**
  * The characters of the last reading at a moment, in the order of the team; none for a screen not
- * shown. Under reduced motion there is no walk and each movement shows its first image.
+ * shown. Under reduced motion there is no walk, and the painter draws the still image of each
+ * movement (D-317).
  */
 export function campFigures(
   memory: CampMemory,

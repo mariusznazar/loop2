@@ -468,7 +468,7 @@ test("a catch-up that ended no map run sends nothing until the page hides, and t
     await settle();
     assert.deepEqual(waitingCalls(held), [], "the rhythm is the manual run's");
 
-    hidePage();
+    await inAct(hidePage);
     await settle();
     const [sent] = argsOf(held, "saveGame");
     assert.equal(sent.game.loops[1].run.minute, 1);

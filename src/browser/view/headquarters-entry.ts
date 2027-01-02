@@ -3,8 +3,9 @@
  * once and hidden while another screen shows. Its acts go to the store, the reading of the clock
  * made first where the act depends on real time. The screen lives as long as the page does, so its
  * entering and its leaving come through the registry's hooks: `placed` tells it that Siedziba shows, and
- * where Siedziba did not show before, that is an entering, which opens the tab „Drużyna” (D-502); `leave`
- * tells it that the player goes to another screen, which closes what stands open. Showing Siedziba again
+ * where Siedziba did not show before, that is an entering, which opens the tab „Drużyna” (D-502) and
+ * chooses the character of the camp picture anew; `leave` tells it that the player goes to another
+ * screen, which closes what stands open and drops that choice (D-1691). Showing Siedziba again
  * on Siedziba is neither. Nothing here runs when the module is imported.
  */
 import { discardCounted, discardPiece } from "../sim/chest-discard.js";

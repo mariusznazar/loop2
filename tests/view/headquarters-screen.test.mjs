@@ -1,5 +1,5 @@
 // The screen Siedziba in React (D-282, D-246, D-217, D-218, D-244, D-245, D-447, D-446, D-280, D-39, D-44,
-// D-184, D-51, D-330, D-389, D-502, D-276, D-287, D-27) on
+// D-184, D-51, D-330, D-502, D-1690, D-1691, D-276, D-287, D-27) on
 // jsdom through tests/view/page-document.mjs (D-264): which elements the screen builds, what it
 // shows of the game state and of the clock's moment, what its acts hand the page, and that
 // nothing on it sends a character. Real focus order, Enter in a field and rendering are the browser
@@ -21,6 +21,7 @@ import {
 import { ITEMS } from "../../dist/browser/sim/data/items.js";
 import { createCharacter, newGame, send } from "../../dist/browser/sim/game.js";
 import { passLoops } from "../../dist/browser/sim/loop.js";
+import { savedGame } from "../../dist/browser/sim/saved-game.js";
 import {
   createHeadquarters,
   createSession,
@@ -28,6 +29,7 @@ import {
 } from "../../dist/browser/view/headquarters.js";
 import { createHeadquartersEntry } from "../../dist/browser/view/headquarters-entry.js";
 import { createScreenRegistry } from "../../dist/browser/view/screen-registry.js";
+import { under } from "../sim/camp-fixture.mjs";
 import { withEdgeSolved } from "../sim/understanding-fixture.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
 import { declarationsOf } from "./rule-reading.mjs";
@@ -244,7 +246,7 @@ function lastDeclared(document, element, ...properties) {
 // report, the tabs with the content of the chosen one and „Autorzy grafiki” last, a title with a second
 // sentence, and a heading of a section left inside a tab, which would say the name of the tab twice.
 test("Siedziba stands from the top as the title with one sentence under it, the row of the report, the tabs, the content of the chosen tab and „Autorzy grafiki” last, with no heading of a section", async () => {
-  // decision: D-502 "Siedziba shows from the top the picture band of the camp (D-389), the heading „Siedziba” with one sentence under it in `text-secondary` that says what the place is, the row of the report from absence while it stands (D-246), the tabs „Drużyna” and „Skrzynka”, the content of the chosen tab, and the link „Autorzy grafiki” (D-27) as the last thing of the screen."
+  // decision: D-502 "Siedziba shows from the top the camp picture (D-1690) with the close-up of a character beside it or under it (D-1691), the heading „Siedziba” with one sentence under it in `text-secondary` that says what the place is, the row of the report from absence while it stands (D-246), the tabs „Drużyna” and „Skrzynka”, the content of the chosen tab, and the link „Autorzy grafiki” (D-27) as the last thing of the screen."
   // decision: D-287 "The name of a tab is the heading of the section that stands in it, and no section heading stands inside the tab"
   await withPage(async (page) => {
     const state = {
@@ -262,7 +264,7 @@ test("Siedziba stands from the top as the title with one sentence under it, the 
       "Tu wraca drużyna: postacie wyruszają stąd na wyprawy, a to, co przyniosą, trafia do skrzynki.",
     );
     assert.equal(lead.nextElementSibling, null, "one sentence under the title");
-    const camp = page.root.querySelector(".camp");
+    const camp = page.root.querySelector(".camp-view");
     const row = page.root.querySelector(".away-report");
     const bar = page.root.querySelector(".tab-bar");
     const credits = buttonNamed(page.root, "Autorzy grafiki");
@@ -302,7 +304,7 @@ test("Siedziba stands from the top as the title with one sentence under it, the 
 // `text-secondary`, a card of a tab that lost its background, frame, corners or padding, a block round
 // the cards, and a belt or a heading that came back into a card.
 test("the title stands in the size of a title, the sentence under it in text-secondary, and the content of each tab in a card of a section", async () => {
-  // decision: D-502 "Siedziba shows from the top the picture band of the camp (D-389), the heading „Siedziba” with one sentence under it in `text-secondary` that says what the place is, the row of the report from absence while it stands (D-246), the tabs „Drużyna” and „Skrzynka”, the content of the chosen tab, and the link „Autorzy grafiki” (D-27) as the last thing of the screen."
+  // decision: D-502 "Siedziba shows from the top the camp picture (D-1690) with the close-up of a character beside it or under it (D-1691), the heading „Siedziba” with one sentence under it in `text-secondary` that says what the place is, the row of the report from absence while it stands (D-246), the tabs „Drużyna” and „Skrzynka”, the content of the chosen tab, and the link „Autorzy grafiki” (D-27) as the last thing of the screen."
   // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
   await withPage(async (page) => {
     const style = page.document.createElement("style");
@@ -436,7 +438,7 @@ test("the tabs carry under their names the number of characters declined and the
 // the page, which the link opens, while the section of the login card stays as it is (D-27).
 test("„Autorzy grafiki” is a secondary action of the shared button, last on the screen outside the cards, 32 px under the content of the tab, in text-secondary at the size of a detail", async () => {
   // decision: D-27 "A section of credits, folded and opened with one click, stands on the login card as its last part, and the same section opens on Siedziba in a window over the screen (D-40) from the link „Autorzy grafiki”, the last thing of that screen"
-  // decision: D-502 "Siedziba shows from the top the picture band of the camp (D-389), the heading „Siedziba” with one sentence under it in `text-secondary` that says what the place is, the row of the report from absence while it stands (D-246), the tabs „Drużyna” and „Skrzynka”, the content of the chosen tab, and the link „Autorzy grafiki” (D-27) as the last thing of the screen."
+  // decision: D-502 "Siedziba shows from the top the camp picture (D-1690) with the close-up of a character beside it or under it (D-1691), the heading „Siedziba” with one sentence under it in `text-secondary` that says what the place is, the row of the report from absence while it stands (D-246), the tabs „Drużyna” and „Skrzynka”, the content of the chosen tab, and the link „Autorzy grafiki” (D-27) as the last thing of the screen."
   // decision: D-275 "The link „Autorzy grafiki”, which stands alone as the last thing of Siedziba and opens the window of the credits over the screen (D-27), is a secondary action as well, its text at the small size."
   await withPage(async (page) => {
     const style = page.document.createElement("style");
@@ -745,27 +747,29 @@ test("the picture on the card of a character wears what the tiles of its gear sh
   });
 });
 
-// Catches a picture band or a card that draws the figure of another archetype, the mage's, for a craftsman.
-test("a craftsman stands as the craftsman in the picture band and on its card", async () => {
+// Catches a camp picture or a card that draws the figure of another archetype, the mage's, for a
+// craftsman.
+test("a craftsman stands as the craftsman on the camp picture and on its card", async () => {
   // decision: D-550 "Siedziba, the screen Postać and the scene show a figure and what it wears from the same picture files."
   // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
   await withPage(async (page) => {
     const drawnOn = drawnPictures(page.window);
-    await mount(
+    await siedziba(
       page,
-      propsOf(withCharacter(teamOf(1), 1, { archetypeId: "craftsman" })),
+      withCharacter(teamOf(1), 1, { archetypeId: "craftsman" }),
     );
-    await settle();
+    await wait();
     const craftsman = [
       "craftsman-body.png",
       "craftsman-start-head.png",
       "craftsman-start-legs.png",
       "craftsman-start-torso.png",
     ];
+    const picture = drawnOn(pictureOf(page.root));
     assert.deepEqual(
-      drawnOn(page.root.querySelector(".camp-member canvas")),
-      craftsman,
-      "the picture band",
+      picture.filter((file) => /^(craftsman|mage|cook)-/.test(file)),
+      craftsman.map((file) => file.replace(".png", "-parts.png")),
+      "the camp picture",
     );
     assert.deepEqual(
       drawnOn(page.root.querySelector(".character-portrait-card canvas")),
@@ -1365,6 +1369,7 @@ test("where the tile that holds the focus goes, the focus goes to the tab „Skr
  * ones the registry calls when the player moves (D-280).
  */
 function registryOn(root, state, first = { kind: "headquarters" }) {
+  const read = typeof state === "function" ? state : () => state;
   const others = (kinds) => ({
     kinds,
     lives: "always",
@@ -1376,7 +1381,7 @@ function registryOn(root, state, first = { kind: "headquarters" }) {
     }),
   });
   const store = {
-    get: () => state,
+    get: read,
     moment: () => NOW,
     act() {},
     actWithoutCatchUp() {},
@@ -1401,7 +1406,7 @@ function registryOn(root, state, first = { kind: "headquarters" }) {
     ],
     first,
     address: { go() {}, replace() {} },
-    state: () => state,
+    state: read,
     onPlace() {},
   });
 }
@@ -2651,83 +2656,157 @@ test("the open field keeps its element, its text and its focus, and the button i
   });
 });
 
-// --- the picture band ------------------------------------------------------------------------
-
-/** The elements of the characters the picture band draws. */
-const campMembers = (root) => all(root, ".camp .camp-member");
+// --- the camp picture ------------------------------------------------------------------------
 
 /** `state` with its character `id` sent into a map run, going. */
 const sentInto = (state, id) =>
   send(state, { mapId: "forest", characterId: id }, NOW).state;
 
-// Catches the band standing inside the box of the title and the cards, under
-// the heading „Siedziba” instead of over it (D-272), or the sections under it changed by the band: the
-// text of the screen is the text of that box, so the band adds none.
-test("the picture band stands over the title and the cards of the screen and adds no text", async () => {
-  // decision: D-389 "The picture band at the top of Siedziba stands across the content"
-  // decision: D-389 "The picture band moves as the scene does"
-  // decision: D-272 "A picture of the game stands behind the login card"
+/** `state` with the entry of the character `id` at the camp holding `current`. */
+const working = (state, id, current) => ({
+  ...state,
+  camp: {
+    ...state.camp,
+    characters: {
+      ...state.camp.characters,
+      [id]: { ...state.camp.characters[id], current, stop: null },
+    },
+  },
+});
+
+const burning = (state, campfireMinutes) => ({
+  ...state,
+  camp: { ...state.camp, campfireMinutes },
+});
+
+/** The canvas of the whole camp picture. */
+const pictureOf = (root) => root.querySelector(".camp-view-stage canvas");
+
+/** Lets the painter's own timers run, which paint the picture. */
+const wait = (ms = 100) =>
+  inAct(() => new Promise((done) => setTimeout(done, ms)));
+
+/** The names the controls of the characters on the picture are read with. */
+const onPicture = (root) =>
+  all(root, ".camp-view-figure").map((one) => one.getAttribute("aria-label"));
+
+/** Where the control of the character `name` lies on the picture. */
+const placeOf = (root, name) => {
+  const { style } = all(root, ".camp-view-figure").find((one) =>
+    one.getAttribute("aria-label").startsWith(`${name},`),
+  );
+  return [style.left, style.top];
+};
+
+const chosenName = (root) => text(root, ".camp-view-name") ?? null;
+
+/**
+ * Siedziba entered through its real entry in the registry of screens, in the computer layout, over
+ * `state`. `draw` gives the screen a new result of the game, `quiet` the same outside act, so that
+ * React reports a drawing, and `go` changes the screen.
+ */
+async function siedziba(page, state) {
+  setWidth(page.window, COMPUTER);
+  let current = state;
+  const registry = await inAct(() => registryOn(page.root, () => current));
+  await inAct(() => registry.start());
+  return {
+    draw(next) {
+      current = next;
+      return inAct(() => registry.drawResult([]));
+    },
+    quiet(next) {
+      current = next;
+      registry.drawResult([]);
+    },
+    go: (kind) => inAct(() => registry.show({ kind }, "go")),
+  };
+}
+
+/**
+ * Records what the painter paints: each picture file with the point it lands on across the canvas and
+ * the filter it is drawn with.
+ */
+function paintings(window) {
+  drawnPictures(window);
+  const painted = [];
+  window.HTMLCanvasElement.prototype.getContext = function () {
+    let moved = 0;
+    const nothing = () => {};
+    return {
+      canvas: this,
+      filter: "none",
+      clearRect: nothing,
+      save: nothing,
+      restore: nothing,
+      beginPath: nothing,
+      ellipse: nothing,
+      fill: nothing,
+      resetTransform: () => (moved = 0),
+      setTransform: (...matrix) => (moved = matrix[4]),
+      drawImage(picture, ...at) {
+        painted.push({
+          canvas: this.canvas,
+          file: picture.getAttribute("src").replace("/sprites/", ""),
+          x: moved || at[4],
+          filter: this.filter,
+        });
+      },
+    };
+  };
+  const last = (root, file) =>
+    painted.findLast(
+      (one) => one.canvas === pictureOf(root) && file.test(one.file),
+    );
+  return { painted, last };
+}
+
+// Catches the picture standing under the title or inside a tab, the picture band left beside it, and a
+// computer layout that enters with no close-up.
+test("the camp picture stands with its close-up at the top of Siedziba, over the title and the cards", async () => {
+  // decision: D-502 "Siedziba shows from the top the camp picture (D-1690) with the close-up of a character beside it or under it (D-1691), the heading „Siedziba” with one sentence under it in `text-secondary` that says what the place is, the row of the report from absence while it stands (D-246), the tabs „Drużyna” and „Skrzynka”, the content of the chosen tab, and the link „Autorzy grafiki” (D-27) as the last thing of the screen."
+  // decision: D-1690 "The camp picture stands at the top of Siedziba as one picture of the whole camp"
   await withPage(async (page) => {
-    const { screen } = await mount(page, propsOf(teamOf(2)));
-    const camp = screen.element.firstElementChild;
-    assert.ok(camp.classList.contains("camp"));
+    await siedziba(page, teamOf(2));
+    const host = page.root.querySelector(".headquarters-host");
+    const picture = host.firstElementChild;
+    assert.ok(picture.classList.contains("camp-view"));
     assert.equal(
-      camp.nextElementSibling,
+      picture.nextElementSibling,
       page.root.querySelector(".headquarters"),
     );
-    assert.equal(camp.querySelector("h2, h3"), null);
-    assert.equal(
-      screen.element.textContent,
-      page.root.querySelector(".headquarters").textContent,
-    );
-    assert.equal(camp.textContent, "");
+    assert.equal(page.root.querySelector(".camp"), null, "no picture band");
+    assert.equal(chosenName(page.root), "Ala");
   });
 });
 
-// Catches the picture band made a control: a link, a button or a field in it, a stop in the keyboard's order, a name
-// for a reader, or a picture a reader would announce (D-389): the screen's names in „Drużyna” lead
-// to the character (D-280), the picture band leads nowhere.
-test("the picture band is a picture: nothing in it takes the keyboard or a click, and it is hidden from readers", async () => {
-  // decision: D-389 "The picture band moves as the scene does"
+// Catches a screen that gives the picture no new state at „Wejdź”, „Zakończ”, „Puść w pętlę” or
+// „Zatrzymaj”, and a picture with a character of a map run or of an earning loop on it.
+test("the camp picture holds every character of the camp and nobody away from it, and follows each leaving and coming", async () => {
+  // decision: D-1690 "Every character at the camp stands on the picture, one whose earning loop waits for the things of its list „Zabierz” (D-179) among them, each in what it wears (D-540), and no character on a journey, in a manual map run or in a map run of an earning loop does."
   await withPage(async (page) => {
-    const { screen, calls } = await mount(page, propsOf(teamOf(3)));
-    const camp = page.root.querySelector(".camp");
-    assert.equal(camp.getAttribute("aria-hidden"), "true");
-    assert.equal(
-      camp.querySelectorAll(
-        "a, button, input, select, textarea, [tabindex], [role]",
-      ).length,
-      0,
-    );
-    const pictures = all(camp, "img");
-    assert.equal(
-      pictures.length,
-      1 + 1 + 1,
-      "the clearing, the fire, the chest",
-    );
-    assert.equal(all(camp, ".camp-member canvas").length, 3);
-    for (const picture of pictures)
-      assert.equal(picture.getAttribute("alt"), "");
-    const before = camp.innerHTML;
-    for (const part of [
-      ".camp-member",
-      ".camp-fire",
-      ".camp-chest",
-      ".camp-background",
-    ])
-      await press(camp.querySelector(part));
-    assert.deepEqual(calls, []);
-    assert.equal(camp.innerHTML, before);
-    assert.equal(screen.element.querySelector(".camp"), camp);
+    const state = teamOf(3);
+    const screen = await siedziba(page, state);
+    const here = (...names) => names.map((name) => `${name}, W obozie`);
+    assert.deepEqual(onPicture(page.root), here("Ala", "Ola", "Ela"));
+
+    const entered = sentInto(state, 2);
+    await screen.draw(entered);
+    assert.deepEqual(onPicture(page.root), here("Ala", "Ela"));
+    await screen.draw({ ...entered, run: null });
+    assert.deepEqual(onPicture(page.root), here("Ala", "Ola", "Ela"));
+
+    await screen.draw({ ...state, loops: { 3: LOOP } });
+    assert.deepEqual(onPicture(page.root), here("Ala", "Ola"));
+    await screen.draw({ ...state, stoppedLoops: { 3: { eating: 4 } } });
+    assert.deepEqual(onPicture(page.root), here("Ala", "Ola", "Ela"));
+    assert.equal(all(page.root, ".team-member-name").length, 3);
   });
 });
 
-// Catches a band that draws its characters in the starting clothes whatever their tiles hold, one that keeps
-// the dress of the moment the screen was opened, or one whose figures stand still where no setting asks it.
-test("a character of the picture band stands moving in the gear its tiles show, and follows a change of it", async () => {
-  // decision: D-550 "Siedziba, the screen Postać and the scene show a figure and what it wears from the same picture files."
-  // decision: D-389 "Each character in the picture band wears what it wears in the scene"
-  // decision: D-389 "The picture band moves as the scene does"
+// Catches a picture that keeps the dress of the moment the screen was entered.
+test("a character of the camp picture is painted in what it wears, and a change of it shows at once", async () => {
+  // decision: D-1690 "Every character at the camp stands on the picture, one whose earning loop waits for the things of its list „Zabierz” (D-179) among them, each in what it wears (D-540), and no character on a journey, in a manual map run or in a map run of an earning loop does."
   await withPage(async (page) => {
     const drawnOn = drawnPictures(page.window);
     const state = teamOf(1);
@@ -2735,102 +2814,140 @@ test("a character of the picture band stands moving in the gear its tiles show, 
     const capped = withCharacter(state, 1, {
       gear: { ...gear, head: "fiberCap", secondHand: "hideShield" },
     });
-    const { screen } = await mount(page, propsOf(capped));
-    await settle();
-    const worn = () => drawnOn(page.root.querySelector(".camp-member canvas"));
+    const screen = await siedziba(page, capped);
+    await wait();
+    const worn = () =>
+      drawnOn(pictureOf(page.root)).filter((file) => file.startsWith("mage-"));
     assert.deepEqual(worn(), [
-      "mage-body.png",
-      "mage-fiber-cap.png",
-      "mage-hide-shield.png",
-      "mage-start-legs.png",
-      "mage-start-torso.png",
+      "mage-body-parts.png",
+      "mage-fiber-cap-parts.png",
+      "mage-hide-shield-parts.png",
+      "mage-start-legs-parts.png",
+      "mage-start-torso-parts.png",
     ]);
-    assert.ok(
-      page.root.querySelector(
-        ".camp-member-sprite > .standing-figure.standing-figure-moving",
-      ),
-    );
-    await inAct(() => screen.update(propsOf(state)));
+    await screen.draw(state);
+    await wait();
     assert.deepEqual(worn(), [
-      "mage-body.png",
-      "mage-start-head.png",
-      "mage-start-legs.png",
-      "mage-start-torso.png",
+      "mage-body-parts.png",
+      "mage-start-head-parts.png",
+      "mage-start-legs-parts.png",
+      "mage-start-torso-parts.png",
     ]);
   });
 });
 
-// Catches a picture band drawn at the size of its picture, or at a fraction of twice it, where the pixels of the
-// picture would come out unequal and shake in motion (D-349): the band is 96 px high, its clearing 672 × 48
-// pixels of picture drawn at 1344 × 96, the fire of 32 × 32 at 64 × 64, a character's cell 32 wide at 64.
-test("the picture band is drawn at twice the pixels of its pictures, in a band 96 px high", async () => {
-  // decision: D-389 "The picture band at the top of Siedziba stands across the content"
+// Catches a screen that does not draw where another fire stands, which leaves a burning campfire on
+// the picture after that of the camp went out.
+test("the campfire of the camp picture follows that of the camp: full, small and extinguished", async () => {
+  // decision: D-1690 "Its campfire is the campfire of the camp: it burns with a full flame, with a small one through the last 60 minutes of its burning, and extinguished, embers included, it stands as the extinguished campfire of the scene does (D-316), so in a new game it is extinguished until somebody lights it."
   await withPage(async (page) => {
-    await mount(page, propsOf(teamOf(1)));
-    const camp = page.root.querySelector(".camp");
-    assert.equal(camp.style.height, "96px");
-    const clearing = camp.querySelector(".camp-background");
-    assert.equal(clearing.getAttribute("width"), "1344");
-    assert.equal(clearing.getAttribute("height"), "96");
-    const box = (selector) => {
-      const { width, height } = camp.querySelector(selector).style;
-      return [width, height];
+    const { last } = paintings(page.window);
+    const state = teamOf(1);
+    const screen = await siedziba(page, burning(state, 61));
+    const fire = async () => {
+      await wait();
+      const { file, filter } = last(page.root, /^fire/);
+      return [file, filter === "none"];
     };
-    assert.deepEqual(box(".camp-fire"), ["64px", "64px"]);
-    assert.deepEqual(box(".camp-chest"), ["52px", "42px"]);
-    assert.deepEqual(box(".camp-member"), ["64px", "96px"]);
-    assert.deepEqual(box(".camp-member-sprite"), ["128px", "128px"]);
+    assert.deepEqual(await fire(), ["fire.png", true]);
+    await screen.draw(burning(state, 60));
+    assert.deepEqual(await fire(), ["fire-small.png", true]);
+    await screen.draw(burning(state, 0));
+    assert.deepEqual(await fire(), ["fire.png", false]);
   });
 });
 
-// Catches a screen that does not read the manual map run, which the picture band needs: with it the picture would
-// change only at a change of the team or of an earning loop, and not at „Wejdź” and „Zakończ”. Every change of the
-// four — „Wejdź”, „Puść w pętlę”, „Zatrzymaj”, „Zakończ” — shows in the picture band at once, and „Drużyna” still lists all.
-test("the picture band follows the manual map run and the earning loops, and „Drużyna” lists every character all the while", async () => {
-  // decision: D-389 "The characters that stand in it are those"
+// Catches a minute of a work that draws the screen anew, and a screen that does not draw where the
+// same work starts again, which leaves the character at its place with no walk to the chest.
+test("a minute of a work draws nothing anew, and the same work started again walks to the chest", async () => {
+  // decision: D-1690 "At the start of an action that takes something from the chest the character walks to the chest and back to its place in a few seconds"
   await withPage(async (page) => {
-    const state = teamOf(3);
-    const { screen } = await mount(page, propsOf(state));
-    const names = () =>
-      all(page.root, ".team-member-name").map((n) => n.textContent);
-    const standing = () => campMembers(page.root).length;
-    assert.equal(standing(), 3);
-    const first = campMembers(page.root)[0];
+    let clock = 10_000;
+    Object.defineProperty(page.window.performance, "now", {
+      value: () => clock,
+      configurable: true,
+    });
+    const { last } = paintings(page.window);
+    const state = teamOf(1);
+    const rope = (left) =>
+      working(state, 1, under({ kind: "craft", item: "rope" }, 30, left));
+    const screen = await siedziba(page, state);
+    const after = async (ms) => {
+      clock += ms;
+      await wait(700);
+      return last(page.root, /-body(-parts)?\.png$/).x;
+    };
 
-    // „Wejdź” for Ola: a map run begins, and the character goes out of the camp.
-    const entered = sentInto(state, 2);
-    await inAct(() => screen.update(propsOf(entered)));
-    assert.equal(standing(), 2);
-    assert.deepEqual(names(), ["Ala", "Ola", "Ela"]);
-    assert.equal(
-      campMembers(page.root)[0],
-      first,
-      "the character that stays is the same element",
-    );
+    await screen.draw(rope(30));
+    const walking = await after(600);
+    const atWork = await after(10_000);
+    assert.ok(Math.abs(walking - atWork) > 15, "the first start walks");
 
-    // The run goes on: a game minute changes nothing the picture band shows.
-    await inAct(() =>
-      screen.update(
-        propsOf({
-          ...entered,
-          run: { ...entered.run, minute: entered.run.minute + 1 },
-        }),
-      ),
-    );
-    assert.equal(standing(), 2);
+    screen.quiet(rope(29));
+    await screen.draw(rope(30));
+    const again = await after(600);
+    assert.ok(Math.abs(again - atWork) > 15, "a start of the same work walks");
+  });
+});
 
-    // „Zakończ”: the run is gone, the character is back.
-    await inAct(() => screen.update(propsOf({ ...entered, run: null })));
-    assert.equal(standing(), 3);
+// Catches a choice lost at a change of tab, and one that stays over a leaving of Siedziba.
+test("the chosen character stays across a change of tab and is chosen anew at an entering of Siedziba", async () => {
+  // decision: D-1691 "The choice lasts until the player leaves Siedziba, across a change of its tab too"
+  await withPage(async (page) => {
+    const screen = await siedziba(page, teamOf(3));
+    await press(buttonLabelled(page.root, "Następna postać"));
+    assert.equal(chosenName(page.root), "Ola");
+    await press(tabNamed(page.root, "Skrzynka"));
+    assert.equal(chosenName(page.root), "Ola");
+    await screen.go("maps");
+    await screen.go("headquarters");
+    assert.equal(chosenName(page.root), "Ala");
+  });
+});
 
-    // „Puść w pętlę” for Ela, then „Zatrzymaj”.
-    await inAct(() => screen.update(propsOf({ ...state, loops: { 3: LOOP } })));
-    assert.equal(standing(), 2);
-    assert.deepEqual(names(), ["Ala", "Ola", "Ela"]);
-    await inAct(() =>
-      screen.update(propsOf({ ...state, stoppedLoops: { 3: { eating: 4 } } })),
-    );
-    assert.equal(standing(), 3);
+// Catches a leaving of Siedziba that leaves the painter running behind another screen.
+test("the camp picture is painted only while Siedziba shows", async () => {
+  await withPage(async (page) => {
+    const { painted } = paintings(page.window);
+    const screen = await siedziba(page, burning(teamOf(1), 100));
+    const during = async () => {
+      const before = painted.length;
+      await wait(700);
+      return painted.length - before;
+    };
+    assert.ok((await during()) > 0, "the burning fire is painted again");
+    await screen.go("maps");
+    assert.equal(await during(), 0);
+    await screen.go("headquarters");
+    assert.ok((await during()) > 0);
+  });
+});
+
+// Catches a memory of the picture that hears of no result while another screen shows.
+test("a character keeps its place by what happens while another screen shows", async () => {
+  // decision: D-1690 "A character keeps its place while it is at the camp and the page is open, a freed place goes to the next character that comes"
+  await withPage(async (page) => {
+    const state = teamOf(2);
+    const screen = await siedziba(page, state);
+    const first = placeOf(page.root, "Ala");
+    await screen.go("maps");
+    await screen.draw({ ...state, loops: { 1: LOOP, 2: LOOP } });
+    await screen.draw({ ...state, loops: { 1: LOOP } });
+    await screen.go("headquarters");
+    assert.deepEqual(placeOf(page.root, "Ola"), first);
+  });
+});
+
+test("using the camp picture leaves the saved document of the state as it was", async () => {
+  await withPage(async (page) => {
+    const state = teamOf(2);
+    const before = JSON.stringify(savedGame(state));
+    const screen = await siedziba(page, state);
+    await press(all(page.root, ".camp-view-figure")[1]);
+    await press(buttonLabelled(page.root, "Następna postać"));
+    await screen.go("maps");
+    await screen.go("headquarters");
+    assert.equal(JSON.stringify(savedGame(state)), before);
   });
 });
 

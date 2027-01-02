@@ -466,6 +466,8 @@ async function withReducedMotion(reduced, body) {
   window.matchMedia = (query) => ({
     matches: reduced && query.includes("prefers-reduced-motion: reduce"),
     media: query,
+    addEventListener() {},
+    removeEventListener() {},
   });
   try {
     await body();
