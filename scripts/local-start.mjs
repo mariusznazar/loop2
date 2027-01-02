@@ -224,11 +224,15 @@ function listenOnFreePort(server) {
   });
 }
 
-async function freePort() {
-  const probe = createNetServer();
-  const port = await listenOnFreePort(probe);
-  await new Promise((resolve) => probe.close(resolve));
-  return port;
+// A free port of this computer, held until `release` is called, so that nothing
+// this start opens in the meantime, its proxy first, can be given the same one.
+// A connection to the held port is dropped, since an open one would keep the
+// holder from closing.
+async function heldPort() {
+  const holder = createNetServer((socket) => socket.destroy());
+  const port = await listenOnFreePort(holder);
+  const release = () => new Promise((resolve) => holder.close(resolve));
+  return { port, release };
 }
 
 function sleep(milliseconds) {
@@ -238,19 +242,22 @@ function sleep(milliseconds) {
 // The clients whose connection to the server's port a server of this process took,
 // each by its own port. Node.js publishes every connection a server takes, so a
 // program of another process that holds the port, which the built server then
-// cannot listen on, takes none of them.
+// cannot listen on, takes none of them. The proxy is a server of this process
+// too, and a connection it takes says nothing of the built one.
 const connectionsTaken = new Set();
 
-function watchConnectionsTo(serverPort) {
+function watchConnectionsTo(serverPort, proxy) {
+  const takenByProxy = new WeakSet();
+  proxy.on("connection", (socket) => takenByProxy.add(socket));
   subscribe("net.server.socket", ({ socket }) => {
-    if (socket.localPort === serverPort)
+    if (socket.localPort === serverPort && !takenByProxy.has(socket))
       connectionsTaken.add(socket.remotePort);
   });
 }
 
-// Whether a connection to the port is taken by this process's own server. A port
-// that takes a connection proves nothing: the port was free when it was picked,
-// and another program may hold it by the time the server listens.
+// Whether a connection to the port is taken by the built server in this process.
+// A port that takes a connection proves nothing: the port was free when it was
+// picked, and another program may hold it by the time the server listens.
 async function ownServerTakesConnection(port) {
   const socket = connect(port, HOST);
   try {
@@ -391,7 +398,7 @@ function serverSettings(directory, origin, serverPort) {
 
 async function start() {
   const pair = makeCertificate();
-  const serverPort = await freePort();
+  const { port: serverPort, release } = await heldPort();
   const proxy = createHttpsServer({ key: pair, cert: pair }, (request, reply) =>
     proxyRequest(serverPort, request, reply),
   );
@@ -411,7 +418,8 @@ async function start() {
     process.once(signal, () => process.exit(0));
 
   Object.assign(process.env, serverSettings(directory, origin, serverPort));
-  watchConnectionsTo(serverPort);
+  watchConnectionsTo(serverPort, proxy);
+  await release();
   await import(pathToFileURL(join(root, "dist", "server", "main.js")).href);
   if (!(await waitForServer(serverPort))) {
     // A server that gave up has written its own line and set the exit code.

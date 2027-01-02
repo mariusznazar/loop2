@@ -16,7 +16,11 @@ stand-in, each for a reason the real server cannot give:
   leaves: stand-ins that fail on demand;
 - the case of a port another program took: a stand-in that starts that program, a process of its
   own that takes the port the start picked, and then runs the real built server, which finds the
-  port in use.
+  port in use;
+- the case of the proxy's port: the stand-in of the headers, since nothing is asked of the server.
+In that case and in the case of a server port the start itself holds, a module loaded before the
+start takes the place of the system's picking of a free port, since the system gives one port twice
+too rarely to wait for it.
 The other cases run the real built server."""
 
 import json
@@ -129,6 +133,39 @@ const program = spawn(process.execPath, ["--input-type=module", "-e", `
 process.on("exit", () => program.kill());
 await new Promise((resolve) => program.stdout.once("data", resolve));
 await import("./main-built.js");
+"""
+
+# The system's picking of a free port, loaded before the start: where the first port it gave is
+# free again at the next request for any port, it gives that one again, as a system may.
+FREED_PORT_AGAIN = """import { Server } from "node:net";
+
+const listen = Server.prototype.listen;
+let first;
+Server.prototype.listen = function (port, host, ready) {
+  if (port !== 0 || first?.server.listening) return listen.call(this, port, host, ready);
+  if (first) return listen.call(this, first.port, host, ready);
+  return listen.call(this, 0, host, () => {
+    first = { server: this, port: this.address().port };
+    ready();
+  });
+};
+"""
+
+# The same, but it gives the first port again whatever the start does to keep it: the first server
+# that asks for any port gives its port up at once and only says that it holds it.
+SAME_PORT_TWICE = """import { Server } from "node:net";
+
+const listen = Server.prototype.listen;
+let first;
+Server.prototype.listen = function (port, host, ready) {
+  if (port !== 0) return listen.call(this, port, host, ready);
+  if (first) return listen.call(this, first.port, host, ready);
+  return listen.call(this, 0, host, () => {
+    first = this.address();
+    this.address = () => first;
+    this.close(ready);
+  });
+};
 """
 
 PASSWORD = "synthetic-local-password"
@@ -687,19 +724,8 @@ class LocalStart(unittest.TestCase):
         self.assertNotIn(b"Local game:", output)
         self.assertEqual(output.count(b'"failure":'), 1, "the server's own line, and no second")
 
-    def test_a_port_another_program_took_ends_the_start_with_the_servers_failure_and_no_address(
-        self,
-    ):
-        # decision: D-431 "When another program holds the port the local start picked for its server by the time the server listens, the start ends as it ends when its server cannot start"
-        # decision: D-431 "The start announces no address, passes no request of a browser to that program and tries no other port"
-        code, output = self.copy.npm("run", "build")
-        self.assertEqual(code, 0, output)
-        os.rename(
-            self.copy.file("dist/server/main.js"), self.copy.file("dist/server/main-built.js")
-        )
-        write_stand_in(self.copy, PORT_TAKEN_SERVER)
-        start = Start(self.copy, ["node", "scripts/local-start.mjs"], wait=False)
-        self.starts.append(start)
+    def assert_ends_by_the_taken_port(self, start):
+        """The start ends with the failure of its server, whose port is in use, and no address."""
         deadline = time.monotonic() + START_TIMEOUT
         while (
             start.process.poll() is None
@@ -715,12 +741,49 @@ class LocalStart(unittest.TestCase):
         self.assertEqual(json.loads(lines[0])["failure"], "server-listen")
         self.assertEqual(json.loads(lines[0])["code"], "EADDRINUSE")
         self.assertNotRegex(output, SERVER_LINE, "no server was ready")
+
+    def test_a_port_another_program_took_ends_the_start_with_the_servers_failure_and_no_address(
+        self,
+    ):
+        # decision: D-431 "When another program holds the port the local start picked for its server by the time the server listens, the start ends as it ends when its server cannot start"
+        # decision: D-431 "The start announces no address, passes no request of a browser to that program and tries no other port"
+        code, output = self.copy.npm("run", "build")
+        self.assertEqual(code, 0, output)
+        os.rename(
+            self.copy.file("dist/server/main.js"), self.copy.file("dist/server/main-built.js")
+        )
+        write_stand_in(self.copy, PORT_TAKEN_SERVER)
+        start = Start(self.copy, ["node", "scripts/local-start.mjs"], wait=False)
+        self.starts.append(start)
+        self.assert_ends_by_the_taken_port(start)
         [name] = directories(self.copy)
         proxy_port = int(name.split("-")[1])
         self.assertFalse(
             accepts_connections("127.0.0.1", proxy_port),
             "the proxy of the start stands no longer, so no request reaches that program",
         )
+
+    def start_with_ports_by(self, system):
+        """A start whose process gets its ports from `system`, one of the two preloaded modules."""
+        with open(self.copy.file("ports.mjs"), "w", encoding="utf-8") as handle:
+            handle.write(system)
+        command = ["node", "--import", "./ports.mjs", "scripts/local-start.mjs"]
+        start = Start(self.copy, command, wait=False)
+        self.starts.append(start)
+        return start
+
+    def test_the_proxy_never_gets_the_port_picked_for_the_server(self):
+        write_stand_in(self.copy, STAND_IN_SERVER)
+        start = self.start_with_ports_by(FREED_PORT_AGAIN)
+        start.wait()
+        self.assertNotEqual(start.port, start.server_port)
+        status, _, _ = exchange(start.port, request_bytes(start.port, "GET", "/"))
+        self.assertEqual(status, 200)
+
+    def test_a_server_port_the_start_itself_holds_ends_the_start_with_no_address(self):
+        code, output = self.copy.npm("run", "build")
+        self.assertEqual(code, 0, output)
+        self.assert_ends_by_the_taken_port(self.start_with_ports_by(SAME_PORT_TWICE))
 
     def test_a_request_the_server_drops_gets_502_and_leaves_one_line_with_its_cause(self):
         code, output = self.copy.npm("run", "build")
