@@ -766,6 +766,7 @@ function lastDeclared(document, element, ...properties) {
 // Breaks: the pointer's background `highlight` reaching the cell, which would swallow the empty part
 // of its bar, whose track stands in the same colour; the name staying grey under the pointer or when open.
 test("under the pointer a button of a cell keeps its background and lightens its name to text-strong, as an open one does, and a plain button takes highlight", async () => {
+  // decision: D-337 "The cells of temperature, satiety and nature energy are buttons that open the explanation of their value, and so is the health cell, which also shows a creature's blow, as D-450 gives; the cell whose explanation stands open and the cell under the pointer show the name of their value in `text-strong`, their background unchanged."
   // decision: D-40 "That button takes no background `highlight` under the pointer, since the track of its bar stands in that colour, and its name stands in `text-strong` under the pointer and while its explanation stands open."
   await withPage(async ({ document, window }) => {
     const style = document.createElement("style");
@@ -797,6 +798,10 @@ test("under the pointer a button of a cell keeps its background and lightens its
       ),
     );
     assert.equal(name(open), "var(--text-strong)", "open, with no pointer");
+    assert.equal(
+      lastDeclared(document, open, "background-color", "background"),
+      "transparent",
+    );
     const closed = drawnElement(
       await drawn(
         document,
