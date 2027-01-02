@@ -122,19 +122,25 @@ function ground(): CampItem[] {
   ];
 }
 
+/** How the campfire of the picture burns with so many minutes of burning left (D-1690). */
+export function campfireBurning(minutes: number): "out" | "low" | "full" {
+  if (minutes === 0) return "out";
+  return minutes <= fire.lowMinutes ? "low" : "full";
+}
+
 function campfire(
   minutes: number,
   nowMs: number,
   reducedMotion: boolean,
 ): CampItem {
-  const picture =
-    minutes > 0 && minutes <= fire.lowMinutes ? fire.low : fire.full;
-  const moves = minutes > 0 && !reducedMotion;
+  const burning = campfireBurning(minutes);
+  const picture = burning === "low" ? fire.low : fire.full;
+  const moves = burning !== "out" && !reducedMotion;
   const frame = moves ? Math.floor(nowMs / FRAME_MS) % picture.frames : 0;
   return {
     kind: "sprite",
     ...standing(picture, fire, frame),
-    ...(minutes === 0 && { grey: true }),
+    ...(burning === "out" && { grey: true }),
   };
 }
 

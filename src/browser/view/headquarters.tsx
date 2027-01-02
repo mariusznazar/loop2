@@ -42,7 +42,6 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { BALANCE } from "../sim/data/balance.js";
 import { ARCHETYPE_WINDOWS } from "../sim/hints.js";
-import { CAMP_PICTURE } from "../sim/data/camp-scene.js";
 import { placesTaken } from "../sim/places.js";
 import type { CharacterId, GameState, Team } from "../sim/types.js";
 import type { ItemId } from "../sim/data/items.js";
@@ -54,6 +53,7 @@ import {
   type ReportSummary,
 } from "./away-report.js";
 import { isNewAction } from "./camp-figures.js";
+import { campfireBurning } from "./camp-scene.js";
 import { CampOverview } from "./camp-view.js";
 import { inCamp, statusLine } from "./character-status.js";
 import { ReactButton } from "./controls/react-button.js";
@@ -462,7 +462,7 @@ type Drawn = {
    */
   campLines: string;
   /** Which fire stands on the camp picture (D-1690). */
-  fire: "out" | "low" | "full";
+  fire: ReturnType<typeof campfireBurning>;
   /** The action under way of each character at the camp, whose start the picture shows (D-1690). */
   campActions: readonly GameState["camp"]["characters"][CharacterId]["current"][];
   /**
@@ -483,12 +483,6 @@ type Drawn = {
   plaque: string;
 };
 
-/** The fire the camp picture shows with so many minutes of burning left (D-1690). */
-function fireOf(minutes: number): Drawn["fire"] {
-  if (minutes === 0) return "out";
-  return minutes <= CAMP_PICTURE.fire.lowMinutes ? "low" : "full";
-}
-
 function drawnOf({ state, nowMs }: HeadquartersProps): Drawn {
   const atCamp = state.team.characters.filter(({ id }) => inCamp(state, id));
   return {
@@ -502,7 +496,7 @@ function drawnOf({ state, nowMs }: HeadquartersProps): Drawn {
         ? null
         : statusLine(state, state.journey.character.id),
     campLines: JSON.stringify(atCamp.map(({ id }) => statusLine(state, id))),
-    fire: fireOf(state.camp.campfireMinutes),
+    fire: campfireBurning(state.camp.campfireMinutes),
     campActions: atCamp.map(
       ({ id }) => state.camp.characters[id]?.current ?? null,
     ),

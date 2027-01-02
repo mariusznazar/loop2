@@ -51,7 +51,7 @@ export const CAMP_PICTURE = {
   /** The places at the fire, in the order they are given out, each facing it. */
   places: [
     { x: 130, y: 137, faces: "right" },
-    { x: 196, y: 142, faces: "left" },
+    { x: 184, y: 142, faces: "left" },
     { x: 98, y: 121, faces: "right" },
     { x: 122, y: 122, faces: "right" },
     { x: 226, y: 140, faces: "left" },

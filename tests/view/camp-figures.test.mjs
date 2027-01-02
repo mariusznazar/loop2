@@ -67,7 +67,7 @@ test("a fresh memory gives the characters of the camp places in the order of the
   ]);
   assert.deepEqual(spot(figure(memory, 0, 1)), FIRST_PLACE);
   assert.deepEqual(spot(figure(memory, 0, 3)), {
-    x: 196,
+    x: 184,
     y: 142,
     faces: "left",
   });
@@ -100,7 +100,7 @@ test("a character past the last place stands by an earlier one, moved out and up
     faces: "right",
   });
   assert.deepEqual(spot(figure(memory, 0, 18)), {
-    x: 203,
+    x: 191,
     y: 138,
     faces: "left",
   });
@@ -338,7 +338,7 @@ test("readings while the screen is not shown keep the places alone", () => {
 });
 
 // Catches a walk or a moving picture under the system's setting for reduced motion.
-test("under reduced motion there is no walk and each movement shows its first image", () => {
+test("under reduced motion there is no walk and no time of a movement passes, so its still image is drawn", () => {
   // decision: D-1690 "Under the system's setting for reduced motion the characters and the fire stand still at their places, with no walk to the chest."
   const memory = after(
     [idle(1), "entered", 0],

@@ -205,7 +205,7 @@ test("a press of a pointer takes the nearest figure, whichever control it lands 
   await onPage(async (page) => {
     const state = team(2);
     const view = await mount(page, state);
-    // The second place is 196, 142, and the computer layout draws at twice the pixels.
+    // The second place is 184, 142, and the computer layout draws at twice the pixels.
     await view.pointAt(392, 240);
     assert.equal(view.shownName(), nameOf(state, 2));
     await view.pointAt(600, 40);

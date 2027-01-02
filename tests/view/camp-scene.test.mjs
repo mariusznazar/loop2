@@ -3,7 +3,10 @@
 // hand from the numbers of the picture.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CAMP_SITTING } from "../../dist/browser/sim/data/camp-scene.js";
+import {
+  CAMP_PICTURE,
+  CAMP_SITTING,
+} from "../../dist/browser/sim/data/camp-scene.js";
 import { campFigures } from "../../dist/browser/view/camp-figures.js";
 import {
   campCloseUp,
@@ -12,6 +15,7 @@ import {
 } from "../../dist/browser/view/camp-scene.js";
 import { GAME_MOVEMENTS } from "../../dist/browser/view/scene-movement.js";
 import { campStore } from "../sim/camp-fixture.mjs";
+import { decodePng } from "./png-pixels.mjs";
 
 const figure = (over = {}) => ({
   id: 1,
@@ -213,4 +217,59 @@ test("under reduced motion nothing has a next moment, the flame stands and a mov
   assert.equal(still.nextMs, null);
   assert.equal(fireOf(still).sx, 0);
   assert.equal(topOf(moving) - topOf(still), 2);
+});
+
+/** Where what an item draws lies on the picture: the box of the pixels of its cell that are seen. */
+function drawnBox({ picture, sx, sy, width, height, x, y }) {
+  const { pixels } = decodePng(picture.file);
+  const seen = [];
+  for (let row = 0; row < height; row += 1)
+    for (let column = 0; column < width; column += 1)
+      if (pixels[sy + row][sx + column][3] > 0)
+        seen.push([x + column, y + row]);
+  const across = seen.map(([at]) => at);
+  const down = seen.map(([, at]) => at);
+  return {
+    left: Math.min(...across),
+    right: Math.max(...across),
+    top: Math.min(...down),
+    bottom: Math.max(...down),
+  };
+}
+
+const meet = (one, other) =>
+  one.left <= other.right &&
+  other.left <= one.right &&
+  one.top <= other.bottom &&
+  other.top <= one.bottom;
+
+// Catches a place, or a thing, moved so that the sign over a character of a small team reads as the
+// sign of the chest, of the campfire or of the log.
+test("no exclamation mark and no arrow at the places of a team of six lies over the chest, the fire or the log", () => {
+  // decision: D-1690 "A character whose line says that its work stops (D-447) sits with a small exclamation mark over its head, and one that does nothing sits with no mark."
+  // decision: D-1691 "On the picture an arrow over its head marks the chosen character, above the exclamation mark where its work stops, and no names stand there."
+  const covered = [];
+  const poses = [
+    { movement: CAMP_SITTING, stopped: true },
+    { movement: CAMP_SITTING, stopped: false },
+    { movement: GAME_MOVEMENTS.movements.stand, stopped: false },
+  ];
+  for (const [index, place] of CAMP_PICTURE.places.slice(0, 6).entries())
+    for (const pose of poses) {
+      const over = figure({ ...place, place: index, ...pose });
+      const { items } = picture({ figures: [over], chosen: 1 });
+      const things = items.filter((item) =>
+        /^(chest|fire|fed-log)\.png$/.test(item.picture?.file),
+      );
+      assert.equal(things.length, 3);
+      for (const sign of items.filter(
+        (item) => item.picture?.file === "camp-signs.png",
+      ))
+        for (const thing of things)
+          if (meet(drawnBox(sign), drawnBox(thing)))
+            covered.push(
+              `place ${index + 1}: ${sign.kind} over ${thing.picture.file}`,
+            );
+    }
+  assert.deepEqual([...new Set(covered)], []);
 });
