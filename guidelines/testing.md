@@ -497,8 +497,9 @@ Swoje katalogi testów Pythona część puszcza jeden po drugim i po oblanym nie
 rusza następnego (D-406). Że
 części razem dają cały przebieg, sprawdza `tests/quality/test_gate_parts.py`. Gdy
 jedna część trwa wyraźnie dłużej od pozostałych, przesuń w `PARTS` udziały plików
-Node (`node_shares`) między częściami, licząc z czasów kilku przebiegów na GitHubie,
-bo jego maszyny różnią się szybkością nawet o połowę. Części
+Node (`node_shares`) między częściami, licząc z najwolniejszych z kilku przebiegów
+każdej części na GitHubie, a nie ze średnich, bo na jednej jego maszynie te same testy
+trwają nawet prawie dwa razy dłużej niż na innej. Części
 są najwyżej cztery, a `matrix` w `.github/workflows/tests.yml` wymienia każdą.
 Jedna część nie zastępuje pełnego przebiegu przed scaleniem.
 
