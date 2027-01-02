@@ -357,7 +357,7 @@ test("a reset of „Mapy” names what does not fit in the chest, apart from the
       "Poprzednia gra czeka jako poprzedni zapis, a niezapisane zmiany z wyprawy zapisano jako program „Las nocą (z wyprawy)”.",
     );
     assert.deepEqual(loss, {
-      role: "carried",
+      role: "started",
       sentences: ["Przepadło: patyk × 4."],
     });
   });

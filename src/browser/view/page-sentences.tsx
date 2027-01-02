@@ -26,16 +26,17 @@ export type RefusedLoad = {
 };
 
 /**
- * The notice above a carried game (D-96), or of what a reset of a part lost (D-546): its sentences in
- * order, one notice with one button.
+ * The notice above a game that began from a saved state or from a reset: a carried game (D-96), what a
+ * reset of a part lost (D-546), or the game that began anew after „Zacznij od nowa” (D-661). Its
+ * sentences in order, one notice with one button.
  */
-export type CarriedLoad = {
+export type StartNotice = {
   readonly sentences: readonly string[];
-  readonly role: "carried";
+  readonly role: "started";
 };
 
 /** A sentence that says what the player has lost or has to fix, which stands until closed (D-286). */
-export type LossSentence = RefusedLoad | CarriedLoad;
+export type LossSentence = RefusedLoad | StartNotice;
 
 /** One sentence of the page: the result of a confirmation in its role, or a sentence of a loss. */
 export type PageSentenceValue = ConfirmationNotice | LossSentence;
@@ -43,7 +44,7 @@ export type PageSentenceValue = ConfirmationNotice | LossSentence;
 export function standsUntilClosed(
   sentence: PageSentenceValue,
 ): sentence is LossSentence {
-  return sentence.role === "refused-load" || sentence.role === "carried";
+  return sentence.role === "refused-load" || sentence.role === "started";
 }
 
 /**
@@ -61,7 +62,7 @@ export function PageSentence({
   if (standsUntilClosed(notice))
     return (
       <div className="page-loss">
-        {notice.role === "carried" ? (
+        {notice.role === "started" ? (
           <div className="page-notice" role="alert">
             {notice.sentences.map((sentence) => (
               <p key={sentence} className="page-notice-sentence">

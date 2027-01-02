@@ -229,7 +229,7 @@ function resetPart(
     {
       state: reset.state,
       revision: present.revision,
-      notice: loss === null ? null : { role: "carried", sentences: [loss] },
+      notice: loss === null ? null : { role: "started", sentences: [loss] },
       afterRefusedLoad: true,
     },
     true,
