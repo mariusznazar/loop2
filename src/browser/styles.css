@@ -291,8 +291,9 @@ header .failure-line {
 
 /*
  * The place of the screen: the session check or the game, the login card standing beside it
- * (D-262). One width for the content of every screen under the menu bar, at most 1344 px and the
- * full width of a narrower window (D-280); a layout dimension, which D-43 leaves out.
+ * (D-262). One width for the content of every screen under the menu bar, at most 1344 px, and the
+ * width of the window less the page's side padding where that is narrower (D-280); a layout
+ * dimension, which D-43 leaves out.
  */
 .app-main {
   flex: 1;
