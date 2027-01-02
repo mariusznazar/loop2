@@ -24,7 +24,7 @@ export interface SaveRequest {
   game: string;
   // The mark (D-399, D-435) says this save replaces the stored game by another
   // game, so the stored one is kept as the previous save: the first save after
-  // a refused load, a carrying, a rescue, a restore or a partial reset. The
+  // a refused load, a carrying, a restore or a partial reset. The
   // name stays, since an open older tab sends it.
   afterRefusedLoad?: boolean;
 }
