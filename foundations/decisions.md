@@ -4554,7 +4554,7 @@ The carrying of a saved game state (D-206, D-213) needs no privilege and serves 
   - violates: a skill instruction in which an agent runs the command through the `mikrus` MCP server; a control that reads the boolean `previousSaveAllowed` of the account itself beside the one function
 - **Origin:** none
 
-*Rationale:* the flag stands on the account like the block of D-137 and is set by a command in the container, since the operator already reaches the server through SSH and the command adds no new way into it. The command ends no session and stops no link, unlike the block: a page that is open keeps the flag it was given until it reloads, and the server decides at each request, so a revoked privilege stops the next fetch or reset. The panel gives and takes it with one click and no confirmation, for any account, because a mistaken grant or revoke is undone by the other without a loss, and it carries the risk that D-137 accepts for the block. One flag covers both acts because both act on the previous save and the reset is what puts a document there. The 403 with a code of its own says that the account lacks the privilege and not that a route is missing (D-05, D-204), and it is the same whatever the previous save holds, so it tells an account without the privilege nothing about it. The account's answer carries the flag, so the page shows the control with no failing request, and carries nothing of the previous save, whose existence changes at the first save after a raising of the version in a page that is already open. Price if the contract is wrong: before the first deployment it is cheap to change, and afterwards the page and the server change together in one deployment, an old tab only ignoring the new field. Carrying keeps the work of every player, so it stands behind no privilege, while the reset and the restore stay with the accounts that test the game. The server cannot tell a restore or a reset of a part from another marked save and does not judge games (D-07); such a save touches only the two saved game states of its own account.
+*Rationale:* the flag stands on the account like the block of D-137 and is set by a command in the container, since the operator already reaches the server through SSH and the command adds no new way into it. The command ends no session and stops no link, unlike the block: a page that is open keeps the flag it was given until it reloads, as a memory of the page that neither the game state nor the save holds, and the server decides at each request, so a revoked privilege stops the next fetch or reset. The panel gives and takes it with one click and no confirmation, for any account, because a mistaken grant or revoke is undone by the other without a loss, and it carries the risk that D-137 accepts for the block. One flag covers both acts because both act on the previous save and the reset is what puts a document there. The 403 with a code of its own says that the account lacks the privilege and not that a route is missing (D-05, D-204), and it is the same whatever the previous save holds, so it tells an account without the privilege nothing about it. The account's answer carries the flag, so the page shows the control with no failing request, and carries nothing of the previous save, whose existence changes at the first save after a raising of the version in a page that is already open. Price if the contract is wrong: before the first deployment it is cheap to change, and afterwards the page and the server change together in one deployment, an old tab only ignoring the new field. Carrying keeps the work of every player, so it stands behind no privilege, while the reset and the restore stay with the accounts that test the game. The server cannot tell a restore or a reset of a part from another marked save and does not judge games (D-07); such a save touches only the two saved game states of its own account.
 *Rejected:* a list of addresses in the configuration of the server — a change of the list needs a restart of the container; no privilege, every account restoring and resetting — more work on the server, while today the author of the game alone plays; the grant and the revoke left to the command while the panel only lists the accounts — the two roles and the test of a refusal stand, but the aim of doing it in the game and not through SSH is lost; the command removed as doubled by the panel — when the panel fails only a hand edit of the database file is left, which D-137 rejects; one command for the block and the privilege — the block command and its usage line are an interface that the skill and the tests name; the previous save folded into the route of the saved game state, as a mode of `GET /api/saved-game` and a `DELETE` for the reset — one route would serve two documents one parameter apart, and `DELETE` stands outside the guards written for `POST` and `PUT` and carries no JSON body for the check of the media type; one status route for every account, answering the privilege and the existence of a previous save — every account would ask it at each opening of the screen Programy and an account without the privilege would get a success from a route that holds a privileged act; the privilege learnt from a failing request — the button would show only after a refusal; a 404 or an empty success for an account without the privilege — a 404 reads as a missing route, and an empty success answers it like a privileged account with no previous save while the reset would still have to refuse with a 403, two routes refusing in two ways; the existence of the previous save as a second boolean of the account's answer — it is stale at once.
 
 ### D-402 — How does an account with the privilege start the game anew, in whole or in part?
@@ -5886,7 +5886,7 @@ The build of the game and the build of the drawings page are the two builds that
 - **Scope:** browser-view · build-tools
 - **Based on:** none
 - **Relations:** derives from D-271
-- **Verification:** invariants: sprite-file-content. tests: the build of the game and the build of the drawings page each refusing, by its name, a sprite file that holds more than pixels. An agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: sprite-file-content. An agent compares a change with the part no invariant and no test holds:
   - complies: a new build that takes the pictures of the sprites checking each of them before it writes anything
   - violates: a third build copying the pictures of `assets/sprites/` with no such check
 - **Origin:** none
@@ -5978,8 +5978,7 @@ A bar whose tabs do not fit its width scrolls sideways inside its frame, snappin
 - **Based on:** none
 - **Relations:** derives from D-44 · derives from D-96 · derives from D-499
 - **Verification:** No invariant and no test checks the absence of arrow keys and of the roles of
-  tabs, the switch of the login card drawn as tabs, the look of the switch of the pace, the four
-  tabs of Wiedza, or that a further section of Siedziba takes a tab of its own. An agent compares a change with that part:
+  tabs, the switch of the login card drawn as tabs, or the look of the switch of the pace. An agent compares a change with that part:
   - complies: „Załóż konto” chosen in the switch with its text in `text-strong` and a line in `accent` at its bottom, and Space on „Zaloguj się” switching and moving focus to its address field; the four tabs of Wiedza at a page area 360 px wide scrolling sideways, with a fade and a chevron at the edge beyond which a tab remains
   - violates: arrow keys moving between tabs, or `role="tab"`, with no change of this decision; the switch of the pace drawn as tabs; a new section of Siedziba standing under its tabs rather than as a tab; the bar of the four tabs of Wiedza on a phone wrapping to a second line
 - **Origin:** none
@@ -13441,9 +13440,13 @@ touch of that sign is 48 px high and takes the tap also where it lies over a cir
 - **Relations:** derives from D-134 · derives from D-281 · derives from D-325 · derives from D-466 · derives from D-541 · narrows D-39 · narrows D-499
 - **Verification:** invariants: design-token-contrast. No invariant and no test checks the
   measures and the colours of the badge and of the sign at an edge, or the field of the
-  touch of that sign. An agent compares a change with that part:
+  touch of that sign, and no test checks which attacker's icon stands in the circle of a map with
+  several attackers, the first the map's data give, since no map has two. An agent compares a
+  change with that part:
   - complies: the badge of the circle of Zbocze 22 px across in the computer layout, in `text-strong` with a dark bust
   - violates: a badge in `accent`; a badge given to a map by its name or by the archetype of its figure; the circles placed by a position written in the data of each map
+  - complies: the circle of a map with two attackers showing the icon of the first the data give
+  - violates: the same circle showing the icon of the last attacker
 - **Origin:** none
 
 *Rationale:* a new player did not see at a glance where the maps were, so a region stands as a strip with its way through it, as the choice of a level in games: the amber of a map that waits leads the eye to where the player acts, the green of a solved map says that it is in order (D-39), and the icon of the attacker tells before a click what waits on the map. The circle of a solved map and the bar of the solved maps of a region take the green that says a thing is in order, as the bar of a met requirement does (D-133). The game places the circles from the order of the data, so a new map needs no place of its own in the data and stands where D-466 puts it; a region with many maps scrolls sideways rather than wrapping, so that its way reads as one line, and the strip opens at the first map that waits, so the player does not look for it. A strip keeps its place while the screen Mapy stands, as the tab and the text typed do (D-325), so a player who looked at the maps further along it does not look for the place again after each return, and a strip where no map waits opens at its last solved map, so the player sees at once how far the region is solved and what stands locked after it, as the padlocks are there to show (D-149). Accepted with it: the path draws no branch, so the maps one map opens stand one after another as if each opened the next, and several circles behind one may open at once; most of a long strip stands out of sight on a phone; the name of a map stands on a picture (D-272); the screen remembers the scroll of each strip while it stands, and a strip opens in one of two ways. A player who has not been to the map of a figure does not learn that somebody waits there and plays without that archetype, so its circle says so until they meet, told from the data, so that a later figure needs no change of the screen; the badge stands beside the mark of the state and takes none of its place. A strip opens as before, since a player who puts the meeting off would else scroll back at each entry to the map they play, and the sign at the edge shows a player far along a strip what lies out of sight. Accepted with these: the badge looks somewhat like a notification of an application, and the sign stands out at each entry to the screen until the meeting.
@@ -14278,8 +14281,7 @@ whose explanation stands open and the cell under the pointer show the name of th
 - **Based on:** none
 - **Relations:** derives from D-311 · derives from D-125
 - **Verification:** No invariant and no test checks the look of the notes and the height of the
-  marker, or the name of the open cell and of the cell under the pointer in `text-strong`. An agent
-  compares a change with that part:
+  marker, or the background of the open cell. An agent compares a change with that part:
   - complies: the notes under temperature and satiety in `text-secondary`, smaller than the values
     above them; the marker of the scale as high as the bar; a tunic with „ciepło” and 40 minutes of wear left giving „ciepłe ubranie 40 min” at the start of a map run
   - violates: a note in the size of its value; „bez ognia 79 min” in `text`; the marker of the scale
@@ -14332,19 +14334,15 @@ eye less than in loop; for the note of enchanted clothing, what was weighed is u
 
 The tab „Kronika” or „Teren” the player picks in the area under the world on the screen of a map
 run stays picked through the whole map run, through leaving its screen and coming back, and through
-„Restart”, and a rule panel opened or closed in the program leaves it as it was; a reload of the page does not keep the pick, and „Kronika” stands picked again. The phone layout keeps a pick of its own among its tabs (D-515), and a change of the width of the browser window across the threshold of the phone layout (D-396) during a map run changes neither pick: after it the pick of the layout in force stands, „Kronika” in the computer layout and „Program” in the phone layout where the player has picked nothing in it yet, and the counter of new entries of the chronicle counts while the chronicle is not shown in the layout in force.
+„Restart”, and a rule panel opened or closed in the program leaves it as it was; a reload of the page does not keep the pick, and „Kronika” stands picked again. The tab is a memory of the page, in neither the game state nor the save. The phone layout keeps a pick of its own among its tabs (D-515), and a change of the width of the browser window across the threshold of the phone layout (D-396) during a map run changes neither pick: after it the pick of the layout in force stands, „Kronika” in the computer layout and „Program” in the phone layout where the player has picked nothing in it yet, and the counter of new entries of the chronicle counts while the chronicle is not shown in the layout in force.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-311
-- **Verification:** tests: the tab picked kept through leaving the screen for Siedziba and coming
-  back, through „Restart”, through a rule panel opened and closed in the program and through the
-  end-of-run window, the tab the page's memory holds being the one the area shows; „Kronika” picked
-  in the chronicle built after a load; the pick of the phone layout and that of the computer layout
-  each holding through results and „Restart”, one never moving the other, a change of the width
-  across 1280 px changing neither, each layout then showing its own, „Program” where the phone
-  layout has none yet, and the counter of „Kronika” counting while the chronicle is not shown in
-  the layout in force.
+- **Verification:** For the tab's being in neither the game state nor the save, an agent compares a
+  change with the part no invariant and no test holds:
+  - complies: the tab picked, then a reload of the page: „Kronika” stands picked again, as the decision gives
+  - violates: the tab written into the save
 - **Origin:** none
 
 *Rationale:* the area under the world keeps what the player chose to read through the map run and
@@ -14380,7 +14378,7 @@ In a fight the camera of the scene comes closer, up to 1.28 times, and goes back
 - **Scope:** browser-view
 - **Based on:** media-query-width-and-scrollbar
 - **Relations:** derives from D-311 · derives from D-316
-- **Verification:** No invariant and no test checks the frame of the scene at 336 × 152 pixels, a tree drawn smaller the farther away it stands, or the camera coming closer in a fight, and in the phone layout the crop, the plaque of a discovery, the pixels of the things, the effects of the scene and the frost under its camera. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks, in the phone layout, the crop, the plaque of a discovery, the pixels of the things, the effects of the scene and the frost under its camera. An agent compares a change with that part:
   - complies: the scene drawn whole at 336 × 152 px in the phone layout at a page area 360 px wide,
     its sides cropped slightly only where the place is narrower, the mage standing at the right edge
     of the forest and a creature at an edge in full sight; the icon on the plaque of a discovery
@@ -15153,14 +15151,14 @@ The list of the chronicle draws the entries of the filter picked, newest first, 
 
 ### D-383 — How long does the pick of a filter of the chronicle hold on the screen of a map run?
 
-The filter the player picks above the list of the chronicle stays picked through the whole map run, through leaving its screen and coming back, and through „Restart”, as the tab does (D-346); „Wszystko” stands picked again when the character is sent to the map (D-343), and after a reload of the page, which does not keep the filter.
+The filter the player picks above the list of the chronicle stays picked through the whole map run, through leaving its screen and coming back, and through „Restart”, as the tab does (D-346); „Wszystko” stands picked again when the character is sent to the map (D-343), and after a reload of the page, which does not keep the filter. The filter is a memory of the page, in neither the game state nor the save.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-343 · derives from D-346
-- **Verification:** tests: the filter picked held by the page's memory and kept through „Restart”; „Wszystko” picked at a send, a send after „Zakończ” included, and in the chronicle built after a load. For the filter kept through leaving the screen of the map run and coming back, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** For the filter kept through leaving the screen of the map run and coming back, and for the filter's being in neither the game state nor the save, an agent compares a change with the part no invariant and no test holds:
   - complies: „Czynności” picked, then Siedziba and back to the map run, with „Czynności” still picked
-  - violates: the pick lost at a return from Siedziba
+  - violates: the pick lost at a return from Siedziba; the filter written into the save
 - **Origin:** none
 
 *Rationale:* the filter is the other half of what the player chose to read, so it holds as the tab does (D-346): the area keeps it through the map run and its restarts, and the player does not pick it again at each return to the screen or each „Restart”. A send starts a map run the player chose to begin, so it starts from „Wszystko”, as D-343 gives. Accepted with it: a reload of the page loses the pick, as it does that of the tab (D-346), and the player picks again.
@@ -15486,9 +15484,7 @@ The scene is a picture, not a control: a click on it does nothing and no pause s
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-44
-- **Verification:** tests: a click on any part of the scene calling no control of the screen and
-  changing nothing the page shows; the scene holding no control, no text but the words of the badge
-  over the character's head (D-320), and nothing the keyboard reaches. For a pause sign, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** For a pause sign, an agent compares a change with the part no invariant and no test holds:
   - complies: the scene of a paused map run telling the pause by its grey alone
   - violates: a pause sign standing on the scene
 - **Origin:** none
@@ -17256,7 +17252,11 @@ On a map run that has ended, in a death or a completion, its button stands in th
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-482
-- **Verification:** invariants: rule-state-from-pick.
+- **Verification:** invariants: rule-state-from-pick. No invariant and no test checks that the
+  running play of the pick is in neither the game state nor the save. An agent compares a change
+  with that part:
+  - complies: a reload of the page while the animation plays, which then stands with no marks
+  - violates: the play written into the game state, so that a reload brings it back
 - **Origin:** none
 
 *Rationale:* A new player did not know how the program works — that it is read from the top and that the order of its rules is their priority — though a hint said it in a sentence when the copy first held two rules; the animation shows the same order on the player's own program, at the moment the order first matters, and its button shows it again whenever the player asks. Its marks come from the function that picks the rule, so the animation shows no rule winning that the character does not take, as the background and the bar of a rule show none. The map run stands paused while it plays, so the program's state does not change under the marks before the player has read them; for that reason „Wznów” during the play ends it and takes its marks off, and a click that asks for the animation again starts it from the top, as its mockup does. After the death of a character a replay of the pick explains best what happened, and the readability of the program is what the game rests on, so the button stays on a map run that has ended; such a map run passes no game minute in any case, so there is nothing to pause, and its replay is no hint of the tutorial, so it has no step. Accepted with it: the game pauses a running map run, besides the pause at a discovery, where the copy first comes to hold two rules while it runs; a player who clicks the button while the map run goes on resumes it afterwards.
