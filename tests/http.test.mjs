@@ -3413,6 +3413,7 @@ test(
   async (t) => {
     // decision: D-223 "The server takes from one client address at most five requests for an account message in a rolling hour"
     // decision: D-223 "Above the limit a request for a password-reset link gets the one answer of D-222, given before any work on an account, and the server records and sends nothing, while „Wyślij ponownie” gets the outcome of a limit of D-105"
+    // decision: D-157 "The sentence of a limit of D-105 also stands after a „Wyślij ponownie” that the limit of D-223 refuses."
     // Faults: a count of its own for either route; the registration's message
     // counted; a resend of a confirmed address counted; a message handed on
     // above the limit; a line in the log for the refusal.

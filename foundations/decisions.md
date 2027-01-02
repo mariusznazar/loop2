@@ -2234,20 +2234,9 @@ A change of the role of an account and each operation of the owner panel are suc
 - **Scope:** browser-view · simulation · account-server · build-tools · balance-tools · deployment · agent-workflow
 - **Based on:** none
 - **Relations:** derives from D-28
-- **Verification:** tests: the rules on failures and logs as the server and the operator's commands
-  keep them — a failure they handled written once with its kind, its code and its place, a failure
-  with no error of a library naming its reason, no address, token, password, client address, text
-  of an error or stack in a line, a line for each business event and none for a refusal or for a
-  message that was not sent; a log line of the server and of the operator's commands one JSON object
-  on one line, written through `console`, its fields only among the fixed names; a failure of
-  `measure-passwords` keeping the error's text in its report; a line with the account's number for
-  each change of a player's account and of access to it — an account created, a sign-in, a
-  sign-out, a link issued, a message sent, an address confirmed, a password set, a previous save
-  put aside, a block, an unblock, the previous-save privilege granted or revoked, the owner role
-  given or taken — and none for a save of a game or for a command that changed nothing; the same
-  lines of a block, an unblock, a grant and a revoke through the owner panel, after a change only,
-  with the target's number and nothing of the acting owner. An agent compares a change with the part
-  no test holds:
+- **Verification:** No invariant and no test checks the rules' text in `guidelines/coding.md`, the
+  readiness line of the server, the Bash scripts' own text, or the sentences of `account-database-check`
+  and `measure-passwords` on a failure. An agent compares a change with that part:
   - complies: a new rule on failures or logs written into `guidelines/coding.md` in the form of the
     pinned template, with no departure; the readiness line `Loop: <address>` as plain text, since
     the six rules call for failure and event lines and this line is neither: it is a process's
@@ -3704,7 +3693,7 @@ The sentence of a limit of D-105 also stands after a „Wyślij ponownie” that
 - **Scope:** browser-view, account-server
 - **Based on:** none
 - **Relations:** derives from D-152 · derives from D-105
-- **Verification:** tests: „Adres e-mail niepotwierdzony.” in `text-secondary` and „Wyślij ponownie” in the open menu „Konto” of an unconfirmed address, neither for a confirmed one nor once the address is confirmed; a request for another message refused without a valid session of an unblocked account, refused with a field naming an address or an account, and sent only to the session account's own address; after registration and after each sending asked for, the sentence of each outcome — „Wysłaliśmy odnośnik potwierdzający na <adres>.” in `text-secondary` naming the address, the sentences of the limit and of the failed sending, and the account client's sentence for any other failure but an address already confirmed, the last three in `warning` — beside „Wyślij ponownie”.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the player learns where the message went and can ask for it again without help, and a limit or a failure is said instead of a message that never comes. The first line of the game is no place for a request about an address, which matters only for a reset of a password, so it stands where the account stands. The limit of D-105 covers the sending at registration too, so the sentence after registration can report it. The answer to a registration carries the outcome of its sending, so the browser needs no request of its own to learn it. Accepted with it: that answer waits for the sending, so entering the headquarters is delayed by a few seconds, and by the time limit of the sending when the mail service does not answer; a request for another message is a new route that changes state, guarded by D-104, and the session alone authorizes it (D-109); the shared button reads „Wysyłanie…” while it waits (D-514); and the sentence stands in the closed menu „Konto” with no mark on the menu bar, so a player does not see even „Nie udało się wysłać wiadomości.” before opening „Konto”.
