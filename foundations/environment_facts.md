@@ -1053,6 +1053,12 @@ With Origin Cache Control enabled, as it is on every Free, Pro and Business plan
 
 - **Source:** https://raw.githubusercontent.com/cloudflare/cloudflare-docs/a4dce977d306f56aab3c816e9dd138a87a7e7b30/src/content/docs/cache/concepts/cache-control.mdx § Enable Origin Cache Control — "Free, Pro, and Business customers have this option enabled by default and cannot disable it." · § Conditions, the row "Browser Cache TTL is set", the column of the enabled behavior — "If origin returns private in Cache-Control then preserve it."; read 2026-12-23
 
+## cloudflare-private-response-caching
+
+Cloudflare does not cache a resource whose `Cache-Control` header is set to `private`, unless a cache rule that sets an Edge Cache TTL overrides the origin's cache headers.
+
+- **Source:** https://raw.githubusercontent.com/cloudflare/cloudflare-docs/210b0049bf37704aa47e8f3b156f1bc121e2e11c/src/content/docs/cache/concepts/default-cache-behavior.mdx § Default cache behavior — "Cloudflare respects the origin web server’s cache headers in the following order unless an Edge Cache TTL cache rule overrides the headers." · "Cloudflare does not cache the resource when:" · "The Cache-Control header is set to private, no-store, no-cache, or max-age=0."; read 2027-01-02 · https://raw.githubusercontent.com/cloudflare/cloudflare-docs/210b0049bf37704aa47e8f3b156f1bc121e2e11c/src/content/docs/cache/how-to/cache-rules/settings.mdx § Edge TTL — "Completely ignore any cache-control header on the response and instead cache the response for a duration specified in the timing dropdown."; read 2027-01-02
+
 ## esbuild-metafile-inputs
 
 The metafile of a bundle esbuild 0.28.2 makes lists under `inputs` every file reached from the bundle's entry points through the imports esbuild resolves to a file, save the sources esbuild makes itself and marks to be left out, such as its runtime.
