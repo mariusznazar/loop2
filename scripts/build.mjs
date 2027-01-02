@@ -154,5 +154,11 @@ if (
     console.error(USAGE);
     process.exit(2);
   }
-  process.exitCode = await buildGame(given.checkOnly);
+  try {
+    process.exitCode = await buildGame(given.checkOnly);
+  } catch (error) {
+    // Left to Node.js, a failure nothing handles may end as process.exit does, that is never.
+    console.error(error);
+    process.exitCode = 1;
+  }
 }
