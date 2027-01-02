@@ -13496,7 +13496,7 @@ The picture at the top of a window of the tutorial that opens a new part of the 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-54 · derives from D-272 · derives from D-280 · derives from D-314 · derives from D-315 · derives from D-316 · derives from D-317 · derives from D-321 · derives from D-349 · derives from D-179 · derives from D-1160
-- **Verification:** invariants: loop2-container-sprites. No invariant and no test checks the clearing of the band, the place of its fire, its cropping and its motion. An agent compares a change with that part:
+- **Verification:** invariants: loop2-container-sprites. No invariant and no test checks the clearing of the band, the place of its fire, its cropping, its motion and that it takes no click and no key. An agent compares a change with that part:
   - complies: the clearing with no tint of its own, composed of the pictures the forest of the scene is composed of; the fire in the middle at every width of the window; the band of a window at a page area 360 px wide cropped at the sides around the fire; the frames of the fire and of the characters changing at the scene's beat by CSS and standing still under the setting for reduced motion
   - violates: the clearing scaled down in the phone layout; a character cut in half at the edge of the band; a loop of drawing that moves the band; a band that moves under the setting for reduced motion; a fire of the band that goes out with the campfire of the camp
 - **Origin:** none
@@ -13511,9 +13511,7 @@ Siedziba shows from the top the camp picture (D-1690) with the close-up of a cha
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-280 · derives from D-282
-- **Verification:** No invariant and no test checks that the camp picture with its close-up stands at the top of Siedziba, and what the tab „Skrzynka” holds under its name and in it. An agent compares a change with that part:
-  - complies: the camp picture with its close-up over the heading „Siedziba”; the chest under the tab „Skrzynka” with the count of its capacity under the name of the tab
-  - violates: the camp picture under the heading or inside the tab „Drużyna”; the chest under the cards of the team
+- **Verification:** No invariant and no test checks whether the close-up stands beside the camp picture or under it.
 - **Origin:** none
 
 *Rationale:* Siedziba stood with the team, the resurrections, the chest and the credits one under another, with no order of its information, and a new player did not find the way in it; it takes the order of every screen with several sections: a heading with one sentence of what the place is, which a new player reads first, and tabs, so that one part stands at a time. The team opens first, since the way to a map run starts at a character, and the chest is one click away; the credits take one line at the foot. Accepted with it: the team and the chest never stand in sight together; a further section of Siedziba, such as its buildings, is one more tab.
@@ -13778,9 +13776,9 @@ Outside the game state and the save the page keeps for the picture its previous 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-04 · derives from D-54 · derives from D-179 · derives from D-271 · derives from D-272 · derives from D-316 · derives from D-317 · derives from D-349 · derives from D-447 · derives from D-540 · derives from D-992 · derives from D-1004
-- **Verification:** invariants: loop2-container-sprites. No invariant and no test checks what the picture shows, where it stands, its sizes, its campfire, its characters and their movements and places, what the page keeps for it and its stillness. An agent compares a change with that part:
-  - complies: the camp picture drawn at one time its pixels at a page area 360 px wide; a small flame with 40 minutes of fuel left; a character whose work stops sitting with the exclamation mark; a character that keeps its place when another leaves the camp
-  - violates: a campfire that burns on the picture while that of the camp is extinguished; the character of a manual map run sitting at the fire; the places written into the save; a character walking to the chest under the setting for reduced motion
+- **Verification:** invariants: loop2-container-sprites. No invariant and no test checks the full daylight with no weather, that the chest looks the same whatever it holds, that the page does not scroll to the side, that a new game opens with the campfire extinguished, that a character on a journey stands off the picture, the movement of an action other than a craft and a cooking in a pot, that a character beyond 16 can still be chosen and that the picture does not flash. An agent compares a change with that part:
+  - complies: the camp picture in the same light at every hour of the game; a character eating at the campfire in the movement the scene shows for eating
+  - violates: rain drawn over the camp picture; a fuller chest drawn as more is put into it; a flash of the whole picture as the campfire is lit
 - **Origin:** none
 
 *Rationale:* the cards of „Drużyna” alone say what happens at the camp, so the player does not see who does what, whose work stops or that the campfire is out. One picture of the whole camp shows it at a glance, at the top of Siedziba, and changes nothing of the rules, times, numbers or save of the camp. A mark over a character whose work stops tells it from one with nothing to do, and the walk to the chest keeps the camp moving. Accepted with it: the cards of the characters stand lower by the height of the picture; on a phone the characters are small and in a crowd a finger misses more easily; the clearing looks like the first maps; with the campfire out almost every character carries the mark; the things leave the chest only when the work ends, while the walk stands at its start; a new player meets a cold camp while the windows of the tutorial show a fire; after a reload the places can differ; the extinguished campfire shows a grey flame and not bare stones; the game holds two drawings of the camp.
@@ -13801,9 +13799,9 @@ Each character on the picture is reached by the keyboard as a control of its own
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-54 · derives from D-447 · derives from D-1690 · narrows D-396 · narrows D-44
-- **Verification:** No invariant and no test checks any part of this decision. An agent compares a change with it:
-  - complies: a touch 20 px beside a figure opening the close-up of that character; „›” at the last character at the camp showing the first; the close-up of the phone layout closing as its character sets out on a map
-  - violates: a click on a character that opens its screen Postać; a name written on the picture; the chosen character written into the save; a close-up squeezed to the width of a narrow page; a character that the keyboard does not reach
+- **Verification:** No invariant and no test checks where the close-up stands, that the page draws nothing but the focus ring on the control of a character and that „‹”, „›”, „Postać →” and „✕” are shared controls. An agent compares a change with that part:
+  - complies: the close-up under the camp picture in the phone layout; „›” drawn as the shared square button
+  - violates: the close-up over the camp picture in the phone layout; a frame drawn round a character under the pointer; „›” with a look of its own
 - **Origin:** none
 
 *Rationale:* the characters on the whole camp are small, so a close-up shows one of them with the words of what it does, while the rest of the camp stays in sight. A touch takes the nearest character because 16 characters at a fire cannot each hold a field of 48 px, and the arrows of the full size lead to every one. Accepted with it: on a phone the open close-up pushes the cards down until it is closed, and the player has to find it there by a touch; in a crowd a touch can take the neighbour.

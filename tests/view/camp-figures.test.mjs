@@ -59,6 +59,7 @@ function sentOut(state, id) {
 
 // Catches a character away from the camp drawn on the picture, and places out of the team's order.
 test("a fresh memory gives the characters of the camp places in the order of the team", () => {
+  // decision: D-1690 "A character keeps its place while it is at the camp and the page is open, a freed place goes to the next character that comes, after a reload of the page the places go in the order of the tab „Drużyna” (D-54), and characters beyond 16 stand partly behind others and can still be chosen (D-1691)."
   // decision: D-1690 "Every character at the camp stands on the picture"
   const memory = after([sentOut(idle(3), 2), "entered", 0]);
   assert.deepEqual(places(memory), [
@@ -93,6 +94,8 @@ test("a character keeps its place while at the camp, and a freed one goes to the
 
 // Catches a character past the sixteenth drawn nowhere, or right on top of an earlier one.
 test("a character past the last place stands by an earlier one, moved out and up for each round", () => {
+  // decision: D-1690 "The picture has 16 places."
+  // decision: D-1690 "A character keeps its place while it is at the camp and the page is open, a freed place goes to the next character that comes, after a reload of the page the places go in the order of the tab „Drużyna” (D-54), and characters beyond 16 stand partly behind others and can still be chosen (D-1691)."
   const memory = after([idle(33), "entered", 0]);
   assert.deepEqual(spot(figure(memory, 0, 17)), {
     x: 123,
@@ -194,6 +197,8 @@ test("a character whose line says „praca stoi” sits with the mark, and every
 
 // Catches a reading that writes its memory into the game state.
 test("a reading leaves the game state as it was", () => {
+  // decision: D-1690 "Outside the game state and the save the page keeps for the picture its previous reading of the state, by which it knows that an action has just started, where a walking character stands and which place each character takes."
+  // decision: D-1690 "At the start of an action that takes something from the chest the character walks to the chest and back to its place in a few seconds, which changes neither the time of the work nor the moment the thing is taken, and on an entering of Siedziba in the middle of an action it works at its place at once."
   const state = doing(idle(2), ROPE_UNDER_WAY);
   const before = structuredClone(state);
   figures(after([state, "entered", 0], [state, "shown", 10]), 20);

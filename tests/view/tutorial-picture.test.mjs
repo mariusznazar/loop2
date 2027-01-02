@@ -82,6 +82,7 @@ test("the picture shows the character at the left of the fire, the fire in the m
 // from assistive technology, with no text on it.
 test("the picture of a window is a picture only: hidden from readers of the screen, with no text on it", async () => {
   // decision: D-272 "Text stands on a solid background, never on a picture"
+  // decision: D-389 "The band of a window moves as the scene does, the fire in the frames of its flame and each character in its frames of standing, at the scene's fixed beat with no loop of drawing, and stands still under the system's setting for reduced motion; its campfire burns always and is no campfire of the game state; and it is a picture, not a control, taking no click and no key, hidden from readers of the screen, with no text on it or over it."
   await drawn(oneAtCamp(), (root) => {
     const picture = root.querySelector(".tutorial-picture");
     assert.equal(

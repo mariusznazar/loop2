@@ -374,6 +374,7 @@ test("the bar of tabs gives its tabs the side padding of the Siedziba mockup in 
 // that counts kinds or leaves the cap out, a counter that does not follow the game state, and two tabs
 // that show at once or none that shows, in the computer layout or in the phone layout.
 test("the tabs carry under their names the number of characters declined and the places the chest's things take over its cap, and one tab's content shows at a time", async () => {
+  // decision: D-502 "The tab „Drużyna” has under its name the number of the characters of the team, as „1 postać”, „2 postacie” or „5 postaci”, and holds at its top the plaque of the resurrection (D-217) and under it the cards of the characters (D-447) with the closed „+ nowa postać”, the dashed button (D-44), after them; the tab „Skrzynka” has under its name the count of the chest's capacity (D-184) and holds the chest."
   // decision: D-502 "The tab „Drużyna” has under its name the number of the characters of the team, as „1 postać”, „2 postacie” or „5 postaci”"
   // decision: D-282 "Each column of a screen is an area of its own that a narrower layout can rearrange, Siedziba holds the team in a tab of its own, „Drużyna”, beside which a further section of Siedziba takes a tab of its own"
   // decision: D-184 "Siedziba shows the chest's capacity as the counter „{places} / {cap}” under the name of the tab „Skrzynka”, such as „12 / 60”"
@@ -811,6 +812,7 @@ test("an empty team says „Drużyna nie ma jeszcze postaci.” beside the tile 
 // that takes a count in its corner or merges with an equal piece, tiles out of the order of the data, an
 // empty tile after the last one, and a heading or an empty note left in a tab that holds items.
 test("the tab „Skrzynka” holds a grid of tiles, one for each counted item and each piece, in the order of the data, a count in the corner of a counted one alone, and no empty tile", async () => {
+  // decision: D-502 "The tab „Drużyna” has under its name the number of the characters of the team, as „1 postać”, „2 postacie” or „5 postaci”, and holds at its top the plaque of the resurrection (D-217) and under it the cards of the characters (D-447) with the closed „+ nowa postać”, the dashed button (D-44), after them; the tab „Skrzynka” has under its name the count of the chest's capacity (D-184) and holds the chest."
   // decision: D-503 "Each tile is the item tile (D-44)."
   // decision: D-503 "The tab „Skrzynka” of Siedziba shows the chest as a grid of square tiles, each with the icon of its item (D-27): one tile for each counted item the chest holds, with its count in its corner, and one for each piece of a kind kept piece by piece (D-475), in the order of the game's data and the pieces of one kind in the order they came into the chest."
   // decision: D-475 "The chest of Siedziba shows each piece of a kind kept piece by piece as a tile of its own with no count, its numbers standing in its name under the pointer and in its details, the pieces of one kind in the order they came into the chest, and a counted item as one tile of its kind with its count."
@@ -2939,6 +2941,8 @@ test("a character keeps its place by what happens while another screen shows", a
 });
 
 test("using the camp picture leaves the saved document of the state as it was", async () => {
+  // decision: D-1690 "Outside the game state and the save the page keeps for the picture its previous reading of the state, by which it knows that an action has just started, where a walking character stands and which place each character takes."
+  // decision: D-1691 "The choice lasts until the player leaves Siedziba, across a change of its tab too, and the page keeps the chosen character outside the game state and the save."
   await withPage(async (page) => {
     const state = teamOf(2);
     const before = JSON.stringify(savedGame(state));

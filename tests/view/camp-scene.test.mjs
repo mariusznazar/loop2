@@ -79,6 +79,7 @@ test("embers stand as the extinguished campfire, with no light", () => {
 
 // Catches a figure painted under the thing it stands before, and a sign under a figure.
 test("the ground, the light and the shadows come first, then everything by its bottom line, then the signs", () => {
+  // decision: D-1690 "The camp picture stands at the top of Siedziba as one picture of the whole camp, a clearing in a forest of 336 × 160 pixels of its drawing, in full daylight and with no weather, with the campfire, a log to sit on and the chest, which looks the same whatever it holds."
   const shown = picture({
     figures: [
       figure({ id: 1, x: 200, y: 150, stopped: true }),

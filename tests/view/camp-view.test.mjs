@@ -129,6 +129,7 @@ test("each character has a control over its figure, in the order of the team, na
 });
 
 test("the computer layout enters with the close-up of the first character at the camp", async () => {
+  // decision: D-1691 "A click or a touch on a character on the camp picture (D-1690) shows its close-up, to the right of the picture in the computer layout and under it in the phone layout: a part of the picture about 84 × 51 pixels of its drawing, drawn at four times those pixels, 336 × 204 px at a page area 360 px wide too, which follows the character, with its name, its archetype, the line „W obozie …” of its card (D-447), „‹” and „›” to the previous and the next character at the camp in the order of the tab „Drużyna” (D-54), round and round, the link „Postać →” to its screen Postać and, in the phone layout, „✕”."
   // decision: D-1691 "In the computer layout an entering of Siedziba shows the close-up of the first character at the camp, and in the phone layout the close-up is closed."
   await onPage(async (page) => {
     const state = sentOut(team(3), 1);
@@ -188,6 +189,7 @@ test("an empty camp holds its sentence on the computer and nothing on the phone,
 });
 
 test("on the phone a control opens the close-up and „✕” closes it, the focus going back to the control of that character", async () => {
+  // decision: D-1691 "A click or a touch on a character on the camp picture (D-1690) shows its close-up, to the right of the picture in the computer layout and under it in the phone layout: a part of the picture about 84 × 51 pixels of its drawing, drawn at four times those pixels, 336 × 204 px at a page area 360 px wide too, which follows the character, with its name, its archetype, the line „W obozie …” of its card (D-447), „‹” and „›” to the previous and the next character at the camp in the order of the tab „Drużyna” (D-54), round and round, the link „Postać →” to its screen Postać and, in the phone layout, „✕”."
   await onPage(async (page) => {
     const state = team(3);
     const view = await mount(page, state, { width: 360 });

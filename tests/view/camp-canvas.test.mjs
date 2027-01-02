@@ -101,6 +101,8 @@ for (const [where, at, corner] of CROPS)
   });
 
 test("the pictures are asked for once each, and the whole and the close-up are painted when they have come", async () => {
+  // decision: D-1690 "The camp picture stands at the top of Siedziba as one picture of the whole camp, a clearing in a forest of 336 × 160 pixels of its drawing, in full daylight and with no weather, with the campfire, a log to sit on and the chest, which looks the same whatever it holds."
+  // decision: D-1691 "A click or a touch on a character on the camp picture (D-1690) shows its close-up, to the right of the picture in the computer layout and under it in the phone layout: a part of the picture about 84 × 51 pixels of its drawing, drawn at four times those pixels, 336 × 204 px at a page area 360 px wide too, which follows the character, with its name, its archetype, the line „W obozie …” of its card (D-447), „‹” and „›” to the previous and the next character at the camp in the order of the tab „Drużyna” (D-54), round and round, the link „Postać →” to its screen Postać and, in the phone layout, „✕”."
   // decision: D-532 "The camp picture of Siedziba (D-1690) also draws from whether its pictures have loaded and from whether the browser can draw it."
   const { painter, asked } = world();
   const shown = view({ closeUp: canvas(), chosen: 1 });
@@ -148,6 +150,7 @@ test("the close-up holds the mark of the chosen character and of no other", asyn
 });
 
 test("an extinguished campfire is painted grey and the next picture in colour", async () => {
+  // decision: D-1690 "Its campfire is the campfire of the camp: it burns with a full flame, with a small one through the last 60 minutes of its burning, and extinguished, embers included, it stands as the extinguished campfire of the scene does (D-316), so in a new game it is extinguished until somebody lights it."
   const { painter } = world();
   const shown = view({ camp: campStore({}, { fire: 0 }) });
   painter.show(shown);
