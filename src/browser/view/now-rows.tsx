@@ -72,7 +72,7 @@ function RightText({ text }: { text: string }) {
 /**
  * The progress bar of an action under way: a track with its fill, whose share of the track is the
  * `--progress` the stylesheet reads, from 0 to 1 (D-334). The minutes beside it say the same in words.
- * The row keys it by the start minute of the action, as the scene keys the badge over the mage's head,
+ * The row keys it by the start minute of the action, as the scene keys the badge over the character's head,
  * so a new action's bar is a new element that starts empty and never runs back from the last fill.
  */
 function ActionBar({ progress }: { progress: number }) {

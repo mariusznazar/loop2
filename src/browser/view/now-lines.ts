@@ -196,7 +196,7 @@ export function nowRows(
  * The share the progress bar of „Teraz” fills, from 0 to 1: the game minutes of the action under way
  * that have passed of its minutes in all, and the fraction of a minute that `carryMs`, the real time
  * the clock has carried since the last whole minute (`realMsCarry` of the game state, 1000 for a
- * minute), holds, so the bar fills as the bar over the mage's head does and the two bars of one action
+ * minute), holds, so the bar fills as the bar over the character's head does and the two bars of one action
  * never part (D-334, D-320). Null for every line but an action, so a wait, a fight, a death and a
  * completion carry no bar. Pure.
  */
