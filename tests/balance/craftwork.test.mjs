@@ -163,6 +163,43 @@ test("the mage and the craftsman take the same from the maps before with and wit
       );
 });
 
+// Catches a measurement that reads the exception by an archetype's name: a mark set on another one
+// gives no effect, or the cook keeps it once his mark is gone. „Las — polana” is the craftsman's alone,
+// „Las — rozstaje” the cook's.
+test("the maps an archetype measures alone give nothing to another one by the mark of its data, whatever its name", () => {
+  const ladder = Object.keys(MAPS);
+  const characters = charactersOf({
+    ladder,
+    programIds: Object.keys(REFERENCE_PROGRAMS),
+  });
+  const marks = () => [
+    characters.gives("forestGlade", MAGE),
+    characters.gives("forestCrossroads", MAGE),
+    characters.gives("forestGlade", CRAFTSMAN),
+    characters.gives("forestCrossroads", COOK),
+  ];
+  assert.deepEqual(marks(), [true, false, true, true], "the data as they are");
+  const { craftsman, cook } = ARCHETYPES;
+  const held = cook.ownMapsFeedNoOther;
+  try {
+    craftsman.ownMapsFeedNoOther = true;
+    delete cook.ownMapsFeedNoOther;
+    assert.deepEqual(marks(), [false, true, true, true]);
+    const sourcesFor = (archetype) =>
+      characters
+        .takenBefore("slopeForge", archetype)
+        .sources.map(({ mapId }) => mapId);
+    assert.ok(!sourcesFor(COOK).includes("forestGlade"), "craftsman's map");
+    assert.ok(
+      sourcesFor(CRAFTSMAN).includes("forestCrossroads"),
+      "the cook's map",
+    );
+  } finally {
+    delete craftsman.ownMapsFeedNoOther;
+    cook.ownMapsFeedNoOther = held;
+  }
+});
+
 // Catches a map that the cook is measured on beside the mage left out of his practice, or run by the mage
 // where its stock is brought out.
 // decision: D-982 "A candidate or a supplier measured with the archetype of the measured map's character runs with a character of that archetype and the best program for it, and any other with the archetype it is measured with."
@@ -831,7 +868,8 @@ const solvedSeed = (start) =>
 // decision: D-1350 "Berries are so few there that one dish does not keep the three of them fed, and a program has to cook two, „Zupa jagodowa” and „Grzyby z jagodami” (D-1023)."
 test("the program of Zbocze — chata brings no food, solves its map and feeds the residents with both dishes", () => {
   const start = cookStart("slopeHut", "slopeHutTwoDishes");
-  assert.deepEqual(worn(start), [...CLOTHES].sort());
+  assert.deepEqual(worn(start), ["fiberCap", "fiberLeggings", "leatherTunic"]);
+  assert.equal(start.gearPieces.torso.enchantment.kind, "warmth");
   assert.deepEqual(
     start.program.tripPlan.take.map(({ item }) => item),
     ["lantern", "stick"],

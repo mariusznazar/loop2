@@ -128,7 +128,8 @@ names a map of another archetype, with a sentence that names the map.
   of them is no reference program, where it is the thing program, where `--programs` leaves it out, or
   where no program besides the thing program and these is left for that row.
 - `--full`: for `progression` only, takes no value: the full measurement (below, "The quick and the
-  full measurement"). Without it the measurement is the quick one.
+  full measurement"). Without it the measurement is the quick one. With `--maps`, the maps named alone
+  are counted in full (below, "The full measurement in groups").
 - `--saved <dir>`: for the quick `progression` only, the directory of saved results (below, the same
   section). It does not go with `--full`.
 - `--jobs <N>`: for `check-map` and `progression` only, the number of threads the measurement counts
@@ -311,10 +312,11 @@ one berry soup cooked and fights the foxes that attack there. `forestCrossroadsS
 rozstaje”, takes two lanterns, stores seven soups by its campfire and only then goes to those it feeds
 (podopieczni), the wanderers of that map, whom it feeds again whenever one of them falls below 45 satiety
 (the condition „Sytość podopiecznych”). `slopeHutTwoDishes`, written for „Zbocze — chata”, takes two
-lanterns and ten sticks, wears the cap, the tunic and the leggings of fiber and names the branches
-`keenEye`, `quickMeal` and `extraPortion`: by its campfire it cooks two dishes on the spot, „grzyby z
-jagodami” and „zupa jagodowa”, stores both, and only then goes to the residents and feeds each the
-mushrooms first and a soup after them. `wastelandWreckPemmican`, written for „Pustkowie — rozbity wóz”,
+lanterns and twelve sticks, wears the cap and the leggings of fiber and the leather tunic enchanted with
+`warmth`, and names the branches `keenEye`, `quickMeal`, `extraPortion` and `neatConstruction`: by a
+campfire where sticks and mushrooms lie it cooks two dishes on the spot, „grzyby z jagodami” and „zupa
+jagodowa”, stores both, and only then goes to the residents and feeds each the mushrooms first and a soup
+after them. `wastelandWreckPemmican`, written for „Pustkowie — rozbity wóz”,
 takes a lantern, two portions of „pemikan” and twelve sticks, wears the leather tunic enchanted with
 `warmth` and names `keenEye` and `quickMeal`: it gives each trader one portion, and the cook himself lives
 on the berries of the map. `forestPackCook`, written for „Las — wataha”, is the camp of
@@ -496,7 +498,7 @@ item. A map can be solved where its best
 program, with the character built from what the maps before it gave, solves one seed or more of
 1-500. A map is harder than the map that opens it where, measured with the opener's character, its best
 program solves a smaller share of the seeds than the best program of the map that opens it does (D-448).
-Every `no` there is a failure.
+Every `no` there is a failure, save `Harder than the opener` of a map that D-448 excepts.
 
 A map fails too where its best program has a rule whose action a branch opens that the character built
 for the map did not buy, whether or not that rule fires in a map run (D-488): the rule does nothing, so
@@ -580,7 +582,7 @@ into the request for the merge as a table, and nothing is tuned to it.
 
 | | Quick, the default | Full, `--full` |
 |---|---|---|
-| Plays | on each map the programs that count there; one stops only once it could no longer match the best share, were it to solve every seed left | every program on every map to the last seed |
+| Plays | on each map the programs that count there; one stops only once it could no longer match the best share, were it to solve every seed left | every program to the last seed, on every map or on those `--maps` names |
 | First table | one row a map, its best program | a row for every map and program |
 | Fingerprint lines | on standard error, before it counts | under the tables, in the result |
 | Saved results | takes and writes them with `--saved` | takes none and writes none; `--full` with `--saved` is refused |
@@ -589,6 +591,27 @@ On one commit both give the same second table, sentence on the stocks, line of t
 of each map, to the character. The best program of the quick one has every seed counted, a program
 that can still draw plays on, and a map nobody solves is counted whole. With `--thing-program` both
 rows of each wall are counted on every seed.
+
+### The full measurement in groups
+
+A full measurement of every map is divided into groups of maps, counted side by side on GitHub, one
+run a group (D-980, D-1030). With `--full --maps <list>` every program plays to the last seed on the
+named maps alone, and every other map the run needs is counted as in the quick measurement. The run of
+a group prints the rows of its maps and its own fingerprint lines. Without `--maps`, `--full` counts
+every map in full in one run.
+
+- **Dividing.** A group is any list of maps, written as `--maps` takes it. The groups together hold
+  every map of the game exactly once. A run counts the maps before its own in the quick way, also
+  those of the other groups.
+- **Balancing.** The number of pairs of a map and a program does not foretell the time, so balance the
+  groups by the times of the last measurement in groups ("Timing").
+- **Checking.** Before ordering, run this from the root of the commit to be measured, with one list a
+  group as its arguments. All three lists it prints must be empty:
+
+  ```sh
+  npm run --silent build
+  node --input-type=module -e 'import {MAPS} from "./dist/browser/sim/data/maps.js"; const named = process.argv.slice(1).join(",").split(","); const all = Object.keys(MAPS); console.log("missing", all.filter((m) => !named.includes(m)), "twice", named.filter((m, i) => named.indexOf(m) !== i), "unknown", named.filter((m) => !all.includes(m)));' <list> <list>
+  ```
 
 ### Saved results
 
@@ -614,7 +637,10 @@ file where a write failed. The instrument deletes nothing there; deleting the wh
 
 The saved results and the files of full measurements are shared by all worktrees and lie in the main
 checkout, under its ignored `.runs/`: `.runs/pomiary/saved/` for `--saved`, and `.runs/pomiary/full/`
-for the full ones, each named with the commit it was measured on, `progression-<commit>.txt`. From any
+for the full ones, each named with the commit it was measured on, `progression-<commit>.txt`, and for
+the files of groups `progression-<commit>-<group>.txt`, where `<group>` tells the groups of one commit
+apart, as `1` to `4`. The files of all groups of one commit stand there together and are one full
+measurement. From any
 worktree the main checkout is the parent of the common git directory:
 
 ```sh
@@ -622,8 +648,8 @@ main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
 npm run --silent balance -- progression --saved "$main/.runs/pomiary/saved" --out .runs/<name>.md
 ```
 
-A full measurement is counted on GitHub and its file is copied into `.runs/pomiary/full/` (below,
-"A measurement on GitHub").
+A full measurement is counted on GitHub and its file, or the files of its groups, are copied into
+`.runs/pomiary/full/` (below, "A measurement on GitHub").
 
 ### Fingerprints
 
@@ -680,7 +706,12 @@ pushed.
    The command prints the address of the run, whose last number is the id of the run. Where it prints
    none, take the run of your commit from
    `gh run list --workflow measure-progression.yml --branch <branch> --event workflow_dispatch --json databaseId,headSha,createdAt,status`.
-   Several runs may go at once, and a new one stops none.
+   Several runs may go at once, and a new one stops none. The groups of a full measurement are such
+   runs, ordered one after another on the same commit with no push between them:
+
+   ```sh
+   gh workflow run measure-progression.yml --ref <branch> -f flags="--full --maps <list of the group>"
+   ```
 2. Wait for it, in the background:
 
    ```sh
@@ -707,13 +738,16 @@ pushed.
    The folder holds `progression-<commit>.txt`, the result file as the instrument wrote it, and
    `.runs/<folder>/measurement.txt`, with the full identifier of the measured commit, the flags, the
    time of the measurement command and what the instrument wrote to standard error, where the quick
-   measurement writes its fingerprints.
+   measurement writes its fingerprints. Every run names its file alike, so take each group into a
+   folder of its own.
 4. A full measurement of every map, that is `--full` with no flag that changes what it counts, goes
-   into the main checkout; one narrowed with `--maps` does not:
+   into the main checkout, and so do the files of groups that together hold every map, each under the
+   name of its group, `progression-<commit>-<group>.txt`; any other run narrowed with `--maps` does not:
 
    ```sh
    main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
    cp .runs/<folder>/progression-<commit>.txt "$main/.runs/pomiary/full/"
+   cp .runs/<folder of a group>/progression-<commit>.txt "$main/.runs/pomiary/full/progression-<commit>-<group>.txt"
    ```
 
 ## Adding a rung of the ladder
@@ -829,18 +863,23 @@ project is measured by the project that ends next.
 
 2. Corrections (below, "What the end of a project may correct") and further quick measurements,
    until every map passes all three conditions: its `Can be solved` is `yes`, its
-   `Harder than the opener` is `yes`, and the line under the second table does not name it (D-488).
-3. On the corrected state, committed and pushed, one full measurement, on GitHub:
+   `Harder than the opener` is `yes`, save on a map that D-448 excepts, and the line under the second table
+   does not name it (D-488).
+3. On the corrected state, committed and pushed, one full measurement, on GitHub, divided into groups
+   of maps that go side by side ("The full measurement in groups", with the check that they hold every
+   map exactly once), one run a group:
 
    ```sh
-   gh workflow run measure-progression.yml --ref <branch> -f flags=--full
+   gh workflow run measure-progression.yml --ref <branch> -f flags="--full --maps <list of the group>"
    ```
 
-   Its file goes into `.runs/pomiary/full/` ("A measurement on GitHub").
+   Their files go into `.runs/pomiary/full/`, all of one commit together ("A measurement on GitHub").
 
 4. The comparison of the full one with the quick one of the same state: the second table, the
    sentence on the stocks, the line of the rules and each map's best row, which stands in the full
-   first table to the character. A difference between the two becomes a new task, and the directory
+   first table to the character. The full one is read from the files of all its groups: each map's rows
+   and its entry of the sentence on the stocks stand in the file of its group, and the line of the
+   rules of each group covers its maps. A difference between the two becomes a new task, and the directory
    of saved results is deleted before the next measurement.
 
 A project is not closed without this full measurement.
@@ -851,15 +890,21 @@ A project is not closed without this full measurement.
   smallest change. The same holds for what a change outside a project added or changed since the
   previous full measurement. Every other map and reference program stays as it is (D-449).
 - A reference program only where this project or such a change added or changed it.
+- One exception reaches a map that neither added or changed: where a change of the game's rules has
+  taken the difficulty of an older map, so that it no longer measures harder than the map that opens
+  it, how often that map is attacked (`chancePerMinute`, `cooldownMinutes`) is corrected too, by the
+  smallest change, and not the strength of its animals (D-449). The maps that D-448 excepts from being
+  harder than their openers are left as they are.
 - Where that does not suffice, or a map would have to be removed from the game, the task stops in a
   blocked request and asks the human.
 - Each correction of what a change outside a project brought, and each change of a reference program,
   stands on its own in the description of the request for the merge, with the result of the map
   before and after, so that it shows where a program corrected the map and not its numbers.
 
-The previous full measurement is the newest file of `.runs/pomiary/full/` made before this task,
-whose name gives its
-commit, or its tables in the request or the record of the cycle it was made for.
+The previous full measurement is the one made at the end of the previous project, or the last one made
+before the change that is corrected. A full measurement made in the middle of another task does not
+move that border. It is read from its file or files in `.runs/pomiary/full/`, whose names give the
+commit, or from its tables in the request or the record of the cycle it was made for.
 
 ### The margins of the maps
 
@@ -933,13 +978,13 @@ npm run --silent balance -- sweep --overlay .runs/craftsman-slope.json --map slo
 `forestLairFlameClub`, `wastelandWreckPemmican`, the four of the sword named above under "The ore
 brought from home" and `slopeBlizzardCamp`, play in it without their enchantment. Where the rebuild touches the code of
 enchanted things, its proof is two full measurements (`--full`) instead, one before it and one after
-it, every map, seed and reference program as by default, whose results are identical in everything
+it, every map, seed and reference program as by default, each whole or in the same groups, whose results are identical in everything
 above the two fingerprint lines. Both are counted on GitHub; for the one before, push a temporary
 branch that stands on the base, order it there and delete the branch after the run. The quick
 measurement does not do: a program that does not show in it can run code that no best program runs. A
 kept file of `.runs/pomiary/full/` serves as the "before" where both its fingerprint lines equal those
 of the base; a quick measurement on the base writes them to standard error before it counts, and may
-be stopped there. The line of the instrument covers the version of Node.js, so a file counted on
+be stopped there. For the file of a group that quick measurement takes the same `--maps`. The line of the instrument covers the version of Node.js, so a file counted on
 GitHub agrees with that quick measurement only where this computer runs the version GitHub ran; where
 it does not, order the one before anew. A line that says there is no fingerprint agrees with nothing.
 
@@ -1005,7 +1050,23 @@ about 5.6 GB, is set aside, at 300 MB a thread.
 A full measurement on GitHub took 59 min 27 s, the time of the measurement command, the build
 included, and the run of the workflow from its start to its end 60 min 19 s: measured once, on
 2026-12-29, on the game of the commit `03cca193`, 39 maps and 59 reference programs, on the 4 threads
-of the workflow. The quick measurement was not measured there.
+of the workflow. The quick measurement was not measured there then.
+
+On 2027-01-02, on the game of the commit `4836552c`, 53 maps and 78 reference programs, on the 4
+threads of the workflow, the quick measurement of every map took 5548 s, and the full one in four
+groups side by side took 2 h 59 min from the order of the first run to the end of the last. Times of
+the measurement command, measured once each:
+
+| Group | Maps | Pairs of a map and a program | Time |
+|---|---|---|---|
+| 1 | `forestEdge,forest,forestDeep,forestPack,forestDeep2,forestDeep3,forestDeep4,forestClearcut,forestClearcut2,wasteland,wastelandDen` | 628 | 923 s |
+| 2 | `wastelandDen2,wasteland2,wasteland3,slope,slopeRidge,slopeRidge2,slopeRidge3,slope2,slope3` | 520 | 2613 s |
+| 3 | `forestCrossroads,slopeHut,wastelandWreck,forestGlade,forestGlade2,forestSaplings,slopeScree,slopeScree2,slopePass,slopePass2,forestWolfTrail,forestWolfTrail2,slopeGully,slopeGully2,slopeAlp,slopeFurnace,slopeLong,slopeForge,forestLair,forestRavine,deadZone,deadZone2,deadZone3` | 578 | 10671 s |
+| 4 | `forestRavine2,forestRavine3,forestPack2,forestPack3,forestUprooted,forestHunt,forestThreeBears,wastelandHush,forestHides,slopeBlizzard` | 510 | 4230 s |
+
+Group 3 takes about half of the 6 hours a run may last, so the next division moves some of its maps
+into a faster group. A full run of the three maps `slope,slopeHut,forestGlade` took 1423 s, against
+4980 s with an instrument that counted every map before them in full too.
 
 The times below were taken on an older set of the game, 29 maps and at most 47 reference programs; the
 game now has 53 maps and 78 programs, so expect more. `progression` over every map of that set, on

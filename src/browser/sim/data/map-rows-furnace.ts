@@ -78,10 +78,10 @@ export const FURNACE_ROWS = {
     keepsOut: ["sword", "ore", "pickaxe", "ironPickaxe"],
     measuredBy: "craftsman",
   },
-  // No ore lies here, so it comes from home. The wolves come as often as on Las — wilczy trop, since the
-  // breastplate takes their hides, which do not come from the chest either. Sticks lie on fewer
-  // tiles than on Zbocze — stary piec, which opens this map: with as many the frost and the wolves leave
-  // it easier than that map (D-448).
+  // No ore lies here, so it comes from home. The wolves come often, since the breastplate takes their
+  // hides, which do not come from the chest either. Sticks lie on fewer tiles than on Zbocze — stary
+  // piec, which opens this map: with as many the frost and the wolves leave it easier than that map
+  // (D-448).
   slopeForge: {
     name: "Zbocze — kuźnia pod granią",
     region: "Zbocze",

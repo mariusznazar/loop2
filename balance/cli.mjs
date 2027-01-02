@@ -163,7 +163,8 @@ ${Object.entries(COMMAND_FLAGS)
               stock its character has from the maps before it
 --holder-programs  for progression with --thing-program, identifiers of the reference programs that hold
               the thing too: they are left out of the best other program and measured everywhere else
---full        for progression, the full measurement: every program on every map to the last seed, with the
+--full        for progression, the full measurement: every program on every map to the last seed, with
+              --maps on those maps alone and the others counted as in the quick one, with the
               fingerprints of the game and of the instrument under the result; without it the quick one,
               whose first table shows the best program of each map alone
 --saved       for progression without --full, a directory of saved results, made where it is not there:
@@ -772,10 +773,10 @@ async function quickProgression(measurement, { count, keyOf, saved, atOnce }) {
  * the table and its sentence printed or written, and with `--thing-program` the comparison of each map
  * of `--maps` as a wall (D-468), whose row without the thing leaves out the programs of
  * `--holder-programs` too. The measurement is the quick one unless `--full` asks for the full one,
- * which takes and saves no result and ends in the lines of the fingerprints (D-980); the quick one
- * writes those lines on standard error before it counts. The maps, programs and flags are checked
- * before any measurement. The programs of each map are measured on `options.threads` threads, one by
- * default (D-483).
+ * which takes and saves no result and ends in the lines of the fingerprints, and with `--maps` counts
+ * those maps alone whole and the others as the quick one does (D-980); the quick one writes those lines
+ * on standard error before it counts. The maps, programs and flags are checked before any measurement.
+ * The programs of each map are measured on `options.threads` threads, one by default (D-483).
  */
 async function runProgression(options, overlays) {
   if (options.full && options.saved !== undefined)
@@ -820,6 +821,11 @@ async function runProgression(options, overlays) {
             atOnce: options.threads,
             runProgram: measure.measureProgram,
             runStocks: measure.programStocks,
+            quick: options.maps && {
+              namedWhole: true,
+              count: measure.count,
+              keyOf: fingerprint.keyOf,
+            },
           })
         : quickProgression(measurement, {
             count: measure.count,

@@ -61,7 +61,7 @@ test("Zbocze — długi stok is larger than 5 × 5, keeps ore 3 tiles from its f
   });
 });
 
-test("Zbocze — kuźnia pod granią is cold, has no ore, has the wolf of Las — wilczy trop and asks for a sword and a breastplate", () => {
+test("Zbocze — kuźnia pod granią is cold, has no ore, has wolves that come often and asks for a sword and a breastplate", () => {
   // decision: D-997 "A map with a furnace asks in its solving condition for a time of survival too, a streak (D-136), beside what is made at the furnace."
   assert.deepEqual(dataOf("slopeForge"), {
     name: "Zbocze — kuźnia pod granią",
