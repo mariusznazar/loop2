@@ -87,16 +87,17 @@ class Part(NamedTuple):
 
 # Weighed by the times of runs on GitHub, so that the parts end at about the same time: a part with
 # less of the Python tests takes shares with more of the work of the Node tests. What is evened out is
-# the sum of the work of a part, not the number of the longest files in it. Weigh anew when one part
-# takes clearly longer than the others.
+# the sum of the work of a part, not the number of the longest files in it. One machine of GitHub may
+# take near twice the time of another for the same Node tests, so compare the slowest runs of each
+# part. Weigh anew when one part takes clearly longer than the others.
 PARTS = {
-    "1": Part(node_shares=(2, 19, 21, 23, 27, 33), python_directories=(INVARIANTS,)),
+    "1": Part(node_shares=(2, 19, 21, 23, 27, 28, 33), python_directories=(INVARIANTS,)),
     "2": Part(
-        node_shares=(4, 6, 7, 9, 10, 14, 16, 17, 26, 30, 34),
+        node_shares=(3, 4, 6, 7, 8, 9, 10, 14, 16, 17, 22, 26, 30, 34),
         python_directories=("tests/quality",),
     ),
-    "3": Part(node_shares=(5, 8, 13, 15, 20, 22, 24, 25, 28, 29, 31, 32, 37, 38)),
-    "4": Part(node_shares=(0, 1, 3, 11, 12, 18, 35, 36, 39), rest=True),
+    "3": Part(node_shares=(5, 13, 15, 20, 24, 25, 29, 31, 32, 37, 38)),
+    "4": Part(node_shares=(0, 1, 11, 12, 18, 35, 36, 39), rest=True),
 }
 
 
