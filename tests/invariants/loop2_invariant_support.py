@@ -261,14 +261,44 @@ def popen(args, cwd, env=None, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     return process
 
 
+def _still_running(process):
+    """The processes of a command that did not end in time, each with its state, what it waits for
+    in the system, its seconds alive and its processor time, as text. Each of them then gets
+    SIGQUIT, at which a program written in Go, as the TypeScript compiler is, writes where each of
+    its threads stands. Only on a system with sessions: empty text on Windows."""
+    if os.name == "nt":
+        return ""
+    listed = subprocess.run(
+        ["ps", "-s", str(process.pid), "-o", "pid,ppid,stat,wchan:32,etimes,time,args"],
+        capture_output=True,
+        timeout=60,
+        check=False,
+    )
+    try:
+        os.killpg(process.pid, signal.SIGQUIT)
+        time.sleep(2)  # the time to write it, before the kill that follows
+    except (ProcessLookupError, PermissionError):
+        pass
+    return "processes still running:\n" + listed.stdout.decode("utf-8", "replace")
+
+
 def run(args, cwd, timeout=COMMAND_TIMEOUT):
-    """Run a command to its end; return (exit code, combined output). Kills it on timeout."""
+    """Run a command to its end; return (exit code, combined output). Kills it on timeout, and the
+    failure then shows which of its processes still ran and what they had written."""
     process = popen(args, cwd)
     try:
         output, _ = process.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
+        running = _still_running(process)
         kill_tree(process)
-        raise AssertionError(f"{' '.join(args)} in {cwd} did not end within {timeout} s")
+        try:
+            output, _ = process.communicate(timeout=30)
+        except subprocess.TimeoutExpired as held:  # a process out of reach holds the output open
+            output = held.output or b""
+        raise AssertionError(
+            f"{' '.join(args)} in {cwd} did not end within {timeout} s\n{running}"
+            f"output until then:\n{output.decode('utf-8', 'replace')}"
+        )
     finally:
         kill_tree(process)
     return process.returncode, output.decode("utf-8", "replace")

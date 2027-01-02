@@ -216,8 +216,17 @@ if (
     process.exit(2);
   }
   const root = new URL("../", import.meta.url);
-  await buildDrawings(root);
-  if (!options.buildOnly) {
+  let built = true;
+  try {
+    await buildDrawings(root);
+  } catch (error) {
+    // Left to Node.js 24, a failure nothing handles may end in a process that never ends, as
+    // process.exit may (nodejs/node#64274), so the code is set and the command runs out.
+    console.error(error);
+    process.exitCode = 1;
+    built = false;
+  }
+  if (built && !options.buildOnly) {
     const server = await serveDrawings(
       fileURLToPath(new URL("dist/drawings/", root)),
     );

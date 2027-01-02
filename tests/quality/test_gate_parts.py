@@ -2,13 +2,32 @@
 that would check nothing fails (D-77)."""
 
 import json
+import os
 import subprocess
 import unittest
+import zlib
 
 from gate_fixture import PASSES, ROOT, GateFixture, gate_parts
 
 # Enough small Node test files for every part that takes Node tests to hold some.
 NODE_FILES = 30
+# A Node test that passes once as many such tests run at the same time as `count` says.
+MEETS = """\
+import assert from "node:assert/strict";
+import {{ readdirSync, writeFileSync }} from "node:fs";
+import {{ basename }} from "node:path";
+import test from "node:test";
+import {{ setTimeout }} from "node:timers/promises";
+
+test("meets the others", async () => {{
+  writeFileSync(`${{basename(import.meta.url)}}.here`, "");
+  const deadline = Date.now() + 30_000;
+  while (readdirSync(".").filter((name) => name.endsWith(".here")).length < {count}) {{
+    assert.ok(Date.now() < deadline, "the others did not begin");
+    await setTimeout(50);
+  }}
+}});
+"""
 
 
 class GateParts(unittest.TestCase):
@@ -176,6 +195,25 @@ class GateParts(unittest.TestCase):
                     result = self.run_part(part)
                     self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual(self.gate.stages_run(), stages)
+
+    def test_a_part_runs_a_node_test_file_on_every_processor(self):
+        # Breaking it: leave the number of files at once to Node.js, which keeps one processor idle,
+        # a fourth of a machine of GitHub.
+        parts = gate_parts()
+        shares = sum(len(part.node_shares) for part in parts.values())
+        name = max(parts, key=lambda name: len(parts[name].node_shares))
+        count = os.cpu_count()
+        numbers = (
+            number
+            for number in range(1000 * count)
+            if zlib.crc32(f"tests/meets-{number}.test.mjs".encode()) % shares
+            in parts[name].node_shares
+        )
+        for _ in range(count):
+            self.gate.write(f"tests/meets-{next(numbers)}.test.mjs", MEETS.format(count=count))
+        self.gate.track_files()
+        result = self.run_part(name, timeout=120)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_a_part_runs_its_directories_of_python_tests_one_after_another(self):
         # decision: D-406 "A part of the full gate (D-77) runs its directories of Python tests one after another and starts none after one that fails"

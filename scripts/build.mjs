@@ -32,7 +32,7 @@ async function removeBuildOutput() {
 async function stopBuild(message) {
   console.error(message);
   await removeBuildOutput();
-  process.exit(1);
+  return 1;
 }
 
 // The drawings page is compiled with the rest of the browser's code into dist/browser/drawings/,
@@ -52,6 +52,9 @@ async function compiledDrawings() {
   );
 }
 
+// Gives the exit code for the end of the command to set. Nothing here calls process.exit: in Node.js
+// 24 it waits for the threads that compile JavaScript in the background, and one of them may wait for
+// the main thread, so that now and then a stopped build never ends (nodejs/node#64274).
 async function buildGame(checkOnly) {
   const { build } = await import("esbuild");
 
@@ -62,7 +65,7 @@ async function buildGame(checkOnly) {
       await checkSpriteFiles(root);
     } catch (error) {
       console.error(error.message);
-      process.exit(1);
+      return 1;
     }
   }
 
@@ -85,13 +88,13 @@ async function buildGame(checkOnly) {
       },
     );
     if (result.error) throw result.error;
-    if (result.status !== 0) process.exit(result.status ?? 1);
+    if (result.status !== 0) return result.status ?? 1;
   }
 
   if (!checkOnly) {
     const page = await compiledDrawings();
     if (page.length > 0)
-      await stopBuild(
+      return stopBuild(
         `The drawings page must not be in the game's build (D-600), yet game code brings in: ${page.join(", ")}`,
       );
 
@@ -124,7 +127,7 @@ async function buildGame(checkOnly) {
       ),
     );
     if (keptOut.length > 0)
-      await stopBuild(
+      return stopBuild(
         `The game's code imports a variant of a drawing or a file of the drawings page, which must stay out of the build (D-600, D-601): ${keptOut.join(", ")}`,
       );
     await copyFile(
@@ -134,6 +137,7 @@ async function buildGame(checkOnly) {
     await copyStaticFiles(root, out);
     await copySpriteFiles(root, out);
   }
+  return 0;
 }
 
 // Node.js loads a script by its real path, so a path that leads through a link is
@@ -150,5 +154,11 @@ if (
     console.error(USAGE);
     process.exit(2);
   }
-  await buildGame(given.checkOnly);
+  try {
+    process.exitCode = await buildGame(given.checkOnly);
+  } catch (error) {
+    // Left to Node.js, a failure nothing handles may end as process.exit does, that is never.
+    console.error(error);
+    process.exitCode = 1;
+  }
 }

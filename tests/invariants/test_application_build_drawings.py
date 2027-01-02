@@ -63,6 +63,14 @@ PROBE_IMPORTS_PICTURE = (
     'import picture from "../../assets/sprite-variants/things/dust/proba-1/picture.png";\n'
     "export const invariantCheckDrawingsPicture = picture;\n"
 )
+# The defect of Node.js that the builds go around: a process that never ends after a call of
+# process.exit or after a failure nothing handles.
+EXIT_NEVER_ENDS = (
+    "const never = () => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0);\n"
+    "process.exit = never;\n"
+    'process.on("uncaughtException", never);\n'
+)
+STOPPED_BUILD_TIMEOUT = 120  # seconds; a stopped build takes some ten
 
 
 def chunk(kind, data):
@@ -245,6 +253,29 @@ class DrawingsPageBuild(unittest.TestCase):
         copy = self.fresh_copy()
         write_text(copy, PROBE_MODULE, PROBE_IMPORTS_VALUE)
         self.assert_build_refused_naming(copy, "drawings/drawings-list.js")
+
+    def test_a_stopped_build_ends_where_process_exit_never_does(self):
+        # In Node.js 24 a call of process.exit, and a failure nothing handles, now and then never end
+        # the process, so the build may need neither. Here they never do.
+        copy = self.fresh_copy()
+        write_text(copy, PROBE_MODULE, PROBE_IMPORTS_VALUE)
+        self.assert_ends_naming(copy, "drawings/drawings-list.js", "scripts/build.mjs")
+
+    def test_a_failed_build_of_the_game_or_of_the_page_ends_the_same_way(self):
+        # Breaking it: leave the failure of a copy, or of a picture with more than pixels, to Node.js.
+        copy = self.fresh_copy()
+        os.remove(copy.file("src/browser/index.html"))
+        self.assert_ends_naming(copy, "index.html", "scripts/build.mjs")
+        copy = self.fresh_copy()
+        write(copy, SPRITES + "loop2-probe.PNG", b"not a picture")
+        self.assert_ends_naming(copy, "loop2-probe.PNG", "scripts/drawings.mjs", "--build-only")
+
+    def assert_ends_naming(self, copy, name, *script):
+        write_text(copy, "exit-never-ends.mjs", EXIT_NEVER_ENDS)
+        command = ["node", "--import", "./exit-never-ends.mjs", *script]
+        code, output = support.run(command, copy.path, timeout=STOPPED_BUILD_TIMEOUT)
+        self.assertEqual(code, 1, output[-2000:])
+        self.assertIn(name, output)
 
     def test_game_code_importing_only_a_type_of_the_page_stops_the_build_by_its_name(self):
         # invariant: application-build-drawings

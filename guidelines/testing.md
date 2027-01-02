@@ -190,7 +190,9 @@ w pliku pierwszej sprawdzanej wersji grupy; pole, którego żaden pełny dokumen
 musi pokazać dokument starszej wersji. Podróż stoi w osobnych pełnych dokumentach
 (`JOURNEY_DOCUMENTS` w `tests/sim/saved-game-documents.mjs`), z których pełne przejście
 wyjmuje tylko miejsca podróży, i tylko dla bieżącej wersji, bo czytnik, czytając podróż, nie porównuje
-wersji (pilnuje tego `tests/sim/carried-version-groups.test.mjs`). Wersje do 49 podróży nie mają; starsze wersje od 50 mogły ją mieć, więc plik ich pól przyjmuje za przeniesione
+wersji (pilnuje tego `tests/sim/carried-version-groups.test.mjs`: pod każdą wersją od 50 czyta
+te dokumenty bez jednego miejsca każdego pola podróży, a bez pozostałych miejsc po wiele naraz; wersję, pod
+którą cały dokument czyta się inaczej, sprawdza bez każdego miejsca z osobna). Wersje do 49 podróży nie mają; starsze wersje od 50 mogły ją mieć, więc plik ich pól przyjmuje za przeniesione
 także pole, które pokazują dokumenty z podróżą. Grupy podaje `GROUPS_FROM` w
 `tests/sim/carried-fields-fixture.mjs`, a `tests/sim/carried-version-groups.test.mjs`
 pilnuje, że nowa grupa zaczyna się przy każdej wersji, z którą czytnik porównuje wersję
@@ -250,7 +252,7 @@ wymagałby zmiany D-213.
 | `package-lock.json` | `dependency-audit-refusal`; kontrola samego lockfile'u pozostaje osobnym `introduced-npm-vulnerabilities`. |
 | `scripts/audit_dependencies.py` | `dependency-audit-refusal`, ten sam co dla `package-lock.json`, bez dublowania; podstawiona odpowiedź rejestru nie dowodzi jego działania (D-79). |
 | `scripts/kitchen-sink.mjs` | `preview-server-access`: przegląd ograniczenia do własnego katalogu podglądu i komputera dewelopera; czasowe odstępstwo D-76. |
-| `scripts/local-start.mjs` | `local-start-access`. Port, który zajął inny program (D-431; bez niezmiennika): start kończy się błędem serwera i bez adresu. |
+| `scripts/local-start.mjs` | `local-start-access`. Port, który zajął inny program (D-431; bez niezmiennika): start kończy się błędem serwera i bez adresu. Tak samo kończy się, gdy port serwera trzyma proxy samego startu; osobny test pilnuje, że proxy tego portu nie dostaje. |
 | `.github/workflows/tests.yml` | Konfiguracja cudzej usługi, GitHub Actions (D-413): sprawdza ją przegląd każdej zmiany pliku, bez niezmiennika. W pliku wchodzi kod prośby o scalenie spoza repozytorium, więc recenzent szuka zdarzenia innego niż `pull_request` i `workflow_dispatch` bez pól, wyniku przebiegu ręcznego pod nazwą `tests`, uprawnień szerszych niż odczyt, sekretu, tekstu prośby w poleceniu, kroku, który przepuszcza czerwony przebieg, i zadania końcowego `tests`, które przechodzi przy części oblanej, pominiętej albo anulowanej lub samo może zostać pominięte (D-950). Te właściwości trzyma też test pliku, ale test nie zastępuje przeglądu: nie dowodzi, że GitHub odmawia prośbie spoza repozytorium sekretu. |
 | `.github/workflows/deploy.yml` | `deploy-workflow-input`. Testy niezmiennika czytają plik jako tekst i nie czytają postaci poniżej, więc recenzent zmiany pliku czyta je ręcznie: wiersza z `ssh` i odstępem przed prawdziwym wywołaniem, na przykład `echo ssh …` albo `ssh -V …` (bierze się go za wywołanie, a prawdziwą opcję `StrictHostKeyChecking no` przepuszcza); opcji sklejonej z inną krótką flagą, jak `-4o "StrictHostKeyChecking no"`; wiersza skryptu zaczynającego się od `run:` (kończy czytanie tego skryptu, więc wyrażenie pod nim przechodzi); kroku zapisanego jako odwzorowanie w jednym wierszu, `- { name: …, run: '…' }`; klucza w cudzysłowie, `"run": …`; klucza z odstępem przed dwukropkiem, `run : …` (czytanie szuka `run:` bez odstępu, więc skrypt pod takim kluczem przechodzi); wartości z `$` zapisanym jako ucieczka, która pisze znak dolara jako ukośnik wsteczny, `u` i 0024, w ciągu w cudzysłowie, na przykład `run: "echo \u0024{{ … }}"` (sprawdzenie szuka tekstu `${{`, więc taki zapis przechodzi, o ile jego tekst nie zawiera `github.sha` ani `secrets.` z nazwą spoza pięciu); skryptu, do którego prowadzi kotwica YAML, i skryptu wywołanego workflow wielokrotnego użytku. Test czyta plik jako tekst: dowodzi, co plik mówi, nie tego, co GitHub i serwer SSH z tym robią (D-09). |
 | `.github/workflows/measure-progression.yml` | `measurement-workflow-input` (D-1030). Test czyta plik jako tekst i uruchamia skrypt jego kroku z podstawionym `npm`, więc nie dowodzi tego, co robi GitHub ani `npm run`; recenzent każdej zmiany pliku szuka zdarzenia innego niż `workflow_dispatch`, uprawnień szerszych niż odczyt, sekretu i wyrażenia `${{` w skrypcie. |
@@ -495,8 +497,9 @@ Swoje katalogi testów Pythona część puszcza jeden po drugim i po oblanym nie
 rusza następnego (D-406). Że
 części razem dają cały przebieg, sprawdza `tests/quality/test_gate_parts.py`. Gdy
 jedna część trwa wyraźnie dłużej od pozostałych, przesuń w `PARTS` udziały plików
-Node (`node_shares`) między częściami, licząc z czasów kilku przebiegów na GitHubie,
-bo jego maszyny różnią się szybkością nawet o połowę. Części
+Node (`node_shares`) między częściami, licząc z najwolniejszych z kilku przebiegów
+każdej części na GitHubie, a nie ze średnich, bo na jednej jego maszynie te same testy
+trwają nawet prawie dwa razy dłużej niż na innej. Części
 są najwyżej cztery, a `matrix` w `.github/workflows/tests.yml` wymienia każdą.
 Jedna część nie zastępuje pełnego przebiegu przed scaleniem.
 
