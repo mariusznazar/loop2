@@ -4,9 +4,8 @@
  * stands on, its bottom edge; a character by the middle of its figure and that line.
  */
 import type { CAMP_ACTIONS } from "./camp-programs.js";
-import { CROUCHED } from "./movement-legs.js";
 import type { DescribedMovement } from "./movements.js";
-import { AT_SIDE, SWORD_AT_SIDE, UP_BEHIND } from "./ready-hands.js";
+import { AHEAD, UP_BEHIND } from "./ready-hands.js";
 import { CAMP, SCENE_FED, SCENE_FIRE, type ScenePicture } from "./scene.js";
 
 /** A place of a character and the way it faces there. */
@@ -174,14 +173,18 @@ export const CAMP_SITTING = {
         head: { drawing: "level" },
         nearArm: { drawing: "straight" },
         farArm: { drawing: "straight" },
-        ...CROUCHED,
+        // The legs stretched along the ground: folded ones read as standing at the sizes of the picture.
+        nearLeg: { drawing: "straight", turns: 1 },
+        farLeg: { drawing: "straight", turns: 1 },
       },
-      weapon: AT_SIDE,
-      // A pickaxe ahead of the hand would reach into the ground, so it rises behind.
+      // The hand lies low beside a seated body, so each weapon lies raised off the ground: level ahead,
+      // and the club and the pickaxes, whose heads would reach into it, behind.
+      weapon: { ...AHEAD, shift: { forward: 2, up: 2 } },
       own: {
-        ...SWORD_AT_SIDE,
-        pickaxe: { ...UP_BEHIND, shift: { forward: 0, up: 0 } },
-        ironPickaxe: { ...UP_BEHIND, shift: { forward: -2, up: 0 } },
+        sword: { ...AHEAD, shift: { forward: 0, up: 2 } },
+        club: { ...UP_BEHIND, shift: { forward: -1, up: 2 } },
+        pickaxe: { ...UP_BEHIND, shift: { forward: 0, up: 2 } },
+        ironPickaxe: { ...UP_BEHIND, shift: { forward: -2, up: 2 } },
       },
     },
   ],
