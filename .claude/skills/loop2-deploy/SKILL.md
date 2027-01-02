@@ -340,8 +340,9 @@ of that data (D-252), and its lines are reported selected and redacted like othe
    show gaps of hours between neighbouring runs. So with the server or the tunnel down, the
    alarm of GitHub may come only after hours. What causes the gaps is not established.
 3. **The browser's report.** The page's last-resort handling, besides its line in the console,
-   sends the kind, code and place of an error no code handled to `POST /api/browser-failure`,
-   once per distinct line per page load. The server accepts at most 30 reports an hour for the
+   sends the kind, code and place of an error no code handled, and of the first refused packed
+   save (`SaveRefusal`, `GZIP_400` or `GZIP_415`, after which the game goes on), to
+   `POST /api/browser-failure`, once per distinct line per page load. The server accepts at most 30 reports an hour for the
    whole server, writes each as a failure line with `"failure":"browser"` (with the `accountId`
    of the session when there is one, never from the request), and writes one `LIMITED` line at the
    first refusal of an hour. The watcher counts these lines as the browser kind. A browser error
