@@ -1,0 +1,2 @@
+node scripts/build.mjs 2>&1 | tail -5
+node --test --test-concurrency=2 tests/view/camp-view.test.mjs tests/view/camp-canvas.test.mjs tests/view/camp-figures.test.mjs tests/view/camp-picture.test.mjs tests/view/tutorial-picture.test.mjs tests/view/waiting-character.test.mjs tests/view/headquarters-screen.test.mjs tests/view/camp-scene.test.mjs "$@" 2>&1 | grep -E "^ *(✖|not ok)|^(ℹ|#) (tests|pass|fail) " | sort -u
