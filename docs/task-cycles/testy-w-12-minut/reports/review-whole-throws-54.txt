@@ -1,0 +1,19 @@
+== new test
+✖ failing tests:
+
+test at tests\sim\carried-version-groups.test.mjs:197:1
+✖ a journey is read alike under every version that holds one (314.9574ms)
+  Error: planted
+      at carriedTravel (dist/browser/sim/carried-outings.js:137:15)
+      at readOutings (dist/browser/sim/carried-closing.js:209:15)
+      at carriedGame (dist/browser/sim/carried-save.js:380:21)
+== old test
+  AssertionError [ERR_ASSERTION]: version 54 against version 50
+  + actual - expected
+  
+  + [
+  +   'game.journey.world',
+  +   'game.journey.world.seed',
+  +   'game.journey.world.revealed',
+  +   'game.journey.world.revealed.*',
+  +   'game.journey.world.missing',

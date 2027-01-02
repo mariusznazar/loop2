@@ -1,0 +1,66 @@
+[New LWP 22002]
+[New LWP 22020]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+__futex_abstimed_wait_common64 (private=128, cancel=true, abstime=0x0, op=265, expected=22002, futex_word=0x7efd6cf3f990) at ./nptl/futex-internal.c:57
+57	./nptl/futex-internal.c: No such file or directory.
+
+Thread 3 (Thread 0x7efd6c6be6c0 (LWP 22020) "SignalInspector"):
+#0  __futex_abstimed_wait_common64 (private=<optimized out>, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x6bb0ce0 <node::inspector::(anonymous namespace)::start_io_thread_semaphore>) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (futex_word=futex_word@entry=0x6bb0ce0 <node::inspector::(anonymous namespace)::start_io_thread_semaphore>, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=<optimized out>, cancel=cancel@entry=true) at ./nptl/futex-internal.c:87
+#2  0x00007efd6e8fcb9b in __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x6bb0ce0 <node::inspector::(anonymous namespace)::start_io_thread_semaphore>, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=<optimized out>) at ./nptl/futex-internal.c:139
+#3  0x00007efd6e90741f in do_futex_wait (sem=sem@entry=0x6bb0ce0 <node::inspector::(anonymous namespace)::start_io_thread_semaphore>, abstime=0x0, clockid=0) at ./nptl/sem_waitcommon.c:111
+#4  0x00007efd6e9074b0 in __new_sem_wait_slow64 (sem=sem@entry=0x6bb0ce0 <node::inspector::(anonymous namespace)::start_io_thread_semaphore>, abstime=0x0, clockid=0) at ./nptl/sem_waitcommon.c:183
+#5  0x00007efd6e907519 in __new_sem_wait (sem=sem@entry=0x6bb0ce0 <node::inspector::(anonymous namespace)::start_io_thread_semaphore>) at ./nptl/sem_wait.c:42
+#6  0x0000000001a45512 in uv__sem_wait (sem=<optimized out>) at ../deps/uv/src/unix/thread.c:660
+#7  uv_sem_wait (sem=0x6bb0ce0 <node::inspector::(anonymous namespace)::start_io_thread_semaphore>) at ../deps/uv/src/unix/thread.c:716
+#8  0x0000000000b5911a in node::inspector::(anonymous namespace)::StartIoThreadMain(void*) ()
+#9  0x00007efd6e8ff915 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:442
+#10 0x00007efd6e97f270 in clone () at ../sysdeps/unix/sysv/linux/x86_64/clone.S:100
+
+Thread 2 (Thread 0x7efd6cf3f6c0 (LWP 22002) "V8Worker"):
+#0  syscall () at ../sysdeps/unix/sysv/linux/x86_64/syscall.S:38
+#1  0x0000000002671759 in absl::synchronization_internal::FutexWaiter::WaitUntil(std::atomic<int>*, int, absl::synchronization_internal::KernelTimeout) ()
+#2  0x0000000002671812 in absl::synchronization_internal::FutexWaiter::Wait(absl::synchronization_internal::KernelTimeout) ()
+#3  0x0000000002665142 in AbslInternalPerThreadSemWait ()
+#4  0x000000000078ddef in absl::CondVar::WaitCommon(absl::Mutex*, absl::synchronization_internal::KernelTimeout) [clone .cold] ()
+#5  0x0000000000ea5d04 in void heap::base::Stack::SetMarkerForBackgroundThreadAndCallbackImpl<v8::internal::LocalHeap::ExecuteWhileParked<v8::internal::CollectionBarrier::AwaitCollectionBackground(v8::internal::LocalHeap*)::{lambda()#1}>(v8::internal::CollectionBarrier::AwaitCollectionBackground(v8::internal::LocalHeap*)::{lambda()#1})::{lambda()#1}>(heap::base::Stack*, void*, void const*) ()
+#6  0x00000000019f0c41 in PushAllRegistersAndIterateStack ()
+#7  0x0000000000ea623d in v8::internal::CollectionBarrier::AwaitCollectionBackground(v8::internal::LocalHeap*) ()
+#8  0x0000000000f525cb in v8::internal::StressConcurrentAllocationTask::RunInternal() ()
+#9  0x00000000009f0e78 in node::(anonymous namespace)::PlatformWorkerThread(void*) ()
+#10 0x00007efd6e8ff915 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:442
+#11 0x00007efd6e97f270 in clone () at ../sysdeps/unix/sysv/linux/x86_64/clone.S:100
+
+Thread 1 (Thread 0x7efd6e875d40 (LWP 21995) "MainThread"):
+#0  __futex_abstimed_wait_common64 (private=128, cancel=true, abstime=0x0, op=265, expected=22002, futex_word=0x7efd6cf3f990) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (futex_word=futex_word@entry=0x7efd6cf3f990, expected=22002, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=128, cancel=cancel@entry=true) at ./nptl/futex-internal.c:87
+#2  0x00007efd6e8fcb9b in __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7efd6cf3f990, expected=<optimized out>, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=128) at ./nptl/futex-internal.c:139
+#3  0x00007efd6e901403 in __pthread_clockjoin_ex (threadid=139626919753408, thread_return=thread_return@entry=0x0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, block=block@entry=true) at ./nptl/pthread_join_common.c:102
+#4  0x00007efd6e9012af in ___pthread_join (threadid=<optimized out>, thread_return=thread_return@entry=0x0) at ./nptl/pthread_join.c:24
+#5  0x0000000001a44f4e in uv_thread_join (tid=<optimized out>) at ../deps/uv/src/unix/thread.c:295
+#6  0x00000000009f3719 in node::WorkerThreadsTaskRunner::Shutdown() ()
+#7  0x00000000009f3af8 in node::NodePlatform::Shutdown() ()
+#8  0x0000000000814a75 in node::DefaultProcessExitHandlerInternal(node::Environment*, node::ExitCode) ()
+#9  0x00000000008866b4 in node::Environment::Exit(node::ExitCode) ()
+#10 0x00007efd4f58f08d in ?? ()
+#11 0x00007ffd63780b98 in ?? ()
+#12 0x00007ffd63780bd0 in ?? ()
+#13 0x0000000000000001 in ?? ()
+#14 0x00007ffd63780b60 in ?? ()
+#15 0x0000000000000038 in ?? ()
+#16 0x00007ffd63780c30 in ?? ()
+#17 0x00007efd4f58d654 in ?? ()
+#18 0x00003e4f92d80011 in ?? ()
+#19 0x0000000046220000 in ?? ()
+#20 0x00003f08c4f80409 in ?? ()
+#21 0x00003e4f92d80011 in ?? ()
+#22 0x000024c7db080311 in ?? ()
+#23 0x00003e4f92d80011 in ?? ()
+#24 0x00003f08c4f81d81 in ?? ()
+#25 0x0000000100000000 in ?? ()
+#26 0x0000000100000000 in ?? ()
+#27 0x0000000100000000 in ?? ()
+#28 0x00003f08c4f81d81 in ?? ()
+#29 0x00003f08c4f84231 in ?? ()
+[Inferior 1 (process 21995) detached]

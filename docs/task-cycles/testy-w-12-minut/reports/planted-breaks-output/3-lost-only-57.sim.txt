@@ -1,0 +1,75 @@
+exit 1 196.3 s
+✖ a journey is read alike under every version that holds one (195752.9404ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 196206.1612
+
+✖ failing tests:
+
+test at tests\sim\carried-version-groups.test.mjs:197:1
+✖ a journey is read alike under every version that holds one (195752.9404ms)
+  AssertionError [ERR_ASSERTION]: version 57 against version 50
+  + actual - expected
+  
+  + [
+  +   'game.journey.copy',
+  +   'game.journey.copy.program',
+  +   'game.journey.copy.program.groups',
+  +   'game.journey.copy.program.groups.*',
+  +   'game.journey.copy.program.groups.*.id',
+  +   'game.journey.copy.program.groups.*.name',
+  +   'game.journey.copy.program.groups.*.condition',
+  +   'game.journey.copy.program.groups.*.condition.kind',
+  +   'game.journey.copy.program.groups.*.rules',
+  +   'game.journey.copy.program.groups.*.rules.*',
+  +   'game.journey.copy.program.groups.*.rules.*.id',
+  +   'game.journey.copy.program.groups.*.rules.*.condition',
+  +   'game.journey.copy.program.groups.*.rules.*.condition.kind',
+  +   'game.journey.copy.program.groups.*.rules.*.action',
+  +   'game.journey.copy.program.groups.*.rules.*.action.kind',
+  +   'game.journey.copy.program.nextGroupId',
+  +   'game.journey.copy.program.nextRuleId',
+  +   'game.journey.copy.program.tripPlan',
+  +   'game.journey.copy.program.tripPlan.take',
+  +   'game.journey.copy.program.tripPlan.bring',
+  +   'game.journey.copy.programId',
+  +   'game.journey.copy.base',
+  +   'game.journey.copy.base.groups',
+  +   'game.journey.copy.base.groups.*',
+  +   'game.journey.copy.base.groups.*.id',
+  +   'game.journey.copy.base.groups.*.name',
+  +   'game.journey.copy.base.groups.*.condition',
+  +   'game.journey.copy.base.groups.*.condition.kind',
+  +   'game.journey.copy.base.groups.*.rules',
+  +   'game.journey.copy.base.groups.*.rules.*',
+  +   'game.journey.copy.base.groups.*.rules.*.id',
+  +   'game.journey.copy.base.groups.*.rules.*.condition',
+  +   'game.journey.copy.base.groups.*.rules.*.condition.kind',
+  +   'game.journey.copy.base.groups.*.rules.*.action',
+  +   'game.journey.copy.base.groups.*.rules.*.action.kind',
+  +   'game.journey.copy.base.nextGroupId',
+  +   'game.journey.copy.base.nextRuleId',
+  +   'game.journey.copy.base.tripPlan',
+  +   'game.journey.copy.base.tripPlan.take',
+  +   'game.journey.copy.base.tripPlan.bring'
+  + ]
+  - []
+  
+      at checkJourneyIsReadAlike (file:///.runs/author/tree-b/tests/sim/carried-fields-fixture.mjs:509:14)
+      at TestContext.<anonymous> (file:///.runs/author/tree-b/tests/sim/carried-version-groups.test.mjs:200:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'game.journey.copy', 'game.journey.copy.program', 'game.journey.copy.program.groups', 'game.journey.copy.program.groups.*', 'game.journey.copy.program.groups.*.id', 'game.journey.copy.program.groups.*.name', 'game.journey.copy.program.groups.*.condition', 'game.journey.copy.program.groups.*.condition.kind', 'game.journey.copy.program.groups.*.rules', 'game.journey.copy.program.groups.*.rules.*', 'game.journey.copy.program.groups.*.rules.*.id', 'game.journey.copy.program.groups.*.rules.*.condition', 'game.journey.copy.program.groups.*.rules.*.condition.kind', 'game.journey.copy.program.groups.*.rules.*.action', 'game.journey.copy.program.groups.*.rules.*.action.kind', 'game.journey.copy.program.nextGroupId', 'game.journey.copy.program.nextRuleId', 'game.journey.copy.program.tripPlan', 'game.journey.copy.program.tripPlan.take', 'game.journey.copy.program.tripPlan.bring', 'game.journey.copy.programId', 'game.journey.copy.base', 'game.journey.copy.base.groups', 'game.journey.copy.base.groups.*', 'game.journey.copy.base.groups.*.id', 'game.journey.copy.base.groups.*.name', 'game.journey.copy.base.groups.*.condition', 'game.journey.copy.base.groups.*.condition.kind', 'game.journey.copy.base.groups.*.rules', 'game.journey.copy.base.groups.*.rules.*', 'game.journey.copy.base.groups.*.rules.*.id', 'game.journey.copy.base.groups.*.rules.*.condition', 'game.journey.copy.base.groups.*.rules.*.condition.kind', 'game.journey.copy.base.groups.*.rules.*.action', 'game.journey.copy.base.groups.*.rules.*.action.kind', 'game.journey.copy.base.nextGroupId', 'game.journey.copy.base.nextRuleId', 'game.journey.copy.base.tripPlan', 'game.journey.copy.base.tripPlan.take', 'game.journey.copy.base.tripPlan.bring' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
