@@ -12448,7 +12448,7 @@ the mark in the header and its click, unknown.
 
 ### D-296 — Where does the player change and delete a rule group?
 
-A click with no movement on the header of a rule group opens the editing of the group (D-288) with the group's name and condition, and „Usuń z regułami”, which deletes the group with its rules, stands at the bottom of that editing in every layout, „Kopiuj z regułami”, which copies it with them (D-987), beside it. A tap or a click anywhere on the header outside its buttons opens the group, at its centre and on its text as well.
+A click with no movement on the header of a rule group opens the editing of the group (D-288) with the group's name and condition, and „Usuń z regułami”, which deletes the group with its rules, stands at the bottom of that editing in every layout, „Kopiuj z regułami”, which copies it with them (D-987), beside it. A tap or a click anywhere on the header outside its collapser opens the group, at its centre and on its text as well.
 
 „Zrób z tego funkcję” (D-1142) stands there too.
 
@@ -12850,7 +12850,7 @@ two „Wytwórz”; a sixth group „Wyposażenie” for „Załóż” — a gr
 ### D-291 — Which icon stands for an action?
 
 Each action has one icon, which stands for it in a program rule's row, in its cell of the pick,
-over the mage's head, in the rows „Teraz” and „Potem” under the scene and on the screen Wiedza,
+over the character's head, in the rows „Teraz” and „Potem” under the scene and on the screen Wiedza,
 above its name on a tile and beside its name in its card; an action with a target shows the icon of the action, never one of its target.
 
 The icon of an action stands on a plate in the colour of the kind of the action (D-40) wherever the

@@ -401,7 +401,7 @@ test("the plural of the number of rules follows Polish: 0 and 5 reguł, 1 reguł
 test("the action's icon is the action's own, on the plate of its kind, and the sentence has the arrow between condition and action", async () => {
   // decision: D-43 "A coloured icon (D-27) has its own colours and does not take the colour of the text beside it."
   // decision: D-288 "A rule's row reads as a sentence"
-  // decision: D-291 "Each action has one icon, which stands for it in a program rule's row, in its cell of the pick, over the mage's head, in the rows „Teraz” and „Potem” under the scene and on the screen Wiedza, above its name on a tile and beside its name in its card; an action with a target shows the icon of the action, never one of its target"
+  // decision: D-291 "Each action has one icon, which stands for it in a program rule's row, in its cell of the pick, over the character's head, in the rows „Teraz” and „Potem” under the scene and on the screen Wiedza, above its name on a tile and beside its name in its card; an action with a target shows the icon of the action, never one of its target"
   await withPage(async (page) => {
     await mount(page, twoGroups());
     const row = rowOf(page.root, 1);
@@ -509,7 +509,7 @@ test("a click on a row asks to open that rule, on a header that group, and a cli
 // line takes a click where it holds no button, so a part that stays dead is a tap that does nothing.
 test("a click anywhere on a row or a header outside its collapser — its number, its sentence, its action, its time, its count, its bare area — asks once to open it", async () => {
   // decision: D-306 "A click with no movement anywhere on a program rule's row, on its text and on its empty strip alike, opens the editing of the rule (D-288) with no pick open and moves no rule."
-  // decision: D-296 "A tap or a click anywhere on the header outside its buttons opens the group, at its centre and on its text as well."
+  // decision: D-296 "A tap or a click anywhere on the header outside its collapser opens the group, at its centre and on its text as well."
   await withPage(async (page) => {
     const { calls } = await mount(page, twoGroups(), {
       counts: { 1: 3, 2: 0, 3: 18 },
