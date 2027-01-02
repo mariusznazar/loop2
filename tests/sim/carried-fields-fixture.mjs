@@ -620,7 +620,8 @@ function fieldsReadOtherwise(document, first, version, paths) {
  * otherwise than under `first`. A version that reads the whole document otherwise is asked without each
  * place of the journey. One that reads it alike is asked without one place of each field alone, and
  * without the other places many at a time, as in `carriesWithoutEach`: what stays unseen is a difference
- * at one of those other places that the absence of another field, taken out beside it, prevents.
+ * at one of those other places that the absence of another field, taken out beside it, prevents. One that
+ * throws for the whole document, where `first` does not, is found at once.
  */
 function versionsReadingJourneyOtherwise(document, first, others) {
   const versions = [first, ...others];
@@ -629,10 +630,15 @@ function versionsReadingJourneyOtherwise(document, first, others) {
   );
   const isAlike = (version) =>
     isDeepStrictEqual(whole.get(version), whole.get(first));
+  const throwing = others.filter(
+    (version) => whole.get(version) === THROWS && !isAlike(version),
+  );
   const alike = others.filter(isAlike);
-  const unlike = others.filter((version) => !isAlike(version));
-  // A version may look at a place no other looks at, so each is watched.
-  const watched = versions.map((version) =>
+  const unlike = others.filter(
+    (version) => !isAlike(version) && !throwing.includes(version),
+  );
+  // A version may look at a place no other looks at, so each that reads the document is watched.
+  const watched = [first, ...alike, ...unlike].map((version) =>
     watchedCarrying({ ...document, version }),
   );
   const nameOf = (path) => fieldOf(document, path);
@@ -641,7 +647,7 @@ function versionsReadingJourneyOtherwise(document, first, others) {
       looksAt(holderOf(document, path), path.at(-1)),
     ),
   );
-  const found = new Set();
+  const found = new Set(throwing);
   const ask = (path, asked, wholeAlike) => {
     if (asked.length === 0) return;
     const [expected, ...effects] = effectsWithout(
