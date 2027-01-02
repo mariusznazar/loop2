@@ -32,12 +32,13 @@ function piecesOn(
   pieces: GearPieces,
   of: "clothing" | "armour",
 ): { slot: GearSlot; piece: Piece }[] {
-  return gearSlots().flatMap((slot) => {
+  const on: { slot: GearSlot; piece: Piece }[] = [];
+  for (const slot of gearSlots()) {
     const piece = pieces[slot];
-    return piece !== null && ITEMS[piece.kind][of] !== undefined
-      ? [{ slot, piece }]
-      : [];
-  });
+    if (piece !== null && ITEMS[piece.kind][of] !== undefined)
+      on.push({ slot, piece });
+  }
+  return on;
 }
 
 /** What is worn with `left` in `slot`; a piece that broke leaves none, and its slot is emptied. */

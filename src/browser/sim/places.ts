@@ -11,10 +11,10 @@ export function placesOf(item: ItemId): number {
 
 /** The places the counts take together; absent entries take none. */
 export function placesTaken(counts: Partial<Record<ItemId, number>>): number {
-  return (Object.entries(counts) as [ItemId, number][]).reduce(
-    (sum, [item, count]) => sum + count * placesOf(item),
-    0,
-  );
+  let sum = 0;
+  for (const item in counts)
+    sum += counts[item as ItemId]! * placesOf(item as ItemId);
+  return sum;
 }
 
 /** How many whole pieces of `item` fit into `room` places, `room` being 0 or more. */

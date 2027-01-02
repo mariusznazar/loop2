@@ -11601,9 +11601,9 @@ A waiting character ends the action under way before it sets off: its whole set 
 world's time. Without that split "passive" would be a fiction — fast-forward a day and take the
 wages. With it comes the rhythm of a session: tinker with a program, let the character go, come back
 the next day. Short map runs keep the catch-up cheap, since the cost of a game minute grows with the
-length of a map run: an earning loop of short map runs, one that never dies, catches up a week of absence in 0.13 s to 0.17 s on Las
-and in 0.13 s to 0.41 s on „Las — głębiej” (the medians of 5 repeats of the two measurements of 2027-01-02 that D-247
-gives), while one map run without end would choke after a few days. One completion of its own opens the earning loop to a character but does not establish that the program
+length of a map run: an earning loop of short map runs, one that never dies, catches up a week of
+absence in 43 ms on „Las” and in 55 ms on „Las — głębiej” (the medians of 5 repeats of the measurement of
+2027-01-02 that D-247 gives), while one map run without end would choke after a few days. One completion of its own opens the earning loop to a character but does not establish that the program
 survives every seed, so trying to earn still carries the risk of death. A waiting character ends what it began, so that one that waits briefly and often still gets something done at the camp. Accepted with it: until that end somebody may take a part of the whole set, and the character waits on.
 *Rejected:* the earning loop as one long map run — the cost of a game minute grows without end; one
 speed control for tuning and earning — passivity goes, and with it the sense of the earning loop;
@@ -11985,24 +11985,21 @@ game minute of the save, and a map run ended by a completion or a death staying 
 its end. The predecessor game bounded the catch-up, and this departs from it. Accepted
 with it: after many months the page stands for some seconds per character, longer on a telephone and
 on longer map runs, and a clock moved by years gives progress in the player's own game, which D-07
-accepts. The seconds rest on two measurements of the catch-up made on 2027-01-02, at the commit
-`060e67a25`, in Node 24 on the computer of the product's owner, each the median of 5 repeats, with no
+accepts. The seconds rest on a measurement of the catch-up made on 2027-01-02, at the commit
+`82221acb3`, in Node 24 on the computer of the product's owner, each the median of 5 repeats, with no
 other heavy work beside, by the product's own people and with a record not open to a reader of the
-repository. Two, because the computer ran the same code up to about twice as slowly in the first as in
-the second; the first time is given before the second. The catch-up of 12 characters over 30 days took:
-with all of them in earning loops that wait for nothing and never stop, the uses of the resurrection
-never running out, 9.4 s and 4.6 s on „Las” and 12.9 s and 6.8 s on „Las — głębiej”; with all of them at
-work in the camp that nothing stops, which no map changes, 2.8 s and 1.7 s; with six of them in such
-loops and six at such work, 5.2 s and 2.9 s on „Las” and 6.8 s and 3.4 s on „Las — głębiej”, where the
-chest that supplies the work never runs out for the loops either, so they always set off with their
-whole list „Zabierz” and end fewer map runs; with all of them in loops with the team's 3 uses of the
-resurrection, 2.8 s and 1.9 s on „Las” and 9.7 s and 5.4 s on „Las — głębiej”, where deaths stopped all
-but 3 and all but 8 before the end. So both measurements exceed the limit on „Las — głębiej” with all of
-them in loops, those that never stop and those that can die, and the first alone exceeds it on „Las” in
-loops that never stop and, on both maps, in the half of each. One character in a loop that never stops
-took, on „Las” and on „Las — głębiej”, 12 ms and 24 ms, then 10 ms and 7 ms over 8 hours, 0.17 s and
-0.41 s, then 0.13 s on each over 7 days, and 0.67 s and 1.15 s, then 0.45 s and 0.52 s over 30 days, so
-one of its game minutes took from 0.010 ms to 0.049 ms, the longest in the shortest span. The limit
+repository. That computer had been observed earlier to run the same code up to about twice as slowly at
+one time as at another. The catch-up of 12 characters over 30 days took: with all of them in earning
+loops that wait for nothing and never stop, the uses of the resurrection never running out, 1.8 s on
+„Las” and 2.3 s on „Las — głębiej”; with all of them at work in the camp that nothing stops, which no
+map changes, 0.9 s; with six of them in such loops and six at such work, 1.3 s on „Las” and 1.6 s on
+„Las — głębiej”, where the chest that supplies the work never runs out for the loops either, so they
+always set off with their whole list „Zabierz”; with all of them in loops with the team's 3 uses of the
+resurrection, 0.7 s on „Las” and 2.3 s on „Las — głębiej”, where deaths stopped all but 3 and all but 8
+before the end. So each of these catch-ups keeps within the limit. One character in a loop that never
+stops took, on „Las” and on „Las — głębiej”, 4 ms and 5 ms over 8 hours, 43 ms and 55 ms over 7 days,
+and 0.15 s and 0.20 s over 30 days, so one of its game minutes took from 0.0035 ms to 0.010 ms, the
+longest in the shortest span. The limit
 keeps a long absence from becoming a page that stands for half a minute, and work that makes a game
 minute dearer meets it as a question and not as a slow game. A bound of the missed game minutes can be
 added later, once the game has matured.

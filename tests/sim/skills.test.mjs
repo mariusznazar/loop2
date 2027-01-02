@@ -28,6 +28,7 @@ import {
   actionMinutes,
   bindingBlowsOf,
   branchRank,
+  skillBonus,
   skillProgress,
   skillsGrowing,
 } from "../../dist/browser/sim/skills.js";
@@ -343,6 +344,14 @@ test("a rank bought while the map run waits leaves its skills as they were; „R
     const next = send(end(restarted).state, ids, 2).state;
     assert.equal(branchRank(next.run.character.skills, "patrol"), 1, name);
   }
+});
+
+test("a rank gives its bonus only under the branch's own skill, and a rank of no branch gives none", () => {
+  const skills = {
+    smallItemGathering: { practice: 0, ranks: { keenEye: 1 } },
+    exploration: { practice: 0, ranks: { keenEye: 1, noSuchBranch: 1 } },
+  };
+  assert.equal(skillBonus(skills, "gatherChance"), 0.05);
 });
 
 // decision: D-374 "An action shortened by bought branches or by a tool lasts at least one game minute."

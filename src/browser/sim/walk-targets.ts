@@ -87,6 +87,17 @@ function nearestByWalking(
   run: MapGround & Pick<RunBody, "character">,
   predicate: (tile: Tile) => boolean,
 ): WalkTarget | null {
+  // The paths over the whole map are counted only where the answer needs them: a walk is asked about
+  // in almost every game minute.
+  const { at } = run.character;
+  let some = false;
+  for (const tile of run.tiles) {
+    if (!predicate(tile)) continue;
+    // Every step takes a minute at least, so no other tile is as near as the one stood on.
+    if (sameHex(tile.at, at)) return { tile, minutes: 0, next: at };
+    some = true;
+  }
+  if (!some) return null;
   const tiles = run.tiles.map((tile) => ({
     ...tile,
     stepMinutes: actionMinutes(
@@ -95,5 +106,5 @@ function nearestByWalking(
       run.character.skills,
     ),
   }));
-  return nearestTile(tiles, run.character.at, predicate);
+  return nearestTile(tiles, at, predicate);
 }
