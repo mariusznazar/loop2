@@ -310,8 +310,8 @@ function RunScreenView({
   const hiddenUnless = (tab: PhoneTab) =>
     phoneTab !== undefined && phoneTab !== tab;
   // The areas of the program and of the tabs are cards in the computer layout; in the phone layout they
-  // draw no box, and each part they hold is a card of its own (styleguide rule "Section headings, group
-  // headings and cards": no card in a card).
+  // draw no box, and each part they hold save the bar of the tabs is a card of its own (styleguide rule
+  // "Section headings, group headings and cards": no card in a card).
   const areaClass = (name: string) =>
     phone ? `screen-area ${name}` : `screen-area card ${name}`;
 

@@ -29,7 +29,7 @@
   --text-strong: #fbf4ea; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 12 (`--strong`): names and headings */
   --text: #e7dccd; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 12: content text */
   --text-secondary: #b8a996; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 12 (`--text2`): descriptions */
-  --text-label: #a3917c; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 12 (`--label`): the names of fields, dates and joining words */
+  --text-label: #a3917c; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 12 (`--label`): the names of fields, dates, a number or measure beside the content and joining words */
   --text-disabled: #5e5348; /* Source: Mariusz's choice from the review of the mockups of 2026-12-11, makiety_interfejsu/postac.html line 12 (`--disabled`): disabled things */
 
   /* Accent: where the player acts or the game leads the eye (D-499) */
@@ -232,7 +232,7 @@
   --scene-frost-crystal: #c5dfed; /* Source: Mariusz's choice from the preview of the values of appearance, 2026-11-11, variant FA of the frost: its crystals */
 
   /* Sky of the scene, above the horizon */
-  --scene-sky: #bdacc2; /* Source: the agent's choice, which task Scena na three.js (To do 9, question Q2.2: the maker chooses the colours of the light) leaves to it, 2026-12-23; no threshold of D-42 bounds it; read from no place; judged by eye in the built game in a real browser on 2026-12-23, on the screenshots of the repository github.com/mariusznazar/screenshots, branch loop2/scena-na-three-js, commit fab464e0056bdd60cbc6da43241824c65b682ad9, files loop2/scena-na-three-js/slice-30-light.png, slice-30-things.png, slice-30-phone.png and slice-30-equal.png: the colour of the sky, of the fog and of the sky of the still picture, a lilac grey like a sky over snow */
+  --scene-sky: #bdacc2; /* Source: the agent's choice, which task Scena na three.js (To do 9, question Q2.2: the maker chooses the colours of the light) leaves to it, 2026-12-23; no threshold of D-42 bounds it; read from the pixels of the designer's still picture of the forest for this task, whose sky is rgb 189, 172, 194; judged by eye in the built game in a real browser on 2026-12-23, on the screenshots of the repository github.com/mariusznazar/screenshots, branch loop2/scena-na-three-js, commit fab464e0056bdd60cbc6da43241824c65b682ad9, files loop2/scena-na-three-js/slice-30-light.png, slice-30-things.png, slice-30-phone.png and slice-30-equal.png: the colour of the sky, of the fog and of the sky of the still picture, a lilac grey like a sky over snow */
 
   /* Light of the scene (D-553) */
   --scene-daylight-above: #dce6ff; /* Source: the agent's choice, which task Scena na three.js (To do 9, question Q2.2: the maker chooses the colours of the light) leaves to it, 2026-12-23; no threshold of D-42 bounds it; read from no place; judged by eye in the built game in a real browser on 2026-12-23, on the screenshots of the repository github.com/mariusznazar/screenshots, branch loop2/scena-na-three-js, commit fab464e0056bdd60cbc6da43241824c65b682ad9, files loop2/scena-na-three-js/slice-30-light.png, slice-30-things.png, slice-30-phone.png and slice-30-equal.png: the colour of the daylight from above, a cold blue that alone lights the snow in shadow */

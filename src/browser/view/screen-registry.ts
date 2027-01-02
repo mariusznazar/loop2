@@ -131,11 +131,11 @@ function sameScreen(one: Screen, other: Screen): boolean {
 /**
  * Moves the focus to the container of a screen without scrolling the page. The container takes the
  * focus from a script and no key reaches it (`tabindex` -1), so its ring is wanted only where the
- * keyboard did the moving (D-47): the focus is moved with `focusVisible` false unless the element
- * that held the focus shows its own ring, which is the sign of the keyboard, and then the browser's
- * own rule for a focus a script moves is left as it is. Left to that rule alone, the browser counts
- * the focus a script moves after a reload or a click as visible and draws the ring round the whole
- * screen.
+ * keyboard did the moving (D-47): the code asks for the ring (`focusVisible` true) where the
+ * control that held the focus before showed it, which is the sign of the keyboard, and refuses it
+ * otherwise. So a screen opened by a key shows none where the pressed button went with the screen
+ * before, as „Wejdź” on Mapy. Left to the browser's own rule, a focus a script moves after a reload
+ * or a click counts as visible, and the ring would be drawn round the whole screen.
  */
 export function focusContainer(container: HTMLElement): void {
   const fromKeyboard =
@@ -228,7 +228,7 @@ export function createScreenRegistry(
   /**
    * The focus moves to the screen without scrolling the page: a screen taller than the window would
    * otherwise be scrolled to its top edge, past the menu bar above it, which stays in sight. The
-   * screen draws no ring unless the keyboard moved the focus (`focusContainer`).
+   * screen draws a ring only where the control that held the focus showed one (`focusContainer`).
    */
   function focusShown(): void {
     const shown = shownElement();

@@ -12,7 +12,7 @@ Przed zmianą dowolnego pliku części `browser-view`; jej pliki wymienia
 
 | Role | Kind | Meaning for the user | Text on it | Decision |
 | --- | --- | --- | --- | --- |
-| `page` | background | Tu jest gra. | `text` | D-40 · D-513 · D-534 |
+| `page` | background | Tu jest gra; stoi też jako pasek pod obwódką fokusu przełącznika złączonych przycisków, jak przełącznika tempa. | `text` | D-40 · D-42 · D-501 · D-513 · D-534 |
 | `panel` | background | To osobny, wydzielony blok. | `text` | D-40 · D-320 · D-365 · D-322 · D-513 · D-509 |
 | `highlight` | background | Ten wiersz, tor albo kontrolka jest zaznaczona albo pod kursorem, a rzecz wyodrębniona na swojej karcie stoi na tym tle stale. | `text` | D-40 · D-500 · D-320 · D-133 · D-513 · D-509 · D-331 · D-334 · D-501 |
 | `rule-winning` | background | Ta reguła programu wygrywa teraz. | `text` | D-40 |
@@ -174,7 +174,7 @@ wyjątki: 24 px w kółku mapy, bo 32 px nie mieści się w kółku telefonu, i 
 
 - **Decision:** D-42 · D-47
 - **Invariant:** browser-view-focus-outline
-- **Good:** Link zwiniętej sekcji wzmianek pokazuje obwódkę w roli `focus`, gdy dojdzie do niego klawiatura; po otwarciu ekranu przez adres, po przeładowaniu, kontener ekranu ma fokus i nie rysuje obwódki, a Tab prowadzi do pierwszej kontrolki z obwódką.
+- **Good:** Link zwiniętej sekcji wzmianek pokazuje obwódkę w roli `focus`, gdy dojdzie do niego klawiatura; po otwarciu ekranu przez zmianę adresu, gdy żadna kontrolka nie pokazywała obwódki, kontener ekranu ma fokus i nie rysuje obwódki — po przeładowaniu bierze go przy następnej zmianie adresu — a Tab prowadzi do pierwszej kontrolki z obwódką.
 - **Bad:** `outline: none` na wspólnym przycisku albo obwódka ustawiana z TypeScriptu; jasna obwódka wokół całego ekranu po otwarciu go przez adres.
 
 Kontrolką jest każdy element, na który przeglądarka pozwala wejść klawiaturą,
@@ -188,11 +188,14 @@ regułę z drugim selektorem dla próbki stanu z fokusem.
 Kontener ekranu, na który strona przenosi fokus ze skryptu (element
 z `tabindex="-1"`, do którego klawiatura nie dochodzi sama), zachowuje fokus,
 żeby czytnik ekranu i klawiatura zaczynały od ekranu, ale nie rysuje obwódki,
-gdy fokus nie przyszedł z klawiatury; obwódka kontrolki, do której doszła
-klawiatura, zostaje bez zmiany. Po „Spróbuj ponownie” w panelu właściciela
-kontener nie rysuje obwódki także wtedy, gdy gracz nacisnął przycisk
-klawiaturą. Powód: przycisk znika, a obwódka wokół całego ekranu nie wskazuje
-niczego, co da się nacisnąć; następny Tab prowadzi do pierwszego przycisku.
+chyba że kontrolka, która trzymała fokus dotąd, pokazywała własną, bo to znak
+klawiatury; obwódka kontrolki, do której doszła klawiatura, zostaje bez zmiany.
+Po „Spróbuj ponownie” w panelu właściciela kontener nie rysuje obwódki także
+wtedy, gdy gracz nacisnął przycisk klawiaturą, i tak samo ekran otwarty
+klawiszem, gdy naciśnięty przycisk zniknął razem z poprzednim ekranem, na
+przykład po „Wejdź” na ekranie Mapy. Powód: przycisk znika, a obwódka wokół
+całego ekranu nie wskazuje niczego, co da się nacisnąć; następny Tab prowadzi do
+pierwszego przycisku.
 
 Nowa kontrolka albo nowy link pokazuje fokus bez żadnego dodatku. Obwódkę
 wyłączoną w nietypowy sposób łapie dopiero przegląd.
@@ -476,7 +479,7 @@ w tym katalogu, w modułach obok jej modułu wejściowego, a nie w
 
 - **Decision:** D-600 · D-601 · D-45
 - **Invariant:** application-build-drawings
-- **Good:** Strona rysunków na górze z wyborem mapy i przełącznikiem passy, a pod nimi wiersze, za którymi idzie wybór; każdy rysunek sceny z etykietą i obiema wielkościami jedna pod drugą, a tło w dwukrotnej wielkości tylko w układzie komputera; rysuje go kod sceny.
+- **Good:** Strona rysunków na górze z wyborem mapy i przełącznikiem passy, a pod nimi wiersze, które idą za wyborem mapy; każdy rysunek sceny z etykietą i obiema wielkościami jedna pod drugą, a tło w dwukrotnej wielkości tylko w układzie komputera; rysuje go kod sceny.
 - **Bad:** Strona rysunków z ikoną lecącą po zbieraniu albo plakietką odkrycia; rysunek rekwizytu, który gra pokazuje, a strona go nie ma; rysunek na stronie narysowany osobnym kodem, który wygląda inaczej niż w grze.
 
 Strona rysunków (`src/browser/drawings/`, D-600) pokazuje:
@@ -484,7 +487,7 @@ Strona rysunków (`src/browser/drawings/`, D-600) pokazuje:
 - na górze wybór mapy, przełącznik passy „0” albo „wymagana” i dwa wybory wspólne dla wszystkich postaci,
   za którymi idą ich wiersze: „Broń” i „Ubranie”;
 - każdą komórkę z etykietą i obiema wielkościami naraz, jedna pod drugą; tło w dwukrotnej
-  wielkości tylko w układzie komputera (od 1280 px, D-396), a poniżej w jednej, jak w scenie;
+  wielkości tylko w układzie komputera (od 1280 px), a poniżej w jednej, jak w scenie;
 - rysunki sceny poza tłami w krajobrazie, świetle i pogodzie wybranej mapy; ruchoma
   pogoda rusza się pod nimi, a w tłach i pod ograniczeniem ruchu stoi. Powód: rysunek
   ocenia się w tym świetle, w którym pokazuje go gra (D-620);
@@ -638,9 +641,9 @@ działa, nie chowa (D-349, D-389).
 
 Żaden napis nie wychodzi poza ramkę, w której stoi.
 
-Poza wyjątkami z D-396 jest jeden, tylko dla strony rysunków (`src/browser/drawings/`, D-600):
-wiersz komórek, który jest szerszy niż strona, przewija się w bok w sobie, a strona nigdy. Wyjątek
-dotyczy tylko tej strony, nie innego ekranu ani części.
+Strona rysunków (`src/browser/drawings/`, D-600) nie należy do ekranów gry, o których mówi D-396:
+wiersz komórek, który jest na niej szerszy niż strona, przewija się w bok w sobie, a strona nigdy.
+Dotyczy to tylko tej strony, nie innego ekranu ani części.
 
 Sprawdza to pomiar z `.claude/skills/loop2-play/SKILL.md`: przy obszarze strony 360 px
 `scrollsToTheSide` mówi `false`, a listy `framesThatScrollToTheSide` i `textOverItsFrame` są puste.
@@ -884,8 +887,10 @@ fokus na stronie każe graczowi klawiatury przechodzić ekran od początku.
 
 Kontener ekranu, na który strona przenosi fokus, dostaje go z `focusVisible: false`,
 chyba że element, który trzymał fokus dotąd, pokazuje własną obwódkę (`:focus-visible`),
-czyli klawiatura przeniosła fokus: wtedy zostaje reguła przeglądarki (wyjątek: reguła
-Visible focus). Powód: fokus przeniesiony ze skryptu po przeładowaniu albo po
+czyli klawiatura przeniosła fokus: wtedy dostaje `focusVisible: true` (wyjątek: reguła
+Visible focus). Gdy przycisk naciśnięty klawiszem zniknął razem z poprzednim ekranem,
+jak „Wejdź” na ekranie Mapy, fokus stoi już na stronie, więc ekran otwarty klawiszem
+też nie pokazuje obwódki. Powód: fokus przeniesiony ze skryptu po przeładowaniu albo po
 kliknięciu przeglądarka liczy za widoczny.
 
 ### The menu bar stays in sight when the screen of a map run opens
@@ -1085,7 +1090,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Na telefonie krok późniejszej chwili staje najpierw przy dolnej krawędzi okna, nad tym, co tam stoi przypięte albo co leży w otwartym arkuszu, a dopiero potem pod swoim elementem i nad nim; gdy otwarty arkusz nie zostawia mu miejsca, czeka, aż gracz go zamknie (D-536). Powód: ramka pod elementem przykrywa reguły pod nim, a gracz ma do nich dosięgnąć przewinięciem.
 - Na telefonie pasek zakładek przyklejony do góry okna liczy się jako to, co leży nad oknem: element, który pasek zasłania, przewija się spod niego tak, że jego góra stoi pod dolną krawędzią paska (D-1193). Powód: pasek zasłania to, co za nim, więc tam nie widać ani kroku, ani elementu. Tak samo, w obu układach, liczy się wiersz podróży, która czeka (D-1472).
 - Ramka kroku i okno nie leżą na pasku menu, na wierszu ostrzeżeń pod nim ani na zdaniu o stracie z „Zamknij” nad ekranem, a ramka kroku późniejszej chwili także na nagłówku ekranu przejścia (D-286, D-529, D-536). Powód: to miejsca, których gracz nie może stracić z oczu.
-- Gdy długie zdanie o stracie zostawia oknu mniej miejsca, niż potrzebuje przycisk, przycisk okna, na który fokus przyszedł z klawiatury, przewija stronę, aż okno stoi całe; kliknięcie i otwarcie okna strony nie przewijają. Powód: okno jest przypięte do ekranu, więc przeglądarka sama do niego nie przewinie, a fokus stałby poza widokiem (D-42).
+- Gdy długie zdanie o stracie zostawia oknu mniej miejsca, niż potrzebuje przycisk, przycisk okna, na który fokus przyszedł z klawiatury, przewija stronę, aż okno stoi całe; kliknięcie i otwarcie okna strony nie przewijają. Powód: okno jest przypięte do ekranu, więc przeglądarka sama do niego nie przewinie, a fokus stałby poza widokiem (D-42). Okno wyższe niż miejsce, które ma na ekranie, przewija się w środku.
 - Obrazek postaci u góry okna stoi pośrodku, na tle okna, bez bursztynowej warstwy obrazka obozu. Powód: warstwa barwi scenę, a tu jest sama postać (D-272).
 
 ### The style of the mage and of the wolf
@@ -1353,7 +1358,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 - Oba układy stawiają jedno drzewo w kolejności telefonu — świat, program z paskiem odkrycia i paskiem zakładek, plecak z rysunkiem mapy, obszar zakładek — a komputer rozstawia je siatką, nie `order`; treść niewybranej zakładki jest `hidden`, nie usunięta. Powód: czytnik i klawiatura idą za dokumentem, a zmiana szerokości nie buduje części od nowa.
 - „Restart”, przy którym brakuje kompletu (D-179), jest nieaktywny w nagłówku, w oknie końca i w „⋯”; „Brakuje do kompletu: …” stoi w `text-secondary` pod przyciskiem, a w „⋯” w linii zaraz za akcją, i opisuje go czytnikowi ekranu. Powód: gracz czyta przy przycisku, czego brakuje w skrzynce.
-- Kartą jest w komputerze obszar programu i zakładek, a w telefonie każda ich część; klasę `card` daje ekran według układu. Powód: obszar telefonu nie rysuje pudełka.
+- Kartą jest w komputerze obszar programu i zakładek, a w telefonie każda ich część poza paskiem zakładek; klasę `card` daje ekran według układu. Powód: obszar telefonu nie rysuje pudełka.
 - W telefonie tekst wiersza „Teraz” dłuższy niż dwie linie kończy się w drugiej wielokropkiem, a czytnik ekranu dostaje go w całości. Powód: wiersz trzyma jedną wysokość (D-334), więc początek tekstu zostaje widoczny i żadna linia nie wychodzi poza ramkę (D-396).
 - W telefonie przy przewijaniu trzyma się u góry okna sam pasek zakładek, a nad nim wiersz podróży, która czeka (D-1472); nagłówek, scena z „Teraz / Potem” i wiersz ciała odjeżdżają ze stroną, a „in sight” D-515 znaczy „w nagłówku, nie za „⋯””. Powód: treść zakładki dostaje wysokość okna.
 - W telefonie miejsce sceny zabiera boczny odstęp karty sceny, więc scena sięga jej ramki; próg między jej rozmiarami to szerokość okna, przy której miejsce mieści 672 px, liczona z odstępu strony, ramki karty i najszerszego klasycznego paska przewijania, z arytmetyką w komentarzu. Powód: przy 360 px scena 336 × 152 px stoi w karcie cała (D-349).
