@@ -70,7 +70,7 @@ reduced motion for the scene (D-317), the width of the page area for the layout 
 and, for the scene and the chronicle, its previous reading of the game state and the events the
 simulation returned, for the chronicle also the player's acts on the copy with the copy before each
 act and after it (D-348),
-and from the memories that the decision D-532 names; it changes
+and from the memories that the decision D-532 allows; it changes
 the game state only through functions of the simulation, to which it passes
 the player's choices, the passing of real time and a saved game state the browser downloaded from
 the server or the unsaved game state it kept in the page's memory after a save found no session (D-211).
@@ -92,24 +92,14 @@ page passes to the function that makes a new game, every save and every strict l
 - **Scope:** browser-view, build-tools, simulation
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: simulation-isolation · simulation-inputs · minute-span-split. tests:
-  the browser's source, the simulation's included, held in TypeScript files alone; a new game
-  holding the moment it is made with; each path of the page that makes a new game — an account with
-  no saved game state, a saved game state discarded whole, a conflict reload that finds no save and
-  the reset of the whole game — giving it the clock's reading, and a loaded game keeping its own
-  moment through the save and the load; the marker of a creature's blow in the health cell of the
-  body row read from the events of a simulation call, none at a first draw of the row, and the open
-  explanation of the body row kept in the state of its component through a new drawing of the map
-  run; which hints stood on the screen without yet counting as shown and which moments, once begun,
-  still last kept in a memory of the page, none of it in the game state, so that a reload starts it
-  over, a hint that stood standing again after the player leaves the screen of its place and
-  returns, and a hint that comes to count as shown handed to the simulation; an entering of the
-  screen Wiedza handed to a function of the simulation, and the plaques „nowe” and the dots of its
-  tabs through that visit drawn from the counts held before it, kept in the state of the screen's
-  own component; a carried game holding the moment of the carrying, and a restored game that of the
-  restore, also where the strict load took it. For whether the game runs in the browser, for the
-  shape of the simulation's functions that pass game time and for how the browser view uses the game
-  state, an agent compares the change with the part no invariant and no test holds:
+- **Verification:** invariants: simulation-isolation · simulation-inputs · minute-span-split. No
+  invariant and no test checks whether the game runs in the browser, the shape of the
+  simulation's functions that pass game time, how the browser view uses the game state, or what it
+  does with the hints of the tutorial: keeping which hints stood on the screen without yet counting
+  as shown and which moments, once begun, still last in a memory of the page, in neither the game
+  state nor the save, so that a reload starts it over, showing again a hint that stood once the
+  player leaves the screen of its place and returns, and passing a hint that comes to count as shown
+  to a function of the simulation. An agent compares a change with that part:
   - complies: a game screen that the build compiles into the page the browser loads; the
     simulation's function that passes real time to a map run taking the real time elapsed as an
     argument, which the browser view measures and passes in; the program editor of the browser view
@@ -125,14 +115,16 @@ page passes to the function that makes a new game, every save and every strict l
     and the entry of a loss of the streak from an event the simulation returned; the scene starting
     the turn of a mage that is walking from the place the scene itself has counted for it; the health cell of
     the body row reading nothing of its previous health, and the body row keeping its open
-    explanation in the state of its component, out of the game state and the save
+    explanation in the state of its component, out of the game state and the save; the page keeping
+    in its own memory which hint stood on the screen without yet counting as shown
   - violates: a screen of the game written as a Godot scene; a screen of the browser view that
     replaces the game state with a value no function of the simulation returned; a screen of the
     browser view that writes a program rule straight into the game state; the clock's current
     reading written into the game state on each reading; a field added to the game state, and with
     it to the save, for what the scene's motion or the chronicle needs; the health cell finding a
     blow by comparing health with its previous reading of the game state; the open explanation of
-    the body row kept in the game state or in the save
+    the body row kept in the game state or in the save; which hint stood without yet counting as
+    shown written into the game state or the save
 - **Origin:** none
 
 *Rationale:* text code and tests give the most leverage in work with AI agents. The simulation does
@@ -443,20 +435,20 @@ not import what is bundled; tests importing the bundle — they import single mo
 
 ### D-532 — Which memories outside the game state does the browser view draw the game from?
 
-Besides the sources D-04 names, the browser view draws the game only from these memories, none of them in the game state or the save: for the mark beside the list „Program” and the number of a creature's record, the judgings and the record the browser remembers in its lasting storage for the signed-in account and the game (D-441); for the switch „Objaśnienia” in the header of the program, the legend of the colours of the rules and the descriptions under the cells of the pick, the setting of that switch, which the browser remembers in its lasting storage across reloads of the page (D-486); and the memories of the page: the folding of rule groups (D-294), the chronicle with the tab and the filter the player picks over it (D-339, D-346, D-383), the question „Zapisać, odrzucić, wrócić?” (D-324), whether the end-of-run window is open (D-371), the controls „Zacznij od nowa” and „Przywróć poprzedni zapis” of Programy, which stand by the previous-save privilege the page keeps from the account's answer (D-400, D-402, D-544) and, for what one screen alone shows, the state of that screen's own component (D-407).
+Besides the sources D-04 names, the browser view may draw as well from a memory of the page or from the browser's lasting storage, where that memory enters neither the game state nor the save and the decision of the thing it serves names it.
 
 The scene also draws from the turns of a fight a function of the simulation computed from the game state, from which of them have had their time and from what moment the rest divide the time that is left, from where a thing it draws stands and how far its movement has gone, from which land of a journey its picture passes and how far that passage has gone, from whether its pictures have loaded, and from whether the browser can draw it.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-04
-- **Verification:** No invariant and no test checks that the browser view draws from no memory beside these, the memories of the page alone, and what the scene keeps besides the passage between two lands. An agent compares a change with that part:
+- **Verification:** No invariant and no test checks that a memory of the page the browser view draws from enters neither the game state nor the save, that the decision of the thing a memory serves names it, and what the scene keeps besides the passage between two lands. An agent compares a change with that part:
   - complies: the game view keeping whether the end-of-run window is open as a memory of the page; the scene keeping in the page alone the moment a walk began, the place it began from and that one of its pictures is still missing; the scene keeping in the page alone from what moment the turns still to be shown divide the time that is left
-  - violates: the screen Wiedza keeping which things the player saw in the browser's lasting storage, with no member of this decision; the scene keeping the character's temperature or its backpack as a state of its own; the place a walking character has reached written into the game state or the save; the turns the scene has shown written into the save
+  - violates: the screen Wiedza keeping which things the player saw in the browser's lasting storage, with no decision naming that memory; the scene keeping the character's temperature or its backpack as a state of its own; the place a walking character has reached written into the game state or the save; the turns the scene has shown written into the save
 - **Origin:** none
 
 *Rationale:* A remembered judging can be made again at any moment at no cost to the character, so the browser keeps it beside the game state, in its lasting storage, and never in the save, whose limit costs the player's progress (D-441). The setting of the switch „Objaśnienia” is one for both screens and the browser keeps it, so the player sets it once (D-486). Whether the end-of-run window is open stays a memory of the page (D-371). The chronicle does not enter the save (D-339): putting the whole chronicle into the save would raise the version of the save, so a save in use would be lost with the programs in it (D-206), and would add the size of the chronicle to a save that is not sent above 64 KiB (D-207). That size was measured with the chronicle's own code fed with readings every 200 ms at pace 16, on 30 seeds for each variant, one character, in a game that already knew everything, so that no discovery was made in it: a map run of Las with a program of 17 rules went on to game minute 1670 as a median (341 to 1816) and gave a median of 227.5 entries and 16 990 bytes of raw JSON, at most 255 entries and 18 892 bytes, about 75 bytes an entry, and a map run of „Las — głębiej” with a fighting program and supplies from the chest a median of 118 entries and 8 822 bytes, at most 186 entries and 13 853 bytes. The measurement leaves out the player's changes to the copy of the program, discoveries and the paragraph of the last encounter, which the screen composes from the game state, and every map run in it ended in a death, none in a completion. Kept in the page's memory, the chronicle costs one more path in the code and its test: after a load it starts from the paragraph of the last encounter, built from the facts the saved state already holds (the creature, the minute of the attack, the result), and the entries before the load are gone. That choice rests on one thing nobody measured, how rarely a page is refreshed in the middle of a map run, and it is a hypothesis. A scene drawn frame by frame needs to know where its last frame stopped, which turns of a fight have had their time, whether it has the pictures to draw and whether the browser can draw them, and none of this is a state of the game.
-*Rejected:* the setting of the switch „Objaśnienia” named by no member, read as a setting of the browser view rather than something it draws the game from — the browser view would draw from a memory this list does not name, so its „only” would not be true; the chronicle in page memory with an empty chronicle after a load — after a refresh the player could not return to why the streak dropped, and the paragraph of the last encounter would no longer stand after a load, so the sentence of D-147 that it stands until another attack replaces it or „Restart” or „Zakończ” removes its map run would stop being true for a loaded map run; the whole chronicle in the save — the version of the save rises and the chronicle adds the size measured above to a save that is not sent above 64 KiB (D-207); the whole chronicle in the save capped at a number of entries, the oldest dropped — the sentence of D-338 that a manual map run keeps a chronicle of what happened in it would stop being true; raising the server's limit of 64 KiB for it — changes D-104 and D-207 and is work in the account server; for the turns of a fight: none considered.
+*Rejected:* the chronicle in page memory with an empty chronicle after a load — after a refresh the player could not return to why the streak dropped, and the paragraph of the last encounter would no longer stand after a load, so the sentence of D-147 that it stands until another attack replaces it or „Restart” or „Zakończ” removes its map run would stop being true for a loaded map run; the whole chronicle in the save — the version of the save rises and the chronicle adds the size measured above to a save that is not sent above 64 KiB (D-207); the whole chronicle in the save capped at a number of entries, the oldest dropped — the sentence of D-338 that a manual map run keeps a chronicle of what happened in it would stop being true; raising the server's limit of 64 KiB for it — changes D-104 and D-207 and is work in the account server; for the turns of a fight: none considered. For the condition on a memory in place of a closed list: unknown.
 
 ### D-550 — What draws the scene of a map run?
 
@@ -5223,7 +5215,7 @@ The furnace stands among the items with base values alone.
 
 ### D-421 — Which stylesheets does the browser view have, and what does each hold?
 
-`src/browser/styles.css` stays the shared stylesheet of the game, the game's stylesheet of D-47 and D-265 that keeps the one `:focus-visible` rule: it holds the base rules, that rule, the menu bar, the rows of sentences, the card of a section (`.card`, `.card-stack`, `.dense-place`) and the headings of sections and groups (`.section-heading`, `.group-heading`, `.group-heading-count`), which the elements of several screens take, the shared controls — the button with its kinds and variants of size, the collapser, the switch of a setting and the bar of tabs — and the rules of what the kitchen-sink page draws besides the controls — the drawing of the map (`terrain-drawing`), the table of tiles (`tile-list`), the form (`form`) and the block of the account menu (`account-menu-block`).
+`src/browser/styles.css` stays the shared stylesheet of the game, the game's stylesheet of D-47 and D-265 that keeps the one `:focus-visible` rule: it holds the base rules, that rule, the menu bar, the rows of sentences, the card of a section (`.card`, `.card-stack`, `.dense-place`) and the headings of sections and groups (`.section-heading`, `.group-heading`, `.group-heading-count`, `.part-name`), which the elements of several screens take, the shared controls — the button with its kinds and variants of size, the collapser, the switch of a setting and the bar of tabs — and the rules of what the kitchen-sink page draws besides the controls — the drawing of the map (`terrain-drawing`), the table of tiles (`tile-list`), the form (`form`) and the block of the account menu (`account-menu-block`).
 
 It holds also the common layout of the screens — the place of the screens (`.app-main`, `.screen`, `.screen-area`) and the columns of Programy with their `@media` — and each rule that the elements of several screens need, that cannot be divided without changing its text and that belongs to no part with a stylesheet of its own, as the rules of the credits that name the login card and Siedziba belong to `credits.css`: a rule whose selector list names classes of more than one screen, the rule of a sentence that several screens draw, or a rule with keyframes that several screens use, which today are, besides that column, the sentence `trip-warning` and the animation of the frames of the sprites of the picture band, whose keyframes the screen Postać uses too. Each screen and every other part that several screens use has a stylesheet of its own, a `.css` file directly in `src/browser/`, which a `<link>` of its own in `src/browser/index.html` gives to the player and which the build copies as it copies the other files of that kind, with no change of the build; the kitchen-sink page links the file of design tokens, `src/browser/styles.css` and its own stylesheet alone.
 
