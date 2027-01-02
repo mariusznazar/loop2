@@ -16,7 +16,9 @@ the measure of every screen and of the login card in both layouts, the tabs whil
 a rule dragged to another group, a copied rule group in sight under the tabs of the phone layout, the
 focus after a change of the address, a save whose answer was lost, the card with the drawing of the
 map of a journey keeping its height, and the table under it its place, as other tiles are marked in
-the computer layout, and the window „Autorzy grafiki” scrolled, its „✕” on no text of its list. You
+the computer layout, and the window „Autorzy grafiki” scrolled, its „✕” on no text of its list. Their
+browser runs with hidden scrollbars, so they see none: neither that of a page, which narrows the
+layout for a player, nor that of a frame that scrolls. You
 still look at what no test of them sees: whether the changed screen looks right and reads well, its
 other states, the motion, and every act of the player outside that list. Passed tests are no look
 at the screen. A defect you mend that only a browser shows gets a scenario there
@@ -97,12 +99,16 @@ Playwright MCP too).
 take a new snapshot before the next click. The session has no window and closes by itself after an
 hour. Its working files go to `.playwright-cli/`, which git ignores.
 
+The steps of the tutorial stand at the first visit of Siedziba with a character in the team, of Mapy
+and of Postać, and a window such as „<name> nabiera wprawy” where a part first opens. Nothing under
+them takes a click: „Pomiń” closes the steps of a screen, and a window has a button of its own.
+
 The way into a map run:
 
 1. The page opens on the login card, on „Zaloguj się”. Press „Załóż konto” in its switch first, then
    fill „Adres e-mail”, „Hasło” (at least 12 characters) and „Powtórz hasło”, and click „Załóż konto”
-   under the fields. „Nie udało się wysłać wiadomości. Spróbuj ponownie później.” is
-   expected here.
+   under the fields. The menu „Konto” then says „Nie udało się wysłać wiadomości. Spróbuj ponownie
+   później.”, which is expected here.
 2. In „Drużyna”, fill „Imię nowej postaci” in the tile at the end of the cards and click „Załóż”. A new
    team has that tile open; a team that holds a character opens it with „+ nowa postać” first.
 3. Click „Mapy” in the bar, then the circle „Skraj lasu” on the strip of the region „Las” (a link named by
@@ -174,9 +180,12 @@ compose a state with that map in `solvedMaps` (section "Compose a game state").
    never falls in a journey, so the first rule, once met, stays met, and the character turns back at
    the twelfth tile. Turning back is no state of a journey: a first rule that the way back ends, such
    as „Odległość od obozu co najmniej 12”, sends the character out again, and it circles there.
+   A rule that names an action or a condition the game does not know yet is passed over, and a new
+   account knows neither of the two of that program: compose the state from `newKnowingGame()` of
+   `tests/sim/understanding-fixture.mjs`, which knows everything.
    Either way of ending opens the window „Koniec
-   podróży”, with „Restart” and „Zakończ”. „Zakończ” in the header ends a journey that is still going
-   on, and its backpack is lost.
+   podróży”, with „Restart” and „Zakończ”. „Zakończ” in the header, under „⋯” in the phone layout,
+   ends a journey that is still going on, and its backpack is lost.
 
 **Records and practice.** Each character keeps two distances from the camp: „Najdalej”, the farthest it
 has been, and „Najdalej z powrotem”, the farthest of the journeys it came back from. Both are 0 for a new
@@ -212,7 +221,9 @@ still comes only with the return.
 A composed state with records: set `farthest` and `farthestReturn` on the character of the saved document
 (`farthestReturn` is never above `farthest`, and the load refuses it otherwise). A journey that has
 already ended loads only where the fields of its end agree with each other, so reach one by playing,
-as above, or let the simulation end it before you save the state.
+as above, or let the simulation end it before you save the state. After a death, settle it too, with
+`settleJourneyDeath(state, Date.now())` of `src/browser/sim/journey.ts`, or the load refuses the
+document.
 
 **Attacks and fights.** A journey is attacked by the opponents of the land of the tile the character
 stands on, from the distance from the camp that `attackers` of `LANDS` in
@@ -599,13 +610,16 @@ playwright-cli --raw run-code --filename .playwright-cli/send-state.js
 
    It answers `200 {"revision":…}`. On Playwright MCP, which takes no such file, give
    `browser_run_code_unsafe` the same function with the document pasted in as `saved`.
-5. Reload with the line of "Operate the game with Playwright CLI". The team now holds „Agent”;
-   click „Mapy”, the circle „Skraj lasu” on its strip and „Wejdź jako Agent →” in the card of its page. The screen of the map run stands, with the rule list; click „+ reguła” (or a rule's row) to
-   open the editing of that rule, which takes the place of the list and leaves the tabs as they were.
-   Click the row of the action under „Co robi”: its first step, „1 Czynność”, shows the names of the
-   seven groups of actions over the cells of the group the rule's action stands in. Click „Walka”
-   for the cells „Uderz”, „Kopnij” and „Odskocz”, and „Zbieranie” for „Obchód”. A strike names its weapon
-   as a target in step „2”, and a rule that strikes with the stick reads „Uderz — Patyk”.
+5. Reload with the line of "Operate the game with Playwright CLI". The team now holds „Agent”; close
+   the window and the steps of the tutorial that stand (section "Operate the game with Playwright
+   CLI"), click „Mapy”, the circle „Skraj lasu” on its strip and „Wejdź jako Agent →” in the card of
+   its page. The screen of the map run stands, with the rule list; click „+ reguła” (or a rule's row)
+   to open the editing of that rule, which takes the place of the list and leaves the tabs as they
+   were. Click the row of the action under „Co robi”: its first step, „1 Czynność”, shows the names of
+   the seven groups of actions over the cells of the group the rule's action stands in. Click „Walka”
+   for the cells of combat, „Uderz”, „Kopnij” and „Odskocz” among them, and „Zbieranie” for „Obchód”.
+   A strike names its weapon as a target in step „2”, and a rule that strikes with the stick reads
+   „Uderz — Patyk”.
 
 The page saves too, so send the document before the page does anything else to the save, and reload
 at once. A document of the current version that the game refuses to load is read for what it holds, and
