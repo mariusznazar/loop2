@@ -1,7 +1,7 @@
 /**
  * The painter of the camp picture of Siedziba (D-1690, D-1691): it loads the pictures the camp needs
  * and paints what `camp-scene.ts` lists on the canvas of the whole picture and on that of the
- * close-up, a part of it about the chosen character, without the arrow. It wakes only at the next
+ * close-up, a part of it about the chosen character, without the arrow and the marks of the others. It wakes only at the next
  * moment the picture changes, and not at all while the screen is not shown. Until the pictures have
  * come, and where one fails or there is no flat canvas, the canvases stay clear, so that the page
  * keeps the still ground under them. What it takes from the browser comes in as arguments; nothing
@@ -239,7 +239,11 @@ export function createCampPainter(deps: CampPainterDeps): CampPainter {
     const firelight = deps.firelight();
     paint(pen, items, pictures, firelight, { x: 0, y: 0 });
     if (closePen) {
-      const near = items.filter((item) => item.kind !== "arrow");
+      // A neighbour's mark in the crop would read as that of the chosen one.
+      const near = items.filter(
+        (item) =>
+          item.kind !== "arrow" && (!("over" in item) || item.over === chosen),
+      );
       if (crop) paint(closePen, near, pictures, firelight, crop);
       else closePen.clearRect(0, 0, small.width, small.height);
     }

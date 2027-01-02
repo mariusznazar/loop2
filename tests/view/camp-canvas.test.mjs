@@ -101,6 +101,7 @@ for (const [where, at, corner] of CROPS)
   });
 
 test("the pictures are asked for once each, and the whole and the close-up are painted when they have come", async () => {
+  // decision: D-532 "The camp picture of Siedziba (D-1690) also draws from whether its pictures have loaded and from whether the browser can draw it."
   const { painter, asked } = world();
   const shown = view({ closeUp: canvas(), chosen: 1 });
   painter.show(shown);
@@ -124,6 +125,26 @@ test("the pictures are asked for once each, and the whole and the close-up are p
   );
   assert.equal(signs(shown.whole).length, 1);
   assert.equal(signs(shown.closeUp).length, 0);
+});
+
+// Catches a neighbour's mark in the close-up, which reads as that of the chosen character.
+test("the close-up holds the mark of the chosen character and of no other", async () => {
+  const { painter, time } = world();
+  const memory = memoryOf(0, 2);
+  for (const character of memory.characters) character.stopped = true;
+  const shown = view({ memory, closeUp: canvas(), chosen: 1 });
+  const marks = (one) =>
+    one.drawn
+      .slice(one.drawn.findLastIndex((d) => d.picture === "clear"))
+      .filter((d) => d.picture === "/sprites/camp-signs.png").length;
+  painter.show(shown);
+  await answered();
+  assert.equal(marks(shown.closeUp), 1);
+  // The two marks and the arrow.
+  assert.equal(marks(shown.whole), 3);
+  time.now += 1000;
+  painter.show({ ...shown, chosen: 2 });
+  assert.equal(marks(shown.closeUp), 1);
 });
 
 test("an extinguished campfire is painted grey and the next picture in colour", async () => {
@@ -203,6 +224,7 @@ for (const [what, given, line] of [
   ],
 ])
   test(`${what} writes one line and leaves the canvas clear`, async (t) => {
+    // decision: D-532 "The camp picture of Siedziba (D-1690) also draws from whether its pictures have loaded and from whether the browser can draw it."
     const lines = [];
     t.mock.method(console, "error", (text) => lines.push(text));
     const { painter, time } = world(given);

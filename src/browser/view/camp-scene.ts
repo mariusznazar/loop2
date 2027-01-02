@@ -36,7 +36,12 @@ type Cut = {
  * whose top left corner is at `x`, `y`. The arrow stands on the whole picture alone.
  */
 export type CampItem =
-  | (Cut & { kind: "sprite" | "arrow"; grey?: true })
+  | (Cut & {
+      kind: "sprite" | "arrow";
+      grey?: true;
+      /** The character whose exclamation mark this is. */
+      over?: CharacterId;
+    })
   | { kind: "figure"; layers: readonly FigureLayer[]; x: number; y: number }
   | {
       kind: "shadow" | "light";
@@ -203,6 +208,7 @@ function signItems(
     .filter(({ stopped }) => stopped)
     .map((figure): CampItem => ({
       kind: "sprite",
+      over: figure.id,
       ...sign(figure, signs.stopped, signs.stopped.above),
     }));
   const arrows = figures
