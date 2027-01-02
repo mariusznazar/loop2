@@ -857,7 +857,6 @@ function nameColourOnTouch(document, cell) {
 // Breaks: a browser of touch keeps `:hover` on the cell last tapped, so a cell closed by a tap would keep
 // the lit name of an open one until the next tap elsewhere; the open cell must keep its lit name there.
 test("on a device whose pointer cannot hover a closed cell under the pointer keeps its grey name, and an open one its lit name", async () => {
-  // decision: D-337 "The cells of temperature, satiety and nature energy are buttons that open the explanation of their value, and so is the health cell, which also shows a creature's blow, as D-450 gives; the cell whose explanation stands open and the cell under the pointer show the name of their value in `text-strong`"
   // decision: D-40 "That button takes no background `highlight` under the pointer, since the track of its bar stands in that colour, and its name stands in `text-strong` under the pointer and while its explanation stands open."
   await withPage(async ({ document }) => {
     const style = document.createElement("style");

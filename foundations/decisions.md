@@ -14281,7 +14281,8 @@ whose explanation stands open and the cell under the pointer show the name of th
 - **Based on:** none
 - **Relations:** derives from D-311 · derives from D-125
 - **Verification:** No invariant and no test checks the look of the notes and the height of the
-  marker, or the background of the open cell. An agent compares a change with that part:
+  marker, or the name of the open cell and of the cell under the pointer in `text-strong`. An agent
+  compares a change with that part:
   - complies: the notes under temperature and satiety in `text-secondary`, smaller than the values
     above them; the marker of the scale as high as the bar; a tunic with „ciepło” and 40 minutes of wear left giving „ciepłe ubranie 40 min” at the start of a map run
   - violates: a note in the size of its value; „bez ognia 79 min” in `text`; the marker of the scale
