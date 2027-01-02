@@ -669,7 +669,7 @@ export type ProgramJudgement = {
   winner: (ProgramRule & { action: Action }) | null;
   /**
    * The mark beside each condition of each rule group and rule judged, in the shape of its condition
-   * (D-300); a rule or group the pick passes over has none.
+   * (D-300); a rule or group the pick passes over has none, and a judging `throughWinner` makes none.
    */
   marks: {
     groups: Record<GroupId, JoinedMark>;
@@ -689,7 +689,10 @@ export type JudgeOptions = {
   combat?: ConditionContext;
   /** Judges a turn of a fight as though the character's resource reached every cost. */
   strengthAside?: boolean;
-  /** Stops after the winner: the rules and groups below it are not judged. */
+  /**
+   * For a pick that reads the winner alone: stops after it, so the rules and groups below it are not
+   * judged, and makes no marks.
+   */
   throughWinner?: boolean;
 };
 
@@ -749,7 +752,8 @@ export function judgeProgram(
   let winner: ProgramJudgement["winner"] = null;
   for (const group of program.groups) {
     if (throughWinner && winner !== null) break;
-    groupMarks[group.id] = joinedConditionMark(run, group.condition, combat);
+    if (!throughWinner)
+      groupMarks[group.id] = joinedConditionMark(run, group.condition, combat);
     // A gone part passes the group over whole, also where „którykolwiek” holds without it (D-547).
     const holds =
       goneInCondition(group.condition).length === 0 &&
@@ -760,14 +764,16 @@ export function judgeProgram(
       groups[group.id] = "unmet";
       for (const rule of group.rules) {
         rules[rule.id] = { bar: "unmet", reason: null };
-        ruleMarks[rule.id] = joinedConditionMark(run, rule.condition, combat);
+        if (!throughWinner)
+          ruleMarks[rule.id] = joinedConditionMark(run, rule.condition, combat);
       }
       continue;
     }
     let goes = false;
     for (const rule of group.rules) {
       if (throughWinner && winner !== null) break;
-      ruleMarks[rule.id] = joinedConditionMark(run, rule.condition, combat);
+      if (!throughWinner)
+        ruleMarks[rule.id] = joinedConditionMark(run, rule.condition, combat);
       const judged = judgeRule(run, rule, options);
       rules[rule.id] = judged;
       if (judged.bar !== "go" || !holdsActionOfToday(rule)) continue;
