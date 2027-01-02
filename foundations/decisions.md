@@ -15496,9 +15496,9 @@ it: at the fastest pace the mage often still walks when its action ends.
 and the beat is to be apart from it; 300 ms — the mage jumps across the scene; a time that depends
 on the distance — it does not fit at 16×.
 
-### D-320 — What stands over the mage's head?
+### D-320 — What stands over the character's head?
 
-Over the mage's head stands a badge on a solid `panel` background, never an icon, a word or a bar straight on the picture of the landscape, holding the icon of the current action (D-291), beside it the action and its target, such as „Zbierz · patyk”, or the action alone where it has no target, such as „Eksploruj”, in `text-strong`, and beside them the progress bar of that action with its fill
+Over the character's head stands a badge on a solid `panel` background, never an icon, a word or a bar straight on the picture of the landscape, holding the icon of the current action (D-291), beside it the action and its target, such as „Zbierz · patyk”, or the action alone where it has no target, such as „Eksploruj”, in `text-strong`, and beside them the progress bar of that action with its fill
 in `positive` on a track in `highlight`. While the character waits no icon, no words and no bar stand there,
 and in combat neither an icon nor words do. Under the system's setting for reduced motion the bar jumps at the
 readings of the clock instead of filling smoothly between them.

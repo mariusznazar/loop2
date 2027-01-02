@@ -475,7 +475,7 @@ test("nothing moves after a death and after a completion", () => {
 });
 
 test("the badge stands over the middle of the character, above its head, and goes with it on a walk", () => {
-  // decision: D-320 "Over the mage's head stands a badge"
+  // decision: D-320 "Over the character's head stands a badge"
   const scene = walkingToEdge();
   const badges = [1000, 1320, 1640].map((ms) => scene.at(ms).elements.badge);
   assert.deepEqual(
