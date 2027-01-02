@@ -486,6 +486,18 @@ test("a label obecny is refused by its name, since the page's own cell has it", 
   );
 });
 
+test("a reader not handed the label of the present drawing stops the command, since no variant could be checked against it", () => {
+  const known = { ...KNOWN };
+  delete known.presentLabel;
+  assert.throws(
+    () =>
+      inTree({ "README.md": "A note.\n" }, (directory) =>
+        readDrawingVariants(directory, known),
+      ),
+    /present drawing/,
+  );
+});
+
 test("a landscape's picture has one frame: other frames are refused by the description's name", () => {
   const files = (frames) => ({
     "landscapes/forest/a/pineTall2.png": picture(80, 80),

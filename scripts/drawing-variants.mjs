@@ -212,6 +212,10 @@ function readVariant(kind, identifier, labelEntry, parts, fixed, presentLabel) {
  * A directory that does not exist holds no variants.
  */
 export function readDrawingVariants(directory, known) {
+  // A variant is checked against the label of the present drawing, and a missing label would let the
+  // variant named as that drawing pass, so a reader not handed the label stops the command.
+  if (typeof known.presentLabel !== "string")
+    refuse(directory, "the label of the present drawing is not handed over");
   // A prop of the data keyed like the campfire or the dust would share its group on the page, so the
   // data alone stop the command, whether or not a variant of the prop is on disk.
   for (const key of known.props)

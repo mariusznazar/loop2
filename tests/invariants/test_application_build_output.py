@@ -449,13 +449,13 @@ class BuildCompilesBothConfigurations(unittest.TestCase):
         placed = []
         for folder, extension, target in STATIC_FILES:
             for mark in NAME_MARKS:
-                relative = f"{folder}/invariant{mark}probe-41{extension}"
+                relative = f"{folder}/invariant{mark}41{extension}"
                 try:
                     with open(copy.file(relative), "wb") as handle:
                         handle.write(f"{relative}\n".encode())
                 except OSError:
                     continue
-                placed.append((relative, f"dist/public/{target}invariant{mark}probe-41{extension}"))
+                placed.append((relative, f"dist/public/{target}invariant{mark}41{extension}"))
         self.assertTrue(
             placed, "the system refuses every name the test tries, so it checks nothing"
         )

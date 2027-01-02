@@ -216,11 +216,13 @@ class DrawingsPageBuild(unittest.TestCase):
 
     def test_a_picture_under_a_name_no_address_can_ask_for_stops_the_command(self):
         # decision: D-600 "The page shows everything the game's data give the scene to draw"
-        # "?" needs no case of its own: Windows gives no file such a name.
-        for name in ("loop2-probe#.png", "loop2-probe%41.png"):
+        # A name with "?" gets no file, since Windows gives none such a name; the list alone names it,
+        # and `name_in_list` needs no file on disk.
+        for name in ("loop2-probe#.png", "loop2-probe%41.png", "loop2-probe?.png"):
             with self.subTest(name):
                 copy = self.fresh_copy()
-                write(copy, SPRITES + name, PICTURE)
+                if "?" not in name:
+                    write(copy, SPRITES + name, PICTURE)
                 self.name_in_list(copy, "/sprites/" + name)
                 self.assert_stops_naming(copy, name)
 
