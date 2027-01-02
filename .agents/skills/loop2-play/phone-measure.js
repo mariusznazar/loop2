@@ -154,9 +154,15 @@ async (page) => {
     const place = [root.scrollLeft, root.scrollTop];
     const small = [];
     const links = [];
+    const figures = [];
     for (const el of all.filter((each) => each.matches(controls))) {
       if (insideSentence(el)) {
         links.push(name(el));
+        continue;
+      }
+      // D-396 also lets the button over a character of the camp picture be smaller (D-1691).
+      if (el.matches(".camp-view-figure")) {
+        figures.push(name(el));
         continue;
       }
       const area = touchArea(el);
@@ -176,6 +182,7 @@ async (page) => {
       textOverItsFrame,
       [`touchAreasSmallerThan${min}`]: small,
       linksInsideSentences: links,
+      campPictureFigures: figures,
     };
   }, min);
 }
