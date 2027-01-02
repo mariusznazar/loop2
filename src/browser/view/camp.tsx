@@ -3,8 +3,8 @@
  * at twice its pixels, with the campfire in the middle, the chest to the right of it and, to its left, the
  * characters at the camp in their starting clothes (D-540), in the order of creation and away from the fire.
  * Its files, sizes and places come from `campDrawing`, the view names none. A size is the picture's pixels at
- * `PICTURE_PIXEL` times each; the stylesheet holds no length of a sprite. Siedziba shows the camp picture of
- * `camp-view.tsx` instead (D-1690).
+ * `PICTURE_PIXEL` times each; the stylesheet holds no length of a sprite. The camp picture of Siedziba is
+ * another drawing, that of `camp-view.tsx` (D-1690).
  *
  * The band shows the middle of the clearing, which is wider than a window of the tutorial, so a narrower window
  * crops it at the sides and never scales it down. The row of characters is a line of cells that wraps, in
