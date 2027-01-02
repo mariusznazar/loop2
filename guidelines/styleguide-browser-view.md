@@ -132,7 +132,8 @@ Wartości, której tekst pliku nie pokazuje — koloru składanego w TypeScripci
 z liczb i wpisywanego do stylu — pilnuje przegląd zmiany (D-43).
 
 Na scenie elementy strony nad płótnem dostają położenia jako procenty kadru.
-Geometrię obozu w Siedzibie, ludzika na ekranie Postać i obrazu krainy na
+Geometrię obrazu obozu w Siedzibie i jego zbliżenia, pasa obozu w oknach samouczka,
+ludzika na ekranie Postać i obrazu krainy na
 ekranie Mapy liczy TypeScript jako liczby pikseli obrazka razy rozmiar piksela
 obrazka, a położenia kółek zygzaka jako liczby pikseli i procenty wysokości
 pasa; liczby obozu i pole ludzika stoją w danych gry. Arkusze obozu, ekranu
@@ -627,16 +628,16 @@ jak tu napisano, i czy żadna reguła układu komputera nie została dotknięta 
 
 ### Nothing scrolls to the side in the phone layout, and no text crosses its frame
 
-- **Decision:** D-396 · D-276 · D-280 · D-349 · D-389 · D-331 · D-600 · D-1595
+- **Decision:** D-396 · D-276 · D-280 · D-349 · D-389 · D-1690 · D-1691 · D-331 · D-600 · D-1595
 - **Invariant:** none
-- **Good:** Tabela odkrytych kafelków i lista kont ułożone tak, że mieszczą się w szerokości ramki przy obszarze strony 360 px: tekst zawija się w swojej kolumnie albo kolumny stają jedna pod drugą; napis komórki wyboru czynności łamie się w komórce; polana pasa obozu przycięta po bokach ramką pasa, która niczego nie przewija; pasek zakładek szerszy od swojej ramki, przewijany w niej w bok, gdy strona się nie przewija; pas krainy na ekranie Mapy z większą liczbą kółek, niż mieści jego ramka, przewijany w niej przeciągnięciem, gdy strona się nie przewija; świat podróży przesuwany palcem w swojej ramce w każdą stronę.
+- **Good:** Tabela odkrytych kafelków i lista kont ułożone tak, że mieszczą się w szerokości ramki przy obszarze strony 360 px: tekst zawija się w swojej kolumnie albo kolumny stają jedna pod drugą; napis komórki wyboru czynności łamie się w komórce; obraz obozu w Siedzibie w tej wielkości, która mieści się w szerokości strony, ze zbliżeniem pod nim; polana pasa obozu w oknie samouczka przycięta po bokach ramką pasa, która niczego nie przewija; pasek zakładek szerszy od swojej ramki, przewijany w niej w bok, gdy strona się nie przewija; pas krainy na ekranie Mapy z większą liczbą kółek, niż mieści jego ramka, przewijany w niej przeciągnięciem, gdy strona się nie przewija; świat podróży przesuwany palcem w swojej ramce w każdą stronę.
 - **Bad:** Ramka, w której tabelę przeciąga się palcem w bok; napis wychodzący poza ramkę komórki albo przycisku; ekran szerszy od okna, który przewija stronę w bok; ramka z paskiem przewijania w poziomie, dodanym po to, żeby za szeroka treść się zmieściła; pas krainy, który zamiast przewijać się w swojej ramce rozszerza stronę.
 
 Tabela albo lista, która w układzie komputera ma kolumny obok siebie, w układzie telefonu układa
 się tak, żeby zmieścić się w szerokości swojej ramki — zawija tekst albo przestawia kolumny — nie
 dostaje przewijania (D-396). Powód: gracz, który przeciąga palcem tabelę w bok, przewija w bok, a
 gry granej na telefonie od początku do końca bez przewijania w bok to wyklucza. Przycięcie obrazka
-ramką — boki sceny, boki polany pasa obozu — nie jest przewijaniem, o ile niczego, z czym gracz
+ramką — boki sceny, boki polany pasa obozu w oknie samouczka — nie jest przewijaniem, o ile niczego, z czym gracz
 działa, nie chowa (D-349, D-389).
 
 Żaden napis nie wychodzi poza ramkę, w której stoi.
@@ -654,7 +655,7 @@ stałe testy z `tests/browser/` (D-691).
 
 ### Everything is done by touch, and every control holds the touch target
 
-- **Decision:** D-396 · D-44 · D-19 · D-288 · D-306 · D-296 · D-43 · D-47 · D-500
+- **Decision:** D-396 · D-1691 · D-44 · D-19 · D-288 · D-306 · D-296 · D-43 · D-47 · D-500
 - **Invariant:** none
 - **Good:** Reguła przeniesiona przeciągnięciem całego wiersza myszą albo, na ekranie dotykowym, po przytrzymaniu palca; zaznaczenie wiersza tabeli odkrytych kafelków dotknięciem kafelka obok zaznaczenia najechaniem; przycisk niszczący w `danger` już w spoczynku; `min-height: var(--touch-target-min)` w bloku `@media (width < 1280px)` reguły wiersza listy, który jest odnośnikiem.
 - **Bad:** Czynność, którą da się zrobić tylko przeciągnięciem myszą albo tylko po najechaniu kursorem; przycisk niższy albo węższy niż `--touch-target-min` w układzie telefonu; zwijak 40 px w nagłówku grupy reguł bez własnego pola 48 × 48 px; `min-height: 48px` wpisane zamiast tokenu; kontrolka bez swojego celu dotyku tylko dlatego, że jej reguła stoi w arkuszu ekranu, a nie we wspólnym.
@@ -683,8 +684,9 @@ zwalnia z minimum wejście precyzyjne, mysz i gładzik, więc minimum dotyczy uk
   których reguły stoją w `src/browser/styles.css`, trzyma jeden blok tego pliku.
 - Odnośnik wewnątrz toczącego się zdania zachowuje wielkość swojego tekstu, a odnośnik, który sam
   jest kontrolką — cały wiersz nawigacji, pozycja menu, odnośnik stojący osobno jako cel podobny do
-  przycisku — trzyma minimum (D-396). To jedyny wyjątek od minimum: D-47 liczy każdy odnośnik jako
-  kontrolkę, a cel wysoki na 48 px rozerwałby linię tekstu.
+  przycisku — trzyma minimum (D-396). To pierwszy z dwóch wyjątków od minimum: D-47 liczy każdy
+  odnośnik jako kontrolkę, a cel wysoki na 48 px rozerwałby linię tekstu.
+- Drugim wyjątkiem jest kontrolka nad postacią na obrazie obozu w Siedzibie (D-396, D-1691).
 - Wiersz, który otwiera się dotknięciem, otwiera się dotknięciem w dowolnym miejscu poza
   swoimi przyciskami, a przyciski nie sięgają nad jego środek (D-306, D-296). Wyjątkiem jest pole
   dotyku znaku „!” wiersza reguły: stoi po prawej obok zdania, gdzie żaden tekst nie jest dotykany
@@ -1173,16 +1175,20 @@ Wilk:
 
 ### The screen Siedziba
 
-- **Decision:** D-502 · D-389 · D-503 · D-983 · D-984 · D-985 · D-447 · D-217 · D-246 · D-244 · D-245 · D-507 · D-286 · D-282 · D-280 · D-330 · D-287 · D-276 · D-274 · D-275 · D-279 · D-218 · D-446 · D-54 · D-51 · D-52 · D-50 · D-184 · D-474 · D-475 · D-471 · D-467 · D-416 · D-487 · D-27 · D-285 · D-272 · D-271 · D-314 · D-315 · D-316 · D-317 · D-321 · D-349 · D-396 · D-39 · D-40 · D-42 · D-43 · D-44 · D-499
+- **Decision:** D-502 · D-1690 · D-1691 · D-503 · D-983 · D-984 · D-985 · D-447 · D-217 · D-246 · D-244 · D-245 · D-507 · D-286 · D-282 · D-280 · D-330 · D-287 · D-276 · D-274 · D-275 · D-279 · D-218 · D-446 · D-54 · D-51 · D-52 · D-50 · D-184 · D-474 · D-475 · D-471 · D-467 · D-416 · D-487 · D-27 · D-285 · D-272 · D-271 · D-314 · D-315 · D-316 · D-317 · D-321 · D-349 · D-396 · D-39 · D-40 · D-42 · D-43 · D-44 · D-499
 - **Invariant:** none
 - **Good:** Karty postaci bez własnego tła, w ramce `control-border`.
-- **Bad:** Puste kafle po ostatnim przedmiocie; błysk pasa obozu.
+- **Bad:** Puste kafle po ostatnim przedmiocie; błysk obrazu obozu.
 
-Plik: `src/browser/view/headquarters.tsx` z `src/browser/headquarters.css` — obszary, siatka kart, kafle; pas obozu w `src/browser/view/camp.tsx`; postacie pasa i obrazki na kartach (`src/browser/view/character-portrait.tsx`) rysuje z warstw wspólny ludzik, `src/browser/view/standing-figure.tsx` z `src/browser/standing-figure.css`.
+Plik: `src/browser/view/headquarters.tsx` z `src/browser/headquarters.css` — obszary, siatka kart, kafle; obraz obozu ze zbliżeniem w `src/browser/view/camp-view.tsx`, który maluje `src/browser/view/camp-canvas.ts`; obrazki na kartach (`src/browser/view/character-portrait.tsx`) rysuje z warstw wspólny ludzik, `src/browser/view/standing-figure.tsx` z `src/browser/standing-figure.css`.
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
-- Pas obozu nie błyska, cały ani w części. Powód: kryterium 2.3.1 (D-42).
+- Zbliżenie obozu nie błyska, całe ani w części, tak jak sam obraz (D-1690). Powód: kryterium 2.3.1 (D-42).
+- Zbliżenie od góry: wycinek obrazu, imię w `text-strong` w rozmiarze nagłówka, archetyp w `text-secondary`, linia obozu i rząd kontrolek „‹”, „›”, „Postać →”, „✕”; „W obozie nie ma nikogo.” stoi w `text-secondary`. Powód: nazwę czyta się najpierw (D-40).
+- Zanim obrazki dojdą i tam, gdzie płótna nie da się malować, pod płótnem stoi nieruchome tło lasu, a kontrolki i słowa zbliżenia działają. Powód: rysunek nie jest potrzebny, żeby wiedzieć, kto co robi.
+- Gdy kontrolka z fokusem znika z obrazu albo ze zbliżenia, fokus bierze kontrolka wybranej postaci, bez wybranej pierwszej, a przy pustym obozie sam obraz. Powód: reguła Focus does not fall to the page.
+- W zbliżeniu z wykrzykników stoi tylko wykrzyknik wybranej postaci, i stoi cały, a strzałka wyboru tylko na całym obrazie. Powód: zbliżenie pokazuje też sąsiadów, a znak sąsiada czytałby się jak znak wybranej postaci, którą zbliżenie i tak trzyma na środku.
 - Szczegóły przedmiotu i objaśnienie plakietki zamyka zmiana zakładki i wyjście; otwarte „+ nowa postać” z imieniem trwa przy zmianie zakładki, przerysowaniu i wyjściu. Powód: ekran żyje całe życie strony.
 - Po „Zamknij” raportu z nieobecności fokus dostaje wybrana zakładka. Powód: zakładka nie ma nagłówka sekcji.
 - Karta postaci nie ma własnego tła i ma ramkę `control-border`; pod kursorem tło `highlight` przy tej samej ramce, bez tła, gdy urządzenie nie najeżdża. Powód: ramkę daje D-40, brak tła próg zielonej ramki (D-42).
@@ -1213,7 +1219,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 
 ### The screen Postać
 
-- **Decision:** D-445 · D-446 · D-170 · D-447 · D-454 · D-456 · D-461 · D-462 · D-467 · D-471 · D-474 · D-481 · D-58 · D-144 · D-199 · D-200 · D-492 · D-494 · D-496 · D-513 · D-217 · D-218 · D-244 · D-245 · D-287 · D-280 · D-281 · D-282 · D-276 · D-272 · D-288 · D-289 · D-291 · D-389 · D-39 · D-40 · D-42 · D-43 · D-44 · D-47 · D-396 · D-274 · D-499 · D-500
+- **Decision:** D-445 · D-1690 · D-446 · D-170 · D-447 · D-454 · D-456 · D-461 · D-462 · D-467 · D-471 · D-474 · D-481 · D-58 · D-144 · D-199 · D-200 · D-492 · D-494 · D-496 · D-513 · D-217 · D-218 · D-244 · D-245 · D-287 · D-280 · D-281 · D-282 · D-276 · D-272 · D-288 · D-289 · D-291 · D-39 · D-40 · D-42 · D-43 · D-44 · D-47 · D-396 · D-274 · D-499 · D-500
 - **Invariant:** none
 - **Good:** Dwa tłuki ze skrzynki jako dwie komórki wyboru.
 - **Bad:** Liczba ciosów na kafelku miejsca; ludzik w trzykrotności obrazka.
@@ -1231,7 +1237,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Otwarty wybór miejsca i rozwinięte drzewa trwają przy zmianie zakładki, a znikają przy wejściu na ekran, też na inną postać. Powód: ekran buduje się od nowa dla każdej postaci.
 - Licznik drzew pod „Umiejętności” stoi w `text-label`, odmieniony: „1 drzewo”, „4 drzewa”, „5 drzew”. Powód: polska odmiana.
 - „Wyposażenie” ma w komputerze kolumnę 360 px z ludzikiem i kafelkami, a 32 px dalej resztę, w telefonie jedną kolumnę z odstępem 8 px. Powód: wymiary układu poza D-43.
-- Ludzik stoi w dwukrotności obrazka, nie w trzykrotności makiety. Powód: D-445 („dwa razy większy”) i pas w dwukrotności (D-389).
+- Ludzik stoi w czterokrotności pikseli rysunku, dwa razy większy niż postać na obrazie obozu w układzie komputera, nie w wielkości makiety. Powód: D-445 i obraz obozu w dwukrotności (D-1690).
 - Kafelki miejsc: siatka kolumn 64 px, reszta, 64 px i czterech rzędów po 64 px, odstęp 8 px, najwyżej 340 px, wyśrodkowana; po lewej „Głowa”, „Tułów”, „Nogi”, po prawej „Ręka główna”, „Druga ręka”, „Plecy”, ludzik pośrodku przez trzy rzędy, w czwartym trzy kieszenie. Powód: wymiar układu poza D-43.
 - Kafelek zajętego miejsca ma samą ikonę 32 × 32 px; czytnik czyta „{miejsce}: {rzecz}”, kieszenie po numerach („Kieszeń 1: opatrunek”), a broń w ręce głównej i egzemplarz słowami wiersza zużycia. Powód: obok ikony nie ma tekstu, a trzy opatrunki nie brzmią jednakowo (D-467).
 - Kafelek pustego miejsca niesie nazwę miejsca w `text-label` 12 px, nie w `text-disabled` ani przezroczystością. Powód: puste miejsce da się wybrać (D-40).
@@ -1395,7 +1401,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Ramkę komórki temperatury znaczą `frame-warming` i `frame-cooling`, w grubości ramki przycisku, bez ruchu. Powód: obwódka fokusu jest grubsza i odsunięta (D-47).
 - Objaśnienie to akapit przepływu w `text-secondary` w rozmiarze szczegółu, ze słowami z `bodyExplanation`; które stoi otwarte, jest stanem komponentu, nie gry ani zapisu, z `aria-expanded`. Powód: stan widoku żyje w jego komponencie (D-407).
 - Napis ciosu stoi nieruchomo w prawym dolnym rogu karty zdrowia, pod paskiem, w `danger`, i tylko gaśnie. Powód: unoszący się zasłoniłby koniec paska albo wszedł na sąsiada (D-396).
-- Ruch wiersza daje sam CSS: TypeScript znaczy `data-standing` i `data-blow`, a ograniczenie ruchu czyta reguła `@media (prefers-reduced-motion: …)`. Powód: D-04 pozwala czytać to ustawienie w TypeScripcie tylko scenie.
+- Ruch wiersza daje sam CSS: TypeScript znaczy `data-standing` i `data-blow`, a ograniczenie ruchu czyta reguła `@media (prefers-reduced-motion: …)`. Powód: D-04 pozwala czytać to ustawienie w TypeScripcie tylko scenie i obrazowi obozu w Siedzibie.
 - Filtry kroniki mają czcionkę wspólnego przycisku, a lista i pusta kronika Geist Mono (D-46), zdanie pustej w `text-secondary`. Powód: filtr to przycisk, nie wpis; pusta jak puste listy Map (D-325).
 - Okno końca rzuca cień, choć menu i okienka nad ekranem go nie mają. Powód: stoi w miejscu ekranu, więc cień nie przyciemnia niczego pod ręką, a pasek menu nad nim trzyma próg D-42 przy brzegu cienia.
 - Wysokość okna końca ogranicza `max-height` w `vh`, w telefonie w `svh`. Powód: okno otwiera się przy stronie u góry, z paskiem adresu telefonu.

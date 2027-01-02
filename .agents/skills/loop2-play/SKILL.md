@@ -365,6 +365,10 @@ It scrolls the page to each control to feel for its touch, and puts the page bac
   size, copy the file under `.playwright-cli/`, change `const min = 48;` in the copy and run the copy.
 - `linksInsideSentences` lists the links D-396 exempts from that minimum. Read that each stands
   inside a sentence: a link that stands by itself as a control holds the minimum.
+- `campPictureFigures` lists the buttons over the characters of the camp picture of Siedziba
+  (`button.camp-view-figure`), which D-396 exempts from that minimum too. It may be filled, since a
+  touch takes the nearest character and the arrows of the close-up, which stay measured, lead to
+  each one (D-1691).
 
 A box whose content is wider than itself stands on no list while nothing scrolls and no text goes
 over a frame, such as the boxes above the bottom bar of the page of a map.

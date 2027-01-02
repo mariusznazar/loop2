@@ -30,7 +30,6 @@ import {
   takeBackBranch,
 } from "../../dist/browser/sim/branch-ranks.js";
 import { CHARACTER_FIGURE } from "../../dist/browser/sim/data/scene.js";
-import { campDrawing } from "../../dist/browser/view/camp-picture.js";
 import { standingStrip } from "../../dist/browser/view/standing-strip.js";
 import { createCharacterEntry } from "../../dist/browser/view/character-entry.js";
 import { createCharacterScreen } from "../../dist/browser/view/character-screen.js";
@@ -1128,21 +1127,20 @@ test("„Cofnij” takes its rank back through the store's act without catch-up,
 
 // --- the tab „Wyposażenie”: the figure --------------------------------------------------------
 
-// Catches a figure drawn from other frames or at another scale than twice the character's in the
-// picture band (the band draws a pixel of its pictures at 2 px, so the figure's pixel is 4 px), a
+// Catches a figure drawn from other frames or at another scale than four times the pixels of its
+// drawing, a
 // figure at the top of the screen beside the name, a figure gone while the character is away from
 // the camp, and a figure that takes the keyboard or holds text.
-test("the figure stands in the tab „Wyposażenie”, in the frames the picture band draws it in, at twice its size, in the camp, in a map run going, paused or ended, and in an earning loop, a picture with no control and no text", async () => {
-  // decision: D-445 "In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character: the same picture as that character in the picture band of Siedziba (D-389), at twice its size, moving in its frames of standing at the scene's fixed beat with no loop of drawing and standing still under the system's setting for reduced motion"
+test("the figure stands in the tab „Wyposażenie”, in its frames of standing, at four times the pixels of its drawing, in the camp, in a map run going, paused or ended, and in an earning loop, a picture with no control and no text", async () => {
+  // decision: D-445 "In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character: the same picture as that character on the camp picture of Siedziba (D-1690), at four times the pixels of its drawing, moving in its frames of standing at the scene's fixed beat with no loop of drawing and standing still under the system's setting for reduced motion"
   // decision: D-445 "It stands whatever the character does — in the camp, in a manual map run going, paused or ended, and in an earning loop — always in the same pose, with no clearing under it, on the flat background of its area"
   // decision: D-445 "It is a picture, not a control, taking no click and no key, hidden from readers of the screen, with no text on it or over it"
-  // decision: D-272 "A picture of the game stands behind the login card, in a band at the top of Siedziba, as the scene, as the figure of a character in the header card of Postać, among the tiles of its gear (D-445), on its card on Siedziba and on its tile in the card „Wyślij na wyprawę”"
+  // decision: D-272 "A picture of the game stands behind the login card, at the top of Siedziba as the camp picture (D-1690) with its close-up (D-1691), as the scene, as the figure of a character in the header card of Postać, among the tiles of its gear (D-445), on its card on Siedziba and on its tile in the card „Wyślij na wyprawę”"
   // decision: D-550 "Siedziba, the screen Postać and the scene show a figure and what it wears from the same picture files."
   await withPage(async (page) => {
     const drawnOn = drawnPictures(page.window);
     const camp = stateWith();
-    // The picture band draws the character, which is at the camp, at the size of this strip's frame.
-    const strip = standingStrip(campDrawing(camp).members[0].archetypeId);
+    const strip = standingStrip(camp.team.characters[0].archetypeId);
     const { screen } = await mount(page, propsOf(camp));
     await settle();
     const figure = () => page.root.querySelector(".character-figure");
@@ -1163,7 +1161,7 @@ test("the figure stands in the tab „Wyposażenie”, in the frames the picture
         "it moves in its standing frames",
       );
       assert.deepEqual(drawnOn(slotsCanvas(page.root)), STARTING_MAGE);
-      // The band draws a pixel of its pictures at 2 px; the figure at twice that, 4 px.
+      // A pixel of the drawing is 4 px of the page.
       const sprite = figure().querySelector(".character-figure-sprite");
       assert.equal(sprite.style.width, `${strip.frameWidth * 4}px`);
       assert.equal(sprite.style.height, `${strip.height * 4}px`);
@@ -2259,7 +2257,7 @@ test("a tier the level does not reach is greyed with its heading as the reason, 
 
 // Catches a header picture or a figure among the slots drawn from another archetype, the mage's, for a craftsman.
 test("a craftsman stands as the craftsman in the header card and among the slots", async () => {
-  // decision: D-445 "In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character: the same picture as that character in the picture band of Siedziba (D-389)"
+  // decision: D-445 "In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character: the same picture as that character on the camp picture of Siedziba (D-1690)"
   // decision: D-550 "Siedziba, the screen Postać and the scene show a figure and what it wears from the same picture files."
   // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both of these places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
   await withPage(async (page) => {

@@ -528,6 +528,13 @@ odkrywa host, bez renderu, więc błąd rysowania w innym korzeniu nie zdejmuje
 zdania (D-323, D-407). Korzenie Reacta bez własnej obsługi przekazują błąd oknu
 przez `reportError`.
 
+Ten sam wiersz i to samo zgłoszenie bez zatrzymania gry daje `note` z tego
+modułu. `startApp` woła je przy pierwszym odrzuceniu spakowanego zapisu, które
+zgłasza `withPlainSaveFallback` (`plain-save-fallback.ts`), klient zapisu
+strony: odrzucony zapis, który mieści się w zwykłej treści, wysyła on od razu
+jeszcze raz zwykłym JSON-em, zanim zapisujący zobaczy porażkę, więc gra idzie
+dalej, bez `halt()` i bez zdania o awarii (D-207, D-356).
+
 Każde żądanie ekranu dostaje kolejny numer, a odpowiedź działa tylko wtedy, gdy
 jej numer jest ostatni, więc spóźniona odpowiedź nie buduje gry ani nie
 nadpisuje nowszego stanu. Brak sesji ekran rozpoznaje po odmowie ze statusem 401

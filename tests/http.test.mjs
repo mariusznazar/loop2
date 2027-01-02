@@ -15,6 +15,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
+import { brotliCompressSync, deflateSync, gzipSync } from "node:zlib";
 import { DatabaseSync } from "node:sqlite";
 import argon2 from "argon2";
 import session from "express-session";
@@ -27,6 +28,7 @@ import { createApp } from "../dist/server/app.js";
 import { openAccountRuntime } from "../dist/server/configuration.js";
 import { AccountDatabase } from "../dist/server/database.js";
 import { hashPassword } from "../dist/server/passwords.js";
+import { largeSave } from "./browser/large-save.mjs";
 
 let server;
 let port;
@@ -4147,7 +4149,10 @@ function putSave(f, cookie, body, extra = {}, path = savedGamePath) {
   return f.send(path, {
     method: "PUT",
     headers,
-    body: typeof body === "string" ? body : JSON.stringify(body),
+    body:
+      typeof body === "string" || Buffer.isBuffer(body)
+        ? body
+        : JSON.stringify(body),
   });
 }
 
@@ -4527,13 +4532,13 @@ test(
 );
 
 test(
-  "the stored text of a game is measured in bytes after re-serializing, at most 65 536, and a larger one is a 413 that stores nothing",
+  "a game whose text is at most 65 536 bytes, counted after re-serializing, is stored as it is, and a larger one packed",
   { timeout: 20000 },
   async (t) => {
-    // decision: D-104 "The session cookie uses SameSite=Strict, and every state-changing route requires exactly the configured serialized HTTPS Origin and an application/json body with at most 64 KiB for the save route `PUT /api/saved-game` and at most 16 KiB for every other route, the reset route `POST /api/saved-game-reset` included, optional charset allowed and compressed inflation rejected, while the server stores at most 64 KiB of each player's saved game state"
+    // decision: D-104 "The session cookie uses SameSite=Strict, and every state-changing route requires exactly the configured serialized HTTPS Origin and an application/json body with at most 512 KiB, counted after unpacking, for the save route `PUT /api/saved-game`, as plain JSON or compressed with gzip, and at most 16 KiB for every other route, the reset route `POST /api/saved-game-reset` included, optional charset allowed, every other compression rejected and a compressed body rejected at every other route, while the server stores at most 64 KiB of each player's saved game state"
     // decision: D-209 "The server gives each save of the game state it accepts a revision one higher than the one before, starting at 1"
-    // D-104: the server stores at most 64 KiB of each saved game state, which
-    // the body limit alone does not bound.
+    // decision: D-1700 "The server keeps a game whose text has more than 64 KiB packed in the same column, as a JSON string with a marker"
+    // D-104 bounds the stored text, D-1700 packs a game over it.
     // Faults: measuring the request's text, or characters, not the stored
     // bytes; a limit off by one.
     const f = await accountFixture(t);
@@ -4569,11 +4574,6 @@ test(
       JSON.stringify(gameOf(0, 1_097)).length <= 65_536,
       "precondition: counted in characters it would fit",
     );
-    for (const { pad, count } of [over, lengthened]) {
-      const response = await putSave(f, cookie, bodyOf(pad, count));
-      assertSaveRefusal(response, 413, "save-too-large", `${pad} ${count}`);
-      assert.equal(storedSave(f, f.first.id), undefined, "nothing stored");
-    }
     const accepted = await putSave(
       f,
       cookie,
@@ -4581,20 +4581,233 @@ test(
     );
     assert.deepEqual(JSON.parse(accepted.body), { revision: 1 });
     assert.equal(
-      Buffer.byteLength(storedSave(f, f.first.id).game),
-      65_536,
-      "a stored text of exactly 65 536 bytes",
+      storedSave(f, f.first.id).game,
+      JSON.stringify(gameOf(exactly.pad, exactly.count)),
+      "a text of exactly 65 536 bytes is stored as it is",
     );
-    // An oversized refusal leaves the earlier state in place.
-    assertSaveRefusal(
-      await putSave(f, cookie, bodyOf(over.pad, over.count, 1)),
-      413,
-      "save-too-large",
-      "over, with a revision to replace",
+    let basedOn = 1;
+    for (const { pad, count } of [over, lengthened]) {
+      const response = await putSave(f, cookie, bodyOf(pad, count, basedOn));
+      basedOn += 1;
+      assert.deepEqual(JSON.parse(response.body), { revision: basedOn });
+      const { game } = storedSave(f, f.first.id);
+      assert.match(game, /^"gzip:[A-Za-z0-9+/]+={0,2}"$/, `${pad} ${count}`);
+      const read = JSON.parse((await getSave(f, cookie)).body);
+      assert.deepEqual(read.save.game, gameOf(pad, count));
+    }
+  },
+);
+
+const zipped = (body) =>
+  gzipSync(typeof body === "string" ? body : JSON.stringify(body));
+const gzipHeaders = { "Content-Encoding": "gzip" };
+
+// A text no compression brings below `bytes` times three quarters.
+const noise = (bytes) =>
+  randomBytes(Math.ceil((bytes * 3) / 4))
+    .toString("base64")
+    .slice(0, bytes);
+
+// invariant: account-mutation-request-guards
+test(
+  "the save route takes a body packed with gzip, and no other compression, and no other route takes a packed one",
+  { timeout: 20000 },
+  async (t) => {
+    // decision: D-104 "The session cookie uses SameSite=Strict, and every state-changing route requires exactly the configured serialized HTTPS Origin and an application/json body with at most 512 KiB, counted after unpacking, for the save route `PUT /api/saved-game`, as plain JSON or compressed with gzip, and at most 16 KiB for every other route, the reset route `POST /api/saved-game-reset` included, optional charset allowed, every other compression rejected and a compressed body rejected at every other route"
+    // decision: D-204 "The body of `PUT /api/saved-game` goes as JSON compressed with gzip, and the server takes an uncompressed one as well, which tabs of older versions send."
+    const f = await accountFixture(t);
+    const cookie = seed(f, "save-gzip", f.first);
+    const body = { version: 1, basedOn: 0, game: { name: "Łąka" } };
+    const packed = await putSave(f, cookie, zipped(body), gzipHeaders);
+    assert.deepEqual(JSON.parse(packed.body), { revision: 1 });
+    assert.deepEqual(JSON.parse((await getSave(f, cookie)).body).save.game, {
+      name: "Łąka",
+    });
+    const plain = await putSave(f, cookie, { ...body, basedOn: 1 });
+    assert.deepEqual(JSON.parse(plain.body), { revision: 2 });
+    const named = await putSave(f, cookie, zipped({ ...body, basedOn: 2 }), {
+      "Content-Encoding": "GZIP",
+    });
+    assert.deepEqual(JSON.parse(named.body), { revision: 3 });
+
+    const before = storedSave(f, f.first.id);
+    const next = { ...body, basedOn: 3 };
+    for (const [encoding, bytes] of [
+      ["br", brotliCompressSync(JSON.stringify(next))],
+      ["deflate", deflateSync(JSON.stringify(next))],
+      ["gzip, gzip", gzipSync(zipped(next))],
+      ["identity, gzip", zipped(next)],
+      [["gzip", "gzip"], zipped(next)],
+    ]) {
+      const response = await putSave(f, cookie, bytes, {
+        "Content-Encoding": encoding,
+      });
+      assert.equal(response.status, 415, String(encoding));
+    }
+    assert.deepEqual(storedSave(f, f.first.id), before, "nothing stored");
+    for (const path of [savedGameResetPath, "/api/logout"]) {
+      const response = await f.send(path, {
+        method: "POST",
+        headers: { ...logoutHeaders, ...gzipHeaders, Cookie: cookie },
+        body: zipped("{}"),
+      });
+      assert.equal(response.status, 415, path);
+    }
+  },
+);
+
+test(
+  "a broken or cut gzip is a 400 that stores nothing and writes no line, and a body or a game over its limit is a 413 that says the save is too large",
+  { timeout: 30000 },
+  async (t) => {
+    // decision: D-104 "The session cookie uses SameSite=Strict, and every state-changing route requires exactly the configured serialized HTTPS Origin and an application/json body with at most 512 KiB, counted after unpacking, for the save route `PUT /api/saved-game`"
+    // Faults: a broken body of a player written as a failure of the server;
+    // the limit counted on the packed bytes; an oversize answered with no
+    // code, which the game sends again and again.
+    const f = await accountFixture(t);
+    const cookie = seed(f, "save-limits", f.first);
+    const kept = { version: 1, basedOn: 0, game: { kept: true } };
+    assert.equal((await putSave(f, cookie, kept)).status, 200, "precondition");
+    const before = storedSave(f, f.first.id);
+    const logged = captureLog(t);
+    const whole = zipped({ version: 1, basedOn: 1, game: { s: noise(500) } });
+    const corrupt = Buffer.from(whole);
+    corrupt.fill(0xff, 10, 30);
+    for (const [label, bytes] of [
+      ["not gzip at all", Buffer.from(JSON.stringify(kept))],
+      ["corrupt", corrupt],
+      ["cut short", whole.subarray(0, whole.length - 20)],
+    ])
+      assertSaveRefusal(
+        await putSave(f, cookie, bytes, gzipHeaders),
+        400,
+        "invalid-request",
+        label,
+      );
+    assert.deepEqual(logged, [], "no line in the server's log");
+
+    const sized = (bytes) => {
+      const empty = JSON.stringify({ version: 1, basedOn: 1, game: { s: "" } });
+      return empty.replace('""', `"${"x".repeat(bytes - empty.length)}"`);
+    };
+    const limit = 524_288;
+    assert.equal(Buffer.byteLength(sized(limit + 1)), limit + 1);
+    // Twenty million spaces pack to a few kilobytes.
+    const bomb = zipped(`${" ".repeat(20_000_000)}${JSON.stringify(kept)}`);
+    assert.ok(bomb.length < 65_536, "precondition: small on the wire");
+    for (const [label, bytes, headers] of [
+      ["plain over the limit", sized(limit + 1), {}],
+      ["unpacked over the limit", zipped(sized(limit + 1)), gzipHeaders],
+      ["a small body unpacking to far more", bomb, gzipHeaders],
+      [
+        "a game packed over 65 536 bytes",
+        zipped({ version: 1, basedOn: 1, game: { s: noise(100_000) } }),
+        gzipHeaders,
+      ],
+    ])
+      assertSaveRefusal(
+        await putSave(f, cookie, bytes, headers),
+        413,
+        "save-too-large",
+        label,
+      );
+    assert.deepEqual(storedSave(f, f.first.id), before, "nothing stored");
+    assert.deepEqual(logged, [], "no line in the server's log");
+    const exact = await putSave(f, cookie, zipped(sized(limit)), gzipHeaders);
+    assert.deepEqual(JSON.parse(exact.body), { revision: 2 });
+  },
+);
+
+// invariant: account-session-authorization
+test(
+  "a save with no valid session is a 401 before its body is read, so nothing of the body is held or unpacked",
+  { timeout: 20000 },
+  async (t) => {
+    // Fault: the body read and unpacked before the session is looked at, so a
+    // sender with no account makes the server hold it for as long as it likes.
+    const f = await accountFixture(t);
+    const blocked = seed(f, "save-blocked-first", f.second);
+    f.runtime.database.blockAccount(f.second.email);
+    for (const cookie of [undefined, "__Host-loop2.sid=forged", blocked]) {
+      // The headers and the start of a packed body, which never ends.
+      const status = await new Promise((resolve, reject) => {
+        const headers = { ...logoutHeaders, ...gzipHeaders };
+        if (cookie) headers.Cookie = cookie;
+        const sent = request(
+          {
+            hostname: "127.0.0.1",
+            port: f.to,
+            path: savedGamePath,
+            method: "PUT",
+            headers: { ...headers, "Content-Length": "65536" },
+            agent: false,
+          },
+          (incoming) => {
+            clearTimeout(deadline);
+            resolve(incoming.statusCode);
+            sent.destroy();
+          },
+        );
+        const deadline = setTimeout(() => {
+          sent.destroy();
+          reject(new Error("no answer while the body is unfinished"));
+        }, 5000);
+        sent.on("error", reject);
+        sent.write(zipped(" ".repeat(1000)));
+      });
+      assert.equal(status, 401, String(cookie));
+    }
+    assert.equal(storedSave(f, f.first.id), undefined);
+  },
+);
+
+// invariant: saved-state-http-exchange
+test(
+  "a save of six earning loops, a seventh character and the largest journey goes through the save and the load route whole, kept as a string in a database of schema version 6",
+  { timeout: 60000 },
+  async (t) => {
+    // decision: D-1700 "The server keeps a game whose text has more than 64 KiB packed in the same column, as a JSON string with a marker, while its tables and the version of its schema stay, so that older code starts on the database."
+    // decision: D-204 "The body of `PUT /api/saved-game` goes as JSON compressed with gzip"
+    const f = await accountFixture(t);
+    const cookie = seed(f, "save-six-loops", f.first);
+    grantPrevious(f, f.first.email);
+    const { version, game } = largeSave();
+    assert.ok(
+      Buffer.byteLength(JSON.stringify(game)) > 2 * 65_536,
+      "precondition: far over what the column held as text",
     );
-    assert.equal(storedSave(f, f.first.id).revision, 1);
+    assert.equal(
+      new Set(Object.values(game.loops).map(({ run }) => run.seed)).size,
+      6,
+      "precondition: six loops of different seeds",
+    );
+    const saved = await putSave(
+      f,
+      cookie,
+      zipped({ version, basedOn: 0, game }),
+      gzipHeaders,
+    );
+    assert.deepEqual(JSON.parse(saved.body), { revision: 1 });
     const read = JSON.parse((await getSave(f, cookie)).body);
-    assert.deepEqual(read.save.game, gameOf(exactly.pad, exactly.count));
+    assert.deepEqual(read.save, {
+      version,
+      revision: 1,
+      game: JSON.parse(JSON.stringify(game)),
+    });
+
+    const stored = storedSave(f, f.first.id).game;
+    assert.equal(typeof JSON.parse(stored), "string");
+    assert.equal(
+      f.inspection.prepare("PRAGMA user_version").get().user_version,
+      6,
+    );
+
+    // The previous save of a new game over it is the kept text, given back whole.
+    const next = { version, basedOn: 1, game: {}, afterRefusedLoad: true };
+    assert.equal((await putSave(f, cookie, next)).status, 200);
+    assert.equal(storedPrevious(f, f.first.id).game, stored);
+    const previous = JSON.parse((await getPrevious(f, cookie)).body);
+    assert.deepEqual(previous.previous.game, JSON.parse(JSON.stringify(game)));
   },
 );
 

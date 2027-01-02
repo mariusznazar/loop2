@@ -49,6 +49,8 @@ import {
   momentBegins,
 } from "../../dist/browser/view/scene-moments.js";
 import { campDrawing } from "../../dist/browser/view/camp-picture.js";
+import { campPictures } from "../../dist/browser/view/camp-canvas.js";
+import { CAMP_PICTURE } from "../../dist/browser/sim/data/camp-scene.js";
 import { ARCHETYPE_LAYERS } from "../../dist/browser/sim/data/worn-things.js";
 import { dressOf, readyFrame } from "../../dist/browser/view/worn-layers.js";
 import { decodePng } from "./png-pixels.mjs";
@@ -688,13 +690,20 @@ test("a completion stops the scene in colour", () => {
 });
 
 // invariant: loop2-container-sprites
-test("every file the scene's and the picture band's data name, and the still picture of the forest, stands directly in assets/sprites/ as a .png file", () => {
+test("every file the scene's, the camp picture's and the picture band's data name, and the still picture of the forest, stands directly in assets/sprites/ as a .png file", () => {
   // What the picture band's drawing asks for, as it asks: the address of each picture of a team of one at the camp.
   const camp = campDrawing(createCharacter(newGame(), "Ala").state);
   const asked = [camp.background, camp.fire, camp.chest];
   assert.equal(camp.members.length, 1);
   const names = [
     ...asked.map((sprite) => sprite.href.replace(/^\/sprites\//, "")),
+    CAMP_PICTURE.ground.picture.file,
+    CAMP_PICTURE.fire.full.file,
+    CAMP_PICTURE.fire.low.file,
+    CAMP_PICTURE.chest.picture.file,
+    CAMP_PICTURE.log.picture.file,
+    CAMP_PICTURE.signs.picture.file,
+    ...campPictures(Object.keys(ARCHETYPE_LAYERS)).map(({ file }) => file),
     CAMP.background.file,
     CAMP.chest.file,
     STILL_PICTURE,
@@ -2054,7 +2063,7 @@ test("the wolf's files hold pixels alone, in frames of 64 × 32 with the feet on
 // Where the pixels come from is not tested: they are the pack's own pixels, which only the source sheet shows.
 test("the picture band's files hold pixels alone, in the size of the data", () => {
   // decision: D-271 "A sprite file holds pixels alone"
-  // decision: D-389 "The picture band at the top of Siedziba stands across the content"
+  // decision: D-389 "The picture at the top of a window of the tutorial that opens a new part of the game (D-272) is a picture band of the camp, about 96 px high, drawn at twice the pixels of its picture"
   const clearing = decodePng(CAMP.background.file);
   const chest = decodePng(CAMP.chest.file);
   for (const [name, image] of [

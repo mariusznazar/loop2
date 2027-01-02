@@ -571,7 +571,7 @@ export const SCENE_PROPS = {
 } as const satisfies Record<ResourceId, ScenePropSpot>;
 
 /**
- * The picture band at the top of Siedziba, in the pixels of its picture: one picture, the snow
+ * The picture band of the tutorial's windows (D-389), in the pixels of its picture: one picture, the snow
  * clearing, with the campfire in the middle of it, the chest to the right of the fire and, to its left,
  * the characters at the camp, standing in a row away from the fire in the order of creation
  * (D-54). The clearing is the pack Pixel Crawler's snow ground composed with its pines and saplings,

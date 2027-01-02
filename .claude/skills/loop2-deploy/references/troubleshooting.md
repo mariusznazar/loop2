@@ -152,6 +152,11 @@ A rollback deploys earlier code (D-15). The data does not move with it:
   from an earlier time and a state saved after the target commit stays. Rolling back to a commit
   that knows version 6 keeps them readable; a commit that knows only older versions cannot open
   the database at all (see above). The previous saves lie in the same volume and stay as they are.
+  A game whose text is over 64 KiB is kept packed (D-1700). After a rollback to a commit from
+  before that, only the accounts with such a game get a load error, and nothing overwrites their
+  save, which loads again once a commit that unpacks it is deployed; smaller games load and save
+  as before. A tab left open across the rollback sends its saves plain from its first refused
+  one; with a game over 64 KiB it shows that the save failed.
 - **The SMTP password in a rollback:** the file `/etc/loop2/smtp-password` is not rolled back
   with the code; a commit from before this change does not mention it and leaves it unused.
 - **Session keys in a rollback:** restoring an old private copy of the key file puts an old

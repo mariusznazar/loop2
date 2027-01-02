@@ -10,7 +10,7 @@ import { DOCUMENT, JOURNEY } from "./saved-game-fixture.mjs";
 import { JOURNEY_DOCUMENTS } from "./saved-game-documents.mjs";
 
 const LIMIT = 16384;
-/** The largest saved game state the server takes is 64 KiB (D-208); the save keeps 8 KiB below it. */
+/** The server keeps a game of at most 64 KiB as its text and a larger one packed (D-1700); these stay 8 KiB below. */
 const SAVE_LIMIT = 57344;
 
 test("the saved world of a journey of 1800 minutes stays within 16 KB", (t) => {

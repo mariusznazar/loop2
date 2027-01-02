@@ -3,6 +3,7 @@
 // answers one by one stand in tests/view/own-save-page.test.mjs and tests/view/game-saver.test.mjs.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { gunzipSync } from "node:zlib";
 import { SAVED_GAME_VERSION } from "../../dist/browser/sim/saved-game.js";
 import { knownTeam } from "./known-game.mjs";
 import { openGame, PASSWORD, withLocalGame } from "./local-game.mjs";
@@ -48,7 +49,7 @@ function programsPage(page) {
         (reply) => isSave(reply.request()) && reply.status() === 200,
       );
       await press("Kopiuj");
-      return (await answered).request().postDataJSON();
+      return sentSave((await answered).request());
     },
     async signIn(email) {
       await page.getByLabel("Adres e-mail").fill(email);
@@ -62,6 +63,10 @@ const isSave = (request) =>
   request.method() === "PUT" &&
   new URL(request.url()).pathname === "/api/saved-game";
 
+/** The save a request holds, packed with gzip as the game sends it (D-207). */
+const sentSave = (request) =>
+  JSON.parse(gunzipSync(request.postDataBuffer()).toString("utf8"));
+
 /**
  * Runs `act`, lets the server take the first save after it that `which` picks and loses the answer;
  * gives the status the browser never got. Every other save goes through.
@@ -74,7 +79,7 @@ async function loseAnswerOf(page, act, which = () => true) {
   let left = 1;
   await page.route("**/api/saved-game", async (route) => {
     const request = route.request();
-    if (left === 0 || !isSave(request) || !which(request.postDataJSON())) {
+    if (left === 0 || !isSave(request) || !which(sentSave(request))) {
       await route.continue();
       return;
     }
@@ -177,7 +182,7 @@ for (const [ending, fault] of Object.entries(FAULTS))
           await route.fallback();
         });
         await programs.signIn(alone.email);
-        assert.equal((await marked).postDataJSON().afterRefusedLoad, true);
+        assert.equal(sentSave(await marked).afterRefusedLoad, true);
         await programs.says(OTHER_BROWSER).waitFor();
         await programs.open();
         assert.deepEqual(await programs.shows(2), namesIn(held));

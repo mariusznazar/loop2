@@ -1,15 +1,7 @@
 import express from "express";
 import type { RequestHandler, Response, Router } from "express";
 import { normalizeEmail } from "./account-policy.js";
-import {
-  accountBodyLimit,
-  accountPrelude,
-  invalidRequest,
-  refuse,
-  sessionAccount,
-  stringFields,
-  unauthenticated,
-} from "./account-routes.js";
+import { stringFields } from "./account-routes.js";
 import type { AccountRuntime } from "./configuration.js";
 import type {
   PanelBlockOutcome,
@@ -17,6 +9,14 @@ import type {
   UnblockOutcome,
 } from "./database.js";
 import { writeEvent } from "./log-line.js";
+import {
+  accountBodyLimit,
+  accountPrelude,
+  invalidRequest,
+  refuse,
+  sessionAccount,
+  unauthenticated,
+} from "./route-answers.js";
 import { mutationGuards } from "./transport.js";
 
 // The routes of the owner panel (D-109, D-137, D-400, D-411): the list of

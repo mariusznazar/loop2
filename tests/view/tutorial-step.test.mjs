@@ -1037,7 +1037,7 @@ test("while a step stands, a sentence of a loss lies over the dimming and a sent
 });
 
 // Catches a scroll to the element that moves smoothly under the setting for reduced motion, or never smoothly. The
-// setting is read by the stylesheet alone, since the view reads it in TypeScript for the scene only (D-04).
+// setting is read by the stylesheet alone, since the view reads it in TypeScript for the scene and the camp picture only (D-04).
 test("the scroll to the element is smooth only where the system's setting asks for no less motion", () => {
   // decision: D-04 "The browser view draws the game only from the game state, the game's content data, the moment of the browser's clock, which it reads and passes to the simulation, the address of the page for the screen it shows (D-281), the system's setting for reduced motion for the scene (D-317)"
   const parts = gameStylesheetText().split(

@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { after, before, beforeEach, test } from "node:test";
 import { createServer } from "node:http";
+import { gunzipSync } from "node:zlib";
 import { createAccountClient } from "../dist/browser/account-api.js";
 
 const globalOrigin = Symbol.for("undici.globalOrigin.1");
@@ -17,12 +18,17 @@ let elsewhereSeen;
 
 function listen(handler) {
   const listening = createServer((request, response) => {
-    let body = "";
-    request.setEncoding("utf8");
-    request.on("data", (chunk) => {
-      body += chunk;
+    const chunks = [];
+    request.on("data", (chunk) => chunks.push(chunk));
+    request.on("end", () => {
+      // A save goes packed with gzip; the cases read what it holds.
+      const sent = Buffer.concat(chunks);
+      const body =
+        request.headers["content-encoding"] === "gzip"
+          ? gunzipSync(sent)
+          : sent;
+      handler(request, response, body.toString("utf8"));
     });
-    request.on("end", () => handler(request, response, body));
   });
   const ready = new Promise((resolve, reject) => {
     const deadline = setTimeout(
@@ -648,7 +654,7 @@ test("a connection that fails before or inside the answer is a network failure, 
 const gameJson = '{"program":[1,2],"note":"zażółć"}';
 const saveJson = `{"save":{"version":3,"revision":7,"game":${gameJson}}}`;
 const submission = { version: 3, basedOn: 6, game: { program: [1, 2] } };
-const saveLimit = 65536;
+const saveLimit = 524_288;
 
 /** A save whose body is exactly `bytes` long in UTF-8, built from two-byte letters so that its
  * length in characters is lower than its length in bytes. */
@@ -922,8 +928,8 @@ test("saveGame reports a dead connection as a network failure and silence or a s
 });
 
 // invariant: saved-state-http-exchange
-test("a save body of exactly 65 536 bytes is sent whole", async () => {
-  // decision: D-207 "A save whose body is larger than 64 KiB is not sent and counts as refused as too large (D-208)"
+test("a save body of exactly 524 288 bytes is sent whole, packed", async () => {
+  // decision: D-207 "A save whose body is larger than 512 KiB before the compression or larger than 64 KiB after it is not sent and counts as refused as too large (D-208)"
   respond = (_request, response) => reply(response, 200, '{"revision":2}');
   const exact = submissionOfBytes(saveLimit);
   const result = await within(client().saveGame(exact), "exact");
@@ -936,8 +942,8 @@ test("a save body of exactly 65 536 bytes is sent whole", async () => {
 });
 
 // invariant: saved-state-http-exchange
-test("a save body over 65 536 bytes is never sent and comes back too large", async () => {
-  // decision: D-207 "A save whose body is larger than 64 KiB is not sent and counts as refused as too large (D-208)"
+test("a save body over 524 288 bytes is never sent and comes back too large", async () => {
+  // decision: D-207 "A save whose body is larger than 512 KiB before the compression or larger than 64 KiB after it is not sent and counts as refused as too large (D-208)"
   respond = (_request, response) => reply(response, 200, '{"revision":2}');
   const over = submissionOfBytes(saveLimit + 1);
   // Precondition: the body is over the limit in bytes though not in characters.
