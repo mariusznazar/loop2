@@ -28,7 +28,7 @@ import { createApp } from "../dist/server/app.js";
 import { openAccountRuntime } from "../dist/server/configuration.js";
 import { AccountDatabase } from "../dist/server/database.js";
 import { hashPassword } from "../dist/server/passwords.js";
-import { largeSave } from "./sim/large-save-fixture.mjs";
+import { largeSave } from "./browser/large-save.mjs";
 
 let server;
 let port;

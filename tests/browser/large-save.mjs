@@ -1,7 +1,7 @@
 // A save far over 64 KiB, made by the game's own code: six earning loops of different seeds on
 // „Zbocze — kuźnia pod granią”, each at game minute 300 of its first map run, with everything
 // discovered and every map solved, and a seventh character in the largest journey that
-// `journey-size-fixture.mjs` walks.
+// `tests/sim/journey-size-fixture.mjs` walks.
 import { archetypeOf, makeState } from "../../balance/engine.mjs";
 import { seedRunsOf } from "../../balance/progression.mjs";
 import { campCharacterOf } from "../../dist/browser/sim/camp-state.js";
@@ -13,9 +13,9 @@ import { keptPieceByPiece } from "../../dist/browser/sim/piece-keeping.js";
 import { pieceOfKind } from "../../dist/browser/sim/pieces.js";
 import { mapRunEnded } from "../../dist/browser/sim/run-end.js";
 import { savedGame } from "../../dist/browser/sim/saved-game.js";
-import { EXPLORING, GATHERING, worstOf } from "./journey-size-fixture.mjs";
-import { JOURNEY_DOCUMENTS } from "./saved-game-documents.mjs";
-import { JOURNEY } from "./saved-game-fixture.mjs";
+import { EXPLORING, GATHERING, worstOf } from "../sim/journey-size-fixture.mjs";
+import { JOURNEY_DOCUMENTS } from "../sim/saved-game-documents.mjs";
+import { JOURNEY } from "../sim/saved-game-fixture.mjs";
 
 const MAP = "slopeForge";
 const PROGRAM = "slopeForgeArms";
