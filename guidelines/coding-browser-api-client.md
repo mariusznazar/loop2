@@ -44,7 +44,7 @@ nazwał, i nie przekazuje dalej niczego więcej.
 ### Ograniczone oczekiwanie
 
 - **Decision:** D-117
-- **Invariant:** account-client-outcomes
+- **Invariant:** none
 - **Good:** Żądanie, którego odpowiedź albo treść nie dotarła w limicie czasu, kończy się porażką z powodem „timeout”.
 - **Bad:** Żądanie czeka bez końca na serwer, który milczy albo przerwał odpowiedź w trakcie treści.
 

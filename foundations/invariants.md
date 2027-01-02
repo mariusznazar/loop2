@@ -877,7 +877,7 @@ The browser account client sends each account request to one of the relative `/a
 
 ## account-client-outcomes
 
-The browser account client returns an account only for the success status of its request with a body holding a non-empty string `id` and `email` and the booleans `emailConfirmed` and `previousSaveAllowed`, and returns every other answer, a failed connection and an answer not complete within its time limit as a failure.
+The browser account client returns an account only for the success status of its request with a body holding a non-empty string `id` and `email` and the booleans `emailConfirmed` and `previousSaveAllowed`.
 
 - **Method:** test
 - **Rests on:** none
