@@ -789,7 +789,7 @@ test("Las — rozstaje is a forest map that Las — głębiej opens, asks for th
 });
 
 test("Las — wataha is a map of wolf attacks that Las — głębiej opens and a streak with beaten attacks solves", () => {
-  // decision: D-24 "A map is a grid of hexagonal tiles whose dimensions, entrance — fixed, or drawn by the map run —, cost of a move, attacking creatures with how often they attack, and resources stand in the map's data"
+  // decision: D-24 "A map is a grid of hexagonal tiles whose dimensions, entrance — fixed, or drawn by the map run —, cost of a move, attacking creatures with how often they attack, resources, the caps of what is carried in and out, the skills the map suppresses (D-120) and the figure of an archetype (D-541) stand in the map's data"
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together"
   const pack = MAPS.forestPack;
   assert.equal(pack.name, "Las — wataha");
@@ -804,7 +804,7 @@ test("Las — wataha is a map of wolf attacks that Las — głębiej opens and a
 });
 
 test("Las — matecznik is a map of the bear with an entry cap of 0, that Las — wataha opens, and its data name the bear for the record of damage", () => {
-  // decision: D-24 "A map is a grid of hexagonal tiles whose dimensions, entrance — fixed, or drawn by the map run —, cost of a move, attacking creatures with how often they attack, and resources stand in the map's data"
+  // decision: D-24 "A map is a grid of hexagonal tiles whose dimensions, entrance — fixed, or drawn by the map run —, cost of a move, attacking creatures with how often they attack, resources, the caps of what is carried in and out, the skills the map suppresses (D-120) and the figure of an archetype (D-541) stand in the map's data"
   // decision: D-136 "The condition that solves a map stands in the map's data — a streak, a number of attacks beaten, a number of pieces of an item in the backpack at the completion, an amount of work the character did on the map, alone or together"
   // decision: D-438 "The maps before a map are those that stand before it in the order of the rows of the game maps' data, whether they open it or not."
   const lair = MAPS.forestLair;

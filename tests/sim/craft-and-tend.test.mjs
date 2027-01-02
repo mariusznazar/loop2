@@ -619,7 +619,7 @@ test("an attack in the minute in which „Wytwórz” ends comes after its effec
 
 test("in combat „Opatrz” and „Wytwórz” give „trwa walka”, and a minute of combat carries out neither", () => {
   // decision: D-145 "It is not carried out in combat and cannot be carried out at full health, and where health is full when it ends, the piece stays in the backpack and the action ends with no effect."
-  // decision: D-309 "In the minutes of an attack, from the minute of the attack to the resolving of its turns, the signs of the copy show what the first combat turn would choose now, at the health of the mage and of the creature as they stand: the combat rule the turn would choose stands on the background `rule-winning`, no rule stands on `rule-running`, and an ordinary rule whose condition holds is amber with the reason „trwa walka”."
+  // decision: D-309 "In the minutes of an attack, from the minute of the attack to the resolving of its turns, the signs of the copy show what the first combat turn would choose now, at the health of the character and of the creature as they stand: the combat rule the turn would choose stands on the background `rule-winning`, no rule stands on `rule-running`, and an ordinary rule whose condition holds is amber with the reason „trwa walka”."
   const program = programFromRules(rule(ALWAYS, TEND), rule(ALWAYS, CRAFT));
   const run = runWith(
     { ...RECIPE_PIECES, bandage: 1 },

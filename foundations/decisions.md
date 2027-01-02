@@ -6373,8 +6373,9 @@ generator of another, and a seed that depends on what the program did; the seed 
 ### D-24 — What is a game map made of?
 
 A map is a grid of hexagonal tiles whose dimensions, entrance — fixed, or drawn by the map run —,
-cost of a move, attacking creatures with how often they attack, and resources stand in the map's
-data, each resource with its density, stock per tile and time to renew one piece, no time meaning a
+cost of a move, attacking creatures with how often they attack, resources, the caps of what is carried
+in and out, the skills the map suppresses (D-120) and the figure of an archetype (D-541) stand in the
+map's data, each resource with its density, stock per tile and time to renew one piece, no time meaning a
 resource that does not renew. What is not on the map's list of resources cannot be gathered or
 revealed there. Which tile gets what is drawn by the map run from its seed, within the bounds the
 map sets.
@@ -8921,10 +8922,7 @@ An action shortened by bought branches or by a tool lasts at least one game minu
 - **Scope:** simulation
 - **Based on:** none
 - **Relations:** derives from D-191
-- **Verification:** invariants: action-duration-minimum. tests: an action shortened by bought
-  branches lasting at least one game minute, and a gathering of sticks with a hatchet whose minutes
-  reach those of the gathering or more lasting one game minute, in the game and in the time the
-  program editor shows.
+- **Verification:** none
 - **Origin:** none
 
 *Rationale:* the branches shorten the time of an action by whole minutes, and the three ranks of „Szybki posiłek” take three minutes off an eating, as long as the eating of a mushroom lasts. Without a floor such an action would last no time, and a shortening past its length a negative time. The floor of one minute is one of the numbers of the old loop game's data that were accepted as requirements, so tests may expect it. Accepted with it: the numbers come from a game balanced otherwise, so loop2 may turn out easier or harder than that game, and tuning them later is a change of data and tests. A tool shortens an action by whole minutes as the branches do, and its minutes, which come from the draw and the skill of its maker, are not bounded by the length of the action, so the floor holds an action a tool shortens too.
@@ -13040,12 +13038,12 @@ moves over the program, and in a map run it is not seen which rule wins when the
 ### D-309 — What do the signs of a program rule show in the minutes of an attack?
 
 In the minutes of an attack, from the minute of the attack to the resolving of its turns, the signs
-of the copy show what the first combat turn would choose now, at the health of the mage and of the
+of the copy show what the first combat turn would choose now, at the health of the character and of the
 creature as they stand: the combat rule the turn would choose stands on the background
 `rule-winning`, no rule stands on `rule-running`, and an ordinary rule whose condition holds is amber
 with the reason „trwa walka”. Outside those minutes a combat rule whose condition holds is amber with
-the reason „tylko w walce”. A rule with „Załóż”, which D-140 lets be carried out in combat, is amber
-with neither reason, in those minutes or outside them, and where the turn would choose it, its row
+the reason „tylko w walce”. A rule with „Załóż”, which D-140 lets be carried out in combat, never names
+either reason, in those minutes or outside them, and where the turn would choose it, its row
 stands on `rule-winning` as that of a combat rule does.
 
 The combat rule that the defence of the character would choose after that turn, on the state the turn leaves, stands on `rule-winning` too (D-1263).
@@ -13085,8 +13083,9 @@ trwa” — two entries in the code, a test and a sentence of D-380, and the pla
 ### D-310 — How does a program rule that cannot start name its reason?
 
 A program rule whose condition holds and whose action cannot be carried out names one reason: when
-there are several, the one of combat comes first, then the world and the backpack, then the nature
-energy, and a branch the character did not buy after them. The reason names the thing refused as the
+there are several, the reason of a rule outside the repertoire stands before the three of combat, of
+the world and the backpack, and of the nature energy, and among those three the one of combat comes
+first, then the world and the backpack, then the nature energy. The reason names the thing refused as the
 game writes it, in lower case and without a dot before the name, such as „tu nie leży mech”,
 „brakuje 4 × patyk”, „brakuje 1 × jagoda” and „brak energii natury: 7 z 10”, and the reason of a
 rule outside the repertoire is „gałąź niewykupiona”, as of a greyed cell of the rule panel, or „jeszcze nieodkryte: {name}”, or, where the archetype of the map run's character does not teach its action, „robi to {archetyp}” in the words of D-289, or, where its action belongs to a character skill that the map of the

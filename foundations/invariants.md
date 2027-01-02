@@ -1005,16 +1005,6 @@ At every game minute of a map run, the mage's nature energy lies at 0 or above, 
 - **Part:** simulation
 - **Violated:** no
 
-## action-duration-minimum
-
-An action shortened by bought branches or by a tool lasts at least one game minute.
-
-- **Method:** test
-- **Rests on:** none
-- **Derives from:** D-374
-- **Part:** simulation
-- **Violated:** no
-
 ## trip-transfer
 
 At each map-run start equipment is removed from the chest in take-list order, passing over each item the map's list keeps out (D-187), up to stock, the backpack's height (D-64) and entry cap, and at completion items are deposited once from the entry-bound bring snapshot in its order up to backpack stock, the backpack's height, exit cap and free chest room.
@@ -1665,3 +1655,4 @@ The practice a journey adds to its character equals the practice of the actions 
 | account-save-backup | withdrawn: the sentence is about the state of the backups on the server, which no commit of the product makes true or false and no review of a change compares with a file; that state stands as the environment fact `loop2-backup-log-nightly-sends`, read with its command and date, and D-228 rests on that fact | none |
 | account-schema-lifecycle | withdrawn: merged into `account-database-schema`, which took in its clauses (a new schema initialized in a transaction, an older known one moved to the current version in one transaction keeping its rows and values, an unknown newer one refused before readiness) after the two sentences had come to say the same about one rule of D-112 | account-database-schema |
 | previous-save-programs-reader | withdrawn: the reader it was about took the programs alone from a previous save and is gone, since one reader now carries the whole saved game state, its programs included | saved-game-reader |
+| action-duration-minimum | withdrawn: the sentence repeats D-374 word for word, so D-374 holds it, and the tests that held the invariant hold D-374 by their lines `decision:` | none |

@@ -402,8 +402,8 @@ function attacked(state) {
 }
 
 test("in the minutes of an attack a rule of „Załóż” is no amber „trwa walka” and wins where the first turn would choose it", () => {
-  // decision: D-309 "A rule with „Załóż”, which D-140 lets be carried out in combat, is amber with neither reason, in those minutes or outside them, and where the turn would choose it, its row stands on `rule-winning` as that of a combat rule does."
-  // decision: D-309 "In the minutes of an attack, from the minute of the attack to the resolving of its turns, the signs of the copy show what the first combat turn would choose now, at the health of the mage and of the creature as they stand"
+  // decision: D-309 "A rule with „Załóż”, which D-140 lets be carried out in combat, never names either reason, in those minutes or outside them, and where the turn would choose it, its row stands on `rule-winning` as that of a combat rule does."
+  // decision: D-309 "In the minutes of an attack, from the minute of the attack to the resolving of its turns, the signs of the copy show what the first combat turn would choose now, at the health of the character and of the creature as they stand"
   const state = attacked(
     sentWith(
       [
@@ -427,7 +427,7 @@ test("in the minutes of an attack a rule of „Załóż” is no amber „trwa w
 });
 
 test("in the minutes of an attack a rule of „Załóż” that cannot be carried out names its own reason, and the rule below it wins", () => {
-  // decision: D-309 "A rule with „Załóż”, which D-140 lets be carried out in combat, is amber with neither reason, in those minutes or outside them, and where the turn would choose it, its row stands on `rule-winning` as that of a combat rule does."
+  // decision: D-309 "A rule with „Załóż”, which D-140 lets be carried out in combat, never names either reason, in those minutes or outside them, and where the turn would choose it, its row stands on `rule-winning` as that of a combat rule does."
   const state = attacked(
     sentWith(
       [
@@ -447,7 +447,7 @@ test("in the minutes of an attack a rule of „Załóż” that cannot be carrie
 });
 
 test("outside the minutes of an attack a rule of „Załóż” is no amber „tylko w walce”: it is green where it can be carried out and names its own reason where it cannot", () => {
-  // decision: D-309 "A rule with „Załóż”, which D-140 lets be carried out in combat, is amber with neither reason, in those minutes or outside them, and where the turn would choose it, its row stands on `rule-winning` as that of a combat rule does."
+  // decision: D-309 "A rule with „Załóż”, which D-140 lets be carried out in combat, never names either reason, in those minutes or outside them, and where the turn would choose it, its row stands on `rule-winning` as that of a combat rule does."
   // decision: D-309 "Outside those minutes a combat rule whose condition holds is amber with the reason „tylko w walce”."
   const rules = [
     { condition: ALWAYS, action: EQUIP_STICK },
