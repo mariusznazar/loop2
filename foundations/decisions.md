@@ -1087,7 +1087,7 @@ Permanent tests in a real browser hold a chosen set of what the player meets: ev
 - **Scope:** browser-view, simulation, account-server, build-tools, deployment, agent-workflow, test-helpers
 - **Based on:** none
 - **Relations:** narrows D-73
-- **Verification:** tests: each screen of the game opened and measured in both layouts; the tabs on top and open to a tap while a screen scrolls; a rule dragged by the mouse and by a finger to the place its line shows; the focus, with no ring and no scroll, after a change of the address; the game of the next account, the server's save and the restored game after a save whose answer was lost. An agent compares a change with the part no test holds:
+- **Verification:** No invariant and no test checks a player journey outside the set above, or how a changed screen looks; a person or an agent checks them by hand in a browser. An agent compares a change with that part:
   - complies: a changed player journey outside the set checked by hand in a browser; a changed screen looked at in a browser though every test of the set passed; the fix of a defect that only a browser shows coming with a scenario that fails without it
   - violates: a change of a screen merged unseen because the tests in the browser passed; a scenario in the browser added with no such defect behind it, or for what a lower level of tests shows; a change of a player journey outside the set merged with no manual check of that journey
 - **Origin:** none
@@ -1258,7 +1258,7 @@ Real browser events, focus and SVG rendering are checked manually after a change
 - **Scope:** browser-view, simulation, account-server, build-tools, deployment, agent-workflow, test-helpers
 - **Based on:** none
 - **Relations:** derives from D-73 · derives from D-75
-- **Verification:** tests: the four checks in a real browser that the first sentence names. An agent compares a change with the part no test holds:
+- **Verification:** No invariant and no test checks real browser events, focus or SVG drawing beyond the four checks that the first sentence names; a person checks them by hand. An agent compares a change with that part:
   - complies: a change of a click, a key or the focus of a screen checked by hand in a browser, its test on jsdom proving only the logic it runs; a test of a trust boundary kept whatever this exclusion leaves to a person
   - violates: a test on a hand-made document model or on jsdom presented as proof of a real event, of focus or of the drawing of SVG; an automated test of real browser events, focus or SVG added with no defect behind it that only a browser shows; a refusal test of a trust boundary left out on the ground of this exclusion
 - **Origin:** none
@@ -5972,7 +5972,7 @@ the screens drift apart, and „Usuń” or „Zakończ” could look like a har
 
 A tab is a button selected in its group drawn without a frame, the chosen one with its text in `text-strong` and a line in `accent` at its bottom, and under its name a tab may carry a counter in `text-label`, such as „51 / 60” or „4 z 9 miejsc”, and a description in `text-secondary`. A tab keeps the HTML element, `aria-pressed` and keyboard of the button selected in its group — Tab reaches each, Enter or Space switches — with neither arrow keys nor the roles of tabs. The switch of the login card stands as tabs, and the switch of the pace (D-130) keeps the look of joined buttons, the one in force selected in its group.
 
-The sections of a screen that the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike — Drużyna and Skrzynka of Siedziba, Wyposażenie and Umiejętności of Postać, Krainy, Co daje and Postęp of Mapy, Czynności, Przedmioty, Stworzenia and Umiejętności of Wiedza, Kronika and Teren under the world of a map run and, in the phone layout, Program, Kronika, Plecak and Teren of a map run —, while sections read together, such as the goal, the terrain and what is here on the page of a map, stand as cards beside or under one another. The bar of tabs stays at the top of the window while the content under it scrolls.
+The sections of a screen that the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike; the decision of each screen names its tabs. Sections read together, such as the goal, the terrain and what is here on the page of a map, stand as cards beside or under one another. The bar of tabs stays at the top of the window while the content under it scrolls.
 
 A bar whose tabs do not fit its width scrolls sideways inside its frame, snapping to whole tabs, with no scrollbar, with a fade and a chevron at each edge beyond which tabs remain, and with the chosen tab scrolled into view by itself.
 
