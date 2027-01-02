@@ -683,9 +683,7 @@ zwalnia z minimum wejście precyzyjne, mysz i gładzik, więc minimum dotyczy uk
   jest kontrolką — cały wiersz nawigacji, pozycja menu, odnośnik stojący osobno jako cel podobny do
   przycisku — trzyma minimum (D-396). To pierwszy z dwóch wyjątków od minimum: D-47 liczy każdy
   odnośnik jako kontrolkę, a cel wysoki na 48 px rozerwałby linię tekstu.
-- Drugim wyjątkiem jest kontrolka nad postacią na obrazie obozu w Siedzibie: dotknięcie bierze
-  najbliższą postać, a do każdej prowadzą też strzałki zbliżenia, które trzymają minimum
-  (D-396, D-1691).
+- Drugim wyjątkiem jest kontrolka nad postacią na obrazie obozu w Siedzibie (D-396, D-1691).
 - Wiersz, który otwiera się dotknięciem, otwiera się dotknięciem w dowolnym miejscu poza
   swoimi przyciskami, a przyciski nie sięgają nad jego środek (D-306, D-296). Wyjątkiem jest pole
   dotyku znaku „!” wiersza reguły: stoi po prawej obok zdania, gdzie żaden tekst nie jest dotykany
@@ -1170,11 +1168,11 @@ Plik: `src/browser/view/headquarters.tsx` z `src/browser/headquarters.css` — o
 
 Reguły, których nie mówi decyzja ani reguła ogólna:
 
-- Obraz obozu i jego zbliżenie nie błyskają, całe ani w części. Powód: kryterium 2.3.1 (D-42).
+- Zbliżenie obozu nie błyska, całe ani w części, tak jak sam obraz (D-1690). Powód: kryterium 2.3.1 (D-42).
 - Zbliżenie od góry: wycinek obrazu, imię w `text-strong` w rozmiarze nagłówka, archetyp w `text-secondary`, linia obozu i rząd kontrolek „‹”, „›”, „Postać →”, „✕”; „W obozie nie ma nikogo.” stoi w `text-secondary`. Powód: nazwę czyta się najpierw (D-40).
 - Zanim obrazki dojdą i tam, gdzie płótna nie da się malować, pod płótnem stoi nieruchome tło lasu, a kontrolki i słowa zbliżenia działają. Powód: rysunek nie jest potrzebny, żeby wiedzieć, kto co robi.
 - Gdy kontrolka z fokusem znika z obrazu albo ze zbliżenia, fokus bierze kontrolka wybranej postaci, bez wybranej pierwszej, a przy pustym obozie sam obraz. Powód: reguła Focus does not fall to the page.
-- Wykrzyknik postaci, której praca stoi, stoi cały także w zbliżeniu, a strzałka wyboru tylko na całym obrazie. Powód: zbliżenie pokazuje jedną, wybraną postać, więc nie ma czego wskazywać.
+- W zbliżeniu z wykrzykników stoi tylko wykrzyknik wybranej postaci, i stoi cały, a strzałka wyboru tylko na całym obrazie. Powód: zbliżenie pokazuje też sąsiadów, a znak sąsiada czytałby się jak znak wybranej postaci, którą zbliżenie i tak trzyma na środku.
 - Szczegóły przedmiotu i objaśnienie plakietki zamyka zmiana zakładki i wyjście; otwarte „+ nowa postać” z imieniem trwa przy zmianie zakładki, przerysowaniu i wyjściu. Powód: ekran żyje całe życie strony.
 - Po „Zamknij” raportu z nieobecności fokus dostaje wybrana zakładka. Powód: zakładka nie ma nagłówka sekcji.
 - Karta postaci nie ma własnego tła i ma ramkę `control-border`; pod kursorem tło `highlight` przy tej samej ramce, bez tła, gdy urządzenie nie najeżdża. Powód: ramkę daje D-40, brak tła próg zielonej ramki (D-42).
@@ -1387,7 +1385,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Ramkę komórki temperatury znaczą `frame-warming` i `frame-cooling`, w grubości ramki przycisku, bez ruchu. Powód: obwódka fokusu jest grubsza i odsunięta (D-47).
 - Objaśnienie to akapit przepływu w `text-secondary` w rozmiarze szczegółu, ze słowami z `bodyExplanation`; które stoi otwarte, jest stanem komponentu, nie gry ani zapisu, z `aria-expanded`. Powód: stan widoku żyje w jego komponencie (D-407).
 - Napis ciosu stoi nieruchomo w prawym dolnym rogu karty zdrowia, pod paskiem, w `danger`, i tylko gaśnie. Powód: unoszący się zasłoniłby koniec paska albo wszedł na sąsiada (D-396).
-- Ruch wiersza daje sam CSS: TypeScript znaczy `data-standing` i `data-blow`, a ograniczenie ruchu czyta reguła `@media (prefers-reduced-motion: …)`. Powód: D-04 pozwala czytać to ustawienie w TypeScripcie tylko scenie.
+- Ruch wiersza daje sam CSS: TypeScript znaczy `data-standing` i `data-blow`, a ograniczenie ruchu czyta reguła `@media (prefers-reduced-motion: …)`. Powód: D-04 pozwala czytać to ustawienie w TypeScripcie tylko scenie i obrazowi obozu w Siedzibie.
 - Filtry kroniki mają czcionkę wspólnego przycisku, a lista i pusta kronika Geist Mono (D-46), zdanie pustej w `text-secondary`. Powód: filtr to przycisk, nie wpis; pusta jak puste listy Map (D-325).
 - Okno końca rzuca cień, choć menu i okienka nad ekranem go nie mają. Powód: stoi w miejscu ekranu, więc cień nie przyciemnia niczego pod ręką, a pasek menu nad nim trzyma próg D-42 przy brzegu cienia.
 - Wysokość okna końca ogranicza `max-height` w `vh`, w telefonie w `svh`. Powód: okno otwiera się przy stronie u góry, z paskiem adresu telefonu.

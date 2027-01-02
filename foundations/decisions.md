@@ -66,7 +66,9 @@ simulation only as an argument.
 The browser view draws the game only from the game state, the
 game's content data, the moment of the browser's clock, which it reads and passes to the
 simulation, the address of the page for the screen it shows (D-281), the system's setting for
-reduced motion for the scene (D-317), the width of the page area for the layout of a screen (D-396), the saver's sentence for the row of saving (D-208, D-407),
+reduced motion for the scene (D-317) and for the camp picture of Siedziba (D-1690), the width of
+the page area for the layout of a screen (D-396), the saver's sentence for the row of saving
+(D-208, D-407),
 and, for the scene and the chronicle, its previous reading of the game state and the events the
 simulation returned, for the chronicle also the player's acts on the copy with the copy before each
 act and after it (D-348),
@@ -92,24 +94,10 @@ page passes to the function that makes a new game, every save and every strict l
 - **Scope:** browser-view, build-tools, simulation
 - **Based on:** none
 - **Relations:** none
-- **Verification:** invariants: simulation-isolation · simulation-inputs · minute-span-split. tests:
-  the browser's source, the simulation's included, held in TypeScript files alone; a new game
-  holding the moment it is made with; each path of the page that makes a new game — an account with
-  no saved game state, a saved game state discarded whole, a conflict reload that finds no save and
-  the reset of the whole game — giving it the clock's reading, and a loaded game keeping its own
-  moment through the save and the load; the marker of a creature's blow in the health cell of the
-  body row read from the events of a simulation call, none at a first draw of the row, and the open
-  explanation of the body row kept in the state of its component through a new drawing of the map
-  run; which hints stood on the screen without yet counting as shown and which moments, once begun,
-  still last kept in a memory of the page, none of it in the game state, so that a reload starts it
-  over, a hint that stood standing again after the player leaves the screen of its place and
-  returns, and a hint that comes to count as shown handed to the simulation; an entering of the
-  screen Wiedza handed to a function of the simulation, and the plaques „nowe” and the dots of its
-  tabs through that visit drawn from the counts held before it, kept in the state of the screen's
-  own component; a carried game holding the moment of the carrying, and a restored game that of the
-  restore, also where the strict load took it. For whether the game runs in the browser, for the
-  shape of the simulation's functions that pass game time and for how the browser view uses the game
-  state, an agent compares the change with the part no invariant and no test holds:
+- **Verification:** invariants: simulation-isolation · simulation-inputs · minute-span-split. No
+  invariant and no test checks whether the game runs in the browser, the shape of the simulation's
+  functions that pass game time, how the browser view uses the game state and the memory of the
+  page for the hints of the tutorial. An agent compares a change with that part:
   - complies: a game screen that the build compiles into the page the browser loads; the
     simulation's function that passes real time to a map run taking the real time elapsed as an
     argument, which the browser view measures and passes in; the program editor of the browser view
@@ -178,7 +166,7 @@ the player returns to its place, which the hints shown in the game state do not 
 of the page holds it; held in the saved game, such facts would change its shape, which only another
 version of the save undoes. Accepted with it: a reload empties that memory, so a hint that did not
 yet count as shown stands again at the next start of its moment. A restored game takes a new moment because two games that came from one by a reset share a moment while each hands out the same next numbers, so a badge of one could stand beside a character of the other.
-*Rejected:* Godot — slower to work on with AI agents; it would become sensible if movement and
+*Rejected:* Godot — slower to work on with AI agents; it would become sensible if movement and For the system's setting for reduced motion read for the camp picture of Siedziba: unknown.
 collisions became the heart of the game's fun, and rebuilding the proof of concept on another
 engine later is easier and makes more sense; a browser view that draws from the game state
 and changes nothing in it — the player changes the game state from the browser view; loading
@@ -445,7 +433,7 @@ not import what is bundled; tests importing the bundle — they import single mo
 
 Besides the sources D-04 names, the browser view draws the game only from these memories, none of them in the game state or the save: for the mark beside the list „Program” and the number of a creature's record, the judgings and the record the browser remembers in its lasting storage for the signed-in account and the game (D-441); for the switch „Objaśnienia” in the header of the program, the legend of the colours of the rules and the descriptions under the cells of the pick, the setting of that switch, which the browser remembers in its lasting storage across reloads of the page (D-486); and the memories of the page: the folding of rule groups (D-294), the chronicle with the tab and the filter the player picks over it (D-339, D-346, D-383), the question „Zapisać, odrzucić, wrócić?” (D-324), whether the end-of-run window is open (D-371), the controls „Zacznij od nowa” and „Przywróć poprzedni zapis” of Programy, which stand by the previous-save privilege the page keeps from the account's answer (D-400, D-402, D-544) and, for what one screen alone shows, the state of that screen's own component (D-407). Among those memories of the page are also the ones D-1690 names for the camp picture of Siedziba and the one D-1691 names for its close-up.
 
-The scene also draws from the turns of a fight a function of the simulation computed from the game state, from which of them have had their time and from what moment the rest divide the time that is left, from where a thing it draws stands and how far its movement has gone, from which land of a journey its picture passes and how far that passage has gone, from whether its pictures have loaded, and from whether the browser can draw it.
+The scene also draws from the turns of a fight a function of the simulation computed from the game state, from which of them have had their time and from what moment the rest divide the time that is left, from where a thing it draws stands and how far its movement has gone, from which land of a journey its picture passes and how far that passage has gone, from whether its pictures have loaded, and from whether the browser can draw it. The camp picture of Siedziba (D-1690) also draws from whether its pictures have loaded and from whether the browser can draw it.
 
 - **Scope:** browser-view
 - **Based on:** none
@@ -456,7 +444,7 @@ The scene also draws from the turns of a fight a function of the simulation comp
 - **Origin:** none
 
 *Rationale:* A remembered judging can be made again at any moment at no cost to the character, so the browser keeps it beside the game state, in its lasting storage, and never in the save, whose limit costs the player's progress (D-441). The setting of the switch „Objaśnienia” is one for both screens and the browser keeps it, so the player sets it once (D-486). Whether the end-of-run window is open stays a memory of the page (D-371). The chronicle does not enter the save (D-339): putting the whole chronicle into the save would raise the version of the save, so a save in use would be lost with the programs in it (D-206), and would add the size of the chronicle to a save that is not sent above 64 KiB (D-207). That size was measured with the chronicle's own code fed with readings every 200 ms at pace 16, on 30 seeds for each variant, one character, in a game that already knew everything, so that no discovery was made in it: a map run of Las with a program of 17 rules went on to game minute 1670 as a median (341 to 1816) and gave a median of 227.5 entries and 16 990 bytes of raw JSON, at most 255 entries and 18 892 bytes, about 75 bytes an entry, and a map run of „Las — głębiej” with a fighting program and supplies from the chest a median of 118 entries and 8 822 bytes, at most 186 entries and 13 853 bytes. The measurement leaves out the player's changes to the copy of the program, discoveries and the paragraph of the last encounter, which the screen composes from the game state, and every map run in it ended in a death, none in a completion. Kept in the page's memory, the chronicle costs one more path in the code and its test: after a load it starts from the paragraph of the last encounter, built from the facts the saved state already holds (the creature, the minute of the attack, the result), and the entries before the load are gone. That choice rests on one thing nobody measured, how rarely a page is refreshed in the middle of a map run, and it is a hypothesis. A scene drawn frame by frame needs to know where its last frame stopped, which turns of a fight have had their time, whether it has the pictures to draw and whether the browser can draw them, and none of this is a state of the game.
-*Rejected:* the setting of the switch „Objaśnienia” named by no member, read as a setting of the browser view rather than something it draws the game from — the browser view would draw from a memory this list does not name, so its „only” would not be true; the chronicle in page memory with an empty chronicle after a load — after a refresh the player could not return to why the streak dropped, and the paragraph of the last encounter would no longer stand after a load, so the sentence of D-147 that it stands until another attack replaces it or „Restart” or „Zakończ” removes its map run would stop being true for a loaded map run; the whole chronicle in the save — the version of the save rises and the chronicle adds the size measured above to a save that is not sent above 64 KiB (D-207); the whole chronicle in the save capped at a number of entries, the oldest dropped — the sentence of D-338 that a manual map run keeps a chronicle of what happened in it would stop being true; raising the server's limit of 64 KiB for it — changes D-104 and D-207 and is work in the account server; for the turns of a fight: none considered; for the memories of the camp picture and of its close-up, what was weighed is unknown.
+*Rejected:* the setting of the switch „Objaśnienia” named by no member, read as a setting of the browser view rather than something it draws the game from — the browser view would draw from a memory this list does not name, so its „only” would not be true; the chronicle in page memory with an empty chronicle after a load — after a refresh the player could not return to why the streak dropped, and the paragraph of the last encounter would no longer stand after a load, so the sentence of D-147 that it stands until another attack replaces it or „Restart” or „Zakończ” removes its map run would stop being true for a loaded map run; the whole chronicle in the save — the version of the save rises and the chronicle adds the size measured above to a save that is not sent above 64 KiB (D-207); the whole chronicle in the save capped at a number of entries, the oldest dropped — the sentence of D-338 that a manual map run keeps a chronicle of what happened in it would stop being true; raising the server's limit of 64 KiB for it — changes D-104 and D-207 and is work in the account server; for the turns of a fight: none considered; for the memories of the camp picture and of its close-up, what was weighed is unknown; for the pictures of the camp picture, whether they have loaded and can be drawn: unknown.
 
 ### D-550 — What draws the scene of a map run?
 
