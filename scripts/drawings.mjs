@@ -163,10 +163,13 @@ async function writeDrawings(root, out) {
   compile(root);
   const load = (name) => import(new URL(`drawings/${name}.js`, staging).href);
   const { drawingsList, GAME_DRAWINGS } = await load("drawings-list");
-  const { heldPictures } = await load("clip-rows");
+  const { heldPictures, PRESENT_LABEL } = await load("clip-rows");
   const variants = readDrawingVariants(
     fileURLToPath(new URL("assets/sprite-variants/", root)),
-    knownParts(GAME_DRAWINGS, heldPictures(GAME_DRAWINGS)),
+    {
+      ...knownParts(GAME_DRAWINGS, heldPictures(GAME_DRAWINGS)),
+      presentLabel: PRESENT_LABEL,
+    },
   );
   await checkPicturesOfData(root, drawingsList(GAME_DRAWINGS, []));
   await bundle(root, staging, out);

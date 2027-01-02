@@ -63,6 +63,7 @@ import {
   clipCell,
   creatureRows,
   heldRows,
+  PRESENT_LABEL,
   signRows,
   spellRows,
 } from "./clip-rows.js";
@@ -268,7 +269,7 @@ export type DrawingCell = { label: string } & (
  * One motion of a figure, one movement of a character or a creature, one state of a thing, one picture
  * of a fight, one weapon or one background: the present drawing first. `kind` is
  * the kind of the group it belongs to, since a creature and a character share their motions' names and
- * not their tempos (D-600).
+ * not their tempos.
  */
 export type DrawingRow = {
   kind: DrawingKind;
@@ -289,7 +290,6 @@ export type DrawingGroup = {
   rows: DrawingRow[];
 };
 
-const PRESENT_LABEL = "obecny";
 const DUST_LABEL = "pył";
 /** How far above the ground line the dust of the page stands, so that its scraps clear the line. */
 const DUST_UP = 3;

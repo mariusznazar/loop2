@@ -75,7 +75,8 @@ export type ClipData = {
   };
 };
 
-const PRESENT_LABEL = "obecny";
+/** The label of the picture the game has now; the page's own cell for it stands in every row. */
+export const PRESENT_LABEL = "obecny";
 
 /** The column of the middle of the waiting mage's frame, where every clip stands. */
 const MIDDLE = SCENE.clearingX + SCENE.mageMiddle;
