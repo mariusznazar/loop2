@@ -138,7 +138,10 @@ function sameSpot(one: WindowSpot, other: WindowSpot): boolean {
 export type ReactTutorialWindowProps = {
   /** The screen the window stands over; the focus goes back to it, or to the element it holds, when the window closes. */
   home: HTMLElement;
-  /** The parts of the page out of reach while the window stands: the header and the block of the screens (D-529). */
+  /**
+   * The parts of the page out of reach while the window stands: the header and the block of the screens, all but
+   * the „Zamknij” of a sentence of a loss (D-529).
+   */
   outOfReach?: readonly HTMLElement[];
   /** The picture at the top of the window, such as the picture of a new part of the game (D-272). */
   picture?: ReactNode;
