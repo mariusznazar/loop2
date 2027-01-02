@@ -703,6 +703,48 @@ test("a report the account client throws or refuses leaves the error cancelled, 
   }
 });
 
+// D-356, D-207. Catches a refused packed save sent the way of an error nothing handled, which
+// would stop the game, or left with no line and no report.
+test("the first refusal of a packed save leaves one line and one report, shows no sentence and stops no change of the game", async () => {
+  // decision: D-356 "The page in the browser also sends such a report, and the game goes on, for the first refusal of a compressed save after it is loaded (D-207)."
+  await onPage(async ({ root, lines }) => {
+    const held = heldClient();
+    const sent = recordReports(held, lines);
+    const refused = {
+      kind: "failed",
+      packedRefusal: { status: 415, fitsPlain: true },
+    };
+    await startPage(held);
+    await held.answer("currentAccount", ACCOUNT);
+    await held.answer("loadSavedGame", saveOf(passing(), 4));
+    await press(buttonNamed(root, "Wznów"));
+    await settle();
+    const first = argsOf(held, "saveGame");
+    await held.answer("saveGame", refused);
+    assert.deepEqual(
+      argsOf(held, "saveGame"),
+      [first[0], { plain: true }],
+      "the same save, plain",
+    );
+    await held.answer("saveGame", { kind: "saved", revision: 5 });
+
+    await press(buttonNamed(root, "4×"));
+    await settle();
+    assert.equal(argsOf(held, "saveGame")[0].basedOn, 5, "the game goes on");
+    await held.answer("saveGame", { kind: "saved", revision: 6 });
+    const report = {
+      kind: "SaveRefusal",
+      code: "GZIP_415",
+      place: "view/plain-save-fallback.withPlainSaveFallback",
+    };
+    assert.deepEqual(sent, [{ ...report, written: 1 }]);
+    assert.deepEqual(lines(), [
+      `uncaught kind=${report.kind} code=${report.code} place=${report.place}`,
+    ]);
+    assert.deepEqual(alertTexts(root), []);
+  });
+});
+
 // --- the sentence ----------------------------------------------------------------------------
 
 // D-323, D-208. Catches a sentence that replaces the sentence of a

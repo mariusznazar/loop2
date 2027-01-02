@@ -1472,7 +1472,7 @@ test("a block committed through another connection before a save makes it store 
 
 // invariant: account-save-sqlite-store
 test("the stored game text holds at most 65 536 bytes, counted in UTF-8 bytes rather than characters, and a longer one changes nothing", async (t) => {
-  // decision: D-104 "The session cookie uses SameSite=Strict, and every state-changing route requires exactly the configured serialized HTTPS Origin and an application/json body with at most 64 KiB for the save route `PUT /api/saved-game` and at most 16 KiB for every other route, the reset route `POST /api/saved-game-reset` included, optional charset allowed and compressed inflation rejected, while the server stores at most 64 KiB of each player's saved game state"
+  // decision: D-104 "The session cookie uses SameSite=Strict, and every state-changing route requires exactly the configured serialized HTTPS Origin and an application/json body with at most 512 KiB, counted after unpacking, for the save route `PUT /api/saved-game`, as plain JSON or compressed with gzip, and at most 16 KiB for every other route, the reset route `POST /api/saved-game-reset` included, optional charset allowed, every other compression rejected and a compressed body rejected at every other route, while the server stores at most 64 KiB of each player's saved game state"
   // decision: D-112 "Accounts have an opaque random primary identifier"
   const { database, raw, account } = await fixture(t);
   // D-104: at most 64 KiB, 65 536 bytes, stored per player. "ż" is two bytes
@@ -2048,7 +2048,7 @@ test("the move, the reset and the privilege write touch only the account they na
 
 // invariant: previous-save-slot
 test("the table of previous saves holds at most 65 536 bytes of text, counted in bytes, a longer one changes nothing, and it goes with its account", async (t) => {
-  // decision: D-104 "The session cookie uses SameSite=Strict, and every state-changing route requires exactly the configured serialized HTTPS Origin and an application/json body with at most 64 KiB for the save route `PUT /api/saved-game` and at most 16 KiB for every other route, the reset route `POST /api/saved-game-reset` included, optional charset allowed and compressed inflation rejected, while the server stores at most 64 KiB of each player's saved game state and at most 64 KiB of the previous save of D-399"
+  // decision: D-104 "The session cookie uses SameSite=Strict, and every state-changing route requires exactly the configured serialized HTTPS Origin and an application/json body with at most 512 KiB, counted after unpacking, for the save route `PUT /api/saved-game`, as plain JSON or compressed with gzip, and at most 16 KiB for every other route, the reset route `POST /api/saved-game-reset` included, optional charset allowed, every other compression rejected and a compressed body rejected at every other route, while the server stores at most 64 KiB of each player's saved game state and at most 64 KiB of the previous save of D-399"
   // decision: D-399 "The previous save is a saved game state of the same form as the current one, with the version, the revision and the game as the server stored them, held to the limit of D-104 and removed only with its account"
   // decision: D-112 "Accounts have an opaque random primary identifier"
   const { database, raw, account } = await fixture(t);

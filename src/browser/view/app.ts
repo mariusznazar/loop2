@@ -41,6 +41,7 @@ import {
   type PageMemory,
   type PagePlaces,
 } from "./page-places.js";
+import { withPlainSaveFallback } from "./plain-save-fallback.js";
 import { mayRestoreAndStartAnew } from "./previous-save-access.js";
 import { RESET_HAPPENED } from "./previous-save-lines.js";
 import type { PageSentenceValue } from "./page-sentences.js";
@@ -564,7 +565,14 @@ export function startApp(
   const page: Page = {
     places,
     memory,
-    client,
+    // A packed save that is refused leaves a line and a report, and the game goes on (D-356).
+    client: withPlainSaveFallback(client, (status) =>
+      lastResort.note(
+        "SaveRefusal",
+        `GZIP_${status}`,
+        "view/plain-save-fallback.withPlainSaveFallback",
+      ),
+    ),
     address,
     scene: { host: sceneHost, stillPictures },
     lastResort,

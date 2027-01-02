@@ -1,5 +1,5 @@
 import express from "express";
-import type { Response, Router } from "express";
+import type { ErrorRequestHandler, Response, Router } from "express";
 import type { AccountRuntime } from "./configuration.js";
 import { writeEvent } from "./log-line.js";
 import { mayRestoreAndStartAnew } from "./previous-save-access.js";
@@ -12,6 +12,7 @@ import {
   signedInAccount,
   unauthenticated,
 } from "./route-answers.js";
+import { gameTextLimit, gameTextOf, storedTextOf } from "./saved-game-text.js";
 import { mutationGuards } from "./transport.js";
 
 // The routes of an account's saved game state and of its previous save.
@@ -20,10 +21,6 @@ const paths = {
   previousSavedGame: "/api/previous-saved-game",
   savedGameReset: "/api/saved-game-reset",
 };
-
-// The save route's body limit, which is also the most the server stores of one
-// player's game, in bytes (D-104).
-const savedGameLimit = 64 * 1024;
 
 // The account lacks the previous-save privilege (D-400). The answer is the same
 // whatever its previous save holds, so it tells nothing of the slot.
@@ -39,6 +36,23 @@ function previousSaveForbidden(response: Response): void {
 function saveTooLarge(response: Response): void {
   refuse(response, 413, "save-too-large", "Zapis gry jest za duży.");
 }
+
+// What the reading of a save's body refuses, answered with the save route's
+// own codes: a body over the limit, so that the game does not send it again and
+// again (D-208), and a gzip that is broken or cut short, which is the sender's
+// fault and leaves no line of a failure.
+const unreadableSave: ErrorRequestHandler = (
+  error,
+  _request,
+  response,
+  next,
+) => {
+  const { type, code } = error as { type?: unknown; code?: unknown };
+  if (type === "entity.too.large") saveTooLarge(response);
+  else if (code === "Z_DATA_ERROR" || code === "Z_BUF_ERROR")
+    invalidRequest(response);
+  else next(error);
+};
 
 // The body holds `version`, `basedOn` and `game`, each of the kind the save
 // route accepts, and besides them at most `afterRefusedLoad` as a boolean
@@ -86,11 +100,14 @@ export function savedGameRoutes(runtime: AccountRuntime | null): Router {
   );
   router.put(
     paths.savedGame,
-    ...mutationGuards(runtime.configuration.publicOrigin, savedGameLimit),
+    ...mutationGuards(runtime.configuration.publicOrigin, gameTextLimit, {
+      gzip: true,
+    }),
+    unreadableSave,
   );
 
-  // The stored text is the game's text as the server keeps it, embedded as it
-  // is: the server reads nothing inside it (D-07).
+  // The game's text is embedded as it is, unpacked where it is kept packed:
+  // the server reads nothing inside it (D-07).
   router.get(paths.savedGame, (request, response) => {
     const account = signedInAccount(runtime, request, response);
     if (!account) return;
@@ -99,13 +116,13 @@ export function savedGameRoutes(runtime: AccountRuntime | null): Router {
       .type("json")
       .send(
         saved
-          ? `{"save":{"version":${saved.version},"revision":${saved.revision},"game":${saved.game}}}`
+          ? `{"save":{"version":${saved.version},"revision":${saved.revision},"game":${gameTextOf(saved.game)}}}`
           : '{"save":null}',
       );
   });
 
   // The checks come in this order: the guards, the fields, the session, the
-  // size of the stored text, then one write that checks the block, the version
+  // size of the game's text and of its kept form, then one write that checks the block, the version
   // and the revision (D-104 for the guards, the fields and the size, D-435,
   // D-209 and D-210 for the write).
   router.put(paths.savedGame, (request, response) => {
@@ -126,14 +143,15 @@ export function savedGameRoutes(runtime: AccountRuntime | null): Router {
       invalidRequest(response);
       return;
     }
-    if (Buffer.byteLength(game, "utf8") > savedGameLimit) {
+    const kept = storedTextOf(game);
+    if (kept === null) {
       saveTooLarge(response);
       return;
     }
     const outcome = runtime.database.writeSavedGame(account.id, {
       version: fields.version,
       basedOn: fields.basedOn,
-      game,
+      game: kept,
       afterRefusedLoad: fields.afterRefusedLoad,
     });
     switch (outcome.outcome) {
@@ -164,7 +182,7 @@ export function savedGameRoutes(runtime: AccountRuntime | null): Router {
 
   // The previous save of the session's account, for an account with the
   // privilege (D-544). The privilege is read at this request, after the session.
-  // The stored text is embedded as it is, as GET /api/saved-game does (D-07).
+  // The game is given as GET /api/saved-game gives it (D-07).
   router.get(paths.previousSavedGame, (request, response) => {
     const account = signedInAccount(runtime, request, response);
     if (!account) return;
@@ -177,7 +195,7 @@ export function savedGameRoutes(runtime: AccountRuntime | null): Router {
       .type("json")
       .send(
         previous
-          ? `{"previous":{"version":${previous.version},"game":${previous.game}}}`
+          ? `{"previous":{"version":${previous.version},"game":${gameTextOf(previous.game)}}}`
           : '{"previous":null}',
       );
   });

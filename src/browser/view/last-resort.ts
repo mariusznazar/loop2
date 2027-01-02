@@ -5,8 +5,9 @@
  * itself, and writes one line of its own in the console: plain text with the kind and code of the
  * error and the place that handled it, never its message or its stack, which may quote what a save
  * or a request holds (D-252). A line written once is not written again until the page is
- * reloaded, so an error that comes back at every tick or every save leaves one line. Nothing here
- * runs when the module is imported.
+ * reloaded, so an error that comes back at every tick or every save leaves one line. The same
+ * line, with no stop of the game, is also written for a refusal the game goes on after (D-356).
+ * Nothing here runs when the module is imported.
  */
 
 /** The one sentence the player reads at an error nothing handled, in the role `warning` (D-323). */
@@ -50,6 +51,11 @@ export type LastResort = {
    * tells the page.
    */
   report(error: unknown, place: string): void;
+  /**
+   * Writes the line of a failure the game goes on after, such as a refused packed save, and passes
+   * its words on as `report` does, once for each line. The game is not told to stop (D-356).
+   */
+  note(kind: string, code: string, place: string): void;
   /** Stops listening to the window; the lines already written stay counted. */
   remove(): void;
 };
@@ -62,14 +68,18 @@ export function installLastResort(options: LastResortOptions): LastResort {
   const { target } = options;
   const written = new Set<string>();
 
-  function report(error: unknown, place: string): void {
-    const { kind, code } = errorWords(error);
+  function note(kind: string, code: string, place: string): void {
     const line = `uncaught kind=${kind} code=${code} place=${place}`;
     if (!written.has(line)) {
       written.add(line);
       console.error(line);
       options.onLine?.(kind, code, place);
     }
+  }
+
+  function report(error: unknown, place: string): void {
+    const { kind, code } = errorWords(error);
+    note(kind, code, place);
     options.onUncaught();
   }
 
@@ -85,6 +95,7 @@ export function installLastResort(options: LastResortOptions): LastResort {
   target.addEventListener("unhandledrejection", onRejection);
   return {
     report,
+    note,
     remove(): void {
       target.removeEventListener("error", onError);
       target.removeEventListener("unhandledrejection", onRejection);

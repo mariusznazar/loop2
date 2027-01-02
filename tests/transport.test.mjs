@@ -435,7 +435,7 @@ test(
   "mutation guards reject foreign origins, non-JSON and malformed bodies",
   { timeout: 20000 },
   async (t) => {
-    // decision: D-104 "The session cookie uses SameSite=Strict, and every state-changing route requires exactly the configured serialized HTTPS Origin and an application/json body with at most 64 KiB for the save route `PUT /api/saved-game` and at most 16 KiB for every other route, the reset route `POST /api/saved-game-reset` included, optional charset allowed and compressed inflation rejected"
+    // decision: D-104 "The session cookie uses SameSite=Strict, and every state-changing route requires exactly the configured serialized HTTPS Origin and an application/json body with at most 512 KiB, counted after unpacking, for the save route `PUT /api/saved-game`, as plain JSON or compressed with gzip, and at most 16 KiB for every other route, the reset route `POST /api/saved-game-reset` included, optional charset allowed, every other compression rejected and a compressed body rejected at every other route"
     // decision: D-104 "Missing, null, duplicate, malformed or foreign Origin and wrong media type are refused before mutation or password work, and Host or forwarded host headers never choose the expected origin"
     // decision: D-104 "Input is an object of expected fields with explicit type checks rather than coercion, and no cross-origin allowance or form-body alternative bypasses these guards"
     // decision: D-110 "Duplicate, list or malformed values are refused, and X-Forwarded-For, X-Real-IP, Forwarded and forwarded host values never select account authority, limiter identity or expected origin"
@@ -952,7 +952,7 @@ test(
   },
 );
 
-// The save route is a state-changing route with its own body limit, 64 KiB
+// The save route is a state-changing route with its own body limit, 512 KiB
 // (D-104); every other route keeps 16 KiB, which the case below checks on the
 // eight routes of guardedAccountPaths, while the reset route, which the list
 // leaves out, has it checked in its own case, and the four POST routes of the
@@ -961,7 +961,7 @@ const savedGame = "/api/saved-game";
 const savedGameReset = "/api/saved-game-reset";
 
 test(
-  "refused requests to the save route change no saved game state, and its body limit is 64 KiB where the others keep 16 KiB",
+  "refused requests to the save route change no saved game state, and its body limit is 512 KiB where the others keep 16 KiB",
   { timeout: 20000 },
   async (t) => {
     // invariant: account-mutation-request-guards
@@ -1017,7 +1017,7 @@ test(
         null,
         415,
       ],
-      ["compressed", { "Content-Encoding": "gzip" }, null, 415],
+      ["compressed with brotli", { "Content-Encoding": "br" }, null, 415],
       [
         "duplicate encoding",
         { "Content-Encoding": ["identity", "identity"] },
@@ -1025,7 +1025,7 @@ test(
         415,
       ],
       // The padding is the body's size less the frame of the other fields.
-      ["over 64 KiB", {}, padded(64 * 1024), 413],
+      ["over 512 KiB", {}, padded(512 * 1024), 413],
       ["empty body", {}, "", 400],
       ["broken body", {}, "{", 400],
       ["array body", {}, JSON.stringify([fields]), 400],
@@ -1073,7 +1073,7 @@ test(
     }
 
     // The limits: a body over 16 KiB is within the save route's limit and is
-    // saved; every body over 64 KiB is refused. Each of the eight routes of
+    // saved; every body over 512 KiB is refused. Each of the eight routes of
     // guardedAccountPaths refuses a body over 16 KiB (also in "refused
     // state-changing requests"); the reset route, not on that list, is checked
     // in its own case.
@@ -1110,10 +1110,10 @@ test(
         game: { p: "x".repeat(size - frame) },
       });
     };
-    // The body limit is 65 536 bytes: one byte more is refused, that many pass.
+    // The body limit is 524 288 bytes: one byte more is refused, that many pass.
     for (const [size, expected] of [
-      [64 * 1024 + 1, 413],
-      [64 * 1024, 200],
+      [512 * 1024 + 1, 413],
+      [512 * 1024, 200],
     ]) {
       const body = edge(size);
       assert.equal(Buffer.byteLength(body), size, "precondition: body size");
@@ -1412,7 +1412,7 @@ test(
   { timeout: 20000 },
   async (t) => {
     // invariant: account-mutation-request-guards
-    // decision: D-104 "The session cookie uses SameSite=Strict, and every state-changing route requires exactly the configured serialized HTTPS Origin and an application/json body with at most 64 KiB for the save route `PUT /api/saved-game` and at most 16 KiB for every other route, the reset route `POST /api/saved-game-reset` included, optional charset allowed and compressed inflation rejected"
+    // decision: D-104 "The session cookie uses SameSite=Strict, and every state-changing route requires exactly the configured serialized HTTPS Origin and an application/json body with at most 512 KiB, counted after unpacking, for the save route `PUT /api/saved-game`, as plain JSON or compressed with gzip, and at most 16 KiB for every other route, the reset route `POST /api/saved-game-reset` included, optional charset allowed, every other compression rejected and a compressed body rejected at every other route"
     // Fault: a state-changing route added to the application and left off
     // every guard case, which then guards it by nothing.
     const f = await fixture(t);
