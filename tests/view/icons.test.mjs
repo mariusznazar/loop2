@@ -773,6 +773,7 @@ const PACK_OF_SPRITE = {
   "bear-run.png": OWN_DRAWING,
   "berry-bush.png": OWN_DRAWING,
   "camp-clearing.png": "Pixel Crawler",
+  "camp-signs.png": OWN_DRAWING,
   "chest.png": "Pixel Crawler",
   "cook-body-parts.png": OWN_DRAWING,
   "cook-body.png": OWN_DRAWING,
