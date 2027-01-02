@@ -13463,7 +13463,7 @@ The first of the three clicks from Siedziba to a first map run (D-280) is the ma
 
 ### D-331 — How do the strip of a region and the circles of its maps look on the screen Mapy?
 
-On the strip of a region in the tab „Krainy” of the screen Mapy the maps of the region stand as circles on a dashed path over the picture of the region (D-272), in the order of the game maps' data (D-466) and placed by the game in a zigzag, one higher and the next lower, with no branch, so that the maps one map opens stand one after another. Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`, and the circle of an open map not yet solved, which waits, with its frame in `accent` and in it the icon of the creature that attacks on it, outlined in `accent` (D-325), or „●” in `accent` where none does; the name of the map stands under either on the picture, and a click or tap on either opens `#/mapy/{map}`. A map not yet opened stands on the strip as a padlock (D-149).
+On the strip of a region in the tab „Krainy” of the screen Mapy the maps of the region stand as circles on a dashed path over the picture of the region (D-272), in the order of the game maps' data (D-466) and placed by the game in a zigzag, one higher and the next lower, with no branch, so that the maps one map opens stand one after another. Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`, and the circle of an open map not yet solved, which waits, with its frame in `accent` and in it the icon of the first attacker the map's data give, outlined in `accent` (D-325), or „●” in `accent` where none does; the name of the map stands under either on the picture, and a click or tap on either opens `#/mapy/{map}`. A map not yet opened stands on the strip as a padlock (D-149).
 
 A strip longer than its area scrolls sideways, by the arrows at the heading of its region in the computer layout and by a drag in the phone layout, with a fade at each edge beyond which circles stand and the counter „jeszcze {n} →” of the circles beyond its right edge, and it opens scrolled to the first map of the region that waits. It opens so when the player enters the screen Mapy from another screen, and while the screen Mapy stands it stays where the player left it, a return by „← Mapy” included; the strip of a region where no map waits opens at the last solved map of the region, and at its start where none of its maps is solved.
 
@@ -14303,7 +14303,7 @@ After the notes of Otulina and before „bez ognia {n} min” the note under tem
 
 Each of the values — temperature, satiety, health and, where the row holds it (D-178), nature energy — stands in its cell as in
 loop: its name at the left and its number at the right on one line, a bar under them and its note
-under the bar, while the backpack stays a line with no bar. The bar of satiety is empty at 0 and
+under the bar. The bar of satiety is empty at 0 and
 full at 100, that of health full at the starting health and that of nature energy full at its cap,
 both from the game's data, each of them empty at 0. Temperature stands on a linear scale from
 30 °C at its left end to 41 °C at its right, whose track is three zones — chill from 30 to 35 °C,
@@ -14327,31 +14327,9 @@ whose explanation stands open and the cell under the pointer show the name of th
 - **Scope:** browser-view · simulation
 - **Based on:** none
 - **Relations:** derives from D-311 · derives from D-125
-- **Verification:** tests: each value of the body row in a cell of its own, its name at the left
-  and its number at the right on one line, a bar, or for temperature the scale, under them and its
-  note under the bar, the backpack a line with no bar; a note under temperature and under satiety,
-  none under health and nature energy and none in the line of its value; under temperature the first
-  that holds of „marznie” in `danger` below 35 °C, „przy ogniu” while a stick or a campfire burns on
-  the character's tile, „nie stygnie” on a map that does not cool the body, „otulina {n} min” under
-  Otulina, „otulina, {n} ciosów” with „Druga skóra” and „bez ognia {n} min”; under satiety „głoduje” in `danger` below 30 and „bez jedzenia {n} min” otherwise; {n} the whole
-  game minutes, rounded down, left until the body is chilled or starves, 0 at the threshold, for
-  Otulina the minutes left after the game minute just ended, 60 right after „Otul” has landed and 1
-  in the last but one; the minutes under temperature counted in the clothing the character wears, a
-  piece that breaks on the way counted only for the minutes it has left, and the note of a clothed
-  body reading „nie stygnie” on a map that does not cool the body; the notes standing from game
-  minute zero and after a death and a completion, on the state of the stopped game minute; the bars of satiety, health and nature energy empty at 0 and full at 100, at
-  the starting health and at the cap of the energy, from the game's data, each in the colour of its
-  value, also below its threshold; temperature on a scale of three zones from 30 to 41 °C, as wide as
-  5 : 4 : 2, with 37.0 °C inside the safe zone and the marker at the temperature now, at the left end
-  below 30 °C, with the zone it stands in named; the number of a value in `danger` below its
-  threshold, temperature below 35 °C, satiety below 30 and health below 35, and that of nature energy
-  never; the fill below its threshold pulsing, on the scale the marker with its zone, standing still
-  under the system's setting for reduced motion, the pulse going on while game time stands; the cells of
-  temperature, satiety, health and nature energy buttons, each opening the explanation of its value,
-  that of health framed in `control-border` as the others, through the real stylesheet; the name of
-  the open cell and of the cell under the pointer in `text-strong`, their background unchanged. For
-  the look of the notes and the height of the marker, an agent compares a change with the part no
-  test holds:
+- **Verification:** No invariant and no test checks the look of the notes and the height of the
+  marker, or the name of the open cell and of the cell under the pointer in `text-strong`. An agent
+  compares a change with that part:
   - complies: the notes under temperature and satiety in `text-secondary`, smaller than the values
     above them; the marker of the scale as high as the bar; a tunic with „ciepło” and 40 minutes of wear left giving „ciepłe ubranie 40 min” at the start of a map run
   - violates: a note in the size of its value; „bez ognia 79 min” in `text`; the marker of the scale
