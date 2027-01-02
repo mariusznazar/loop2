@@ -1,0 +1,3 @@
+{"jobs":[{"map":"forestWolfTrail","opener":false,"overlays":[{"MAPS":{"forestWolfTrail":{"attackers":[{"id":"wolf","chancePerMinute":0.172,"cooldownMinutes":40}]}}}]},
+{"map":"forestWolfTrail2","opener":true,"list":"forestWolfTrail","overlays":[{"MAPS":{"forestWolfTrail2":{"attackers":[{"id":"wolf","chancePerMinute":0.172,"cooldownMinutes":40}]}}}]},
+{"map":"forestWolfTrail","opener":true,"overlays":[{"MAPS":{"forestWolfTrail":{"attackers":[{"id":"wolf","chancePerMinute":0.172,"cooldownMinutes":40}]}}}]}]}
