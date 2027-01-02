@@ -1275,7 +1275,7 @@ Reguły, których nie mówi decyzja ani reguła ogólna:
 - Zanik pasa stoi przy lewej krawędzi pasa przewiniętego od początku i przy prawej, gdy za nią coś stoi; „jeszcze {n} →” liczy kółka, kłódki też, ze środkiem za prawą krawędzią, a przy zerze go nie ma. Powód: za krawędzią stoją kółka (D-331), a kłódka jest kółkiem.
 - Pas ma 200 px (telefon 180 px), góra strony mapy 180 px (120 px); większy obraz jest ucięty i wyśrodkowany w pionie, a dłuższy pas powtarza obraz w bok. Powód: wymiary poza D-43; obraz bez rozciągania i skali ułamkowej (D-389).
 - Kółka stoją co 140 px (telefon 96 px), skrajne 80 px (56 px) od końców ścieżki. Powód: geometria rysunku, którą D-43 zwalnia.
-- Kółko z nazwą to jeden odnośnik do `#/mapy/{map}`; ikona mapy, która czeka, to ikona pierwszego napastnika z danych mapy. Powód: jedna mapa to jeden cel klawiatury i czytnika (D-281, D-332).
+- Kółko z nazwą to jeden odnośnik do `#/mapy/{map}`. Powód: jedna mapa to jeden cel klawiatury i czytnika (D-281, D-332).
 - Czytnik czyta kółko na pasie i kółko stanu w listach jako „Rozwiązana”, „Rozwiązana przez kogoś innego” albo „Otwarta” (na pasie „Czeka”), nie jako „✓”, „●” albo „○”. Powód: znak jest obrazkiem (D-134, D-1014).
 - Przełącznik postaci to wspólne przyciski wybrane w grupie, w rzędzie, który się zawija, z obrazkiem przed imieniem; wybrany ma ramkę `selected` podwójnej grubości, jak wybrany kafelek postaci, a w telefonie odstępy i boki przycisków są węższe. Powód: tak rysuje makieta, a przycisk trzyma cel dotyku (D-396).
 - Zmiana wyboru nie przenosi fokusu: zostaje na wciśniętym przycisku. Powód: reguła Focus does not fall to the page.
