@@ -88,7 +88,7 @@ function createdKnowing(...names) {
 
 // Generation 1 and no resurrection of its own: the team's is shared (D-220).
 test("a character created with no archetype named joins the end of the team's list as an elemental mage, in the order of creation", () => {
-  // decision: D-192 "A character is described by traits, character skills and the predispositions of its archetype"
+  // decision: D-192 "A character is described by traits, character skills and the predispositions of its archetype and the resource its actions of a fight use up (D-1260)."
   // decision: D-192 "A number that acts in one action only belongs to the tree of that action's character skill, never to a trait"
   // decision: D-50 "Each character belongs to exactly one team and uses its chest, and a character has no chest of its own"
   // decision: D-54 "The characters of the team stand on its list in the order they were created"
@@ -161,7 +161,7 @@ const MAKING_TREES = ["weaponCrafting", "toolCrafting", "clothingCrafting"];
 test("a character created as a craftsman holds the three trees of making at zero and no enchanting, and a new mage holds no tree of making", () => {
   // decision: D-790 "Enchanting is a character skill among the predispositions of the mage: the mage enchants a piece of an item that the craftsman made, and what the enchantment gives stays with that piece."
   // decision: D-479 "The making and the use of an item grow the character skill of its kind — food „Jedzenie”, healing „Opatrywanie małych ran”, fuel „Wytwarzanie ogniska” and the use of a weapon „Walka bronią jednoręczną” — and the making of weapons, of tools and of clothing grows three character skills, one for each of these kinds, which stand among the predispositions of the craftsman and not of the mage."
-  // decision: D-192 "A character is described by traits, character skills and the predispositions of its archetype"
+  // decision: D-192 "A character is described by traits, character skills and the predispositions of its archetype and the resource its actions of a fight use up (D-1260)."
   const knowing = setProgram(withEdgeSolved(newKnowingGame()), EXPLORING).state;
   const crafted = createCharacter(knowing, "Ala", "craftsman").state;
   const skills = crafted.team.characters[0].skills;

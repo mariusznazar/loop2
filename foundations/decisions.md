@@ -8728,21 +8728,15 @@ A character skill grows by practice, which counts only its actions that ended in
 
 ### D-192 — What describes a character?
 
-A character is described by traits, character skills and the predispositions of its archetype. A number that acts in one action only belongs to the tree of that action's character skill, never to a trait.
+A character is described by traits, character skills and the predispositions of its archetype and the resource its actions of a fight use up (D-1260). A number that acts in one action only belongs to the tree of that action's character skill, never to a trait.
 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** tests: a created character holding its archetype, its traits and its character
-  skills, its traits holding carrying capacity alone. For a number that acts in one action belonging
-  to the tree of that action's character skill, an agent compares a change with the part no test
-  holds:
-  - complies: accuracy with a one-handed weapon added as a branch of that weapon's tree
-  - violates: a number that acts only in eating held at the archetype or at the action „Zjedz”
-    rather than as a branch of the tree of „Jedzenie”
+- **Verification:** none
 - **Origin:** none
 
-*Rationale:* numbers and what a character can say in a program are not alternatives: they are three roles. A trait acts always, so it may be a number without becoming a slider, provided it grows only where the challenge grows with it. A predisposition sets characters apart by access rather than size, so two characters with the same numbers and other predispositions need two different programs, neither better; that is the mechanism a second archetype, and a branching of archetypes, would require.
+*Rationale:* numbers and what a character can say in a program are not alternatives: they are three roles. A trait acts always, so it may be a number without becoming a slider, provided it grows only where the challenge grows with it. A predisposition sets characters apart by access rather than size, so two characters with the same numbers and other predispositions need two different programs, neither better; that is how the archetypes differ.
 *Rejected:* strength as a trait — all it would do is raise carrying capacity, which stands apart; accuracy as a trait of the character — it concerns one class of weapon; speed of learning as a trait — a multiplier on all growth; a trait as a number never raised — safe, but does nothing.
 
 ### D-193 — When and how much practice does an action add?
@@ -10448,7 +10442,7 @@ A rule with „Wędruj” names no thing and says where it goes, „Gdziekolwiek
 
 ### D-491 — How does a program rule join several conditions?
 
-The condition of a program rule and of a rule group is one condition of the closed list, or several conditions of the closed list joined by AND and OR, with brackets to any depth. The player builds such a condition from the closed list in the program editor and never types it as text. Conditions are chosen from a closed list, never written as expressions.
+The condition of a program rule and of a rule group is one condition of the closed list, or several conditions of the closed list joined by AND and OR, with brackets to any depth. The player builds such a condition from the closed list in the program editor. Conditions are chosen from a closed list, never written as expressions.
 
 A condition of several is a list with one connective, „wszystkie” for AND or „którykolwiek” for OR, each part of which is a condition of the closed list or another such list. A list within a list is a bracket, to any depth, and AND and OR do not mix at one level.
 
@@ -16524,7 +16518,7 @@ A program can be judged on every map open to the player, a map not yet solved in
 
 Where the trip plan of the program holds „Czekaj na komplet” (D-179), the character enters each of the twelve runs with the whole take list as the map and the backpack let it in, whatever the chest lacks, a missing piece of a kind kept piece by piece being a new one with the numbers of its kind, and the result says so and what the chest lacks today.
 
-Each of the twelve runs starts too with the gear the character has at the time of the judging, the gear the game keeps at the character outside a map run, the same for all twelve, and the judging takes nothing of it. Each of the twelve runs starts with the counts of blows the character holds (D-145) as they stand, the same for all twelve, and the judging changes none of them.
+Each of the twelve runs starts too with the gear the character has at the time of the judging, the gear the game keeps at the character outside a map run, the same for all twelve, and the judging takes nothing of it. Each of the twelve runs starts with the counts of blows the character holds outside a map run (D-145) as they stand, the same for all twelve, and the judging changes none of them.
 
 A judging runs a program with the functions it uses.
 
