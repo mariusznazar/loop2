@@ -1,0 +1,13 @@
+{
+  actions: 'explore',
+  conditions: 'always',
+  items: '',
+  creatures: '',
+  trees: '',
+  archetypes: 'elementalMage'
+}
+always,satietyBelow,eat,itemBelow,gather,walkTo,explore,wander,temperatureBelow,lightCampfire,walkToCampfire,craftCampfire
+fresh 289 unsolved index 77,91,94,116,120,127,133,160,163,215,297
+know 290 unsolved index 77,91,94,120,127,133,160,163,215,254
+fresh+satiety 291 unsolved index 77,91,94,120,127,133,160,163,215
+know-satiety 280 unsolved index 43,68,77,80,94,116,120,121,127,133,160,163,180,215,227,243,245,296,297,299
