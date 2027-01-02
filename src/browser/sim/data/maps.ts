@@ -732,7 +732,7 @@ export const ROWS = {
   // It is solved by a streak together with three beaten wolf attacks, not by the attacks alone as in the
   // predecessor game. The streak's length, 540, is a free number picked for this map; it matches Las — jar,
   // which opens it. The wolf keeps the numbers it has in every map (D-144), but its attacks come more
-  // often here than on any other map, so that the map is harder than Las — jar (D-448).
+  // often here than on Las — jar, so that the map is harder than that one (D-448).
   // It also asks for bandages in the backpack at the completion, so that each bandage either heals or counts
   // toward the goal and the player chooses. The things that heal, the bandage and the poultice, and what
   // they are made of, moss and herbs, do not go from the chest into a map run here: a store from the chest
@@ -850,8 +850,9 @@ export const ROWS = {
     completionText: "Las — jar III rozwiązany",
   },
   // The rungs of Las — wataha grow harder by the wolves, which come oftener and sooner, by the streak and
-  // by the number of attacks to beat. They stand after the line of Las — jar, the last map that Las — wataha
-  // opens (D-466), and play no part in the bandages of Las — matecznik, which they stand after.
+  // by the number of attacks to beat; Las — wataha II measures easier than Las — wataha all the same, an
+  // exception D-448 names. They stand after the line of Las — jar, the last map that Las — wataha opens
+  // (D-466), and play no part in the bandages of Las — matecznik, which they stand after.
   forestPack2: {
     opensAfter: "forestPack",
     layout: "packGround2",

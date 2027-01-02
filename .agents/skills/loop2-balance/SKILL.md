@@ -648,8 +648,8 @@ main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
 npm run --silent balance -- progression --saved "$main/.runs/pomiary/saved" --out .runs/<name>.md
 ```
 
-A full measurement is counted on GitHub and its file is copied into `.runs/pomiary/full/` (below,
-"A measurement on GitHub").
+A full measurement is counted on GitHub and its file, or the files of its groups, are copied into
+`.runs/pomiary/full/` (below, "A measurement on GitHub").
 
 ### Fingerprints
 
