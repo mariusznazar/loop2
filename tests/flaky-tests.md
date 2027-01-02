@@ -74,9 +74,8 @@ obciążenie nie wywołało porażki badanego testu.
 
 ## `tests/account-api.test.mjs`, „reportBrowserFailure posts the three words as one JSON POST to the report path, with no keepalive, same-origin credentials and no redirect”
 
-- **Porażka:** raz na `2 !== 1`, w sprawdzeniu `assert.equal(seen.length, 1)`, linia 1234
-  (przypadek zaczyna się w linii 1221), pod skrajnym, łączonym obciążeniem w uruchomieniach
-  wykonawcy kroku 18 poprzedniego cyklu.
+- **Porażka:** raz na `2 !== 1`, w sprawdzeniu `assert.equal(seen.length, 1)`, pod
+  skrajnym, łączonym obciążeniem w uruchomieniach wykonawcy kroku 18 poprzedniego cyklu.
 - **Przyczyna:** nieustalona. Test nie był badany.
 - **Co próbowano:** nic.
 - **Na co patrzeć:** który przypadek pada i czy obciążenie jest jedyną wspólną cechą.

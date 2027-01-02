@@ -33,8 +33,8 @@ responses.
 *Rationale:* Express supplies routing and JSON request parsing for the small account and save API
 without writing those HTTP mechanics in the project. It can also serve the built game if the
 serving-process choice keeps one Node process. Express and its separate TypeScript types add
-packages to update; the saved-state size limit and input checks still need to be designed with the
-API, and no default request-size limit is assumed to fit.
+packages to update; the saved-state size limit and the
+input checks are the project's own, since no default request-size limit is assumed to fit.
 *Rejected:* built-in `node:http` — avoids a framework package but leaves routing, body reading,
 size limits and error responses to the project; Fastify 5 — offers schema-based validation, but
 the project would write and maintain schemas and would need an additional package to serve static
@@ -200,8 +200,8 @@ among the sources — the entry would name a source the scene no longer draws fr
 
 ### D-05 — What serves the built game and account requests in the container?
 
-One Node.js process running Express 5 serves both the built game's static files and the `/api/`
-account and save routes in the loop2 container. An unmatched `/api/` request receives an API error,
+One Node.js process running Express 5 serves, in the loop2 container, both the built game's static
+files and the `/api/` routes: account, save, the owner panel and the report of a browser failure. An unmatched `/api/` request receives an API error,
 not the game's HTML page.
 
 - **Scope:** account-server, build-tools, deployment
@@ -214,8 +214,8 @@ not the game's HTML page.
 this choice adds no second server process or proxy configuration to the container. The application
 must set static-file and fallback rules carefully, including cache policy and a distinct error
 response for unmatched `/api/` requests. A later proxy can retain the public paths. The one serving
-process is the one in the loop2 container, and the `/api/` paths it serves are the account and save
-routes. The choice stands while serving the built files through Express stays
+process is the one in the loop2 container, and the `/api/` paths it serves are the routes of account, save, the owner panel and the report of a
+browser failure. The choice stands while serving the built files through Express stays
 easy to operate and the account API needs no process of its own.
 *Rejected:* Caddy in front of Express within the same container — provides a separate file server
 and proxy routing but adds another process to start, monitor and update, plus its configuration.
@@ -1447,14 +1447,13 @@ simulation goes through the same load as any save, so a change of the save's ver
 here. Playing does not bring an agent to the states where the pick of an action holds the verbs of
 combat and a bought branch, so without a built state it cannot check a new pick of actions; the early
 states are quick to reach by playing, a death on an empty program coming after 243 game minutes,
-about 15 seconds at 16× by calculation, and a solved map needs a tuned program that the repository
-does not hold. The built state is sent the way the game sends a save, so a check covers the real
+about 15 seconds at 16× by calculation; a reference program of the tests of the simulation also
+gives a state after a solved map. The built state is sent the way the game sends a save, so a check covers the real
 sign-in, session and save, and a new database for each check goes around the limit on new accounts,
 which the server keeps in its memory. Accepted with it: the script that builds the states changes
 together with the rules of the game, and fields set by hand may stop fitting. Lacks of the option
 chosen: it rested on a start over HTTPS that the repository had not held yet, since a server with
-accounts takes requests only over HTTPS and at the configured address, and the repository holds no
-program that solves a map. Risks taken,
+accounts takes requests only over HTTPS and at the configured address. Risks taken,
 each a hypothesis: a loaded save carries no events, so effects of the scene and the chronicle may
 stand empty until the game passes a stretch; a state built by the game's own code agrees with the
 game even where both are wrong; protection on a computer may block the script that makes a
@@ -1481,8 +1480,7 @@ lost at each new version, and the dearest to change later, though it alone check
 through the tunnel; the test server itself — it rests on how D-12 reads, which does not speak of the
 game through a public address, and it brings real mail at registration and limits on messages, the
 agent's data beside the operator's and saves lost as the operator's are, a loss accepted for the operator
-alone, and the operator's save then held none of these states; playing from a new game with no prepared data alone — time and tokens at each check, and
-every state after a solved map needs a tuned program that the repository lacks; a service worker
+alone, and the operator's save then held none of these states; playing from a new game with no prepared data alone — time and tokens at each check; a service worker
 answering from inside the page — a new dependency, a file served by the application and a change of
 the page's start, and the gaps of swapping the answer; a library for assembling states — an addition
 to the other ways and no way to the game, knowing no rule of it, so a state is still checked only
@@ -1691,9 +1689,9 @@ enforces; other test files have no limit.
 *Rejected:* a supervisor over the test stage reading the process tree from outside — a reader for
 each system, slower readings, a wrapper on two commands with a direct run of the test runner still
 bare, and a sum it cannot pin on one file, though it stays the way to go if tests not on an imitation
-need this; a limit of 1.5 GiB — a smaller worst case, but the largest file of tests, which peaked
-at 1076 MiB, would have only 1.4 times its peak as room, so with new screens healthy files risk
-being killed; a limit from the system — a Windows job object needs native code or a new package, and
+need this; a limit of 1.5 GiB — a smaller worst case, but the rejection rests on the
+peak of 1279 MiB that the largest file on an imitation had before its division: with new screens
+healthy files would risk being killed; a limit from the system — a Windows job object needs native code or a new package, and
 `ulimit` and cgroups hold only on Linux; `--max-old-space-size` — it did not stop the growth;
 `timeout` — it reads time, and at that rate the machine's memory goes first; the same thread
 preloaded through `NODE_OPTIONS` — it covers tests nobody asked it to and misses a direct run; the
@@ -1767,8 +1765,15 @@ A part of the full gate (D-77) runs the stages it holds in the same order and en
   - violates: the Node tests or the browser tests started beside the directories of Python tests or beside one another; two parts started at the same time on one computer; a later stage run after a build, a Node test or a Python test that failed
 - **Origin:** none
 
-*Rationale:* the Node tests take about one minute, so running them beside the directories of Python tests would save about that minute of a run (an estimate, not a measurement), at the price of a more complex gate and a more complex test of it, and of more memory at the peak, where two heavy directories that use Docker would run beside Node tests on a document imitation with a memory limit of their own; nobody has measured that peak. The figure of the gate's length, about 15 minutes, is the estimate for the directories at the same time; the full gate runs them at the same time (D-406). Accepted with it: the gate keeps that minute. The browser tests stand in the gate, since a check that waits for an agent to remember it does not hold a screen, and alone, since a browser that shares the processor with the Node tests fails more easily at random. The check of the instruction files stands last, after the foundation check, so that the two checks of the process the repository pins stand together at the end of the order and the gate keeps no second place for them. Parts at the same time on one computer would share its memory and processor as the stages would, while separate machines share neither.
-*Rejected:* the browser tests together with the Node tests — the run might not grow, but the browser shares the processor with several thousand tests, so random failures come more easily; a command of its own that an agent runs at a change of a screen — no time in the full gate, but it hangs on the agent's memory; the Node tests beside the directories of Python tests — about one minute gained of about 15, against a more complex gate and test of it and more memory at the peak, which nobody measured; the check of the instruction files at the start of the run, before the build — its result comes in seconds, but the checks of the process the repository pins would then stand in two places of the order; for the stages of a part, unknown.
+*Rationale:* on a developer's machine in December 2026 the stage
+of the Node tests took 191 to 205 s and peaked at 5.1 to 5.7 GiB of memory, and the gate took 17 to
+26 minutes, so running the Node tests beside the directories of Python tests would save over 3
+minutes of a run at most (an estimate, not a measurement), at the price of a more complex gate and a more complex test of it, and of more memory at the peak, where two heavy directories that use Docker would run beside Node tests on a document imitation with a memory limit of their own; that peak, now measured, speaks for keeping the stages apart.
+These measurements are the product's own, and their records are not open to a reader of the
+repository. The full gate runs the directories at the same time (D-406). Accepted with it: the gate
+keeps those minutes. The browser tests stand in the gate, since a check that waits for an agent to remember it does not hold a screen, and alone, since a browser that shares the processor with the Node tests fails more easily at random. The check of the instruction files stands last, after the foundation check, so that the two checks of the process the repository pins stand together at the end of the order and the gate keeps no second place for them. Parts at the same time on one computer would share its memory and processor as the stages would, while separate machines share neither.
+*Rejected:* the browser tests together with the Node tests — the run might not grow, but the browser shares the processor with several thousand tests, so random failures come more easily; a command of its own that an agent runs at a change of a screen — no time in the full gate, but it hangs on the agent's memory; the Node tests beside the directories of Python tests — over 3 minutes gained at most of a gate of 17 to 26 minutes, against a more complex gate and test
+of it and more memory at the peak; the check of the instruction files at the start of the run, before the build — its result comes in seconds, but the checks of the process the repository pins would then stand in two places of the order; for the stages of a part, unknown.
 
 ### D-406 — Does the full gate run the directories of Python tests one after another or at the same time?
 
@@ -1783,7 +1788,10 @@ The full gate runs the directories of Python tests at the same time, with no lim
 - **Origin:** none
 
 *Rationale:* the directories at the same time shorten the gate: three full runs with them so, on one computer of 32 GB as it was, with other work on it that no file of the repository records, took 18.3 to 19.6 minutes, while the gate with the directories one after another was measured earlier at 23 to 24 minutes on a slow computer and at 24.0 to 28.0 minutes with another cycle working beside it; that measurement is a note made on 2026-11-12 outside the repository, and the conditions of the two sets of runs are not alike. These measurements are the product's own, and their records are not open to a reader of the repository. What stood in the way of the directories at the same time was the start of Docker Desktop, which two of them began each for itself; it is begun once for the run now, as D-390 gives, and the tests that use Docker give the containers, images and volumes they make names with a random part, so that they do not meet by name. Accepted with it: the directories share the memory and the processor of the computer at the same time. In a part, the directories one after another add little, since the work of the gate is already divided between the parts so that they end at about the same time. Accepted with it: a failure in one directory of a part hides the result of the next until it is mended.
-*Rejected:* the directories one after another — a run of the whole gate takes 23 to 31 minutes against 18 to 20 minutes with the directories at the same time; for the order of the directories in a part, unknown.
+*Rejected:* the directories one after another — a run of the whole gate takes 23 to 31 minutes against 18 to 20 minutes with the
+directories at the same time, measured on an early version of the gate; later runs with the
+directories at the same time took from 17 min 8 s to 26 minutes, about 19 after the repair of pull
+request #228, and no new measurement of a run one after another exists; for the order of the directories in a part, unknown.
 
 ### D-413 — How does CI check a pull request into `main`?
 
@@ -1802,23 +1810,26 @@ The actions stand at the commits of their releases. A job that runs the one comm
 - **Origin:** none
 
 *Rationale:* a result of the one command counted on a machine other than the one the change was made on shows before the merge, whether the author ran it or not. The event `pull_request` runs the code of a request from outside in a job that holds no secret and reads only, so there is nothing for that code to read or write. The job's name stays because the rule of the repository that requires this check names it: a rename leaves the rule waiting for a check that never reports. The system is Linux because the game's containers are Linux containers: its image is built on Linux (D-263) and runs in a container (D-14), and the tests of containers build and run that image; this reason rests on the project's own setup. Docker is installed on the runner image of that system, so those tests can run instead of being skipped (D-390); GitHub on Linux is the final check: a full run on Windows is not required and may be absent for many changes, and the paths of Windows are checked only by the single tests run locally and by the work itself on the computer where it is made. With a shallow history, or with no `origin/HEAD`, the foundation check has nothing to compare the branch with and passes without comparing. A step that lets a failing run pass would leave the required check green whatever the one command ends with. A run ordered by hand shows the result of a branch before it has a pull request, without taking the computer the change is made on; its result has a name of its own because it tests the branch without `main`, which may have moved, so its pass says nothing of the state a merge brings. Accepted with it: a defect that only a full run on Windows would show can reach the main branch and stay there through many changes.
-*Rejected:* the event `pull_request_target` — the process the repository pins names `pull_request` and never `pull_request_target`, so that a request from outside cannot read a secret; a Windows machine, or both systems at once — the game's containers are Linux containers, which rests on the project's own setup, so a Linux machine is the one the tests of containers are made for; a full local run on Windows required for each change of the tools or of the deployment — 17 to 26 minutes more in the cycle of each such change, and an exception to the pinned process; every test only at the request to merge — the defects of many slices then show together at the end.
+*Rejected:* the event `pull_request_target` — the process the repository pins names `pull_request` and never `pull_request_target`, so that a request from outside cannot read a secret; a Windows machine, or both systems at once — the game's containers are Linux containers, which rests on the project's own setup, so a Linux machine runs the tests of containers without Docker Desktop; a full local run on Windows required for each change of the tools or of the deployment — 17 to 26 minutes more in the cycle of each such change, and an exception to the pinned process; every test only at the request to merge — the defects of many slices then show together at the end.
 
 ### D-414 — What does a Claude Code session of loop2 show at its start where `.the-way` is not at the commit the repository pins?
 
-At the start of a Claude Code session started in the repository root, the hook of `.claude/settings.json` compares the commit `.the-way` stands on with the commit the repository records for it, and prints nothing where they agree. Where they differ, or `.the-way` is not initialized, the hook warns the agent, in the context of the session, and the human, in a short message on the screen, each time with both commits and the repair command of the agent instructions, and it blocks nothing: the session starts and goes on as it does with no warning. The hook is a Node.js script, started by the same command on Windows, Linux and macOS, and it covers no session of Codex.
+At the start of a Claude Code session started in the repository root, the hook of `.claude/settings.json` compares the commit `.the-way` stands on with the commit the repository records for it, and prints nothing where they agree. Where they differ, or `.the-way` is not initialized, the hook warns the agent, in the context of the session, and the human, in a short message on the screen, each time with the pinned commit, what `.the-way` stands on, and the repair command of the agent instructions, and it blocks nothing: the session starts and goes on as it does with no warning. The hook is a Node.js script, started by the same command on Windows, Linux and macOS, and it covers no session of Codex.
 
 Where the check cannot run, because git fails inside the repository or the hook itself fails, the hook warns the agent and the human in the same two ways, with the reason and the repair command, and ends all the same with exit code 0. Apart from the case where the commits agree, it prints nothing only where there is nothing to compare with: git is missing, the folder the hook is installed in is no repository, or the repository pins nothing.
 
 - **Scope:** agent-workflow
 - **Based on:** claude-code-session-start-hook-output · claude-code-hook-exec-form
 - **Relations:** none
-- **Verification:** tests: the hook, started as `.claude/settings.json` declares it, printing nothing where the two commits agree, warning the agent and the human with both commits and the repair command where the submodule stands on another commit, is not initialized or has a checkout git cannot read, warning the agent and the human with the reason and the repair command where git fails inside the repository and where the hook itself fails, and ending with exit code 0 with nothing printed where git is missing, the folder the hook is installed in is no repository or the repository pins nothing. An agent compares a change with the part no test holds:
-  - complies: a change of the hook that keeps its output where the commits agree and where they differ, and its exit code 0; a session of Codex left to the memory of the agent
-  - violates: a hook that exits with code 2, prints `"continue": false` or any other output that stops a session, or runs only on one of the three systems; a hook that prints nothing where git fails inside a repository or where the script itself throws, which is what it prints where the commits agree; a second mechanism that warns a Codex session, added with no decision
+- **Verification:** No invariant and no
+  test checks that a checkout of `.the-way` that git cannot read gets the warning of one that is not
+  initialized, nor that the hook is the same on the three systems and covers no session of Codex. An
+  agent compares a change with these parts:
+  - complies: a change of the hook that keeps its output where the commits agree and where they differ, and its exit code 0; a session of Codex left to the memory of the agent; a hook that warns for a checkout of `.the-way` that git cannot read as for one that is not initialized
+  - violates: a hook that exits with code 2, prints `"continue": false` or any other output that stops a session, or runs only on one of the three systems; a hook that prints nothing where git fails inside a repository or where the script itself throws, which is what it prints where the commits agree; a second mechanism that warns a Codex session, added with no decision; a hook that prints nothing for a checkout of `.the-way` that git cannot read
 - **Origin:** none
 
-*Rationale:* the rule of the agent instructions that the process of the-way runs only on the commit the repository pins was kept by the memory of the agent alone, so a session on another commit worked on the wrong version with no signal. A warning given to the agent alone leaves the human to learn of a mismatch only if the agent writes about it, and one given to the human alone leaves the agent unaware, so the hook gives it to both. The hook only warns, because a mismatch is not always a problem, so the human decides what follows it, while the rule of the agent instructions to stop on a mismatch stays in force. A check that cannot run is no agreement, and silence is how the hook shows agreement, so a failure of the check is shown and never turned into that answer; silence stays only where there is nothing to compare, git missing or no submodule pinned, since a warning there would show at every start in a repository that has none. Node.js is already required by the repository and the same command starts it on all three systems, where Bash on Windows needs Git Bash and PowerShell is not installed on Linux and macOS by default. Measured once by the product's own agent, with Claude Code 2.1.325 on Windows, whose record is not open to a reader of the repository: a session started in a subdirectory of the repository did not run the hook of the root, so the hook reaches the sessions started in the root; accepted with it, the sessions started elsewhere get no warning. Accepted with it too: the sessions of Codex stay with the memory of the agent.
+*Rationale:* the rule of the agent instructions that the process of the-way runs only on the commit the repository pins was kept by the memory of the agent alone, so a session on another commit worked on the wrong version with no signal. A warning given to the agent alone leaves the human to learn of a mismatch only if the agent writes about it, and one given to the human alone leaves the agent unaware, so the hook gives it to both. The hook only warns, because a mismatch is not always a problem, so the human decides what follows it, while the rule of the agent instructions to stop on a mismatch stays in force. A check that cannot run is no agreement, and silence is how the hook shows agreement, so a failure of the check is shown and never turned into that answer; silence stays only where there is nothing to compare, git missing, no repository, or no submodule pinned, since a warning there would show at every start in a repository that has none. Node.js is already required by the repository and the same command starts it on all three systems, where Bash on Windows needs Git Bash and PowerShell is not installed on Linux and macOS by default. Measured once by the product's own agent, with Claude Code 2.1.325 on Windows, whose record is not open to a reader of the repository: a session started in a subdirectory of the repository did not run the hook of the root, so the hook reaches the sessions started in the root; accepted with it, the sessions started elsewhere get no warning. Accepted with it too: the sessions of Codex stay with the memory of the agent.
 *Rejected:* a hook for Windows alone — people who clone the public repository on Linux or macOS would see an error of the hook at every start of a session instead of the warning; a warning to the agent alone — the human learns of a mismatch only where the agent writes about it, which depends again on the memory of the agent; the warning in the sessions of Codex too — it needs a check first of whether Codex has a hook run at the start of a session, and where it has none the way drops out or the work grows by another mechanism; a block of the calls of the skills of the-way where the copy stands on another commit — it keeps the rule more strongly, but the human who owns the repository prefers a warning because a mismatch is not always a problem; a hook that blocks a commit and a push to `main` — the protection of the branch on GitHub does it better, and the human who owns the repository turns it on in the settings of the repository.
 
 ### D-417 — How does an agent operate the game as a player does?
@@ -1856,8 +1867,12 @@ form of Playwright on a stand-in page with a moving sprite, came about every ten
 caught an effect of 300 ms; that measurement is the product's own, and its record is not open to a
 reader of the repository. The fake clock of Playwright moves the game's clock but not motion made
 by CSS, so motion at the faster paces is judged in real time. A cropped picture of the scene costs
-far less than a picture of the whole screen, and a text read of the game is not cheaper than a
-screenshot of it. Lacks of the option chosen: its version is below 1.0 and leans on an alpha of
+far less than a picture of the whole screen, and a text read of the game is not automatically
+cheaper than a screenshot of it; this is an estimate from a calculation and not a measurement: by
+the formula of the model's documentation a picture of a screen of 1280 × 800 is about 1334 tokens
+and of a cut of the scene of 400 × 240 about 135, and a text read of the game of 5184 characters is
+about 1300 tokens at an assumed four characters a token. The calculation is the product's own, and
+its record is not open to a reader of the repository. Lacks of the option chosen: its version is below 1.0 and leans on an alpha of
 Playwright, a session with no window closes by itself after an hour, the text of a page shows no
 motion, and images cost tokens. Risks taken, each a hypothesis: a drag may catch a select list
 instead of a handle; an agent judging motion from a few frames may report that a scene works while a
@@ -1994,11 +2009,9 @@ public address different from `kantarion.bieda.it`. The existing loop container 
 
 *Rationale:* a separate instance exercises the new game's server and release path on the intended
 Mikrus host without disturbing the running loop game. The address can be chosen in the deployment
-task while keeping the separation fixed. Where the address of loop2 points is a remark of the
-operator's check of the Cloudflare panel on 2026-11-14, as the operator gave it: in the DNS of the zone
-`mariusznazar.com`, `loop2` has one record, a proxied CNAME to `<tunnel UUID>.cfargotunnel.com`, and
-no AAAA or A record; the zone has no Origin Rule and no Configuration Rule. That check does not read
-the address of the old game.
+task while keeping the separation fixed. Where the address of loop2 points is in the
+remark of the operator's check of the Cloudflare panel on 2026-11-14 that D-10 holds in its
+*Rationale*; that check does not read the address of the old game.
 *Rejected:* replacing the running loop container or using its public address — would interfere
 with the existing game and break the required separation.
 
@@ -2165,7 +2178,7 @@ the copy is a human's change.
 *Rationale:* what the key can run stays what a human installed, whatever a pushed commit holds. A
 warning rather than a refusal keeps a rollback to a commit older than the last change of the source
 possible. A stolen key can still redeploy an earlier commit of `main`; that is accepted while the
-test server is intended to hold only the operator's account before public account launch, even though an outsider can discover the address and register; the operator's count of 2026-11-13 found 5 accounts, none of another person. Code merged into `main`, its container build and service
+test server is intended to hold only the operator's account before public account launch, even though an outsider can discover the address and register; D-12 holds the operator's count of the accounts. Code merged into `main`, its container build and service
 definitions included, runs on the host with root's authority through the deployment, so it is
 trusted code and whoever can merge to `main` can act on the host; the trust boundary stays with the
 files that take in data the product does not trust.
@@ -2415,12 +2428,12 @@ Just before a deployment replaces the containers of the game, it appends the who
 - **Scope:** deployment, agent-workflow, account-server
 - **Based on:** docker-container-log-removal · docker-compose-recreate-removal · docker-local-log-driver-bound · logrotate-rotation-triggers · logrotate-rotation-count · mikrus-host-docker-compose-version · mikrus-host-logrotate-schedule · loop2-app-log-file-names · loop2-host-installed-copies-agree · https://docs.docker.com/engine/logging/configure/ — "Docker keeps the json-file logging driver (without log-rotation) as a default" · "Existing containers don't use the new logging configuration automatically"; read 2026-11-08 · https://docs.docker.com/engine/logging/drivers/json-file/ § max-size — "Defaults to -1 (unlimited)"; read 2026-11-08 · https://manpages.ubuntu.com/manpages/jammy/man5/journald.conf.5.html — "By default, only forwarding to syslog and wall is enabled"; read 2026-11-08 · https://grafana.com/pricing/ § Free — "14 day retention" · "Limited to 50 GB ingested per month"; read 2026-11-08 · https://grafana.com/docs/loki/latest/send-data/docker-driver/ § known issues — "the Docker daemon might wait forever if the container is stuck"; read 2026-11-08 · https://betterstack.com/pricing § Free Tier — "3 GB logs retained for 3 days"; read 2026-11-08 · https://grafana.com/docs/loki/latest/operations/storage/retention/ — "By default the `compactor.retention-enabled` flag is not set, so the logs sent to Loki live forever"; read 2026-11-08 · https://grafana.com/docs/loki/latest/setup/size/ — "This is only documented for microservices/distributed mode"; read 2026-11-08
 - **Relations:** derives from D-252 · derives from D-17 · derives from D-12
-- **Verification:** invariants: loop2-deploy-log-dump. tests: the append made after the build and before the new containers start, and by no deployment that stops before them, holding the whole log of the application and of the tunnel connector, with no `--tail`; both services of the Compose file on the `local` driver with no other logging option; one `logrotate` stanza for `/var/log/loop2-app.log`, weekly or sooner past 100 MiB, keeping four rotated files and naming no user. An agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: loop2-deploy-log-dump.  An agent compares a change with the part no invariant and no test holds:
   - complies: an agent looking for a failure from before the last deployment with a `grep` of the file whose output is bounded, keeping the newest lines, through the `mikrus` MCP server; a human's run of `account-block`, of `account-previous-save` or of `account-role` that appends only its JSON lines to the file
   - violates: the whole output of `account-block`, of `account-previous-save` or of `account-role`, addresses included, appended to the file; an agent that appends to, edits or rotates the file, or reads it whole with no bound
 - **Origin:** none
 
-*Rationale:* the log of a container goes with the container, and every deployment recreates both services, so without a copy a failure from before the last deployment leaves no trace for the agent that investigates it. Appending the log to a file on the host just before the replacement keeps it, costs nothing and depends on nothing about the server that this repository does not carry, except the file and its owner, which a human creates, and two things read once on the server on 2026-11-14, that `logrotate` has a daily schedule there (its timer is enabled with `OnCalendar=daily` and a daily cron entry exists; that is a schedule, not an observed run) and that its Compose is version v2.35.1, and the `local` driver and the rotation give both the running container's log and every copy an upper bound. The lines of `account-block`, of `account-previous-save` and of `account-role` go to the file because each command runs by `docker exec` and its lines reach only the terminal of whoever typed it; only their JSON lines go, since their other sentences may carry the email address of an account, which an agent reading a file that lives for weeks must not meet. The numbers of the rotation are chosen bounds, not measured needs; on 2026-11-14 the server holds the file and one rotated copy of it and no older generation. A failed append does not stop the deployment, since a full disk or a broken file would otherwise block the very deployment that repairs the game. Lacks of the option chosen: the copy covers only containers that a deployment through the installed deploy script replaces, and a container removed another way loses its log as before; the lines of the few seconds between the copy and the stop of the old container are lost; the record lies in two places, the running container in Docker's log and earlier generations in the file; a human installs the rotation configuration, creates the file with the owner of the deployment account and reinstalls the deploy script at every change of it; the lines of failures and events, with account identifiers, and the lines of `account-block`, of `account-previous-save` and of `account-role` live for weeks in a file that an agent reads, where they lived until the next deployment before; there is no search by query and no view in a browser, which Loki with Grafana would give. Risks taken, each a hypothesis: after a rotation the file may get root as its owner, or `logrotate` may refuse to rotate without a user to rotate as, and the copies then vanish silently; the compressed older generations are invisible to `tail` and `grep`; a human may append the whole output of `account-block`, of `account-previous-save` or of `account-role` once, addresses included; a container that crashes in a loop may swell the file to gigabytes before a rotation, stop deployments and take the disk of the old game and of foundryvtt; without a reinstalled deploy script there is no copy, and a rollback to an older commit lifts the bound of the `local` driver; the `accountId` and Node's default print with a stack at an error before the last-resort handler may live for weeks in the file an agent reads.
+*Rationale:* the log of a container goes with the container, and every deployment recreates both services, so without a copy a failure from before the last deployment leaves no trace for the agent that investigates it. Appending the log to a file on the host just before the replacement keeps it, costs nothing and depends on nothing about the server that this repository does not carry, except the file and its owner, which a human creates, and two things read once on the server on 2026-11-14, that `logrotate` has a daily schedule there (its timer is enabled with `OnCalendar=daily` and a daily cron entry exists; that is a schedule, not an observed run) and that its Compose is version v2.35.1, and the `local` driver and the rotation give both the running container's log and every copy an upper bound. The lines of `account-block`, of `account-previous-save` and of `account-role` go to the file because each command runs by `docker exec` and its lines reach only the terminal of whoever typed it; only their JSON lines go, since their other sentences may carry the email address of an account, which an agent reading a file that lives for weeks must not meet. The numbers of the rotation are chosen bounds, not measured needs; on 2026-11-14 the server holds the file and one rotated copy of it and no older generation. A failed append does not stop the deployment, since a full disk or a broken file would otherwise block the very deployment that repairs the game. Lacks of the option chosen: the copy covers only containers that a deployment through the installed deploy script replaces, and a container removed another way loses its log as before; the lines of the few seconds between the copy and the stop of the old container are lost; the record lies in two places, the running container in Docker's log and earlier generations in the file; a human installs the rotation configuration, creates the file with the owner of the deployment account and reinstalls the deploy script at every change of it; the lines of failures and events, with account identifiers, and the lines of `account-block`, of `account-previous-save` and of `account-role` live for weeks in a file that an agent reads, where they lived until the next deployment before; there is no search by query and no view in a browser, which Loki with Grafana would give. Risks taken, each a hypothesis: after a rotation the file may get root as its owner, and the copies then vanish silently; the compressed older generations are invisible to `tail` and `grep`; a human may append the whole output of `account-block`, of `account-previous-save` or of `account-role` once, addresses included; a container that crashes in a loop may swell the file to gigabytes before a rotation, stop deployments and take the disk of the old game and of foundryvtt; without a reinstalled deploy script there is no copy, and a rollback to an older commit lifts the bound of the `local` driver; the `accountId` and Node's default print with a stack at an error before the last-resort handler may live for weeks in the file an agent reads.
 *Rejected:* the default driver of Docker as it is — nothing to build, but the log dies at every deployment and grows without a bound unless the server's Docker setting says otherwise; the `local` driver with rotation alone — a few lines, but the log still lives only until the next deployment; the `journald` driver — a few lines and it survives a deployment, but nobody knows whether the server's journal is persistent or the driver works in an unprivileged LXC, the journal is shared with the whole server, so an agent would read the game's lines out of it only through a filter that is an agreement, and the Mikrus wiki's advice to vacuum it deletes the game's record too; the `syslog` driver — a few lines, about five weeks in the syslog shared with the whole server, read by an agent through the same kind of filter, and nobody knows whether `rsyslog` runs or the driver works in the LXC; the default driver set in the configuration of Docker's daemon — a change of the whole server and a restart of Docker, which stops the old game and foundryvtt too, and it covers only new containers; Grafana Cloud Logs — free for 14 days up to 50 GB a month, but the players' data at a foreign company, a plugin that can hang the shared Docker daemon or Alloy with root rights, a new secret (a change of D-13) and an agent's token outside D-12; Better Stack — free for 3 days, with the same costs as Grafana Cloud, with Vector running with root rights and an MCP server without a read-only mode; a Grafana Loki of its own on the server — a record without end until retention is set, and a service, its data and its updates on a shared server with memory nobody knows, which in the loop2 project breaks the invariant loop2-host-sharing, so it would stand outside the project, installed by a human.
 
 ### D-356 — How does the operator learn that the running game failed?
@@ -3602,7 +3615,7 @@ Players register and sign in with an email address and password. They can start 
 - **Origin:** none
 
 *Rationale:* a player can enter without waiting for a message, yet can later recover the account without asking the operator. The recovery link goes only to an address whose control was confirmed earlier. The account server must store password hashes, protect registration and login from abuse, and send email for confirmation and reset; a player who loses the password before confirming the address cannot use this recovery route. The choice is to be looked at again if email delivery repeatedly prevents account recovery or the password method no longer fits the player base.
-*Rejected:* password with operator-assisted recovery — requires human identity checks for public accounts; password with no recovery — loses access and saved progress after a forgotten password; email code at every login — depends on message delivery every time; WebAuthn passkeys — add key enrolment and loss recovery while the game's final domain is unsettled; external OpenID Connect — adds a login provider and account linking to its identity.
+*Rejected:* password with operator-assisted recovery — requires human identity checks for public accounts; password with no recovery — loses access and saved progress after a forgotten password; email code at every login — depends on message delivery every time; WebAuthn passkeys — add key enrolment and loss recovery; external OpenID Connect — adds a login provider and account linking to its identity.
 
 ### D-153 — Which service delivers account emails?
 
@@ -3625,7 +3638,7 @@ The account server sends email confirmation and password-reset messages from an 
 The account server composes and sends email confirmation and password-reset messages through Mikrus Outsider SMTP with Nodemailer 10. The SMTP connection must upgrade to TLS; sending fails when STARTTLS cannot be established.
 
 - **Scope:** account-server, build-tools
-- **Based on:** nodemailer-require-tls · Nodemailer documentation for the current 10 line, SMTP transport, `requireTLS` and `verify()` (https://nodemailer.com/, read 2026-10-04; https://nodemailer.com/smtp, read 2026-10-04) · published Nodemailer 10.0.14 manifest, built-in TypeScript types, Node support and no runtime dependencies (https://registry.npmjs.org/nodemailer/10.0.14, read 2026-10-04) · public npm download record for Nodemailer (https://api.npmjs.org/downloads/point/last-week/nodemailer, read 2026-10-04) · emailjs 5.0.3 documented client API and STARTTLS configuration (https://github.com/eleith/emailjs/blob/v5.0.3/README.md, read 2026-10-04) · emailjs 5.0.3 STARTTLS error-handling source (https://github.com/eleith/emailjs/blob/v5.0.3/src/connection.ts, read 2026-10-04) · Mikrus Outsider SMTP port 587 (https://wiki.mikr.us/outsider/, read 2026-10-04)
+- **Based on:** nodemailer-require-tls · Nodemailer documentation for the current 10 line, SMTP transport, `requireTLS` and `verify()` (https://nodemailer.com/, read 2026-10-04; https://nodemailer.com/smtp, read 2026-10-04) · published Nodemailer 10.2.1 manifest, built-in TypeScript types, Node support and no runtime dependencies (https://registry.npmjs.org/nodemailer/10.2.1, read 2027-01-02) · public npm download record for Nodemailer (https://api.npmjs.org/downloads/point/last-week/nodemailer, read 2026-10-04) · emailjs 5.0.3 documented client API and STARTTLS configuration (https://github.com/eleith/emailjs/blob/v5.0.3/README.md, read 2026-10-04) · emailjs 5.0.3 STARTTLS error-handling source (https://github.com/eleith/emailjs/blob/v5.0.3/src/connection.ts, read 2026-10-04) · Mikrus Outsider SMTP port 587 (https://wiki.mikr.us/outsider/, read 2026-10-04)
 - **Relations:** derives from D-153 · derives from D-01
 - **Verification:** invariants: account-email-nodemailer-starttls.
 - **Origin:** none
@@ -5182,7 +5195,7 @@ A new screen of the game is added as a module of its own, one entry in the regis
 
 The screen of the list of accounts, at `#/konta` for an account with the owner role (D-281), shows every account sorted by its email address, and for each account its address, its blocked state, its previous-save privilege and its role — the fields of `GET /api/owner/accounts`, `"email"`, `"role"`, `"blocked"` and `"previousSaveAllowed"`, and nothing more of an account. Each account has four buttons: „Zablokuj” and „Odblokuj”, which block and unblock it as D-137 gives, and „Nadaj uprawnienie do poprzedniego zapisu” and „Odbierz uprawnienie do poprzedniego zapisu”, which grant and revoke the privilege as D-400 gives; an account with the owner role has no „Zablokuj”. „Zablokuj” is a destructive button and opens a confirmation that says that the block ends the player's sessions in every browser and makes the links from emails useless, and that unblocking restores neither, and the other three operations act at once, with no confirmation.
 
-- **Scope:** browser-view, account-server
+- **Scope:** browser-view · account-server
 - **Based on:** none
 - **Relations:** derives from D-137 · derives from D-280 · derives from D-281 · derives from D-400 · derives from D-410
 - **Verification:** tests: the screen listing the accounts in the order the server gives them, each with its address, blocked state, privilege and role, and no „Zablokuj” at an account with the owner role; „Zablokuj” drawn as the destructive button; the click on „Zablokuj” sending nothing and opening the confirmation with its sentence, its confirmation sending the one request with the row's address and its withdrawal changing nothing; the other three buttons sending their one request at once with the address of the row; a button that waits for the server disabled and keeping its text; the list answered sorted by address with the four fields and nothing more.
@@ -11650,7 +11663,7 @@ speed control for tuning and earning — passivity goes, and with it the sense o
 requiring a safety guarantee across all seeds before earning — delays the earning loop and promises more
 than the player's first completion establishes; a waiting character setting off at once, the action begun being lost — one that waits briefly and often almost never ends anything at the camp.
 
-### D-240 — When and how is the time away computed?
+### D-240 — How is the time away computed for several characters?
 
 The catch-up takes place when the player returns and advances the missed game minutes of all the
 characters together, one game minute after another, within each game minute the characters in the
@@ -11741,7 +11754,7 @@ The loop clock runs also while no character is in an earning loop.
 
 - **Scope:** browser-view · simulation
 - **Based on:** none
-- **Relations:** derives from D-04 · derives from D-219 · derives from D-221 · derives from D-239 · derives from D-1002 · derives from D-1550
+- **Relations:** derives from D-04 · derives from D-190 ·  derives from D-219 · derives from D-221 · derives from D-239 · derives from D-1002 · derives from D-1550
 - **Verification:** invariants: catch-up-minutes · catch-up-death-moment. No invariant and no
   test checks that the first completion of the manual map run a reading brings is settled after the
   game minutes of the earning loops, or that the open game and the catch-up share one computation. An agent compares a change with the
@@ -18241,7 +18254,7 @@ The player gets these actions and conditions at the solving of „Las — głęb
 The browser may keep every file of the game but its page, `index.html`, and asks the server at each use whether the file it keeps is current, getting 304 with no body where it is. Such a file goes with `Cache-Control: private, no-cache` and the validator `ETag` that Express makes from the file's size and time. The page, also under `/`, every answer under `/api/` and every other answer with `no-store`, such as a 404 or a redirect, keep `Cache-Control: no-store`.
 
 - **Scope:** account-server, browser-view
-- **Based on:** send-file-entity-tag · etag-file-entity-tag · cloudflare-origin-cache-control
+- **Based on:** send-file-entity-tag · etag-file-entity-tag · cloudflare-origin-cache-control · cloudflare-private-response-caching
 - **Relations:** derives from D-10
 - **Verification:** tests: a file of the game, asked for with and without the metadata of the proxy, sent with `private, no-cache` and a validator, a repeated request with that validator answered 304 with no body, and after the file is written anew answered 200 with the new content; the page under `/` and under `/index.html`, and a missing file, sent with `no-store`.
 - **Origin:** none

@@ -279,7 +279,7 @@ The loop clock is the date, kept by the browser view apart from the game state, 
 
 A reading is one pass of the browser view in which it reads the browser's clock, passes the real time elapsed to the simulation where game time runs, and draws the screen from the game state it then holds, the previous reading being the pass before it.
 
-- **Not:** a command's output that an environment fact's Source quotes — the third form of `Source` in `.the-way/elements/environment-facts/template.md`
+- **Not:** a command's output that an environment fact's Source quotes — the form of `Source` that quotes a command, in `.the-way/elements/environment-facts/template.md`
 
 ## secondary action
 
@@ -327,7 +327,7 @@ An overlay is a file that changes the game's data in memory for the time of one 
 
 ## wall
 
-A map that asks for something new — an item, a spell or another idea of a program.
+A wall is a map that asks for something new that improves the result — an item, a spell or another idea of a program — as distinct from a map that brings a new rule into its solving condition (D-448).
 
 - **Not:** none
 

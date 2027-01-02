@@ -104,7 +104,7 @@ When the account and save server's listening address is already in use, the serv
 
 ## loop2-container-isolation
 
-The Compose file of loop2 names its own project and containers, mounts only the account volume of loop2, includes or extends no other file and shares no namespace, link, device, external network or external volume with another container, and neither that file nor the Dockerfile mounts the Docker socket or names the old loop instance.
+The Compose file of loop2 names its own project and containers, mounts no volume other than the account volume of loop2, includes or extends no other file and shares no namespace, link, device, external network or external volume with another container, and neither that file nor the Dockerfile mounts the Docker socket or names the old loop instance.
 
 - **Method:** test
 - **Rests on:** none

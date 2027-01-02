@@ -82,7 +82,7 @@ The part is the account and save server: it serves the built game, handles the H
 
 ## build-tools
 
-The part installs dependencies, runs the test gate and mutation analysis, checks code quality and types, checks the simulation's types under a configuration of their own, audits introduced dependency versions, builds and launches the application, launches the password measurement of a built application image and judges it, launches the restore trial of a decrypted database backup on the operator's computer, runs the balance instrument over a build of the game, starts the game on the developer's machine over HTTPS with a database made for that start, builds and serves the browser view's kitchen-sink page on the developer's machine, builds the browser view's drawings page and serves it on the developer's machine under `/rysunki/`, and starts Docker Desktop, where it is installed, for a test of the test gate that needs a Docker daemon when none answers. It drives the built game with its server in a real browser for the browser tests, with the measure of the layout of the skill `loop2-play`. It also joins the parts of the craftsman and those of the cook into the sprite files the game takes, with the picture code of the skill `loop2-scene-art`; for both it may depend on `agent-workflow`. It draws the still picture of each kind of place in `assets/sprites/`, from the built game and the colour of the sky of the token file, with the same picture code. It joins the parts of the mage into the sprite files the game takes, with that picture code too.
+The part installs dependencies, runs the test gate and mutation analysis, checks code quality and types, checks the simulation's types under a configuration of their own, audits introduced dependency versions, builds and launches the application, launches the password measurement of a built application image and judges it, launches the restore trial of a decrypted database backup on the operator's computer, runs the balance instrument over a build of the game, starts the game on the developer's machine over HTTPS with a database made for that start, builds and serves the browser view's kitchen-sink page on the developer's machine, builds the browser view's drawings page and serves it on the developer's machine under `/rysunki/`, and starts Docker Desktop, where it is installed, for a test the gate runs that needs a Docker daemon when none answers. It drives the built game with its server in a real browser for the browser tests, with the measure of the layout of the skill `loop2-play`. It also joins the parts of the craftsman and those of the cook into the sprite files the game takes, with the picture code of the skill `loop2-scene-art`; for both it may depend on `agent-workflow`. It draws the still picture of each kind of place in `assets/sprites/`, from the built game and the colour of the sky of the token file, with the same picture code. It joins the parts of the mage into the sprite files the game takes, with that picture code too.
 
 - **Files:** /package.json
   /package-lock.json
@@ -130,7 +130,7 @@ The part installs dependencies, runs the test gate and mutation analysis, checks
   tests/drawings-server.test.mjs
   tests/open-in-browser.test.mjs
   tests/invariants/test_sprite_file_content.py
-- **Depends on:** browser-view · simulation · account-server · balance-tools · product-foundation · agent-workflow
+- **Depends on:** browser-view · simulation · account-server · balance-tools · product-foundation · agent-workflow · deployment
 - **Trust boundary:** /package-lock.json
   scripts/audit_dependencies.py
   scripts/drawings.mjs
@@ -151,7 +151,7 @@ The part measures the balance of the game outside the browser: it runs the game'
 
 ## agent-workflow
 
-The part directs and records the work performed on this repository, and holds the workflows of GitHub Actions that run the one command of tests, on every pull request into `main` and where it is ordered by hand, on Linux, and that count the progression measurement of the balance instrument when it is ordered by hand. It also holds the skill to play the game, which composes the game state it plays from functions of the simulation; that is why it may depend on the simulation. It holds as well the skill to measure the balance of the game, which runs the balance instrument and reads the reference programs of the tests of the simulation; that is why it may depend on `balance-tools`.
+The part directs and records the work performed on this repository, and holds the workflows of GitHub Actions that run the one command of tests, on every pull request into `main` and where it is ordered by hand, on Linux, and that count the progression measurement of the balance instrument when it is ordered by hand. It also holds the skill to play the game, which composes the game state it plays from functions of the simulation; that is why it may depend on the simulation. It holds as well the skill to measure the balance of the game, which reads the reference programs of the tests of the simulation and runs the balance instrument; because it runs the instrument, it may depend on `balance-tools`.
 
 - **Files:** AGENTS.md
   CLAUDE.md
@@ -166,7 +166,7 @@ The part directs and records the work performed on this repository, and holds th
   src/browser/AGENTS.md
   .github/workflows/tests.yml
   .github/workflows/measure-progression.yml
-- **Depends on:** product-foundation · deployment · build-tools · simulation · balance-tools
+- **Depends on:** product-foundation · deployment · build-tools · simulation · balance-tools · browser-view
 - **Trust boundary:** .github/workflows/tests.yml
   .github/workflows/measure-progression.yml
 
@@ -225,7 +225,7 @@ may not.
 
 - **Files:** tests/invariants/loop2_invariant_support.py
   tests/invariants/source_lexer.py
-- **Depends on:** none
+- **Depends on:** product-foundation
 - **Trust boundary:** none
 
 ## External context
