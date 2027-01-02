@@ -12,6 +12,7 @@ import type {
   ArchetypeLayers,
   LayerPictures,
 } from "../sim/data/worn-things.js";
+import { PRESENT_LABEL } from "./clip-rows.js";
 import { lackedDrawings } from "../view/scene-figure.js";
 import type { LackedDrawing } from "../view/scene-figure.js";
 import type { Facing } from "../view/scene-memory.js";
@@ -98,7 +99,6 @@ export type MovementRow = {
 /** The column of the middle between the two places of a figure and the line it stands on. */
 export type Stands = { middle: number; line: number };
 
-const PRESENT_LABEL = "obecny";
 const PHASE_WORDS = { way: "w drodze", place: "na miejscu" } as const;
 
 /**

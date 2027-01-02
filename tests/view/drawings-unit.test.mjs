@@ -324,6 +324,7 @@ test("at a density that is no whole number the crop takes whole pixels and stays
 
 test("the stage gets the picture where the cell puts it, the warmth and nothing else of a scene", () => {
   // decision: D-600 "The page draws with the scene's own code"
+  // decision: D-600 "The drawings of the scene are those of its characters, creatures, things and backgrounds; the icons of the interface over the scene, and the frost, the glow of Otulina and the specks of light it draws with no picture, are none of them."
   const bench = setUp();
   bench.unit.choose({ landscape: MEADOW, hour: HOUR, warmth: 0.6 });
   const cell = sprite("fire", 3, {

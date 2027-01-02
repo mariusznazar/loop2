@@ -630,6 +630,7 @@ test("the page's account turning confirmed removes the sentence and the button",
 });
 
 test("an answer that comes while the menu is closed is there when the player opens it, and takes no focus", async () => {
+  // decision: D-157 "The sentence of a limit of D-105 also stands after a „Wyślij ponownie” that the limit of D-223 refuses."
   // decision: D-105 "Above either limit no message is sent and the player is told to try later, by the sentence of D-157 for a confirmation message"
   // decision: D-157 "Right after registration and after each sending asked for, the sentence in that place gives the outcome of the sending: „Wysłaliśmy odnośnik potwierdzający na <adres>.” in `text-secondary` when the message was sent, „Za dużo wiadomości."
   // decision: D-157 "Right after registration and after each sending asked for, the sentence in that place gives the outcome of the sending: „Wysłaliśmy odnośnik potwierdzający na <adres>.” in `text-secondary` when the message was sent, „Za dużo wiadomości. Spróbuj ponownie za godzinę.” above a limit of D-105, „Nie udało się wysłać wiadomości."

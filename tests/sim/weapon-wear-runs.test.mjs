@@ -474,7 +474,7 @@ function clubJudged(clubWear) {
 // Catches a judging whose runs start the club fresh, and one that writes the counts of a run back into
 // the character.
 test("a judging starts each of its twelve runs from the character's counts and changes none of them", () => {
-  // decision: D-439 "Each of the twelve runs starts with the counts of blows the character holds (D-145) as they stand, the same for all twelve, and the judging changes none of them."
+  // decision: D-439 "Each of the twelve runs starts with the counts of blows the character holds outside a map run (D-145) as they stand, the same for all twelve, and the judging changes none of them."
   // decision: D-145 "The wear of a weapon kept piece by piece counts at the piece, which keeps it wherever it stands, in the main hand, the backpack or the chest, and the piece breaks at the limit of blows of its own, leaving the main hand"
   const blow = ITEMS.club.weapon.damage;
   const health = CREATURES.wolf.health;

@@ -22,6 +22,10 @@ const game = withLocalGame(async () => {
   await player.putState(knownGame());
 });
 
+// A turn of the wheel takes the page down by this many px; the turns the test gives a page to move.
+const WHEEL_PX = 100;
+const WHEEL_TURNS = 5;
+
 /**
  * Scrolls the page to each height of `tops` in turn and gives, for each, the tabs the player then
  * sees, with the point a finger meets, and what lies over a tab where that is no part of it.
@@ -97,6 +101,25 @@ const pageEnd = (page) =>
       globalThis.document.documentElement.scrollHeight - globalThis.innerHeight,
   );
 
+/**
+ * Turns the wheel of the mouse over the page at its top, as a player does, until the page moves, and
+ * fails where it never does, as on a page locked against scrolling. A box under the mouse that scrolls
+ * by itself takes the first turns, so a turn that moves nothing is tried again.
+ */
+async function assertWheelScrolls(page, where) {
+  const middle = await page.evaluate(() => {
+    globalThis.scrollTo({ top: 0, behavior: "instant" });
+    return { x: globalThis.innerWidth / 2, y: globalThis.innerHeight / 2 };
+  });
+  await page.mouse.move(middle.x, middle.y);
+  for (let turn = 0; turn < WHEEL_TURNS; turn += 1) {
+    await page.mouse.wheel(0, WHEEL_PX);
+    await settled(page);
+    if ((await page.evaluate(() => globalThis.scrollY)) > 0) return;
+  }
+  assert.fail(`${where}: the page does not scroll under the wheel`);
+}
+
 /** Chooses each tab of the open screen, scrolls under it and taps every tab in sight. */
 async function scrollUnderTabs(page, kind) {
   const tabs = openTabs(page);
@@ -111,11 +134,12 @@ async function scrollUnderTabs(page, kind) {
     const end = await pageEnd(page);
     if (end <= 0) continue;
     long += 1;
+    const where = `${kind}, the tab ${index + 1}, phone layout`;
+    await assertWheelScrolls(page, where);
     const tops = Array.from({ length: Math.ceil(end / 40) }, (_, step) =>
       Math.min((step + 1) * 40, end),
     );
     const seen = await tabsScrolled(page, tops);
-    const where = `${kind}, the tab ${index + 1}, phone layout`;
     await assertBarInSight(page, where, tops, seen);
     // The first height at which each tab is covered; the rest of the way would repeat it.
     const covered = new Map();
@@ -152,9 +176,9 @@ async function enter(page, screen) {
   await goTo(page, screen);
 }
 
-// Catches a bar of tabs that scrolls away with the content, and the content of a screen lying over
-// its bar of tabs, where a tap meets the content.
-test("every screen longer than the window keeps each tab in sight on top and open to a tap as it scrolls", async () => {
+// Catches a bar of tabs that scrolls away with the content, a content of a screen lying over its bar
+// of tabs, where a tap meets the content, and a page that does not scroll under the wheel at all.
+test("every screen longer than the window keeps its bar of tabs on top and each tab open to a tap as the page scrolls", async () => {
   // decision: D-276 "The bar of tabs stays at the top of the window while the content under it scrolls."
   // decision: D-75 "Permanent tests in a real browser hold a chosen set of what the player meets: every screen opened and measured, a screen scrolled under its tabs, a rule dragged to another group, the focus after a change of the address, and a save whose answer was lost (D-209, D-211)."
   // decision: D-88 "Real browser events, focus and SVG rendering are checked manually after a change, save what the permanent tests in a real browser hold: the scrolling of a screen under its tabs, the dragging of a rule, the focus after a change of the address and the measure of the layout."

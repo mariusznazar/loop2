@@ -291,7 +291,6 @@ test("the success status of each call with an account body gives that account an
   }
 });
 
-// invariant: account-client-outcomes
 test("a success status other than the call's own is no success, whatever the body", async () => {
   // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   const message = '{"confirmationMessage":"sent"}';
@@ -329,7 +328,6 @@ test("a success status other than the call's own is no success, whatever the bod
   }
 });
 
-// invariant: account-client-outcomes
 test("a success status with a body that is not an account with string id and email is no success", async () => {
   // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   const bodies = [
@@ -430,7 +428,6 @@ test("register gives the confirmation message outcome it is told and nothing els
   assert.equal(missing.failure.kind, "unexpected");
 });
 
-// invariant: account-client-outcomes
 test("sendConfirmationMessage gives the outcome of a 200 answer and no other body is a success", async () => {
   // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   for (const outcome of ["sent", "limited", "failed"]) {
@@ -459,7 +456,6 @@ test("sendConfirmationMessage gives the outcome of a 200 answer and no other bod
   }
 });
 
-// invariant: account-client-outcomes
 test("an error status is a refusal carrying the server's code and message, even beside an account body", async () => {
   // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   // The texts are sample refusals of the server (src/server/account-routes.ts); the client must
@@ -576,7 +572,6 @@ test("an error status is a refusal carrying the server's code and message, even 
   }
 });
 
-// invariant: account-client-outcomes
 test("an error status without a known code is a refusal by status and shows none of the server's words", async () => {
   // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   for (const [status, body] of [
@@ -601,7 +596,6 @@ test("an error status without a known code is a refusal by status and shows none
   }
 });
 
-// invariant: account-client-outcomes
 test("a server that never answers, or stalls inside the body, ends in a timeout failure", async () => {
   // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   const quick = createAccountClient({ timeoutMs: 150 });
@@ -628,7 +622,6 @@ test("a server that never answers, or stalls inside the body, ends in a timeout 
   );
 });
 
-// invariant: account-client-outcomes
 test("a connection that fails before or inside the answer is a network failure, not a success", async () => {
   // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   respond = (request) => request.socket.destroy();
@@ -723,8 +716,8 @@ test("a redirect of the saved-game routes is not followed, so nothing is sent to
 });
 
 // invariant: saved-state-http-exchange
-// invariant: account-client-outcomes
 test("loadSavedGame gives the save exactly as received, or null for an account with none", async () => {
+  // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   // decision: D-204 "It loads its account's saved game state with `GET /api/saved-game`, whose success answers either that saved game state with the version of its shape and its revision or that the account has none"
   respond = (_request, response) => reply(response, 200, saveJson);
   assert.deepEqual(await within(client().loadSavedGame(), "save"), {
@@ -742,7 +735,6 @@ test("loadSavedGame gives the save exactly as received, or null for an account w
   });
 });
 
-// invariant: account-client-outcomes
 test("loadSavedGame is no success for another status or for a body that is not exactly save, null or version, revision and game", async () => {
   // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   const game = '{"a":1}';
@@ -789,7 +781,6 @@ test("loadSavedGame is no success for another status or for a body that is not e
   }
 });
 
-// invariant: account-client-outcomes
 test("loadSavedGame turns an error status into a refusal, a dead connection and a silent server into unreachable", async () => {
   // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   respond = (_request, response) =>
@@ -832,8 +823,8 @@ test("loadSavedGame turns an error status into a refusal, a dead connection and 
 });
 
 // invariant: saved-state-http-exchange
-// invariant: account-client-outcomes
 test("saveGame answers saved with the new revision for a 200 with exactly a revision", async () => {
+  // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   respond = (_request, response) => reply(response, 200, '{"revision":1}');
   assert.deepEqual(await within(client().saveGame(submission), "first"), {
     kind: "saved",
@@ -846,7 +837,6 @@ test("saveGame answers saved with the new revision for a 200 with exactly a revi
   });
 });
 
-// invariant: account-client-outcomes
 test("saveGame maps each documented refusal to its own outcome", async () => {
   // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   for (const [status, code, kind] of [
@@ -865,7 +855,6 @@ test("saveGame maps each documented refusal to its own outcome", async () => {
   }
 });
 
-// invariant: account-client-outcomes
 test("saveGame reports every other answer as a failure, also a refusal status under another code", async () => {
   // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   for (const [status, body] of [
@@ -908,7 +897,6 @@ test("saveGame reports every other answer as a failure, also a refusal status un
   }
 });
 
-// invariant: account-client-outcomes
 test("saveGame reports a dead connection as a network failure and silence or a stalled body as a timeout", async () => {
   // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   respond = (request) => request.socket.destroy();
@@ -1013,7 +1001,6 @@ async function withInheritedKey(key, value, run) {
   }
 }
 
-// invariant: account-client-outcomes
 test("an answer is no success when a key it must hold is only inherited, or when it holds an own __proto__ beside its keys, and a refusal whose code is only inherited shows no code and no words of the server", async () => {
   // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   respond = (_request, response) =>
@@ -1120,8 +1107,8 @@ test("a redirect of the previous-save routes is not followed, so nothing is sent
   assert.deepEqual(elsewhereSeen, []);
 });
 
-// invariant: account-client-outcomes
 test("loadPreviousSavedGame gives the previous save as received, or null for an account with none", async () => {
+  // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   respond = (_request, response) =>
     reply(
       response,
@@ -1139,7 +1126,6 @@ test("loadPreviousSavedGame gives the previous save as received, or null for an 
   });
 });
 
-// invariant: account-client-outcomes
 test("loadPreviousSavedGame is no success for another status or for a body that is not exactly previous, null or version and game", async () => {
   // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   const game = '{"a":1}';
@@ -1183,7 +1169,6 @@ test("loadPreviousSavedGame is no success for another status or for a body that 
   }
 });
 
-// invariant: account-client-outcomes
 test("loadPreviousSavedGame turns the refusals, a dead connection and a silent server into failures", async () => {
   // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   respond = (_request, response) =>
@@ -1247,8 +1232,8 @@ test("loadPreviousSavedGame turns the refusals, a dead connection and a silent s
   );
 });
 
-// invariant: account-client-outcomes
 test("resetSavedGame is a success only for 204, with no body", async () => {
+  // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   respond = (_request, response) => response.writeHead(204).end();
   assert.deepEqual(await within(client().resetSavedGame(), "204"), {
     ok: true,
@@ -1256,7 +1241,6 @@ test("resetSavedGame is a success only for 204, with no body", async () => {
   });
 });
 
-// invariant: account-client-outcomes
 test("resetSavedGame turns the refusals, a dead connection and a silent server into failures", async () => {
   // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   respond = (_request, response) =>
@@ -1358,7 +1342,6 @@ test("reportBrowserFailure posts the three words as one JSON POST to the report 
 });
 
 // invariant: browser-failure-report
-// invariant: account-client-outcomes
 test("reportBrowserFailure gives a failure, never a throw, for a redirect, a dead connection, a refusal and an answer that is no 204", async () => {
   // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   const target = `http://127.0.0.1:${elsewhere.address().port}/api/browser-failure`;
@@ -1538,8 +1521,8 @@ test("the role of an account is owner only for the exact word owner, and any oth
 
 // invariant: account-client-requests
 // invariant: loop2-shared-public-origin
-// invariant: account-client-outcomes
 test("listAccounts sends a bodiless GET to the owner list path and gives each entry with its four fields, an empty list included", async () => {
+  // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   // decision: D-411 "The screen of the list of accounts, at `#/konta` for an account with the owner role (D-281), shows every account sorted by its email address, and for each account its address, its blocked state, its previous-save privilege and its role"
   respond = (_request, response) =>
     reply(response, 200, JSON.stringify({ accounts: ownerPanelAccounts }));
@@ -1558,8 +1541,8 @@ test("listAccounts sends a bodiless GET to the owner list path and gives each en
   });
 });
 
-// invariant: account-client-outcomes
 test("listAccounts is no success for an entry that is not exactly email, role, blocked and previousSaveAllowed", async () => {
+  // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   // decision: D-411 "The screen of the list of accounts, at `#/konta` for an account with the owner role (D-281), shows every account sorted by its email address, and for each account its address, its blocked state, its previous-save privilege and its role"
   const entry = {
     email: "a@x.pl",
@@ -1624,8 +1607,8 @@ test("listAccounts is no success for an entry that is not exactly email, role, b
   assert.equal(created.failure.status, 201);
 });
 
-// invariant: account-client-outcomes
 test("listAccounts turns a refusal into a refusal with its known code, and a dead or silent server into a failure", async () => {
+  // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   // decision: D-411 "The screen of the list of accounts, at `#/konta` for an account with the owner role (D-281), shows every account sorted by its email address, and for each account its address, its blocked state, its previous-save privilege and its role"
   respond = (_request, response) =>
     reply(
@@ -1661,8 +1644,8 @@ test("listAccounts turns a refusal into a refusal with its known code, and a dea
 
 // invariant: account-client-requests
 // invariant: loop2-shared-public-origin
-// invariant: account-client-outcomes
 test("each operation posts the address alone as JSON to its owner route and gives the outcome word the server answers", async () => {
+  // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   // decision: D-411 "Each account has four buttons: „Zablokuj” and „Odblokuj”, which block and unblock it as D-137 gives, and „Nadaj uprawnienie do poprzedniego zapisu” and „Odbierz uprawnienie do poprzedniego zapisu”, which grant and revoke the privilege as D-400 gives; an account with the owner role has no „Zablokuj”."
   for (const [name, path, words] of panelOperations) {
     for (const word of words) {
@@ -1683,8 +1666,8 @@ test("each operation posts the address alone as JSON to its owner route and give
   }
 });
 
-// invariant: account-client-outcomes
 test("an operation is no success for an outcome word outside its eight, for a body of other fields, or for another status", async () => {
+  // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   // decision: D-411 "Each account has four buttons: „Zablokuj” and „Odblokuj”, which block and unblock it as D-137 gives, and „Nadaj uprawnienie do poprzedniego zapisu” and „Odbierz uprawnienie do poprzedniego zapisu”, which grant and revoke the privilege as D-400 gives; an account with the owner role has no „Zablokuj”."
   const bodies = [
     '{"outcome":"made-owner"}',
@@ -1725,8 +1708,8 @@ test("an operation is no success for an outcome word outside its eight, for a bo
   }
 });
 
-// invariant: account-client-outcomes
 test("each operation turns the owner refusals and the session refusal into refusals with their codes, and a dead or silent server into a failure", async () => {
+  // decision: D-117 "A browser API client sends its requests to relative `/api/` paths and follows no redirect, reports a success only for its request's own success status with a well-formed body, reports every other answer, a failed connection and an answer not complete within its time limit as a typed failure"
   // decision: D-411 "Each account has four buttons: „Zablokuj” and „Odblokuj”, which block and unblock it as D-137 gives, and „Nadaj uprawnienie do poprzedniego zapisu” and „Odbierz uprawnienie do poprzedniego zapisu”, which grant and revoke the privilege as D-400 gives; an account with the owner role has no „Zablokuj”."
   for (const [name] of panelOperations) {
     for (const [status, code, message] of [

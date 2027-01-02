@@ -3,10 +3,10 @@
 // entries, on jsdom through tests/view/page-document.mjs (D-264). jsdom counts every focused element
 // as `:focus-visible` and ignores the option `focusVisible` of `focus()`, so these cases prove what
 // the view asks of the platform, never the ring a browser draws: that the container of the screen
-// draws no ring unless the keyboard moved the focus, and that the ring of a control the keyboard
-// reached stays, is checked in the browser (D-88). The one `:focus-visible` rule of the stylesheet
-// draws every ring, as the invariant browser-view-focus-outline holds, so a container whose focus
-// the browser does not count as visible draws none.
+// draws a ring only where the control that held the focus showed one, and that the ring of a control
+// the keyboard reached stays, is checked in the browser (D-88). The one `:focus-visible` rule of the
+// stylesheet draws every ring, as the invariant browser-view-focus-outline holds, so a container
+// whose focus the browser does not count as visible draws none.
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { mock, test } from "node:test";
 import { createCharacter, newGame } from "../../dist/browser/sim/game.js";
@@ -143,7 +143,7 @@ test("the address opening a screen from the body focuses its container with no r
 
 // Catches the container taking the focus with no ring after a move from a control that shows its
 // own ring, which is how the keyboard's move looks, and where the ring of the screen is wanted.
-test("the address opening a screen from a control that shows its ring leaves the ring to the browser", async () => {
+test("the address opening a screen from a control that shows its ring asks for the ring", async () => {
   await onPage(async () => {
     const { view, address } = await viewAt("#/");
     const record = recordFocus();

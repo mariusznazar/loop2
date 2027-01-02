@@ -1,13 +1,13 @@
 // The look of the top of the world area of the screen of a map run (D-334, D-335, D-320, D-337, D-349,
 // D-396): the frame „Teraz / Potem” as a grid, the words of its two rows, the bar of „Teraz” and its
-// smooth growth, the one height of „Teraz”, the cards of the body row and the badge over the mage's
+// smooth growth, the one height of „Teraz”, the cards of the body row and the badge over the character's
 // head. The world area is drawn on jsdom through tests/view/page-document.mjs (D-264) with the game's
 // stylesheets in the document, and a case reads the stylesheet's own rules for the element it draws,
 // outside any `@media` of a feature, inside the block of the phone layout or of a setting for motion:
 // jsdom lays nothing out and runs no animation, so what the player sees at 1280 px and at 360 px is the
 // walk's (D-87, D-88; styleguide rule "A change is checked in both layouts"). Every comparison is of
 // plain data or of a handful of words (D-268). The scene's host is one of the test's own, which draws, so
-// the badge stands over the mage's head.
+// the badge stands over the character's head.
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { declared } from "./stylesheet-rules.mjs";
 import { gameStylesheetText } from "./game-stylesheets.mjs";
@@ -180,7 +180,7 @@ test("the place of the scene in the phone layout reaches out over the padding of
 
 // --- the bar of „Teraz” -----------------------------------------------------------------------------
 
-// Catches the fill in the colour of the bar over the mage's head, a track not in highlight, a thickness
+// Catches the fill in the colour of the bar over the character's head, a track not in highlight, a thickness
 // that is not two widths of a bar, ends that are not rounded by a width of a bar and a width of the fill
 // that is not its share.
 test("the bar of Teraz is two widths of a bar thick with ends rounded by a width, its fill in running on a track in highlight as long as its share", async () => {
@@ -199,7 +199,7 @@ test("the bar of Teraz is two widths of a bar thick with ends rounded by a width
   });
 });
 
-// Catches a bar of „Teraz” that jumps where the bar over the mage's head grows smoothly, one that
+// Catches a bar of „Teraz” that jumps where the bar over the character's head grows smoothly, one that
 // grows smoothly under the setting for reduced motion, and one that grows over another time than the
 // bar over the head, so that the two bars of one action, both on the screen, would part.
 test("the bar of Teraz grows between the readings of the clock as the bar over the head does and jumps at them under reduced motion", async () => {
@@ -360,14 +360,14 @@ test("the four cards of the body row stand in one line on a computer and in two 
   });
 });
 
-// --- the badge over the mage's head --------------------------------------------------------------------
+// --- the badge over the character's head --------------------------------------------------------------------
 
 // Catches the words of the badge in another colour or at another size, a size that follows the scale of
 // the scene, a bar that is not three widths of a bar thick with its ends rounded by one and a half, and
 // a badge stacked as the icon over the bar where the words stand beside the icon.
 test("the badge over the head has its words in text-strong at one size at both sizes of the scene, its bar three widths of a bar thick with ends rounded by one and a half", async () => {
-  // decision: D-320 "Over the mage's head stands a badge on a solid `panel` background, never an icon, a word or a bar straight on the picture of the landscape, holding the icon of the current action (D-291), beside it the action and its target, such as „Zbierz · patyk”, or the action alone where it has no target, such as „Eksploruj”, in `text-strong`"
-  // decision: D-349 "Whatever the scene draws is drawn for these two sizes, and its small elements, such as the icon on the plaque of a discovery and the badge over the mage's head, stay readable at either, drawn at a size of their own, independent of the scale of the scene"
+  // decision: D-320 "The fill of the bar, in `positive`"
+  // decision: D-349 "Whatever the scene draws is drawn for these two sizes, and its small elements, such as the icon on the plaque of a discovery and the badge over the character's head, stay readable at either, drawn at a size of their own, independent of the scale of the scene"
   await withPage(async ({ document }) => {
     const { container } = await draw(document, exploring());
     const badge = container.querySelector(".scene-badge");

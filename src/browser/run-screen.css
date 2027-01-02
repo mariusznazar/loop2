@@ -359,7 +359,7 @@
  * the requirement is not met, though the fill is no text (D-133); once met, the name, the numbers and
  * the fill are in `positive` (D-133). The bar is one and a half bar widths thick, 3 px, and its ends are
  * rounded by half of that, the track clipping the fill to them; the mock-up draws it 6 px (przejscie.html
- * line 58), and the bar over the mage's head and the bar of a tree stand twice as thick as the bar of the
+ * line 58), and the bar over the character's head and the bar of a tree stand twice as thick as the bar of the
  * header (D-513). Its length is a layout dimension (D-43); the fill is as long as the share the header
  * gives in `--share`. The end-of-run window draws the bars of its longest streak and of the longest stretch
  * of those fed in the same class, so they are as thick (D-135, D-368). The group takes the space the clock gives up, so the buttons stay at the
@@ -917,7 +917,7 @@
  * The progress bar of „Teraz” (D-334): under the action and the minutes, in the room the row keeps
  * for it, a track in `highlight` two widths of a bar thick with its ends rounded by one width, and
  * its fill in `running` as long as the share the screen gives in `--progress`; the track clips the
- * fill, so its ends are round too. It is thinner than the bar over the mage's head, which is three
+ * fill, so its ends are round too. It is thinner than the bar over the character's head, which is three
  * widths, as the mock-up draws them (D-513). Its growth is the bar over the head's (the rules of the two
  * bars below).
  */

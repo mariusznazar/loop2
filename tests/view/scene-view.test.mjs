@@ -176,8 +176,8 @@ test("with the real host the canvas takes the place of the still picture once th
 // Catches a badge with another icon than the action's, or a bar that does not show its progress.
 test("the badge over the character holds the icon of the action on the plate of its kind and a fill as long as the progress", async () => {
   // decision: D-43 "A coloured icon (D-27) has its own colours and does not take the colour of the text beside it."
-  // decision: D-320 "Over the mage's head stands a badge"
-  // decision: D-291 "Each action has one icon, which stands for it in a program rule's row, in its cell of the pick, over the mage's head, in the rows „Teraz” and „Potem” under the scene and on the screen Wiedza, above its name on a tile and beside its name in its card; an action with a target shows the icon of the action, never one of its target"
+  // decision: D-320 "Over the character's head stands a badge"
+  // decision: D-291 "Each action has one icon, which stands for it in a program rule's row, in its cell of the pick, over the character's head, in the rows „Teraz” and „Potem” under the scene and on the screen Wiedza, above its name on a tile and beside its name in its card; an action with a target shows the icon of the action, never one of its target"
   await withPage(async (page) => {
     const state = {
       ...withRun(gathering(), { minute: 4 }),
@@ -268,7 +268,7 @@ test("the page elements stand at the places of the frame last drawn, as percenta
 
 // Catches a bar that carries the fill of the action before it, or one rebuilt at each reading.
 test("a new action's bar is a bar of its own, after „Restart” too, and one action's bar stays the same from reading to reading", async () => {
-  // decision: D-320 "Over the mage's head stands a badge"
+  // decision: D-320 "Over the character's head stands a badge"
   await withPage(async (page) => {
     const from = (startMinute) =>
       withRun(gathering(), {

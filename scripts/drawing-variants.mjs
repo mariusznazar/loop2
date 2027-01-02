@@ -12,13 +12,12 @@ import { checkPng } from "./png-check.mjs";
 // maps `campfire` and `dust` to their parts, `props` lists the keys of the props, each with the part
 // `picture`, `held` maps each picture of a thing a hand holds, by its file name without the ending, to
 // its frames and the width of one, which a variant of it has too, with the part `picture`, and `landscapes` maps a kind of
-// place to the keys of its pictures.
+// place to the keys of its pictures. `presentLabel` is the label of the picture the game has now, which
+// the page shows in every row, so a variant cannot take it.
 
 const KINDS = ["characters", "creatures", "things", "landscapes"];
 const RESERVED = ["campfire", "dust"];
 const LABEL = /^[A-Za-z0-9-]+$/;
-// The label of the picture the game has now; the page's own cell for it stands in every row.
-const PRESENT_LABEL = "obecny";
 const README = "README.md";
 const DESCRIPTION = "variant.json";
 const DESCRIPTION_KEYS = ["frames", "sink"];
@@ -170,15 +169,18 @@ function readFiles(
   });
 }
 
-function readVariant(kind, identifier, labelEntry, parts, fixed) {
+function readVariant(kind, identifier, labelEntry, parts, fixed, presentLabel) {
   const label = labelEntry.name;
   if (!LABEL.test(label))
     refuse(
       labelEntry.path,
       "its label is not letters without diacritics, digits and hyphens",
     );
-  if (label === PRESENT_LABEL)
-    refuse(labelEntry.path, "the label obecny is the present drawing's own");
+  if (label === presentLabel)
+    refuse(
+      labelEntry.path,
+      `the label ${presentLabel} is the present drawing's own`,
+    );
   const entries = entriesOf(labelEntry.path);
   const description = readDescription(labelEntry.path, kind, entries);
   const files = readFiles(
@@ -210,6 +212,10 @@ function readVariant(kind, identifier, labelEntry, parts, fixed) {
  * A directory that does not exist holds no variants.
  */
 export function readDrawingVariants(directory, known) {
+  // A variant is checked against the label of the present drawing, and a missing label would let the
+  // variant named as that drawing pass, so a reader not handed the label stops the command.
+  if (typeof known.presentLabel !== "string")
+    refuse(directory, "the label of the present drawing is not handed over");
   // A prop of the data keyed like the campfire or the dust would share its group on the page, so the
   // data alone stop the command, whether or not a variant of the prop is on disk.
   for (const key of known.props)
@@ -240,6 +246,7 @@ export function readDrawingVariants(directory, known) {
             labelEntry,
             parts,
             fixed,
+            known.presentLabel,
           ),
         );
     }

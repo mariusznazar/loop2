@@ -375,7 +375,9 @@ for the tunnel's H1–H5.
    - Logout shows the login card again and no game.
    - An unknown `/api/` path still answers JSON 404, not HTML.
    - The limits are 5 failed logins per address in 15 minutes, 20 failed logins per client
-     address in 15 minutes and 5 new accounts per client address in an hour; do not trip them
+     address in 15 minutes, 5 new accounts per client address in an hour and 5 requests for an
+     account message per client address in an hour (D-223), a request for a password-reset link
+     and „Wyślij ponownie” counted together; do not trip them
      while testing. A restart or deployment resets the counters.
 
    The test account stays in the database afterwards. Report the observations before merge.

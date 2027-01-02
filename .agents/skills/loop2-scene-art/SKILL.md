@@ -506,7 +506,8 @@ To add a variant, make the folder `assets/sprite-variants/<kind>/<identifier>/<l
   the file name of its picture without the ending, such as `held-pickaxe`. A prop whose key is `campfire` or
   `dust` stops `npm run drawings`.
 - `<label>` is the name the page shows under the picture, word for word: letters without diacritics,
-  digits and hyphens. It never changes, even when more variants come. A removed label is not given
+  digits and hyphens. The label `obecny` is refused: it is the page's own cell for the picture the game
+  has now, and the script refuses a variant that takes it. The label never changes, even when more variants come. A removed label is not given
   again while the choice is open. To see the labels of past variants, use the history of git, for
   example `git log --all --oneline -- assets/sprite-variants/` or
   `git log --diff-filter=D --name-only -- assets/sprite-variants/`.

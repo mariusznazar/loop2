@@ -104,7 +104,7 @@ When the account and save server's listening address is already in use, the serv
 
 ## loop2-container-isolation
 
-The Compose file of loop2 names its own project and containers, mounts only the account volume of loop2, includes or extends no other file and shares no namespace, link, device, external network or external volume with another container, and neither that file nor the Dockerfile mounts the Docker socket or names the old loop instance.
+The Compose file of loop2 names its own project and containers, mounts no volume other than the account volume of loop2, includes or extends no other file and shares no namespace, link, device, external network or external volume with another container, and neither that file nor the Dockerfile mounts the Docker socket or names the old loop instance.
 
 - **Method:** test
 - **Rests on:** none
@@ -877,7 +877,7 @@ The browser account client sends each account request to one of the relative `/a
 
 ## account-client-outcomes
 
-The browser account client returns an account only for the success status of its request with a body holding a non-empty string `id` and `email` and the booleans `emailConfirmed` and `previousSaveAllowed`, and returns every other answer, a failed connection and an answer not complete within its time limit as a failure.
+The browser account client returns an account only for the success status of its request with a body holding a non-empty string `id` and `email` and the booleans `emailConfirmed` and `previousSaveAllowed`.
 
 - **Method:** test
 - **Rests on:** none
@@ -1002,16 +1002,6 @@ At every game minute of a map run, the mage's nature energy lies at 0 or above, 
 - **Method:** test
 - **Rests on:** none
 - **Derives from:** D-63 · D-71 · D-177 · D-377 · D-386
-- **Part:** simulation
-- **Violated:** no
-
-## action-duration-minimum
-
-An action shortened by bought branches or by a tool lasts at least one game minute.
-
-- **Method:** test
-- **Rests on:** none
-- **Derives from:** D-374
 - **Part:** simulation
 - **Violated:** no
 
@@ -1665,3 +1655,4 @@ The practice a journey adds to its character equals the practice of the actions 
 | account-save-backup | withdrawn: the sentence is about the state of the backups on the server, which no commit of the product makes true or false and no review of a change compares with a file; that state stands as the environment fact `loop2-backup-log-nightly-sends`, read with its command and date, and D-228 rests on that fact | none |
 | account-schema-lifecycle | withdrawn: merged into `account-database-schema`, which took in its clauses (a new schema initialized in a transaction, an older known one moved to the current version in one transaction keeping its rows and values, an unknown newer one refused before readiness) after the two sentences had come to say the same about one rule of D-112 | account-database-schema |
 | previous-save-programs-reader | withdrawn: the reader it was about took the programs alone from a previous save and is gone, since one reader now carries the whole saved game state, its programs included | saved-game-reader |
+| action-duration-minimum | withdrawn: the sentence repeats D-374 word for word, so D-374 holds it, and the tests that held the invariant hold D-374 by their lines `decision:` | none |

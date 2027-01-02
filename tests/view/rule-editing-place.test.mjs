@@ -215,7 +215,7 @@ for (const mode of SCREENS) {
     // decision: D-288 "A rule's row reads as a sentence, and a click on it or on the header of a rule group puts the editing of that rule or group in place of the list of rules, in the area of the program on both screens and in both layouts"
     // decision: D-306 "A click with no movement anywhere on a program rule's row, on its text and on its empty strip alike, opens the editing of the rule (D-288) with no pick open and moves no rule."
     // decision: D-296 "A click with no movement on the header of a rule group opens the editing of the group (D-288) with the group's name and condition"
-    // decision: D-296 "A tap or a click anywhere on the header outside its buttons opens the group, at its centre and on its text as well."
+    // decision: D-296 "A tap or a click anywhere on the header outside its collapser opens the group, at its centre and on its text as well."
     for (const [part, target, crumb] of OPENERS) {
       await withPage(async (page) => {
         const game = await wiredPanel(page, startFor(mode), mode);

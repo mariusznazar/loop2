@@ -12,8 +12,10 @@
  * keeps clear; `data-tutorial-window` on an element that stands while the screen of a window stands, with the
  * identifiers of the windows that stand over it, a space between two. The page marks, by `data-tutorial-reach`,
  * the parts a modal hint takes out of reach: the menu bar and the block of the screens; the row of warnings under
- * the bar carries no mark, so it stays light (D-529). A hint whose element or window mark is not on the screen, or
- * is hidden, does not stand: nothing is drawn for it and it does not count as shown (D-525). The layer tells the
+ * the bar carries no mark, so it stays light. The one control let into reach is the „Zamknij” of a sentence of a
+ * loss, which stands over every screen and closes that sentence alone (D-529). A hint whose element or window
+ * mark is not on the screen, or is hidden, does not stand: nothing is drawn for it and it does not count as
+ * shown (D-525). The layer tells the
  * tracker which elements are on the screen and not hidden each time that changes, and that a hint it drew has
  * stood.
  *

@@ -34,6 +34,10 @@ Covers:
   `process.env`, which a browser does not have (the file the page loads);
 - a build starts from neither `dist/public` nor `dist/browser`: a module left in either by an
   earlier build is gone after `npm run build`, and `npm run typecheck` leaves both alone (D-266);
+- the static files the build copies, a stylesheet, a font and an icon, whose names hold `#`, `%`
+  or `?`: each comes whole into `dist/public/` with the bytes of its file, since a name is a path
+  and not an address; on a system that forbids a character in a name, the names with it are not
+  placed, and the test says so in its own comment;
 - the licence of three.js, whose MIT terms ask for its text in every copy: `npm run build` puts
   the licence file of the installed package, byte for byte, into the served directory as a text
   file of its own;
@@ -42,11 +46,11 @@ Covers:
   code (D-552).
 
 Does NOT cover: what the compiled code does when run; files the build copies rather than compiles
-(the HTML page), but for the licence above; that the bundle is minified or which language level it targets, which are choices
-and no behaviour; a configuration other than the two named; the sources of the kitchen-sink and
-drawings pages, left out of the browser's source here, and whether the build leaves them out of its
-output (application-build-kitchen-sink, application-build-drawings); whether the build's output is up to date with sources changed
-after it ran.
+(the HTML page), but for the licence above; that the bundle is minified or which language level
+it targets, which are choices and no behaviour; a configuration other than the two named; the
+sources of the kitchen-sink and drawings pages, left out of the browser's source here, and whether
+the build leaves them out of its output (application-build-kitchen-sink, application-build-drawings);
+whether the build's output is up to date with sources changed after it ran.
 """
 
 import base64
@@ -168,6 +172,14 @@ CROSSED_FAILURE = {
     ),
 }
 ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;]*m")
+# The static files the build copies (scripts/static-files.mjs): each folder they are read from, their
+# ending and the folder below dist/public/ they go to. A name of each holds one mark of NAME_MARKS.
+STATIC_FILES = (
+    ("src/browser", ".css", ""),
+    ("assets/fonts", ".woff2", "fonts/"),
+    ("assets/icons", ".svg", "icons/"),
+)
+NAME_MARKS = ("#", "%", "?")
 
 
 def node():
@@ -427,6 +439,38 @@ class BuildCompilesBothConfigurations(unittest.TestCase):
                     os.path.exists(copy.file(relative)),
                     f"`npm run build` left {relative} of an earlier build",
                 )
+
+    def test_static_files_with_a_hash_percent_or_question_mark_in_the_name_come_whole(self):
+        # invariant: application-build-output
+        # A name is a path, not an address: a "#" or a "?" that cut it short would copy another
+        # file or none. Windows forbids "?" in a name, so that name is not placed there, and the
+        # names the system allows are the ones the build is checked with.
+        copy = self.fresh_copy()
+        placed = []
+        for folder, extension, target in STATIC_FILES:
+            for mark in NAME_MARKS:
+                relative = f"{folder}/invariant{mark}41{extension}"
+                try:
+                    with open(copy.file(relative), "wb") as handle:
+                        handle.write(f"{relative}\n".encode())
+                except OSError:
+                    continue
+                placed.append((relative, f"dist/public/{target}invariant{mark}41{extension}"))
+        self.assertTrue(
+            placed, "the system refuses every name the test tries, so it checks nothing"
+        )
+        code, output = copy.npm("run", "build")
+        self.assertEqual(
+            code, 0, f"`npm run build` fails with static files whose names hold a mark:\n{output}"
+        )
+        for source, built in placed:
+            with self.subTest(file=source):
+                self.assertTrue(os.path.isfile(copy.file(built)), f"the build copied no {built}")
+                with open(copy.file(source), "rb") as handle:
+                    original = handle.read()
+                with open(copy.file(built), "rb") as handle:
+                    copied = handle.read()
+                self.assertTrue(copied == original, f"{built} is not the file {source} whole")
 
 
 if __name__ == "__main__":

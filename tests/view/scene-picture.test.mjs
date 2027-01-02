@@ -467,7 +467,7 @@ test("the fire's data hold the place of the fire and the place the mage stands a
 });
 
 test("the badge shows the icon of the action, the file of the rule's row, for each action", () => {
-  // decision: D-320 "Over the mage's head stands a badge"
+  // decision: D-320 "Over the character's head stands a badge"
   // A kind of combat the data no longer hold, as the former strikeWithStick, would leave its action
   // among the ordinary ones the loop below reads.
   for (const kind of COMBAT_KINDS)
@@ -541,7 +541,7 @@ test("the badge shows the icon of the action, the file of the rule's row, for ea
 });
 
 test("the badge of „Wytwórz” and „Opatrz” is the icon of the verb, and neither has the movement of a gathering", () => {
-  // decision: D-320 "Over the mage's head stands a badge"
+  // decision: D-320 "Over the character's head stands a badge"
   // decision: D-318 "At every other action, and in a fight, it stays where it stands"
   const craft = sceneDrawing(doing({ kind: "craft", item: "bandage" }));
   assert.equal(craft.badge.look.icon, "craft");
@@ -552,7 +552,7 @@ test("the badge of „Wytwórz” and „Opatrz” is the icon of the verb, and 
 });
 
 test("the progress is 0 at the start of the action, 0.45 midway with a carry, and 1 at its end", () => {
-  // decision: D-320 "Over the mage's head stands a badge"
+  // decision: D-320 "Over the character's head stands a badge"
   const start = sceneDrawing(doing({ kind: "gather", resource: "stick" }));
   assert.equal(start.badge.progress, 0);
 
@@ -613,7 +613,7 @@ test("no badge while waiting, in combat, after a death and after a completion", 
 });
 
 test("the badge stays at a pause and at a stop at a discovery", () => {
-  // decision: D-320 "Over the mage's head stands a badge"
+  // decision: D-320 "Over the character's head stands a badge"
   const paused = {
     ...doing({ kind: "gather", resource: "stick" }),
     paused: true,
@@ -1687,7 +1687,7 @@ test("the specks of a completion rise over a part of the frame, on the scene's g
   assert.ok(area < 0.25, "a part of the frame, not the whole scene");
 });
 
-// Catches a plaque row that would stand over the mage's badge or outside the frame: the places the data
+// Catches a plaque row that would stand over the character's badge or outside the frame: the places the data
 // gives are inside the frame of 336 × 152.
 test("the places of the moments in the data lie inside the frame", () => {
   const { centreX, y, step, perRow, rowStep } = SCENE_MOMENTS.discovery;

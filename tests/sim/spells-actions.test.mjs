@@ -242,7 +242,7 @@ test("each rank of „Dalsze wyczucie” takes the radius of „Wyczuj” one st
 });
 
 test("„Odnów — Tłuk” reads „nic do naprawy” with an empty hand, another item in it and a club not worn, and is carried out with a worn club in the hand", () => {
-  // decision: D-310 "A program rule whose condition holds and whose action cannot be carried out names one reason: when there are several, the one of combat comes first, then the world and the backpack, then the nature energy, and a branch the character did not buy after them."
+  // decision: D-310 "A program rule whose condition holds and whose action cannot be carried out names one reason: when there are several, the reason of a rule outside the repertoire stands before the three of combat, of the world and the backpack, and of the nature energy, and among those three the one of combat comes first, then the world and the backpack, then the nature energy."
   const reason = (options) => actionRefusal(mage(options), CLUB);
   assert.equal(reason({ hand: null }), "nic do naprawy", "an empty hand");
   assert.equal(
@@ -366,7 +366,7 @@ test("the price of a spell in a map run follows the character of the map run", (
 });
 
 test("a reason of the world stands before the lack of nature energy, and the lack of energy before nothing the world refuses", () => {
-  // decision: D-310 "A program rule whose condition holds and whose action cannot be carried out names one reason: when there are several, the one of combat comes first, then the world and the backpack, then the nature energy, and a branch the character did not buy after them."
+  // decision: D-310 "A program rule whose condition holds and whose action cannot be carried out names one reason: when there are several, the reason of a rule outside the repertoire stands before the three of combat, of the world and the backpack, and of the nature energy, and among those three the one of combat comes first, then the world and the backpack, then the nature energy."
   assert.equal(
     actionRefusal(mage({ revealed: () => true, energy: 0 }), MOSS),
     "wokół wszystko odkryte",
@@ -390,7 +390,7 @@ test("a reason of the world stands before the lack of nature energy, and the lac
 });
 
 test("„Iskra”, „Podmuch”, „Zawierucha”, „Żar” and „Szron” read „tylko w walce” outside combat, whatever the energy", () => {
-  // decision: D-310 "A program rule whose condition holds and whose action cannot be carried out names one reason: when there are several, the one of combat comes first, then the world and the backpack, then the nature energy, and a branch the character did not buy after them."
+  // decision: D-310 "A program rule whose condition holds and whose action cannot be carried out names one reason: when there are several, the reason of a rule outside the repertoire stands before the three of combat, of the world and the backpack, and of the nature energy, and among those three the one of combat comes first, then the world and the backpack, then the nature energy."
   for (const action of [SPARK, GUST, GALE, EMBER, FROST])
     for (const energy of [0, 100]) {
       const run = mage({ energy });

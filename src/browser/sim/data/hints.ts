@@ -647,7 +647,7 @@ export const HINTS = {
   ),
   discovery: later({ kind: "discoveryBand" }, "discoveryBand", "Odkrycie", [
     {
-      text: `Przy każdym odkryciu gra staje, żeby można było dopisać regułę z tym, co postać poznała. Co leży na odkrytych polach, pokazuje tabela odkrytych kafelków — w zakładce „${TERRAIN_TAB_NAME}”.`,
+      text: `Przy każdym odkryciu gra staje. Często można wtedy dopisać regułę z tym, co postać poznała. Co leży na odkrytych polach, pokazuje tabela odkrytych kafelków — w zakładce „${TERRAIN_TAB_NAME}”.`,
     },
   ]),
   chill: later({ kind: "chilled" }, "temperatureCell", "Postać marznie", [

@@ -766,7 +766,8 @@ function lastDeclared(document, element, ...properties) {
 // Breaks: the pointer's background `highlight` reaching the cell, which would swallow the empty part
 // of its bar, whose track stands in the same colour; the name staying grey under the pointer or when open.
 test("under the pointer a button of a cell keeps its background and lightens its name to text-strong, as an open one does, and a plain button takes highlight", async () => {
-  // decision: D-40 "The button of a cell of the body row (D-44) takes no background `highlight` under the pointer, since the track of its bar stands in that colour, and its name stands in `text-strong` under the pointer and while its explanation stands open."
+  // decision: D-337 "The cells of temperature, satiety and nature energy are buttons that open the explanation of their value, and so is the health cell, which also shows a creature's blow, as D-450 gives; the cell whose explanation stands open and the cell under the pointer show the name of their value in `text-strong`, their background unchanged."
+  // decision: D-40 "That button takes no background `highlight` under the pointer, since the track of its bar stands in that colour, and its name stands in `text-strong` under the pointer and while its explanation stands open."
   await withPage(async ({ document, window }) => {
     const style = document.createElement("style");
     style.textContent = stylesheetWithPointerClass();
@@ -797,6 +798,10 @@ test("under the pointer a button of a cell keeps its background and lightens its
       ),
     );
     assert.equal(name(open), "var(--text-strong)", "open, with no pointer");
+    assert.equal(
+      lastDeclared(document, open, "background-color", "background"),
+      "transparent",
+    );
     const closed = drawnElement(
       await drawn(
         document,
@@ -857,7 +862,7 @@ function nameColourOnTouch(document, cell) {
 // Breaks: a browser of touch keeps `:hover` on the cell last tapped, so a cell closed by a tap would keep
 // the lit name of an open one until the next tap elsewhere; the open cell must keep its lit name there.
 test("on a device whose pointer cannot hover a closed cell under the pointer keeps its grey name, and an open one its lit name", async () => {
-  // decision: D-40 "The button of a cell of the body row (D-44) takes no background `highlight` under the pointer, since the track of its bar stands in that colour, and its name stands in `text-strong` under the pointer and while its explanation stands open."
+  // decision: D-40 "That button takes no background `highlight` under the pointer, since the track of its bar stands in that colour, and its name stands in `text-strong` under the pointer and while its explanation stands open."
   await withPage(async ({ document }) => {
     const style = document.createElement("style");
     style.textContent = stylesheetWithPointerClass();
@@ -2693,7 +2698,6 @@ test("the stylesheets draw a chosen greyed pick cell with its dashed frame in se
 // has none at its first drawing, so the keyboard finds it out of the order of Tab; a cell that sets
 // a tab index when none is given puts every cell of a grid in the order of Tab, which D-306 forbids.
 test("a pick cell takes its tab index from the property it is given, and sets none when none is given", async () => {
-  // decision: D-267 "No tool guards the rules of hooks and of effects: `guidelines/coding-browser-module.md` holds them, review keeps them, and they are that a Hook is called only at the top level of a function component or of a custom Hook, before any early return and never inside a loop, a condition, a nested function or a `try`/`catch`/`finally` block; that every reactive value an Effect's code uses is declared as a dependency; that an Effect connecting to a system outside React returns a cleanup function that disconnects from it; and that an Effect serves to synchronize with such a system, never to transform data for rendering or to handle a user event."
   await withPage(async ({ document }) => {
     const bare = drawnElement(
       await drawn(document, createElement(ReactPickCell, { text: PICK_TEXT })),

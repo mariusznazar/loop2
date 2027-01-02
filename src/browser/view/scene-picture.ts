@@ -106,7 +106,7 @@ export type SceneDrawing = {
   /** The archetype met at the stop the scene stands at; null at any other time (D-316, D-322). */
   met: SceneMet | null;
   /**
-   * The badge over the mage: its icon, the words of the action beside it and the progress of the action
+   * The badge over the character's head: its icon, the words of the action beside it and the progress of the action
    * from 0 to 1; null without one.
    */
   badge: SceneBadge | null;
@@ -137,7 +137,7 @@ export function standingOf(state: GameState, run: ShownRun): SceneStanding {
   return "going";
 }
 
-/** What the badge over the mage's head draws: the icon, the words beside it and the progress bar. */
+/** What the badge over the character's head draws: the icon, the words beside it and the progress bar. */
 export type SceneBadge = { look: IconLook; words: string; progress: number };
 
 /** The met archetype of a stop at a discovery that revealed one; a map run that ended shows none. */
@@ -157,7 +157,7 @@ function metOf(
 }
 
 /**
- * The words of an action over the mage's head: its name and, after „ · ”, its targets in small letters,
+ * The words of an action over the character's head: its name and, after „ · ”, its targets in small letters,
  * from the parts the sentence of a rule's row joins as „Idź — Patyk i Jagoda”; the name alone where the action
  * has no target. An action whose name in the data carries its target, „Idź — ognisko”, stands by it, and
  * of the directions of „Wędruj” only the one away from the camp is said, as in the row of a rule.

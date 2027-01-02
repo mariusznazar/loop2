@@ -8,28 +8,28 @@ import { checkPng } from "./png-check.mjs";
 // with their licence into fonts/, the icons into icons/ and the licence of three.js to
 // three-LICENSE.txt. `root` is the repository root, a URL ending in "/".
 export async function copyStaticFiles(root, out) {
-  await mkdir(out, { recursive: true });
-  for (const name of await readdir(new URL("src/browser/", root))) {
+  // Names are joined as paths, not resolved as addresses, in which a "#", a "?" or a "%" of a name
+  // would cut it short or decode it: the file copied is the one listed, as copySpriteFiles does.
+  const target = fileURLToPath(out);
+  await mkdir(target, { recursive: true });
+  const styles = fileURLToPath(new URL("src/browser/", root));
+  for (const name of await readdir(styles)) {
     if (name.endsWith(".css"))
-      await copyFile(new URL(`src/browser/${name}`, root), new URL(name, out));
+      await copyFile(join(styles, name), join(target, name));
   }
-  const fontsOut = new URL("fonts/", out);
+  const fonts = fileURLToPath(new URL("assets/fonts/", root));
+  const fontsOut = join(target, "fonts");
   await mkdir(fontsOut, { recursive: true });
-  for (const name of await readdir(new URL("assets/fonts/", root))) {
+  for (const name of await readdir(fonts)) {
     if (name.endsWith(".woff2") || name === "OFL.txt")
-      await copyFile(
-        new URL(`assets/fonts/${name}`, root),
-        new URL(name, fontsOut),
-      );
+      await copyFile(join(fonts, name), join(fontsOut, name));
   }
-  const iconsOut = new URL("icons/", out);
+  const icons = fileURLToPath(new URL("assets/icons/", root));
+  const iconsOut = join(target, "icons");
   await mkdir(iconsOut, { recursive: true });
-  for (const name of await readdir(new URL("assets/icons/", root))) {
+  for (const name of await readdir(icons)) {
     if (name.endsWith(".svg"))
-      await copyFile(
-        new URL(`assets/icons/${name}`, root),
-        new URL(name, iconsOut),
-      );
+      await copyFile(join(icons, name), join(iconsOut, name));
   }
   await copyThreeLicence(root, out);
 }

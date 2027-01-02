@@ -57,7 +57,7 @@ const MINUTE = 60_000;
 // --- the picture -----------------------------------------------------------------------------
 
 test("the picture on the card is a field of 56 px with the strip laid 336 by 84 px, shifted by -14 and -28 px", () => {
-  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
+  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both of these places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
   assert.equal(tokenValue("portrait-card-size"), "56px");
   assert.equal(tokenValue("portrait-card-sheet-width"), "336px");
   assert.equal(tokenValue("portrait-card-sheet-height"), "84px");
@@ -71,7 +71,7 @@ test("the picture on the card is a field of 56 px with the strip laid 336 by 84 
 
 test("the picture in the header card is a field of 96 px with the strip laid 576 by 144 px, shifted by -24 and -48 px, radius 8 px", () => {
   // decision: D-40 "The background `page` means that here is the game, `panel` a block set apart, `highlight` that this row or track is marked, this control under the pointer or, always, this thing set apart on its card, framed in `divider` or none where it takes no click"
-  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
+  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both of these places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
   assert.equal(tokenValue("portrait-head-size"), "96px");
   assert.equal(tokenValue("portrait-head-sheet-width"), "576px");
   assert.equal(tokenValue("portrait-head-sheet-height"), "144px");
@@ -113,7 +113,7 @@ test("the field of the picture holds its frame inside its size", () => {
 // Catches a picture that draws the sheet in the starting clothes behind the figure, one that moves, one
 // that takes the keyboard or the click, one read out to a reader of the screen, and one that draws no figure.
 test("the picture is the standing figure in the gear given, still and hidden from a reader of the screen", async () => {
-  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
+  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both of these places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
   // decision: D-445 "It is a picture, not a control, taking no click and no key, hidden from readers of the screen, with no text on it or over it."
   await withPage(async ({ window, document }) => {
     const drawnOn = drawnPictures(window);
@@ -150,7 +150,7 @@ test("the picture is the standing figure in the gear given, still and hidden fro
 // Catches a strip laid at another size or shift than the tokens of its field, or not clipped to the field
 // and to one frame: the field would show another part of the figure than the decision's.
 test("the strip of the picture stands at the size and shift of its field, one frame of it, clipped in the field", () => {
-  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
+  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both of these places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
   assert.match(ruleOf(".character-portrait"), /position: relative/);
   assert.match(ruleOf(".character-portrait"), /overflow: hidden/);
   assert.match(

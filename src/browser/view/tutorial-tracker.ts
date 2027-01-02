@@ -360,9 +360,10 @@ function entryLets(archetype: ArchetypeId, place: Place | null): boolean {
 /**
  * Whether the state the game is built from holds a first map run whose window or steps a reload left
  * standing: a map run goes on, still marked as begun paused for the tutorial (D-519), and its steps do
- * not count as shown. The window and the steps keep everything out of reach and the map run paused
- * until their last step, which resumes it and so takes the mark off, so the steps stand again from
- * step 1, after the window where it does not count. A load brings every map run that goes on back
+ * not count as shown. The window and the steps keep out of reach all but the „Zamknij” of a sentence of a
+ * loss (D-529), and the map run paused until their last step, which resumes it and so takes the mark off, so
+ * the steps stand again from step 1, after the window where it does not count. A load brings every map run that
+ * goes on back
  * paused (D-212), so a later map run the player paused at its first game minute differs from the first
  * by the mark alone.
  */
@@ -548,7 +549,10 @@ function momentLasts(
   }
 }
 
-/** Whether the hint of `occasion` takes the page out of reach while it stands: a window or a path of steps (D-482). */
+/**
+ * Whether the hint of `occasion` takes the page out of reach while it stands: a window or a path of steps (D-482).
+ * What stays in reach is the „Zamknij” of a sentence of a loss (D-529), which the reach leaves out.
+ */
 function isModal({ def }: Occasion): boolean {
   return def.kind === WINDOW_KIND || def.kind === "steps";
 }

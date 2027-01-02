@@ -7,8 +7,10 @@ import { crc32, deflateSync } from "node:zlib";
 import { readDrawingVariants } from "../scripts/drawing-variants.mjs";
 
 // The data the variants are read against: the motions of each figure, the parts of the things, the
-// props' keys, the frames of each picture of a held thing and the pictures of the kind of place. The names are the game's own, written out here.
+// props' keys, the frames of each picture of a held thing, the pictures of the kind of place and the
+// label of the picture the game has now. The names are the game's own, written out here.
 const KNOWN = {
+  presentLabel: "obecny",
   characters: {
     elementalMage: ["idle", "run", "death"],
     craftsman: ["idle", "run", "death"],
@@ -481,6 +483,18 @@ test("a label obecny is refused by its name, since the page's own cell has it", 
       }),
     }),
     /obecny/,
+  );
+});
+
+test("a reader not handed the label of the present drawing stops the command, since no variant could be checked against it", () => {
+  const known = { ...KNOWN };
+  delete known.presentLabel;
+  assert.throws(
+    () =>
+      inTree({ "README.md": "A note.\n" }, (directory) =>
+        readDrawingVariants(directory, known),
+      ),
+    /present drawing/,
   );
 });
 

@@ -354,7 +354,7 @@ test("a rank gives its bonus only under the branch's own skill, and a rank of no
   assert.equal(skillBonus(skills, "gatherChance"), 0.05);
 });
 
-// invariant: action-duration-minimum
+// decision: D-374 "An action shortened by bought branches or by a tool lasts at least one game minute."
 // D-374: 3 - 2*2 is clamped to one minute.
 test("every walking action with both ranks of Długi krok lasts at least one minute on a step of 3 minutes", () => {
   const skills = ranks("exploration", { longStep: 2 }, 200);
@@ -383,7 +383,6 @@ test("every walking action with both ranks of Długi krok lasts at least one min
   }
 });
 
-// invariant: action-duration-minimum
 // D-374: a gathering shortened by a toporek of 12 minutes lasts one minute, not 10 - 12.
 test("a gathering shortened by a toporek lasts at least one game minute", () => {
   // decision: D-374 "An action shortened by bought branches or by a tool lasts at least one game minute"

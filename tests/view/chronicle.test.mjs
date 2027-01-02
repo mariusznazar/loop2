@@ -156,7 +156,7 @@ test("a wait gives one entry when it starts and none for the minutes it lasts", 
 // Catches the number of a rule or the words of the header („Zbiera: patyk”) in an action's entry.
 test("the start of an action gives its entry in the words of the rule's row, with no number of a rule", () => {
   // decision: D-338 "A manual map run keeps a chronicle of what happened in it"
-  // decision: D-340 "The start of each action of the character gives an entry of the chronicle"
+  // decision: D-340 "The start of each action of the character outside an encounter gives an entry of the chronicle"
   const { chronicle, state } = sentChronicle();
   recordEvents(chronicle, state, [
     started(10, { kind: "gather", resource: "stick" }),
@@ -250,7 +250,7 @@ test("a campfire going out, a death and a completion give entries of the kind Ś
 // encounter: none of them is a kind of the chronicle (D-340, D-147).
 test("the end of an action, a step, a revealed tile, an exchange and the end of an encounter give no entry and change nothing", () => {
   // decision: D-147 "From an attack the map run keeps its last encounter's facts and shows a wrapping paragraph in `text` as an entry of the chronicle in the game minute of the attack, which adds the turns while the encounter lasts: before the turns it gives the creature's starting health and its whole sequence of moves (D-1240) with the kind of each, and after them it gives the turns in order, followed by the encounter's result"
-  // decision: D-340 "The start of each action of the character gives an entry of the chronicle"
+  // decision: D-340 "The start of each action of the character outside an encounter gives an entry of the chronicle"
   const { chronicle, state } = sentChronicle();
   const version = chronicle.snapshot().version;
   recordEvents(chronicle, state, [

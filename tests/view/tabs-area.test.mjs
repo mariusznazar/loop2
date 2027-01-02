@@ -206,9 +206,9 @@ test("the area under the drawing gives its tabs the side padding of the mockup o
 // start, both contents standing at once, a pick the memory is not told, and a pick that does not
 // bring the other content.
 test("the area under the drawing holds the tabs Kronika and Teren with Kronika picked first, and a click on a tab tells the chronicle and shows its content alone", async () => {
-  // decision: D-276 "The sections of a screen that the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike — Drużyna and Skrzynka of Siedziba, Wyposażenie and Umiejętności of Postać, Krainy, Co daje and Postęp of Mapy, Czynności, Przedmioty, Stworzenia and Umiejętności of Wiedza, Kronika and Teren under the world of a map run and, in the phone layout, Program, Kronika, Plecak and Teren of a map run —, while sections read together, such as the goal, the terrain and what is here on the page of a map, stand as cards beside or under one another."
+  // decision: D-276 "The sections of a screen that the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike"
   // decision: D-276 "A tab keeps the HTML element, `aria-pressed` and keyboard of the button selected in its group"
-  // decision: D-311 "In the computer layout (D-396) the screen of a map run has two columns under one header"
+  // decision: D-311 "In the computer layout (D-396) the screen of a map run has two columns under one header: on the left the world and, under it, an area with the tabs „Kronika” and „Teren” holding one content at a time"
   // decision: D-346 "The tab „Kronika” or „Teren” the player picks"
   await withPage(async ({ document }) => {
     const { chronicle, state } = sentChronicle();

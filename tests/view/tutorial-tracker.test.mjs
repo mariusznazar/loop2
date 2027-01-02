@@ -482,6 +482,7 @@ test("the step on the campfire stands at a pick of crafting, lighting or feeding
 // Catches a hint standing on the screen of a map run that has ended, such as the window of the first bracket at an
 // editing opened there, or one that, once the player leaves that screen, still waits where its moment lasts.
 test("no hint stands on the screen of a map run that has ended, and one whose moment lasts stands on another screen", async () => {
+  // decision: D-526 "On the screen of a map run or a journey that has ended, no hint stands, an editing opened there included"
   const ended = (state) => ({
     ...state,
     run: { ...state.run, death: { minute: 5, cause: "cold" } },

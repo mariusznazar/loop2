@@ -38,7 +38,8 @@
  * waits comes and takes the frame out of the window (D-1551).
  *
  * A step of a first visit or of the first map run is modal: a dialog named by its title, which takes the parts of the
- * page it is given out of reach, swallows Escape and takes the focus on its frame; a step of a later moment is a
+ * page it is given out of reach, all but the „Zamknij” of a sentence of a loss (D-529), swallows Escape and takes
+ * the focus on its frame; a step of a later moment is a
  * region named „Podpowiedź” that leaves everything in reach, takes no focus and presses „Rozumiem” at Escape. The
  * reach, the keys and the focus, also at the close, stand in `tutorial-reach.ts`, which the window takes too (D-529);
  * `tests/view/tutorial-step-reach.test.mjs` holds each case of them. Nothing runs when the module is imported.
@@ -420,7 +421,7 @@ export type ReactTutorialStepProps = {
   later?: boolean;
   /**
    * The parts of the page a modal step takes out of reach, such as the header with the menu bar and the block of the
-   * screens (D-529); the page gives them.
+   * screens, all but the „Zamknij” of a sentence of a loss (D-529); the page gives them.
    */
   outOfReach?: readonly HTMLElement[];
   /** The small heading, such as „Samouczek · 2 z 6” or „Podpowiedź”. */

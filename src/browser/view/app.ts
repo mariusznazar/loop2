@@ -112,7 +112,7 @@ export function startFrom(
       return {
         state: opened.state,
         revision,
-        notice: { role: "carried", sentences: opened.sentences },
+        notice: { role: "started", sentences: opened.sentences },
         afterRefusedLoad: true,
       };
     case "discarded":
@@ -369,7 +369,7 @@ function newStart(resetHappened: boolean): GameStart {
     state: newGame(Date.now()),
     revision: 0,
     notice: resetHappened
-      ? { role: "carried", sentences: [RESET_HAPPENED] }
+      ? { role: "started", sentences: [RESET_HAPPENED] }
       : null,
   };
 }

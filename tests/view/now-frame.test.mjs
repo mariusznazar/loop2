@@ -5,7 +5,7 @@
 // thickness and the smooth growth of the bar, the one height — is the stylesheet's, which jsdom does not
 // judge (D-88), so a case here holds the structure and the share the bar shows. Every comparison is of
 // plain data or of a handful of words (D-268). The scene's host is one of the test's own, which draws, so
-// the badge stands over the mage's head.
+// the badge stands over the character's head.
 import { assert, inAct, withPage } from "./page-document.mjs";
 import { STILL, fakeHost } from "./scene-view-fixture.mjs";
 import { test } from "node:test";
@@ -97,7 +97,7 @@ test("the scene, Teraz and Potem stand in one card with no title, as the first p
       null,
       "no title in the card",
     );
-    // The words of the badge over the mage's head are the scene's own text (D-320), not a row's.
+    // The words of the badge over the character's head are the scene's own text (D-320), not a row's.
     const badgeWords = card.querySelector(".scene-badge-words")?.textContent;
     assert.equal(
       badgeWords,

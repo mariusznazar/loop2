@@ -1,5 +1,5 @@
-// The frames of the drawings page's motions (D-600): every expected frame below is worked out by hand
-// from the tempos of the spec, 160 ms a frame for a character's motions, a creature's idle and bite,
+// The frames of the drawings page's motions: every expected frame below is worked out by hand
+// from the tempos of the motions, 160 ms a frame for a character's motions, a creature's idle and bite,
 // the flames and the dust, all frames of a creature's run and death within 300 ms, a rest of one second
 // on the last frame after a death, and no motion of the page's own that is not in the list.
 import assert from "node:assert/strict";

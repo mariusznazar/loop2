@@ -266,7 +266,7 @@ test("a rule added or changed to „Wytwórz” or „Opatrz” gives its senten
 // Catches the start of an action of the chronicle written without the target of „Wytwórz” and „Opatrz”,
 // or with the number of the rule.
 test("the start of „Wytwórz” and of „Opatrz” gives its entry in the words of the rule's row, with the target and no number of a rule", () => {
-  // decision: D-340 "The start of each action of the character gives an entry of the chronicle"
+  // decision: D-340 "The start of each action of the character outside an encounter gives an entry of the chronicle"
   const entryOf = (action) =>
     eventEntry(
       {

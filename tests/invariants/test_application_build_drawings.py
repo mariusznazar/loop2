@@ -134,6 +134,7 @@ class DrawingsPageBuild(unittest.TestCase):
         self.assertNotEqual(code, 0, output[-2000:])
         self.assertIn(name, output)
         self.assertFalse(os.path.exists(copy.file(OUTPUT)), f"{OUTPUT} is left behind")
+        return output
 
     def test_the_command_builds_the_page_and_writes_nothing_else(self):
         # decision: D-600 "The drawings page is built from `src/browser/drawings/` and opened on the developer's machine, where the game is made, by one command of its own, `npm run drawings`."
@@ -187,7 +188,6 @@ class DrawingsPageBuild(unittest.TestCase):
                 self.assert_stops_naming(copy, name)
 
     def test_a_bad_description_of_a_variant_stops_the_command_by_its_name(self):
-        # decision: D-600 "The page shows everything the game's data give the scene to draw"
         copy = self.fresh_copy()
         write(copy, VARIANT + "picture.png", PICTURE)
         write(copy, VARIANT + "variant.json", b"{")
@@ -217,13 +217,16 @@ class DrawingsPageBuild(unittest.TestCase):
 
     def test_a_picture_under_a_name_no_address_can_ask_for_stops_the_command(self):
         # decision: D-600 "The page shows everything the game's data give the scene to draw"
-        # "?" needs no case of its own: Windows gives no file such a name.
-        for name in ("loop2-probe#.png", "loop2-probe%41.png"):
+        # A name with "?" gets no file, since Windows gives none such a name; the list alone names it,
+        # and `name_in_list` needs no file on disk.
+        for name in ("loop2-probe#.png", "loop2-probe%41.png", "loop2-probe?.png"):
             with self.subTest(name):
                 copy = self.fresh_copy()
-                write(copy, SPRITES + name, PICTURE)
+                if "?" not in name:
+                    write(copy, SPRITES + name, PICTURE)
                 self.name_in_list(copy, "/sprites/" + name)
-                self.assert_stops_naming(copy, name)
+                output = self.assert_stops_naming(copy, name)
+                self.assertIn("the page cannot ask for", output)
 
     def test_a_picture_the_list_names_where_none_lies_stops_the_command(self):
         # decision: D-600 "The page shows everything the game's data give the scene to draw"

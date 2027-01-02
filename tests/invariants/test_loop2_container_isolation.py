@@ -1,7 +1,8 @@
 """Invariant loop2-container-isolation: The Compose file of loop2 names its own project and
-containers, mounts only the account volume of loop2, includes or extends no other file and shares
-no namespace, link, device, external network or external volume with another container, and
-neither that file nor the Dockerfile mounts the Docker socket or names the old loop instance.
+containers, mounts no volume other than the account volume of loop2, includes or extends no other
+file and shares no namespace, link, device, external network or external volume with another
+container, and neither that file nor the Dockerfile mounts the Docker socket or names the old loop
+instance.
 
 The check reads the repository's `compose.yaml` and `Dockerfile` as they stand and runs nothing;
 no Docker is needed.
@@ -9,8 +10,8 @@ no Docker is needed.
 Reading of the sentence:
 - its own project and containers: `compose.yaml` names its own Compose project `loop2`,
   application `app`/`loop2` and connector `cloudflared`/`loop2-cloudflared`;
-- mounts only the account volume of loop2: the only volume is loop2's own account database,
-  mounted only by app at /app/data under D-17, and no other mount;
+- mounts no volume other than the account volume of loop2: the only volume is loop2's
+  own account database, mounted only by app at /app/data under D-17, and no other mount;
 - shares nothing with another container: no external network or volume, no network, PID, IPC,
   UTS or user namespace set to share (`network_mode`, `pid`, `ipc`, `uts`, `userns_mode`,
   `cgroup`), no link to another container, no device, no top-level `include` or `extends` and
