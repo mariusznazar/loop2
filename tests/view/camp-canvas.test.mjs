@@ -1,0 +1,218 @@
+// The painter of the camp picture of Siedziba (D-1690, D-1691) on canvases that write down what is
+// painted, with pictures, a clock and timers the case drives.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createCampPainter } from "../../dist/browser/view/camp-canvas.js";
+import { campCloseUp } from "../../dist/browser/view/camp-scene.js";
+import { CAMP_SITTING } from "../../dist/browser/sim/data/camp-scene.js";
+import { campStore } from "../sim/camp-fixture.mjs";
+
+const answered = () => new Promise((resolve) => setImmediate(resolve));
+
+/** A canvas that writes down the pictures drawn on it and what is done to the whole of it. */
+function canvas({ flat = true } = {}) {
+  const drawn = [];
+  const one = { width: 300, height: 150, drawn };
+  const pen = {
+    canvas: one,
+    clearRect: () => drawn.push({ picture: "clear" }),
+    drawImage(picture, sx, sy, sw, sh, x, y) {
+      drawn.push({ picture: picture.href, x, y, filter: pen.filter });
+    },
+    filter: "none",
+    save() {},
+    restore() {},
+    beginPath() {},
+    ellipse() {},
+    fill() {},
+    setTransform() {},
+    resetTransform() {},
+  };
+  one.getContext = () => (flat ? pen : null);
+  one.paintings = () => drawn.filter((d) => d.picture === "clear").length;
+  return one;
+}
+
+/** A painter with a clock at `time.now`, timers run by the case and pictures that come at once. */
+function world({ fails = () => false } = {}) {
+  const time = { now: 1000, timers: [] };
+  const asked = [];
+  const painter = createCampPainter({
+    loadPicture(href) {
+      asked.push(href);
+      return fails(href)
+        ? Promise.reject(new DOMException("gone", "EncodingError"))
+        : Promise.resolve({ href });
+    },
+    now: () => time.now,
+    later(run, ms) {
+      const timer = { run, ms };
+      time.timers.push(timer);
+      return () => {
+        time.timers = time.timers.filter((t) => t !== timer);
+      };
+    },
+    firelight: () => "the firelight",
+  });
+  const tick = (ms) => {
+    time.now += ms;
+    const due = time.timers.filter((t) => t.ms <= ms);
+    time.timers = time.timers.filter((t) => t.ms > ms);
+    for (const { run } of due) run();
+  };
+  return { painter, time, asked, tick };
+}
+
+const memoryOf = (...places) => ({
+  places: {},
+  characters: places.map((place, index) => ({
+    id: index + 1,
+    archetypeId: "elementalMage",
+    gear: {},
+    place,
+    current: null,
+    stopped: false,
+    walk: null,
+    since: 0,
+  })),
+});
+
+const view = (over = {}) => ({
+  whole: canvas(),
+  closeUp: null,
+  camp: campStore({}, { fire: 100 }),
+  memory: memoryOf(0),
+  chosen: null,
+  reducedMotion: false,
+  ...over,
+});
+
+const CROPS = [
+  ["the left and top edges", { x: 10, y: 20 }, { x: 0, y: 0 }],
+  ["the right and bottom edges", { x: 330, y: 160 }, { x: 252, y: 109 }],
+  // The middle of the seated figure at 137 − 31 / 2, the crop 84 × 51 about it.
+  ["the middle", { x: 130, y: 137 }, { x: 88, y: 96 }],
+];
+
+for (const [where, at, corner] of CROPS)
+  test(`the close-up stays inside the picture at ${where}`, () => {
+    const figure = { ...at, movement: CAMP_SITTING };
+    assert.deepEqual(campCloseUp(figure), corner);
+  });
+
+test("the pictures are asked for once each, and the whole and the close-up are painted when they have come", async () => {
+  const { painter, asked } = world();
+  const shown = view({ closeUp: canvas(), chosen: 1 });
+  painter.show(shown);
+  painter.show(shown);
+  assert.equal(shown.whole.drawn.length, 0);
+  await answered();
+  assert.equal(new Set(asked).size, asked.length);
+  assert.ok(asked.includes("/sprites/forest-scene.png"));
+  assert.ok(asked.includes("/sprites/mage-body.png"));
+  assert.deepEqual([shown.whole.width, shown.whole.height], [336, 160]);
+  assert.deepEqual([shown.closeUp.width, shown.closeUp.height], [84, 51]);
+  const ground = (one) =>
+    one.drawn.find((d) => d.picture === "/sprites/forest-scene.png");
+  const signs = (one) =>
+    one.drawn.filter((d) => d.picture === "/sprites/camp-signs.png");
+  assert.deepEqual([ground(shown.whole).x, ground(shown.whole).y], [0, -22]);
+  // The crop of the first place starts at 88, 96.
+  assert.deepEqual(
+    [ground(shown.closeUp).x, ground(shown.closeUp).y],
+    [-88, -118],
+  );
+  assert.equal(signs(shown.whole).length, 1);
+  assert.equal(signs(shown.closeUp).length, 0);
+});
+
+test("an extinguished campfire is painted grey and the next picture in colour", async () => {
+  const { painter } = world();
+  const shown = view({ camp: campStore({}, { fire: 0 }) });
+  painter.show(shown);
+  await answered();
+  const filterOf = (file) =>
+    shown.whole.drawn.find((d) => d.picture === `/sprites/${file}`).filter;
+  assert.equal(filterOf("fire.png"), "grayscale(1) brightness(0.55)");
+  assert.equal(filterOf("chest.png"), "none");
+});
+
+// Catches a painting at every reading of the clock and at every frame of the page.
+test("it paints at most 20 times a second and wakes at the next change of the picture", async () => {
+  const { painter, time, tick } = world();
+  const shown = view();
+  painter.show(shown);
+  await answered();
+  assert.equal(shown.whole.paintings(), 1);
+  // The flame changes at 1120 ms.
+  assert.deepEqual(
+    time.timers.map((t) => t.ms),
+    [120],
+  );
+  time.now += 10;
+  painter.show({ ...shown, chosen: 1 });
+  assert.equal(shown.whole.paintings(), 1);
+  assert.deepEqual(
+    time.timers.map((t) => t.ms),
+    [40],
+  );
+  tick(40);
+  assert.equal(shown.whole.paintings(), 2);
+  tick(70);
+  assert.equal(shown.whole.paintings(), 3);
+});
+
+test("no work is done while the screen is not shown", async () => {
+  const { painter, time, asked } = world();
+  painter.show(null);
+  assert.equal(asked.length, 0);
+  const shown = view();
+  painter.show(shown);
+  await answered();
+  painter.show(null);
+  assert.equal(time.timers.length, 0);
+  assert.equal(shown.whole.paintings(), 1);
+});
+
+// Catches a painting of what already stands under reduced motion, and a timer left running.
+test("under reduced motion it does not wake and paints only where something new came", async () => {
+  const { painter, time } = world();
+  const shown = view({ reducedMotion: true });
+  painter.show(shown);
+  await answered();
+  assert.equal(time.timers.length, 0);
+  time.now += 1000;
+  painter.show({ ...shown });
+  assert.equal(shown.whole.paintings(), 1);
+  time.now += 1000;
+  painter.show({ ...shown, camp: campStore({}, { fire: 0 }) });
+  assert.equal(shown.whole.paintings(), 2);
+  assert.equal(time.timers.length, 0);
+});
+
+for (const [what, given, line] of [
+  [
+    "a picture that fails",
+    { fails: (href) => href === "/sprites/chest.png" },
+    "camp-not-drawn kind=EncodingError code=pictures-missing place=view/camp-canvas.createCampPainter",
+  ],
+  [
+    "a browser with no flat canvas",
+    { flat: false },
+    "camp-not-drawn kind=none code=canvas-unavailable place=view/camp-canvas.createCampPainter",
+  ],
+])
+  test(`${what} writes one line and leaves the canvas clear`, async (t) => {
+    const lines = [];
+    t.mock.method(console, "error", (text) => lines.push(text));
+    const { painter, time } = world(given);
+    const shown = view({ whole: canvas(given) });
+    painter.show(shown);
+    await answered();
+    time.now += 1000;
+    painter.show(shown);
+    await answered();
+    assert.deepEqual(lines, [line]);
+    assert.equal(shown.whole.drawn.length, 0);
+    assert.equal(time.timers.length, 0);
+  });

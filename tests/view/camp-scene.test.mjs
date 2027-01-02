@@ -1,0 +1,180 @@
+// What the camp picture of Siedziba holds at a moment (D-1690, D-1691): the list in the order of
+// painting, the next moment it changes and the box of a figure. Points and frames are worked out by
+// hand from the numbers of the picture.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { CAMP_SITTING } from "../../dist/browser/sim/data/camp-scene.js";
+import {
+  campFigureBox,
+  campPicture,
+} from "../../dist/browser/view/camp-scene.js";
+import { GAME_MOVEMENTS } from "../../dist/browser/view/scene-movement.js";
+import { campStore } from "../sim/camp-fixture.mjs";
+
+const figure = (over = {}) => ({
+  id: 1,
+  archetypeId: "elementalMage",
+  gear: {},
+  place: 0,
+  x: 130,
+  y: 137,
+  faces: "right",
+  movement: CAMP_SITTING,
+  held: {},
+  ms: 0,
+  stopped: false,
+  ...over,
+});
+
+const picture = (over = {}) =>
+  campPicture({
+    camp: campStore({}, { fire: 100 }),
+    figures: [],
+    chosen: null,
+    nowMs: 0,
+    reducedMotion: false,
+    ...over,
+  });
+const camp = (fire) => campStore({}, { fire });
+
+/** A word for each item: its file, or its kind for what is no picture. */
+const words = ({ items }) =>
+  items.map((item) =>
+    item.picture ? `${item.kind} ${item.picture.file}` : item.kind,
+  );
+const fireOf = ({ items }) =>
+  items.find((item) => item.picture?.file.startsWith("fire"));
+const spotOf = ({ x, y }) => [x, y];
+
+// Catches the small flame taken up a minute late or early and a burnt out fire that still burns.
+test("the campfire is full above 60 minutes, small through the last 60 and grey and still at 0", () => {
+  // decision: D-1690 "Its campfire is the campfire of the camp: it burns with a full flame, with a small one through the last 60 minutes of its burning"
+  const at = (fire) => fireOf(picture({ camp: camp(fire), nowMs: 330 }));
+  assert.equal(at(61).picture.file, "fire.png");
+  assert.equal(at(60).picture.file, "fire-small.png");
+  assert.equal(at(1).picture.file, "fire-small.png");
+  assert.equal(at(0).picture.file, "fire.png");
+  assert.equal(at(0).grey, true);
+  assert.equal(at(61).grey, undefined);
+  // 330 ms is the third frame of 160 ms; the burnt out fire stands on its first.
+  assert.deepEqual([at(61).sx, at(60).sx, at(0).sx], [64, 64, 0]);
+  assert.deepEqual(spotOf(at(61)), [142, 102]);
+});
+
+// Catches embers taken for a burning campfire.
+test("embers stand as the extinguished campfire, with no light", () => {
+  // decision: D-1690 "Its campfire is the campfire of the camp: it burns with a full flame, with a small one through the last 60 minutes of its burning, and extinguished, embers included, it stands as the extinguished campfire of the scene does"
+  const embers = { ...camp(0), emberMinutesLeft: 30 };
+  const shown = picture({ camp: embers });
+  assert.equal(fireOf(shown).grey, true);
+  assert.equal(words(shown).includes("light"), false);
+  assert.equal(shown.nextMs, null);
+});
+
+// Catches a figure painted under the thing it stands before, and a sign under a figure.
+test("the ground, the light and the shadows come first, then everything by its bottom line, then the signs", () => {
+  const shown = picture({
+    figures: [
+      figure({ id: 1, x: 200, y: 150, stopped: true }),
+      figure({ id: 2, x: 200, y: 117 }),
+    ],
+    chosen: 1,
+  });
+  assert.deepEqual(words(shown), [
+    "sprite forest-scene.png",
+    "sprite forest-scene.png",
+    "light",
+    ...Array(5).fill("shadow"),
+    "sprite chest.png",
+    "figure",
+    "sprite fed-log.png",
+    "sprite fire.png",
+    "figure",
+    "sprite camp-signs.png",
+    "arrow camp-signs.png",
+  ]);
+  const [upper, lower, , , , chest, , log] = [
+    ...shown.items.slice(0, 2),
+    ...shown.items.slice(5),
+  ];
+  // The forest is drawn 22 px up, and its bottom 32 rows once more right under it.
+  assert.deepEqual([upper.y, upper.height], [-22, 152]);
+  assert.deepEqual([lower.y, lower.sy, lower.height], [130, 120, 32]);
+  assert.deepEqual(spotOf(chest), [193, 95]);
+  assert.deepEqual(spotOf(log), [86, 108]);
+});
+
+// Catches an arrow laid over the exclamation mark, and signs over a head that is not there.
+test("a stopped character has the mark over its head, and the arrow of the chosen one stands above it", () => {
+  // decision: D-1691 "On the picture an arrow over its head marks the chosen character, above the exclamation mark where its work stops"
+  const signsOf = (over) =>
+    picture({ figures: [figure(over)], chosen: 1 })
+      .items.filter((item) => item.picture?.file === "camp-signs.png")
+      .map(({ kind, sx, x, y }) => ({ kind, sx, x, y }));
+  // The head of the seated figure is at 137 − 31 = 106; the arrow draws 5 rows under its top.
+  assert.deepEqual(signsOf({ stopped: true }), [
+    { kind: "sprite", sx: 0, x: 125, y: 94 },
+    { kind: "arrow", sx: 11, x: 125, y: 80 },
+  ]);
+  assert.deepEqual(signsOf({}), [{ kind: "arrow", sx: 11, x: 125, y: 93 }]);
+  assert.deepEqual(
+    picture({ figures: [figure()] }).items.filter(
+      (item) => item.picture?.file === "camp-signs.png",
+    ),
+    [],
+  );
+});
+
+test("the box of a figure reaches as high as its head, sitting lower than standing", () => {
+  assert.deepEqual(campFigureBox(figure()), {
+    x: 114,
+    y: 106,
+    width: 32,
+    height: 31,
+  });
+  const walking = figure({ movement: GAME_MOVEMENTS.movements.run });
+  assert.deepEqual(campFigureBox(walking), {
+    x: 114,
+    y: 103,
+    width: 32,
+    height: 34,
+  });
+});
+
+const [SEATED] = CAMP_SITTING.images;
+const TWO_IMAGES = {
+  ...CAMP_SITTING,
+  images: [SEATED, { ...SEATED, beats: 2, shift: { forward: 0, up: 2 } }],
+  beatMs: 500,
+  still: 1,
+};
+
+// Catches a painter woken when nothing changes, or not woken as an image ends.
+test("the next change is the soonest of the flame, the next image and a walk, and none where nothing moves", () => {
+  const out = { camp: camp(0), nowMs: 1000 };
+  const working = figure({ movement: TWO_IMAGES, ms: 600 });
+  assert.equal(picture({ ...out, figures: [figure()] }).nextMs, null);
+  assert.equal(picture({ ...out, figures: [working] }).nextMs, 1900);
+  assert.equal(picture({ figures: [working], nowMs: 1000 }).nextMs, 1120);
+  const walking = figure({ movement: GAME_MOVEMENTS.movements.run });
+  assert.equal(picture({ ...out, figures: [walking] }).nextMs, 1000);
+});
+
+// Catches motion under the system's setting for reduced motion.
+test("under reduced motion nothing has a next moment, the flame stands and a movement shows its still image", () => {
+  // decision: D-1690 "Under the system's setting for reduced motion the characters and the fire stand still at their places"
+  const working = figure({ movement: TWO_IMAGES, ms: 0 });
+  const topOf = ({ items }) =>
+    Math.min(
+      ...items.find(({ kind }) => kind === "figure").layers.map((l) => l.y),
+    );
+  const moving = picture({ figures: [working], nowMs: 330 });
+  const still = picture({
+    figures: [working],
+    nowMs: 330,
+    reducedMotion: true,
+  });
+  assert.equal(still.nextMs, null);
+  assert.equal(fireOf(still).sx, 0);
+  assert.equal(topOf(moving) - topOf(still), 2);
+});

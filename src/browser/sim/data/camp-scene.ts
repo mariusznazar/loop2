@@ -18,6 +18,9 @@ export type CampPlace = { x: number; y: number; faces: "right" | "left" };
  */
 export type TakesFromChest = boolean | "bySkills";
 
+/** The half axes of an oval on the ground and how far above the line of its thing its middle lies. */
+export type CampOval = { rx: number; ry: number; up: number };
+
 export const CAMP_PICTURE = {
   width: 336,
   height: 160,
@@ -92,14 +95,36 @@ export const CAMP_PICTURE = {
   /** The part of the picture the close-up shows, and how many times its pixels it is drawn. */
   closeUp: { width: 84, height: 51, scale: 4 },
   /**
-   * The signs over a head, each its cell of the picture and how many pixels above the head it stands.
-   * The arrow stands `overMark` pixels higher where the exclamation mark stands under it.
+   * The box of a figure, by which a press is measured: its width about the middle and how far above
+   * its line the head reaches, standing or at work and sitting, in any outfit.
+   */
+  figure: { width: 32, standing: 34, sitting: 31 },
+  /**
+   * The signs over a head, each its cell of the picture. The top of what it draws, `blank` empty rows
+   * under the top of the cell, stands `above` pixels above the head. The arrow stands `overMark` pixels
+   * higher where the exclamation mark stands under it.
    */
   signs: {
     picture: { file: "camp-signs.png", width: 11, height: 11, frames: 2 },
-    stopped: { cell: 0, above: 12 },
-    chosen: { cell: 1, above: 8, overMark: 13 },
+    stopped: { cell: 0, above: 12, blank: 0 },
+    chosen: { cell: 1, above: 8, blank: 5, overMark: 13 },
   },
+  /**
+   * The soft ovals on the ground, each laid of `rings` ovals one inside another, every one of the
+   * opacity `opacity`: the contact shadow under a figure or a thing, its half axes, the oval `up`
+   * pixels above the line of the thing; and the light of a burning campfire about the fire.
+   */
+  shadows: {
+    rings: 3,
+    opacity: 0.08,
+    figure: { rx: 11, ry: 3, up: 0 },
+    chest: { rx: 15, ry: 4, up: 1 },
+    log: { rx: 24, ry: 4, up: 3 },
+    fire: { rx: 17, ry: 5, up: 2 },
+  },
+  light: { rings: 5, opacity: 0.035, rx: 75, ry: 30 },
+  /** The shortest time from one painting of the picture to the next: at most 20 a second. */
+  fastestMs: 50,
 } as const satisfies {
   width: number;
   height: number;
@@ -118,11 +143,22 @@ export const CAMP_PICTURE = {
   atChest: CampPlace & { thereMs: number; stayMs: number; backMs: number };
   takesFromChest: Record<keyof typeof CAMP_ACTIONS, TakesFromChest>;
   closeUp: { width: number; height: number; scale: number };
+  figure: { width: number; standing: number; sitting: number };
   signs: {
     picture: ScenePicture;
-    stopped: { cell: number; above: number };
-    chosen: { cell: number; above: number; overMark: number };
+    stopped: { cell: number; above: number; blank: number };
+    chosen: { cell: number; above: number; blank: number; overMark: number };
   };
+  shadows: {
+    rings: number;
+    opacity: number;
+    figure: CampOval;
+    chest: CampOval;
+    log: CampOval;
+    fire: CampOval;
+  };
+  light: { rings: number; opacity: number; rx: number; ry: number };
+  fastestMs: number;
 };
 
 /**
