@@ -213,6 +213,8 @@ test("a press of a pointer takes the nearest figure, whichever control it lands 
     // The first place is 130, 137: the point stands on its figure, the press on the other's control.
     await view.pointAt(260, 240, view.figures()[1]);
     assert.equal(view.shownName(), nameOf(state, 1));
+    // The keyboard goes on from the character taken, not from the control the pointer landed on.
+    assert.equal(view.focused(), view.figures()[0]);
   });
 });
 
@@ -348,7 +350,65 @@ test("„›” that goes as the camp drops to one character drops no focus to t
     const state = team(2);
     const view = await mount(page, state);
     view.control("Następna postać").focus();
+    const [first] = view.figures();
+    const focus = first.focus.bind(first);
+    let asked;
+    first.focus = (options) => {
+      asked = options;
+      focus(options);
+    };
     await view.draw({ state: sentOut(state, 2) });
-    assert.equal(view.focused(), view.figures()[0]);
+    assert.equal(view.focused(), first);
+    assert.deepEqual(asked, { preventScroll: true });
   });
 });
+
+/** Whether the painter of a lit camp asks to be woken again, as a moving flame does. */
+async function wakes(page, reduced) {
+  drawnPictures(page.window);
+  page.window.matchMedia = (query) => ({
+    matches: reduced && query === "(prefers-reduced-motion: reduce)",
+    addEventListener() {},
+    removeEventListener() {},
+  });
+  const nothing = () => {};
+  page.window.HTMLCanvasElement.prototype.getContext = function () {
+    return {
+      canvas: this,
+      clearRect: nothing,
+      drawImage: nothing,
+      save: nothing,
+      restore: nothing,
+      beginPath: nothing,
+      ellipse: nothing,
+      fill: nothing,
+      setTransform: nothing,
+      resetTransform: nothing,
+    };
+  };
+  const later = page.window.setTimeout.bind(page.window);
+  let asked = 0;
+  page.window.setTimeout = (run, ms) => {
+    asked += 1;
+    return later(run, ms);
+  };
+  const state = team(1);
+  await mount(page, {
+    ...state,
+    camp: { ...state.camp, campfireMinutes: 100 },
+  });
+  await settle();
+  return asked > 0;
+}
+
+for (const [setting, reduced] of [
+  ["asks for less motion", true],
+  ["asks for nothing", false],
+])
+  test(`the picture ${reduced ? "stands still" : "moves"} where the system ${setting}`, async () => {
+    // decision: D-04 "The browser view draws the game only from the game state, the game's content data, the moment of the browser's clock, which it reads and passes to the simulation, the address of the page for the screen it shows (D-281), the system's setting for reduced motion for the scene (D-317) and for the camp picture of Siedziba (D-1690)"
+    // decision: D-1690 "Under the system's setting for reduced motion the characters and the fire stand still at their places, with no walk to the chest."
+    await onPage(async (page) => {
+      assert.equal(await wakes(page, reduced), !reduced);
+    });
+  });

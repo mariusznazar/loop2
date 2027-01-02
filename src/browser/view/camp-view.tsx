@@ -345,7 +345,8 @@ export function CampOverview({
     if (document.activeElement !== document.body) return;
     const first =
       root.current?.querySelector<HTMLElement>("[data-camp-figure]");
-    (control(chosen) ?? first ?? root.current)?.focus();
+    // No scroll: the player may have moved down the screen since the control that goes took it.
+    (control(chosen) ?? first ?? root.current)?.focus({ preventScroll: true });
   });
 
   const choose = (id: CharacterId | null) =>
@@ -365,7 +366,10 @@ export function CampOverview({
     };
     const shown = campFigures(memory, now(), { reducedMotion });
     const taken = pressedCharacter(point, shown, scale);
-    if (taken !== null) choose(taken);
+    if (taken === null) return;
+    // The browser gave the focus to the control on top, which need not be that of the one taken.
+    control(taken)?.focus({ preventScroll: true });
+    choose(taken);
   }
 
   const present = state.team.characters.filter(({ id }) => inCamp(state, id));
