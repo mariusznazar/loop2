@@ -224,8 +224,10 @@ export function createPagePlaces(options: PagePlacesOptions): PagePlaces {
   const main = document.createElement("main");
   main.className = "app-main";
 
-  // The menu bar and the block of the screens are what a modal hint of the tutorial takes out of reach;
-  // the row of the failure and the line of saving carry no mark, so they stay light (D-529).
+  // The menu bar and the block of the screens are what a modal hint of the tutorial takes out of reach,
+  // all but the „Zamknij” of a sentence of a loss: the page's sentences stand in the block, and their
+  // „Zamknij” stays in reach (tutorial-reach.ts, D-529). The row of the failure and the line of saving
+  // carry no mark, so they stay light (D-529).
   bar.element.setAttribute(TUTORIAL_MARKS.reach, "");
   main.setAttribute(TUTORIAL_MARKS.reach, "");
 
