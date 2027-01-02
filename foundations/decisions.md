@@ -4304,17 +4304,9 @@ taken for the game's own and overwritten, which is accepted.
 - **Scope:** browser-view, account-server
 - **Based on:** none
 - **Relations:** derives from D-248
-- **Verification:** tests: revisions counted from 1, a save accepted only on the revision the server
-  holds or on 0 where the account has none, also after a reset, and every other basis refused with
-  nothing changed; the saver handing such a refusal to the page and sending nothing more, and the
-  page dropping its game, loading the server's saved game state with its map run paused, showing
-  the sentence on the header line until the first successful save and saving on from the loaded
-  state on its revision; a save accepted with no answer, the only one or an earlier one of several,
-  found on the server after a refused retry, the game keeping its state with no sentence, its map run
-  going on, and sending the current state on the server's revision without the mark; every save of
-  unknown outcome remembered; a save of another browser after one without an answer still winning; a
-  whole game document read back from the server and its database known by its save time, and one with
-  another save time not. An agent compares a change with the part no test holds:
+- **Verification:** No invariant and no test checks the role `warning` of the sentence of a refused
+  save, or that another browser's save of the same millisecond is taken for the game's own. An agent
+  compares a change with that part:
   - complies: the sentence of a save refused for another browser's save standing on the header line
     in `warning`
   - violates: that sentence in `text`, `positive` or `danger`

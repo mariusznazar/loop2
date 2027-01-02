@@ -4536,6 +4536,7 @@ test(
   async (t) => {
     // decision: D-104 "The session cookie uses SameSite=Strict, and every state-changing route requires exactly the configured serialized HTTPS Origin and an application/json body with at most 512 KiB, counted after unpacking, for the save route `PUT /api/saved-game`, as plain JSON or compressed with gzip, and at most 16 KiB for every other route, the reset route `POST /api/saved-game-reset` included, optional charset allowed, every other compression rejected and a compressed body rejected at every other route, while the server stores at most 64 KiB of each player's saved game state"
     // decision: D-209 "The server gives each save of the game state it accepts a revision one higher than the one before, starting at 1"
+    // decision: D-1700 "The server keeps a game whose text has more than 64 KiB packed in the same column, as a JSON string with a marker"
     // D-104 bounds the stored text, D-1700 packs a game over it.
     // Faults: measuring the request's text, or characters, not the stored
     // bytes; a limit off by one.
