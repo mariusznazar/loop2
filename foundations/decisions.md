@@ -14933,7 +14933,7 @@ changes D-104 and D-207 and is work in the account and save server; for the chro
 
 ### D-340 — Which actions of the character give an entry of the chronicle, and how does it read?
 
-The start of each action of the character gives an entry of the chronicle in the words in which
+The start of each action of the character outside an encounter gives an entry of the chronicle in the words in which
 „Teraz” names the action, those of the row of its program rule, such as „Zbierz — Patyk”, „Idź —
 Jagoda”, „Eksploruj” or „Zjedz — Jagoda”, with no number of a rule and no outcome of the action. A
 wait gives one entry of the same kind when it starts, „Czeka — żadna reguła nie pasuje”, and none
@@ -17431,12 +17431,14 @@ A step of a later moment of the tutorial (D-482) and the first play of the anima
 
 ### D-526 — How many hints of the tutorial stand at once?
 
-One hint of the tutorial (D-482) stands at a time: a hint whose moment comes while another step or a window stands waits and stands once that one closes, where its moment still lasts; while it waits it does not count as shown, and hints that wait stand in the order in which their moments began.
+One hint of the tutorial (D-482) stands at a time: a hint whose moment comes while another step or a window stands waits and stands once that one closes, where its moment still lasts; while it waits it does not count as shown, and hints that wait stand in the order in which their moments began. On the screen of a map run or a journey that has ended, no hint stands, an editing opened there included.
 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-482
-- **Verification:** tests: one hint standing at a time, a hint whose moment comes while another stands waiting, counting as nothing, standing once that one closes where its moment lasts and lost once its moment ends; hints that wait standing in the order their moments began; at the band that names the campfire, the step of a discovery standing first and the step on the campfire after its „Rozumiem”.
+- **Verification:** No invariant and no test checks that no hint stands on the screen of a journey that has ended, an editing opened there included. An agent compares a change with that part:
+  - complies: the screen of a journey that has ended with an editing opened there shows no hint, and a hint whose moment lasts stands once the player leaves that screen
+  - violates: a hint standing on the screen of a journey that has ended, such as the window of the first bracket at an editing opened there
 - **Origin:** none
 
 *Rationale:* Hints of the tutorial never stand one on another, and a hint hidden under a window is not used up, so a hint whose moment comes while another stands waits for that one to close. Accepted with it: at the band that names the campfire the player clicks „Rozumiem” twice in a row, and a hint that waits longer than its moment lasts is lost until the next occurrence of its moment.
