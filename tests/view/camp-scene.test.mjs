@@ -4,7 +4,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CAMP_SITTING } from "../../dist/browser/sim/data/camp-scene.js";
+import { campFigures } from "../../dist/browser/view/camp-figures.js";
 import {
+  campCloseUp,
   campFigureBox,
   campPicture,
 } from "../../dist/browser/view/camp-scene.js";
@@ -139,6 +141,40 @@ test("the box of a figure reaches as high as its head, sitting lower than standi
     width: 32,
     height: 34,
   });
+});
+
+// Catches a close-up that cuts the mark of the character it follows.
+test("the close-up shows the whole mark over a stopped character at every place, further rounds included", () => {
+  const memory = {
+    places: {},
+    characters: Array.from({ length: 48 }, (_, place) => ({
+      id: place + 1,
+      archetypeId: "elementalMage",
+      gear: {},
+      place,
+      current: null,
+      stopped: true,
+      walk: null,
+      since: 0,
+    })),
+  };
+  const seated = campFigures(memory, 0, { reducedMotion: false });
+  assert.equal(seated.length, 48);
+  const standingUp = seated.map((one) => ({
+    ...one,
+    movement: GAME_MOVEMENTS.movements.stand,
+  }));
+  for (const one of [...seated, ...standingUp]) {
+    const mark = picture({ figures: [one] }).items.find(
+      (item) => item.picture?.file === "camp-signs.png",
+    );
+    const crop = campCloseUp(one);
+    const at = `place ${one.place}, ${one.movement.kind}`;
+    assert.ok(crop.x >= 0 && crop.x <= 252 && crop.y >= 0, at);
+    assert.ok(crop.y <= 109, at);
+    assert.ok(mark.x >= crop.x && mark.x + 11 <= crop.x + 84, at);
+    assert.ok(mark.y >= crop.y && mark.y + 11 <= crop.y + 51, at);
+  }
 });
 
 const [SEATED] = CAMP_SITTING.images;

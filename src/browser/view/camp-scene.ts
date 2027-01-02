@@ -72,13 +72,19 @@ export function campFigureBox(figure: CampFigure) {
 const within = (value: number, most: number) =>
   Math.min(most, Math.max(0, value));
 
-/** The top left corner of the part of the picture the close-up of a figure shows. */
+/**
+ * The top left corner of the part of the picture the close-up of a figure shows: about the middle of
+ * the figure, and higher by what the mark over a stopped one needs to show whole.
+ */
 export function campCloseUp(figure: CampFigure): { x: number; y: number } {
   const { width, height } = CAMP_PICTURE.closeUp;
   const box = campFigureBox(figure);
+  const { above, blank } = signs.stopped;
+  const middle = Math.round(box.y + box.height / 2 - height / 2);
+  const top = figure.stopped ? Math.min(middle, box.y - above - blank) : middle;
   return {
     x: within(Math.round(figure.x - width / 2), WIDTH - width),
-    y: within(Math.round(box.y + box.height / 2 - height / 2), HEIGHT - height),
+    y: within(top, HEIGHT - height),
   };
 }
 
