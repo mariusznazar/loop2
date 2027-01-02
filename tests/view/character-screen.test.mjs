@@ -364,7 +364,7 @@ test("the header card stands as a card of a section, on panel with its frame in 
 // Catches the picture drawn at the size of the card on Siedziba, as the sheet of another archetype or of
 // the starting clothes behind a dressed figure, moving, read aloud, or taking a click or a key.
 test("the picture in the header card is the one of the shared part at its larger size, the standing figure in the character's gear, hidden from a reader of the screen with no control", async () => {
-  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
+  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both of these places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
   await withPage(async (page) => {
     const drawnOn = drawnPictures(page.window);
     const camp = stateWith();
@@ -1783,12 +1783,12 @@ test("the bar of tabs gives its tabs the side padding of the Postać mockup in e
   });
 });
 
-// Changed with D-276, whose wording stands „Wyposażenie” and „Umiejętności” of Postać as two tabs and calls
-// the two sections side by side in the computer layout a violation: the case held two areas side by side.
+// The tabs „Wyposażenie” and „Umiejętności” of Postać stand under its header card as D-446 gives them, and the
+// case holds them as two tabs rather than two areas side by side.
 // Catches the screen drawn with the gear and the skills in two areas side by side, both contents shown at
 // once, the tab „Umiejętności” standing before a tree is known, and a tab that does not switch the content.
 test("the gear and the skills stand as two tabs, one content shown at once, the tab „Umiejętności” absent before a tree is known", async () => {
-  // decision: D-276 "The sections of a screen that the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike — Drużyna and Skrzynka of Siedziba, Wyposażenie and Umiejętności of Postać"
+  // decision: D-276 "The sections of a screen that the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike"
   await withPage(async (page) => {
     const { screen } = await mount(page, propsOf(withTrees(stateWith(), [])));
     const tabs = page.root.querySelector(".character-tabs");
@@ -2261,7 +2261,7 @@ test("a tier the level does not reach is greyed with its heading as the reason, 
 test("a craftsman stands as the craftsman in the header card and among the slots", async () => {
   // decision: D-445 "In the tab „Wyposażenie” of the screen Postać (D-446), in the middle of the tiles of the slots of the gear (D-461), stands the figure of the character: the same picture as that character in the picture band of Siedziba (D-389)"
   // decision: D-550 "Siedziba, the screen Postać and the scene show a figure and what it wears from the same picture files."
-  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
+  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both of these places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
   await withPage(async (page) => {
     const drawnOn = drawnPictures(page.window);
     await mount(page, propsOf(stateWith({ archetypeId: "craftsman" })));
@@ -2292,7 +2292,7 @@ test("the figure among the slots and the picture in the header card wear what th
   // decision: D-540 "Outside the scene the figure wears what the tiles of its gear show"
   // decision: D-550 "Siedziba, the screen Postać and the scene show a figure and what it wears from the same picture files."
   // decision: D-445 "The figure wears what the character has on its gear, as in the scene (D-540), and changes at once when the player puts an item on or takes it off."
-  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
+  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both of these places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
   await withPage(async (page) => {
     const drawnOn = drawnPictures(page.window);
     const bare = stateWith();

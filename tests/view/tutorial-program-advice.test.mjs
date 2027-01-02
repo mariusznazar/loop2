@@ -202,6 +202,7 @@ const marked = (document, name) =>
 
 // decision: D-1190 "When an editing of a program rule or of a rule group closes (D-288) and a rule group of the program on the screen holds at least eight program rules, a use of a function (D-1141) counted as one, a step of the tutorial (D-482) advises splitting that group so that the program acts as before: a new rule group with the same condition right below it, and the last rules moved there in the same order."
 // decision: D-1190 "The step stands on the screen of a map run and on Programy alike, on Programy also while no map run goes on, and it stops no map run."
+// decision: D-407 "The game state lives in a store outside React and the state of the screen Przejście, which is the question „Zapisać, odrzucić, wrócić?” and the end-of-run window, in a module of its own outside React; memory several screens share is a memory of the page, given to the factories of the screens and read through `useSyncExternalStore`"
 // Catches the hint raised at an entry to the screen, or by an edit that closes no editing, as a drag is.
 test("the hint of a long group comes at a closed editing, not at the entry nor at a change with no editing", () =>
   onPanel(game(LONG), async ({ document, reopen, change }) => {
