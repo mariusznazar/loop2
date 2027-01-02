@@ -1,9 +1,8 @@
 // The picture at the top of a window that opens a new part of the game (D-272, D-389, D-482) in React, on jsdom
-// through tests/view/page-document.mjs (D-264): the middle of the band of Siedziba, the clearing with the fire in
-// the middle, the chest at the right and the character at the left, at twice its pixels and 96 px high, under
+// through tests/view/page-document.mjs (D-264): the middle of the picture band of the camp, the clearing with the
+// fire in the middle, the chest at the right and the character at the left, at twice its pixels and 96 px high, under
 // the amber layer of the stylesheet of the tutorial. Its fire burns and stands still under the setting for
-// reduced motion by the rule the band already has in styles.css; what a window shows and where it stands are
-// the walk of a later slice, and a jsdom test does not show the layout (D-88).
+// reduced motion by the rule of styles.css; a jsdom test does not show the layout (D-88).
 import {
   assert,
   drawnPictures,
@@ -42,16 +41,16 @@ function drawn(state, check) {
   });
 }
 
-// Catches a picture drawn at a size other than the band's: the band of Siedziba is a picture of 672 × 48 px drawn at
+// Catches a picture drawn at a size other than the band's: the band is a picture of 672 × 48 px drawn at
 // twice its pixels, so the window's picture is 1344 px wide and 96 px high (D-389); a picture of another height
 // stands in the window at the wrong size.
-test("the picture of a window is the band of Siedziba at twice its pixels, 96 px high", async () => {
-  // decision: D-389 "The picture band at the top of Siedziba stands across the content, about 96 px high"
+test("the picture of a window is the band of the camp at twice its pixels, 96 px high", async () => {
+  // decision: D-389 "The picture at the top of a window of the tutorial that opens a new part of the game (D-272) is a picture band of the camp, about 96 px high"
   await drawn(oneAtCamp(), (root) => {
     const picture = root.querySelector(".tutorial-picture");
     assert.ok(picture, "the window's picture stands on the page");
     const camp = picture.querySelector(".camp");
-    assert.ok(camp, "the band of Siedziba is drawn in it");
+    assert.ok(camp, "the band of the camp is drawn in it");
     assert.equal(camp.style.height, "96px");
     const background = camp.querySelector("img.camp-background");
     assert.equal(background.getAttribute("width"), "1344");
@@ -62,7 +61,8 @@ test("the picture of a window is the band of Siedziba at twice its pixels, 96 px
 // Catches a picture that draws the chest or the fire at the wrong side, or that drops the character: the
 // clearing's middle holds the fire, the character stands to its left and the chest to its right.
 test("the picture shows the character at the left of the fire, the fire in the middle and the chest at the right", async () => {
-  // decision: D-389 "The picture band at the top of Siedziba stands across the content, about 96 px high, under the row of warnings below the menu bar and over the heading „Siedziba”, drawn at twice the pixels of its picture: a snow clearing in full light and with no tint, composed of the pictures of the pack Pixel Crawler from which the forest of the scene is composed, with a burning campfire in the middle, the chest and the characters at the camp"
+  // decision: D-389 "The picture at the top of a window of the tutorial that opens a new part of the game (D-272) is a picture band of the camp, about 96 px high, drawn at twice the pixels of its picture: a snow clearing with no tint of its own, composed of the pictures of the pack Pixel Crawler from which the forest of the scene is composed, with a burning campfire in the middle, the chest and characters in their starting clothes (D-540)"
+  // decision: D-272 "The picture at the top of a window of the tutorial that opens a new part of the game is the middle of the picture band of the camp (D-389) — the clearing, the campfire in the middle, the chest at the right and a character at the left"
   await drawn(oneAtCamp(), (root) => {
     const camp = root.querySelector(".tutorial-picture .camp");
     const parts = [...camp.children].map((child) => child.className);
@@ -92,8 +92,8 @@ test("the picture of a window is a picture only: hidden from readers of the scre
   });
 });
 
-// Catches a stylesheet that is not linked after the game's, so that the rules of the window's picture would be
-// taken over by the band's, or the amber layer missing over the picture.
+// Catches a stylesheet that is not linked after the game's, so that its rules would lose to the shared ones, or
+// the amber layer missing over the picture.
 test("the tutorial's stylesheet is linked after the game's and lays the amber layer over the picture", () => {
   // decision: D-421 "Each screen and every other part that several screens use has a stylesheet of its own"
   const names = gameStylesheetNames();
@@ -105,7 +105,7 @@ test("the tutorial's stylesheet is linked after the game's and lays the amber la
   );
 });
 
-// Catches a window's picture that dresses the characters in their gear, as the band of Siedziba does.
+// Catches a window's picture that dresses the characters in their gear, as the camp picture of Siedziba does.
 test("the character in the picture of a window stands in its starting clothes, whatever its gear holds", () => {
   // decision: D-540 "Once its own drawing is chosen (D-271), the figure wears, in the scene and in every picture of a player's character that D-272 places, save the one in a window of the tutorial, what the character has on its gear"
   const state = oneAtCamp();

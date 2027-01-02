@@ -1,11 +1,12 @@
 /**
- * The picture band at the top of Siedziba (D-389, D-272, D-43, D-04): a band over the title and the cards of the screen,
- * the width of the content and the height of its picture at twice its pixels, with the campfire in the middle, the chest
- * to the right of it and, to its left, the characters at the camp, in the order of creation
- * and away from the fire. Its files, sizes and places come from `campDrawing`, the view names none. A
- * size is the picture's pixels at `PICTURE_PIXEL` times each; the stylesheet holds no length of a sprite.
+ * The picture band of the camp in the windows of the tutorial (D-389, D-272, D-43, D-04): the height of its picture
+ * at twice its pixels, with the campfire in the middle, the chest to the right of it and, to its left, the
+ * characters at the camp in their starting clothes (D-540), in the order of creation and away from the fire.
+ * Its files, sizes and places come from `campDrawing`, the view names none. A size is the picture's pixels at
+ * `PICTURE_PIXEL` times each; the stylesheet holds no length of a sprite. Siedziba shows the camp picture of
+ * `camp-view.tsx` instead (D-1690).
  *
- * The band shows the middle of the clearing, which is as wide as the widest content, so a narrower window
+ * The band shows the middle of the clearing, which is wider than a window of the tutorial, so a narrower window
  * crops it at the sides and never scales it down. The row of characters is a line of cells that wraps, in
  * a box of one line's height whose overflow is hidden: the cells that do not fit the window's half of the
  * band wrap to a line that is never seen, so what the band shows is whole characters, the first in the
@@ -17,8 +18,7 @@
  * stands for no campfire of the game state; it always burns.
  *
  * The picture band is a picture: no element of it takes the keyboard or a click, it is hidden from assistive
- * technology and no text or sign stands on it (D-272, D-321, D-44). The names in „Drużyna” under it lead
- * to the screen Postać (D-280). Nothing runs when the module is imported.
+ * technology and no text or sign stands on it (D-272, D-321, D-44). Nothing runs when the module is imported.
  */
 import type { CSSProperties } from "react";
 import { PICTURE_PIXEL } from "../sim/data/scene.js";
@@ -66,28 +66,15 @@ function Member({
           bottom: lift.character * PICTURE_PIXEL,
         }}
       >
-        <StandingFigure
-          archetypeId={member.archetypeId}
-          gear={member.gear}
-          moving
-        />
+        <StandingFigure archetypeId={member.archetypeId} gear={null} moving />
       </div>
     </div>
   );
 }
 
-/**
- * The picture band of the game state: the characters at the camp, the fire and the chest, over the clearing.
- * The characters wear their gear, or their starting clothes where `startingClothes` is set.
- */
-export function Camp({
-  state,
-  startingClothes,
-}: {
-  state: GameState;
-  startingClothes?: boolean;
-}) {
-  const camp = campDrawing(state, { startingClothes });
+/** The picture band of the game state: the characters at the camp, the fire and the chest, over the clearing. */
+export function Camp({ state }: { state: GameState }) {
+  const camp = campDrawing(state);
   const { background, fire, chest, members, gap, lift } = camp;
   return (
     <div

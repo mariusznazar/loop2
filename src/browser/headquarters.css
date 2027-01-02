@@ -1,88 +1,11 @@
 /*
- * The stylesheet of the screen Siedziba (D-421): the picture band, the camp picture with its close-up, the title with its sentence,
+ * The stylesheet of the screen Siedziba (D-421): the camp picture with its close-up, the title with its sentence,
  * the tabs „Drużyna” and „Skrzynka” with the card of each, the cards of the team and the chest, the report
  * after being away, the tile „+ nowa postać” and the link „Autorzy grafiki” at the foot. The window of the
- * credits and the folded credits of the login card stand in credits.css. The characters of the picture band
- * are standing figures, which standing-figure.css animates; its fire is animated by a rule that stands in
- * styles.css with the keyframes both use. The page links this file
+ * credits and the folded credits of the login card stand in credits.css. The page links this file
  * after styles.css, and it reads each value of appearance from the design tokens of tokens.css by
  * var(--…).
  */
-
-/*
- * The picture band at the top of Siedziba (D-272, D-349): it lies over the title and the cards, the width of the content
- * with the height of its picture at twice its pixels, which TypeScript gives. The clearing is as wide as
- * the widest content and lies centred behind the rest, so a narrower band crops it at the sides with the
- * campfire in the middle and never scales it down. Under the clearing in the middle stands the fire, to
- * its right the chest and to its left the row of characters; the two sides share what is left of the
- * band equally, so the fire stays in the middle. The row of characters is a line of cells that wraps from
- * the fire outward, in a box of one line's height with its overflow hidden: the cells that do not fit
- * wrap to a line below that is never seen, so the band shows whole characters, the first in the order of
- * creation, as many as fit. Every size and every gap is a number of pixels of the picture times
- * `PICTURE_PIXEL`, which TypeScript puts in the elements' styles, so the stylesheet holds none. A
- * character's frame is wider than its cell and the cell's overflow is the frame's transparent edges.
- * The picture band is a picture and takes no click; its motion stands in standing-figure.css and styles.css.
- */
-.camp {
-  position: relative;
-  display: flex;
-  box-sizing: border-box;
-  width: 100%;
-  margin-bottom: var(--space-l);
-  overflow: hidden;
-}
-
-.camp-background {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  display: block;
-  max-width: none;
-  translate: -50% 0;
-  image-rendering: pixelated;
-}
-
-.camp-team,
-.camp-fire,
-.camp-stores {
-  position: relative;
-}
-
-.camp-team,
-.camp-stores {
-  box-sizing: border-box;
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  overflow: hidden;
-}
-
-.camp-team {
-  flex-flow: row-reverse wrap;
-  align-content: flex-start;
-}
-
-.camp-stores {
-  align-items: flex-end;
-}
-
-.camp-fire {
-  flex: none;
-  align-self: flex-end;
-}
-
-.camp-chest {
-  flex: none;
-}
-
-.camp-member {
-  position: relative;
-  flex: none;
-}
-
-.camp-member-sprite {
-  position: absolute;
-}
 
 /*
  * The camp picture with its close-up (D-1690, D-1691): the close-up at the right of the picture, both in
@@ -170,7 +93,7 @@
 }
 
 /*
- * The screen under the picture band: its title with its sentence, the report after being away and the
+ * The screen under the camp picture: its title with its sentence, the report after being away and the
  * tabs with the card of the chosen one, one under the other, apart by the gap of the cards, with no block
  * round them; the card stands in styles.css.
  */
@@ -618,11 +541,7 @@
 
 /*
  * The phone layout of Siedziba (D-396, D-282; styleguide rules "Two layouts and one threshold between
- * them" and "Everything is done by touch, and every control holds the touch target"). The picture band
- * keeps the rules above: in a window narrower than the clearing it crops the clearing at the sides around
- * the fire and never scales it down (D-389). The clearing, the standing frames of the characters and
- * the row of cells that did not fit stand in boxes whose overflow is hidden, so the band takes no
- * scrolling to the side and the measurement of loop2-play lists them as signs only. The cards stand one in a row, with
+ * them" and "Everything is done by touch, and every control holds the touch target"). The cards stand one in a row, with
  * the padding of the card of a section of the phone layout, and the button at the foot of a card across
  * it. The name of a character is the link of its card, the way to the screen Postać (D-280), not a link
  * inside a sentence, so it holds the minimum of the touch target, `--touch-target-min`, high and wide,
