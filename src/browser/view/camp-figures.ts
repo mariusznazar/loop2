@@ -13,7 +13,6 @@ import {
 } from "../sim/data/camp-scene.js";
 import { ARCHETYPE_FIGURES } from "../sim/data/figures.js";
 import type { Movement } from "../sim/data/movements.js";
-import { campProgramOf } from "../sim/programs.js";
 import type {
   CampCharacter,
   CharacterId,
@@ -22,12 +21,13 @@ import type {
   GameState,
 } from "../sim/types.js";
 import { inCamp } from "./character-status.js";
-import { namesItem } from "./item-target-pick.js";
+import { workStands } from "./camp-lines.js";
 import {
   figureMovement,
   GAME_MOVEMENTS,
   type HeldThings,
 } from "./scene-movement.js";
+import { targetOf } from "./scene-picture.js";
 
 type CharacterAtCamp = GameState["team"]["characters"][number];
 type Current = NonNullable<CampCharacter["current"]>;
@@ -116,20 +116,6 @@ function placesOf(
   return places;
 }
 
-/**
- * Whether the work of the character stands, from the facts `campLine` writes „praca stoi” by: a stop
- * with nothing under way, save the hunger of one with no camp program, whose line says „głód” alone.
- */
-function workStands(state: GameState, id: CharacterId): boolean {
-  const { current, stop } = state.camp.characters[id] ?? {};
-  if (current || !stop) return false;
-  return !(
-    stop.kind === "hunger" &&
-    stop.cause === "noFood" &&
-    campProgramOf(state, id) === undefined
-  );
-}
-
 function takesFromChest({ action }: Current, skills: CharacterSkills): boolean {
   const kind = action.kind as keyof typeof CAMP_ACTIONS;
   const takes = CAMP_PICTURE.takesFromChest[kind];
@@ -137,14 +123,12 @@ function takesFromChest({ action }: Current, skills: CharacterSkills): boolean {
   return campfireSticks(kind as "lightCampfire", skills) > 0;
 }
 
-const targetOf = ({ action }: Current) =>
-  namesItem(action) ? action.item : null;
-
 /** Whether `now` is an action that was not under way as `before` was read. */
 function isNew(now: Current, before: Current | null): boolean {
   if (before === null || now.minutesLeft > before.minutesLeft) return true;
   return (
-    now.action.kind !== before.action.kind || targetOf(now) !== targetOf(before)
+    now.action.kind !== before.action.kind ||
+    targetOf(now.action) !== targetOf(before.action)
   );
 }
 
@@ -241,7 +225,7 @@ function atPlace(
   reducedMotion: boolean,
 ): Pick<CampFigure, "movement" | "held" | "ms"> {
   if (current === null) return { movement: CAMP_SITTING, held: {}, ms: 0 };
-  const doing = { kind: current.action.kind, target: targetOf(current) };
+  const doing = { kind: current.action.kind, target: targetOf(current.action) };
   const figure = ARCHETYPE_FIGURES[archetypeId];
   const { movement, held } = figureMovement(
     figure,

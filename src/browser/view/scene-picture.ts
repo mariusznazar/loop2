@@ -196,15 +196,18 @@ function actionUnderWay(
   return { action: current.activity.action, startMinute, endMinute };
 }
 
-/** The doing of the action under way, its target the resource or the item the action names. */
+/** What an action is done to or with: the resource or the item it names; null where it names none. */
+export function targetOf(action: Action): SceneDoing["target"] {
+  if (namesResource(action)) return action.resource;
+  return namesItem(action) ? action.item : null;
+}
+
+/** The doing of the action under way, with its target. */
 function doingOf(run: ShownRun): SceneDoing | null {
   const underWay = actionUnderWay(run);
   if (underWay === null) return null;
   const { action, endMinute } = underWay;
-  let target: SceneDoing["target"] = null;
-  if (namesResource(action)) target = action.resource;
-  else if (namesItem(action)) target = action.item;
-  return { kind: action.kind, target, endMinute };
+  return { kind: action.kind, target: targetOf(action), endMinute };
 }
 
 /** The real time left to the end of a doing, were the pace to stay as it is in the state. */
