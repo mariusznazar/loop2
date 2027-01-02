@@ -859,6 +859,17 @@ rozciąga swoich elementów, wiersz dostaje `max-width: 100%`. Nazwa wybranej
 pozycji, dłuższa od listy, kończy się wielokropkiem, a pełna nazwa stoi
 w rozwiniętych opcjach.
 
+### A number stays with its unit or noun
+
+- **Decision:** none
+- **Invariant:** none
+- **Good:** none
+- **Bad:** none
+
+Liczbę łączy z jednostką albo rzeczownikiem spacja nierozdzielająca, w każdym
+napisie widoku. Powód: wąska kolumna nie rozdziela wtedy liczby i jej jednostki
+na dwie linie.
+
 ### Focus does not fall to the page
 
 - **Decision:** none
