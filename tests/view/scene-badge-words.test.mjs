@@ -1,4 +1,4 @@
-// The words of the badge over the mage's head (D-320, D-349) on jsdom through tests/view/page-document.mjs
+// The words of the badge over the character's head (D-320, D-349) on jsdom through tests/view/page-document.mjs
 // (D-264): beside the icon of the action its name and its target in small letters, „Zbierz · patyk”,
 // the name alone where the action has no target, „Eksploruj”, the three actions whose name in the data
 // carries the target by that name, and the badge kept whole inside the frame of the scene where the
@@ -127,7 +127,7 @@ test("the badge draws the icon, the words and the bar of the action as three par
 
 // Catches words standing while the character waits, fights, or the map run has ended: there is no
 // badge then, so no words.
-test("no words stand over the mage while it waits, in combat and after an end of the map run", async () => {
+test("no words stand over the character while it waits, in combat and after an end of the map run", async () => {
   // decision: D-320 "While the character waits no icon, no words and no bar stand there, and in combat neither an icon nor words do."
   await withPage(async (page) => {
     const state = doing({ kind: "gather", resource: "stick" });
