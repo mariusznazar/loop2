@@ -1,2 +1,0 @@
-mkdir /dr1; cp -r /f1/t2/. /dr1/; cd /dr1; cp /src/scripts/* scripts/; echo bad > assets/sprites/loop2-probe.PNG
-for v in oldd newd; do cp /$v.mjs scripts/drawings.mjs; h=0; for i in $(seq 40); do timeout -s KILL 15 node --stress-concurrent-allocation scripts/drawings.mjs --build-only >/tmp/d 2>&1; c=$?; [ $c = 137 ] && h=$((h+1)); [ $c = 1 ] || [ $c = 137 ] || echo odd $c; done 2>/dev/null; echo "$v 40 runs $h hung; $(grep -c loop2-probe /tmp/d)"; done

@@ -1,8 +1,0 @@
-HUNG worker 4 after 19 builds
-  PID  PPID STAT WCHAN                            ELAPSED     TIME COMMAND
-16061    93 Ssl  -                                     60 00:00:00 npm run build
-16088 16061 S    do_wait                               59 00:00:00 sh -c node scripts/build.mjs
-16089 16088 Sl   futex_wait_queue_me                   59 00:00:00 node scripts/build.mjs
-npm notice run loop2@0.0.0 build
-npm notice run node scripts/build.mjs
-The drawings page must not be in the game's build (D-600), yet game code brings in: dist/browser/drawings/clip-rows.js, dist/browser/drawings/drawings-list.js, dist/browser/drawings/movement-rows.js, dist/browser/drawings/own.js
