@@ -4716,6 +4716,49 @@ test(
   },
 );
 
+// invariant: account-session-authorization
+test(
+  "a save with no valid session is a 401 before its body is read, so nothing of the body is held or unpacked",
+  { timeout: 20000 },
+  async (t) => {
+    // Fault: the body read and unpacked before the session is looked at, so a
+    // sender with no account makes the server hold it for as long as it likes.
+    const f = await accountFixture(t);
+    const blocked = seed(f, "save-blocked-first", f.second);
+    f.runtime.database.blockAccount(f.second.email);
+    for (const cookie of [undefined, "__Host-loop2.sid=forged", blocked]) {
+      // The headers and the start of a packed body, which never ends.
+      const status = await new Promise((resolve, reject) => {
+        const headers = { ...logoutHeaders, ...gzipHeaders };
+        if (cookie) headers.Cookie = cookie;
+        const sent = request(
+          {
+            hostname: "127.0.0.1",
+            port: f.to,
+            path: savedGamePath,
+            method: "PUT",
+            headers: { ...headers, "Content-Length": "65536" },
+            agent: false,
+          },
+          (incoming) => {
+            clearTimeout(deadline);
+            resolve(incoming.statusCode);
+            sent.destroy();
+          },
+        );
+        const deadline = setTimeout(() => {
+          sent.destroy();
+          reject(new Error("no answer while the body is unfinished"));
+        }, 5000);
+        sent.on("error", reject);
+        sent.write(zipped(" ".repeat(1000)));
+      });
+      assert.equal(status, 401, String(cookie));
+    }
+    assert.equal(storedSave(f, f.first.id), undefined);
+  },
+);
+
 // invariant: saved-state-http-exchange
 test(
   "a save of six earning loops, a seventh character and the largest journey goes through the save and the load route whole, kept as a string in a database of schema version 6",

@@ -98,10 +98,16 @@ export function savedGameRoutes(runtime: AccountRuntime | null): Router {
     paths.savedGameReset,
     ...mutationGuards(runtime.configuration.publicOrigin, accountBodyLimit),
   );
+  // The save's body is up to 512 KiB once unpacked, so a request with no valid
+  // session is answered before any of it is read: a sender with no account
+  // could otherwise make the server hold it by never ending the request.
   router.put(
     paths.savedGame,
     ...mutationGuards(runtime.configuration.publicOrigin, gameTextLimit, {
       gzip: true,
+      beforeBody: (request, response, next) => {
+        if (signedInAccount(runtime, request, response)) next();
+      },
     }),
     unreadableSave,
   );
@@ -121,10 +127,11 @@ export function savedGameRoutes(runtime: AccountRuntime | null): Router {
       );
   });
 
-  // The checks come in this order: the guards, the fields, the session, the
-  // size of the game's text and of its kept form, then one write that checks the block, the version
-  // and the revision (D-104 for the guards, the fields and the size, D-435,
-  // D-209 and D-210 for the write).
+  // The checks come in this order: the guards of the headers, the session, the
+  // body, the fields, the session as it stands once the body has come, the size
+  // of the game's text and of its kept form, then one write that checks the
+  // block, the version and the revision (D-104 for the guards, the fields and
+  // the size, D-435, D-209 and D-210 for the write).
   router.put(paths.savedGame, (request, response) => {
     const fields = saveFields(request.body);
     if (!fields) {
