@@ -774,9 +774,9 @@ async function quickProgression(measurement, { count, keyOf, saved, atOnce }) {
  * of `--maps` as a wall (D-468), whose row without the thing leaves out the programs of
  * `--holder-programs` too. The measurement is the quick one unless `--full` asks for the full one,
  * which takes and saves no result and ends in the lines of the fingerprints, and with `--maps` counts
- * those maps alone whole and the others as the quick one does (D-980); the quick one writes those lines on standard error before it counts. The maps, programs and flags are checked
- * before any measurement. The programs of each map are measured on `options.threads` threads, one by
- * default (D-483).
+ * those maps alone whole and the others as the quick one does (D-980); the quick one writes those lines
+ * on standard error before it counts. The maps, programs and flags are checked before any measurement.
+ * The programs of each map are measured on `options.threads` threads, one by default (D-483).
  */
 async function runProgression(options, overlays) {
   if (options.full && options.saved !== undefined)

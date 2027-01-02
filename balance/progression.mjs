@@ -17,11 +17,12 @@
 // (`balance/extraction-stock.mjs`, D-438, D-448, D-956, D-982). The full measurement counts every program
 // of the archetype on every map to the last seed; a program written for a later map is measured and
 // printed there too, and counts for nothing on it. A full one narrowed to maps does so on those alone
-// and counts every other map as the quick one does, with no saved result. The quick one plays on a map only the programs that
-// count there, stops one once it can no longer match the best share (`balance/best-share.mjs`), prints the
-// best one's row alone, and takes its results through the lines of `balance/lines.mjs`, where equal starts
-// are counted once and a saved result may stand in for a count (D-981); the best program of a map, its
-// figures and every condition are the same in both (D-980). The thing program of a wall's comparison
+// and counts every other map as the quick one does, with no saved result. The quick one plays on a map
+// only the programs that count there, stops one once it can no longer match the best share
+// (`balance/best-share.mjs`), prints the best one's row alone, and takes its results through the lines of
+// `balance/lines.mjs`, where equal starts are counted once and a saved result may stand in for a count
+// (D-981); the best program of a map, its figures and every condition are the same in both (D-980).
+// The thing program of a wall's comparison
 // stands in its row whatever map it is written for, and is counted on every seed. The state is the
 // practice that the first solvings of all the maps before it pay a character of the archetype, each by the
 // best program of that map (the median of its solved map runs), summed and added to the practice the
@@ -380,13 +381,13 @@ export function programRow(measurement, stock, results) {
 
 /**
  * The counting of the full measurement: every program of `programIds` written for the archetype that
- * measures a map, on every map it is opened for, to the last seed, by `runProgram` and `runStocks`: every
- * map of a full measurement, or of one narrowed to maps those alone. It offers what
- * `quickCounting` does, so a map and its comparisons are derived the same way in both: `stocked`, the
- * programs whose stocks a map brings out; `stocks`, those stocks; `measured`, the programs of a map
- * counted on every seed, each as `measureProgram` gives it; `shown`, the rows of them the first table
- * shows; `runsOf`, the runs of one program for the contest with the opener's character; and `done`, called
- * once the asker has all it asked for.
+ * measures a map, to the last seed, by `runProgram` and `runStocks`. A full measurement opens it for
+ * every map; one narrowed to maps opens it for the named maps only and counts the others by
+ * `quickCounting`. It offers what `quickCounting` does, so a map and its comparisons are derived the
+ * same way in both: `stocked`, the programs whose stocks a map brings out; `stocks`, those stocks;
+ * `measured`, the programs of a map counted on every seed, each as `measureProgram` gives it; `shown`,
+ * the rows of them the first table shows; `runsOf`, the runs of one program for the contest with the
+ * opener's character; and `done`, called once the asker has all it asked for.
  */
 function fullCounting({ programIds, runProgram, runStocks }) {
   return {
