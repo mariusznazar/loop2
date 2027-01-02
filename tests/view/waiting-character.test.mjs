@@ -8,6 +8,11 @@ import { mock, test } from "node:test";
 import { HINTS, WINDOW_KIND } from "../../dist/browser/sim/data/hints.js";
 import { createCharacter, setProgram } from "../../dist/browser/sim/game.js";
 import { startLoop } from "../../dist/browser/sim/loop.js";
+import {
+  campFigures,
+  NO_CAMP_MEMORY,
+  readCamp,
+} from "../../dist/browser/view/camp-figures.js";
 import { campDrawing } from "../../dist/browser/view/camp-picture.js";
 import { createCharacterEntry } from "../../dist/browser/view/character-entry.js";
 import {
@@ -111,10 +116,16 @@ const texts = (document, selector) =>
 test("a waiting character is at the camp and takes no pick", () => {
   // decision: D-447 "A character whose earning loop waits for the things of its list „Zabierz” (D-179) is at the camp and looks so"
   // decision: D-329 "The player picks one character by a click or tap on its tile, which then stands framed in `selected`, while the tile of a character in an earning loop or in the manual map run (D-55) stands dimmed and takes no pick"
-  // decision: D-389 "The characters that stand in it are those"
+  // decision: D-1690 "Every character at the camp stands on the picture, one whose earning loop waits for the things of its list „Zabierz” (D-179) among them"
   const state = waitingGame("Bela");
   assert.equal(inCamp(state, 1), true);
   assert.equal(statusLine(state, 1), "W obozie · robi: sznury");
+  const memory = readCamp(NO_CAMP_MEMORY, state, "entered", CLOCK_MS);
+  assert.deepEqual(
+    campFigures(memory, CLOCK_MS, { reducedMotion: false }).map(({ id }) => id),
+    [1, 2],
+  );
+  // decision: D-389 "In it stand the characters at the camp, so none on a journey, in a manual map run, going, paused or ended and waiting for „Restart” or „Zakończ”, or in a map run of an earning loop, and one whose earning loop waits for the things of its list „Zabierz” (D-179) too"
   assert.deepEqual(
     campDrawing(state).members.map(({ id }) => id),
     [1, 2],

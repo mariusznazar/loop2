@@ -281,12 +281,12 @@ test("brought back, the window stands at the next entry with the tab, not at onc
   );
 });
 
-// Catches the band's own space under it (`.camp`, which separates it from the heading of Siedziba) standing in the
-// window: the picture would be 16 px higher than its 96 px, an empty strip under the camp under the amber layer.
+// Catches a margin on the band (`.camp`), which would make the picture higher than its 96 px with an empty strip
+// under the camp under the amber layer, or a second rule of the band in another sheet, whose place in the page
+// would then decide what wins.
 test("the picture of the window keeps no space of the band under it", () => {
-  // decision: D-389 "The picture band at the top of Siedziba stands across the content, about 96 px high"
-  assert.match(
-    gameStylesheetText(),
-    /\.tutorial-picture \.camp\s*\{[^}]*margin-bottom:\s*0\s*;/,
-  );
+  // decision: D-389 "The picture at the top of a window of the tutorial that opens a new part of the game (D-272) is a picture band of the camp, about 96 px high"
+  const rules = gameStylesheetText().match(/\.camp\s*\{[^}]*\}/g);
+  assert.equal(rules.length, 1);
+  assert.doesNotMatch(rules[0], /margin/);
 });

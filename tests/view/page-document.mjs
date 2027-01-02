@@ -33,6 +33,15 @@ const PAGE_GLOBALS = [
 const PRODUCT_LINE = /^(saved-game-load|saved-game-rescue|uncaught) /;
 const REPORT_LIMIT = 300;
 
+/** What a canvas of a case takes and does nothing with. */
+const strokes = () => ({
+  save() {},
+  restore() {},
+  beginPath() {},
+  ellipse() {},
+  fill() {},
+});
+
 // Kept across the cases of a file: the product's store of pictures is one for the page and asks for
 // no picture twice while it is on its way.
 const heldPictures = [];
@@ -66,6 +75,8 @@ function openWindow() {
   window.HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
     return kind === "2d"
       ? {
+          canvas: this,
+          ...strokes(),
           clearRect() {},
           drawImage() {},
           setTransform() {},
@@ -140,6 +151,8 @@ export function drawnPictures(window) {
   window.HTMLCanvasElement.prototype.getContext = function () {
     const canvas = this;
     return {
+      canvas,
+      ...strokes(),
       clearRect: () => drawn.set(canvas, new Set()),
       drawImage: (picture) =>
         drawn

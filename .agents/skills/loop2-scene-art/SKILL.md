@@ -7,7 +7,7 @@ description: Scripts, steps and checks for the pictures of the game's scene (cut
 
 Scripts and an order of steps for a task that adds or changes a picture, a landscape, the light or the
 weather, an effect or a movement of the scene:
-the scene of a map run or a journey, the picture band at the top of Siedziba, the picture behind the login card. A
+the scene of a map run or a journey, the camp picture at the top of Siedziba, the picture behind the login card. A
 task that draws an icon needs only the section "Icons". The
 scripts read and write PNG with Node.js alone, so there is nothing to install. Run every command
 below in the repository's root.

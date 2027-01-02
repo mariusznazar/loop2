@@ -85,6 +85,23 @@ function doingWords(action: Action): string {
   return actionSentence(action);
 }
 
+/**
+ * Whether the line of the camp says „praca stoi”: a stop with nothing under way, save the hunger of one
+ * with no camp program, who is just hungry (D-1004).
+ */
+export function workStands(
+  state: GameState,
+  characterId: CharacterId,
+): boolean {
+  const { current, stop } = state.camp.characters[characterId] ?? {};
+  if (current || !stop) return false;
+  return !(
+    stop.kind === "hunger" &&
+    stop.cause === "noFood" &&
+    campProgramOf(state, characterId) === undefined
+  );
+}
+
 /** What the character does at the camp or why its work stands, without the working dish. */
 function campWork(
   state: GameState,
@@ -94,11 +111,7 @@ function campWork(
 ): string {
   if (current) return `W obozie · robi: ${doingWords(current.action)}`;
   if (!stop) return "W obozie";
-  // With no camp program there is no work to stand: the character is just hungry (D-1004).
-  const hungryAlone =
-    stop.kind === "hunger" &&
-    stop.cause === "noFood" &&
-    campProgramOf(state, characterId) === undefined;
-  if (hungryAlone) return "W obozie · głód";
+  // A stop that stands no work is hunger alone.
+  if (!workStands(state, characterId)) return "W obozie · głód";
   return `W obozie · praca stoi: ${campStopText(stop, state.camp.leaveAtLeast)}`;
 }

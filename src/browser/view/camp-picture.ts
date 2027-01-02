@@ -1,6 +1,6 @@
 import { CAMP, SCENE_FIRE } from "../sim/data/scene.js";
 import type { ArchetypeId } from "../sim/data/archetypes.js";
-import type { CharacterId, Gear, GameState } from "../sim/types.js";
+import type { CharacterId, GameState } from "../sim/types.js";
 import { inCamp } from "./character-status.js";
 import { spriteOf } from "./scene-sprite.js";
 import type { SceneSprite } from "./scene-sprite.js";
@@ -12,16 +12,14 @@ import type { SceneSprite } from "./scene-sprite.js";
 export type CampMember = {
   id: CharacterId;
   archetypeId: ArchetypeId;
-  /** What the character wears in the band; null for the starting clothes. */
-  gear: Gear | null;
 };
 
 /**
- * The picture band of Siedziba as plain data for drawing (D-389): pure, no DOM, no URL built from a name. Every
+ * The picture band of the tutorial's windows as plain data for drawing (D-389): pure, no DOM, no URL built from a name. Every
  * size is in the pixels of the band's pictures; the view draws them at `PICTURE_PIXEL` times that.
  */
 export type CampDrawing = {
-  /** The clearing, as wide as the widest content; a narrower band shows its middle. */
+  /** The clearing, wider than a window of the tutorial; a narrower band shows its middle. */
   background: SceneSprite;
   /** The campfire in the middle of the band, always burning, in the frames of its flame. */
   fire: SceneSprite;
@@ -53,20 +51,13 @@ export function campCapacity(): number {
 
 /**
  * The picture band of the state: the characters at the camp in the order of creation (D-54), at most
- * `campCapacity()`, each in its gear, or in its starting clothes where the caller asks for them (D-540).
+ * `campCapacity()`.
  */
-export function campDrawing(
-  state: GameState,
-  { startingClothes = false }: { startingClothes?: boolean } = {},
-): CampDrawing {
+export function campDrawing(state: GameState): CampDrawing {
   const members = state.team.characters
     .filter((character) => inCamp(state, character.id))
     .slice(0, campCapacity())
-    .map((character) => ({
-      id: character.id,
-      archetypeId: character.archetypeId,
-      gear: startingClothes ? null : character.gear,
-    }));
+    .map(({ id, archetypeId }) => ({ id, archetypeId }));
   return {
     background: spriteOf(CAMP.background),
     fire: spriteOf(SCENE_FIRE.picture),
