@@ -462,7 +462,7 @@ test("a solved circle is a link to its map on panel with „✓” and its frame
 // Breaks: a waiting circle that takes the frame of a solved one, one whose icon is not that of the
 // creature its data names, one with no „●” where no creature attacks.
 test("a waiting circle is a link on panel with its frame and the icon of its attacker in accent, or „●” where none attacks", async () => {
-  // decision: D-331 "Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`"
+  // decision: D-331 "Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`, and the circle of an open map not yet solved, which waits, with its frame in `accent` and in it the icon of the first attacker the map's data give, outlined in `accent` (D-325), or „●” in `accent` where none does"
   await withPage(async (page) => {
     withStylesheets(page);
     const { host } = await mount(page, {
@@ -668,7 +668,7 @@ test("a padlock is a circle on panel framed in divider with the padlock icon in 
 // Breaks: a click on a circle that opens no page, a click on a padlock that opens one, a dimmed circle
 // whose click does nothing.
 test("a click on a solved or waiting circle opens the page of its map, and a click on a padlock opens nothing", async () => {
-  // decision: D-331 "Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`"
+  // decision: D-331 "Each circle stands on `panel`: a solved map's with its frame and its „✓” in `positive`, and the circle of an open map not yet solved, which waits, with its frame in `accent` and in it the icon of the first attacker the map's data give, outlined in `accent` (D-325), or „●” in `accent` where none does; the name of the map stands under either on the picture, and a click or tap on either opens `#/mapy/{map}`"
   await withPage(async (page) => {
     withStylesheets(page);
     const { host } = await mount(page, {

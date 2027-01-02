@@ -377,7 +377,6 @@ test("a result taken that makes the window wait for the scene's effect calls the
 // Catches a snapshot that changes its identity while nothing it holds changes, which
 // `useSyncExternalStore` reads as a change at every drawing.
 test("the snapshot is one value while the question and the window do not change, and a new one after each change", () => {
-  // decision: D-518 "The running play of the pick is a memory of the page, in neither the game state nor the save."
   const { screen } = screenOf(renamed(going()));
   screen.entered();
   const before = screen.snapshot();

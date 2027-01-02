@@ -127,6 +127,7 @@ test("without a moment a defeated wolf is gone with the fight, its fall not play
 });
 
 test("a wolf that departed runs off to the edge it came from in 300 ms at every pace", () => {
+  // decision: D-317 "An effect of an ordinary event is a short sign of one event at the character or in a part of the scene — the flight of an icon, a cloud of dust, the run of a creature, the outcome of a combat — and lasts at most 300 ms"
   // decision: D-316 "A defeated creature falls where it stood and is gone, and where a discovery or a completion comes in that game minute it lies on the last image of the moment and is gone when the moment ends; a creature that departs runs off to the edge of the frame on the side it stands on"
   for (const pace of [1, 8]) {
     for (const [atEdge, start, half, mirrored] of [
