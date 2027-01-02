@@ -5942,17 +5942,14 @@ and has no address. The link „Autorzy grafiki”, which stands alone as the la
 opens the window of the credits over the screen (D-27), is a secondary action as well, its text at
 the small size. Every other action of the browser view keeps the button D-44 gives it.
 
+„Anuluj” under the field of a new character on Siedziba is a secondary action too, which the sentence above does not list.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-44
-- **Verification:** tests: the secondary action of the shared button a button of the type `button`
-  with the class `secondary`, in its React form; „Nie pamiętam hasła” a button standing under the login
-  form, outside it; „Autorzy grafiki” on Siedziba the secondary action of the shared button, the
-  last control of the screen, its text in `text-secondary` at the size of a detail, through the real
-  stylesheet; the button that skips the steps in a step of the tutorial the secondary action of the
-  shared button beside the main button that goes on. For the look of the secondary action, the
-  actions of the login card drawn as secondary actions and the plain button of every other action,
-  an agent compares a change with the part no test holds:
+- **Verification:** No invariant and no test checks the look of the secondary action: the actions of
+  the login card drawn as secondary actions and the plain button of every other action. An agent
+  compares a change with that part:
   - complies: „Wróć do logowania” under the form „Nie pamiętam hasła” as underlined text without a
     frame; „Wyloguj” in the menu „Konto” kept a plain button
   - violates: „Usuń” of a program rule drawn as underlined text; „Anuluj” of the form „Ustaw nowe
@@ -5970,14 +5967,14 @@ stands beside its button that goes on as the lesser way, as a way out of a form'
 takes the same look and a step keeps one button that leads on. The link „Autorzy
 grafiki” at the foot of Siedziba is a note of that screen, as the credits are on the login card, and
 opens a window rather than taking the player on, so it stands as the lesser way, as the mockup of
-Siedziba draws it. Holding the text to the actions under a form, to the skip of the tutorial and to
+Siedziba draws it. Holding the text to the actions under a form, to the skip of the tutorial, to „Anuluj” under the field of a new character on Siedziba and to
 that one link, each named here, leaves no screen to judge for itself what is secondary. Accepted
 with it: outside forms, the tutorial and that link the hierarchy of actions stands in the three
 levels of D-274, not in text.
 *Rejected:* leaving every button as it is — four alike buttons, and the next screens repeat the
 layout; the secondary actions left as plain buttons — no new look, but the hierarchy rests on the
 main button alone; text wherever an action is secondary — each agent judges what is secondary, so
-the screens drift apart, and „Usuń” or „Zakończ” could look like a harmless link.
+the screens drift apart, and „Usuń” or „Zakończ” could look like a harmless link. For the sentence on „Anuluj” under the field of a new character: unknown.
 
 ### D-276 — What is a tab of the browser view, and which sections stand in tabs?
 
@@ -13567,23 +13564,19 @@ under the pointer, and, where not every character stands in the picture, a link 
 
 Siedziba shows from the top the picture band of the camp (D-389), the heading „Siedziba” with one sentence under it in `text-secondary` that says what the place is, the row of the report from absence while it stands (D-246), the tabs „Drużyna” and „Skrzynka”, the content of the chosen tab, and the link „Autorzy grafiki” (D-27) as the last thing of the screen. The tab „Drużyna” has under its name the number of the characters of the team, as „1 postać”, „2 postacie” or „5 postaci”, and holds at its top the plaque of the resurrection (D-217) and under it the cards of the characters (D-447) with the closed „+ nowa postać”, the dashed button (D-44), after them; the tab „Skrzynka” has under its name the count of the chest's capacity (D-184) and holds the chest. Each entering of Siedziba opens the tab „Drużyna”.
 
+The chosen tab of Siedziba is a memory of the page, in neither the game state nor the save.
+
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-280 · derives from D-282
-- **Verification:** tests: Siedziba holding from the top the picture band, the heading „Siedziba”
-  with one sentence under it and no other in `text-secondary`, the row of the report while it
-  stands, the bar of the tabs „Drużyna” and „Skrzynka”, the content of the chosen tab, the content
-  of one tab shown at a time, and the link „Autorzy grafiki” last, outside the cards of the tabs;
-  under the name of „Drużyna” the number of the characters of the team declined, „0 postaci” at an
-  empty team; the plaque of the resurrection once at the top of „Drużyna”, above the cards and in
-  none of them, and the closed „+ nowa postać” after the cards, drawn as the dashed button;
-  „Drużyna” open at each entering of
-  Siedziba, a change of the address to it from another screen, back and forward and a page that
-  begins on it included, and not at a redraw or at the item „Siedziba” of the menu bar on Siedziba.
+- **Verification:** No invariant and no test checks that the chosen tab of Siedziba is a memory of the
+  page, in neither the game state nor the save. An agent compares a change with that part:
+  - complies: a reload of the page on Siedziba opens „Drużyna”, since no save holds the chosen tab
+  - violates: a saved field of the chosen tab, so that a reload on Siedziba opens the tab chosen before
 - **Origin:** none
 
 *Rationale:* Siedziba stood with the team, the resurrections, the chest and the credits one under another, with no order of its information, and a new player did not find the way in it; it takes the order of every screen with several sections: a heading with one sentence of what the place is, which a new player reads first, and tabs, so that one part stands at a time. The team opens first, since the way to a map run starts at a character, and the chest is one click away; the credits take one line at the foot. Accepted with it: the team and the chest never stand in sight together; a further section of Siedziba, such as its buildings, is one more tab.
-*Rejected:* the parts of Siedziba one under another under their headings — no order of its information, in which a new player did not find the way; the team and the chest as two columns side by side, the team wide and the chest narrow — no cost to the product known; one card with the tabs „Drużyna”, „Skrzynka” and „Autorzy grafiki”, the team as a table of one row for each character with its action always at the right — no cost to the product known; a bar at the top that says the next step with one button, the team and a chest cut to its most numerous kinds under it side by side — no cost to the product known.
+*Rejected:* the parts of Siedziba one under another under their headings — no order of its information, in which a new player did not find the way; the team and the chest as two columns side by side, the team wide and the chest narrow — no cost to the product known; one card with the tabs „Drużyna”, „Skrzynka” and „Autorzy grafiki”, the team as a table of one row for each character with its action always at the right — no cost to the product known; a bar at the top that says the next step with one button, the team and a chest cut to its most numerous kinds under it side by side — no cost to the product known. For the sentence that the chosen tab is a memory of the page: unknown.
 
 ### D-503 — How does Siedziba show the items of the chest?
 

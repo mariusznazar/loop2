@@ -375,7 +375,8 @@ test("the tabs carry under their names the number of characters declined and the
   // decision: D-502 "The tab „Drużyna” has under its name the number of the characters of the team, as „1 postać”, „2 postacie” or „5 postaci”"
   // decision: D-282 "Each column of a screen is an area of its own that a narrower layout can rearrange, Siedziba holds the team in a tab of its own, „Drużyna”, beside which a further section of Siedziba takes a tab of its own"
   // decision: D-184 "Siedziba shows the chest's capacity as the counter „{places} / {cap}” under the name of the tab „Skrzynka”, such as „12 / 60”"
-  // decision: D-276 "The sections of a screen that the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike — Drużyna and Skrzynka of Siedziba, Wyposażenie and Umiejętności of Postać"
+  // decision: D-276 "The sections of a screen that the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike"
+  // decision: D-502 "Siedziba shows from the top the picture band of the camp (D-389), the heading „Siedziba” with one sentence under it in `text-secondary` that says what the place is, the row of the report from absence while it stands (D-246), the tabs „Drużyna” and „Skrzynka”"
   await withPage(async (page) => {
     for (const [count, words] of [
       [0, "0 postaci"],
@@ -748,7 +749,7 @@ test("the picture on the card of a character wears what the tiles of its gear sh
 // Catches a picture band or a card that draws the figure of another archetype, the mage's, for a craftsman.
 test("a craftsman stands as the craftsman in the picture band and on its card", async () => {
   // decision: D-550 "Siedziba, the screen Postać and the scene show a figure and what it wears from the same picture files."
-  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure in both of these places, in what the tiles of its gear show (D-540), laid from the layers of its archetype and of what it wears, in a field of 56 px at the scale 1.3125 on its card on Siedziba and in a field of 96 px at the scale 2.25 in the header card."
+  // decision: D-446 "The picture of the character stands still, the same part of the first frame of standing of its figure"
   await withPage(async (page) => {
     const drawnOn = drawnPictures(page.window);
     await mount(
@@ -2463,6 +2464,7 @@ test("a name empty once trimmed creates nothing and says „Wpisz imię postaci.
 test("„+ nowa postać” at the end of the cards opens in its place the field of a name, „Załóż” and „Anuluj”, and the focus moves to the field", async () => {
   // decision: D-502 "The tab „Drużyna” has under its name the number of the characters of the team, as „1 postać”, „2 postacie” or „5 postaci”, and holds at its top the plaque of the resurrection (D-217) and under it the cards of the characters (D-447) with the closed „+ nowa postać”, the dashed button (D-44), after them"
   // decision: D-275 "An action that opens or leaves a state of a form and stands under that form — „Nie pamiętam hasła”, „Wróć do logowania” and „Anuluj” of the login card —, and „Pomiń” and „Pomiń samouczek”, which skip the steps of the tutorial beside the button that goes on in a step or a window of it (D-482), are secondary actions"
+  // decision: D-275 "„Anuluj” under the field of a new character on Siedziba is a secondary action too, which the sentence above does not list."
   // decision: D-44 "The screens build from the shared controls as well the tile of a slot of the gear (D-461), a square button with the icon of the piece its slot holds, or the pale name of the slot where it holds none, selected in its group while the pick of the slot stands open beside it, and buttons of kinds of their own: the dashed button, framed dashed in `control-border` with its text in the middle"
   await withPage(async (page) => {
     await mount(page, propsOf(teamOf(2)));
