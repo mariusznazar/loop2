@@ -8733,7 +8733,9 @@ A character is described by traits, character skills and the predispositions of 
 - **Scope:** simulation · browser-view
 - **Based on:** none
 - **Relations:** none
-- **Verification:** none
+- **Verification:** No invariant and no test checks the resource that the actions of a fight of the archetype use up, the one its archetype's data name (D-1260). An agent compares a change with that part:
+  - complies: a mage's action of a fight using up nature energy, and an action of another archetype using up stamina, each as its archetype's data name
+  - violates: a mage's action of a fight using up stamina while its archetype's data name nature energy
 - **Origin:** none
 
 *Rationale:* numbers and what a character can say in a program are not alternatives: they are three roles. A trait acts always, so it may be a number without becoming a slider, provided it grows only where the challenge grows with it. A predisposition sets characters apart by access rather than size, so two characters with the same numbers and other predispositions need two different programs, neither better; that is how the archetypes differ.
