@@ -1471,7 +1471,7 @@ On the map Skraj lasu, a program of 21 rules in 5 groups that its test names, wr
 
 - **Method:** test
 - **Rests on:** none
-- **Derives from:** D-121 · D-404
+- **Derives from:** D-121 · D-397
 - **Part:** simulation
 - **Violated:** no
 
