@@ -1,5 +1,5 @@
 /*
- * The stylesheet of the screen Siedziba (D-421): the picture band at the top, the title with its sentence,
+ * The stylesheet of the screen Siedziba (D-421): the picture band, the camp picture with its close-up, the title with its sentence,
  * the tabs „Drużyna” and „Skrzynka” with the card of each, the cards of the team and the chest, the report
  * after being away, the tile „+ nowa postać” and the link „Autorzy grafiki” at the foot. The window of the
  * credits and the folded credits of the login card stand in credits.css. The characters of the picture band
@@ -82,6 +82,91 @@
 
 .camp-member-sprite {
   position: absolute;
+}
+
+/*
+ * The camp picture with its close-up (D-1690, D-1691): the close-up at the right of the picture, both in
+ * the middle of the content. The sizes of the picture, of the crop and the places of the controls are
+ * numbers of the game's data, which TypeScript puts in the elements' styles. The still ground lies under
+ * each canvas. The control over a character draws nothing but the focus ring of styles.css: it is no
+ * shared control and holds no touch target of its own, since a press takes the nearest figure (D-396).
+ */
+.camp-view {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-l);
+  margin-bottom: var(--space-l);
+}
+
+.camp-view-stage,
+.camp-view-near {
+  position: relative;
+  flex: none;
+}
+
+.camp-view-stage {
+  cursor: pointer;
+}
+
+.camp-view-ground {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.camp-view-ground img,
+.camp-view canvas {
+  position: absolute;
+  display: block;
+  max-width: none;
+  image-rendering: pixelated;
+}
+
+.camp-view canvas {
+  top: 0;
+  left: 0;
+}
+
+.camp-view-figure {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.camp-view-closer {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.camp-view-name,
+.camp-view-archetype,
+.camp-view-line,
+.camp-view-empty {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.camp-view-name {
+  font-size: var(--font-size-heading);
+  font-weight: var(--font-weight-emphasis);
+  color: var(--text-strong);
+}
+
+.camp-view-archetype,
+.camp-view-empty {
+  color: var(--text-secondary);
+}
+
+.camp-view-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s);
 }
 
 /*
@@ -544,6 +629,13 @@
  * its text at the middle of the target; a name that does not fit the card still breaks in it, as above.
  */
 @media (width < 1280px) {
+  /* The close-up stands under the picture (D-1691). */
+  .camp-view {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
   .team-list {
     grid-template-columns: minmax(0, 1fr);
   }
