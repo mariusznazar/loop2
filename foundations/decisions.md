@@ -698,7 +698,7 @@ The exemplar for kind `browser-api-client` is `src/browser/account-api.ts`, and 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-28 · derives from D-108
-- **Verification:** invariants: account-client-requests · account-client-outcomes. An agent compares a change with the part no invariant and no test holds:
+- **Verification:** invariants: account-client-requests · account-client-outcomes. No invariant and no test checks that the browser API client guidelines name `src/browser/account-api.ts` as the exemplar, or that the client keeps no identity, cookie or document state. An agent compares a change with the part no invariant and no test holds:
   - complies: browser API client guidelines naming `src/browser/account-api.ts` as the exemplar; a client whose only setting is its time limit, each call reading nothing an earlier call left
   - violates: browser API client guidelines naming another file as the exemplar; a client that keeps the signed-in account, writes `document.cookie` or `localStorage`, or changes the page
 - **Origin:** none
