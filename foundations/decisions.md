@@ -14441,7 +14441,7 @@ game keeps no fractional scale of it. Where a few pixels of the width are missin
 with, such as a creature or an item.
 
 Whatever the scene draws is drawn for these two sizes, and its small elements, such as the icon on
-the plaque of a discovery and the badge over the mage's head, stay readable at either, drawn at a
+the plaque of a discovery and the badge over the character's head, stay readable at either, drawn at a
 size of their own, independent of the scale of the scene, where shrunk with it they are not.
 
 The scene draws its landscape in perspective, what stands farther away in it smaller, so a pixel of the landscape and of the weather, farther away or nearer than the character, may take an uneven number of pixels of the
@@ -14452,12 +14452,7 @@ In a fight the camera of the scene comes closer, up to 1.28 times, and goes back
 - **Scope:** browser-view
 - **Based on:** media-query-width-and-scrollbar
 - **Relations:** derives from D-311 · derives from D-316
-- **Verification:** tests: the frame of the scene 336 × 152 pixels; the scene drawn 672 × 304 px in
-  the computer layout, in different states of the game and also where the browser cannot draw it,
-  with no size from an attribute of its own or from its place; the place of the scene in the phone
-  layout reaching over the padding of the card that holds it; the badge over the mage's head at one
-  size of its own at both sizes of the scene; a tree drawn smaller the farther away it stands; the camera coming closer in a fight alone, to 1.28 times, in the same time at every pace, and staying where it is under reduced motion. For
-  the sizes in the phone layout, the crop, the plaque of a discovery, the pixels of the things, the effects of the scene and the frost under its camera, an agent compares a change with the part no invariant and no test holds:
+- **Verification:** No invariant and no test checks the frame of the scene at 336 × 152 pixels, a tree drawn smaller the farther away it stands, or the camera coming closer in a fight, and in the phone layout the crop, the plaque of a discovery, the pixels of the things, the effects of the scene and the frost under its camera. An agent compares a change with that part:
   - complies: the scene drawn whole at 336 × 152 px in the phone layout at a page area 360 px wide,
     its sides cropped slightly only where the place is narrower, the mage standing at the right edge
     of the forest and a creature at an edge in full sight; the icon on the plaque of a discovery
