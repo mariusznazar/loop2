@@ -325,7 +325,8 @@ test("a typed text dims in „Krainy” each circle of an open map it does not f
 // Catches a tab that does nothing, a tab that keeps the strips under the lists, and a tab that is lost
 // when the player looks at another (D-325).
 test("a tab picked shows its own content alone, the strips in „Krainy” and a list in each of the others, and the text typed stays across them", async () => {
-  // decision: D-276 "The sections of a screen that the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike — Drużyna and Skrzynka of Siedziba, Wyposażenie and Umiejętności of Postać, Krainy, Co daje and Postęp of Mapy, Czynności, Przedmioty, Stworzenia and Umiejętności of Wiedza, Kronika and Teren under the world of a map run and, in the phone layout, Program, Kronika, Plecak and Teren of a map run —, while sections read together, such as the goal, the terrain and what is here on the page of a map, stand as cards beside or under one another."
+  // decision: D-276 "The sections of a screen that the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike"
+  // decision: D-325 "Under `#/mapy` the screen Mapy shows the catalog of the game's maps, with the title „Mapy”, a search beside it and the tabs „Krainy”, „Co daje” and „Postęp”"
   // decision: D-325 "„Co daje” and „Postęp” are lists, „Co daje” of the open maps grouped by the resources they give and „Postęp” of the open maps of each region in the order of the data with an empty place with no name after them for each map not yet opened"
   await withPage(async (page) => {
     await mount(page, { solvedMaps: EDGE });

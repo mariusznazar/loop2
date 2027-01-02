@@ -523,7 +523,8 @@ test("the page holds „Cel” over the pair „Teren” and „Co tu jest” an
 // accent (D-329). Catches a part with no card, a card inside a card, a part framed in another role, a part
 // heading in the grey of labels or without the belt, and the name of the map drawn as the heading of a section.
 test("each part of the page is a card with the heading of a section, no card stands inside another, and the name of the map is a title with no belt", async () => {
-  // decision: D-276 "The sections of a screen that the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike — Drużyna and Skrzynka of Siedziba, Wyposażenie and Umiejętności of Postać, Krainy, Co daje and Postęp of Mapy, Czynności, Przedmioty, Stworzenia and Umiejętności of Wiedza, Kronika and Teren under the world of a map run and, in the phone layout, Program, Kronika, Plecak and Teren of a map run —, while sections read together, such as the goal, the terrain and what is here on the page of a map, stand as cards beside or under one another."
+  // decision: D-276 "The sections of a screen that the player uses one at a time stand in tabs, one section shown at once, in the computer layout and in the phone layout alike"
+  // decision: D-325 "Under `#/mapy` the screen Mapy shows the catalog of the game's maps, with the title „Mapy”, a search beside it and the tabs „Krainy”, „Co daje” and „Postęp”"
   // decision: D-499 "As a line or a frame that is no text, `accent` stands under the chosen tab and under the current item of the menu bar, at the left of a section heading"
   // decision: D-40 "Of the text roles, `text-strong` means a name, heading or value looked at first"
   await withPage(async (page) => {
