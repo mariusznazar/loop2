@@ -1,0 +1,25 @@
+diff --git a/src/browser/view/run-screen-state.ts b/src/browser/view/run-screen-state.ts
+index 81b92b83e..f203e97fd 100644
+--- a/src/browser/view/run-screen-state.ts
++++ b/src/browser/view/run-screen-state.ts
+@@ -239,6 +239,7 @@ export function createRunScreenState(
+         holds ||= goesOn();
+         rounds += 1;
+         pick = { round: rounds, rows };
++        (game.get() as unknown as { pick: unknown }).pick = pick;
+         return true;
+       });
+     },
+diff --git a/src/browser/view/strip-lines.ts b/src/browser/view/strip-lines.ts
+index c1c7bf1ef..79e065c0a 100644
+--- a/src/browser/view/strip-lines.ts
++++ b/src/browser/view/strip-lines.ts
+@@ -111,7 +111,7 @@ function circleOf(
+     : isAvailable(id, solved)
+       ? "waiting"
+       : "padlock";
+-  const attacker = map.attackers?.[0];
++  const attacker = map.attackers?.at(-1);
+   return {
+     id,
+     state,

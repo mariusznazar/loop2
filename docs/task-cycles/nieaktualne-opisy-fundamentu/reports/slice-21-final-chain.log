@@ -1,0 +1,60 @@
+== tests/invariants/test_application_build_drawings.py
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/invariants/test_application_build_drawings.py
+
+................
+----------------------------------------------------------------------
+Ran 16 tests in 122.641s
+
+OK
+EXIT 0
+== tests/invariants/test_application_build_output.py
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/invariants/test_application_build_output.py
+
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 111.390s
+
+OK
+EXIT 0
+== tests/invariants/test_application_build_kitchen_sink.py
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/invariants/test_application_build_kitchen_sink.py
+
+....
+----------------------------------------------------------------------
+Ran 4 tests in 26.961s
+
+OK
+EXIT 0
+== tests/png-check.test.mjs
+
+> loop2@0.0.0 test
+> python -B scripts/test.py tests/png-check.test.mjs
+
+
+> loop2@0.0.0 build
+> node scripts/build.mjs
+
+✔ a PNG of pixels alone is accepted (2.069ms)
+✔ pixels alone in several IDAT chunks in a row are accepted (0.4261ms)
+✔ a palette picture with PLTE and tRNS in their places is accepted (0.6799ms)
+✔ an interlaced picture is accepted and counts its seven passes (0.9039ms)
+✔ chunks and pixel data that are more than pixels are refused, naming the file (1.4887ms)
+✔ a file without its end or pixels, with a bad filter or a second header, is refused, naming the file (2.0494ms)
+✔ palettes, transparency and header values that PNG does not allow are refused, naming the file (2.4244ms)
+✔ bytes that are no PNG at all are refused, naming the file (0.2258ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.3481
+EXIT 0
+CHAIN-DONE
