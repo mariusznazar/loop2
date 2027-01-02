@@ -33,6 +33,7 @@ import { campCloseUp, campFigureBox } from "./camp-scene.js";
 import { inCamp } from "./character-status.js";
 import { ReactButton } from "./controls/react-button.js";
 import { phoneLayout } from "./over-screen.js";
+import { REDUCED_MOTION, watchedQuery, watchedTab } from "./page-watch.js";
 import { loadPicture } from "./scene-pictures.js";
 import { spriteOf } from "./scene-sprite.js";
 import { screenAddress } from "./screen-address.js";
@@ -40,27 +41,20 @@ import { screenAddress } from "./screen-address.js";
 /** The pixels of the page to one of the drawing, where the picture is drawn large. */
 const LARGE = 2;
 
-const MOTION = "(prefers-reduced-motion: reduce)";
-
 function watchWindow(changed: () => void): () => void {
   window.addEventListener("resize", changed);
   return () => window.removeEventListener("resize", changed);
 }
 
-function watchMotion(changed: () => void): () => void {
-  const query = window.matchMedia?.(MOTION);
-  query?.addEventListener("change", changed);
-  return () => query?.removeEventListener("change", changed);
-}
+const watchMotion = (changed: () => void) =>
+  watchedQuery(window, REDUCED_MOTION).watch(changed);
 
-const motionReduced = () => window.matchMedia?.(MOTION).matches ?? false;
+const motionReduced = () => watchedQuery(window, REDUCED_MOTION).value();
 
-function watchVisibility(changed: () => void): () => void {
-  document.addEventListener("visibilitychange", changed);
-  return () => document.removeEventListener("visibilitychange", changed);
-}
+const watchVisibility = (changed: () => void) =>
+  watchedTab(document).watch(changed);
 
-const pageHidden = () => document.visibilityState === "hidden";
+const pageHidden = () => !watchedTab(document).value();
 
 const now = () => window.performance.now();
 

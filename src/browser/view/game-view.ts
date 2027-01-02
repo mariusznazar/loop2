@@ -20,6 +20,7 @@ import { createJourneyPageEntry } from "./journey-page-entry.js";
 import { lastingStorageOf, openJudgingCache } from "./judging-cache.js";
 import { createKnowledgeEntry } from "./knowledge-entry.js";
 import { createMapsEntry } from "./maps-entry.js";
+import { REDUCED_MOTION, watchedQuery } from "./page-watch.js";
 import { readResetToken } from "./password-reset.js";
 import {
   createFolding,
@@ -215,10 +216,7 @@ function journeySetsOff(events: readonly GameEvent[]): boolean {
 
 /** Whether the system's setting asks for less motion, which leaves the scene's effects out (D-317). */
 function prefersReducedMotion(): boolean {
-  return (
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
+  return watchedQuery(window, REDUCED_MOTION).value();
 }
 
 /**

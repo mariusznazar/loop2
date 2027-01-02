@@ -22,15 +22,15 @@ import { endEffectBegins } from "./scene-moments.js";
 import { createScenePictures } from "./scene-pictures.js";
 import { createReadings } from "./scene-readings.js";
 import type { SceneSeen } from "./scene-readings.js";
+import {
+  REDUCED_MOTION,
+  watchedQuery,
+  watchedTab,
+  type Watched,
+} from "./page-watch.js";
 import type { SceneShown } from "./scene-timeline.js";
 import { STAGE_CONTEXT } from "./stage.js";
 import type { Stage, StageLandscape, StageOpener, StageSize } from "./stage.js";
-
-/** A value of the browser that changes by itself; `watch` returns the end of the watching. */
-export type Watched<Value> = {
-  value: () => Value;
-  watch: (changed: () => void) => () => void;
-};
 
 /** What the browser tells of the place of the scene in the page. */
 export type PlaceWatcher = {
@@ -657,19 +657,6 @@ export function createSceneHost(deps: SceneHostDeps): SceneHost {
   };
 }
 
-/** A media query as the host watches it; it never holds where the browser has no media queries. */
-function watchedQuery(view: Window, query: string): Watched<boolean> {
-  const list =
-    typeof view.matchMedia === "function" ? view.matchMedia(query) : null;
-  return {
-    value: () => list?.matches ?? false,
-    watch(changed) {
-      list?.addEventListener("change", changed);
-      return () => list?.removeEventListener("change", changed);
-    },
-  };
-}
-
 /** The density of the screen. A query holds for one density alone, so each change takes a new one. */
 function watchedDensity(view: Window): Watched<number> {
   return {
@@ -701,14 +688,8 @@ export function pageSurroundings(
     now: () => view.performance.now(),
     requestFrame: (run) => view.requestAnimationFrame(run),
     cancelFrame: (frame) => view.cancelAnimationFrame(frame),
-    reducedMotion: watchedQuery(view, "(prefers-reduced-motion: reduce)"),
-    tabInFront: {
-      value: () => page.visibilityState !== "hidden",
-      watch(changed) {
-        page.addEventListener("visibilitychange", changed);
-        return () => page.removeEventListener("visibilitychange", changed);
-      },
-    },
+    reducedMotion: watchedQuery(view, REDUCED_MOTION),
+    tabInFront: watchedTab(page),
     density: watchedDensity(view),
     sizeOf: (place) => ({
       width: place.clientWidth,
