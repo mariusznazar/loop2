@@ -51,6 +51,8 @@ PICTURE = SIGNATURE + chunk(b"IHDR", HEADER) + chunk(b"IDAT", PIXEL) + chunk(b"I
 CUT_NAME = "loop2-probe.svg"
 HASH_NAME = CUT_NAME + "#.png"
 UNCHECKED = b'<svg xmlns="http://www.w3.org/2000/svg"/>'
+# A folder under a sprite's name, in upper-case letters, which both builds refuse as no file.
+FOLDER_NAME = "loop2-probe-folder.PNG"
 # Each command with the directory of its output that holds the sprites.
 COMMANDS = {
     ("run", "build"): "dist/public/sprites",
@@ -130,6 +132,22 @@ class SpriteFileContent(unittest.TestCase):
                         self.assertEqual(handle.read(), PICTURE)
                 finally:
                     copy.remove()
+
+    def test_a_folder_named_like_a_sprite_file_stops_both_builds_by_its_name(self):
+        # decision: D-273 "Each of them refuses, naming it, a file there whose name ends in `.png` in any case of letters and that is no PNG image of pixels alone, and a permanent test holds that refusal."
+        copy = support.TreeCopy()
+        try:
+            os.makedirs(copy.file(SPRITES + FOLDER_NAME))
+            for command in COMMANDS:
+                with self.subTest(command[1]):
+                    code, output = copy.npm(*command, timeout=300)
+                    self.assertNotEqual(code, 0, output[-2000:])
+                    self.assertIn(
+                        FOLDER_NAME + " is no PNG image of pixels alone: it is not a file",
+                        output,
+                    )
+        finally:
+            copy.remove()
 
     def test_the_drawings_page_refuses_a_variant_picture_with_more_than_pixels(self):
         # invariant: sprite-file-content
