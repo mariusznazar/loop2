@@ -797,7 +797,7 @@ Each of the five routes of the owner panel answers JSON 401 to a request without
 
 ## account-mutation-request-guards
 
-Every state-changing account route, the save route `PUT /api/saved-game` and the reset route `POST /api/saved-game-reset` included, refuses a missing, duplicate, malformed or nonmatching Origin and a non-JSON, compressed or structurally invalid body or one over that route's body limit of D-104 before password work or mutation.
+Every state-changing account route, the save route `PUT /api/saved-game` and the reset route `POST /api/saved-game-reset` included, refuses a missing, duplicate, malformed or nonmatching Origin and a non-JSON or structurally invalid body, a compressed one other than a gzip body of the save route, or one over that route's body limit of D-104 before password work or mutation.
 
 - **Method:** test
 - **Rests on:** none

@@ -210,6 +210,8 @@ class FunctionAndFileSize(unittest.TestCase):
             )
 
     def test_control_the_script_reports_what_stands_over_a_threshold_and_nothing_else(self):
+        # decision: D-425 "The limit on a function covers every file that ESLint checks under D-29"
+        # decision: D-425 "Two exceptions stand whole over a threshold and no other does"
         with tempfile.TemporaryDirectory() as temp:
             tree = Path(temp)
             for path, text in CONTROL_FILES.items():

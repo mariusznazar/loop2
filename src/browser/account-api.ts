@@ -1,6 +1,8 @@
 // The browser's client of the account API: relative requests, a bounded wait, and one typed result
 // for every outcome. It holds no identity, reads no cookie and touches no DOM or game state.
 
+import { gzipSync } from "fflate";
+
 import {
   hasExactKeys,
   isPlainObject,
@@ -145,7 +147,19 @@ export type SaveOutcome =
   /** There is no valid session (401). */
   | { readonly kind: "signed-out" }
   /** Any other answer, a failed connection or no answer within the time limit. */
-  | { readonly kind: "failed"; readonly failure: AccountFailure };
+  | {
+      readonly kind: "failed";
+      readonly failure: AccountFailure;
+      /** Present where a packed save was refused with 400 or 415 (D-207). */
+      readonly packedRefusal?: PackedRefusal;
+    };
+
+/** A refusal of a packed save, which a server that takes no gzip gives. */
+export interface PackedRefusal {
+  readonly status: number;
+  /** The same save fits in a plain body, which can be sent with `keepalive`. */
+  readonly fitsPlain: boolean;
+}
 
 export interface AccountClient {
   /** POST /api/accounts: creates the account and signs this browser in. */
@@ -178,8 +192,14 @@ export interface AccountClient {
   loadPreviousSavedGame(): Promise<AccountResult<PreviousSavedGame | null>>;
   /** POST /api/saved-game-reset: moves the current save to the previous slot. */
   resetSavedGame(): Promise<AccountResult<null>>;
-  /** PUT /api/saved-game: replaces the saved game state, sent with `keepalive`. */
-  saveGame(submission: SavedGameSubmission): Promise<SaveOutcome>;
+  /**
+   * PUT /api/saved-game: replaces the saved game state, sent with `keepalive` and packed with
+   * gzip, or as plain JSON where `plain` asks for it and the save fits in a plain body.
+   */
+  saveGame(
+    submission: SavedGameSubmission,
+    options?: { readonly plain?: boolean },
+  ): Promise<SaveOutcome>;
   /** POST /api/browser-failure: reports one line of the browser's last-resort handling. */
   reportBrowserFailure(
     kind: string,
@@ -205,8 +225,10 @@ export interface AccountClientOptions {
 
 export const defaultTimeoutMs = 15_000;
 
-/** The most bytes of a save body: the server's limit, which is also the page's keepalive quota. */
-export const maxSaveBodyBytes = 65_536;
+/** The most bytes of a save before it is packed: what the server takes once unpacked (D-104). */
+export const maxSaveBodyBytes = 524_288;
+/** The most bytes a save sends: the page's quota of `keepalive` bodies. */
+export const maxSentSaveBytes = 65_536;
 
 const tooManyAttempts = "Za dużo prób. Spróbuj ponownie za kilka minut.";
 const unreachableMessage = "Brak połączenia z serwerem. Spróbuj ponownie.";
@@ -367,7 +389,8 @@ function messageOf(text: string): ConfirmationMessage | null {
 async function exchange(
   path: string,
   method: "GET" | "POST" | "PUT",
-  body: string | undefined,
+  // Bytes are a body packed with gzip.
+  body: string | Uint8Array<ArrayBuffer> | undefined,
   timeoutMs: number,
   keepalive = false,
 ): Promise<Reply | AccountFailure> {
@@ -380,6 +403,7 @@ async function exchange(
   try {
     const headers: Record<string, string> = { Accept: "application/json" };
     if (body !== undefined) headers["Content-Type"] = "application/json";
+    if (body instanceof Uint8Array) headers["Content-Encoding"] = "gzip";
     const response = await fetch(path, {
       method,
       headers,
@@ -527,6 +551,7 @@ function failed(failure: AccountFailure): SaveOutcome {
 async function saveGame(
   submission: SavedGameSubmission,
   timeoutMs: number,
+  plain: boolean,
 ): Promise<SaveOutcome> {
   const { version, basedOn, game, afterRefusedLoad } = submission;
   // The mark travels only where it is true; a missing field reads as false on the server (D-204).
@@ -534,9 +559,14 @@ async function saveGame(
     afterRefusedLoad === true
       ? { version, basedOn, game, afterRefusedLoad: true }
       : { version, basedOn, game };
-  const body = JSON.stringify(fields);
+  const text = JSON.stringify(fields);
+  const bytes = new TextEncoder().encode(text);
+  if (bytes.length > maxSaveBodyBytes) return { kind: "too-large" };
+  const fitsPlain = bytes.length <= maxSentSaveBytes;
+  // Packed in the step that sends it: a hidden page, which a closing tab is, waits for nothing.
+  const body = plain && fitsPlain ? text : gzipSync(bytes);
   // The browser refuses a larger keepalive body, so the limit is measured before sending.
-  if (new TextEncoder().encode(body).length > maxSaveBodyBytes) {
+  if (typeof body !== "string" && body.length > maxSentSaveBytes) {
     return { kind: "too-large" };
   }
   const outcome = await exchange(
@@ -566,6 +596,16 @@ async function saveGame(
     if (refused.status === 413 && refused.code === "save-too-large") {
       return { kind: "too-large" };
     }
+  }
+  if (
+    typeof body !== "string" &&
+    (outcome.status === 400 || outcome.status === 415)
+  ) {
+    return {
+      kind: "failed",
+      failure: refused,
+      packedRefusal: { status: outcome.status, fitsPlain },
+    };
   }
   return failed(refused);
 }
@@ -619,7 +659,8 @@ export function createAccountClient(
     loadPreviousSavedGame: () => loadPreviousSavedGame(timeoutMs),
     resetSavedGame: () =>
       noContentRequest("/api/saved-game-reset", {}, timeoutMs),
-    saveGame: (submission) => saveGame(submission, timeoutMs),
+    saveGame: (submission, options) =>
+      saveGame(submission, timeoutMs, options?.plain === true),
     reportBrowserFailure: (kind, code, place) =>
       noContentRequest(
         "/api/browser-failure",

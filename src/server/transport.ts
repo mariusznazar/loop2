@@ -57,10 +57,20 @@ export function clientAddress(
 }
 
 // The guards of every state-changing account route (D-104). They differ only
-// in the body limit, in bytes, that the route allows.
+// in the body limit, in bytes, that the route allows, and in whether the route
+// takes a body packed with gzip, whose limit counts the unpacked bytes.
+// `beforeBody` stands after the checks of the headers, for a check that has to
+// pass before any byte of the body is read and unpacked.
 export function mutationGuards(
   publicOrigin: string,
   bodyLimit: number,
+  {
+    gzip = false,
+    beforeBody,
+  }: {
+    readonly gzip?: boolean;
+    readonly beforeBody?: RequestHandler;
+  } = {},
 ): RequestHandler[] {
   return [
     (request, response, next) => {
@@ -76,16 +86,18 @@ export function mutationGuards(
           type,
         ) ||
         (request.headers["content-encoding"] !== undefined &&
-          encoding !== "identity")
+          encoding !== "identity" &&
+          !(gzip && encoding?.toLowerCase() === "gzip"))
       ) {
         response.status(415).json({ error: "JSON required" });
         return;
       }
       next();
     },
+    ...(beforeBody ? [beforeBody] : []),
     express.json({
       limit: bodyLimit,
-      inflate: false,
+      inflate: gzip,
       verify: (_request, _response, buffer) => {
         if (buffer.length === 0) throw new Error("Empty JSON body");
       },

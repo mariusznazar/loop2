@@ -22,6 +22,7 @@
     "argon2": "0.45.1",
     "express": "5.2.1",
     "express-session": "1.19.0",
+    "fflate": "0.8.4",
     "nodemailer": "10.2.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
