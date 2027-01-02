@@ -13,6 +13,7 @@ import {
   NO_CAMP_MEMORY,
   readCamp,
 } from "../../dist/browser/view/camp-figures.js";
+import { campDrawing } from "../../dist/browser/view/camp-picture.js";
 import { createCharacterEntry } from "../../dist/browser/view/character-entry.js";
 import {
   inCamp,
@@ -122,6 +123,11 @@ test("a waiting character is at the camp and takes no pick", () => {
   const memory = readCamp(NO_CAMP_MEMORY, state, "entered", CLOCK_MS);
   assert.deepEqual(
     campFigures(memory, CLOCK_MS, { reducedMotion: false }).map(({ id }) => id),
+    [1, 2],
+  );
+  // decision: D-389 "In it stand the characters at the camp, so none on a journey, in a manual map run, going, paused or ended and waiting for „Restart” or „Zakończ”, or in a map run of an earning loop, and one whose earning loop waits for the things of its list „Zabierz” (D-179) too"
+  assert.deepEqual(
+    campDrawing(state).members.map(({ id }) => id),
     [1, 2],
   );
   assert.equal(takesPick(state, 1), false);

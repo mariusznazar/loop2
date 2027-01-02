@@ -129,6 +129,23 @@ test("the pictures are asked for once each, and the whole and the close-up are p
   assert.equal(signs(shown.closeUp).length, 0);
 });
 
+// Catches a close-up that stays at the character's place while the character walks.
+test("the close-up is painted about where the character walks", async () => {
+  // decision: D-1691 "A click or a touch on a character on the camp picture (D-1690) shows its close-up, to the right of the picture in the computer layout and under it in the phone layout: a part of the picture about 84 × 51 pixels of its drawing, drawn at four times those pixels, 336 × 204 px at a page area 360 px wide too, which follows the character"
+  const { painter, time } = world();
+  const memory = memoryOf(0);
+  // A walk that starts now, so the character is at its start and not at its place.
+  memory.characters[0].walk = { from: { x: 10, y: 20 }, startMs: time.now };
+  const shown = view({ memory, closeUp: canvas(), chosen: 1 });
+  painter.show(shown);
+  await answered();
+  const ground = shown.closeUp.drawn.find(
+    (d) => d.picture === "/sprites/forest-scene.png",
+  );
+  // The crop at the left and top edges starts at 0, 0.
+  assert.deepEqual([ground.x, ground.y], [0, -22]);
+});
+
 // Catches a neighbour's mark in the close-up, which reads as that of the chosen character.
 test("the close-up holds the mark of the chosen character and of no other", async () => {
   const { painter, time } = world();

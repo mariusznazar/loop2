@@ -13496,7 +13496,7 @@ The picture at the top of a window of the tutorial that opens a new part of the 
 - **Scope:** browser-view
 - **Based on:** none
 - **Relations:** derives from D-54 · derives from D-272 · derives from D-280 · derives from D-314 · derives from D-315 · derives from D-316 · derives from D-317 · derives from D-321 · derives from D-349 · derives from D-179 · derives from D-1160
-- **Verification:** invariants: loop2-container-sprites. No invariant and no test checks the clearing of the band, the place of its fire, its cropping, its motion and that it takes no click and no key. An agent compares a change with that part:
+- **Verification:** invariants: loop2-container-sprites. No invariant and no test checks the clearing of the band, the place of its fire, its cropping and its motion. An agent compares a change with that part:
   - complies: the clearing with no tint of its own, composed of the pictures the forest of the scene is composed of; the fire in the middle at every width of the window; the band of a window at a page area 360 px wide cropped at the sides around the fire; the frames of the fire and of the characters changing at the scene's beat by CSS and standing still under the setting for reduced motion
   - violates: the clearing scaled down in the phone layout; a character cut in half at the edge of the band; a loop of drawing that moves the band; a band that moves under the setting for reduced motion; a fire of the band that goes out with the campfire of the camp
 - **Origin:** none

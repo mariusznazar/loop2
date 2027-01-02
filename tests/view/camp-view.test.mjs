@@ -16,7 +16,7 @@ import { ARCHETYPES } from "../../dist/browser/sim/data/archetypes.js";
 import { setProgram } from "../../dist/browser/sim/game.js";
 import { startLoop } from "../../dist/browser/sim/loop.js";
 import { CampOverview } from "../../dist/browser/view/camp-view.js";
-import { campGame } from "../sim/camp-fixture.mjs";
+import { campGame, under } from "../sim/camp-fixture.mjs";
 import { programFromRules } from "../sim/program-fixture.mjs";
 import { completedByAll } from "../sim/understanding-fixture.mjs";
 
@@ -121,10 +121,49 @@ test("each character has a control over its figure, in the order of the team, na
         [`${nameOf(state, 2)}, W obozie`, "false", ""],
       ],
     );
+    // A button that is not taken out of the keyboard's order is a stop of it.
+    for (const one of view.figures())
+      assert.deepEqual(
+        [one.tagName, one.tabIndex, one.disabled],
+        ["BUTTON", 0, false],
+      );
+    // decision: D-1691 "On the picture an arrow over its head marks the chosen character, above the exclamation mark where its work stops, and no names stand there."
+    assert.equal(
+      page.root.querySelector(".camp-view-stage").textContent,
+      "",
+      "no names on the picture",
+    );
     const canvases = [...page.root.querySelectorAll("canvas")];
     assert.equal(canvases.length, 2);
     for (const canvas of canvases)
       assert.ok(canvas.closest('[aria-hidden="true"]'), "hidden from readers");
+  });
+});
+
+// Catches a line cut to „W obozie”, which loses what the character does or why its work stops.
+test("the close-up and the name of a control say what the character does or why its work stops", async () => {
+  // decision: D-1691 "A click or a touch on a character on the camp picture (D-1690) shows its close-up, to the right of the picture in the computer layout and under it in the phone layout: a part of the picture about 84 × 51 pixels of its drawing, drawn at four times those pixels, 336 × 204 px at a page area 360 px wide too, which follows the character, with its name, its archetype, the line „W obozie …” of its card (D-447)"
+  // decision: D-1691 "Each character on the picture is reached by the keyboard as a control of its own, on which the page draws nothing but the focus ring (D-47) and whose name a reader of the screen reads with the line of what it does"
+  await onPage(async (page) => {
+    const rope = under({ kind: "craft", item: "rope" }, 30, 20);
+    const state = campGame([
+      { entry: { current: rope } },
+      { entry: { stop: { kind: "full" } } },
+    ]);
+    const lines = [
+      "W obozie · robi: sznury",
+      "W obozie · praca stoi: skrzynka pełna",
+    ];
+    const view = await mount(page, state);
+    assert.deepEqual(
+      view.figures().map((one) => one.getAttribute("aria-label")),
+      [`${nameOf(state, 1)}, ${lines[0]}`, `${nameOf(state, 2)}, ${lines[1]}`],
+    );
+    const said = () =>
+      view.closer().querySelector(".camp-view-line").textContent;
+    assert.equal(said(), lines[0]);
+    await press(view.control("Następna postać"));
+    assert.equal(said(), lines[1]);
   });
 });
 

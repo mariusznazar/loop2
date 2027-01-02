@@ -7,6 +7,7 @@ import {
   assert,
   drawnPictures,
   inAct,
+  press,
   settle,
   withPage,
 } from "./page-document.mjs";
@@ -90,6 +91,34 @@ test("the picture of a window is a picture only: hidden from readers of the scre
       "true",
     );
     assert.equal(picture.textContent.trim(), "");
+  });
+});
+
+// Catches the band made a control: a stop in the keyboard's order, a role, a control inside it, or a
+// press that does something.
+test("nothing of the picture of a window takes the keyboard or a click", () => {
+  // decision: D-389 "The band of a window moves as the scene does, the fire in the frames of its flame and each character in its frames of standing, at the scene's fixed beat with no loop of drawing, and stands still under the system's setting for reduced motion; its campfire burns always and is no campfire of the game state; and it is a picture, not a control, taking no click and no key"
+  return withPage(async ({ window, root }) => {
+    const reactRoot = createRoot(root);
+    await inAct(() =>
+      reactRoot.render(createElement(TutorialPicture, { state: oneAtCamp() })),
+    );
+    const camp = root.querySelector(".tutorial-picture .camp");
+    const control =
+      "a, button, input, select, textarea, [tabindex], [role], [contenteditable]";
+    assert.equal(camp.matches(control), false);
+    assert.equal(camp.querySelectorAll(control).length, 0);
+    const before = [camp.outerHTML, window.location.href];
+    for (const part of [
+      ".camp-background",
+      ".camp-member",
+      ".camp-fire",
+      ".camp-chest",
+    ])
+      await press(camp.querySelector(part));
+    await settle();
+    assert.deepEqual([camp.outerHTML, window.location.href], before);
+    await inAct(() => reactRoot.unmount());
   });
 });
 
