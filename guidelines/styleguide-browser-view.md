@@ -30,7 +30,7 @@ Przed zmianą dowolnego pliku części `browser-view`; jej pliki wymienia
 | `text-strong` | text | Nazwa, nagłówek albo wartość, na którą patrzy się najpierw. | — | D-40 · D-509 · D-320 · D-513 · D-331 |
 | `text` | text | Treść do przeczytania. | — | D-40 · D-133 · D-513 |
 | `text-secondary` | text | Opis, wyjaśnienie albo dopisek; stoi też jako nazwa niezaznaczonej pozycji paska menu. | — | D-40 · D-42 · D-276 · D-277 · D-447 |
-| `text-label` | text | Nazwa pola, data albo słowo, które łączy warunki albo warunek z czynnością. | — | D-40 · D-276 · D-149 |
+| `text-label` | text | Nazwa pola, data, liczba albo miara obok treści albo słowo, które łączy warunki albo warunek z czynnością. | — | D-40 · D-276 · D-149 |
 | `text-disabled` | text | Tego teraz nie da się użyć. | — | D-40 · D-513 |
 | `running` | text | Ta czynność trwa teraz. | — | D-334 · D-308 · D-482 |
 | `positive` | text | To działa, jest w porządku albo jest teraz aktywne. | — | D-39 · D-510 · D-320 · D-133 · D-331 · D-447 · D-509 · D-246 |
